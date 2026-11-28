@@ -265,6 +265,9 @@ cases:
           delta-fmt: { type: format, default: signed0, doc: How the changes are written }
           tone:      { type: enum, options: [sign, accent, ok, warn, bad, pos, neg], default: sign, doc: How a tile is toned }
         panels:
+          - id: head
+            kind: markdown
+            text: "### ${arg.title}"
           - id: t0
             kind: metric
             when: "size(arg.tiles) > 0"
@@ -371,13 +374,14 @@ cases:
             delta-fmt: signed2
     expect:
       at:
-        /panels/0/id: t0
-        /panels/0/title: EUR/USD
-        /panels/0/data/value/text: "1.08"
-        /panels/0/data/caption: spot
-        /panels/1/id: t1
-        /panels/1/title: "US 10Y"
-        /panels/1/data/delta/text: "\u22120.03"
+        /panels/0/id: head
+        /panels/1/id: t0
+        /panels/1/title: EUR/USD
+        /panels/1/data/value/text: "1.08"
+        /panels/1/data/caption: spot
+        /panels/2/id: t1
+        /panels/2/title: "US 10Y"
+        /panels/2/data/delta/text: "\u22120.03"
 
   - id: exceptions-list-orders-by-severity
     kind: sutra
@@ -430,6 +434,7 @@ cases:
             kind: table
             title: "${arg.title} (${size(arg.rows)})"
             rows: "map(sort(arg.rows, if(@.severity == 'high', 0, if(@.severity == 'medium', 1, 2))), {severity: @.severity, key: @.key, message: @.message, open: @.open})"
+            highlight: "@.severity == 'high'"
             empty: arg.empty
             columns:
               - { label: Severity, bind: "@.severity" }
@@ -503,7 +508,7 @@ cases:
               kind:     { type: text,   optional: true, doc: "Value move, new record, amended record, load or limit state" }
               open:     { type: text,   optional: true, doc: The command that opens the explanation }
           title:     { type: text, default: Since the last cut-off, doc: The panel's title }
-          since:     { type: datetime, optional: true, doc: "The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds" }
+          since:     { type: text, dynamic: true, optional: true, doc: "The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE}" }
           fmt:       { type: format, default: amount0, doc: How the values are written }
           change-fmt: { type: format, default: signed0, doc: How the change is written }
           limit:     { type: integer, default: 20, min: 1, max: 200, doc: The most changes shown }
@@ -539,12 +544,195 @@ cases:
         - use: change-feed@1
           with:
             title: Since
-            since: "first($.meta).SINCE"
+            since: "${first($.meta).SINCE}"
             rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE, why: WHY, kind: KIND, open: COMMAND } }
     expect:
       at:
         /panels/0/id: feed
         /panels/0/title: "Since (yesterday 17:00): 2"
+        /panels/0/data/rows/0/cells/0/text: TEAM-A
+        /panels/0/data/rows/1/cells/0/text: TEAM-B
+
+  - id: change-feed-takes-the-reference-time-as-plain-words
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/change-feed 1"
+    files:
+      change-feed.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: change-feed
+        version: 1
+        doc:
+          summary: What changed since a reference time, largest move first, each with its why and the command that explains it.
+          description: >-
+            One row per change: what moved, its value then and now, the change toned by sign, a sentence that says why (the
+            drivers with their shares) and the command that opens the explanation. The title carries the reference time and
+            the count. Rows are listed by the size of the move. The explanation is data: Rachana does not compute it. A click
+            on a row raises an event with the command. Use core/period-compare for two periods side by side.
+          category: history
+          tags: [changes, explain, since]
+          use-when:
+            - "What changed since a reference time is listed with the before and after values, the drivers in a sentence and the command that explains it."
+          avoid-when:
+            - "Who changed which field is the point: use core/audit-trail."
+            - "Two periods are compared figure by figure: use core/period-compare."
+          data:
+            table: rows
+            in-words: "One row per change: what moved, optionally the measure, the value before and after, the change, the drivers in a sentence, a kind and a command."
+            sample-row: { key: TEAM-A, measure: Revenue, before: 5200000, after: 6100000, change: 900000, why: "new orders 71%, price changes 29%", open: "WHY TEAM-A" }
+          example: { use: core/change-feed@1, with: { title: Since yesterday, rows: { from: "$.changes", columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE } } } }
+          see-also: [core/audit-trail, core/period-compare, core/exceptions-list]
+          keywords: [changes, since, explain, drivers, movement]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per change
+            columns:
+              key:      { type: text,   doc: "What moved, such as a team, a customer or a factor" }
+              measure:  { type: text,   optional: true, doc: "The measure, such as revenue" }
+              before:   { type: number, optional: true, doc: The value at the reference time }
+              after:    { type: number, optional: true, doc: The value now }
+              change:   { type: number, doc: "The change, now minus then" }
+              why:      { type: text,   optional: true, doc: "The drivers in a sentence, with their shares" }
+              kind:     { type: text,   optional: true, doc: "Value move, new record, amended record, load or limit state" }
+              open:     { type: text,   optional: true, doc: The command that opens the explanation }
+          title:     { type: text, default: Since the last cut-off, doc: The panel's title }
+          since:     { type: text, dynamic: true, optional: true, doc: "The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE}" }
+          fmt:       { type: format, default: amount0, doc: How the values are written }
+          change-fmt: { type: format, default: signed0, doc: How the change is written }
+          limit:     { type: integer, default: 20, min: 1, max: 200, doc: The most changes shown }
+          empty:     { type: text, default: Nothing has moved since then., doc: The words shown when there are no rows }
+        emits:
+          - { name: open, payload: { command: text }, doc: A change was chosen }
+        panels:
+          - id: feed
+            kind: table
+            title: "${arg.title}${if(is_blank(arg.since), '', ' (' + arg.since + ')')}: ${size(arg.rows)}"
+            rows: "map(sort(arg.rows, abs(@.change), true), {key: @.key, measure: @.measure, kind: @.kind, before: @.before, after: @.after, change: @.change, why: @.why, open: @.open})"
+            limit: arg.limit
+            empty: arg.empty
+            search: true
+            columns:
+              - { label: What, bind: "@.key" }
+              - { label: Measure, bind: "@.measure" }
+              - { label: Kind, bind: "@.kind" }
+              - { label: Then, bind: "@.before", fmt: "%{fmt}" }
+              - { label: Now, bind: "@.after", fmt: "%{fmt}" }
+              - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+              - { label: Why, bind: "@.why" }
+            emits: [ { name: open, on: row-click, payload: { command: "@.open" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        meta: { rows: [ { SINCE: "yesterday 17:00" } ] }
+        chg: { rows: [ { SUBJECT: TEAM-A, MEASURE: Revenue, THEN: 5200000, NOW: 6100000, CHANGE: 900000, WHY: "new orders 71%", KIND: value, COMMAND: "WHY TEAM-A" }, { SUBJECT: TEAM-B, MEASURE: Revenue, THEN: 100, NOW: 5100, CHANGE: -5000, WHY: "", KIND: value, COMMAND: "" } ] }
+      panels:
+        - use: change-feed@1
+          with:
+            title: Since
+            since: yesterday 17:00
+            rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE, why: WHY, kind: KIND, open: COMMAND } }
+    expect:
+      at:
+        /panels/0/id: feed
+        /panels/0/title: "Since (yesterday 17:00): 2"
+        /panels/0/data/rows/0/cells/0/text: TEAM-A
+        /panels/0/data/rows/1/cells/0/text: TEAM-B
+
+  - id: change-feed-without-a-reference-time
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/change-feed 1"
+    files:
+      change-feed.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: change-feed
+        version: 1
+        doc:
+          summary: What changed since a reference time, largest move first, each with its why and the command that explains it.
+          description: >-
+            One row per change: what moved, its value then and now, the change toned by sign, a sentence that says why (the
+            drivers with their shares) and the command that opens the explanation. The title carries the reference time and
+            the count. Rows are listed by the size of the move. The explanation is data: Rachana does not compute it. A click
+            on a row raises an event with the command. Use core/period-compare for two periods side by side.
+          category: history
+          tags: [changes, explain, since]
+          use-when:
+            - "What changed since a reference time is listed with the before and after values, the drivers in a sentence and the command that explains it."
+          avoid-when:
+            - "Who changed which field is the point: use core/audit-trail."
+            - "Two periods are compared figure by figure: use core/period-compare."
+          data:
+            table: rows
+            in-words: "One row per change: what moved, optionally the measure, the value before and after, the change, the drivers in a sentence, a kind and a command."
+            sample-row: { key: TEAM-A, measure: Revenue, before: 5200000, after: 6100000, change: 900000, why: "new orders 71%, price changes 29%", open: "WHY TEAM-A" }
+          example: { use: core/change-feed@1, with: { title: Since yesterday, rows: { from: "$.changes", columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE } } } }
+          see-also: [core/audit-trail, core/period-compare, core/exceptions-list]
+          keywords: [changes, since, explain, drivers, movement]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per change
+            columns:
+              key:      { type: text,   doc: "What moved, such as a team, a customer or a factor" }
+              measure:  { type: text,   optional: true, doc: "The measure, such as revenue" }
+              before:   { type: number, optional: true, doc: The value at the reference time }
+              after:    { type: number, optional: true, doc: The value now }
+              change:   { type: number, doc: "The change, now minus then" }
+              why:      { type: text,   optional: true, doc: "The drivers in a sentence, with their shares" }
+              kind:     { type: text,   optional: true, doc: "Value move, new record, amended record, load or limit state" }
+              open:     { type: text,   optional: true, doc: The command that opens the explanation }
+          title:     { type: text, default: Since the last cut-off, doc: The panel's title }
+          since:     { type: text, dynamic: true, optional: true, doc: "The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE}" }
+          fmt:       { type: format, default: amount0, doc: How the values are written }
+          change-fmt: { type: format, default: signed0, doc: How the change is written }
+          limit:     { type: integer, default: 20, min: 1, max: 200, doc: The most changes shown }
+          empty:     { type: text, default: Nothing has moved since then., doc: The words shown when there are no rows }
+        emits:
+          - { name: open, payload: { command: text }, doc: A change was chosen }
+        panels:
+          - id: feed
+            kind: table
+            title: "${arg.title}${if(is_blank(arg.since), '', ' (' + arg.since + ')')}: ${size(arg.rows)}"
+            rows: "map(sort(arg.rows, abs(@.change), true), {key: @.key, measure: @.measure, kind: @.kind, before: @.before, after: @.after, change: @.change, why: @.why, open: @.open})"
+            limit: arg.limit
+            empty: arg.empty
+            search: true
+            columns:
+              - { label: What, bind: "@.key" }
+              - { label: Measure, bind: "@.measure" }
+              - { label: Kind, bind: "@.kind" }
+              - { label: Then, bind: "@.before", fmt: "%{fmt}" }
+              - { label: Now, bind: "@.after", fmt: "%{fmt}" }
+              - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+              - { label: Why, bind: "@.why" }
+            emits: [ { name: open, on: row-click, payload: { command: "@.open" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        meta: { rows: [ { SINCE: "yesterday 17:00" } ] }
+        chg: { rows: [ { SUBJECT: TEAM-A, MEASURE: Revenue, THEN: 5200000, NOW: 6100000, CHANGE: 900000, WHY: "new orders 71%", KIND: value, COMMAND: "WHY TEAM-A" }, { SUBJECT: TEAM-B, MEASURE: Revenue, THEN: 100, NOW: 5100, CHANGE: -5000, WHY: "", KIND: value, COMMAND: "" } ] }
+      panels:
+        - use: change-feed@1
+          with:
+            title: Since
+            rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE, why: WHY, kind: KIND, open: COMMAND } }
+    expect:
+      at:
+        /panels/0/id: feed
+        /panels/0/title: "Since: 2"
         /panels/0/data/rows/0/cells/0/text: TEAM-A
         /panels/0/data/rows/1/cells/0/text: TEAM-B
 
@@ -716,10 +904,10 @@ cases:
         fragment: headline-rail
         version: 1
         doc:
-          summary: "A narrow list of the latest headlines for the side of a screen: time, headline and source, no search."
+          summary: "A narrow list of the latest headlines for the side of a screen: date, headline and source, no search."
           description: >-
-            The compact form of core/headline-list for a rail: newest first, a handful of rows, the date rather than
-            the date. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
+            The compact form of core/headline-list for a rail: newest first, a handful of rows, the date without the clock
+            time. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
             a full panel with search.
           category: tables
           tags: [news, headlines, rail]

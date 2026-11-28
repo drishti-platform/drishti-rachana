@@ -9,4 +9,5 @@ title: { id: "'Change feed'" }
 panels:
   - use: core/change-feed@1
     with:
+      since: yesterday 17:00
       rows: "[{key: 'TEAM-A', measure: 'Revenue', before: 5200000, after: 6100000, change: 900000, why: 'new orders 71%, price changes 29%', open: 'WHY TEAM-A'}]"

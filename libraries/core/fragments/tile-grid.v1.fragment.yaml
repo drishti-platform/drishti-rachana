@@ -32,6 +32,9 @@ params:
   delta-fmt: { type: format, default: signed0, doc: How the changes are written }
   tone:      { type: enum, options: [sign, accent, ok, warn, bad, pos, neg], default: sign, doc: How a tile is toned }
 panels:
+  - id: head
+    kind: markdown
+    text: "### ${arg.title}"
   - id: t0
     kind: metric
     when: "size(arg.tiles) > 0"
