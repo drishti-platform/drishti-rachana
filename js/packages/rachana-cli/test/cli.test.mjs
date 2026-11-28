@@ -13,6 +13,7 @@ import { ELEMENTS_VERSION, viewPage } from "../src/site.js";
 import { libraryFiles, languageLevels } from "../src/lint.js";
 import { libCommand } from "../src/lib.js";
 import { serverCommand } from "../src/server.js";
+import { protocolCommand } from "../src/conformance.js";
 import { distDir } from "../src/bundle.js";
 
 const GOOD = "rachana: 1\nsutra: ok\nversion: 1\ntitle: { id: \"'Ok'\" }\npanels:\n  - { id: m, kind: metric, label: Revenue, value: 1 }\n";
@@ -207,4 +208,14 @@ test("studio: usage errors, and a start that prints its address and the librarie
 test("the dev server's page installs the static-files host on its absolute data folder (a page at /page/<name> would miss data/ beside it)", () => {
   assert.match(viewPage("overview", "/sutras/overview.sutra.yaml", "/data", "/"), /installStaticHost\(\{ base: "\/data" \}\)/);
   assert.doesNotMatch(viewPage("overview", "sutras/overview.sutra.yaml", "data", ""), /installStaticHost/);
+});
+
+test("conformance protocol hands over to the one checker (no host: usage; --base and the switches are passed on)", async () => {
+  const env = { RACHANA_PROTOCOL_CHECK: join(import.meta.dirname, "..", "package.json"), PYTHON: "/p/python" };
+  assert.deepEqual(protocolCommand({ base: "http://h/rdp/v1", "with-live": true, pending: "asof" }, env),
+    ["/p/python", [env.RACHANA_PROTOCOL_CHECK, "--with-live", "--base", "http://h/rdp/v1", "--pending", "asof"]]);
+  assert.deepEqual(protocolCommand({ live: true }, env), ["/p/python", [env.RACHANA_PROTOCOL_CHECK, "--live"]]);
+  assert.equal(protocolCommand({ live: true }, { RACHANA_PROTOCOL_CHECK: "/no/such/script.py" }), null);
+  assert.equal(await main(["conformance"], io().io), 2);
+  assert.equal(await main(["conformance", "protocol"], io().io), 2);
 });

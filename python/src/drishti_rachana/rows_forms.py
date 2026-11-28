@@ -19,6 +19,7 @@ BATCH_ROWS = 65_536
 ARROW_MEDIA = "application/vnd.apache.arrow.stream"
 NDJSON_MEDIA = "application/x-ndjson"
 _MASK = "$masked"
+_REASON = "$reason"
 _DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?\Z")
 
 
@@ -151,12 +152,26 @@ def arrow_write(page: dict, schema: dict, batch_rows: int = BATCH_ROWS) -> bytes
     for name, flags in masks:
         fields.append(pa.field(name + _MASK, pa.bool_(), True, {"rachana.masked": name}))
         arrays.append(pa.array(flags, type=pa.bool_()))
+    for name, _ in masks:                                      # PROTOCOL 3.2: <name>$reason, Dictionary(Utf8), null where there is none
+        i = cols.index(name)
+        whole = docs.get(name, {}).get("maskReason")
+        reasons = [(row[i].get("reason") if _masked_cell(row[i]) else whole) if (_masked_cell(row[i]) or docs.get(name, {}).get("masked")) else None
+                   for row in values]
+        if any(r is not None for r in reasons):
+            fields.append(pa.field(name + _REASON, pa.dictionary(pa.int32(), pa.string()), True, {"rachana.reason": name}))
+            arrays.append(pa.array(reasons, type=pa.string()).dictionary_encode())
     md = {"rachana.table": str(page.get("table", schema.get("name", "")))}
     if schema.get("key"):
         md["rachana.key"] = _compact(schema["key"])
     if isinstance(page.get("version"), dict):
         md["rachana.epoch"] = str(page["version"]["epoch"])
         md["rachana.seq"] = str(page["version"]["seq"])
+        if page["version"].get("at") is not None:
+            md["rachana.at"] = str(page["version"]["at"])
+    if page.get("historical") is True:
+        md["rachana.historical"] = "true"
+    if page.get("notices"):
+        md["rachana.notices"] = _compact(page["notices"])
     for k in ("total", "next"):
         if page.get(k) is not None:
             md["rachana." + k] = str(page[k])

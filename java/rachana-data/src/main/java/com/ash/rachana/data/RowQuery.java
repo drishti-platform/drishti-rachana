@@ -66,6 +66,15 @@ public final class RowQuery {
                 }
             }
         }
+        if (doc.get("asOf") != null && !(doc.get("asOf") instanceof String || doc.get("asOf") instanceof Map)) {
+            throw ProtocolError.of("rdp.query.invalid", 422, "asOf is a time, a position (text) or a version { epoch, seq }");
+        }
+        if (doc.get("asOf") instanceof String && !s.can("asof")) {          // PROTOCOL 6.4: never the current rows for a time asked
+            throw ProtocolError.of("rdp.query.unsupported", 422, s.name() + " cannot be read as of a time", "table", s.name(), "operation", "asof");
+        }
+        if (doc.get("asOf") instanceof Map && !s.can("snapshot")) {
+            throw ProtocolError.of("rdp.query.unsupported", 422, s.name() + " cannot be read as a snapshot", "table", s.name(), "operation", "snapshot");
+        }
         for (String[] op : new String[][] {{"sort", "sort", " cannot sort"}, {"filter", "filter", " cannot filter"},
                 {"group", "group", " cannot group"}, {"offset", "offset", " cannot page by offset"}}) {
             if (doc.get(op[0]) != null && !s.can(op[1])) {

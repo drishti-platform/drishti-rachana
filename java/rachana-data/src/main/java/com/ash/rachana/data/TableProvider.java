@@ -70,6 +70,22 @@ public interface TableProvider {
     Subscription subscribe(String name, Subscribe request, Consumer<Map<String, Object>> sink, Object caller);
 
     /**
+     * The reason words this provider's masks use, with words for people ({@code { "<word>": "<words>" }}, PROTOCOL 3.2): listed in the
+     * base document. A provider MUST NOT send a reason it does not list. None by default.
+     */
+    default Map<String, String> maskReasons() {
+        return Map.of();
+    }
+
+    /**
+     * The notices a rows or query answer of a table carries for this caller (PROTOCOL 11): {@code [{ id, text, tone? }]}, derived from the
+     * caller's rights and the request, never from rows. None by default.
+     */
+    default List<Map<String, Object>> notices(String name, Object caller) {
+        return List.of();
+    }
+
+    /**
      * A write to a table (PROTOCOL 16, {@code can: write}): {@code {id, op, key, basedOn, set, from?, reason?}}, answered {@code {change,
      * state, message, version?}}. A provider without writes answers {@code 405 rdp.write.unsupported} (the default).
      */

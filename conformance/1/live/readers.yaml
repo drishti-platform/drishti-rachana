@@ -58,7 +58,7 @@ cases:
 
   - id: patches-reach-only-the-readers-whose-rows-they-are
     kind: protocol
-    source: "LIVE_TABLES 3, 5 (neither sees the other's rows in patches)"
+    source: "LIVE_TABLES 3, 5, PROTOCOL 9.1 (neither sees the other's rows in patches, and a change of rows outside a reader's scope is no message for them: no empty patch)"
     fixture: *orders
     steps:
       - request: { method: POST, path: /_test/as, body: { reader: alice } }
@@ -72,7 +72,7 @@ cases:
       - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: a, v: 2, book: A, qty: 10 } ] } }
         expect: { status: 204 }
       - request: { method: GET, path: /_test/bridge/out }
-        expect: { status: 200, body: [ { t: msg, sub: s1, data: { table: orders } } ] }
+        expect: { status: 200, body: [ ] }
       - request: { method: POST, path: /_test/as, body: { reader: alice } }
         expect: { status: 204 }
       - request: { method: GET, path: /_test/bridge/out }
@@ -94,7 +94,7 @@ cases:
 
   - id: a-windowed-readers-total-counts-their-rows-only
     kind: protocol
-    source: "PROTOCOL 16 Readers (rows outside their scope are never counted)"
+    source: "PROTOCOL 16 Readers, 9.1 (rows outside their scope are never counted, and a change of one is no message: the first of the two changes is the hidden one)"
     fixture: *orders
     steps:
       - request: { method: POST, path: /_test/as, body: { reader: alice } }
@@ -104,7 +104,7 @@ cases:
       - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: e, v: 1, book: B, qty: 5 }, { id: f, v: 1, book: A, qty: 6 } ] } }
         expect: { status: 204 }
       - request: { method: GET, path: /_test/bridge/out }
-        expect: { status: 200, body: [ { t: msg, sub: s1, data: { table: orders, total: 2 } }, { t: msg, sub: s1, data: { table: orders, total: 3 } } ] }
+        expect: { status: 200, body: [ { t: msg, sub: s1, seq: 1, data: { table: orders, total: 3 } } ] }
 
   - id: masked-values-are-sent-masked
     kind: protocol

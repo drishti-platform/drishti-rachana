@@ -65,6 +65,26 @@ public final class ProtocolHost {
         throw ProtocolError.of("rdp.table.unknown", 404, "no table '" + name + "'", "table", name);
     }
 
+    /** The mask reason words of every provider, with words for people (PROTOCOL 3.2). */
+    public Map<String, String> maskReasons() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (TableProvider p : providers) {
+            out.putAll(p.maskReasons());
+        }
+        return out;
+    }
+
+    /**
+     * Refuses a subscription that carries {@code asOf} (PROTOCOL 6.4: changes are always of now).
+     *
+     * @throws ProtocolError {@code 422 rdp.asof.live}
+     */
+    public static void refuseAsOf(Object asOf) {
+        if (asOf != null) {
+            throw ProtocolError.of("rdp.asof.live", 422, "changes are of now: a subscription takes no asOf", "operation", "asof");
+        }
+    }
+
     /** A table's schema as the caller sees it. */
     public TableSchema schemaOf(String name, Object caller) {
         return provider(name).schema(name, caller);
@@ -122,6 +142,10 @@ public final class ProtocolHost {
             m.put("tables", base + "/tables");
             m.put("changes", base + "/changes");
             m.put("limits", limits());
+            Map<String, String> reasons = maskReasons();
+            if (!reasons.isEmpty()) {
+                m.put("maskReasons", reasons);                          // PROTOCOL 3.2: the words of every reason this host sends
+            }
             return m;
         }
         if (p.equals("/tables")) {
@@ -164,6 +188,11 @@ public final class ProtocolHost {
     private Map<String, Object> rows(TableProvider pr, String name, Map<String, Object> doc, Map<String, String> params, Object caller) {
         RowQuery.validate(pr.schema(name, caller), doc);
         Map<String, Object> page = pr.rows(name, doc, caller);
+        List<Map<String, Object>> notices = pr.notices(name, caller);
+        if (!notices.isEmpty() && !page.containsKey("notices")) {      // PROTOCOL 11: from the caller's rights and the request, never from rows
+            page = new LinkedHashMap<>(page);
+            page.put("notices", notices);
+        }
         Map<String, Object> out = page;
         if ("objects".equals(params.get("shape")) && doc.get("group") == null && page.get("columns") instanceof List<?> cols
                 && page.get("values") instanceof List<?> vals) {
@@ -227,6 +256,9 @@ public final class ProtocolHost {
         if (q.get("cursor") != null) {
             d.put("cursor", q.get("cursor"));
         }
+        if (q.get("asOf") != null) {
+            d.put("asOf", q.get("asOf"));                              // a time or a position as text (PROTOCOL 6.4)
+        }
         return d;
     }
 
@@ -281,6 +313,7 @@ public final class ProtocolHost {
         private Map<String, Object> sub(Map<String, Object> m, Map<String, Object> out) {
             String id = String.valueOf(m.get("id"));
             String name = String.valueOf(m.get("table"));
+            refuseAsOf(m.get("asOf"));
             TableProvider pr = provider(name);
             String after;
             if (m.get("after") instanceof Map<?, ?> a) {

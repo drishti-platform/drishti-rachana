@@ -11,7 +11,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * The in-memory Data Protocol host (spec/1/data-protocol): named tables held as {@link KeyedRows} in their JSON form, each with its schema,
@@ -37,14 +43,32 @@ public final class MemoryHost implements TableProvider {
     private final Map<String, Table> tables = new LinkedHashMap<>();
     private final List<Consumer<Map<String, Object>>> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    /** One point of a table's history (PROTOCOL 6.4): where its stream stood, when, and the rows then. */
+    private record Point(String epoch, long seq, long millis, List<Map<String, Object>> rows) {
+
+        /** The host's own text for this point: what {@code version.at} says and a reader may send back as a position. */
+        String at() {
+            return "p-" + epoch + "-" + seq;
+        }
+    }
+
     private static final class Table {
         TableSchema schema;
         KeyedRows rows;
         String epoch = "t1";
         long seq;
+        List<Map<String, Object>> notices = List.of();
+        final List<Point> history = new ArrayList<>();                 // only for a table that declares asof or snapshot
         final List<Map<String, Object>> log = new ArrayList<>();
         final List<Subscription> subs = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        boolean keepsHistory() {
+            return schema.can("asof") || schema.can("snapshot");
+        }
     }
+
+    private volatile Map<String, String> maskReasons = Map.of();
+    private volatile LongSupplier clock = System::currentTimeMillis;
 
     /** @param base the base address the host's documents name ({@code /dash/data/v1}); "" for none */
     public MemoryHost(String base) {
@@ -55,18 +79,104 @@ public final class MemoryHost implements TableProvider {
 
     /** Adds or replaces a table: its schema document and rows in JSON form; its stream starts again at {@code {epoch, 0}}. */
     public synchronized void put(Object schema, List<Map<String, Object>> rows, String epoch) {
+        put(schema, rows, epoch, List.of());
+    }
+
+    /** As {@link #put(Object, List, String)}, the table's answers carrying these notices (PROTOCOL 11). */
+    public synchronized void put(Object schema, List<Map<String, Object>> rows, String epoch, List<Map<String, Object>> notices) {
         TableSchema s = TableSchema.of(schema);
         Table t = new Table();
+        t.notices = notices == null ? List.of() : List.copyOf(notices);
         t.schema = s;
         int window = s.doc().get("append") instanceof Map<?, ?> a && a.get("window") instanceof Number w ? w.intValue() : 0;
         t.rows = new KeyedRows(s.key(), rows, window);
         t.epoch = epoch == null ? "t1" : epoch;
         tables.put(s.name(), t);
+        record(t);
     }
 
-    /** Removes every table. */
+    /** Removes every table and every reason word. */
     public synchronized void clear() {
         tables.clear();
+        maskReasons = Map.of();
+    }
+
+    /** The reason words this host's masks use, with words for people (PROTOCOL 3.2); listed in the base document. */
+    public void maskReasons(Map<String, String> words) {
+        maskReasons = words == null ? Map.of() : com.ash.rachana.model.Ordered.copy(words);
+    }
+
+    /** The clock the history's points are stamped with (milliseconds since the epoch); the system clock by default. */
+    public void clock(LongSupplier c) {
+        clock = c == null ? System::currentTimeMillis : c;
+    }
+
+    /** Records the table's current rows as a point of its history (PROTOCOL 6.4); the history is as long as the replay log. */
+    private void record(Table t) {
+        if (!t.keepsHistory()) {
+            return;
+        }
+        List<Map<String, Object>> copy = new ArrayList<>();
+        t.rows.rows().forEach(r -> copy.add(new LinkedHashMap<>(r)));
+        t.history.add(new Point(t.epoch, t.seq, clock.getAsLong(), copy));
+        if (t.history.size() > LOG) {
+            t.history.remove(0);
+        }
+    }
+
+    /**
+     * The point of history an {@code asOf} names (PROTOCOL 6.4): a version {@code {epoch, seq}} (a snapshot), a date (the end of that
+     * date, UTC), an instant, or a position this host handed out.
+     *
+     * @throws ProtocolError {@code 410 rdp.asof.unavailable} for a point the host does not keep
+     */
+    private Point point(Table t, Object asOf) {
+        if (asOf instanceof Map<?, ?> v) {
+            for (Point p : t.history) {
+                if (p.epoch().equals(String.valueOf(v.get("epoch"))) && v.get("seq") instanceof Number n && p.seq() == n.longValue()) {
+                    return p;
+                }
+            }
+            throw unavailable(t, asOf);
+        }
+        String text = String.valueOf(asOf);
+        long at;
+        try {
+            if (text.length() == 10) {
+                LocalDate d = LocalDate.parse(text);
+                at = d.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() - 1;
+                if (d.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() > clock.getAsLong()) {
+                    throw unavailable(t, asOf);
+                }
+                at = Math.min(at, clock.getAsLong());
+            } else {
+                at = text.endsWith("Z") ? Instant.parse(text).toEpochMilli() : OffsetDateTime.parse(text).toInstant().toEpochMilli();
+                if (at > clock.getAsLong()) {
+                    throw unavailable(t, asOf);
+                }
+            }
+        } catch (DateTimeParseException e) {
+            for (Point p : t.history) {
+                if (p.at().equals(text)) {
+                    return p;
+                }
+            }
+            throw unavailable(t, asOf);
+        }
+        Point found = null;
+        for (Point p : t.history) {
+            if (p.epoch().equals(t.epoch) && p.millis() <= at) {
+                found = p;
+            }
+        }
+        if (found == null) {
+            throw unavailable(t, asOf);                                 // before the history this host keeps
+        }
+        return found;
+    }
+
+    private static ProtocolError unavailable(Table t, Object asOf) {
+        return ProtocolError.of("rdp.asof.unavailable", 410, t.schema.name() + " keeps no such point", "table", t.schema.name(), "operation", "asof");
     }
 
     /** Listens to every published change frame (the {@code msg} frames of section 8.2, with {@code epoch}). */
@@ -106,6 +216,7 @@ public final class MemoryHost implements TableProvider {
             if (t.log.size() > LOG) {
                 t.log.remove(0);
             }
+            record(t);
             subs = t.subs;
             for (Subscription s : subs) {
                 s.offer(frame, t.rows.rows());
@@ -277,13 +388,42 @@ public final class MemoryHost implements TableProvider {
         Map<String, Object> v = new LinkedHashMap<>();
         v.put("epoch", t.epoch);
         v.put("seq", t.seq);
+        if (t.schema.can("asof")) {
+            v.put("at", "p-" + t.epoch + "-" + t.seq);                  // PROTOCOL 6.4: the host's own text for this point
+        }
+        return v;
+    }
+
+    private static Map<String, Object> version(Point p) {
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("epoch", p.epoch());
+        v.put("seq", p.seq());
+        v.put("at", p.at());
         return v;
     }
 
     @Override
     public synchronized Map<String, Object> rows(String name, Map<String, Object> query, Object caller) {
         Table t = table(name);
+        if (query.get("asOf") != null) {                                   // PROTOCOL 6.4: validated by the host's routes (the capability)
+            Point p = point(t, query.get("asOf"));
+            Map<String, Object> page = new LinkedHashMap<>(queries.page(t.schema, p.rows(), query, t.epoch, version(p)));
+            if (!(query.get("asOf") instanceof Map)) {
+                page.put("historical", true);
+            }
+            return page;
+        }
         return queries.page(t.schema, t.rows.rows(), query, t.epoch, version(t));
+    }
+
+    @Override
+    public Map<String, String> maskReasons() {
+        return maskReasons;
+    }
+
+    @Override
+    public synchronized List<Map<String, Object>> notices(String name, Object caller) {
+        return table(name).notices;
     }
 
     @Override

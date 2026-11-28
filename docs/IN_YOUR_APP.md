@@ -533,7 +533,8 @@ after a lost connection sends `Last-Event-ID`. A host that cannot replay answers
 
 Types are `string`, `integer`, `decimal`, `number`, `boolean`, `date`, `timestamp`, `list` and the rest of section 3.1. A `decimal`
 travels as text (`"140.00"`) so no digit is lost; aggregates over decimals are exact (34 digits, half to even) on every host. A
-masked value travels as a marker, never as the value (3.2).
+masked value travels as a marker, never as the value (3.2), with a reason word when the host says why (`{"$masked": true, "reason":
+"entitlement"}`); the host lists its words, with words for people, in `maskReasons` of the base document.
 
 ### 4. Implementations
 
@@ -546,9 +547,28 @@ masked value travels as a marker, never as the value (3.2).
 | a desktop web view | the bridge messages of section 12, answered by the host application |
 | the reader in a page | `DataClient` in `js/packages/rachana` (used by `<rachana-view>`) |
 
+A JVM host of your own gives a table's answers through a `TableProvider`: `maskReasons()` lists its reason words and `notices(table,
+caller)` the facts about the caller's scope that every rows and query answer carries (PROTOCOL 11), both derived from the caller's
+rights and never from rows. A live table's `ReaderView` carries the same (`maskReasons`: the reason word of each masked column;
+`notices`); a reason whose word the host has not registered (`LiveTables.maskReasons`) is sent as the plain mask. A table that
+declares `asof` keeps its history and answers `asOf` as a date, an instant or a position it handed out in `version.at`
+(PROTOCOL 6.4); one that does not refuses `asOf` with `rdp.query.unsupported`, naming `asof`. Readers behind a row rule or a mask are
+numbered by their audience: the `seq` of a live table's stream counts only the changes that carry something for them (PROTOCOL 9.1),
+so a change of a row they cannot see is no message, no gap and no empty patch.
+
 ### 5. Checking a host
 
-The `protocol` cases of the conformance suite run against any host that offers the test adapter of section 15:
+The `protocol` cases of the conformance suite run against any host that offers the test adapter of section 15. The command is
+`rachana conformance protocol` (it hands over to the one checker, `tools/conformance/protocol_check.py`, and needs `python3`; the Arrow
+cases need `pyarrow` in it):
+
+```bash
+rachana conformance protocol --base http://127.0.0.1:8080/rdp/v1 [--with-live] [--pending asof,notices]   # your own host
+rachana conformance protocol --reference | --python | --live        # start a reference host and run every case it can
+```
+
+`--pending` names the additions of version 1 your host has not built (`asof`, `mask-reason`, `notices`, `reader-numbering`): their
+cases are reported `pending`, never a pass. The checker can also be run directly:
 
 ```bash
 python3 tools/conformance/protocol_check.py --reference                  # the JVM reference host (build java/ first)
@@ -596,6 +616,7 @@ The CLI is `js/packages/rachana-cli/bin/rachana.js` (no npm dependencies). It ne
 | `rachana studio [folder] ...` | [Rachana Studio](WRITING_SUTRAS.md#rachana-studio) |
 | `rachana lib <command> ...` | [library commands](WRITING_SUTRAS.md#4-rachana-lib) (needs a JVM) |
 | `rachana serve --config <file> [--port n] [--jar file] [--check]` | [the server](IN_YOUR_APP.md#the-rachana-server) (needs a JVM) |
+| `rachana conformance protocol --base <url> [--with-live] [--pending a,b]` | the Data Protocol cases against a host ([checking a host](IN_YOUR_APP.md#5-checking-a-host); needs `python3`) |
 
 A built site needs no server of its own: the page answers the Data Protocol from `data/index.json` and the table files (schema,
 filter, sort, columns, cursor paging; no change stream). Serve the folder with any static web server (a browser does not fetch from

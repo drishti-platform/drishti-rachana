@@ -4,6 +4,7 @@
  */
 package com.ash.rachana.live.spi;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -21,14 +22,28 @@ import com.ash.rachana.model.Ordered;
  * @param redact an in-process redactor (on the row after the masks), or null
  * @param editableColumns the columns this reader may edit (empty: read-only)
  * @param readOnlyReason why the reader may not edit, in words, or null
+ * @param maskReasons the reason word of each masked column ({@code column -> word}, PROTOCOL 3.2): a masked value of that column is
+ *     sent as {@code {"$masked": true, "reason": word}}. A word the host has not registered ({@code LiveTables.maskReasons}) is not sent:
+ *     the plain mask is
+ * @param notices facts about this reader's scope that every rows and query answer carries ({@code [{id, text, tone?}]}, PROTOCOL 11),
+ *     derived from the reader's rights, never from rows
  */
 public record ReaderView(String audience, Object rowFilter, Set<String> maskedColumns, Predicate<Map<String, Object>> rowTest,
-        UnaryOperator<Map<String, Object>> redact, Set<String> editableColumns, String readOnlyReason) {
+        UnaryOperator<Map<String, Object>> redact, Set<String> editableColumns, String readOnlyReason, Map<String, String> maskReasons,
+        List<Map<String, Object>> notices) {
 
     public ReaderView {
         audience = audience == null ? "" : audience;
         maskedColumns = maskedColumns == null ? Set.of() : Ordered.copySet(maskedColumns);
         editableColumns = editableColumns == null ? Set.of() : Ordered.copySet(editableColumns);
+        maskReasons = maskReasons == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(maskReasons));
+        notices = notices == null ? List.of() : List.copyOf(notices);
+    }
+
+    /** A view without reasons or notices. */
+    public ReaderView(String audience, Object rowFilter, Set<String> maskedColumns, Predicate<Map<String, Object>> rowTest,
+            UnaryOperator<Map<String, Object>> redact, Set<String> editableColumns, String readOnlyReason) {
+        this(audience, rowFilter, maskedColumns, rowTest, redact, editableColumns, readOnlyReason, null, null);
     }
 
     /** A reader who sees every row as stored and may edit nothing. */

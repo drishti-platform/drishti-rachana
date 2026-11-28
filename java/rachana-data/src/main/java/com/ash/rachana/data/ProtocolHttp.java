@@ -101,6 +101,12 @@ public final class ProtocolHttp {
     private void stream(HttpExchange x, Map<String, String> q, Object body, Object who) throws IOException {
         long idle = 0;
         Map<?, ?> b = body instanceof Map<?, ?> m ? m : Map.of();
+        try {
+            ProtocolHost.refuseAsOf(b.get("asOf") != null ? b.get("asOf") : q.get("asOf"));     // PROTOCOL 6.4: changes are of now
+        } catch (ProtocolError e) {
+            json(x, e.status(), e.body());
+            return;
+        }
         String table = b.get("table") instanceof String t ? t : q.get("table");
         String after = b.get("after") instanceof String a ? a : q.get("after") != null ? q.get("after") : x.getRequestHeaders().getFirst("Last-Event-ID");
         long every;

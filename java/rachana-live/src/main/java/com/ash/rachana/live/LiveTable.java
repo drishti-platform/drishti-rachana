@@ -69,6 +69,27 @@ final class LiveTable implements LiveStream.Listener {
     final List<Subscription> subs = new CopyOnWriteArrayList<>();
     /** Set once by {@link #expire()}, under the lock: no subscription is taken after it. */
     boolean gone;
+    /**
+     * One audience's numbering of the table's stream (PROTOCOL 9.1 item 2): {@code seq} counts only the changes that carry something for
+     * readers of this audience, so a change of a row outside their scope is no message, no gap and no empty patch. {@code visible} is the
+     * keys of the rows in their scope (so a row leaving it is told); the {@code log} is the frames sent, as numbered for them.
+     */
+    static final class ReaderStream {
+        final String audience;
+        final Predicate<Map<String, Object>> scope;
+        final Set<String> visible = new LinkedHashSet<>();
+        final List<Map<String, Object>> log = new ArrayList<>();
+        long seq;
+
+        ReaderStream(String audience, Predicate<Map<String, Object>> scope) {
+            this.audience = audience;
+            this.scope = scope;
+        }
+    }
+
+    private final Map<String, ReaderStream> numberings = new LinkedHashMap<>();       // by audience; guarded by this
+    /** The numbering each restricted subscription is sent in (a subscription of an unrestricted reader is not here). */
+    final Map<Subscription, ReaderStream> owners = new java.util.concurrent.ConcurrentHashMap<>();
     private final Deque<Object[]> early = new ArrayDeque<>();
     private boolean ready;
     private int epochs;
@@ -199,6 +220,7 @@ final class LiveTable implements LiveStream.Listener {
         }
         subs.forEach(Subscription::close);
         subs.clear();
+        owners.clear();
     }
 
     // ---- the stream ------------------------------------------------------------------------------------------------
@@ -261,6 +283,8 @@ final class LiveTable implements LiveStream.Listener {
         epoch = "e" + (++epochs);
         seq = 0;
         log.clear();
+        numberings.clear();
+        owners.clear();
         Map<String, Object> gap = new LinkedHashMap<>();
         gap.put("t", "gap");
         gap.put("topic", "rdp." + spec.name());
@@ -347,9 +371,128 @@ final class LiveTable implements LiveStream.Listener {
         if (overlay != null) {
             overlay.changed();
         }
-        for (Subscription s : subs) {
-            s.offer(frame, this::current);
+        Map<ReaderStream, Map<String, Object>> numbered = new java.util.IdentityHashMap<>();
+        for (ReaderStream rs : numberings.values()) {
+            Map<String, Object> mine = forReader(rs, frame);
+            if (mine != null) {
+                numbered.put(rs, mine);
+            }
         }
+        for (Subscription s : subs) {
+            ReaderStream rs = owners.get(s);
+            if (rs == null) {
+                s.offer(frame, this::current);
+            } else if (numbered.containsKey(rs)) {
+                s.offer(numbered.get(rs), this::current);            // numbered for the reader, and only when it carries something for them
+            }
+        }
+    }
+
+    /**
+     * The frame as one audience is sent it (PROTOCOL 9.1): null when it changes nothing in their scope (a row outside it, before and
+     * after), else the same patch under the audience's next {@code seq}. Under the lock, in table order.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> forReader(ReaderStream rs, Map<String, Object> frame) {
+        Map<String, Object> patch = (Map<String, Object>) frame.get("data");
+        boolean meaningful = patch.get("reset") != null;
+        Set<String> touched = new LinkedHashSet<>();
+        for (Object k : patch.get("remove") instanceof List<?> l ? l : List.of()) {
+            touched.add(KeyedRows.keyText(k));
+        }
+        for (String op : List.of("update", "add")) {
+            for (Object r : patch.get(op) instanceof List<?> l ? l : List.of()) {
+                touched.add(keys.keyOf((Map<String, Object>) r));
+            }
+        }
+        for (String k : touched) {
+            Map<String, Object> row = current(k);
+            if (row != null && rs.scope.test(row)) {
+                rs.visible.add(k);
+                meaningful = true;
+            } else if (rs.visible.remove(k)) {
+                meaningful = true;
+            }
+        }
+        if (!meaningful) {
+            return null;
+        }
+        rs.seq++;
+        Map<String, Object> mine = new LinkedHashMap<>(frame);
+        mine.put("seq", rs.seq);
+        rs.log.add(mine);
+        if (rs.log.size() > options.log()) {
+            rs.log.remove(0);
+        }
+        return mine;
+    }
+
+    /**
+     * The numbering of a restricted reader's audience (made on its first read: it starts at {@code seq} 0 in this epoch, holding the keys
+     * of the rows in its scope now). An unrestricted reader has no numbering of its own: it is sent the table's.
+     */
+    synchronized ReaderStream numbering(LiveTables.Reader r) {
+        return numberings.computeIfAbsent(r.audience(), a -> {
+            ReaderStream rs = new ReaderStream(a, r.scope());
+            rows.forEach((k, row) -> {
+                if (r.scope().test(row.row())) {
+                    rs.visible.add(k);
+                }
+            });
+            return rs;
+        });
+    }
+
+    /** The position a reader's answer is a snapshot of, in the reader's own numbering (PROTOCOL 9.1 item 2); the table's for an unrestricted one. */
+    synchronized Map<String, Object> version(LiveTables.Reader r) {
+        if (r.unrestricted()) {
+            return version();
+        }
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("epoch", epoch);
+        v.put("seq", numbering(r).seq);
+        return v;
+    }
+
+    /** The rows held and the reader's position, read together (one moment). */
+    synchronized Object[] heldWithVersion(LiveTables.Reader r) {
+        return new Object[] {held(), version(r)};
+    }
+
+    /** The frames after a position in a restricted reader's numbering, or one {@code gap} frame (as {@link #changes}). */
+    synchronized List<Map<String, Object>> changes(ReaderStream rs, String after) {
+        String e = epoch;
+        long s = 0;
+        if (after != null && !after.isEmpty()) {
+            int colon = after.lastIndexOf(':');
+            if (colon < 0) {
+                throw ProtocolError.of("rdp.query.invalid", 422, "after is <epoch>:<seq>");
+            }
+            e = after.substring(0, colon);
+            try {
+                s = Long.parseLong(after.substring(colon + 1));
+            } catch (NumberFormatException x) {
+                throw ProtocolError.of("rdp.query.invalid", 422, "after is <epoch>:<seq>");
+            }
+        }
+        long first = rs.log.isEmpty() ? rs.seq + 1 : (long) rs.log.get(0).get("seq");
+        if (!e.equals(epoch) || s > rs.seq || s + 1 < first) {
+            Map<String, Object> gap = new LinkedHashMap<>();
+            gap.put("t", "gap");
+            gap.put("topic", "rdp." + spec.name());
+            gap.put("stream", "rdp." + spec.name());
+            gap.put("epoch", epoch);
+            gap.put("seq", rs.seq);
+            gap.put("recoverable", false);
+            return List.of(gap);
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> f : rs.log) {
+            if ((long) f.get("seq") > s) {
+                out.add(f);
+            }
+        }
+        return out;
     }
 
     /** Delivers what the subscriptions hold (outside the lock). */

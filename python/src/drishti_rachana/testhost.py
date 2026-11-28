@@ -68,9 +68,11 @@ class TestHost:
                 doc = json.loads(body or b"{}")
                 if rel == "/_test/fixture":
                     outer.host.tables.clear()
+                    outer.host.mask_reasons = dict(doc.get("maskReasons") or {})
                     outer._reset_bridge()
                     s = doc.get("schema") or {}
-                    outer.host.add_table(s.get("name") or doc.get("name"), list(doc.get("rows") or []), s.get("key"), s.get("title"), schema=s, epoch="t1")
+                    outer.host.add_table(s.get("name") or doc.get("name"), list(doc.get("rows") or []), s.get("key"), s.get("title"), schema=s, epoch="t1",
+                                         notices=doc.get("notices"))
                     return self._send(204)
                 if rel == "/_test/patch":
                     outer.host.publish(doc["table"], doc)
