@@ -90,7 +90,10 @@
         "cursor": { "type": ["string", "null"] },
         "offset": { "type": "integer", "minimum": 0, "description": "Only when can has offset; not with cursor." },
         "group": { "$ref": "#/$defs/group" },
-        "asOf": { "type": ["object", "null"], "description": "A version {epoch, seq} to read at; only when can has snapshot." },
+        "asOf": {
+          "description": "PROTOCOL.md 6.4: a version {epoch, seq} the reader was sent (can: snapshot), or text (can: asof): a date, a timestamp with Z or an offset, or an opaque position the host handed out as version.at.",
+          "anyOf": [ { "type": "null" }, { "$ref": "schema.json#/$defs/version" }, { "type": "string", "minLength": 1, "maxLength": 256 } ]
+        },
         "params": { "type": "object", "description": "Host-defined named parameters." }
       }
     }

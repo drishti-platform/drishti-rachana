@@ -1,6 +1,8 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana Data Protocol, version 1
 
+**Status: approved.** This text and its schemas are the normative Data Protocol v1; it changes only as section 14 allows.
+
 The decisions behind it are in [Rachana Data Protocol v1: decisions](#rachana-data-protocol-v1-decisions) at the end of this text. The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Section 8.2 follows the events wire protocol v1.
 
 The machine-readable forms are JSON Schemas (draft 2020-12) in this folder: [schema.json](data-protocol/schema.json) (table schema, base
@@ -28,16 +30,18 @@ separator, at most 128 characters. The schema document ([schema.json](data-proto
 | `key` | | column names, in key order; unique per row; required for live tables (section 8) |
 | `rows` | | the row count, when cheap |
 | `can` | | capabilities (below) |
-| `version` | | `{ epoch, seq }`: the position in the change stream the schema was read at |
+| `version` | | `{ epoch, seq, at? }`: the position in this reader's change stream the schema was read at (section 9.1); `at` names the point of the host's history an answer read (section 6.4) |
 | `limits` | | this table's limits (section 13) |
 | `append` | | `{ window }`: an append-only table (section 8.6) |
 
 A **column**: `name` and `type` (required); `nullable` (default true), `label`, `fmt` (a Rachana format name), `unit`, `scale`
 (decimal), `grain` (date: `day`, `month`, `quarter`, `year`), `items` (list: the element type), `hint`, `masked` (the whole
-column is masked for this reader). A `list` column MUST give `items`.
+column is masked for this reader), `maskReason` (with `masked`: the reason word of every cell of the column, section 3.2). A `list`
+column MUST give `items`.
 
 `can` values: `page` (cursor paging), `offset`, `sort`, `filter`, `group` (aggregation push-down), `count` (an exact `total` is
-cheap), `snapshot` (consistent paging and `asOf`), `arrow`, `arrow.lz4`, `changes`, `changes.filter`, `replay`, and for a live table
+cheap), `snapshot` (consistent paging: `asOf` with a version), `asof` (reading as of a time or a host position, section 6.4), `arrow`,
+`arrow.lz4`, `changes`, `changes.filter`, `replay`, and for a live table
 (section 16) `changes.window`, `write` and `narrow`. A reader MUST NOT
 use a capability the table does not declare; a table with none is read whole.
 
@@ -73,9 +77,18 @@ an aggregate reads are those of its own group, and for `totals` every row after 
 
 ### 3.2 Masked values
 
-A value the reader may not see is, in JSON, `{ "$masked": true }` (in any column of any type), and in Arrow a null slot plus a
-`<name>$masked` boolean column (true where masked). Masked is distinct from null. A column with `masked: true` in the schema is
-masked in every row. A host MUST apply masks before values leave it (section 11).
+A value the reader may not see is, in JSON, `{ "$masked": true }` (in any column of any type), or `{ "$masked": true, "reason":
+"<word>" }` when the host says why. In Arrow it is a null slot plus a `<name>$masked` boolean column (true where masked; field
+metadata `rachana.masked` = `<name>`) and, when the host gives reasons, a `<name>$reason` column (Dictionary(Utf8); the reason where
+the cell is masked with one, null elsewhere; field metadata `rachana.reason` = `<name>`). Masked is distinct from null. A column with
+`masked: true` in the schema is masked in every row, and its `maskReason`, when given, is the reason of every cell. A host MUST
+apply masks before values leave it (section 11).
+
+**Reason words.** A reason is one word the host chooses (letters, digits, `-` and `_`, at most 64 characters) and lists in
+`maskReasons` of the base document (section 4) with words for people: `{ "<word>": "<words>" }`. The protocol names no reason word.
+A host MUST NOT send a reason it does not list. A reason says why this reader may not see the value, decided from the reader's
+rights; it never says or depends on what the value is. A reader shows a reason it does not know, and a mask without one, as the
+plain mask. A reason is never part of a key, an order, a filter, a group or a total (section 11).
 
 ## 4. HTTP resources
 
@@ -83,7 +96,7 @@ All under a base address `{base}` the host chooses. A host SHOULD answer with `C
 
 | Method and path | Returns |
 |---|---|
-| `GET {base}` | the base document: `{ "protocol": "rdp", "v": 1, "tables": "{base}/tables", "changes": "{base}/changes", "limits": {…} }` (`schema.json#/$defs/base`) |
+| `GET {base}` | the base document: `{ "protocol": "rdp", "v": 1, "tables": "{base}/tables", "changes": "{base}/changes", "limits": {…}, "maskReasons"?: {…} }` (`schema.json#/$defs/base`; `maskReasons`: section 3.2) |
 | `GET {base}/tables` | `{ "tables": [ { name, title?, key?, rows?, can? } … ] }`, only the tables **this caller** may read (`schema.json#/$defs/catalogue`) |
 | `GET {base}/tables/{name}` | the schema document (section 2) |
 | `GET {base}/tables/{name}/rows` | rows (section 5); query parameters below |
@@ -91,7 +104,8 @@ All under a base address `{base}` the host chooses. A host SHOULD answer with `C
 | `GET` or `POST {base}/changes` | the minimal change stream (section 8.2) |
 
 Query parameters of `rows`: `limit`, `cursor`, `offset`, `sort` (`-revenue,region`: a `-` prefix is descending), `columns`
-(comma separated), `shape` (`columns`, the default, or `objects`), `schema` (`true`: include the schema document). A host that
+(comma separated), `shape` (`columns`, the default, or `objects`), `schema` (`true`: include the schema document), `asOf` (a time
+or a position as text, section 6.4). A host that
 does not declare `sort` and receives `sort` MUST answer `rdp.query.unsupported` (naming `sort`); it MUST NOT ignore it.
 The same holds for `offset`, `filter` and `group`, as a parameter of `rows` or in a query document (section 6): a host that does
 not declare the capability answers `422 rdp.query.unsupported` with `operation` naming it (`offset`, `filter`, `group`) and reads
@@ -108,13 +122,14 @@ The answer ([page.json](data-protocol/page.json)) has `table` and exactly one ro
 
 A reader MUST accept both. Other fields: `version` (the change-stream position this answer is a snapshot of, section 8.3),
 `total` (when `count` is cheap, otherwise absent), `next` (an opaque cursor; absent on the last page), `totals` (section 6.3),
-`schema` (when asked). With no `columns` parameter the answer carries every column of the schema, in schema order.
+`schema` (when asked), `notices` (section 11), `historical` (`true` when the answer reads an earlier point, section 6.4). With no `columns` parameter the answer carries every column of the schema, in schema order.
 
 ### 5.2 Arrow IPC
 
 `Accept: application/vnd.apache.arrow.stream` returns an Arrow IPC **stream**: the schema message, then record batches of at most
 65,536 rows. Protocol facts travel as schema metadata ([page.json](data-protocol/page.json) `arrowSchemaMetadata`): `rachana.table`,
-`rachana.key` (JSON text of the key list), `rachana.epoch`, `rachana.seq`, `rachana.total`, `rachana.next`. Per-field metadata:
+`rachana.key` (JSON text of the key list), `rachana.epoch`, `rachana.seq`, `rachana.at`, `rachana.historical` (`true`),
+`rachana.total`, `rachana.next`, `rachana.notices` (JSON text of the list). Per-field metadata:
 `rachana.type` (when the Arrow type is not enough), `rachana.fmt`, `rachana.label`, `rachana.unit`. Compression is none or
 LZ4 frame (`can` has `arrow.lz4`); a reader MUST NOT require zstd. Paging uses the same `cursor`; `rachana.next` carries the next
 one. Decimals and 64-bit integers MUST be read without loss. A host that does not declare `arrow` and is asked for it answers `406`
@@ -134,7 +149,7 @@ runtime never holds the table. A runtime MUST say so ("this needs a server table
 ## 6. Query
 
 `POST {base}/tables/{name}/query` takes a **query document** ([filter.json](data-protocol/filter.json) `$defs/query`), all fields optional:
-`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf`, `params`. The answer has the form of section 5 (by
+`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `params`. The answer has the form of section 5 (by
 `Accept`). A host MUST answer `rdp.query.invalid` for a document that does not validate and `rdp.column.unknown` for a column the
 table lacks (also inside `filter`, `sort` and `group`).
 
@@ -161,6 +176,28 @@ with `offset` in `can` also accepts `offset` (not together with `cursor`); witho
 other `agg` needs `col`. Over no value (no row, or every cell of `col` null) `sum` is `0` (`"0"` for a decimal column) and `count`
 and `distinct` are `0`; every other `agg` is `null`. The answer's columns are the `by` columns then each value's `name`. With `totals: true` the answer has
 `totals`: `{ name: value }` over all rows after `filter`. A runtime never sums what it was not sent in full.
+
+### 6.4 Reading as of a time or a position
+
+`asOf` names the point of the table's history to read:
+
+| `asOf` | Needs in `can` | Reads |
+|---|---|---|
+| a version `{ epoch, seq }` the reader was sent | `snapshot` | the same snapshot again (consistent paging) |
+| a date (`yyyy-mm-dd`) or a timestamp with `Z` or an offset (3.1) | `asof` | the rows as they were at the end of that date in the host's calendar, or at that instant |
+| any other text: a **position** | `asof` | the point the host named by that text, which it handed out as `version.at`; opaque to the reader |
+
+`rows` takes the text forms as the `asOf` parameter. An answer read with a time or a position carries `historical: true` and
+`version.at`, the host's own text for the point it read (the reader may send it back as a position); its `epoch` and `seq` are those
+of that point. Every rule of sections 5 to 7 and 11 holds for a historical answer: paging (a cursor keeps its `asOf`), sorting,
+filtering, grouping, masks and notices. **Rights are today's:** the rows as they were, seen with the reader's rights as they are now;
+a historical read never shows what the reader may not see today.
+
+A host without `asof` that receives a text `asOf` answers `422 rdp.query.unsupported` with `operation: asof` and reads nothing; it
+MUST NOT answer the current rows. A time or a position the host does not keep (before its history, after now, or a position it never
+handed out) is `410 rdp.asof.unavailable`. Changes are always of now: a subscription that carries `asOf` (in `meta`, the bridge `sub`
+or the body of `POST {base}/changes`) is refused with `422 rdp.asof.live`. A reader that shows a historical answer subscribes to
+nothing and offers no write or action on it.
 
 ## 7. The filter syntax tree
 
@@ -242,7 +279,7 @@ protocol fixes only these conventions ([patch.json](data-protocol/patch.json) `$
 | Convention | Value |
 |---|---|
 | topic of a table | `rdp.<table>`; each dot-separated part of the table name is one topic segment (a part with characters outside the topic grammar is encoded as one segment by the events protocol's `segment` rule) |
-| stream | the topic (one numbering per table) |
+| stream | the topic, numbered for the subscription's reader (section 9.1): every reader has its own numbering of the table's stream, also in the minimal SSE form |
 | message `kind` | `rows` |
 | message `key` | absent (a patch is not conflated by the transport; section 8.4) |
 | message `data` | the patch of section 8.1 |
@@ -259,7 +296,7 @@ the table's current one with the `gap` frame.
 
 ### 8.3 Snapshot, resume and gaps
 
-1. The reader reads the rows; the answer's `version` is `{epoch, seq}`.
+1. The reader reads the rows; the answer's `version` is `{epoch, seq}`, in that reader's numbering (section 9.1).
 2. It subscribes to `rdp.<table>` with `after: { "<stream>": { epoch, seq } }`.
 3. `subd.recovered: true`: every message after `after` follows; the reader applies each in order.
 4. A message whose `seq` is not above the last applied is dropped. A message whose `seq` is more than one above is a gap.
@@ -279,7 +316,8 @@ reader takes `first` as its start for the rules of 8.3, so a merged message is n
 
 ### 8.5 Order and consistency
 
-Messages of one table are applied in `seq` order and never out of order across epochs. A snapshot and a patch stream are
+Messages of one stream are applied in `seq` order and never out of order across epochs. A subscription's own `filter` or `window`
+does not change its numbering: a message that carries nothing for them is sent as a patch without rows (section 16). A snapshot and a patch stream are
 consistent when the host's snapshot `version` is exact: a host MUST NOT report a `version` newer than the rows it sends.
 
 ### 8.6 Appending tables
@@ -294,6 +332,26 @@ stores none. A stream's token comes from a host callback (section 8.2). Authoris
 what the caller may read; rows are filtered and fields masked **for that caller**, also in subscriptions. A runtime calls only the
 configured `{base}` and addresses on the host's allow-list (default: the same origin); a Sutra cannot introduce an origin. Knowing a
 table's name grants nothing. A host that must not leak a table's existence answers `rdp.table.unknown` instead of `rdp.forbidden`.
+
+### 9.1 Noninterference
+
+What a reader is sent depends only on the rows they may see (their scope, with masks applied) and on what they asked. A row outside
+their scope, its changes and its existence change nothing they are sent:
+
+1. **Counts and pages.** `total`, a table's `rows` (catalogue and schema), `totals`, group values and counts, page boundaries, the
+   order of rows and `next` cursors are computed over the reader's rows only. A cursor never encodes a row outside the scope.
+2. **Numbering.** A table's change stream is numbered per reader: `seq` counts only the messages that carry something for this
+   reader, so a change of a row outside their scope is no message for them, no gap and no empty patch. The `version` of every answer
+   and the positions of `after` are in that numbering; the `epoch` is the table's. Readers with the same scope and masks may share
+   one numbering.
+3. **Refusals.** A key, change or table outside the scope is answered as one that does not exist (`rdp.table.unknown`), with the same
+   words.
+4. **Notices and masks.** Notices are derived from the reader's rights and the request, never from rows (section 11); a masked value
+   never picks, orders, filters, groups or counts a row.
+
+So two readers whose scopes hold the same rows with the same masks are sent the same answers and the same messages, field by field,
+whatever else the table holds; only texts the host makes per request (a cursor's text, a subscription id, a message's `time`) may
+differ. How long an answer takes is outside the protocol.
 
 ## 10. Errors
 
@@ -323,6 +381,8 @@ the events protocol's `err` frame with the same `code` and the words in `detail`
 | `rdp.write.forbidden` | 403 | a write refused: the site switch is off, no right, a column not editable; the reason in words | read-only |
 | `rdp.write.conflict` | 409 | a write on an old version, `current: { version, by, at }`; or a change id used again for other content, `reused: true` (section 16) | re-read the row; a reused id: a new id |
 | `rdp.write.invalid` | 422 | a write breaking a field rule; `fields: [{ column, rule, message }]` | show the rules |
+| `rdp.asof.unavailable` | 410 | an `asOf` time or position the host does not keep (section 6.4) | `error`; read now or choose another point |
+| `rdp.asof.live` | 422 | a subscription that carries `asOf` (section 6.4) | not live |
 
 **The `fields` of `rdp.write.invalid`**: each `{ column, rule, message }`. For a value that breaks the declaration's rules `column`
 names the column and `rule` is `required` (no value where one is required), `value` (a value its field refuses: its type, `min`,
@@ -346,7 +406,15 @@ refusal is `RCH-9161`. The other codes are panel states, not problems of the Sut
 
 A host MUST remove or tag a value the caller may not see **before it leaves the host**: in rows, `totals`, patches, Arrow and the
 bridge alike. It MUST NOT compute `filter`, `sort`, `group` or `totals` over a masked column (`rdp.forbidden`), since that would
-reveal order or content. A reader shows a masked value as a mask and never infers it. A masked cell in a patch has the same tag.
+reveal order or content. A reader shows a masked value as a mask and never infers it. A masked cell in a patch has the same tag,
+with its reason when the host gives one (3.2).
+
+**Notices.** A rows or query answer MAY carry `notices`: `[{ id, text, tone? }]`, facts about the reader's scope that the answer is
+subject to (for example that it counts only the rows the reader may see). A notice is derived from the reader's rights and the
+request, never from the rows: the same reader with the same request is sent the same notices whatever the table holds. `id` is a
+stable word the host chooses (letters, digits, `-` and `_`); `text` is words for people and never holds a row value; `tone` is
+`muted` (the default), `ok`, `warn` or `bad`. A reader shows each notice once with what it read and infers nothing from it. The
+protocol names no notice.
 
 ## 12. The in-process bridge
 
@@ -356,7 +424,7 @@ message channel. Every message is a JSON object `{ "rdp": 1, "t": …}` ([bridge
 | Direction | `t` | Fields | Meaning |
 |---|---|---|---|
 | view → host | `hello` | `client`, `v` | first message; answered by `welcome` |
-| host → view | `welcome` | `v`, `can?`, `limits?` | |
+| host → view | `welcome` | `v`, `can?`, `limits?`, `maskReasons?` | `maskReasons` as in the base document (3.2) |
 | view → host | `tables`, `schema`, `rows`, `query` | `id`, `table` (not for `tables`), `body?`, `accept?` | a request. `body` is the query-parameter object for `rows` and the query document for `query` |
 | host → view | `res` | `re`, `body` or `error` | exactly one answer per request, `body` as the HTTP answer of sections 4 to 6, `error` the error object of section 10 |
 | host → view | `res.arrow` | `re`, `buffer` | Arrow IPC bytes (base64 in JSON; a platform with transferable buffers uses them in the same field) |
@@ -527,7 +595,7 @@ optional }`. Otherwise the tray is read only (`405`).
 one `gap` frame with `recoverable: false` and `expired: true`, and from then on a read, write or subscription of the name is `404
 rdp.table.unknown` with `expired: true` (run what made it again), never a row held before, until the name is declared again.
 
-**Readers.** Every page, total, patch and change is the reader's: rows outside their scope are never counted, shown or sent;
+**Readers.** Every page, total, patch and change is the reader's, numbered for them (9.1): rows outside their scope are never counted, shown or sent;
 masked values are `{ "$masked": true }` and never pick, order or filter a row. The rights are the host's alone.
 
 ## Rachana Data Protocol v1: decisions
@@ -584,6 +652,25 @@ A host that makes tables of its own (a search's result) takes them out with `Liv
 A reader learns it the protocol's way: its stream ends with a `gap` that cannot be recovered (`expired: true`), and reading again is
 `404 rdp.table.unknown` with `expired: true`, never a row held before. The engine remembers the last ten thousand names taken away to
 say "expired" rather than "unknown"; beyond that a name is simply unknown, which is still never a stale result.
+
+### Noninterference is a numbering per reader
+
+A reader behind a row rule must not learn that hidden rows exist or changed. With one numbering per table, a change of a hidden row
+left a hole in that reader's `seq`, which reads as a gap (a resync loop, and a signal); an empty patch in its place is the same
+signal. So the numbering, like counts, cursors and refusals, is the reader's own. A host may share one numbering among readers of the
+same scope; the epoch stays the table's, since an epoch says nothing about rows.
+
+### `asOf` is a time or an opaque position
+
+A host's history may be addressed by time (a date, an instant) or by its own positions (a log offset, a clock value); the protocol
+reads either and interprets neither: a position is the host's text, handed out as `version.at` and sent back unchanged. Historical
+answers are marked so a painter offers no action on them, and they are always read with today's rights. A subscription is of now, so
+it never takes `asOf`.
+
+### A mask says why, never what
+
+A mask's reason and a notice are the host's words, listed by the host (`maskReasons`) and decided from the reader's rights. Neither
+may carry or depend on a hidden value or on rows outside the scope, so showing them reveals nothing a mask hides.
 
 ### Deliberately not in v1
 

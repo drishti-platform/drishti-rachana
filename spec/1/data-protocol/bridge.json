@@ -25,7 +25,8 @@
       "type": "object", "required": ["rdp", "t", "v"],
       "properties": {
         "rdp": { "const": 1 }, "t": { "const": "welcome" }, "v": { "const": 1 },
-        "can": { "$ref": "schema.json#/$defs/can" }, "limits": { "$ref": "schema.json#/$defs/limits" }
+        "can": { "$ref": "schema.json#/$defs/can" }, "limits": { "$ref": "schema.json#/$defs/limits" },
+        "maskReasons": { "$ref": "schema.json#/$defs/maskReasons" }
       }
     },
     "request": {

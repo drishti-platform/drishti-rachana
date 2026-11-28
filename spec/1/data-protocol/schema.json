@@ -44,6 +44,7 @@
         "items": { "$ref": "#/$defs/columnType", "description": "Element type; list only." },
         "hint": { "type": "string" },
         "masked": { "type": "boolean", "description": "The whole column is masked for this reader." },
+        "maskReason": { "$ref": "#/$defs/reasonWord", "description": "With masked: the reason of every cell of the column (section 3.2)." },
         "heavy": { "type": "boolean", "description": "A live table (section 16): never in a list page or a patch; read by fetching one row by key." }
       },
       "allOf": [
@@ -53,11 +54,13 @@
     "can": {
       "type": "array", "uniqueItems": true,
       "items": { "enum": ["page", "offset", "sort", "filter", "group", "count", "snapshot", "arrow", "arrow.lz4", "changes", "changes.filter", "replay",
-                         "changes.window", "write", "narrow"] }
+                         "changes.window", "write", "narrow", "asof"] }
     },
     "version": {
+      "description": "A position in this reader's numbering of the table's stream (section 9.1); at: the host's own text for the point of its history an answer read (section 6.4), which the reader may send back as asOf.",
       "type": "object", "required": ["epoch", "seq"],
-      "properties": { "epoch": { "type": "string", "minLength": 1, "maxLength": 64 }, "seq": { "type": "integer", "minimum": 0 } }
+      "properties": { "epoch": { "type": "string", "minLength": 1, "maxLength": 64 }, "seq": { "type": "integer", "minimum": 0 },
+                      "at": { "type": "string", "minLength": 1, "maxLength": 256 } }
     },
     "limits": {
       "type": "object",
@@ -101,7 +104,20 @@
       }
     },
     "append": { "type": "object", "required": ["window"], "properties": { "window": { "type": "integer", "minimum": 1 } } },
-    "maskedValue": { "type": "object", "required": ["$masked"], "properties": { "$masked": { "const": true } }, "additionalProperties": false },
+    "maskedValue": {
+      "description": "A value the reader may not see (section 3.2), with the host's reason when it gives one.",
+      "type": "object", "required": ["$masked"], "properties": { "$masked": { "const": true }, "reason": { "$ref": "#/$defs/reasonWord" } }, "additionalProperties": false
+    },
+    "reasonWord": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "description": "A mask reason or a notice id: one word the host chooses (section 3.2, 11)." },
+    "maskReasons": {
+      "description": "The host's mask reasons (section 3.2): each word with the words people read. The protocol names none.",
+      "type": "object", "propertyNames": { "$ref": "#/$defs/reasonWord" }, "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "notice": {
+      "description": "A fact about the reader's scope an answer is subject to (section 11): derived from the reader's rights and the request, never from rows.",
+      "type": "object", "required": ["id", "text"],
+      "properties": { "id": { "$ref": "#/$defs/reasonWord" }, "text": { "type": "string", "minLength": 1 }, "tone": { "enum": ["muted", "ok", "warn", "bad"], "default": "muted" } }
+    },
     "tableSummary": {
       "type": "object", "required": ["name"],
       "properties": {
@@ -121,7 +137,8 @@
       "properties": {
         "protocol": { "const": "rdp" }, "v": { "const": 1 },
         "tables": { "type": "string" }, "changes": { "type": "string" },
-        "limits": { "$ref": "#/$defs/limits" }
+        "limits": { "$ref": "#/$defs/limits" },
+        "maskReasons": { "$ref": "#/$defs/maskReasons" }
       }
     }
   }

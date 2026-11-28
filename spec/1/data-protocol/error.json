@@ -11,7 +11,8 @@
     "code": {
       "enum": ["rdp.auth.required", "rdp.forbidden", "rdp.table.unknown", "rdp.column.unknown", "rdp.query.invalid", "rdp.query.unsupported",
                "rdp.cursor.invalid", "rdp.limit.rows", "rdp.limit.time", "rdp.limit.rate", "rdp.table.no-key", "rdp.unavailable", "rdp.internal",
-               "rdp.query.narrow", "rdp.write.unsupported", "rdp.write.forbidden", "rdp.write.conflict", "rdp.write.invalid"]
+               "rdp.query.narrow", "rdp.write.unsupported", "rdp.write.forbidden", "rdp.write.conflict", "rdp.write.invalid",
+               "rdp.asof.unavailable", "rdp.asof.live"]
     },
     "error": {
       "type": "object", "required": ["code", "message"],
