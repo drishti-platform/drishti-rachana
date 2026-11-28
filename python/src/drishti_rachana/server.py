@@ -13,8 +13,10 @@ from __future__ import annotations
 import json
 import queue
 import threading
+import time
 import uuid
 import zlib
+import datetime
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal, InvalidOperation
 from typing import Any, Callable, Iterable, Iterator, Optional
@@ -26,7 +28,7 @@ from .subscription import Subscription
 PAGE_ROWS = 10000
 _STATUS = {"rdp.auth.required": 401, "rdp.forbidden": 403, "rdp.table.unknown": 404, "rdp.column.unknown": 422,
            "rdp.query.invalid": 422, "rdp.query.unsupported": 422, "rdp.cursor.invalid": 410, "rdp.table.no-key": 422,
-           "rdp.internal": 500}
+           "rdp.internal": 500, "rdp.asof.unavailable": 410, "rdp.asof.live": 422}
 
 
 @dataclass
@@ -73,6 +75,60 @@ class _Table:
         self.lock = threading.RLock()
         self.subs: list[Subscription] = []
         self.overlay: Optional[dict[str, dict]] = None      # rows after patches, by key text
+        self.notices: list[dict] = []                       # carried by every rows and query answer (PROTOCOL 11)
+        self.history: list[tuple[str, int, float, list[dict]]] = []   # (epoch, seq, millis, rows): points for asOf (PROTOCOL 6.4)
+        self.clock: Callable[[], float] = lambda: time.time() * 1000
+
+    def keeps_history(self) -> bool:
+        return any(c in self.schema().get("can", []) for c in ("asof", "snapshot"))
+
+    @staticmethod
+    def at_of(epoch: str, seq: int) -> str:
+        """The host's own text for a point: what ``version.at`` says and a reader may send back as a position."""
+        return f"p-{epoch}-{seq}"
+
+    def record(self) -> None:
+        """Records the table's current rows as a point of its history (PROTOCOL 6.4)."""
+        if self.keeps_history():
+            self.history.append((self.epoch, self.seq, self.clock(), [dict(r) for r in self.snapshot()]))
+            del self.history[:-10000]
+
+    def point(self, as_of: Any) -> tuple[str, int, float, list[dict]]:
+        """The point of history an ``asOf`` names: a version ``{epoch, seq}``, a date (the end of that date, UTC), an instant or a
+        position this host handed out; ``rdp.asof.unavailable`` for a point it does not keep."""
+        def unavailable() -> ProtocolError:
+            return ProtocolError("rdp.asof.unavailable", f"{self.name} keeps no such point", table=self.name, operation="asof")
+        if isinstance(as_of, dict):
+            for p in self.history:
+                if p[0] == str(as_of.get("epoch")) and p[1] == as_of.get("seq"):
+                    return p
+            raise unavailable()
+        text, now = str(as_of), self.clock()
+        try:
+            if len(text) == 10:
+                d = datetime.date.fromisoformat(text)
+                start = datetime.datetime(d.year, d.month, d.day, tzinfo=datetime.timezone.utc).timestamp() * 1000
+                if start > now:
+                    raise unavailable()
+                at = min(start + 86_400_000 - 1, now)
+            else:
+                at = datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() * 1000
+                if datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).tzinfo is None:
+                    raise ValueError(text)
+                if at > now:
+                    raise unavailable()
+        except ValueError:
+            for p in self.history:
+                if self.at_of(p[0], p[1]) == text:
+                    return p
+            raise unavailable() from None
+        found = None
+        for p in self.history:
+            if p[0] == self.epoch and p[2] <= at:
+                found = p
+        if found is None:
+            raise unavailable()
+        return found
 
     def rows(self) -> list[dict]:
         if self.overlay is not None:
@@ -109,6 +165,7 @@ class _Table:
             del self.log[:-1000]
             frame = {"t": "msg", "topic": f"rdp.{self.name}", "stream": f"rdp.{self.name}", "epoch": self.epoch, "kind": "rows",
                      "seq": self.seq, "data": data}
+            self.record()
             subs = list(self.subs)
             for s in subs:
                 s.offer(frame, list(ov.values()))
@@ -135,7 +192,7 @@ class _Table:
     def schema(self) -> dict:
         rows = self.rows()
         if self.declared is not None:
-            d = {**self.declared, "name": self.name, "rows": len(rows), "version": {"epoch": self.epoch, "seq": self.seq}}
+            d = {**self.declared, "name": self.name, "rows": len(rows), "version": self.version()}
             d.setdefault("limits", {"pageRows": PAGE_ROWS})
             d.setdefault("can", ["page", "sort", "filter", "offset", "count", "group"])
             d["columns"] = [c if isinstance(c, dict) else {"name": c, "type": "string"} for c in d.get("columns", [])]
@@ -152,9 +209,14 @@ class _Table:
             d["title"] = self.title
         if self.key:
             d["key"] = self.key
-        d.update(columns=cols, rows=len(rows), can=can, version={"epoch": self.epoch, "seq": self.seq},
-                 limits={"pageRows": PAGE_ROWS})
+        d.update(columns=cols, rows=len(rows), can=can, version=self.version(), limits={"pageRows": PAGE_ROWS})
         return d
+
+    def version(self) -> dict:
+        v: dict = {"epoch": self.epoch, "seq": self.seq}
+        if "asof" in (self.declared or {}).get("can", []):
+            v["at"] = self.at_of(self.epoch, self.seq)
+        return v
 
 
 _NUMERIC = ("integer", "number", "decimal")
@@ -296,10 +358,14 @@ class DataHost:
     def __init__(self, base: str = "") -> None:
         self.base = base.rstrip("/")
         self.tables: dict[str, _Table] = {}
+        self.mask_reasons: dict[str, str] = {}     # the reason words this host's masks use, with words for people (PROTOCOL 3.2)
 
     def add_table(self, name: str, source: Callable[[], list[dict]] | list[dict], key: Optional[list[str]] = None,
-                  title: Optional[str] = None, schema: Optional[dict] = None, epoch: Optional[str] = None) -> _Table:
+                  title: Optional[str] = None, schema: Optional[dict] = None, epoch: Optional[str] = None,
+                  notices: Optional[list[dict]] = None) -> _Table:
         t = self.tables[name] = _Table(name, source, key, title, schema, epoch)
+        t.notices = list(notices or [])
+        t.record()
         return t
 
     def publish(self, name: str, patch: dict) -> None:
@@ -323,8 +389,11 @@ class DataHost:
         try:
             parts = [p for p in path.strip("/").split("/") if p]
             if not parts and method == "GET":
-                return self._json({"protocol": "rdp", "v": 1, "tables": f"{self.base}/tables", "changes": f"{self.base}/changes",
-                                   "limits": {"pageRows": PAGE_ROWS}})
+                doc = {"protocol": "rdp", "v": 1, "tables": f"{self.base}/tables", "changes": f"{self.base}/changes",
+                       "limits": {"pageRows": PAGE_ROWS}}
+                if self.mask_reasons:
+                    doc["maskReasons"] = dict(self.mask_reasons)
+                return self._json(doc)
             if parts == ["tables"] and method == "GET":
                 return self._json({"tables": [{"name": t.name, **({"title": t.title} if t.title else {}),
                                                **({"key": t.key} if t.key else {}), "can": t.schema()["can"]} for t in self.tables.values()]})
@@ -380,11 +449,37 @@ class DataHost:
             out["shape"] = q["shape"]
         if str(q.get("schema")).lower() == "true":
             out["schema"] = True
+        if q.get("asOf"):
+            out["asOf"] = q["asOf"]
         return out
 
     def _rows(self, t: _Table, q: dict) -> dict:
+        page = self._page(t, q)
+        if t.notices:                      # PROTOCOL 11: from the reader's rights and the request, never from rows
+            page["notices"] = list(t.notices)
+        return page
+
+    def _page(self, t: _Table, q: dict) -> dict:
         rows = t.snapshot()
         sch = t.schema()
+        version = {"epoch": t.epoch, "seq": t.seq}
+        historical = False
+        if q.get("asOf") is not None:                               # PROTOCOL 6.4: never the current rows for a time asked
+            as_of = q["asOf"]
+            if isinstance(as_of, dict):
+                if "snapshot" not in sch.get("can", []):
+                    raise ProtocolError("rdp.query.unsupported", f"{t.name} cannot be read as a snapshot", table=t.name, operation="snapshot")
+            elif isinstance(as_of, str):
+                if "asof" not in sch.get("can", []):
+                    raise ProtocolError("rdp.query.unsupported", f"{t.name} cannot be read as of a time", table=t.name, operation="asof")
+            else:
+                raise ProtocolError("rdp.query.invalid", "asOf is a time, a position (text) or a version { epoch, seq }")
+            epoch, seq, _, rows = t.point(as_of)
+            version = {"epoch": epoch, "seq": seq, "at": t.at_of(epoch, seq)} if "asof" in sch.get("can", []) else {"epoch": epoch, "seq": seq}
+            historical = isinstance(as_of, str)
+            rows = [dict(r) for r in rows]
+        elif "asof" in sch.get("can", []):
+            version = t.version()
         cols_meta = {c["name"]: c for c in sch["columns"]}
         known = list(cols_meta)
         can = set(sch.get("can", []))
@@ -417,7 +512,11 @@ class DataHost:
             for c in grouped.get("by", []) + [v["col"] for v in grouped.get("values", []) if v.get("col")]:
                 if column(c).get("masked"):
                     raise ProtocolError("rdp.forbidden", f"{c} is masked and cannot be grouped", table=t.name, column=c)
-            return self._grouped(t, rows, q, grouped, column)
+            page = self._grouped(t, rows, q, grouped, column)
+            page["version"] = version
+            if historical:
+                page["historical"] = True
+            return page
         for s in q.get("sort") or []:
             if column(s["col"]).get("masked"):
                 raise ProtocolError("rdp.forbidden", f"{s['col']} is masked and cannot be sorted", table=t.name, column=s["col"])
@@ -426,7 +525,7 @@ class DataHost:
             rows = _ordered(rows, k["col"], False, False, types.get(k["col"], "string"))
         for s in reversed(order):
             rows = _ordered(rows, s["col"], s.get("dir") == "desc", s.get("nulls") == "first", types.get(s["col"], "string"))
-        sig = json.dumps([q.get("filter"), q.get("sort"), q.get("columns")], sort_keys=True)
+        sig = json.dumps([q.get("filter"), q.get("sort"), q.get("columns"), q.get("asOf")], sort_keys=True)
         start = int(q.get("offset") or 0)
         if q.get("cursor"):
             tag, _, off = str(q["cursor"]).partition(":")
@@ -436,7 +535,9 @@ class DataHost:
         limit = min(int(q.get("limit") or PAGE_ROWS), PAGE_ROWS)
         page = rows[start:start + limit]
         cols = q.get("columns") or known
-        out: dict = {"table": t.name, "version": {"epoch": t.epoch, "seq": t.seq}}
+        out: dict = {"table": t.name, "version": version}
+        if historical:
+            out["historical"] = True
         if q.get("shape") == "objects":
             out["rows"] = [{c: r.get(c) for c in cols} for r in page]
         else:
@@ -542,6 +643,8 @@ class DataHost:
         ``table``, ``after`` and ``everyMs`` from the query; ``after`` falls back to ``Last-Event-ID``."""
         query = query or {}
         b = body if isinstance(body, dict) else {}
+        if b.get("asOf") is not None or query.get("asOf") is not None:      # PROTOCOL 6.4: changes are of now
+            raise ProtocolError("rdp.asof.live", "changes are of now: a subscription takes no asOf", operation="asof")
         every = b["conflate"].get("everyMs") if isinstance(b.get("conflate"), dict) else query.get("everyMs")
         try:
             every_ms = int(every or 0)

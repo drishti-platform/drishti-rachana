@@ -51,6 +51,8 @@ class Bridge:
 
     def _sub(self, m: dict, out: dict) -> dict:
         sid, name = str(m.get("id")), str(m.get("table"))
+        if m.get("asOf") is not None:                         # PROTOCOL 6.4: changes are of now
+            raise ProtocolError("rdp.asof.live", "changes are of now: a subscription takes no asOf", operation="asof")
         t = self.host._table(name)
         a = m.get("after")
         after = f"{a.get('epoch')}:{a.get('seq')}" if isinstance(a, dict) else f"{t.epoch}:{t.seq}"

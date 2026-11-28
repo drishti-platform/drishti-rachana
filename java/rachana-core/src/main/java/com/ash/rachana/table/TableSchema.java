@@ -102,7 +102,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
 
     /** One cell's JSON form as the value Rachana-EL reads, by the column's type (null: as given). */
     public static Object decode(String type, Object v) {
-        if (v instanceof Map<?, ?> m && m.size() == 1 && Boolean.TRUE.equals(m.get("$masked"))) {
+        if (v instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("$masked"))) {          // with or without its reason (PROTOCOL 3.2)
             return Node.masked();
         }
         if (v == null || type == null) {

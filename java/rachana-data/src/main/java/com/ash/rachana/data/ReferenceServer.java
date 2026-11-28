@@ -160,7 +160,13 @@ public final class ReferenceServer implements AutoCloseable {
             switch (rel) {
                 case "/_test/fixture" -> {
                     reset();
-                    host.put(b.get("schema"), (List<Map<String, Object>>) b.getOrDefault("rows", List.of()), "t1");
+                    host.put(b.get("schema"), (List<Map<String, Object>>) b.getOrDefault("rows", List.of()), "t1",
+                            (List<Map<String, Object>>) b.getOrDefault("notices", List.of()));
+                    if (b.get("maskReasons") instanceof Map<?, ?> words) {            // PROTOCOL 15: the reason words the base document lists
+                        Map<String, String> w = new LinkedHashMap<>();
+                        words.forEach((k, v) -> w.put(String.valueOf(k), String.valueOf(v)));
+                        host.maskReasons(w);
+                    }
                     json(x, 204, null);
                 }
                 case "/_test/patch" -> {

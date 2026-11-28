@@ -4,6 +4,7 @@
  */
 package com.ash.rachana.data;
 
+import com.ash.rachana.model.Ordered;
 import com.ash.rachana.parse.Json;
 import com.ash.rachana.table.TableSchema;
 import java.io.ByteArrayOutputStream;
@@ -32,6 +33,10 @@ import org.apache.arrow.vector.BitVector;
 import org.apache.arrow.vector.DateDayVector;
 import org.apache.arrow.vector.DecimalVector;
 import org.apache.arrow.vector.FieldVector;
+import org.apache.arrow.vector.IntVector;
+import org.apache.arrow.vector.dictionary.Dictionary;
+import org.apache.arrow.vector.dictionary.DictionaryProvider;
+import org.apache.arrow.vector.types.pojo.DictionaryEncoding;
 import org.apache.arrow.vector.Float8Vector;
 import org.apache.arrow.vector.TimeMilliVector;
 import org.apache.arrow.vector.TimeStampMilliTZVector;
@@ -63,6 +68,7 @@ public final class ArrowRows {
     public static final int BATCH_ROWS = 65_536;
     public static final String MEDIA = "application/vnd.apache.arrow.stream";
     private static final String MASK = "$masked";
+    private static final String REASON = "$reason";
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
 
     private ArrowRows() {}
@@ -123,10 +129,54 @@ public final class ArrowRows {
                 maskCols.add(c);
             }
         }
+        List<Integer> reasonCols = new ArrayList<>();                    // masked columns that carry a reason (PROTOCOL 3.2)
+        List<List<String>> reasonWords = new ArrayList<>();
+        for (int c : maskCols) {
+            java.util.Set<String> words = new java.util.LinkedHashSet<>();
+            for (List<Object> row : values) {
+                String r = reason(row.get(c), schema, cols.get(c));
+                if (r != null) {
+                    words.add(r);
+                }
+            }
+            if (!words.isEmpty()) {
+                fields.add(new Field(cols.get(c) + REASON, new FieldType(true, new ArrowType.Int(32, true),
+                        new DictionaryEncoding(reasonCols.size(), false, null), Map.of("rachana.reason", cols.get(c))), null));
+                reasonCols.add(c);
+                reasonWords.add(new ArrayList<>(words));
+            }
+        }
         Schema arrow = new Schema(fields, metadata(page, schema));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (BufferAllocator alloc = new RootAllocator(); VectorSchemaRoot root = VectorSchemaRoot.create(arrow, alloc);
-             ArrowStreamWriter w = new ArrowStreamWriter(root, null, Channels.newChannel(out))) {
+        DictionaryProvider.MapDictionaryProvider dictionaries = new DictionaryProvider.MapDictionaryProvider();
+        List<VarCharVector> dictVectors = new ArrayList<>();
+        try (BufferAllocator alloc = new RootAllocator()) {
+            for (int d = 0; d < reasonWords.size(); d++) {
+                VarCharVector dv = new VarCharVector("reasons" + d, alloc);
+                dv.allocateNew();
+                for (int i = 0; i < reasonWords.get(d).size(); i++) {
+                    dv.setSafe(i, reasonWords.get(d).get(i).getBytes(StandardCharsets.UTF_8));
+                }
+                dv.setValueCount(reasonWords.get(d).size());
+                dictVectors.add(dv);
+                dictionaries.put(new Dictionary(dv, new DictionaryEncoding(d, false, null)));
+            }
+            try (VectorSchemaRoot root = VectorSchemaRoot.create(arrow, alloc);
+                 ArrowStreamWriter w = new ArrowStreamWriter(root, dictionaries, Channels.newChannel(out))) {
+                writeBatches(w, root, cols, types, scales, values, maskCols, reasonCols, reasonWords, schema, batchRows);
+            } finally {
+                dictVectors.forEach(VarCharVector::close);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out.toByteArray();
+    }
+
+    private static void writeBatches(ArrowStreamWriter w, VectorSchemaRoot root, List<String> cols, List<String> types, List<Integer> scales,
+            List<List<Object>> values, List<Integer> maskCols, List<Integer> reasonCols, List<List<String>> reasonWords, TableSchema schema,
+            int batchRows) throws IOException {
+        {
             w.start();
             int batch = Math.max(1, batchRows);
             for (int from = 0; from < values.size() || from == 0; from += batch) {
@@ -146,6 +196,18 @@ public final class ArrowRows {
                     }
                     v.setValueCount(n);
                 }
+                for (int m = 0; m < reasonCols.size(); m++) {
+                    IntVector v = (IntVector) root.getVector(cols.size() + maskCols.size() + m);
+                    for (int i = 0; i < n; i++) {
+                        String r = reason(values.get(from + i).get(reasonCols.get(m)), schema, cols.get(reasonCols.get(m)));
+                        if (r == null) {
+                            v.setNull(i);
+                        } else {
+                            v.setSafe(i, reasonWords.get(m).indexOf(r));
+                        }
+                    }
+                    v.setValueCount(n);
+                }
                 root.setRowCount(n);
                 w.writeBatch();
                 if (values.isEmpty()) {
@@ -153,10 +215,7 @@ public final class ArrowRows {
                 }
             }
             w.end();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
-        return out.toByteArray();
     }
 
     /** Reads an Arrow IPC stream into the JSON page (columnar-by-row) the host would have answered. */
@@ -171,15 +230,22 @@ public final class ArrowRows {
                 Map<String, Object> v = new LinkedHashMap<>();
                 v.put("epoch", meta.get("rachana.epoch"));
                 v.put("seq", Long.parseLong(meta.getOrDefault("rachana.seq", "0")));
+                if (meta.containsKey("rachana.at")) {
+                    v.put("at", meta.get("rachana.at"));
+                }
                 page.put("version", v);
             }
             List<String> cols = new ArrayList<>();
             Map<String, Integer> maskOf = new LinkedHashMap<>();
+            Map<String, Integer> reasonOf = new LinkedHashMap<>();
             for (int i = 0; i < s.getFields().size(); i++) {
                 Field f = s.getFields().get(i);
                 String target = f.getMetadata() == null ? null : f.getMetadata().get("rachana.masked");
+                String why = f.getMetadata() == null ? null : f.getMetadata().get("rachana.reason");
                 if (target != null) {
                     maskOf.put(target, i);
+                } else if (why != null) {
+                    reasonOf.put(why, i);
                 } else {
                     cols.add(f.getName());
                 }
@@ -193,7 +259,9 @@ public final class ArrowRows {
                         FieldVector v = root.getVector(c);
                         Integer mi = maskOf.get(c);
                         if (mi != null && !root.getVector(mi).isNull(i) && ((BitVector) root.getVector(mi)).get(i) == 1) {
-                            row.add(Map.of("$masked", true));
+                            Integer ri = reasonOf.get(c);
+                            String reason = ri == null || root.getVector(ri).isNull(i) ? null : reasonWord(r, root.getVector(ri), i);
+                            row.add(reason == null ? Map.of("$masked", true) : Ordered.map("$masked", true, "reason", reason));
                         } else {
                             String type = v.getField().getMetadata() == null ? null : v.getField().getMetadata().get("rachana.type");
                             row.add(cell(v, type, i));
@@ -216,10 +284,27 @@ public final class ArrowRows {
             if (meta.containsKey("rachana.schema")) {
                 page.put("schema", Json.read(meta.get("rachana.schema")));
             }
+            if (meta.containsKey("rachana.notices")) {
+                page.put("notices", Json.read(meta.get("rachana.notices")));
+            }
+            if ("true".equals(meta.get("rachana.historical"))) {
+                page.put("historical", true);
+            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         return page;
+    }
+
+    /** The reason word of a dictionary-encoded {@code <name>$reason} cell (PROTOCOL 3.2). */
+    private static String reasonWord(ArrowStreamReader r, FieldVector index, int i) throws IOException {
+        long at = index instanceof IntVector iv ? iv.get(i) : ((Number) index.getObject(i)).longValue();
+        DictionaryEncoding enc = index.getField().getDictionary();
+        if (enc == null) {
+            return String.valueOf(index.getObject(i));
+        }
+        Object w = r.lookup(enc.getId()).getVector().getObject((int) at);
+        return w == null ? null : w.toString();
     }
 
     // ---- writing -------------------------------------------------------------------------------------------------
@@ -233,6 +318,15 @@ public final class ArrowRows {
         if (page.get("version") instanceof Map<?, ?> v) {
             m.put("rachana.epoch", String.valueOf(v.get("epoch")));
             m.put("rachana.seq", String.valueOf(v.get("seq")));
+            if (v.get("at") != null) {
+                m.put("rachana.at", String.valueOf(v.get("at")));
+            }
+        }
+        if (Boolean.TRUE.equals(page.get("historical"))) {
+            m.put("rachana.historical", "true");
+        }
+        if (page.get("notices") != null) {
+            m.put("rachana.notices", Json.write(page.get("notices")));
         }
         if (page.get("total") != null) {
             m.put("rachana.total", String.valueOf(page.get("total")));
@@ -318,6 +412,14 @@ public final class ArrowRows {
 
     private static boolean isMasked(Object v) {
         return v instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("$masked"));
+    }
+
+    /** The reason a masked cell carries (its own, else its column's {@code maskReason}), or null (PROTOCOL 3.2). */
+    private static String reason(Object v, TableSchema schema, String col) {
+        if (isMasked(v) && ((Map<?, ?>) v).get("reason") instanceof String r) {
+            return r;
+        }
+        return !isMasked(v) && masked(v, schema, col) && columnDoc(schema, col).get("maskReason") instanceof String r ? r : null;
     }
 
     private static boolean masked(Object v, TableSchema schema, String col) {

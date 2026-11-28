@@ -208,7 +208,9 @@ def run_case(host, c):
     if is_live(c):
         st, body = host.request("POST", "/_test/live", body=f)
     else:
-        st, body = host.request("POST", "/_test/fixture", body={"name": f.get("name"), "schema": f.get("schema"), "rows": f.get("rows", [])})
+        fixture = {"name": f.get("name"), "schema": f.get("schema"), "rows": f.get("rows", [])}
+        fixture.update({k: f[k] for k in ("maskReasons", "notices") if k in f})                       # PROTOCOL 15
+        st, body = host.request("POST", "/_test/fixture", body=fixture)
     if st not in (200, 204):
         return "error", [f"fixture not loaded: {st} {body}"], actual
     captured = {}

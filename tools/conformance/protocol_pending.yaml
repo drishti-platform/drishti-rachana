@@ -3,6 +3,6 @@
 # reports a case that needs one of them `pending` for that host (never run, never a pass). An entry is removed in the commit that makes
 # the host pass the cases; the lists only shrink, and a release has every list empty (tools/release/release.py refuses otherwise).
 hosts:
-  reference: [asof, mask-reason, notices]
-  python: [asof, mask-reason, notices]
+  reference: []
+  python: []
   live: [asof, mask-reason, notices, reader-numbering]
