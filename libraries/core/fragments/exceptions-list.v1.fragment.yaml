@@ -44,6 +44,7 @@ panels:
     kind: table
     title: "${arg.title} (${size(arg.rows)})"
     rows: "map(sort(arg.rows, if(@.severity == 'high', 0, if(@.severity == 'medium', 1, 2))), {severity: @.severity, key: @.key, message: @.message, open: @.open})"
+    highlight: "@.severity == 'high'"
     empty: arg.empty
     columns:
       - { label: Severity, bind: "@.severity" }

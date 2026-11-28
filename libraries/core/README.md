@@ -231,7 +231,7 @@ Example: `examples/headline-list.sutra.yaml`.
 
 ### `core/headline-rail@1`
 
-A narrow list of the latest headlines for the side of a screen: time, headline and source, no search.
+A narrow list of the latest headlines for the side of a screen: date, headline and source, no search.
 
 | Parameter | Kind | Notes |
 |---|---|---|
@@ -583,7 +583,7 @@ What changed since a reference time, largest move first, each with its why and t
 |---|---|---|
 | `rows` | table(key, measure, before, after, change, why, kind, open) | required. One row per change |
 | `title` | text | default 'Since the last cut-off'. The panel's title |
-| `since` | datetime | optional. The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds |
+| `since` | text | optional. The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE} |
 | `fmt` | format | default 'amount0'. How the values are written |
 | `change-fmt` | format | default 'signed0'. How the change is written |
 | `limit` | integer | default 20. The most changes shown |
