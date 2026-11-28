@@ -1087,7 +1087,8 @@ and it is never an error. Plug-ins (Kafka, a JDBC change poll, a host callback) 
   no going back); a skipped version is counted (rows are whole, so the newest is still right). Without one, the latest arrival wins.
 - **Condition**: a row that stops holding the declaration's `where` leaves the table (a removal); a deletion leaves it.
 - **Two numberings, never confused**: the *record version* orders changes of one row from the source; the table's *stream position*
-  `{epoch, seq}` (PROTOCOL 8.1) orders patches to readers. Every applied change takes the next `seq`.
+  `{epoch, seq}` (PROTOCOL 8.1) orders patches to readers. The numbering is per reader (PROTOCOL 9.1): an applied change takes the
+  next `seq` of each reader it carries something for, and is no message, gap or empty patch for a reader whose scope it misses.
 - **Gap resync**: a stream `gap`, a reconnect that cannot resume, or a paged table whose live side was trimmed starts a **new
   epoch**: the engine re-reads (whole tier) or drops its indexes (other tiers), and every reader resyncs by PROTOCOL 8.3.
   A reader that falls behind its window capacity gets a `gap` with `recoverable: false` for itself only.
