@@ -18,6 +18,9 @@ compiler refuses for the type or shape of a value; each must FAIL validation. Of
 most are semantic (an unknown field, a bad reference: no schema can see them) and validate by design; their number may not grow past
 REFUSED_BUT_VALID_MAX, so any loosening is seen. LENIENT may not grow past LENIENT_MAX.
 
+Also: the examples of the Data Protocol's and the ViewModel contract's JSON Schemas (schema_examples.yaml): each valid instance must
+validate and each invalid one must not.
+
 Needs PyYAML and jsonschema (requirements.txt)."""
 import json
 import sys
@@ -124,6 +127,28 @@ def sutras():
             yield str(f.relative_to(ROOT)), f.read_text(encoding="utf-8")
 
 
+def schema_examples() -> int:
+    """schema_examples.yaml against the published schemas of spec/1 (cross-file $refs resolved by their $id): the number of misfits."""
+    from referencing import Registry, Resource
+    spec = ROOT / "spec" / "1"
+    docs = [json.loads(f.read_text(encoding="utf-8")) for f in [spec / "viewmodel.schema.json", *sorted((spec / "data-protocol").glob("*.json"))]]
+    registry = Registry().with_resources((d["$id"], Resource.from_contents(d)) for d in docs)
+    base = "https://ajsinha.github.io/drishti-rachana/spec/1/"
+    bad = n = 0
+    for ex in yaml.safe_load((Path(__file__).resolve().parent / "schema_examples.yaml").read_text(encoding="utf-8"))["examples"]:
+        file, _, frag = ex["schema"].partition("#")
+        v = jsonschema.Draft202012Validator({"$ref": base + file + ("#" + frag if frag else "")}, registry=registry)
+        for want, items in ((True, ex.get("valid", [])), (False, ex.get("invalid", []))):
+            for i, inst in enumerate(items):
+                n += 1
+                if v.is_valid(inst) != want:
+                    bad += 1
+                    print(f"schema example '{ex['name']}' {'valid' if want else 'invalid'}[{i}]: "
+                          + (jsonschema.exceptions.best_match(v.iter_errors(inst)).message[:200] if want else "validates, and must not"))
+    print(f"{n} schema examples checked against spec/1, {bad} misfit")
+    return bad
+
+
 def main() -> int:
     schema = json.loads((ROOT / "spec" / "1" / "sutra.schema.json").read_text(encoding="utf-8"))
     v = jsonschema.Draft202012Validator(schema)
@@ -170,6 +195,7 @@ def main() -> int:
         bad += 1
         print(f"LENIENT has {len(LENIENT)} entries, more than {LENIENT_MAX}: the list only shrinks")
     print(f"{len(names)} refused cases: {len(names) - len(valid)} fail validation, {len(valid)} validate (semantic; at most {REFUSED_BUT_VALID_MAX})")
+    bad += schema_examples()
     return 1 if bad else 0
 
 

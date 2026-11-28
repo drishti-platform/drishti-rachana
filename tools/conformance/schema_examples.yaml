@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
+# Examples of the published JSON Schemas of spec/1 (the Data Protocol's and the ViewModel contract's): each `valid` instance must
+# validate against `schema` (a file below spec/1, with an optional #/$defs/<name>), each `invalid` one must not. Run by
+# tools/conformance/schema_cases.py (SchemaCasesGuardTest in ./mvnw verify). One entry per addition, so a schema change that drops or
+# loosens one is seen.
+examples:
+  - name: a masked value with its reason (PROTOCOL 3.2)
+    schema: data-protocol/schema.json#/$defs/maskedValue
+    valid: [ { $masked: true }, { $masked: true, reason: entitlement } ]
+    invalid: [ { $masked: true, reason: "" }, { $masked: true, reason: "two words" }, { $masked: false } ]
+  - name: the base document lists the host's reason words (PROTOCOL 3.2, 4)
+    schema: data-protocol/schema.json#/$defs/base
+    valid: [ { protocol: rdp, v: 1, tables: /rdp/v1/tables, maskReasons: { entitlement: Outside your entitlement, legal-hold: Under legal hold } } ]
+    invalid: [ { protocol: rdp, v: 1, tables: /rdp/v1/tables, maskReasons: { "two words": x } }, { protocol: rdp, v: 1, tables: /t, maskReasons: { a: "" } } ]
+  - name: a column masked whole with its reason; the capability asof; a version with at (PROTOCOL 2, 6.4)
+    schema: data-protocol/schema.json
+    valid:
+      - { name: t, columns: [ { name: owner, type: string, masked: true, maskReason: entitlement } ], can: [page, asof], version: { epoch: e1, seq: 3, at: "hlc:1764340800000.0" } }
+    invalid:
+      - { name: t, columns: [ { name: owner, type: string, maskReason: "no good" } ] }
+      - { name: t, columns: [ { name: id, type: string } ], can: [as-of] }
+  - name: a page with notices, historical and version.at (PROTOCOL 5.1, 6.4, 11)
+    schema: data-protocol/page.json
+    valid:
+      - { table: t, version: { epoch: e1, seq: 0, at: p0 }, columns: [id, owner], values: [ [a, { $masked: true, reason: entitlement }] ], historical: true,
+          notices: [ { id: scope, text: Counts only the rows you may see., tone: muted } ] }
+    invalid:
+      - { table: t, columns: [id], values: [], historical: false }
+      - { table: t, columns: [id], values: [], notices: [ { id: scope } ] }
+      - { table: t, columns: [id], values: [], notices: [ { id: scope, text: x, tone: loud } ] }
+  - name: asOf is a version, a time or a position (PROTOCOL 6.4)
+    schema: data-protocol/filter.json#/$defs/query
+    valid: [ { asOf: "2026-11-27" }, { asOf: "2026-11-27T17:00:00Z" }, { asOf: "hlc:1764340800000.0" }, { asOf: { epoch: e1, seq: 4 } }, { asOf: null } ]
+    invalid: [ { asOf: 20261127 }, { asOf: "" } ]
+  - name: the as-of error codes (PROTOCOL 10.1)
+    schema: data-protocol/error.json
+    valid: [ { error: { code: rdp.asof.unavailable, message: "no such point" } }, { error: { code: rdp.asof.live, message: "changes are of now" } } ]
+    invalid: [ { error: { code: rdp.asof.unavailable } } ]
+  - name: the bridge welcome carries the reason words (PROTOCOL 12)
+    schema: data-protocol/bridge.json#/$defs/welcome
+    valid: [ { rdp: 1, t: welcome, v: 1, maskReasons: { entitlement: Outside your entitlement } } ]
+    invalid: [ { rdp: 1, t: welcome, v: 1, maskReasons: { "a b": x } } ]
+  - name: contract 1.3 Notice
+    schema: viewmodel.schema.json#/$defs/Notice
+    valid: [ { id: scope, text: Counts only the rows you may see. }, { id: partial, text: Two sources did not answer., tone: warn } ]
+    invalid: [ { id: scope }, { id: scope, text: x, tone: loud }, { id: scope, text: x, more: 1 } ]
+  - name: contract 1.3 Masked
+    schema: viewmodel.schema.json#/$defs/Masked
+    valid: [ { $masked: true }, { $masked: true, reason: row-rule } ]
+    invalid: [ { $masked: true, reason: "a b" }, { reason: x } ]
+  - name: contract 1.3 AsOf
+    schema: viewmodel.schema.json#/$defs/AsOf
+    valid: [ { date: "2026-11-27" }, { instant: "2026-11-27T17:00:00Z", position: "hlc:1764340800000.0" } ]
+    invalid: [ { when: "2026-11-27" } ]
+  - name: contract 1.3 Cell.masked and a panel's notices
+    schema: viewmodel.schema.json#/$defs/PanelView
+    valid:
+      - { id: p, kind: kv, notices: [ { id: scope, text: Counts only the rows you may see. } ], data: { fields: [ { label: Owner, text: "•••", masked: { $masked: true, reason: entitlement } } ] } }
+    invalid:
+      - { id: p, kind: kv, notices: [ { text: no id } ] }
+  - name: contract 1.3 on the ViewModel (maskReasons, asOf, historical)
+    schema: viewmodel.schema.json
+    valid:
+      - { ref: { kind: null, id: null }, title: { pill: null, id: null, with: null }, strip: [], panels: [], keys: [], timings: {}, contract: "1.3",
+          provenance: { layout: null, fingerprint: null, source: null, generation: 0, fetchedAt: null, live: false, businessDate: null, updatedAt: null,
+                        staleAfter: null, stale: false, sutra: null, masked: 0, maskedPanels: [] },
+          maskReasons: { entitlement: Outside your entitlement }, asOf: { date: "2026-11-27", position: p0 }, historical: true }
+    invalid:
+      - { ref: { kind: null, id: null }, title: { pill: null, id: null, with: null }, strip: [], panels: [], keys: [], timings: {}, contract: "1.3",
+          provenance: { layout: null, fingerprint: null, source: null, generation: 0, fetchedAt: null, live: false, businessDate: null, updatedAt: null,
+                        staleAfter: null, stale: false, sutra: null, masked: 0, maskedPanels: [] },
+          historical: "yes" }
