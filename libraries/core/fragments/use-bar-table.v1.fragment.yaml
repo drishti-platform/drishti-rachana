@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.2
+fragment: use-bar-table
+version: 1
+doc:
+  summary: Rows with a measure against its limit, the share used drawn as a bar in the cell, the fullest first.
+  description: >-
+    One row per name: the measure, its limit, the share used as a bar and a state (Breach over the limit, Warning from
+    the warning share, Within otherwise). Rows are listed by share used, so the ones nearest the edge come first. Use finance/limit-table when the limit has an owner and a headroom column.
+  category: tables
+  tags: [table, bars, utilisation, limits]
+  use-when:
+    - "Each row has a measure against its limit and the share used is read at a glance as a bar."
+  avoid-when:
+    - "There is no limit to compare with: use core/ranked-bars."
+    - "Rows are plain records to search and sort: use core/data-table."
+  data:
+    table: rows
+    in-words: "One row per name: the measure, optionally its limit and a change against a reference."
+    sample-row: { name: TEAM-A, value: 6100000, limit: 8000000, change: 300000 }
+  example: { use: core/use-bar-table@1, with: { title: Use of limits, name-label: Team, rows: { from: "$.limits", columns: { name: TEAM, value: USED, limit: LIMIT } } } }
+  see-also: [core/ranked-bars, core/data-table, core/gauge-figure]
+  keywords: [limits, utilisation, bars, headroom, breach]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per name
+    columns:
+      name:  { type: text,   doc: "The row's name, such as a desk" }
+      value: { type: number, doc: The measure }
+      limit: { type: number, optional: true, doc: The limit; none shows no bar }
+      change: { type: number, optional: true, doc: "The change since a reference, toned by sign" }
+  title:      { type: text, default: Use of limits, doc: The panel's title }
+  name-label: { type: text, default: Name, doc: Heading of the name column }
+  warn-at:    { type: number, default: 0.8, min: 0, max: 1, doc: The share of the limit from which the state is Warning }
+  fmt:        { type: format, default: amount0, doc: How the measure and the limit are written }
+  change-fmt: { type: format, default: signed0, doc: How the change is written }
+panels:
+  - id: table
+    kind: grid
+    title: arg.title
+    rows: "map(sort(arg.rows, if(@.limit > 0, @.value / @.limit, -1), true), {name: @.name, value: @.value, limit: @.limit, change: @.change, share: if(@.limit > 0, @.value / @.limit, null), state: if(is_blank(@.limit), '', if(@.value > @.limit, 'Breach', if(@.value >= arg.warn-at * @.limit, 'Warning', 'Within')))})"
+    rowKey: name
+    search: true
+    bars: [share]
+    columns:
+      - { label: arg.name-label, bind: "@.name" }
+      - { label: Value, bind: "@.value", fmt: "%{fmt}" }
+      - { label: Limit, bind: "@.limit", fmt: "%{fmt}" }
+      - { label: Used, bind: "@.share", fmt: pct0 }
+      - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+      - { label: State, bind: "@.state", tone: status }

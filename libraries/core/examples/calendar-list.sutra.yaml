@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.2
+sutra: calendar-list-example
+version: 1
+libraries: [core@1]
+title: { id: "'Calendar list'" }
+panels:
+  - use: core/calendar-list@1
+    with:
+      rows: "[{date: '2026-11-24', title: 'Rates committee'}]"

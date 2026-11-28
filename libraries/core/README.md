@@ -1,9 +1,9 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. -->
 ---
 library: core
-version: 1.1.0
+version: 1.2.0
 summary: Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
-fragments: 34
+fragments: 41
 language: "1.2"
 licence: proprietary (see LICENSE)
 ---
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
 
-34 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+41 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Figures
 
@@ -45,6 +45,22 @@ One headline number, large, with its label and a caption.
 
 Example: `examples/key-figure.sutra.yaml`.
 
+### `core/kpi-strip@1`
+
+A row of up to eight headline figures, each with its change against a reference and an optional sparkline.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `items` | list<record{label: text, value: number, delta: number?, caption: text?, open: text?}> | required. The figures in order: { label, value, delta, caption, open }; open is the command a click on the figure raises (open0 ... open7), empty: the figure is not clickable |
+| `history` | table(label, date, value) | optional. One row per figure and day, for the sparklines |
+| `fmt` | format | default 'amount0'. How the figures are written |
+| `delta-fmt` | format | default 'signed0'. How the changes are written |
+| `tone` | enum | default 'accent'. How the figures are toned |
+
+Events: `open0`, `open1`, `open2`, `open3`, `open4`, `open5`, `open6`, `open7`
+
+Example: `examples/kpi-strip.sutra.yaml`.
+
 ### `core/period-compare@1`
 
 One measure now against the same measure in a reference period, with the change.
@@ -70,6 +86,20 @@ A short row of named states, each toned by its value.
 | `fields` | columns | required. The states: a list of { label, bind } where bind reads the caller's own data |
 
 Example: `examples/status-badges.sutra.yaml`.
+
+### `core/tile-grid@1`
+
+Up to nine small tiles, each a label, a figure, a change and a tone: results, market moves, counts.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `tiles` | list<record{label: text, value: number, delta: number?, caption: text?}> | required. The tiles in order: { label, value, delta, caption } |
+| `title` | text | default 'Tiles'. The grid's title |
+| `fmt` | format | default 'amount0'. How the figures are written |
+| `delta-fmt` | format | default 'signed0'. How the changes are written |
+| `tone` | enum | default 'sign'. How a tile is toned |
+
+Example: `examples/tile-grid.sutra.yaml`.
 
 ## Records
 
@@ -199,6 +229,21 @@ Events: `open`
 
 Example: `examples/headline-list.sutra.yaml`.
 
+### `core/headline-rail@1`
+
+A narrow list of the latest headlines for the side of a screen: time, headline and source, no search.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(date, headline, source, link) | required. One row per item |
+| `title` | text | default 'Headlines'. The rail's title |
+| `limit` | integer | default 8. The most items shown |
+| `date-fmt` | format | default 'date'. How the date is written |
+
+Events: `open`
+
+Example: `examples/headline-rail.sutra.yaml`.
+
 ### `core/held-changes@1`
 
 The changes waiting on a live table - your own, and for an approver the others' held changes to decide.
@@ -291,6 +336,21 @@ A hierarchy given as rows with a parent column, shown as an expanding table with
 | `open` | integer | default 1. How many levels start open |
 
 Example: `examples/tree-table.sutra.yaml`.
+
+### `core/use-bar-table@1`
+
+Rows with a measure against its limit, the share used drawn as a bar in the cell, the fullest first.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(name, value, limit, change) | required. One row per name |
+| `title` | text | default 'Use of limits'. The panel's title |
+| `name-label` | text | default 'Name'. Heading of the name column |
+| `warn-at` | number | default 0.8. The share of the limit from which the state is Warning |
+| `fmt` | format | default 'amount0'. How the measure and the limit are written |
+| `change-fmt` | format | default 'signed0'. How the change is written |
+
+Example: `examples/use-bar-table.sutra.yaml`.
 
 ## Charts
 
@@ -460,6 +520,20 @@ A line across the screen, shown only while its condition holds.
 
 Example: `examples/alert-banner.sutra.yaml`.
 
+### `core/exceptions-list@1`
+
+What needs the reader now, most severe first: a severity, a sentence and the command that opens the detail.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(severity, message, key, open) | required. One row per exception |
+| `title` | text | default 'Needs you'. The panel's title |
+| `empty` | text | default 'Nothing needs you.'. The words shown when there are no rows |
+
+Events: `open`
+
+Example: `examples/exceptions-list.sutra.yaml`.
+
 ### `core/freshness-badge@1`
 
 How old the data is, and whether it is older than it should be.
@@ -485,6 +559,39 @@ Who changed what and when: actor, time, field, the value before and after.
 | `limit` | integer | default 100. The most changes shown |
 
 Example: `examples/audit-trail.sutra.yaml`.
+
+### `core/calendar-list@1`
+
+The next dated items in order: a date, a time, a title and a kind, such as releases, meetings and cut-offs.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(date, time, title, kind, open) | required. One row per item |
+| `title` | text | default 'Coming up'. The panel's title |
+| `limit` | integer | default 8. The most items shown |
+| `date-fmt` | format | default 'date'. How the date is written |
+
+Events: `open`
+
+Example: `examples/calendar-list.sutra.yaml`.
+
+### `core/change-feed@1`
+
+What changed since a reference time, largest move first, each with its why and the command that explains it.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(key, measure, before, after, change, why, kind, open) | required. One row per change |
+| `title` | text | default 'Since the last cut-off'. The panel's title |
+| `since` | datetime | optional. The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds |
+| `fmt` | format | default 'amount0'. How the values are written |
+| `change-fmt` | format | default 'signed0'. How the change is written |
+| `limit` | integer | default 20. The most changes shown |
+| `empty` | text | default 'Nothing has moved since then.'. The words shown when there are no rows |
+
+Events: `open`
+
+Example: `examples/change-feed.sutra.yaml`.
 
 ### `core/compare-ab@1`
 
