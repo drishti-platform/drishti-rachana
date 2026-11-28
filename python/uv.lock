@@ -100,7 +100,7 @@ wheels = [
 
 [[package]]
 name = "drishti-rachana"
-version = "1.1.1"
+version = "1.1.2"
 source = { editable = "." }
 
 [package.optional-dependencies]
@@ -124,6 +124,9 @@ polars = [
     { name = "polars", version = "2.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 test = [
+    { name = "fastapi", version = "0.162.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "fastapi", version = "0.165.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "flask" },
     { name = "httpx" },
     { name = "jsonschema" },
     { name = "pyarrow", version = "25.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -138,7 +141,9 @@ v8 = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", marker = "extra == 'fastapi'", specifier = ">=0.110" },
+    { name = "fastapi", marker = "extra == 'test'", specifier = ">=0.110" },
     { name = "flask", marker = "extra == 'flask'", specifier = ">=3" },
+    { name = "flask", marker = "extra == 'test'", specifier = ">=3" },
     { name = "httpx", marker = "extra == 'test'", specifier = ">=0.27" },
     { name = "jsonschema", marker = "extra == 'conformance'", specifier = ">=4" },
     { name = "jsonschema", marker = "extra == 'test'", specifier = ">=4" },

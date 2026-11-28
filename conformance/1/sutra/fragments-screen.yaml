@@ -1,0 +1,779 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: sutra/fragments-screen
+since: "1.2"
+profile: core
+verified: true
+description: "The screen fragments of library core 1.2.0 (kpi-strip, tile-grid, exceptions-list, change-feed, use-bar-table, calendar-list, headline-rail) used with a host's own upper-case column names mapped by columns:, a figure label read from the data (the panel title is a template), a text parameter read from the data, and a figure raising a command on a click; level 1.2."
+cases:
+
+  - id: kpi-strip-reads-labels-and-commands-from-the-data
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/kpi-strip 1"
+    files:
+      kpi-strip.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: kpi-strip
+        version: 1
+        doc:
+          summary: A row of up to eight headline figures, each with its change against a reference and an optional sparkline.
+          description: >-
+            The figures a reader looks at first, in a row: label, value, change against a reference (day before, last close)
+            and, when a history table is given, a small line of recent values beside each figure. Give the items in the order
+            to show them; a figure beyond the eighth is left out. Use
+            core/tile-grid for tiles with no history, core/key-figure for one figure.
+          category: figures
+          tags: [kpi, strip, figures, sparkline]
+          use-when:
+            - "A row of up to eight headline figures is read first, each with its change and, optionally, a small line of recent values."
+          avoid-when:
+            - "The figures have no history and no click: use core/tile-grid."
+            - "One figure stands alone: use core/key-figure."
+          data:
+            table: history
+            in-words: "The figures are given as a list (label, value, optionally a change, a caption and a command); the optional history table has one row per figure and day."
+            sample-row: { label: Revenue, date: "2026-11-20", value: 17900000 }
+          example: { use: core/kpi-strip@1, with: { items: "[{label: 'Revenue', value: 18400000, delta: 1100000}, {label: 'Costs', value: 9200000, delta: -150000}]" } }
+          see-also: [core/tile-grid, core/key-figure, core/period-compare]
+          keywords: [kpi, strip, figures, sparkline, headline]
+        params:
+          items:
+            type: "list<record{label: text, value: number, delta: number?, caption: text?, open: text?}>"
+            required: true
+            min: 1
+            max: 8
+            doc: "The figures in order: { label, value, delta, caption, open }; open is the command a click on the figure raises (open0 ... open7), empty: the figure is not clickable"
+          history:
+            type: table
+            optional: true
+            live: ok
+            doc: One row per figure and day, for the sparklines
+            columns:
+              label: { type: text,   doc: "The figure's label, as in items" }
+              date:  { type: date,   doc: The day }
+              value: { type: number, doc: The figure on that day }
+          fmt:       { type: format, default: amount0, doc: How the figures are written }
+          delta-fmt: { type: format, default: signed0, doc: How the changes are written }
+          tone:      { type: enum, options: [sign, accent, ok, warn, bad, pos, neg], default: accent, doc: How the figures are toned }
+        emits:
+          - { name: open0, payload: { command: text }, doc: "Figure 1 was clicked: the command that opens its detail" }
+          - { name: open1, payload: { command: text }, doc: "Figure 2 was clicked: the command that opens its detail" }
+          - { name: open2, payload: { command: text }, doc: "Figure 3 was clicked: the command that opens its detail" }
+          - { name: open3, payload: { command: text }, doc: "Figure 4 was clicked: the command that opens its detail" }
+          - { name: open4, payload: { command: text }, doc: "Figure 5 was clicked: the command that opens its detail" }
+          - { name: open5, payload: { command: text }, doc: "Figure 6 was clicked: the command that opens its detail" }
+          - { name: open6, payload: { command: text }, doc: "Figure 7 was clicked: the command that opens its detail" }
+          - { name: open7, payload: { command: text }, doc: "Figure 8 was clicked: the command that opens its detail" }
+        panels:
+          - id: k0
+            kind: metric
+            when: "size(arg.items) > 0"
+            title: "${coalesce(arg.items[0].label, '')}"
+            value: "arg.items[0].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[0].caption, '')}"
+            delta: "arg.items[0].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open0, on: point-click, payload: { command: "coalesce(arg.items[0].open, '')" } } ]
+          - id: s0
+            kind: line
+            when: "size(arg.items) > 0 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[0].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[0].label]"
+            x: date
+            y: value
+          - id: k1
+            kind: metric
+            when: "size(arg.items) > 1"
+            title: "${coalesce(arg.items[1].label, '')}"
+            value: "arg.items[1].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[1].caption, '')}"
+            delta: "arg.items[1].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open1, on: point-click, payload: { command: "coalesce(arg.items[1].open, '')" } } ]
+          - id: s1
+            kind: line
+            when: "size(arg.items) > 1 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[1].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[1].label]"
+            x: date
+            y: value
+          - id: k2
+            kind: metric
+            when: "size(arg.items) > 2"
+            title: "${coalesce(arg.items[2].label, '')}"
+            value: "arg.items[2].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[2].caption, '')}"
+            delta: "arg.items[2].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open2, on: point-click, payload: { command: "coalesce(arg.items[2].open, '')" } } ]
+          - id: s2
+            kind: line
+            when: "size(arg.items) > 2 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[2].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[2].label]"
+            x: date
+            y: value
+          - id: k3
+            kind: metric
+            when: "size(arg.items) > 3"
+            title: "${coalesce(arg.items[3].label, '')}"
+            value: "arg.items[3].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[3].caption, '')}"
+            delta: "arg.items[3].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open3, on: point-click, payload: { command: "coalesce(arg.items[3].open, '')" } } ]
+          - id: s3
+            kind: line
+            when: "size(arg.items) > 3 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[3].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[3].label]"
+            x: date
+            y: value
+          - id: k4
+            kind: metric
+            when: "size(arg.items) > 4"
+            title: "${coalesce(arg.items[4].label, '')}"
+            value: "arg.items[4].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[4].caption, '')}"
+            delta: "arg.items[4].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open4, on: point-click, payload: { command: "coalesce(arg.items[4].open, '')" } } ]
+          - id: s4
+            kind: line
+            when: "size(arg.items) > 4 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[4].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[4].label]"
+            x: date
+            y: value
+          - id: k5
+            kind: metric
+            when: "size(arg.items) > 5"
+            title: "${coalesce(arg.items[5].label, '')}"
+            value: "arg.items[5].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[5].caption, '')}"
+            delta: "arg.items[5].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open5, on: point-click, payload: { command: "coalesce(arg.items[5].open, '')" } } ]
+          - id: s5
+            kind: line
+            when: "size(arg.items) > 5 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[5].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[5].label]"
+            x: date
+            y: value
+          - id: k6
+            kind: metric
+            when: "size(arg.items) > 6"
+            title: "${coalesce(arg.items[6].label, '')}"
+            value: "arg.items[6].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[6].caption, '')}"
+            delta: "arg.items[6].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open6, on: point-click, payload: { command: "coalesce(arg.items[6].open, '')" } } ]
+          - id: s6
+            kind: line
+            when: "size(arg.items) > 6 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[6].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[6].label]"
+            x: date
+            y: value
+          - id: k7
+            kind: metric
+            when: "size(arg.items) > 7"
+            title: "${coalesce(arg.items[7].label, '')}"
+            value: "arg.items[7].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.items[7].caption, '')}"
+            delta: "arg.items[7].delta"
+            deltaFmt: "%{delta-fmt}"
+            emits: [ { name: open7, on: point-click, payload: { command: "coalesce(arg.items[7].open, '')" } } ]
+          - id: s7
+            kind: line
+            when: "size(arg.items) > 7 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[7].label]) > 0"
+            rows: "arg.history[?@.label == arg.items[7].label]"
+            x: date
+            y: value
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        kpis: { rows: [ { LABEL: Revenue, VALUE: 18400000, DELTA: 500000, OPEN: "OPEN REV" }, { LABEL: Costs, VALUE: 9200000, DELTA: -150000, OPEN: "" } ] }
+        hist: { rows: [ { LABEL: Revenue, DATE: "2026-01-13", VALUE: 17000000 }, { LABEL: Revenue, DATE: "2026-01-14", VALUE: 18000000 } ] }
+      panels:
+        - use: kpi-strip@1
+          with:
+            items: "map($.kpis, {label: @.LABEL, value: @.VALUE, delta: @.DELTA, open: @.OPEN})"
+            history: { from: $.hist, columns: { label: LABEL, date: DATE, value: VALUE } }
+            fmt: compact
+    expect:
+      at:
+        /panels/0/id: k0
+        /panels/0/title: Revenue
+        /panels/0/data/value/text: "18.4m"
+        /panels/0/wire/emits/0/name: open0
+        /panels/1/id: s0
+        /panels/2/id: k1
+        /panels/2/title: Costs
+
+  - id: tile-grid-reads-tiles-from-the-data
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/tile-grid 1"
+    files:
+      tile-grid.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: tile-grid
+        version: 1
+        doc:
+          summary: "Up to nine small tiles, each a label, a figure, a change and a tone: results, market moves, counts."
+          description: >-
+            Give the tiles in the order to show them. Tiles are toned as the tone parameter says. Use core/kpi-strip when the figures have a history to draw, core/key-figure for one.
+          category: figures
+          tags: [tiles, figures, grid]
+          use-when:
+            - "Up to nine small figures are shown together as tiles, each with an optional change and caption."
+          avoid-when:
+            - "The figures have a history to draw beside them: use core/kpi-strip."
+            - "One figure is the point of the screen: use core/key-figure."
+          data:
+            in-words: "A list of tiles, each a label and a value, optionally a change and a caption."
+            sample-row: { label: Orders, value: 1250, delta: 40, caption: Today }
+          example: { use: core/tile-grid@1, with: { title: Today, tiles: "[{label: 'Orders', value: 1250, delta: 40}, {label: 'Returns', value: 31, delta: -2}]" } }
+          see-also: [core/kpi-strip, core/key-figure]
+          keywords: [tiles, figures, grid, summary, counts]
+        params:
+          tiles:
+            type: "list<record{label: text, value: number, delta: number?, caption: text?}>"
+            required: true
+            min: 1
+            max: 9
+            doc: "The tiles in order: { label, value, delta, caption }"
+          title:     { type: text, default: Tiles, doc: The grid's title }
+          fmt:       { type: format, default: amount0, doc: How the figures are written }
+          delta-fmt: { type: format, default: signed0, doc: How the changes are written }
+          tone:      { type: enum, options: [sign, accent, ok, warn, bad, pos, neg], default: sign, doc: How a tile is toned }
+        panels:
+          - id: t0
+            kind: metric
+            when: "size(arg.tiles) > 0"
+            title: "${coalesce(arg.tiles[0].label, '')}"
+            value: "arg.tiles[0].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[0].caption, '')}"
+            delta: "arg.tiles[0].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t1
+            kind: metric
+            when: "size(arg.tiles) > 1"
+            title: "${coalesce(arg.tiles[1].label, '')}"
+            value: "arg.tiles[1].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[1].caption, '')}"
+            delta: "arg.tiles[1].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t2
+            kind: metric
+            when: "size(arg.tiles) > 2"
+            title: "${coalesce(arg.tiles[2].label, '')}"
+            value: "arg.tiles[2].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[2].caption, '')}"
+            delta: "arg.tiles[2].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t3
+            kind: metric
+            when: "size(arg.tiles) > 3"
+            title: "${coalesce(arg.tiles[3].label, '')}"
+            value: "arg.tiles[3].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[3].caption, '')}"
+            delta: "arg.tiles[3].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t4
+            kind: metric
+            when: "size(arg.tiles) > 4"
+            title: "${coalesce(arg.tiles[4].label, '')}"
+            value: "arg.tiles[4].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[4].caption, '')}"
+            delta: "arg.tiles[4].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t5
+            kind: metric
+            when: "size(arg.tiles) > 5"
+            title: "${coalesce(arg.tiles[5].label, '')}"
+            value: "arg.tiles[5].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[5].caption, '')}"
+            delta: "arg.tiles[5].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t6
+            kind: metric
+            when: "size(arg.tiles) > 6"
+            title: "${coalesce(arg.tiles[6].label, '')}"
+            value: "arg.tiles[6].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[6].caption, '')}"
+            delta: "arg.tiles[6].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t7
+            kind: metric
+            when: "size(arg.tiles) > 7"
+            title: "${coalesce(arg.tiles[7].label, '')}"
+            value: "arg.tiles[7].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[7].caption, '')}"
+            delta: "arg.tiles[7].delta"
+            deltaFmt: "%{delta-fmt}"
+          - id: t8
+            kind: metric
+            when: "size(arg.tiles) > 8"
+            title: "${coalesce(arg.tiles[8].label, '')}"
+            value: "arg.tiles[8].value"
+            fmt: "%{fmt}"
+            tone: "%{tone}"
+            caption: "${coalesce(arg.tiles[8].caption, '')}"
+            delta: "arg.tiles[8].delta"
+            deltaFmt: "%{delta-fmt}"
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        mkt: { rows: [ { LABEL: EUR/USD, VALUE: 1.0825, DELTA: 0.0021, CAPTION: spot }, { LABEL: US 10Y, VALUE: 4.12, DELTA: -0.03, CAPTION: "" } ] }
+      panels:
+        - use: tile-grid@1
+          with:
+            title: Markets
+            tiles: "map($.mkt, {label: @.LABEL, value: @.VALUE, delta: @.DELTA, caption: @.CAPTION})"
+            fmt: amount2
+            delta-fmt: signed2
+    expect:
+      at:
+        /panels/0/id: t0
+        /panels/0/title: EUR/USD
+        /panels/0/data/value/text: "1.08"
+        /panels/0/data/caption: spot
+        /panels/1/id: t1
+        /panels/1/title: "US 10Y"
+        /panels/1/data/delta/text: "\u22120.03"
+
+  - id: exceptions-list-orders-by-severity
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/exceptions-list 1"
+    files:
+      exceptions-list.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: exceptions-list
+        version: 1
+        doc:
+          summary: "What needs the reader now, most severe first: a severity, a sentence and the command that opens the detail."
+          description: >-
+            One row per exception: a limit near its edge, a failed load, a break, a stale feed. Rows are listed by severity
+            (high, medium, low), then by the order given. The title carries the count. A click on a row raises an event with
+            the command to open, for the screen to follow. With no rows it says so in words. Use core/held-changes for items
+            waiting for approval and core/change-feed for what moved.
+          category: states
+          tags: [exceptions, alerts, attention]
+          use-when:
+            - "The few things that need attention are listed with their severity, most severe first."
+          avoid-when:
+            - "The items are statuses of one subject over time: use core/event-timeline."
+            - "The rows are a full table to search and sort: use core/data-table."
+          data:
+            table: rows
+            in-words: "One row per exception: a severity (high, medium or low), a message, optionally what it is about and a command that opens its detail."
+            sample-row: { severity: high, message: "Team C is at 99% of its limit", key: TEAM-C, open: "OPEN TEAM-C" }
+          example: { use: core/exceptions-list@1, with: { title: Needs you, rows: { from: "$.exceptions", columns: { severity: LEVEL, message: TEXT, key: SUBJECT, open: COMMAND } } } }
+          see-also: [core/alert-banner, core/change-feed, core/data-table]
+          keywords: [exceptions, alerts, attention, severity, worklist]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per exception
+            columns:
+              severity: { type: text, doc: "high, medium or low" }
+              message:  { type: text, doc: "What is wrong, in one sentence" }
+              key:      { type: text, optional: true, doc: "What it is about, such as a team or a customer" }
+              open:     { type: text, optional: true, doc: The command that opens the detail }
+          title:     { type: text, default: Needs you, doc: The panel's title }
+          empty:     { type: text, default: Nothing needs you., doc: The words shown when there are no rows }
+        emits:
+          - { name: open, payload: { command: text }, doc: An exception was chosen }
+        panels:
+          - id: list
+            kind: table
+            title: "${arg.title} (${size(arg.rows)})"
+            rows: "map(sort(arg.rows, if(@.severity == 'high', 0, if(@.severity == 'medium', 1, 2))), {severity: @.severity, key: @.key, message: @.message, open: @.open})"
+            empty: arg.empty
+            columns:
+              - { label: Severity, bind: "@.severity" }
+              - { label: About, bind: "@.key" }
+              - { label: What, bind: "@.message" }
+              - { label: Open, bind: "@.open" }
+            emits: [ { name: open, on: row-click, payload: { command: "@.open" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        exc: { rows: [ { SEVERITY: low, MESSAGE: Late feed, SUBJECT: "", COMMAND: "" }, { SEVERITY: high, MESSAGE: Team C at 99% of its limit, SUBJECT: TEAM-C, COMMAND: "OPEN TEAM-C" } ] }
+      panels:
+        - use: exceptions-list@1
+          with:
+            title: Exceptions first
+            rows: { from: $.exc, columns: { severity: SEVERITY, message: MESSAGE, key: SUBJECT, open: COMMAND } }
+    expect:
+      at:
+        /panels/0/id: list
+        /panels/0/title: "Exceptions first (2)"
+        /panels/0/data/rows/0/cells/2/text: Team C at 99% of its limit
+        /panels/0/data/rows/1/cells/2/text: Late feed
+
+  - id: change-feed-writes-the-reference-time-from-the-data
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/change-feed 1"
+    files:
+      change-feed.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: change-feed
+        version: 1
+        doc:
+          summary: What changed since a reference time, largest move first, each with its why and the command that explains it.
+          description: >-
+            One row per change: what moved, its value then and now, the change toned by sign, a sentence that says why (the
+            drivers with their shares) and the command that opens the explanation. The title carries the reference time and
+            the count. Rows are listed by the size of the move. The explanation is data: Rachana does not compute it. A click
+            on a row raises an event with the command. Use core/period-compare for two periods side by side.
+          category: history
+          tags: [changes, explain, since]
+          use-when:
+            - "What changed since a reference time is listed with the before and after values, the drivers in a sentence and the command that explains it."
+          avoid-when:
+            - "Who changed which field is the point: use core/audit-trail."
+            - "Two periods are compared figure by figure: use core/period-compare."
+          data:
+            table: rows
+            in-words: "One row per change: what moved, optionally the measure, the value before and after, the change, the drivers in a sentence, a kind and a command."
+            sample-row: { key: TEAM-A, measure: Revenue, before: 5200000, after: 6100000, change: 900000, why: "new orders 71%, price changes 29%", open: "WHY TEAM-A" }
+          example: { use: core/change-feed@1, with: { title: Since yesterday, rows: { from: "$.changes", columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE } } } }
+          see-also: [core/audit-trail, core/period-compare, core/exceptions-list]
+          keywords: [changes, since, explain, drivers, movement]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per change
+            columns:
+              key:      { type: text,   doc: "What moved, such as a team, a customer or a factor" }
+              measure:  { type: text,   optional: true, doc: "The measure, such as revenue" }
+              before:   { type: number, optional: true, doc: The value at the reference time }
+              after:    { type: number, optional: true, doc: The value now }
+              change:   { type: number, doc: "The change, now minus then" }
+              why:      { type: text,   optional: true, doc: "The drivers in a sentence, with their shares" }
+              kind:     { type: text,   optional: true, doc: "Value move, new record, amended record, load or limit state" }
+              open:     { type: text,   optional: true, doc: The command that opens the explanation }
+          title:     { type: text, default: Since the last cut-off, doc: The panel's title }
+          since:     { type: datetime, optional: true, doc: "The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds" }
+          fmt:       { type: format, default: amount0, doc: How the values are written }
+          change-fmt: { type: format, default: signed0, doc: How the change is written }
+          limit:     { type: integer, default: 20, min: 1, max: 200, doc: The most changes shown }
+          empty:     { type: text, default: Nothing has moved since then., doc: The words shown when there are no rows }
+        emits:
+          - { name: open, payload: { command: text }, doc: A change was chosen }
+        panels:
+          - id: feed
+            kind: table
+            title: "${arg.title}${if(is_blank(arg.since), '', ' (' + arg.since + ')')}: ${size(arg.rows)}"
+            rows: "map(sort(arg.rows, abs(@.change), true), {key: @.key, measure: @.measure, kind: @.kind, before: @.before, after: @.after, change: @.change, why: @.why, open: @.open})"
+            limit: arg.limit
+            empty: arg.empty
+            search: true
+            columns:
+              - { label: What, bind: "@.key" }
+              - { label: Measure, bind: "@.measure" }
+              - { label: Kind, bind: "@.kind" }
+              - { label: Then, bind: "@.before", fmt: "%{fmt}" }
+              - { label: Now, bind: "@.after", fmt: "%{fmt}" }
+              - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+              - { label: Why, bind: "@.why" }
+            emits: [ { name: open, on: row-click, payload: { command: "@.open" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        meta: { rows: [ { SINCE: "yesterday 17:00" } ] }
+        chg: { rows: [ { SUBJECT: TEAM-A, MEASURE: Revenue, THEN: 5200000, NOW: 6100000, CHANGE: 900000, WHY: "new orders 71%", KIND: value, COMMAND: "WHY TEAM-A" }, { SUBJECT: TEAM-B, MEASURE: Revenue, THEN: 100, NOW: 5100, CHANGE: -5000, WHY: "", KIND: value, COMMAND: "" } ] }
+      panels:
+        - use: change-feed@1
+          with:
+            title: Since
+            since: "first($.meta).SINCE"
+            rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE, why: WHY, kind: KIND, open: COMMAND } }
+    expect:
+      at:
+        /panels/0/id: feed
+        /panels/0/title: "Since (yesterday 17:00): 2"
+        /panels/0/data/rows/0/cells/0/text: TEAM-A
+        /panels/0/data/rows/1/cells/0/text: TEAM-B
+
+  - id: use-bar-table-lists-the-fullest-first
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/use-bar-table 1"
+    files:
+      use-bar-table.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: use-bar-table
+        version: 1
+        doc:
+          summary: Rows with a measure against its limit, the share used drawn as a bar in the cell, the fullest first.
+          description: >-
+            One row per name: the measure, its limit, the share used as a bar and a state (Breach over the limit, Warning from
+            the warning share, Within otherwise). Rows are listed by share used, so the ones nearest the edge come first. Use finance/limit-table when the limit has an owner and a headroom column.
+          category: tables
+          tags: [table, bars, utilisation, limits]
+          use-when:
+            - "Each row has a measure against its limit and the share used is read at a glance as a bar."
+          avoid-when:
+            - "There is no limit to compare with: use core/ranked-bars."
+            - "Rows are plain records to search and sort: use core/data-table."
+          data:
+            table: rows
+            in-words: "One row per name: the measure, optionally its limit and a change against a reference."
+            sample-row: { name: TEAM-A, value: 6100000, limit: 8000000, change: 300000 }
+          example: { use: core/use-bar-table@1, with: { title: Use of limits, name-label: Team, rows: { from: "$.limits", columns: { name: TEAM, value: USED, limit: LIMIT } } } }
+          see-also: [core/ranked-bars, core/data-table, core/gauge-figure]
+          keywords: [limits, utilisation, bars, headroom, breach]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            key: optional
+            doc: One row per name
+            columns:
+              name:  { type: text,   doc: "The row's name, such as a desk" }
+              value: { type: number, doc: The measure }
+              limit: { type: number, optional: true, doc: The limit; none shows no bar }
+              change: { type: number, optional: true, doc: "The change since a reference, toned by sign" }
+          title:      { type: text, default: Use of limits, doc: The panel's title }
+          name-label: { type: text, default: Name, doc: Heading of the name column }
+          warn-at:    { type: number, default: 0.8, min: 0, max: 1, doc: The share of the limit from which the state is Warning }
+          fmt:        { type: format, default: amount0, doc: How the measure and the limit are written }
+          change-fmt: { type: format, default: signed0, doc: How the change is written }
+        panels:
+          - id: table
+            kind: grid
+            title: arg.title
+            rows: "map(sort(arg.rows, if(@.limit > 0, @.value / @.limit, -1), true), {name: @.name, value: @.value, limit: @.limit, change: @.change, share: if(@.limit > 0, @.value / @.limit, null), state: if(is_blank(@.limit), '', if(@.value > @.limit, 'Breach', if(@.value >= arg.warn-at * @.limit, 'Warning', 'Within')))})"
+            rowKey: name
+            search: true
+            bars: [share]
+            columns:
+              - { label: arg.name-label, bind: "@.name" }
+              - { label: Value, bind: "@.value", fmt: "%{fmt}" }
+              - { label: Limit, bind: "@.limit", fmt: "%{fmt}" }
+              - { label: Used, bind: "@.share", fmt: pct0 }
+              - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+              - { label: State, bind: "@.state", tone: status }
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        lim: { rows: [ { NAME: TEAM-A, USED: 6100000, LIM: 8000000, CHG: 300000 }, { NAME: TEAM-B, USED: 9000000, LIM: 8000000, CHG: null }, { NAME: TEAM-C, USED: 100, LIM: null, CHG: null } ] }
+      panels:
+        - use: use-bar-table@1
+          with:
+            title: Use of limits
+            name-label: Team
+            rows: { from: $.lim, columns: { name: NAME, value: USED, limit: LIM, change: CHG } }
+    expect:
+      at:
+        /panels/0/id: table
+        /datasets/table/values/0/0: TEAM-B
+        /datasets/table/values/0/5: Breach
+        /datasets/table/values/1/0: TEAM-A
+        /datasets/table/values/1/5: Within
+
+  - id: calendar-list-takes-mapped-rows
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/calendar-list 1"
+    files:
+      calendar-list.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: calendar-list
+        version: 1
+        doc:
+          summary: "The next dated items in order: a date, a time, a title and a kind, such as releases, meetings and cut-offs."
+          description: >-
+            A short agenda. Rows are listed by date and time, earliest first, and at most the given number are shown. A click
+            on a row raises an event with its title and, when given, the command that opens it. This is a list, not a month
+            grid; use core/event-timeline for a history that is already past.
+          category: history
+          tags: [calendar, agenda, upcoming]
+          use-when:
+            - "The next dated items (releases, meetings, cut-offs) are listed in date order."
+          avoid-when:
+            - "Dated events of one subject with statuses are shown: use core/event-timeline."
+            - "The items are news with a link: use core/headline-list."
+          data:
+            table: rows
+            in-words: "One row per item: a date, optionally a time of day, a title, a kind and a command that opens it."
+            sample-row: { date: "2026-12-01", time: "17:00", title: Month-end cut-off, kind: cut-off, open: "OPEN CALENDAR" }
+          example: { use: core/calendar-list@1, with: { title: Coming up, rows: { from: "$.calendar", columns: { date: DAY, time: AT, title: TITLE, kind: KIND } } } }
+          see-also: [core/event-timeline, core/headline-list]
+          keywords: [calendar, agenda, upcoming, schedule, dates]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per item
+            columns:
+              date:  { type: date,   doc: The day }
+              time:  { type: text,   optional: true, doc: "The time of day, as text" }
+              title: { type: text,   doc: What it is }
+              kind:  { type: text,   optional: true, doc: "What sort of item, such as release, meeting or cut-off" }
+              open:  { type: text,   optional: true, doc: The command that opens it }
+          title:    { type: text, default: Coming up, doc: The panel's title }
+          limit:    { type: integer, default: 8, min: 1, max: 50, doc: The most items shown }
+          date-fmt: { type: format, default: date, doc: How the date is written }
+        emits:
+          - { name: open, payload: { title: text, command: text }, doc: An item was chosen }
+        panels:
+          - id: agenda
+            kind: table
+            title: arg.title
+            rows: "sort(arg.rows, @.date)"
+            limit: arg.limit
+            columns:
+              - { label: Date, bind: "@.date", fmt: "%{date-fmt}" }
+              - { label: Time, bind: "@.time" }
+              - { label: What, bind: "@.title" }
+              - { label: Kind, bind: "@.kind" }
+            emits: [ { name: open, on: row-click, payload: { title: "@.title", command: "@.open" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        cal: { rows: [ { DATE: "2026-01-20", TIME: "17:00", TITLE: Month-end cut-off, KIND: cut-off, COMMAND: "OPEN CAL" } ] }
+      panels:
+        - use: calendar-list@1
+          with:
+            rows: { from: $.cal, columns: { date: DATE, time: TIME, title: TITLE, kind: KIND, open: COMMAND } }
+    expect:
+      at:
+        /panels/0/title: Coming up
+        /panels/0/data/rows/0/cells/2/text: Month-end cut-off
+
+  - id: headline-rail-takes-mapped-rows
+    kind: sutra
+    source: "LIBRARIES 4.2 (typed fragments); core/headline-rail 1"
+    files:
+      headline-rail.v1.fragment.yaml: |
+        # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+        # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+        rachana: 1.2
+        fragment: headline-rail
+        version: 1
+        doc:
+          summary: "A narrow list of the latest headlines for the side of a screen: time, headline and source, no search."
+          description: >-
+            The compact form of core/headline-list for a rail: newest first, a handful of rows, the date rather than
+            the date. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
+            a full panel with search.
+          category: tables
+          tags: [news, headlines, rail]
+          use-when:
+            - "A handful of the newest headlines sit in a narrow column beside the main content."
+          avoid-when:
+            - "The headlines are the main content with search and a long list: use core/headline-list."
+            - "The items are events of one subject with statuses: use core/event-timeline."
+          data:
+            table: rows
+            in-words: "One row per item: a date and time, a headline, optionally a source and a link."
+            sample-row: { date: "2026-11-20 09:30", headline: Central bank holds rates, source: Wire, link: "https://example.org/item/1" }
+          example: { use: core/headline-rail@1, with: { title: News, rows: { from: "$.news", columns: { date: AT, headline: TITLE, source: PUBLISHER, link: URL } } } }
+          see-also: [core/headline-list, core/event-timeline]
+          keywords: [news, headlines, rail, feed, announcements]
+        params:
+          rows:
+            type: table
+            required: true
+            live: ok
+            doc: One row per item
+            columns:
+              date:     { type: datetime, doc: When the item was published }
+              headline: { type: text, doc: The headline }
+              source:   { type: text, optional: true, doc: Who published it }
+              link:     { type: text, optional: true, doc: Where it can be read }
+          title:    { type: text, default: Headlines, doc: The rail's title }
+          limit:    { type: integer, default: 8, min: 1, max: 30, doc: The most items shown }
+          date-fmt: { type: format, default: date, doc: How the date is written }
+        emits:
+          - { name: open, payload: { link: text }, doc: An item was chosen }
+        panels:
+          - id: rail
+            kind: table
+            title: arg.title
+            rows: "sort(arg.rows, @.date, true)"
+            limit: arg.limit
+            columns:
+              - { label: Date, bind: "@.date", fmt: "%{date-fmt}" }
+              - { label: Headline, bind: "@.headline" }
+              - { label: Source, bind: "@.source" }
+            emits: [ { name: open, on: row-click, payload: { link: "@.link" } } ]
+    sutra: |
+      rachana: 1.2
+      sutra: screen-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        news: { rows: [ { AT: "2026-01-14T09:30:00", HEADLINE: Central bank holds rates, SOURCE: Wire, LINK: "https://example.org/1" } ] }
+      panels:
+        - use: headline-rail@1
+          with:
+            rows: { from: $.news, columns: { date: AT, headline: HEADLINE, source: SOURCE, link: LINK } }
+    expect:
+      at:
+        /panels/0/title: Headlines
+        /panels/0/data/rows/0/cells/1/text: Central bank holds rates
