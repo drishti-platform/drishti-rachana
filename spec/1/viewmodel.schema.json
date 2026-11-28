@@ -3,8 +3,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
-  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.2: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.2",
+  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.3: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
+  "x-contract": "1.3",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -116,6 +116,28 @@
           },
           "description": "the screen's state values (SUTRA_EXPANSION S1); left out when the Sutra holds none. A painter keeps them, writes them as a clicked row's or bar's set says, and sends them back with the next bind (state.<id>=...); an older painter ignores it (contract 1.2)",
           "x-since": "1.2"
+        },
+        "maskReasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "the host's mask reasons, each word with the words people read (the Data Protocol's maskReasons, PROTOCOL 3.2); a painter draws a masked value's reason with these words and a reason it does not find as the plain mask; left out when the host gives none (contract 1.3)",
+          "x-since": "1.3"
+        },
+        "asOf": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AsOf"
+            }
+          ],
+          "description": "the point of the data's history the view reads; left out when it reads now (contract 1.3)",
+          "x-since": "1.3"
+        },
+        "historical": {
+          "type": "boolean",
+          "description": "the view reads an earlier point (asOf): a painter offers no action, form submit, write or live subscription and says so; written only when true (contract 1.3)",
+          "x-since": "1.3"
         }
       },
       "required": [
@@ -550,6 +572,15 @@
           "type": "object",
           "description": "the pivot cell's whole effect list when it holds more than state writes",
           "x-since": "1.2"
+        },
+        "masked": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Masked"
+            }
+          ],
+          "description": "the value is masked for the reader: text holds the plain mask, and the reason, when the host gave one, names why (contract 1.3)",
+          "x-since": "1.3"
         }
       },
       "additionalProperties": false,
@@ -1908,6 +1939,14 @@
           },
           "description": "the buttons of the panel's header (I1 actions:), in order; absent when it has none (contract 1.2)",
           "x-since": "1.2"
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Notice"
+          },
+          "description": "facts about the reader's scope the panel's data is subject to, drawn once in the panel's status line; left out when none (contract 1.3). An older painter ignores them, so a Sutra that needs them is compiled for a 1.3 painter",
+          "x-since": "1.3"
         }
       },
       "required": [
@@ -4156,7 +4195,7 @@
       "x-include": "NON_EMPTY"
     },
     "Dataset": {
-      "description": "Rows by name that grid, tree and chart panels read (contract 1.1). Raw values (numbers, text, booleans, null; a value the reader may not see is {\"$masked\": true}, as in the Data Protocol), formatted by the painter with each field's fmt. Exactly one source: values or rows written in the document, name (rows the page hands the painter), arrow, pages or server (an address the host allows)",
+      "description": "Rows by name that grid, tree and chart panels read (contract 1.1). Raw values (numbers, text, booleans, null; a value the reader may not see is {\"$masked\": true}, from contract 1.3 with the host's \"reason\" when it gives one (Masked), as in the Data Protocol), formatted by the painter with each field's fmt. Exactly one source: values or rows written in the document, name (rows the page hands the painter), arrow, pages or server (an address the host allows)",
       "type": "object",
       "properties": {
         "key": {
@@ -4923,8 +4962,8 @@
           "description": "the rows' condition as a filter tree (PROTOCOL 7)"
         },
         "edit": {
-         "type": "string",
-         "description": "how the painter offers the table's guarded edit path (PROTOCOL 16 Writes): cells (in the grid's cells) or beside (a record panel beside the grid); absent: read only. The columns offered are those the table's schema lists under write for the reader"
+          "type": "string",
+          "description": "how the painter offers the table's guarded edit path (PROTOCOL 16 Writes): cells (in the grid's cells) or beside (a record panel beside the grid); absent: read only. The columns offered are those the table's schema lists under write for the reader"
         }
       },
       "required": [
@@ -5150,6 +5189,76 @@
       "additionalProperties": false,
       "description": "A zone of a bullet's band (contract 1.2)",
       "x-since": "1.2"
+    },
+    "Notice": {
+      "description": "A notice on a panel (contract 1.3, PROTOCOL 11): a fact about the reader's scope, derived from their rights and the request, never from rows",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "a stable word the host chooses; a painter announces a notice once per id"
+        },
+        "text": {
+          "type": "string",
+          "description": "the words people read; never a row value"
+        },
+        "tone": {
+          "enum": [
+            "muted",
+            "ok",
+            "warn",
+            "bad"
+          ],
+          "description": "muted (the default), ok, warn or bad"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.3"
+    },
+    "Masked": {
+      "description": "A value the reader may not see (contract 1.3, PROTOCOL 3.2): the mask tag of a dataset value, and Cell.masked",
+      "type": "object",
+      "properties": {
+        "$masked": {
+          "const": true,
+          "description": "always true"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "the host's reason word (one of the view's maskReasons); absent: no reason given"
+        }
+      },
+      "required": [
+        "$masked"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.3"
+    },
+    "AsOf": {
+      "description": "The point of the data's history a view reads (contract 1.3, PROTOCOL 6.4): a business date, an instant, a host position, or more than one of them as the host resolved it",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "a business date, yyyy-mm-dd"
+        },
+        "instant": {
+          "type": "string",
+          "description": "an ISO 8601 instant with Z or an offset"
+        },
+        "position": {
+          "type": "string",
+          "description": "the host's own text for the point (version.at of the Data Protocol); opaque to the painter"
+        }
+      },
+      "additionalProperties": false,
+      "x-since": "1.3"
     }
   }
 }

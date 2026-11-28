@@ -1844,7 +1844,7 @@ To settle with the conformance suite (each is a defect in the reference or a rul
 
 ## The ViewModel, contract 1.x
 
-The machine form is [viewmodel.schema.json](viewmodel.schema.json) (JSON Schema draft 2020-12, 77 definitions; contract 1.2), checked against the reference's own `ViewModelSchema.build()` by `tools/conformance/compare_viewmodel_schema.py`. Where this text and the schema disagree, the schema is the one to correct against the records.
+The machine form is [viewmodel.schema.json](viewmodel.schema.json) (JSON Schema draft 2020-12, 80 definitions; contract 1.3), checked against the reference's own `ViewModelSchema.build()` by `tools/conformance/compare_viewmodel_schema.py`. Where this text and the schema disagree, the schema is the one to correct against the records.
 
 ### What the contract is
 
@@ -1943,6 +1943,27 @@ The painter keeps the values, applies a clicked mark's `set` (a row, a bar, a po
 sends every value back with the next bind as a request parameter `state.<id>=<text>` (a list's items joined by commas;
 `StateValues`), exactly as it sends `ctl.<id>`. A value that does not fit its state's type is ignored there (the default
 stands). `set: <control>` in `on:` is written as today's `selects` entry and row `pick` (one mechanism).
+
+### Contract 1.3
+
+Appended to 1.2 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry
+`x-since: "1.3"`). `contract` is `"1.3"` only when the document has a `Cell.masked`, a dataset value with a `reason`,
+`maskReasons`, a panel's `notices`, `asOf` or `historical`; otherwise as for 1.2. They carry the Data Protocol's mask reasons,
+notices and reading as of a point (PROTOCOL 3.2, 11, 6.4) to the painter. The contract names no reason word and no notice: both
+are the host's.
+
+| Addition | Where | What |
+|---|---|---|
+| `Masked` | new | `{"$masked": true, "reason"?: <word>}`: a value the reader may not see, with the host's reason when it gave one; a dataset's raw value takes this form |
+| `Cell.masked` | a formatted cell, after `on` | the cell's value is masked: `text` holds the plain mask (so an older painter draws it as before) and `masked.reason` names why |
+| `maskReasons` | ViewModel, after `state` | the host's reason words, each with the words people read (the base document's `maskReasons`); a painter draws a reason with these words, and a reason it does not find, or a mask without one, as the plain mask |
+| `asOf`, `AsOf` | ViewModel, after `maskReasons` | the point the view reads: `date` (a business date), `instant` (ISO 8601 with `Z` or an offset), `position` (the host's own text, PROTOCOL `version.at`), as the host resolved it; absent: now |
+| `historical` | ViewModel, after `asOf` | `true` when the view reads an earlier point: the painter offers no action, form submit, write or live subscription on it, and says the view is historical |
+| `PanelView.notices`, `Notice` | after `actions` | `[{id, text, tone?}]`: facts about the reader's scope the panel's data is subject to (PROTOCOL 11), drawn once in the panel's status line; `tone` is `muted` (default), `ok`, `warn` or `bad` |
+
+A painter of 1.2 or older draws a masked cell's `text` and ignores the rest. Masks and the as-of point degrade safely that way; a
+notice does not, since it tells the reader something about what they see, so a compiler building for a painter below 1.3 refuses
+a view that would carry `notices` rather than drop them.
 
 ### Differences found (for N3)
 
