@@ -189,6 +189,7 @@ public final class LiveReferenceServer implements AutoCloseable {
     private volatile Outbox outbox;
     private volatile LiveTableSpec spec;
     private final Set<String> written = ConcurrentHashMap.newKeySet();
+    private final Map<String, String> reasonText = new ConcurrentHashMap<>();       // a fixture's reason words with words for people
     private final AtomicLong failures = new AtomicLong();
 
     public LiveReferenceServer(int port, String base) throws IOException {
@@ -308,6 +309,8 @@ public final class LiveReferenceServer implements AutoCloseable {
             });
         }
         written.clear();
+        reasonText.clear();
+        body(b.get("maskReasons")).forEach((w, text) -> reasonText.put(w, String.valueOf(text)));
         Map<String, Object> edit = body(b.get("edit"));
         failures.set(edit.get("writerFails") instanceof Number n ? n.longValue() : 0);
         Outbox ob = null;
@@ -391,7 +394,19 @@ public final class LiveReferenceServer implements AutoCloseable {
         if (v.get("editable") instanceof List<?> l) {
             l.forEach(x -> editable.add(String.valueOf(x)));
         }
-        return new ReaderView(audience, v.get("rowFilter"), masked, null, null, editable, editable.isEmpty() ? "read only" : null);
+        Map<String, String> why = new LinkedHashMap<>();                  // masked column -> its reason word (PROTOCOL 15)
+        body(v.get("maskReasons")).forEach((c, w) -> why.put(c, String.valueOf(w)));
+        LiveTables lt = tables;
+        if (lt != null) {
+            Map<String, String> words = new LinkedHashMap<>();
+            why.values().forEach(w -> words.put(w, reasonText.getOrDefault(w, w)));
+            lt.maskReasons(words);
+        }
+        List<Map<String, Object>> notices = new ArrayList<>();
+        for (Object n : v.get("notices") instanceof List<?> l ? l : List.of()) {
+            notices.add(body(n));
+        }
+        return new ReaderView(audience, v.get("rowFilter"), masked, null, null, editable, editable.isEmpty() ? "read only" : null, why, notices);
     }
 
     /**

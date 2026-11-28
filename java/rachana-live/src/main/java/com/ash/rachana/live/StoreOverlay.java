@@ -312,7 +312,7 @@ final class StoreOverlay {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("table", table.spec.name());
-        out.put("version", table.version());
+        out.put("version", table.version(reader));
         out.put("columns", columns);
         out.put("values", values);
         out.put("total", (long) total);
@@ -583,7 +583,7 @@ final class StoreOverlay {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("table", table.spec.name());
-        out.put("version", table.version());
+        out.put("version", table.version(reader));
         out.put("columns", columns);
         out.put("values", values);
         if (got.get("total") instanceof Number t) {

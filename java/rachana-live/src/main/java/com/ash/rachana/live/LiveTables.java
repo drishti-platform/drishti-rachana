@@ -93,7 +93,7 @@ public final class LiveTables implements TableProvider, AutoCloseable {
      * redaction), their schema (masked columns marked) and the row filter pushed to the source.
      */
     record Reader(String audience, Predicate<Map<String, Object>> scope, UnaryOperator<Map<String, Object>> shown, TableSchema schema,
-            Object rowFilter, boolean unrestricted, Set<String> editable, String readOnlyReason) {}
+            Object rowFilter, boolean unrestricted, Set<String> editable, String readOnlyReason, List<Map<String, Object>> notices) {}
 
     private final Resolver resolver;
     private final Options options;
@@ -105,6 +105,7 @@ public final class LiveTables implements TableProvider, AutoCloseable {
     private volatile Authoriser authoriser;
     private volatile AuditSink audit = AuditSink.NONE;
     private volatile boolean openReads;
+    private final Map<String, String> reasonWords = new ConcurrentHashMap<>();       // the mask reason words this host lists (PROTOCOL 3.2)
     private final ScheduledExecutorService upkeep;
     private final WriteGuard guard = new WriteGuard(this);
     private final Map<String, String> trays = new ConcurrentHashMap<>();          // a tray's name -> its table's
@@ -132,6 +133,26 @@ public final class LiveTables implements TableProvider, AutoCloseable {
         } else {
             upkeep = null;
         }
+    }
+
+    /**
+     * Lists mask reason words with words for people ({@code { "<word>": "<words>" }}, PROTOCOL 3.2): the base document names them. A
+     * {@link ReaderView#maskReasons() reason} a view gives is sent only when its word is listed here, as the protocol asks (a host MUST
+     * NOT send a reason it does not list); another is sent as the plain mask.
+     */
+    public LiveTables maskReasons(Map<String, String> words) {
+        reasonWords.putAll(words);
+        return this;
+    }
+
+    @Override
+    public Map<String, String> maskReasons() {
+        return Ordered.copy(new java.util.TreeMap<>(reasonWords));
+    }
+
+    @Override
+    public List<Map<String, Object>> notices(String name, Object caller) {
+        return reader(caller, name).notices();
     }
 
     /** The host's rights hook (LIVE_TABLES 5). */
@@ -489,6 +510,12 @@ public final class LiveTables implements TableProvider, AutoCloseable {
 
     private Reader reader(LiveTableSpec spec, ReaderView v) {
         Map<String, Object> doc = spec.schema();
+        Map<String, String> why = new LinkedHashMap<>();                  // masked column -> its reason word, when the host lists the word
+        v.maskReasons().forEach((c, w) -> {
+            if (v.maskedColumns().contains(c) && reasonWords.containsKey(w)) {
+                why.put(c, w);
+            }
+        });
         if (!v.maskedColumns().isEmpty()) {
             List<Object> cols = new ArrayList<>();
             for (Object c : (List<?>) doc.get("columns")) {
@@ -496,6 +523,9 @@ public final class LiveTables implements TableProvider, AutoCloseable {
                 Map<String, Object> cm = new LinkedHashMap<>((Map<String, Object>) c);
                 if (v.maskedColumns().contains(String.valueOf(cm.get("name")))) {
                     cm.put("masked", true);
+                    if (why.containsKey(String.valueOf(cm.get("name")))) {
+                        cm.put("maskReason", why.get(String.valueOf(cm.get("name"))));
+                    }
                 }
                 cols.add(cm);
             }
@@ -517,12 +547,13 @@ public final class LiveTables implements TableProvider, AutoCloseable {
             Map<String, Object> m = new LinkedHashMap<>(r);
             for (String c : masked) {
                 if (m.containsKey(c)) {
-                    m.put(c, Map.of("$masked", true));
+                    m.put(c, why.containsKey(c) ? Ordered.map("$masked", true, "reason", why.get(c)) : Map.of("$masked", true));
                 }
             }
             return redact == null ? m : redact.apply(m);
         };
-        return new Reader(v.audience(), scope, shown, schema, v.rowFilter(), v.unrestricted(), v.editableColumns(), v.readOnlyReason());
+        return new Reader(v.audience(), scope, shown, schema, v.rowFilter(), v.unrestricted(), v.editableColumns(), v.readOnlyReason(),
+                v.notices());
     }
 
     private void event(Object caller, String table, String event, String reason) {
@@ -596,7 +627,7 @@ public final class LiveTables implements TableProvider, AutoCloseable {
         if (t.capped()) {
             doc.put("capped", true);
         }
-        doc.put("version", t.version());
+        doc.put("version", t.version(r));
         return doc;
     }
 
@@ -651,8 +682,8 @@ public final class LiveTables implements TableProvider, AutoCloseable {
 
     @Override
     public Map<String, Object> version(String name, Object caller) {
-        reader(caller, name);
-        return table(name).version();
+        Reader r = reader(caller, name);
+        return table(name).version(r);
     }
 
     @Override
@@ -693,13 +724,14 @@ public final class LiveTables implements TableProvider, AutoCloseable {
             return t.overlay.page(doc, columns, r, filter);
         }
         List<Map<String, Object>> visible = new ArrayList<>();
-        for (Map<String, Object> raw : t.held()) {
+        Object[] now = t.heldWithVersion(r);                          // the rows and the reader's position, one moment
+        for (Map<String, Object> raw : (List<Map<String, Object>>) now[0]) {
             if (r.scope().test(raw)) {
                 visible.add(r.shown().apply(raw));
             }
         }
         doc.put("columns", columns);
-        Map<String, Object> page = queries.page(r.schema(), visible, doc, t.epoch(), t.version());
+        Map<String, Object> page = queries.page(r.schema(), visible, doc, t.epoch(), (Map<String, Object>) now[1]);
         if (!page.containsKey("total") && page.containsKey("values") && doc.get("group") == null) {
             page.put("total", (long) (doc.get("filter") == null ? visible.size() : visible.stream().filter(filter).count()));
         }
@@ -733,15 +765,7 @@ public final class LiveTables implements TableProvider, AutoCloseable {
     public List<Map<String, Object>> changes(String name, String after, Object caller) {
         Reader r = reader(caller, name);
         LiveTable t = table(name);
-        if (!r.unrestricted()) {
-            List<Map<String, Object>> all = t.changes(after);
-            if (!all.isEmpty() && "gap".equals(all.get(0).get("t"))) {
-                return all;
-            }
-            // a reader with a scope or masks resumes only from now: the replay log holds rows as stored
-            return all.isEmpty() ? all : t.changes(t.version().get("epoch") + ":" + t.version().get("seq"));
-        }
-        return t.changes(after);
+        return r.unrestricted() ? t.changes(after) : t.changes(t.numbering(r), after);      // a restricted reader's own numbering (PROTOCOL 9.1)
     }
 
     @Override
@@ -767,9 +791,11 @@ public final class LiveTables implements TableProvider, AutoCloseable {
             if (t.gone) {                                             // undeclared since it was looked up
                 throw unknown(name);
             }
-            List<Map<String, Object>> backlog = t.changes(request.after());
+            LiveTable.ReaderStream numbering = r.unrestricted() ? null : t.numbering(r);     // PROTOCOL 9.1: a restricted reader's own seq
+            List<Map<String, Object>> backlog = numbering == null ? t.changes(request.after()) : t.changes(numbering, request.after());
             boolean gap = !backlog.isEmpty() && "gap".equals(backlog.get(0).get("t"));
-            boolean recovered = !gap && (!restated || backlog.isEmpty());
+            boolean replays = request.filter() == null && request.window() == null && (numbering != null || !restated);
+            boolean recovered = !gap && (replays || backlog.isEmpty());
             long every = request.window() != null ? Math.max(request.everyMs(), options.flushMs()) : request.everyMs();
             Predicate<Map<String, Object>> filter = match;
             sub = Subscription.open(name, t.spec.key(), match, every, recovered, sink);
@@ -793,8 +819,14 @@ public final class LiveTables implements TableProvider, AutoCloseable {
                 sub.offer(f, t::current);
             }
             t.subs.add(sub);
+            if (numbering != null) {
+                t.owners.put(sub, numbering);
+            }
             Subscription s = sub;
-            sub.onClose(() -> t.subs.remove(s));
+            sub.onClose(() -> {
+                t.subs.remove(s);
+                t.owners.remove(s);
+            });
         }
         sub.drain();
         return sub;

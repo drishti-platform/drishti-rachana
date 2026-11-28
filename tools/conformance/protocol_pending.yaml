@@ -5,4 +5,4 @@
 hosts:
   reference: []
   python: []
-  live: [asof, mask-reason, notices, reader-numbering]
+  live: []
