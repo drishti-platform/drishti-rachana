@@ -103,7 +103,7 @@ public final class MemoryHost implements TableProvider {
 
     /** The reason words this host's masks use, with words for people (PROTOCOL 3.2); listed in the base document. */
     public void maskReasons(Map<String, String> words) {
-        maskReasons = words == null ? Map.of() : Map.copyOf(words);
+        maskReasons = words == null ? Map.of() : com.ash.rachana.model.Ordered.copy(words);
     }
 
     /** The clock the history's points are stamped with (milliseconds since the epoch); the system clock by default. */
