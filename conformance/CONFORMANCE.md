@@ -705,7 +705,10 @@ claimed scope excludes (a linter need not bind: it claims `expr-error`, `check`,
 `rachana conformance protocol --base <url>` runs the `protocol` cases against a Data Protocol host instead of a
 compiler. Before each case the host loads the case's `fixture` through its test adapter (a host-specific hook; the
 standalone server, the Python and Java SDK adapters each have one). Results go to `results/protocol-<host>.jsonl` with
-the same line shape; `actual` is `{"steps":[{"status":…,"body":…}…]}` with bodies as received, canonicalised.
+the same line shape; `actual` is `{"steps":[{"status":…,"body":…}…]}` with bodies as received, canonicalised. The command hands over
+to `tools/conformance/protocol_check.py`; `--with-live` says the host has live tables and their adapter, `--pending` names the
+protocol additions it has not built (a case that `needs` one is `pending`, never a pass), and `--reference`, `--python` and `--live`
+start the reference hosts instead of taking a `--base`.
 
 ## Known differences between the reference and the specification
 
