@@ -26,12 +26,13 @@ doc:
   keywords: [card, record, header, summary, entity]
 params:
   record: { type: "record{name: text?, subtitle: text?, status: text?}", required: true, doc: "The record: the head (name, subtitle, status, each optional) and the fields the facts read" }
-  facts:  { type: columns, required: true, doc: "The facts: a list of { label, bind: \"@.field\", fmt } over the same record" }
+  facts:  { type: columns, optional: true, doc: "The facts: a list of { label, bind: \"@.field\", fmt } over the same record; the record's own fields in their order when not given" }
   title:  { type: text, optional: true, doc: "The card's title when the record has no name (a plain record view); the name when not given" }
   key:    { type: key, optional: true, doc: "A function key (F1 to F12) that scrolls to the card; none when not given" }
   code:   { type: text, optional: true, doc: "A short tag shown at the right of the card's header, such as a mnemonic" }
   when:   { type: boolean, optional: true, doc: "A condition: the card (and its status) is left out where it is false" }
   span:   { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  phone:  { type: phone, optional: true, doc: "How the card shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort }" }
   id:          { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-card" }
 slots:
   footer: { accepts: panels, max: 2, doc: Panels under the card }
@@ -46,6 +47,7 @@ panels:
     code: arg.code
     when: arg.when
     span: arg.span
+    phone: "%{phone}"
   - id: state
     kind: status
     when: "coalesce(arg.when, true) && !is_blank(arg.record.status)"

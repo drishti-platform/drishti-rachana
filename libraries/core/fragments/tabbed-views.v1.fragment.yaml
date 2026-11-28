@@ -26,6 +26,7 @@ doc:
 params:
   each:      { type: "list<record{}>", required: true, doc: "The list: one tab for each record" }
   tab-title: { type: "fn(record{}) -> text", required: true, doc: "Names a tab from its record: lambda leg: 'Leg ' + leg.LEG" }
+  tab-when:  { type: "fn(record{}) -> boolean", default: "lambda t: true", doc: "Which parts get a tab: lambda v: v.SHOWN; every part when not given" }
   title:     { type: text, default: Views, doc: The panel's title }
   layout:    { type: enum, options: [tabs, columns], default: tabs, doc: "tabs shows one at a time, columns puts them side by side" }
   key:       { type: key, optional: true, doc: "A function key (F1 to F12) that scrolls to the panel; none when not given" }
@@ -34,12 +35,12 @@ params:
   span:      { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
   id:          { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-views" }
 slots:
-  body: { accepts: panels, max: 6, doc: "The panels every tab holds; inside them @ is the tab's record" }
+  body: { accepts: panels, max: 16, doc: "The panels every tab holds; inside them @ is the tab's record" }
 panels:
   - id: views
     kind: tabs
     title: arg.title
-    each: arg.each
+    each: "arg.each[?arg.tab-when(@)]"
     tabTitle: "arg.tab-title(@)"
     layout: "%{layout}"
     key: "%{key}"

@@ -150,4 +150,134 @@ class CoreFragmentParamsTest {
                 """);
         assertTrue(scoped.contains("\"id\":\"plain-table\""), scoped);
     }
+
+    // ---- library core 1.2 (D-R1 to D-R4): more-label, children, expand, highlight, emits, form, phone, an optional facts list, tab-when
+
+    private static final String TREE_HEAD = HEAD.replace("panels:\n", "  units: { rows: [ { ID: HQ, PARENT: \"\", NAME: Head office, CHILDREN: [ { ID: OPS, NAME: Operations, CHILDREN: [] },"
+            + " { ID: FIN, NAME: Finance, CHILDREN: [] } ] } ] }\npanels:\n");
+
+    @Test
+    void dataTableTakesMoreLabelAndLeavesItOutWhenNotGiven() throws Exception {
+        String given = view(HEAD + """
+                  - use: core/data-table@1
+                    with:
+                      rows: $.orders
+                      limit: 1
+                      more-label: "the other ${size($.orders) - 1} orders are in the book"
+                      columns: [ { label: Order, bind: "@.ORDER_ID" } ]
+                """);
+        assertTrue(given.contains("the other 2 orders are in the book"), given);
+        String bare = view(HEAD + """
+                  - use: core/data-table@1
+                    with: { rows: $.orders, limit: 1, columns: [ { label: Order, bind: "@.ORDER_ID" } ] }
+                """);
+        assertTrue(bare.contains("2 more"), bare);
+    }
+
+    @Test
+    void dataTableNestsRowsWithChildrenExpandAndHighlight() throws Exception {
+        String v = view(TREE_HEAD + """
+                  - use: core/data-table@1
+                    with:
+                      rows: $.units
+                      columns: [ { label: Unit, bind: "@.NAME" } ]
+                      children: "lambda u: u.CHILDREN"
+                      expand: 99
+                      highlight: "lambda u: u.ID == 'OPS'"
+                      search: false
+                """);
+        assertTrue(v.contains("Head office") && v.contains("Operations") && v.contains("Finance"), v);
+        assertTrue(v.contains("\"highlight\":true"), v);
+    }
+
+    @Test
+    void dataTableRaisesTheEventsItIsGivenAndShowsOnAPhone() throws Exception {
+        String v = view(HEAD + """
+                  - use: core/data-table@1
+                    with:
+                      rows: $.orders
+                      columns: [ { label: Order, bind: "@.ORDER_ID" } ]
+                      emits: [ { name: open, on: row-click, payload: { id: { bind: "@.ORDER_ID", type: id } } } ]
+                      phone: { tier: glance, rows: 2, columns: [ Order ] }
+                """);
+        assertTrue(v.contains("\"ev\":\"0\""), v);
+        assertTrue(v.contains("\"tier\":\"glance\""), v);
+        String scalar = view(HEAD + """
+                  - use: core/data-table@1
+                    with: { rows: $.orders, columns: [ { label: Order, bind: "@.ORDER_ID" } ], phone: must }
+                """);
+        assertTrue(scalar.contains("\"tier\":\"must\""), scalar);
+    }
+
+    @Test
+    void recordCardWithoutFactsListsTheRecordsOwnFields() throws Exception {
+        String v = view(HEAD + """
+                  - use: core/record-card@1
+                    with: { record: "$.company[0]", title: Terms, phone: more }
+                """);
+        assertTrue(v.contains("Founded") && v.contains("1999") && v.contains("Staff") && v.contains("\"tier\":\"more\""), v);
+    }
+
+    @Test
+    void treeTableTakesTheSamePanelKeys() throws Exception {
+        String v = view(TREE_HEAD + """
+                  - use: core/tree-table@1
+                    with:
+                      rows: { from: $.units, columns: { id: ID, parent: PARENT, name: NAME } }
+                      key: F6
+                      code: ORG
+                      span: 6
+                """);
+        assertTrue(v.contains("\"key\":\"F6\"") && v.contains("\"code\":\"ORG\"") && v.contains("\"span\":6"), v);
+    }
+
+    @Test
+    void tabbedViewsHoldsSixteenPanelsAndOnlyTheTabsTabWhenKeeps() throws Exception {
+        StringBuilder panels = new StringBuilder();
+        for (int i = 0; i < 16; i++) {
+            panels.append("                        - { id: p").append(i).append(", kind: kv, columns: [ { label: Type, bind: \"@.LABEL\" } ] }\n");
+        }
+        String v = view(HEAD + """
+                  - use: core/tabbed-views@1
+                    with:
+                      each: $.legs
+                      tab-title: "lambda p: 'Leg ' + p.LEG"
+                      tab-when: "lambda p: p.LEG == 2"
+                    slots:
+                      body:
+                """ + panels);
+        assertTrue(v.contains("Leg 2") && !v.contains("Leg 1") && v.contains("\"id\":\"p15\""), v);
+    }
+
+    @Test
+    void aFragmentUseInsideATabSlotReadsTheTabsRecord() throws Exception {
+        String v = view(HEAD + """
+                  - use: core/tabbed-views@1
+                    with: { each: $.legs, tab-title: "lambda p: p.LABEL" }
+                    slots:
+                      body:
+                        - use: core/data-table@1
+                          as: inner
+                          with:
+                            id: inner
+                            rows: $.orders
+                            when: "@.LEG == 2"
+                            title: "Orders of ${$.legs[0].LABEL}"
+                            columns: [ { label: Order, bind: "@.ORDER_ID" } ]
+                            expand: 2
+                """);
+        assertTrue(v.contains("Orders of Fixed") && v.contains("\"id\":\"inner\""), v);
+    }
+
+    @Test
+    void dataTableTakesAPivotAsAPanelWritesIt() throws Exception {
+        String v = view(HEAD + """
+                  - use: core/data-table@1
+                    with:
+                      rows: $.orders
+                      columns: [ { label: Order, bind: "@.ORDER_ID" }, { label: Amount, bind: "@.AMT_USD", fmt: amount0 } ]
+                      pivot: { fields: [ ORDER_ID, AMT_USD ], rows: [ ORDER_ID ], values: [ { field: AMT_USD, agg: sum } ] }
+                """);
+        assertTrue(v.contains("pivot"), v);
+    }
 }

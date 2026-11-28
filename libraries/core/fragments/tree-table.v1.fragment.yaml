@@ -33,6 +33,12 @@ params:
       name:   { type: text, doc: The node's name }
   title:    { type: text, default: Hierarchy, doc: The panel's title }
   open:     { type: integer, default: 1, min: 0, max: 8, doc: How many levels start open }
+  key:      { type: key, optional: true, doc: "A function key (F1 to F12) that scrolls to the tree; none when not given" }
+  code:     { type: text, optional: true, doc: "A short tag shown at the right of the panel's header, such as a mnemonic" }
+  when:     { type: boolean, optional: true, doc: "A condition: the tree is left out, with no empty box, where it is false" }
+  span:     { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  phone:    { type: phone, optional: true, doc: "How the tree shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort }" }
+  id:       { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-tree" }
 panels:
   - id: tree
     kind: tree
@@ -43,3 +49,8 @@ panels:
     label: name
     mode: grid
     open: arg.open
+    key: "%{key}"
+    code: arg.code
+    when: arg.when
+    span: arg.span
+    phone: "%{phone}"

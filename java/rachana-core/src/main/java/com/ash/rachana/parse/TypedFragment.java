@@ -69,6 +69,8 @@ public final class TypedFragment {
     /** The name types: checked tokens. */
     public static final Set<String> NAME_TYPES = Ordered.set("id", "format", "tone", "icon", "variant", "area", "palette", "key", "enum", "columns");
     /** The name types that name the user's state or selection (DESIGN.md (libraries) 6.3), written beside {@link #NAME_TYPES}. */
+    /** The name types whose value is a structure (a list, a mapping, a tier) copied whole into the panel key of the same name. */
+    static final Set<String> STRUCTURE_TYPES = Ordered.set("emits", "form", "phone", "pivot");
     static final Set<String> HANDED_TYPES = Ordered.set("state", "selection");
     /** The tone words a {@code tone} parameter may take (SPEC 2.6). */
     public static final Set<String> TONES = Ordered.set("pos", "neg", "ok", "warn", "bad", "link", "accent");
@@ -259,7 +261,7 @@ public final class TypedFragment {
             });
         }
         String type = text(m.get("type"));
-        String kind = "table".equals(type) ? "table" : NAME_TYPES.contains(type) || HANDED_TYPES.contains(type) ? "name" : "value";
+        String kind = "table".equals(type) ? "table" : NAME_TYPES.contains(type) || HANDED_TYPES.contains(type) || STRUCTURE_TYPES.contains(type) ? "name" : "value";
         if ("value".equals(kind) && !valueType(type)) {
             out.add(problem(SutraBlocks.BLOCK, "parameter " + name + " of fragment " + fragment + " has type '" + type + "': a value type ("
                     + new java.util.TreeSet<>(VALUE_TYPES) + ", list<T>, record{...}, T?, fn(T, ...) -> U with one name or more), a name type (" + new java.util.TreeSet<>(NAME_TYPES)
@@ -1464,7 +1466,10 @@ public final class TypedFragment {
      * that writes one as a whole {@code arg.x} or {@code %{x}} of an optional parameter the use leaves out has the key left out of the panel,
      * not set to null.
      */
-    static final Set<String> DROPPED_WHEN_UNBOUND = Ordered.set("key", "code", "empty", "when", "where", "span", "height", "pivot", "waits");
+    static final Set<String> DROPPED_WHEN_UNBOUND = Ordered.set("key", "code", "empty", "when", "where", "span", "height", "pivot", "waits", "columns", "moreLabel", "phone", "children",
+            "expand", "highlight", "emits", "form");
+    /** The panel keys that read an expression where a {@code text} parameter gives words: the words are put in as a text, a template as its expression. */
+    static final Set<String> EXPRESSION_KEYS = Ordered.set("moreLabel");
 
     private PNode dropUnbound(PNode n, Set<String> unbound) {
         if (unbound.isEmpty()) {
@@ -1533,11 +1538,22 @@ public final class TypedFragment {
         return new PNode(m, n.line(), n.column());
     }
 
+    private static String t(PNode v) {
+        return v.value() instanceof String s ? s : "";
+    }
+
     private PNode fill(PNode n, Map<String, String> exprs, Map<String, PNode> literals, Map<String, PNode> tokens, Map<String, String> templates,
             String sutraFile, List<SutraProblem> out) {
         if (n.isMap()) {
             Map<String, PNode> m = new LinkedHashMap<>();
-            n.map().forEach((k, v) -> m.put(k, fill(v, exprs, literals, tokens, templates, sutraFile, out)));
+            n.map().forEach((k, v) -> {
+                String whole = EXPRESSION_KEYS.contains(k) && v.value() instanceof String t && t.startsWith("arg.") ? longest(t.substring(4)) : null;
+                if (whole != null && t(v).length() == 4 + whole.length() && isText(params.get(whole)) && (templates.containsKey(whole) || literals.containsKey(whole))) {
+                    m.put(k, new PNode(templates.containsKey(whole) ? templateEl(templates.get(whole)) : el(literals.get(whole)), v.line(), v.column()));
+                } else {
+                    m.put(k, fill(v, exprs, literals, tokens, templates, sutraFile, out));
+                }
+            });
             return new PNode(m, n.line(), n.column());
         }
         if (n.isList()) {
@@ -1772,6 +1788,15 @@ public final class TypedFragment {
             case "name" -> {
                 if ("columns".equals(base)) {
                     return v.isList() ? null : "is a list of columns";
+                }
+                if ("emits".equals(base)) {                       // a panel's own key, copied whole: checked as any panel's emits is once expanded
+                    return v.isList() ? null : "is a list of events: [{ name, on, payload }]";
+                }
+                if ("form".equals(base) || "pivot".equals(base)) {
+                    return v.isMap() ? null : "is a mapping, as the panel's " + base + " key";
+                }
+                if ("phone".equals(base)) {
+                    return v.isMap() || x instanceof String ? null : "is a phone tier (must, glance, more, desk) or a mapping { tier, rows, columns, sort }";
                 }
                 if (!(x instanceof String s)) {
                     return "is a " + base + " name, not " + shown(v);
