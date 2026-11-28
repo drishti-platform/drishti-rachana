@@ -1,0 +1,130 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/masks
+since: "1.0"
+profile: core
+verified: false
+description: "A mask's reason and the host's reason words (PROTOCOL 3.2, 4, 5.2, 11) and notices on rows and query answers (PROTOCOL 11), on a plain table and for a reader of a live table. Run by tools/conformance/protocol_check.py; a case that needs an addition a host has not built is pending for it (PROTOCOL 15, tools/conformance/protocol_pending.yaml)."
+cases:
+  - id: a-masked-cell-keeps-its-reason
+    kind: protocol
+    verified: true
+    source: "PROTOCOL 3.2 (a reason travels with the mask)"
+    fixture: &people
+      name: rdp-people
+      maskReasons: { entitlement: "Outside your entitlement", legal-hold: "Under legal hold" }
+      schema:
+        name: rdp-people
+        key: [id]
+        columns: [ { name: id, type: string }, { name: owner, type: string }, { name: amount, type: integer } ]
+        can: [page, sort, filter, count, arrow]
+      rows:
+        - { id: a, owner: { $masked: true, reason: entitlement }, amount: 10 }
+        - { id: b, owner: { $masked: true }, amount: 20 }
+        - { id: c, owner: Lee, amount: 30 }
+    steps:
+      - request: { method: GET, path: /tables/rdp-people/rows, query: { sort: id } }
+        expect:
+          status: 200
+          body:
+            columns: [id, owner, amount]
+            values: [ [a, { $masked: true, reason: entitlement }, 10], [b, { $masked: true }, 20], [c, Lee, 30] ]
+
+  - id: the-base-document-lists-the-reasons
+    kind: protocol
+    source: "PROTOCOL 3.2, 4 (maskReasons in the base document)"
+    needs: [mask-reason]
+    fixture: *people
+    steps:
+      - request: { method: GET, path: / }
+        expect:
+          status: 200
+          body: { protocol: rdp, v: 1, maskReasons: { entitlement: "Outside your entitlement", legal-hold: "Under legal hold" } }
+
+  - id: arrow-carries-the-reason-column
+    kind: protocol
+    source: "PROTOCOL 3.2, 5.2 (<name>$reason beside <name>$masked)"
+    needs: [mask-reason]
+    fixture: *people
+    steps:
+      - request: { method: GET, path: /tables/rdp-people/rows, query: { sort: id }, headers: { Accept: application/vnd.apache.arrow.stream } }
+        expect:
+          status: 200
+          body:
+            columns: [id, owner, amount]
+            values: [ [a, { $masked: true, reason: entitlement }, 10], [b, { $masked: true }, 20], [c, Lee, 30] ]
+
+  - id: a-column-masked-whole-names-its-reason
+    kind: protocol
+    verified: true
+    source: "PROTOCOL 2, 3.2 (maskReason with masked; every cell carries it)"
+    fixture:
+      name: rdp-people2
+      maskReasons: { entitlement: "Outside your entitlement" }
+      schema:
+        name: rdp-people2
+        key: [id]
+        columns: [ { name: id, type: string }, { name: owner, type: string, masked: true, maskReason: entitlement } ]
+        can: [page, sort, filter]
+      rows: [ { id: a, owner: { $masked: true, reason: entitlement } }, { id: b, owner: { $masked: true, reason: entitlement } } ]
+    steps:
+      - request: { method: GET, path: /tables/rdp-people2 }
+        expect: { status: 200, body: { columns: [ { name: id }, { name: owner, masked: true, maskReason: entitlement } ] } }
+      - request: { method: GET, path: /tables/rdp-people2/rows, query: { sort: id } }
+        expect: { status: 200, body: { values: [ [a, { $masked: true, reason: entitlement }], [b, { $masked: true, reason: entitlement }] ] } }
+      - request: { method: POST, path: /tables/rdp-people2/query, body: { filter: { op: "==", args: [ { col: owner }, { lit: Lee } ] } } }
+        expect: { status: 403, body: { error: { code: rdp.forbidden } } }
+
+  - id: notices-ride-on-rows-and-query
+    kind: protocol
+    source: "PROTOCOL 5.1, 11 (notices on rows and query answers)"
+    needs: [notices]
+    fixture: &scoped
+      name: rdp-scoped
+      notices: [ { id: scope, text: "Counts only the rows you may see.", tone: muted } ]
+      schema:
+        name: rdp-scoped
+        key: [id]
+        columns: [ { name: id, type: string }, { name: n, type: integer } ]
+        can: [page, sort, filter, count]
+      rows: [ { id: a, n: 1 }, { id: b, n: 2 } ]
+    steps:
+      - request: { method: GET, path: /tables/rdp-scoped/rows, query: { sort: id } }
+        expect: { status: 200, body: { values: [ [a, 1], [b, 2] ], notices: [ { id: scope, text: "Counts only the rows you may see.", tone: muted } ] } }
+      - request: { method: POST, path: /tables/rdp-scoped/query, body: { filter: { op: ">", args: [ { col: n }, { lit: 1 } ] } } }
+        expect: { status: 200, body: { values: [ [b, 2] ], notices: [ { id: scope, text: "Counts only the rows you may see." } ] } }
+
+  - id: notices-do-not-depend-on-rows
+    kind: protocol
+    source: "PROTOCOL 9.1, 11 (a notice is derived from rights and the request, never from rows)"
+    needs: [notices]
+    fixture: *scoped
+    steps:
+      - request: { method: POST, path: /tables/rdp-scoped/query, body: { filter: { op: ">", args: [ { col: n }, { lit: 99 } ] } } }
+        expect: { status: 200, body: { values: [ ], notices: [ { id: scope, text: "Counts only the rows you may see." } ] } }
+
+  - id: a-readers-masks-carry-their-reason
+    kind: protocol
+    source: "PROTOCOL 3.2, 16 Readers (a live table's masks for a reader, with the reason)"
+    needs: [mask-reason, notices]
+    fixture:
+      name: orders
+      declaration: |
+        rachana: 1
+        live-table: orders
+        snapshot: orders
+        stream: orders.live
+        key: id
+        version: v
+        columns: [ { name: id }, { name: v, type: integer }, { name: book }, { name: qty, type: integer } ]
+      rows: [ { id: a, v: 1, book: A, qty: 1 }, { id: b, v: 1, book: B, qty: 2 } ]
+      readers:
+        carol: { masked: [qty], maskReasons: { qty: entitlement }, notices: [ { id: masks, text: "Quantities are hidden for your role." } ] }
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: carol } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/orders/query, body: { columns: [id, qty] } }
+        expect:
+          status: 200
+          body:
+            values: [ [a, { $masked: true, reason: entitlement }], [b, { $masked: true, reason: entitlement }] ]
+            notices: [ { id: masks, text: "Quantities are hidden for your role." } ]

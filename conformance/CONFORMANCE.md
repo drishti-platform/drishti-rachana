@@ -393,6 +393,12 @@ through `POST /_test/live` (PROTOCOL 15). `edit: { sink?: outbox | applied | ref
 sets up the edit path (PROTOCOL 16 Writes); a reader's view may add `editable: [columns]`, `mayEdit` (the host's refusal), `approve: true` (the approve right over the tray) and `mayDecide` (the host's refusal of a decision; the adapter always refuses one on the caller's own change). Such a case runs only against a host with live tables; another host reports it
 `unsupported`.
 
+A case may name the protocol additions it needs in `needs` (PROTOCOL 15): `asof`, `mask-reason`, `notices`,
+`reader-numbering`. A plain fixture may give `maskReasons` (the base document's) and `notices` (attached to every answer of its
+table); a live fixture's reader view may give `maskReasons` (column to reason word) and `notices`. `protocol_check.py` reports a
+case `pending` for a host whose entry in `tools/conformance/protocol_pending.yaml` lists one of its `needs` (`--pending` for a host
+of your own), and runs it for every other host.
+
 #### 5.13 `lib`
 
 `files` is one library folder (paths inside it, `/` separated, text content), `library` its name. The library is read
@@ -589,9 +595,12 @@ runs it once under a non-English locale and a non-UTC zone to prove that.
 | `fail` | a field does not match |
 | `error` | the runtime threw, crashed or timed out on the case (never a language problem: those are actual results) |
 | `unsupported` | the kind is not implemented by this runtime, a profile the case needs is not loaded, or `since` is later than `--language` |
+| `pending` | `protocol` cases only: the case `needs` a protocol addition the host has not built yet (5.12) |
 
-A runner never skips a case silently: a case it does not run is `unsupported` and still has its line. There is no
-per-runtime list of known failures; a case that fails on one runtime is a defect to fix.
+A runner never skips a case silently: a case it does not run is `unsupported` or `pending` and still has its line. There is no
+per-runtime list of known failures; a case that fails on one runtime is a defect to fix. The one list of its kind is the
+protocol checker's additions not yet built per reference host (`tools/conformance/protocol_pending.yaml`, 5.12): it only
+shrinks, and a release has it empty.
 
 ### 4. Outputs
 

@@ -19,13 +19,31 @@ Usage: python3 tools/conformance/protocol_check.py --reference          (starts 
        python3 tools/conformance/protocol_check.py --base http://127.0.0.1:8080/rdp/v1   (a host of your own)
 
 A case whose fixture is a live table (`declaration`, FORMAT 5.12) is loaded with POST {base}/_test/live (PROTOCOL 15) and runs only
-against a host with live tables (--live, or --base with --with-live); other hosts report it unsupported."""
+against a host with live tables (--live, or --base with --with-live); other hosts report it unsupported.
+
+A case that names protocol additions in `needs` (PROTOCOL 15: asof, mask-reason, notices, reader-numbering) is reported `pending`, never
+run and never a pass, for a host that has not built one of them: the reference hosts' lists are tools/conformance/protocol_pending.yaml
+(--reference, --python and --live read their entry); a host of your own names its own with --pending. A release has every list empty."""
 import argparse, base64, fnmatch, http.client, json, os, socket, subprocess, sys, time, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1].parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rachana_conformance import load_files, merged, canon  # noqa: E402  (the same case reader)
+
+PENDING = Path(__file__).resolve().parent / "protocol_pending.yaml"
+
+
+def pending_for(host_name):
+    """The protocol additions the named reference host has not built yet (protocol_pending.yaml); an unknown name has none."""
+    import yaml
+    doc = yaml.safe_load(PENDING.read_text(encoding="utf-8")) or {}
+    return set((doc.get("hosts") or {}).get(host_name) or [])
+
+
+def pending_needs(c, pending):
+    """The additions a case needs that the host has not built (sorted); empty: the case runs."""
+    return sorted(set(c.get("needs") or []) & pending)
 
 
 def subset(exp, act, where, why):
@@ -115,8 +133,14 @@ def arrow_page(data):
         raise ValueError("Arrow answers need pyarrow: uv run --with pyarrow python3 tools/conformance/protocol_check.py") from e
     t = ipc.open_stream(data).read_all()
     meta = {k.decode(): v.decode() for k, v in (t.schema.metadata or {}).items()}
-    fields = [f for f in t.schema if b"rachana.masked" not in (f.metadata or {})]
+    companion = (b"rachana.masked", b"rachana.reason")
+    fields = [f for f in t.schema if not any(k in (f.metadata or {}) for k in companion)]
     masks = {f.metadata[b"rachana.masked"].decode(): t.column(f.name).to_pylist() for f in t.schema if b"rachana.masked" in (f.metadata or {})}
+    reasons = {f.metadata[b"rachana.reason"].decode(): t.column(f.name).to_pylist() for f in t.schema if b"rachana.reason" in (f.metadata or {})}
+
+    def masked(name, i):
+        r = reasons.get(name, [None] * t.num_rows)[i]
+        return {"$masked": True, "reason": r} if r is not None else {"$masked": True}
 
     def cell(f, x):
         rtype = (f.metadata or {}).get(b"rachana.type", b"").decode()
@@ -142,9 +166,12 @@ def arrow_page(data):
         page["version"] = {"epoch": meta["rachana.epoch"], "seq": int(meta.get("rachana.seq", "0"))}
     cols = {f.name: t.column(f.name).to_pylist() for f in fields}
     page["columns"] = [f.name for f in fields]
-    page["values"] = [[{"$masked": True} if masks.get(f.name, [False] * t.num_rows)[i] else cell(f, cols[f.name][i]) for f in fields]
+    page["values"] = [[masked(f.name, i) if masks.get(f.name, [False] * t.num_rows)[i] else cell(f, cols[f.name][i]) for f in fields]
                       for i in range(t.num_rows)]
-    for k, conv in (("total", int), ("next", str), ("totals", json.loads), ("schema", json.loads)):
+    if "rachana.at" in meta and "version" in page:
+        page["version"]["at"] = meta["rachana.at"]
+    for k, conv in (("total", int), ("next", str), ("totals", json.loads), ("schema", json.loads), ("notices", json.loads),
+                    ("historical", lambda v: v == "true")):
         if "rachana." + k in meta:
             page[k] = conv(meta["rachana." + k])
     return page
@@ -256,6 +283,8 @@ def main(argv=None):
     ap.add_argument("--cases", default=str(ROOT / "conformance" / "1"))
     ap.add_argument("--only")
     ap.add_argument("--skip", help="comma list of case globs not run")
+    ap.add_argument("--pending", help="with --base: comma list of the protocol additions your host has not built (PROTOCOL 15); "
+                                      "the reference hosts read theirs from tools/conformance/protocol_pending.yaml")
     ap.add_argument("--out", default=str(ROOT / "results" / "protocol.jsonl"))
     a = ap.parse_args(argv)
     proc = None
@@ -268,9 +297,11 @@ def main(argv=None):
     if not a.base:
         ap.error("give --base, --reference or --python")
     host = Host(a.base)
+    named = "live" if a.live else "reference" if a.reference else "python" if a.python else None
+    pending = pending_for(named) if named else {p for p in (a.pending or "").split(",") if p}
     only = [g for g in (a.only or "").split(",") if g]
     skip = [g for g in (a.skip or "").split(",") if g]
-    counts, failures, lines = {"pass": 0, "fail": 0, "error": 0, "unsupported": 0}, [], []
+    counts, failures, lines = {"pass": 0, "fail": 0, "error": 0, "unsupported": 0, "pending": 0}, [], []
     live = a.live or a.with_live
     t0 = time.time()
     try:
@@ -285,6 +316,11 @@ def main(argv=None):
                 if is_live(c) and not live:
                     counts["unsupported"] += 1
                     lines.append(canon({"case": cid, "kind": "protocol", "status": "unsupported"}))
+                    continue
+                waits = pending_needs(c, pending)
+                if waits:
+                    counts["pending"] += 1
+                    lines.append(canon({"case": cid, "kind": "protocol", "status": "pending", "needs": waits}))
                     continue
                 try:
                     status, why, actual = run_case(host, c)
@@ -306,7 +342,7 @@ def main(argv=None):
             "millis": int((time.time() - t0) * 1000)}
     out.with_suffix(".summary.json").write_text(json.dumps(summ, indent=1) + "\n", encoding="utf-8")
     print(f"protocol: {summ['cases']} cases: pass {counts['pass']}, fail {counts['fail']}, error {counts['error']}, "
-          f"unsupported {counts['unsupported']} (verified failing {verified})")
+          f"unsupported {counts['unsupported']}, pending {counts['pending']} (verified failing {verified})")
     return 1 if verified or counts["error"] else 0
 
 

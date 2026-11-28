@@ -187,9 +187,9 @@ and `distinct` are `0`; every other `agg` is `null`. The answer's columns are th
 | a date (`yyyy-mm-dd`) or a timestamp with `Z` or an offset (3.1) | `asof` | the rows as they were at the end of that date in the host's calendar, or at that instant |
 | any other text: a **position** | `asof` | the point the host named by that text, which it handed out as `version.at`; opaque to the reader |
 
-`rows` takes the text forms as the `asOf` parameter. An answer read with a time or a position carries `historical: true` and
-`version.at`, the host's own text for the point it read (the reader may send it back as a position); its `epoch` and `seq` are those
-of that point. Every rule of sections 5 to 7 and 11 holds for a historical answer: paging (a cursor keeps its `asOf`), sorting,
+`rows` takes the text forms as the `asOf` parameter. Every answer of a table with `asof` carries `version.at`, the host's own text
+for the point it read, which the reader may send back as a position. An answer read with a time or a position also carries
+`historical: true`; its `epoch` and `seq` are those of that point. Every rule of sections 5 to 7 and 11 holds for a historical answer: paging (a cursor keeps its `asOf`), sorting,
 filtering, grouping, masks and notices. **Rights are today's:** the rows as they were, seen with the reader's rights as they are now;
 a historical read never shows what the reader may not see today.
 
@@ -514,6 +514,15 @@ What the live adapter fixes, so that a case's answers are the same on every host
   on the events of a change moving it is the change's maker, and `table` the table written to (the tray for a decision refused).
   The audit log itself is the host's (LIVE_TABLES 5); these names and fields are the ones the cases read. An audit event never
   carries a value the caller may not see.
+
+A plain fixture may also give `maskReasons` (served in the base document, 3.2) and `notices` (attached to every rows and query
+answer of its table, as the host's rights would, 11); a live fixture's reader view may give `maskReasons` (the reason word of each
+column masked for that reader) and `notices`.
+
+A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11) or
+`reader-numbering` (9.1). The checker reports such a case `pending` for a host whose entry in
+`tools/conformance/protocol_pending.yaml` lists that addition, and runs it for every other host; a pending case is never a pass, and
+a release has every list empty.
 
 The adapter's paths exist only under test and are not part of the protocol.
 

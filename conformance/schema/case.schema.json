@@ -154,7 +154,9 @@
         "audience": { "type": "string" }, "rowFilter": { "type": "object" },
         "masked": { "type": "array", "items": { "type": "string" } }, "refuse": { "enum": ["forbidden", "unknown"] },
         "editable": { "type": "array", "items": { "type": "string" } }, "mayEdit": { "type": "string" },
-        "approve": { "type": "boolean" }, "mayDecide": { "type": "string" }
+        "approve": { "type": "boolean" }, "mayDecide": { "type": "string" },
+        "maskReasons": { "type": "object", "additionalProperties": { "type": "string" }, "description": "PROTOCOL 15: the reason word of each column masked for this reader." },
+        "notices": { "type": "array", "items": { "type": "object" }, "description": "PROTOCOL 15: the notices this reader's rights attach to every answer of the table." }
       }
     },
     "tableSchema": {
@@ -589,6 +591,10 @@
       "description": "FORMAT 5.12.",
       "required": ["steps"],
       "properties": {
+        "needs": {
+          "description": "The protocol additions the case needs (PROTOCOL 15): for a host listed with one of them in tools/conformance/protocol_pending.yaml the case is reported pending, never passed.",
+          "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["asof", "mask-reason", "notices", "reader-numbering"] }
+        },
         "fixture": {
           "oneOf": [
             {
@@ -596,7 +602,9 @@
               "properties": {
                 "name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
                 "schema": { "$ref": "#/$defs/tableSchema" },
-                "rows": { "type": "array", "items": { "type": "object" } }
+                "rows": { "type": "array", "items": { "type": "object" } },
+                "maskReasons": { "type": "object", "additionalProperties": { "type": "string" }, "description": "PROTOCOL 15: the host's mask reasons, served in the base document." },
+                "notices": { "type": "array", "items": { "type": "object" }, "description": "PROTOCOL 15: the notices the host's rights attach to every rows and query answer of the table." }
               }
             },
             {

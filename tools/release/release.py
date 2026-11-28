@@ -6,7 +6,8 @@
     python3 tools/release/release.py 0.9.0 [--dry-run]
 
 Steps:
- 1. refuse a dirty tree, a non-main branch, or an existing tag v<version> (a version is immutable);
+ 1. refuse a dirty tree, a non-main branch, an existing tag v<version> (a version is immutable), or a protocol addition still pending
+    for a reference host (tools/conformance/protocol_pending.yaml: every list empty);
  2. set the reactor version to <version> (versions-maven-plugin), run `java/mvnw -B clean verify`;
  3. write dist/rachana-<version>-pinned.zip with
       maven/com/ash/rachana/<artifact>/<version>/<artifact>-<version>.jar, .pom, and a .sha1 for each
@@ -52,6 +53,10 @@ def main(argv):
         sys.exit("refusing: not on main")
     if out("git", "tag", "-l", f"v{version}"):
         sys.exit(f"refusing: tag v{version} exists; a released version is never rebuilt")
+    import yaml
+    pending = {h: l for h, l in ((yaml.safe_load((ROOT / "tools/conformance/protocol_pending.yaml").read_text()) or {}).get("hosts") or {}).items() if l}
+    if pending:
+        sys.exit(f"refusing: protocol additions still pending (tools/conformance/protocol_pending.yaml): {pending}")
     mvnw = str(JAVA / "mvnw")
     previous = re.search(r"<artifactId>rachana-parent</artifactId>\s*<version>([^<]+)</version>", (JAVA / "pom.xml").read_text()).group(1)
     elements = re.search(r"<drishti.elements.version>([^<]+)</drishti.elements.version>", (JAVA / "pom.xml").read_text()).group(1)

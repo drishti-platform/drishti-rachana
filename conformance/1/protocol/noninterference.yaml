@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/noninterference
+since: "1.0"
+profile: core
+verified: false
+description: "Noninterference (PROTOCOL 9.1): a reader behind a row rule is sent the same answers and messages whether or not rows outside their scope exist or change: counts, totals, keys and the stream's numbering are the reader's own. The first two cases are the same reader with and without hidden rows and expect the same answers. Run against a host with live tables (protocol_check.py --live); POST /_test/as names the reader, POST /_test/stream changes the table (PROTOCOL 15)."
+cases:
+  - id: hidden-changes-leave-no-trace-in-the-numbering
+    kind: protocol
+    source: "PROTOCOL 9.1 item 2 (seq counts only the reader's messages; no gap, no empty patch)"
+    needs: [reader-numbering]
+    fixture: &orders
+      name: orders
+      declaration: &decl |
+        rachana: 1
+        live-table: orders
+        snapshot: orders
+        stream: orders.live
+        key: id
+        version: v
+        columns: [ { name: id }, { name: v, type: integer }, { name: book }, { name: qty, type: integer } ]
+      rows:
+        - { id: a, v: 1, book: A, qty: 1 }
+        - { id: b, v: 1, book: A, qty: 2 }
+        - { id: c, v: 1, book: B, qty: 3 }
+      readers: &readers
+        alice: { rowFilter: { op: "==", args: [ { col: book }, { lit: A } ] } }
+        bob: { }
+    steps: &numbering
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/orders/query, body: { columns: [id, qty], sort: [ { col: id } ] } }
+        expect: { status: 200, body: { values: [ [a, 1], [b, 2] ], total: 2, version: { seq: 0 } } }
+        capture: { epoch: /version/epoch }
+      - request: { method: POST, path: /_test/bridge, body: { rdp: 1, t: sub, id: s1, table: orders, after: { epoch: "${epoch}", seq: 0 } } }
+        expect: { status: 200, body: { t: res, re: s1, body: { recovered: true, version: { seq: 0 } } } }
+      - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: c, v: 2, book: B, qty: 30 } ] } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: d, v: 1, book: B, qty: 4 } ] } }
+        expect: { status: 204 }
+      - request: { method: GET, path: /_test/bridge/out }
+        expect: { status: 200, body: [ ] }
+      - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: a, v: 2, book: A, qty: 10 } ] } }
+        expect: { status: 204 }
+      - request: { method: GET, path: /_test/bridge/out }
+        expect: { status: 200, body: [ { t: msg, sub: s1, table: orders, seq: 1, data: { table: orders, update: [ { id: a, qty: 10 } ] } } ] }
+      - request: { method: POST, path: /tables/orders/query, body: { columns: [id, qty], sort: [ { col: id } ] } }
+        expect: { status: 200, body: { values: [ [a, 10], [b, 2] ], total: 2, version: { seq: 1 } } }
+
+  - id: the-same-reader-without-hidden-rows
+    kind: protocol
+    source: "PROTOCOL 9.1 (the same answers, field by field, whatever else the table holds)"
+    needs: [reader-numbering]
+    fixture:
+      name: orders
+      declaration: *decl
+      rows:
+        - { id: a, v: 1, book: A, qty: 1 }
+        - { id: b, v: 1, book: A, qty: 2 }
+      readers: *readers
+    steps: *numbering
+
+  - id: the-minimal-stream-is-numbered-for-the-reader
+    kind: protocol
+    source: "PROTOCOL 8.2, 9.1 item 2 (the minimal SSE form numbers the reader's stream)"
+    needs: [reader-numbering]
+    fixture: *orders
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: GET, path: /tables/orders/rows }
+        expect: { status: 200, body: { version: { seq: 0 } } }
+        capture: { epoch: /version/epoch }
+      - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: c, v: 2, book: B, qty: 30 } ] } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /_test/stream, body: { upsert: [ { id: b, v: 2, book: A, qty: 20 } ] } }
+        expect: { status: 204 }
+      - request: { method: GET, path: /changes, query: { table: orders, after: "${epoch}:0" } }
+        expect: { status: 200, body: [ { t: msg, seq: 1, data: { table: orders, update: [ { id: b, qty: 20 } ] } } ] }
+
+  - id: counts-and-totals-are-the-readers
+    kind: protocol
+    verified: true
+    source: "PROTOCOL 9.1 item 1 (total, group counts and totals over the reader's rows only)"
+    fixture: *orders
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/orders/query, body: { group: { by: [book], values: [ { name: n, agg: count }, { name: q, agg: sum, col: qty } ], totals: true } } }
+        expect: { status: 200, body: { columns: [book, n, q], values: [ [A, 2, 3] ], totals: { n: 2, q: 3 } } }
+      - request: { method: POST, path: /_test/as, body: { reader: bob } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/orders/query, body: { group: { by: [book], values: [ { name: n, agg: count } ], totals: true }, sort: [ { col: book } ] } }
+        expect: { status: 200, body: { values: [ [A, 2], [B, 1] ], totals: { n: 3 } } }
+
+  - id: a-hidden-key-is-absent
+    kind: protocol
+    verified: true
+    source: "PROTOCOL 9.1 items 1 and 3 (a key outside the scope reads as no row)"
+    fixture: *orders
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/orders/query, body: { filter: { op: "==", args: [ { col: id }, { lit: c } ] } } }
+        expect: { status: 200, body: { values: [ ], total: 0 } }

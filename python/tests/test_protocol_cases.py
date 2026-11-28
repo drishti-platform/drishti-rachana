@@ -20,6 +20,7 @@ HAS_ARROW = importlib.util.find_spec("pyarrow") is not None
 
 def _cases():
     out = []
+    pending = pc.pending_for("python")
     for _p, suite, doc in load_files(ROOT / "conformance" / "1"):
         for c in doc["cases"]:
             c = merged(doc, c)
@@ -27,6 +28,8 @@ def _cases():
             if c["kind"] == "protocol":
                 if pc.is_live(c):
                     continue      # a live table's case: the Python host serves no live tables (LIVE_TABLES LT-14); the Java hosts run it (protocol_check.py --live)
+                if pc.pending_needs(c, pending):
+                    continue      # a protocol addition this host has not built (tools/conformance/protocol_pending.yaml): pending, reported by protocol_check.py --python
                 assert HAS_ARROW or "arrow" not in json.dumps(c, default=str).lower(), "the Arrow cases need pyarrow (pip install 'drishti-rachana[arrow]')"
                 out.append(pytest.param(c, id=cid))
     return out

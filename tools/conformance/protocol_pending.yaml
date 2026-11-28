@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
+# The Data Protocol v1 additions (PROTOCOL 15: a case's `needs`) each reference host has not built yet. tools/conformance/protocol_check.py
+# reports a case that needs one of them `pending` for that host (never run, never a pass). An entry is removed in the commit that makes
+# the host pass the cases; the lists only shrink, and a release has every list empty (tools/release/release.py refuses otherwise).
+hosts:
+  reference: [asof, mask-reason, notices]
+  python: [asof, mask-reason, notices]
+  live: [asof, mask-reason, notices, reader-numbering]

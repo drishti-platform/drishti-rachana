@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/asof
+since: "1.0"
+profile: core
+verified: false
+description: "Reading as of a time or a position (PROTOCOL 6.4): the capability asof, version.at on every answer, historical answers by a position the host handed out, a point the host does not keep (rdp.asof.unavailable), a subscription with asOf (rdp.asof.live). POST /_test/patch moves the table on (PROTOCOL 15). Run by tools/conformance/protocol_check.py; pending for a host that has not built the addition (tools/conformance/protocol_pending.yaml)."
+cases:
+  - id: text-asof-without-the-capability-is-unsupported
+    kind: protocol
+    source: "PROTOCOL 6.4 (a host without asof answers rdp.query.unsupported with the operation asof and reads nothing)"
+    needs: [asof]
+    fixture: &plain
+      name: rdp-hist0
+      schema:
+        name: rdp-hist0
+        key: [id]
+        columns: [ { name: id, type: string }, { name: n, type: integer } ]
+        can: [page, changes]
+      rows: [ { id: a, n: 1 } ]
+    steps:
+      - request: { method: POST, path: /tables/rdp-hist0/query, body: { asOf: "2026-01-01" } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: asof } } }
+      - request: { method: GET, path: /tables/rdp-hist0/rows, query: { asOf: "2026-01-01T00:00:00Z" } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: asof } } }
+
+  - id: a-position-reads-the-earlier-rows
+    kind: protocol
+    source: "PROTOCOL 6.4 (version.at on every answer; a position sent back reads that point, historical)"
+    needs: [asof]
+    fixture: &hist
+      name: rdp-hist
+      schema:
+        name: rdp-hist
+        key: [id]
+        columns: [ { name: id, type: string }, { name: n, type: integer } ]
+        can: [page, sort, changes, asof]
+      rows: [ { id: a, n: 1 }, { id: b, n: 2 } ]
+    steps:
+      - request: { method: GET, path: /tables/rdp-hist/rows, query: { sort: id } }
+        expect: { status: 200, body: { values: [ [a, 1], [b, 2] ], version: { seq: 0 } } }
+        capture: { p0: /version/at }
+      - request: { method: POST, path: /_test/patch, body: { table: rdp-hist, update: [ { id: a, n: 10 } ], remove: [ [b] ] } }
+        expect: { status: 204 }
+      - request: { method: GET, path: /tables/rdp-hist/rows, query: { sort: id } }
+        expect: { status: 200, body: { values: [ [a, 10] ], version: { seq: 1 } } }
+        capture: { p1: /version/at }
+      - request: { method: GET, path: /tables/rdp-hist/rows, query: { sort: id, asOf: "${p0}" } }
+        expect: { status: 200, body: { values: [ [a, 1], [b, 2] ], historical: true, version: { seq: 0 } } }
+      - request: { method: POST, path: /tables/rdp-hist/query, body: { sort: [ { col: id } ], asOf: "${p1}" } }
+        expect: { status: 200, body: { values: [ [a, 10] ], historical: true, version: { seq: 1 } } }
+
+  - id: a-point-the-host-does-not-keep-is-unavailable
+    kind: protocol
+    source: "PROTOCOL 6.4, 10.1 (410 rdp.asof.unavailable: a position never handed out, a time before the history)"
+    needs: [asof]
+    fixture: *hist
+    steps:
+      - request: { method: POST, path: /tables/rdp-hist/query, body: { asOf: "no-such-position" } }
+        expect: { status: 410, body: { error: { code: rdp.asof.unavailable } } }
+      - request: { method: GET, path: /tables/rdp-hist/rows, query: { asOf: "2000-01-01T00:00:00Z" } }
+        expect: { status: 410, body: { error: { code: rdp.asof.unavailable } } }
+
+  - id: a-subscription-with-asof-is-refused
+    kind: protocol
+    source: "PROTOCOL 6.4, 10.1 (changes are always of now: rdp.asof.live)"
+    needs: [asof]
+    fixture: *hist
+    steps:
+      - request: { method: GET, path: /tables/rdp-hist/rows }
+        expect: { status: 200 }
+        capture: { p0: /version/at }
+      - request: { method: POST, path: /changes, body: { table: rdp-hist, after: "t1:0", asOf: "${p0}" } }
+        expect: { status: 422, body: { error: { code: rdp.asof.live } } }
+      - request: { method: POST, path: /_test/bridge, body: { rdp: 1, t: sub, id: s1, table: rdp-hist, asOf: "${p0}" } }
+        expect: { status: 200, body: { t: res, re: s1, error: { code: rdp.asof.live } } }
