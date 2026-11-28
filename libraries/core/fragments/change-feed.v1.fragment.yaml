@@ -40,7 +40,7 @@ params:
       kind:     { type: text,   optional: true, doc: "Value move, new record, amended record, load or limit state" }
       open:     { type: text,   optional: true, doc: The command that opens the explanation }
   title:     { type: text, default: Since the last cut-off, doc: The panel's title }
-  since:     { type: datetime, optional: true, doc: "The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds" }
+  since:     { type: text, dynamic: true, optional: true, doc: "The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE}" }
   fmt:       { type: format, default: amount0, doc: How the values are written }
   change-fmt: { type: format, default: signed0, doc: How the change is written }
   limit:     { type: integer, default: 20, min: 1, max: 200, doc: The most changes shown }

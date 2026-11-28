@@ -1,0 +1,142 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: sutra/fragments-panel-structures
+since: "1.2"
+profile: core
+verified: true
+description: "A fragment hands a panel's own structures through optional parameters: events (emits), a phone tier, a pivot (name types emits, phone, pivot, form: the use's value is copied whole into the panel), the words of moreLabel (a text or a template), a row function for children and highlight, and a kv without columns; a parameter the use leaves out leaves its key out of the panel; level 1.2."
+cases:
+
+  - id: structures-are-copied-whole-when-given
+    kind: sutra
+    source: "LIBRARIES 4.2 (name parameters); core/data-table 1.2"
+    files: &rows
+      rows-table.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: rows-table
+        version: 1
+        doc:
+          summary: Rows with the structures a caller may hand to the panel.
+        params:
+          rows:       { type: table, required: true, doc: The rows, columns: { id: { type: text, doc: An id } } }
+          limit:      { type: integer, default: 200, min: 1, max: 5000, doc: The most rows drawn }
+          more-label: { type: text, dynamic: true, optional: true, doc: Words for the rows left out }
+          children:   { type: "fn(record{}) -> list<record{}>", optional: true, doc: The child rows of a row }
+          expand:     { type: integer, min: 0, max: 99, optional: true, doc: Levels that start open }
+          highlight:  { type: "fn(record{}) -> boolean", optional: true, doc: The current row }
+          emits:      { type: emits, optional: true, doc: The events a click raises }
+          phone:      { type: phone, optional: true, doc: The phone tier }
+          pivot:      { type: pivot, optional: true, doc: A pivot over the rows }
+        panels:
+          - id: list
+            kind: table
+            rows: arg.rows
+            columns: [ { label: Id, bind: "@.id" }, { label: Amount, bind: "@.amt", fmt: amount0 } ]
+            limit: arg.limit
+            moreLabel: arg.more-label
+            children: "arg.children(@)"
+            expand: arg.expand
+            highlight: "arg.highlight(@)"
+            emits: "%{emits}"
+            phone: "%{phone}"
+            pivot: "%{pivot}"
+    sutra: |
+      rachana: 1.2
+      sutra: structures-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: A, amt: 120 }, { id: B, amt: 0 }, { id: C, amt: 80 } ] }
+      panels:
+        - use: rows-table@1
+          with:
+            rows: $.t
+            limit: 2
+            more-label: "the other ${size($.t) - 2} are not shown"
+            emits: [ { name: open, on: row-click, payload: { id: { bind: "@.id", type: id } } } ]
+            phone: { tier: glance, rows: 2 }
+            pivot: { fields: [ id, amt ], rows: [ id ], values: [ { field: amt, agg: sum } ] }
+    expect:
+      at:
+        /panels/0/id: list
+        /panels/0/data/more: the other 1 are not shown
+        /panels/0/data/rows/0/ev: "0"
+        /phone/panels/list/tier: glance
+        /phone/panels/list/rows: 2
+
+  - id: structures-left-out-compile-clean
+    kind: sutra
+    source: "LIBRARIES 4.2 (optional parameters); core/data-table 1.2"
+    files: *rows
+    sutra: |
+      rachana: 1.2
+      sutra: structures-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: A, amt: 120 }, { id: B, amt: 0 }, { id: C, amt: 80 } ] }
+      panels:
+        - use: rows-table@1
+          with: { rows: $.t, limit: 2 }
+    expect:
+      at:
+        /panels/0/id: list
+        /panels/0/data/more: 1 more
+        /panels/0/data/rows/0/cells/0/text: A
+
+  - id: a-row-function-nests-and-marks-rows
+    kind: sutra
+    source: "LIBRARIES 4.2 (function parameters); core/data-table 1.2"
+    files: *rows
+    sutra: |
+      rachana: 1.2
+      sutra: structures-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: HQ, amt: 1, kids: [ { id: OPS, amt: 2, kids: [] } ] } ] }
+      panels:
+        - use: rows-table@1
+          with:
+            rows: $.t
+            children: "lambda r: r.kids"
+            expand: 99
+            highlight: "lambda r: r.id == 'OPS'"
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0/text: HQ
+        /panels/0/data/rows/0/children/0/cells/0/text: OPS
+        /panels/0/data/rows/0/children/0/highlight: true
+
+  - id: a-kv-without-columns
+    kind: sutra
+    source: "LIBRARIES 4.2 (optional name parameters); core/record-card 1.2"
+    files:
+      facts-card.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: facts-card
+        version: 1
+        doc:
+          summary: A record's facts, listed as given when no columns are.
+        params:
+          record: { type: "record{}", required: true, doc: The record }
+          facts:  { type: columns, optional: true, doc: The facts; the record's own fields when not given }
+        panels:
+          - id: card
+            kind: kv
+            title: Facts
+            rows: arg.record
+            columns: "%{facts}"
+    sutra: |
+      rachana: 1.2
+      sutra: facts-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        co: { rows: [ { FOUNDED: 1999, STAFF: 4200 } ] }
+      panels:
+        - use: facts-card@1
+          with: { record: "$.co[0]" }
+    expect:
+      at:
+        /panels/0/data/fields/0/label: Founded
+        /panels/0/data/fields/0/text: "1999"

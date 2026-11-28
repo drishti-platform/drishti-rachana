@@ -289,7 +289,7 @@ any table (`table: <name>`); it needs no new syntax. A declaration is checked wi
   calls it (the expression is wrapped in `let(fn_f = <lambda>, …)`) and `arg.f` as a whole argument of `map`, `sort`,
   `reduce` or `group` is the lambda itself. **table** (`type: table`, `columns:`, `optional`):
   an expression giving rows; a panel with `when-bound: <param>` is left out when an optional table is not given.
-  **name** (`id`, `format`, `tone`, `icon`, `variant`, `area`, `palette`, `key`, `enum` with `options`, `columns`):
+  **name** (`id`, `format`, `tone`, `icon`, `variant`, `area`, `palette`, `key`, `enum` with `options`, `columns`; and the structures `emits`, `form`, `phone`, `pivot`, whose value at the use is copied whole into the panel key of that name):
   fixed at compile time and put in as a checked token where the fragment writes `%{name}` (only name parameters may be
   written so). Each parameter says `required: true`, a literal `default`, or `optional: true`, and has a one-line `doc`
   (`RCH-2055`); `doc.summary` is required (≤ 120 characters). `slots: {name: {accepts: panels, max, doc}}` are filled at

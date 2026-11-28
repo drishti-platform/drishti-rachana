@@ -100,7 +100,7 @@ class CoreScreenFragmentsTest {
                     as: chg
                     with:
                       title: Since
-                      since: "first($.meta).SINCE"
+                      since: "${first($.meta).SINCE}"
                       rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE, why: WHY, kind: KIND, open: COMMAND } }
                   - use: core/use-bar-table@1
                     as: lim
@@ -121,5 +121,35 @@ class CoreScreenFragmentsTest {
         assertTrue(v.contains("Since") && v.contains("yesterday 17:00") && v.contains("new orders 71%"), v);
         assertTrue(v.contains("Breach") && v.contains("Within") && v.lastIndexOf("TEAM-B") < v.lastIndexOf("TEAM-A"), v);   // fullest first
         assertTrue(v.contains("Month-end cut-off") && v.contains("Central bank holds rates"), v);
+    }
+
+    @Test
+    void changeFeedTakesPlainWordsOrNoReferenceTime() throws Exception {
+        String v = view("""
+                  - use: core/change-feed@1
+                    as: a
+                    with:
+                      title: Plain
+                      since: yesterday 17:00
+                      rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE } }
+                  - use: core/change-feed@1
+                    as: b
+                    with:
+                      title: Omitted
+                      rows: { from: $.chg, columns: { key: SUBJECT, measure: MEASURE, before: THEN, after: NOW, change: CHANGE } }
+                """);
+        assertTrue(v.contains("Plain (yesterday 17:00): 1") && v.contains("Omitted: 1"), v);
+    }
+
+    @Test
+    void tileGridShowsItsTitle() throws Exception {
+        String v = view("""
+                  - use: core/tile-grid@1
+                    as: g
+                    with:
+                      title: Markets
+                      tiles: "map($.mkt, {label: @.LABEL, value: @.VALUE})"
+                """);
+        assertTrue(v.contains("Markets"), v);
     }
 }

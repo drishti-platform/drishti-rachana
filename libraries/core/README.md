@@ -132,12 +132,13 @@ A record as a card, with its name, a line under it, chosen facts and a status; t
 | Parameter | Kind | Notes |
 |---|---|---|
 | `record` | record{name: text?, subtitle: text?, status: text?} | required. The record: the head (name, subtitle, status, each optional) and the fields the facts read |
-| `facts` | columns | required. The facts: a list of { label, bind: "@.field", fmt } over the same record |
+| `facts` | columns | optional. The facts: a list of { label, bind: "@.field", fmt } over the same record; the record's own fields in their order when not given |
 | `title` | text | optional. The card's title when the record has no name (a plain record view); the name when not given |
 | `key` | key | optional. A function key (F1 to F12) that scrolls to the card; none when not given |
 | `code` | text | optional. A short tag shown at the right of the card's header, such as a mnemonic |
 | `when` | boolean | optional. A condition: the card (and its status) is left out where it is false |
 | `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
+| `phone` | phone | optional. How the card shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort } |
 | `id` | id | optional. The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-card |
 
 Slots: `footer`
@@ -165,6 +166,7 @@ One tab for each element of a list, each tab holding the panels you give, read a
 |---|---|---|
 | `each` | list<record{}> | required. The list: one tab for each record |
 | `tab-title` | fn(record{}) -> text | required. Names a tab from its record: lambda leg: 'Leg ' + leg.LEG |
+| `tab-when` | fn(record{}) -> boolean | default 'lambda t: true'. Which parts get a tab: lambda v: v.SHOWN; every part when not given |
 | `title` | text | default 'Views'. The panel's title |
 | `layout` | enum | default 'tabs'. tabs shows one at a time, columns puts them side by side |
 | `key` | key | optional. A function key (F1 to F12) that scrolls to the panel; none when not given |
@@ -197,6 +199,14 @@ A sortable, searchable table of rows with the columns you give, totals and a row
 | `when` | boolean | optional. A condition: the table is left out, with no empty box, where it is false |
 | `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
 | `where` | fn(record{}) -> boolean | optional. A condition each row must meet to be shown: lambda r: r.AMT_USD > 0 |
+| `more-label` | text | optional. The words that say rows were left out by the limit, words or a template of your own; the panel's own '<n> more' when not given |
+| `children` | fn(record{}) -> list<record{}> | optional. Nests rows: gives the child rows of a row (lambda r: r.CHILDREN); the table then expands as a tree, and a row it returns nothing for is a leaf |
+| `expand` | integer | optional. With children, how many levels start open (99: every level); the panel's own default when not given |
+| `highlight` | fn(record{}) -> boolean | optional. A condition that marks a row as the current one: lambda r: r.LEI == $.LEI |
+| `emits` | emits | optional. The events a click raises, written as a panel writes them: [{ name: open, on: row-click, payload: { id: { bind: "@.ID", type: id } } }]; a use reads them as @parent.open.id in its children |
+| `form` | form | optional. A form the table opens for a row, written as a panel writes its form key |
+| `pivot` | pivot | optional. A pivot over the same rows the reader can switch to, written as a panel writes its pivot key: { fields: [...], rows: [...], columns: [...], values: [{ field, agg }] } |
+| `phone` | phone | optional. How the table shows on a phone: a tier (must, glance, more, desk) or { tier: glance, rows: 5, columns: [Name], sort: -Name } |
 | `id` | id | optional. The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-table |
 
 Example: `examples/data-table.sutra.yaml`.
@@ -231,7 +241,7 @@ Example: `examples/headline-list.sutra.yaml`.
 
 ### `core/headline-rail@1`
 
-A narrow list of the latest headlines for the side of a screen: time, headline and source, no search.
+A narrow list of the latest headlines for the side of a screen: date, headline and source, no search.
 
 | Parameter | Kind | Notes |
 |---|---|---|
@@ -334,6 +344,12 @@ A hierarchy given as rows with a parent column, shown as an expanding table with
 | `rows` | table(id, parent, name) | required. One row per node |
 | `title` | text | default 'Hierarchy'. The panel's title |
 | `open` | integer | default 1. How many levels start open |
+| `key` | key | optional. A function key (F1 to F12) that scrolls to the tree; none when not given |
+| `code` | text | optional. A short tag shown at the right of the panel's header, such as a mnemonic |
+| `when` | boolean | optional. A condition: the tree is left out, with no empty box, where it is false |
+| `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
+| `phone` | phone | optional. How the tree shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort } |
+| `id` | id | optional. The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-tree |
 
 Example: `examples/tree-table.sutra.yaml`.
 
@@ -583,7 +599,7 @@ What changed since a reference time, largest move first, each with its why and t
 |---|---|---|
 | `rows` | table(key, measure, before, after, change, why, kind, open) | required. One row per change |
 | `title` | text | default 'Since the last cut-off'. The panel's title |
-| `since` | datetime | optional. The reference time, written in the title: a datetime, or words such as yesterday 17:00 that a screen already holds |
+| `since` | text | optional. The reference time, written in the title: words such as yesterday 17:00, or a template such as ${first($.meta).SINCE} |
 | `fmt` | format | default 'amount0'. How the values are written |
 | `change-fmt` | format | default 'signed0'. How the change is written |
 | `limit` | integer | default 20. The most changes shown |

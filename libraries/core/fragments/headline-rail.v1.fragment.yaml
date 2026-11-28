@@ -4,10 +4,10 @@ rachana: 1.2
 fragment: headline-rail
 version: 1
 doc:
-  summary: "A narrow list of the latest headlines for the side of a screen: time, headline and source, no search."
+  summary: "A narrow list of the latest headlines for the side of a screen: date, headline and source, no search."
   description: >-
-    The compact form of core/headline-list for a rail: newest first, a handful of rows, the date rather than
-    the date. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
+    The compact form of core/headline-list for a rail: newest first, a handful of rows, the date without the clock
+    time. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
     a full panel with search.
   category: tables
   tags: [news, headlines, rail]

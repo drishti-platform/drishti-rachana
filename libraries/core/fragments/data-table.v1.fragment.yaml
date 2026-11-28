@@ -41,6 +41,14 @@ params:
   when:        { type: boolean, optional: true, doc: "A condition: the table is left out, with no empty box, where it is false" }
   span:        { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
   where:       { type: "fn(record{}) -> boolean", optional: true, doc: "A condition each row must meet to be shown: lambda r: r.AMT_USD > 0" }
+  more-label:  { type: text, dynamic: true, optional: true, doc: "The words that say rows were left out by the limit, words or a template of your own; the panel's own '<n> more' when not given" }
+  children:    { type: "fn(record{}) -> list<record{}>", optional: true, doc: "Nests rows: gives the child rows of a row (lambda r: r.CHILDREN); the table then expands as a tree, and a row it returns nothing for is a leaf" }
+  expand:      { type: integer, min: 0, max: 99, optional: true, doc: "With children, how many levels start open (99: every level); the panel's own default when not given" }
+  highlight:   { type: "fn(record{}) -> boolean", optional: true, doc: "A condition that marks a row as the current one: lambda r: r.LEI == $.LEI" }
+  emits:       { type: emits, optional: true, doc: "The events a click raises, written as a panel writes them: [{ name: open, on: row-click, payload: { id: { bind: \"@.ID\", type: id } } }]; a use reads them as @parent.open.id in its children" }
+  form:        { type: form, optional: true, doc: "A form the table opens for a row, written as a panel writes its form key" }
+  pivot:       { type: pivot, optional: true, doc: "A pivot over the same rows the reader can switch to, written as a panel writes its pivot key: { fields: [...], rows: [...], columns: [...], values: [{ field, agg }] }" }
+  phone:       { type: phone, optional: true, doc: "How the table shows on a phone: a tier (must, glance, more, desk) or { tier: glance, rows: 5, columns: [Name], sort: -Name }" }
   id:          { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-table" }
 panels:
   - id: table
@@ -57,3 +65,11 @@ panels:
     when: arg.when
     span: arg.span
     where: "arg.where(@)"
+    moreLabel: arg.more-label
+    children: "arg.children(@)"
+    expand: arg.expand
+    highlight: "arg.highlight(@)"
+    emits: "%{emits}"
+    form: "%{form}"
+    pivot: "%{pivot}"
+    phone: "%{phone}"
