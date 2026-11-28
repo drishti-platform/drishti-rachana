@@ -42,7 +42,7 @@ final class SutraBuilder {
     private static final Pattern FKEY = Pattern.compile("F([1-9]|1[0-2])");
     private static final int LANGUAGE = SutraParser.LANGUAGE;
     private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc",
-            Panel.SPAN, Panel.HEIGHT, com.ash.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.rachana.model.Form.KEY,
+            Panel.SPAN, Panel.HEIGHT, Panel.REQUIRES, com.ash.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.rachana.model.Form.KEY,
             ScreenPhone.KEY);
     private static final Set<String> STRIP = Ordered.set("label", "bind", "fmt", "tone", "emphasis");
     private static final Set<String> COLUMN = Ordered.set("label", "bind", "fmt", "tone", "total", "link");
@@ -234,6 +234,10 @@ final class SutraBuilder {
         if (state.size() > com.ash.rachana.model.StateEntry.MAX) {
             problem("RCH-2012", "a Sutra holds at most " + com.ash.rachana.model.StateEntry.MAX + " state values, its fragments' private state included; "
                     + "this one holds " + state.size(), m.getOrDefault("state", root));
+        }
+        if (state.stream().filter(com.ash.rachana.model.StateEntry::url).count() > com.ash.rachana.model.StateEntry.MAX_URL) {
+            problem("RCH-2012", "a Sutra keeps at most " + com.ash.rachana.model.StateEntry.MAX_URL + " state values in the address (url: true); an address is short",
+                    m.getOrDefault("state", root));
         }
         effects.check(panels, state);
         effects.checkControls(controlsReader.effects(), state, controlsReader.effectsAt());
@@ -460,6 +464,16 @@ final class SutraBuilder {
         Map<String, Object> options = new LinkedHashMap<>();
         size(m, Panel.SPAN, Panel.MAX_SPAN, "columns of the 12-column grid", nested, options);
         size(m, Panel.HEIGHT, Panel.MAX_HEIGHT, "grid rows", nested, options);
+        PNode requires = m.get(Panel.REQUIRES);
+        if (requires != null) {                                      // level 1.2: a panel shown only to a viewer the host says holds the permission
+            if (nested) {
+                problem("RCH-2012", "a panel inside a tab cannot have requires: of its own; put it on the tabs panel", requires);
+            } else if (requires.text() == null || !EffectsReader.ACTION.matcher(requires.text()).matches()) {
+                problem("RCH-2020", "requires names a permission the host answers (a dotted name: order.cancel)", requires);
+            } else {
+                options.put(Panel.REQUIRES, requires.text());
+            }
+        }
         if (m.containsKey(com.ash.rachana.model.Refresh.KEY)) {
             if (nested) {
                 problem("RCH-2012", "'refresh' refreshes a whole panel: put it on the tabs panel", m.get(com.ash.rachana.model.Refresh.KEY));

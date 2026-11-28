@@ -46,9 +46,9 @@ cases:
         messageStart: "state limit: the default does not fit the type number"
         range: { start: { line: 7, column: 35 } }
 
-  - id: url-waits-for-the-view-state-document
+  - id: remember-waits-for-the-view-state-document
     kind: problem
-    source: decision S1-OPEN d (url and remember wait for S4)
+    source: "decision S1-OPEN d (remember waits for S4; url: true is the address, SPEC 2.8 item 1)"
     sutra: |
       rachana: 1.2
       sutra: state-demo
@@ -63,9 +63,6 @@ cases:
     expect:
       ok: false
       problems:
-      - code: RCH-2023
-        messageStart: "state order: url: true keeps a state in the view-state document"
-        range: { start: { line: 7, column: 29 } }
       - code: RCH-2023
         messageStart: "state compare: remember: user (kept by the host per reader) comes with the view-state document (S4)"
         range: { start: { line: 8, column: 39 } }

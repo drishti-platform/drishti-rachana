@@ -25,4 +25,25 @@ public interface Masker {
     default boolean mayOpen(String kind) {
         return true;
     }
+
+    /**
+     * The host's mask reasons, each word with the words people read (the Data Protocol's {@code maskReasons}); written to the view as
+     * {@code maskReasons} (contract 1.3). Core names no reason: they are the host's.
+     */
+    default java.util.Map<String, String> maskReasons() {
+        return java.util.Map.of();
+    }
+
+    /**
+     * The notices on a panel for this viewer (contract 1.3, Data Protocol 11): facts about the viewer's scope the panel's data is subject
+     * to, never derived from rows. None by default.
+     */
+    default java.util.List<com.ash.rachana.view.ViewModel.Notice> notices(String panelId) {
+        return java.util.List.of();
+    }
+
+    /** Whether this viewer holds the permission a panel's {@code requires:} names; a panel without it is left out of the view. */
+    default boolean permits(String permission) {
+        return true;
+    }
 }

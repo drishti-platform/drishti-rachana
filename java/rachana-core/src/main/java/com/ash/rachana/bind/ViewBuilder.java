@@ -54,7 +54,18 @@ public final class ViewBuilder {
      * One view to build: the entity, its Sutra and layout, the point in time, the viewer, the control values, the host's object, and
      * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
      */
-    public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state) {
+    public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+            Reading reading, String painter) {
+
+        /**
+         * Which point of the data's history the view reads, when the host reads an earlier one (contract 1.3, Data Protocol 6.4): the
+         * host's own text for the point ({@code version.at}), and whether it is an earlier one. The date and the instant are the request's
+         * {@link AsOf}; a host that reads now passes none.
+         *
+         * @param position the host's own text for the point, opaque to the painter, or null
+         * @param historical the view reads an earlier point: a painter offers no action, form submit, write or live subscription
+         */
+        public record Reading(String position, boolean historical) {}
 
         public Request {
             layout = layout == null ? Layout.written(sutra == null ? null : sutra.name()) : layout;
@@ -62,6 +73,11 @@ public final class ViewBuilder {
             viewer = viewer == null ? Masker.NONE : viewer;
             values = values == null ? ControlValues.NONE : values;
             state = state == null ? StateValues.NONE : state;
+        }
+
+        /** A request that reads now, for the newest painter. */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, null, null);
         }
 
         /** A request with no state values (every state at its default). */
@@ -74,16 +90,32 @@ public final class ViewBuilder {
         }
 
         public Request withValues(ControlValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, next, host, state);
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter);
         }
 
         /** The same request with the state values the host kept for this reader. */
         public Request withState(StateValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, next);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter);
         }
 
         public Request withAsOf(AsOf next) {
-            return new Request(doc, sutra, layout, next, viewer, values, host, state);
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter);
+        }
+
+        /**
+         * The same request reading an earlier point of the data's history (contract 1.3): the view carries {@code asOf} (this request's
+         * date and instant, and the position) and {@code historical}.
+         */
+        public Request withReading(Reading next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter);
+        }
+
+        /**
+         * The same request for a painter that speaks contract {@code minor} ({@code "1.2"}; null: the newest this library writes). A view
+         * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
+         */
+        public Request forPainter(String contract) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract);
         }
     }
 
@@ -176,6 +208,21 @@ public final class ViewBuilder {
     }
 
     private ViewModel built(Request r) {
+        boolean[] outer = MaskUse.begin();                 // contract 1.3: a mask written with its reason raises the stamp
+        boolean reasoned = false;
+        try {
+            ViewModel v = builtView(r);
+            reasoned = MaskUse.end(outer);
+            outer = null;
+            return reasoned ? v.withStamp("1.3") : v;
+        } finally {
+            if (outer != null) {
+                MaskUse.end(outer);
+            }
+        }
+    }
+
+    private ViewModel builtView(Request r) {
         Sutra s = r.sutra();
         Prepared pr = prepared(r);
         Map<String, Object> state = pr.state();
@@ -186,7 +233,7 @@ public final class ViewBuilder {
         List<PanelView> panels = new ArrayList<>();
         for (Panel p : s.panels()) {
             boolean wired = ScreenWire.wired(p);
-            if (r.values().builds(p.id()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
+            if (r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
                 panels.add(wired ? wire.bind(screen, p) : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
             }
         }
@@ -208,7 +255,59 @@ public final class ViewBuilder {
                         : soft(() -> el.template(s.phone().summary()).render(eval))))
                 .withDatasets(ctx.datasets())                  // contract 1.1: only when a dataset panel was bound (the stamp follows)
                 .withState(ScreenState.views(s, state));       // contract 1.2: only when the Sutra holds state (the stamp follows)
-        return view;
+        return withContract13(view, r);
+    }
+
+    /** Whether the viewer holds the permission the panel's {@code requires:} names (a panel without one is for everybody). */
+    public static boolean permitted(Panel p, Masker viewer) {
+        return !(p.options().get(Panel.REQUIRES) instanceof String need) || viewer.permits(need);
+    }
+
+    /**
+     * What contract 1.3 adds to a view, from the host: the viewer's mask reasons, the notices of each panel, and the point of history the
+     * request reads. A painter below 1.3 gets none of the three that it cannot ignore: notices tell the reader something about what they see,
+     * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
+     */
+    private ViewModel withContract13(ViewModel view, Request r) {
+        boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;
+        List<PanelView> panels = new ArrayList<>(view.panels().size());
+        boolean noticed = false;
+        for (PanelView p : view.panels()) {
+            List<ViewModel.Notice> notices = r.viewer().notices(p.id());
+            if (notices == null || notices.isEmpty()) {
+                panels.add(p);
+                continue;
+            }
+            if (oldPainter) {
+                throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' carries notices (ViewModel contract 1.3), "
+                        + "and the painter speaks contract " + r.painter() + ": a notice tells the reader something about what they see, so the view is not cut but refused; "
+                        + "build it for a painter of contract 1.3 or later");
+            }
+            panels.add(p.withNotices(notices));
+            noticed = true;
+        }
+        ViewModel out = noticed ? view.withPanels(panels) : view;
+        Map<String, String> reasons = oldPainter ? Map.of() : r.viewer().maskReasons();
+        if (reasons != null && !reasons.isEmpty()) {
+            out = out.withMaskReasons(reasons);
+        }
+        if (r.reading() != null && !oldPainter) {
+            AsOf at = r.asOf();
+            String date = at.live() || at.businessDate() == null ? null : at.businessDate().toString();
+            String instant = at.knownAt() == null ? null : at.knownAt().toString();
+            out = out.withReading(new ViewModel.AsOf(date, instant, r.reading().position()), r.reading().historical());
+        }
+        return out;
+    }
+
+    /** The minor of a contract text ({@code 1.2}); 0 when it is not one. */
+    private static int minor(String contract) {
+        int dot = contract.indexOf('.');
+        try {
+            return Integer.parseInt(contract.substring(dot + 1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** How many values the viewer's masks replaced in a built view, and in which panels (zero when nothing was masked). */

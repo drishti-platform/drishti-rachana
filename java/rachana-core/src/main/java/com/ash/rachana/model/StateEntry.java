@@ -12,7 +12,7 @@ package com.ash.rachana.model;
  * @param id the state's id ({@code order}; {@code md.query} for a fragment's private state)
  * @param type one of {@link #TYPES}
  * @param dflt its value when the request carries none: a text, a number, a boolean, an ISO date text or a list of text; null for empty
- * @param url whether the host keeps it in the address (S4; refused until the view-state document exists, always false today)
+ * @param url whether the host keeps it in the address ({@code url: true}: a deep link restores it, the host writes it as {@code state.<id>=...}); a screen's own state only
  * @param owner the {@code as} of the fragment use whose private state it is, or null for the screen's own
  * @param output whether a private state is one of its fragment's {@code outputs:} (the screen may read it, never write it)
  */
@@ -23,6 +23,9 @@ public record StateEntry(String id, String type, Object dflt, boolean url, Strin
 
     /** The most state values a screen holds, its fragments' private ones included (SUTRA_EXPANSION S1). */
     public static final int MAX = 40;
+
+    /** The most state values of a screen the host keeps in the address ({@code url: true}); an address is short. */
+    public static final int MAX_URL = 8;
 
     /** Whether the screen's own expressions and effects may name it: its own state, or a fragment's output (read only). */
     public boolean visible() {

@@ -30,8 +30,17 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
     /** The types of section 3.1. */
     public static final Set<String> TYPES = Ordered.set("string", "integer", "decimal", "number", "boolean", "date", "timestamp", "time", "list", "object");
 
-    /** One column: {@code name}, {@code type}, whether it may be null, and whether it is masked for this reader. */
-    public record Column(String name, String type, boolean nullable, boolean masked) {}
+    /**
+     * One column: {@code name}, {@code type}, whether it may be null, whether it is masked for this reader, and (when masked) the host's
+     * reason word for every cell of it, or null.
+     */
+    public record Column(String name, String type, boolean nullable, boolean masked, String maskReason) {
+
+        /** A column with no reason given for its mask. */
+        public Column(String name, String type, boolean nullable, boolean masked) {
+            this(name, type, nullable, masked, null);
+        }
+    }
 
     public TableSchema {
         columns = List.copyOf(columns);
@@ -48,7 +57,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
             for (Object o : l) {
                 if (o instanceof Map<?, ?> c && c.get("name") instanceof String n) {
                     cols.add(new Column(n, c.get("type") instanceof String t ? t : "string", !Boolean.FALSE.equals(c.get("nullable")),
-                            Boolean.TRUE.equals(c.get("masked"))));
+                            Boolean.TRUE.equals(c.get("masked")), c.get("maskReason") instanceof String r ? r : null));
                 }
             }
         }
@@ -95,7 +104,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
         Map<String, Object> out = new LinkedHashMap<>();
         row.forEach((k, v) -> {
             Column c = column(k);
-            out.put(k, c != null && c.masked() ? Node.masked() : decode(c == null ? null : c.type(), v));
+            out.put(k, c != null && c.masked() ? Node.masked(c.maskReason()) : decode(c == null ? null : c.type(), v));
         });
         return out;
     }
@@ -103,7 +112,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
     /** One cell's JSON form as the value Rachana-EL reads, by the column's type (null: as given). */
     public static Object decode(String type, Object v) {
         if (v instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("$masked"))) {          // with or without its reason (PROTOCOL 3.2)
-            return Node.masked();
+            return m.get("reason") instanceof String r ? Node.masked(r) : Node.masked();
         }
         if (v == null || type == null) {
             return v;

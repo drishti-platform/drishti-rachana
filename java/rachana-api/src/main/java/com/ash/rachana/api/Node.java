@@ -82,6 +82,14 @@ public interface Node {
         return false;
     }
 
+    /**
+     * The reason a masked value gives (the host's word, one of its mask reasons), or null: none given, or not masked. A value computed
+     * from a masked one is a plain mask; only a value taken from the document keeps the reason.
+     */
+    default String maskReason() {
+        return null;
+    }
+
     /** A scalar's value as text; empty for containers and the absent node. */
     default String asText() {
         return "";
@@ -141,6 +149,11 @@ public interface Node {
     /** The masked value: what a field the reader may not see reads. */
     static Node masked() {
         return Nodes.MASKED;
+    }
+
+    /** The masked value with the host's reason for it ({@link #maskReason()}); a blank reason gives {@link #masked()}. */
+    static Node masked(String reason) {
+        return Nodes.masked(reason);
     }
 
     /** A tree of a plain Java value (maps, lists, texts, numbers, booleans; anything else as its text); a node is returned as it is. */

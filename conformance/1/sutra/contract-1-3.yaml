@@ -1,0 +1,205 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: sutra/contract-1-3
+since: "1.2"
+profile: core
+verified: false
+description: "ViewModel contract 1.3 as the compiler writes it (SPEC 'Contract 1.3'): a mask's reason on a formatted cell (Cell.masked) and in a dataset value, the host's mask reasons, the notices of a panel, the point of history a view reads (asOf, historical), the stamp (1.3 only when the document carries one of them), a view refused for a painter below 1.3 when it would carry notices (RCH-5004), a panel's requires: (a permission the host answers; no trace of a panel the reader may not have) and a state kept in the address (url: true). Synthetic data only."
+cases:
+
+  - id: a-mask-with-its-reason-is-a-cell-with-masked
+    kind: sutra
+    source: "SPEC Contract 1.3 (Cell.masked, maskReasons); PROTOCOL 3.2"
+    note: "The text stays the plain mask, so a painter of 1.2 draws it as before; the reason is the host's word, and the host's words for it travel as maskReasons."
+    sutra: &masked |
+      rachana: 1.2
+      sutra: masks
+      version: 1
+      title: { id: "'Masks'" }
+      panels:
+        - id: rows
+          kind: table
+          rows: $.rows
+          columns:
+            - { label: Id, bind: "@.id" }
+            - { label: Amount, bind: "@.amt", fmt: amount0 }
+    given:
+      today: "2026-01-15"
+      maskReasons: { entitlement: Not in your entitlements }
+      record: { rows: [ { id: A, amt: { $masked: true, reason: entitlement } }, { id: B, amt: 5 } ] }
+    expect:
+      at:
+        /contract: "1.3"
+        /maskReasons/entitlement: Not in your entitlements
+        /panels/0/data/rows/0/cells/1/text: "•••"
+        /panels/0/data/rows/0/cells/1/masked/$masked: true
+        /panels/0/data/rows/0/cells/1/masked/reason: entitlement
+        /panels/0/data/rows/1/cells/1/text: "5"
+
+  - id: a-mask-without-a-reason-is-the-old-mask
+    kind: sutra
+    source: "SPEC Contract 1.3 (the stamp)"
+    note: "No reason, no host words: the document is what it was before 1.3, down to the stamp."
+    sutra: *masked
+    given:
+      today: "2026-01-15"
+      record: { rows: [ { id: A, amt: { $masked: true } }, { id: B, amt: 5 } ] }
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/data/rows/0/cells/1/text: "•••"
+
+  - id: a-masked-dataset-value-keeps-its-reason
+    kind: sutra
+    source: "SPEC Contract 1.3 (Masked); PROTOCOL 3.2"
+    sutra: |
+      rachana: 1.2
+      sutra: masked-dataset
+      version: 1
+      title: { id: "'Masks'" }
+      panels:
+        - id: g
+          kind: grid
+          rows: $.rows
+          dataset: d
+    given:
+      today: "2026-01-15"
+      record: { rows: [ { id: A, amt: { $masked: true, reason: row-rule } }, { id: B, amt: 5 } ] }
+    expect:
+      at:
+        /contract: "1.3"
+        /datasets/d/values/0/1/$masked: true
+        /datasets/d/values/0/1/reason: row-rule
+        /datasets/d/values/1/1: 5
+
+  - id: a-panels-notices-are-the-hosts
+    kind: sutra
+    source: "SPEC Contract 1.3 (PanelView.notices); PROTOCOL 11"
+    note: "Notices are facts about the reader's scope, given by the host per panel, never read from rows; the stamp is 1.3."
+    sutra: *masked
+    given:
+      today: "2026-01-15"
+      notices: { rows: [ { id: scope, text: Showing your desk only, tone: warn }, { id: delay, text: Prices are 15 minutes old } ] }
+      record: { rows: [ { id: A, amt: 1 } ] }
+    expect:
+      at:
+        /contract: "1.3"
+        /panels/0/notices/0/id: scope
+        /panels/0/notices/0/text: Showing your desk only
+        /panels/0/notices/0/tone: warn
+        /panels/0/notices/1/id: delay
+
+  - id: a-view-with-notices-is-refused-for-a-painter-below-1-3
+    kind: sutra
+    source: "SPEC Contract 1.3 (a notice does not degrade safely: the compiler refuses, never cuts)"
+    sutra: *masked
+    given:
+      today: "2026-01-15"
+      painter: "1.2"
+      notices: { rows: [ { id: scope, text: Showing your desk only } ] }
+      record: { rows: [ { id: A, amt: 1 } ] }
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'rows' carries notices (ViewModel contract 1.3)" }
+
+  - id: the-same-view-is-built-for-a-painter-of-1-3
+    kind: sutra
+    source: "SPEC Contract 1.3"
+    sutra: *masked
+    given:
+      today: "2026-01-15"
+      painter: "1.3"
+      notices: { rows: [ { id: scope, text: Showing your desk only } ] }
+      record: { rows: [ { id: A, amt: 1 } ] }
+    expect:
+      at:
+        /contract: "1.3"
+        /panels/0/notices/0/id: scope
+
+  - id: a-painter-below-1-3-gets-no-reasons-and-no-point-read
+    kind: sutra
+    source: "SPEC Contract 1.3 (masks and the as-of point degrade safely)"
+    sutra: *masked
+    given:
+      today: "2026-01-15"
+      painter: "1.2"
+      maskReasons: { entitlement: Not in your entitlements }
+      reading: { position: "v42", historical: true }
+      record: { rows: [ { id: A, amt: 1 } ] }
+    expect:
+      at:
+        /contract: "1.0"
+
+  - id: a-view-reads-an-earlier-point
+    kind: sutra
+    source: "SPEC Contract 1.3 (asOf, historical); PROTOCOL 6.4"
+    note: "The date is the request's business date, the position the host's own text for the point; historical tells the painter to offer no action, form submit, write or live subscription."
+    sutra: *masked
+    given:
+      today: "2026-01-12"
+      reading: { position: "v42", historical: true }
+      record: { rows: [ { id: A, amt: 1 } ] }
+    expect:
+      at:
+        /contract: "1.3"
+        /asOf/date: "2026-01-12"
+        /asOf/position: v42
+        /historical: true
+
+  - id: a-panel-that-requires-a-permission
+    kind: sutra
+    source: "SPEC 2.8 item 8 (requires:)"
+    note: "The host says which permissions the reader holds. A reader without the permission gets no trace of the panel."
+    sutra: &requires |
+      rachana: 1.2
+      sutra: guarded
+      version: 1
+      title: { id: "'Guarded'" }
+      panels:
+        - { id: open, kind: markdown, text: Everybody }
+        - { id: approvals, kind: markdown, text: Approvers only, requires: risk.approve }
+    given:
+      today: "2026-01-15"
+      permissions: [ risk.approve ]
+      record: {}
+    expect:
+      at:
+        /panels/0/id: open
+        /panels/1/id: approvals
+
+  - id: a-panel-that-requires-a-permission-the-reader-lacks
+    kind: sutra
+    source: "SPEC 2.8 item 8 (requires:)"
+    sutra: *requires
+    given:
+      today: "2026-01-15"
+      permissions: [ ]
+      record: {}
+    expect:
+      at:
+        /panels/0/id: open
+        /keys: []
+
+  - id: a-state-kept-in-the-address
+    kind: sutra
+    source: "SPEC 2.8 item 1 (url: true)"
+    note: "The ViewModel says the host keeps the state in the address (state[].url); the bind request carries its value back as state.<id>=..., so a deep link restores it."
+    sutra: |
+      rachana: 1.2
+      sutra: deep-link
+      version: 1
+      title: { id: "'Deep'" }
+      state:
+        desk: { type: text, default: Rates, url: true }
+        open: { type: boolean }
+      panels:
+        - { id: p, kind: markdown, text: "${state.desk}" }
+    given:
+      today: "2026-01-15"
+      state: { desk: FX }
+      record: {}
+    expect:
+      at:
+        /state/0/id: desk
+        /state/0/value: FX
+        /state/0/url: true
+        /state/1/url: false
+        /contract: "1.2"

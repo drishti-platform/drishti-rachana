@@ -83,6 +83,12 @@ public record Panel(
     public static final String WHEN = "when";
     public static final int MAX_HEIGHT = 24;
 
+    /**
+     * {@code requires}: a permission name the host answers ({@code Masker#permits}); a viewer without it does not get the panel at all: no
+     * data, no error, no trace of it in the view (a panel hidden by right, not by a profile key).
+     */
+    public static final String REQUIRES = "requires";
+
     /** The interactive pivot a table or ladder opts into ({@code pivot: true} or a mapping); see {@link PivotSpec}. */
     public static final String PIVOT = "pivot";
 

@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/state-address-and-requires
+since: "1.2"
+profile: core
+verified: false
+description: "The refusals of state: url, a panel's requires: and a use's profile keys (SPEC 2.8 items 1 and 8, 2.3): what is not accepted, with the code and the place."
+cases:
+
+  - id: url-is-true-or-false
+    kind: problem
+    source: "SPEC 2.8 item 1"
+    sutra: |
+      rachana: 1.2
+      sutra: s
+      version: 1
+      match: { kind: demo }
+      title: { id: "'S'" }
+      state:
+        desk: { type: text, url: maybe }
+      panels:
+        - { id: p, kind: markdown, text: x }
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2029, messageStart: "state desk: url is true or false" }
+
+  - id: remember-user-waits-for-the-view-state-document
+    kind: problem
+    source: "SPEC 2.8 item 1"
+    sutra: |
+      rachana: 1.2
+      sutra: s
+      version: 1
+      match: { kind: demo }
+      title: { id: "'S'" }
+      state:
+        desk: { type: text, remember: user }
+      panels:
+        - { id: p, kind: markdown, text: x }
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2023, messageStart: "state desk: remember: user" }
+
+  - id: at-most-eight-states-in-the-address
+    kind: problem
+    source: "SPEC 2.8 item 1"
+    sutra: |
+      rachana: 1.2
+      sutra: s
+      version: 1
+      match: { kind: demo }
+      title: { id: "'S'" }
+      state:
+        a1: { type: text, url: true }
+        a2: { type: text, url: true }
+        a3: { type: text, url: true }
+        a4: { type: text, url: true }
+        a5: { type: text, url: true }
+        a6: { type: text, url: true }
+        a7: { type: text, url: true }
+        a8: { type: text, url: true }
+        a9: { type: text, url: true }
+      panels:
+        - { id: p, kind: markdown, text: x }
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2012, messageStart: "a Sutra keeps at most 8 state values in the address" }
+
+  - id: requires-names-a-permission
+    kind: problem
+    source: "SPEC 2.8 item 8"
+    sutra: |
+      rachana: 1.2
+      sutra: s
+      version: 1
+      match: { kind: demo }
+      title: { id: "'S'" }
+      panels:
+        - { id: p, kind: markdown, text: x, requires: "not a name" }
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2020, messageStart: "requires names a permission the host answers" }
+
+  - id: requires-sits-on-the-tabs-panel
+    kind: problem
+    source: "SPEC 2.8 item 8"
+    sutra: |
+      rachana: 1.2
+      sutra: s
+      version: 1
+      match: { kind: demo }
+      title: { id: "'S'" }
+      panels:
+        - id: t
+          kind: tabs
+          each: $.items
+          tabTitle: "@.name"
+          body:
+            kind: markdown
+            text: x
+            requires: risk.approve
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2012, messageStart: "a panel inside a tab cannot have requires: of its own" }

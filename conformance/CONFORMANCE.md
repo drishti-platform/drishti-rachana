@@ -220,6 +220,11 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `state` | state values (level 1.2, SUTRA_EXPANSION S1): `{ order: O-7 }` → `state.order`; for a `sutra` case the request's `state.<id>` values (a list as its items) | `sutra`, `patch`, `plan` |
 | `events` | what panels emitted: `{ trades: { select: { id: 7 } } }` → `@trades.select.id` | `expr`, `sutra` |
 | `src` | `$src` | `expr` |
+| `maskReasons` | the host's mask reasons (ViewModel contract 1.3): `{ entitlement: Not in your entitlements }` | `sutra`, `patch` |
+| `notices` | the reader's notices by panel id: `{ trades: [ { id, text, tone? } ] }` (contract 1.3) | `sutra`, `patch` |
+| `reading` | `{ position?, historical? }`: the view reads an earlier point of the data's history (contract 1.3: `asOf`, `historical`) | `sutra`, `patch` |
+| `painter` | the contract the painter speaks (`"1.2"`): reasons and the point read are left out, a view with notices is refused (`RCH-5004`) | `sutra`, `patch` |
+| `permissions` | the permissions the reader holds (a panel's `requires:`); absent: every one | `sutra`, `patch` |
 | `today` | the as-of date the host sets (`asof()`), ISO text; **required whenever the result could depend on it** (a case never reads a clock) | all but `grammar`, `edit`, `protocol` |
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |
@@ -289,7 +294,7 @@ files by name for `use:` fragments: a `<name>.v<N>.fragment.yaml` (or `.block.ya
 resolver serves in place of the profile's; `rachana_libs/<library>/<path>` files are the libraries a `LibraryResolver`
 finds (one folder per library); `rachana.lock` is their lock; `contracts/<name>.json` is a published table contract the
 host serves for its fragments (LIBRARIES 5.2) (`problem` and `patch` cases read `files` the same way). With `given`, the ViewModel is built (TRANSLATION). `expect.viewModel` is the
-whole ViewModel; `expect.at` checks parts of it by JSON Pointer (section 7). Always dropped from the actual before
+whole ViewModel; `expect.at` checks parts of it by JSON Pointer (section 7); `expect.error` (`{code, message | messageStart}`) when the build is refused (a view with notices for a painter below contract 1.3, `RCH-5004`). Always dropped from the actual before
 writing or comparing: `timings`, `provenance.fetchedAt`, `provenance.updatedAt` (TRANSLATION 0). The ViewModel's
 schema is `spec/1/viewmodel.schema.json`; its key order is the order of output (section 8). A `pivot` panel's cells come from the
 runner's own small pivot engine (a host hook in Core): `sum`, `count`, `avg`, `min` or `max` of each cell, subtotal and total

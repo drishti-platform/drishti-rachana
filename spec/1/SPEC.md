@@ -313,7 +313,12 @@ any table (`table: <name>`); it needs no new syntax. A declaration is checked wi
   caller's columns are known (a `data:` entry's `fields`, or its written rows) each required local column must be there
   (`RCH-2115`), a mapped caller column must exist and fit the type (`RCH-2116`); a mapping to a column the fragment does
   not declare is `RCH-2114`; a mapping the fragment never reads is the advisory `RCH-2120` (severity warning). A typed
-  fragment reads nothing of the screen (`RCH-2117`). `as: <name>` on a use scopes every id it brings (`<name>-<id>`).
+  fragment reads nothing of the screen (`RCH-2117`). `as: <name>` on a use scopes every id it brings (`<name>-<id>`). **Profile keys** (D-R1): a use may carry `source`, `when`, `requires`, `waits`, `refresh`, `section`,
+  `collapsible`, `order`, `phone`; on a use of one panel also `emits`, `children`, `span`, `height`, `area`, `form`) and no
+  others (`RCH-2048`), unless the fragment's first panel says `profile-keys: pass`: that use may then carry any other key of a
+  panel, put on that first panel and validated with it by the grammar the host loaded (a key it does not know is `RCH-2023`
+  as on any panel). Core has no such key of its own beyond the panel's; a host profile has (Drishti's `pivot`). The mark belongs
+  to the fragment: it is dropped before the panel is read, and any value other than `pass` is `RCH-2048`.
   `emits: [{name, payload, doc}]` declares the events the fragment returns, each raised by one inner panel's `emits`
   with that payload; the screen reads them as `@<as>.<event>.<field>`; `on: {<event>: {set: <control>, field: <name>}}`
   sets a control from the event's row; an effect list `on: {<event>: [{set: {state: <id>, to: <expression>}}]}` writes the
@@ -379,8 +384,11 @@ number's sign, none for 0, empty or non-numbers), `status` (→ `bad` for text c
    `{type, default?, doc?}`. `type` is `text`, `number` (an exact decimal, 4.16), `boolean`, `date` (an ISO date text) or
    `list` (a list of text) (`RCH-2023` otherwise); a `default` is a literal of that type (`RCH-2020` otherwise); without one
    the value is empty. An id named like a control, a `let` or a `data:` entry is `RCH-2024`. At most 40 values per screen,
-   fragments' private state included (`RCH-2012`). `url: true` and `remember: user` wait for the view-state document (S4)
-   and are `RCH-2023` at this level.
+   fragments' private state included (`RCH-2012`). **`url: true`** says the host keeps the value in the address, so a link
+   restores it: the ViewModel's `state[].url` is `true` and the host writes the value as the bind request's `state.<id>=<text>`
+   (item 3). Only a screen's own state is kept in the address, not a fragment's private state (`RCH-2023`), at most 8 values
+   per screen (`RCH-2012`), and `url` is `true` or `false` (`RCH-2029`). `remember: user` waits for the view-state document
+   (S4) and is `RCH-2023` at this level.
 2. **Reading.** In a Sutra that holds state, `state.<id>` in any expression is that value (a field named `state` is then
    read as `$.state` or `@.state`); an id it does not hold does not compile (`RCH-2101`, naming the ids it holds). A
    function's body may not read it (2.7, `RCH-2101`); a `let` may. Below level 1.2 the key is `RCH-2008` and `state.x` keeps
@@ -425,6 +433,12 @@ number's sign, none for 0, empty or non-numbers), `status` (→ `bad` for text c
    whole (a text, a multi-select's list, a range's `from..to`; `event.<name>` and `set: <control>` are `RCH-2012`). A
    control fires `change` only (any other trigger `RCH-2023`). Carried as `ControlView.on` (contract 1.2); a host runs
    them with `ScreenWire.change`. Below level 1.2 `on` in a control is `RCH-2011`.
+
+8. **`requires:`** on a panel names a permission the host answers (`Masker.permits`; a dotted name such as `risk.approve`,
+   `RCH-2020` otherwise; not inside a tab, `RCH-2012`; a use may carry it, as it carries `when`). A reader without the
+   permission does not get the panel: no data, no error, no entry in the keys and no `maskedPanels`, and a request that names
+   it (an event, a click, a form) is refused as for a panel the screen does not have (`RCH-5001`). It is the right of the
+   reader, answered by the host; `when:` is the document's condition. A host that answers no permission shows every panel.
 
 ### 2.9 The doc block [GenUI fields 2026-11-22]
 
@@ -1960,6 +1974,17 @@ are the host's.
 | `asOf`, `AsOf` | ViewModel, after `maskReasons` | the point the view reads: `date` (a business date), `instant` (ISO 8601 with `Z` or an offset), `position` (the host's own text, PROTOCOL `version.at`), as the host resolved it; absent: now |
 | `historical` | ViewModel, after `asOf` | `true` when the view reads an earlier point: the painter offers no action, form submit, write or live subscription on it, and says the view is historical |
 | `PanelView.notices`, `Notice` | after `actions` | `[{id, text, tone?}]`: facts about the reader's scope the panel's data is subject to (PROTOCOL 11), drawn once in the panel's status line; `tone` is `muted` (default), `ok`, `warn` or `bad` |
+
+**What the compiler writes.** A host gives the three things the document cannot say (the build's `Masker`: the reason words; the
+notices of each panel; the request's `Reading`: the host's position and whether it is an earlier point; its `AsOf` is the date
+and the instant), and the data's own masks carry their `reason` (`{"$masked": true, "reason": …}` in a table's row or a schema's
+column, `maskReason`). Then: a formatted value taken from a masked value that has a reason is a `Cell` with `masked` (its `text`
+the plain mask); a dataset's masked value with a reason is the `Masked` object, one without a reason stays `{"$masked": true}`; a
+value computed from a masked one is the plain mask (the reason does not travel through arithmetic); `maskReasons`, `asOf`,
+`historical` and `notices` are written only when the host gave them. The stamp is `1.3` exactly when one of the additions is in
+the document and never otherwise, so a document without them is byte for byte what it was. A build for a painter that speaks an
+older contract (`Request.forPainter("1.2")`) leaves out the reasons and the point read, and refuses (`RachanaException`,
+`RCH-5004`) a view that would carry notices.
 
 A painter of 1.2 or older draws a masked cell's `text` and ignores the rest. Masks and the as-of point degrade safely that way; a
 notice does not, since it tells the reader something about what they see, so a compiler building for a painter below 1.3 refuses

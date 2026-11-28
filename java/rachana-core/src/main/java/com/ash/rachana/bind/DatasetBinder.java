@@ -211,6 +211,10 @@ final class DatasetBinder {
     /** A value as the dataset holds it: numbers, text, booleans, null; a link its id; masked as the Data Protocol's tag. */
     static Object raw(Object v) {
         if (Values.masked(v)) {
+            if (v instanceof Node n && n.maskReason() != null) {                       // contract 1.3: the reason
+                MaskUse.note();
+                return com.ash.rachana.model.Ordered.map("$masked", true, "reason", n.maskReason());
+            }
             return MASKED;
         }
         Object s = Values.simplify(v);
@@ -237,7 +241,7 @@ final class DatasetBinder {
         String t = null;
         for (List<Object> row : values) {
             Object v = row.get(k);
-            if (v == null || v == MASKED) {
+            if (v == null || v instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("$masked"))) {
                 continue;
             }
             String vt = v instanceof Number ? "number" : v instanceof Boolean ? "boolean"
