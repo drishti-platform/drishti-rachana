@@ -1,6 +1,6 @@
 {
   "name": "drishti-rachana-studio",
-  "version": "1.1.1",
+  "version": "1.2.0-SNAPSHOT",
   "private": true,
   "description": "Rachana Studio: a three-pane editor (fragment palette, live preview, Sutra source and properties), served by rachana studio",
   "license": "SEE LICENSE IN ../../../LICENSE",

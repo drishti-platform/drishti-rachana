@@ -159,7 +159,7 @@ def yjson(v):
 
 
 def dump(cases, out):
-    lines = ["# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).",
+    lines = ["# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.",
              "# P2's determinism probes (docs/plans/JS_PROOF.md section 3; results in docs/plans/P2_RESULTS.md). expect is the JVM",
              "# reference's actual result (Drishti's compiler, Java 21), recorded by tools/proofs; verified stays false until H1 and a review.",
              "suite: el/determinism", 'since: "1.0"', "profile: core", "verified: false",

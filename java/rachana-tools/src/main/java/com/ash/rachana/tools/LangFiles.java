@@ -49,7 +49,7 @@ import java.util.LinkedHashSet;
  */
 public final class LangFiles {
 
-    static final String SPEC_COMMENT = "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). ";
+    static final String SPEC_COMMENT = "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. ";
     static final String CODES_RESOURCE = "language-tables.yaml";
 
     /** The Drishti profile's names (CORE_AND_PROFILES section 2): its keys, its panel kinds, its source form and the form's save. */

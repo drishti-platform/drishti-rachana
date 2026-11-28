@@ -6,7 +6,7 @@ language: "rachana: 1 (levels 1.0 to 1.2)"
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries]
 runtimes: [JVM (Java 21), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
-licence: proprietary (LICENSE); specification and conformance suite under LICENSE-SPEC.md (draft)
+licence: proprietary (LICENSE); specification and conformance suite under LICENSE-SPEC.md
 author: Ashutosh Sinha
 ---
 
@@ -121,7 +121,7 @@ Rachana is the second product of the platform build: Drishti Tools, Drishti Rach
 ## Licence
 
 Author: Ashutosh Sinha. Proprietary, all rights reserved ([LICENSE](LICENSE)). The specification and the conformance suite (`spec/`,
-`conformance/`) are intended to be under the permissive [LICENSE-SPEC.md](LICENSE-SPEC.md), still a draft and not yet in force.
+`conformance/`) are under the permissive [LICENSE-SPEC.md](LICENSE-SPEC.md).
 
 ## Rachana fragment libraries
 

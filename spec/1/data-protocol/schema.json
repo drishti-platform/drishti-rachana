@@ -1,5 +1,5 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force). Normative with PROTOCOL.md; where they disagree, that is a defect in one of them.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md. Normative with PROTOCOL.md; where they disagree, that is a defect in one of them.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/data-protocol/schema.json",
   "title": "Rachana Data Protocol v1: table schema",

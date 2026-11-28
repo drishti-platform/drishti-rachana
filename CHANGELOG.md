@@ -3,6 +3,11 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.2.0 (unreleased)
+
+- **The specification licence is in force** (owner, 2026-11-28): `LICENSE-SPEC.md` no longer says "draft"; the licensor is unchanged and the runtime stays proprietary (`LICENSE`). The header lines of `spec/` and the generators drop "(draft, not yet in force)"; conformance case files keep their header (a case is added, never edited) and the licence says that line does not change its terms. DECISIONS D14 records it.
+- Version 1.2.0-SNAPSHOT (poms, Facade, conformance runner, npm packages); the Python package is `1.2.0.dev0` (the same snapshot in PEP 440 form).
+
 ## v1.1.1 (2026-11-28)
 
 - **Core fragments take the panel keys a screen needs** (library `core` 1.1.0, language unchanged): `core/data-table` gains optional `key` (F1 to F12), `code`, `empty`, `when`, `span` and `where` (a function over the row: `lambda r: r.AMT_USD > 0`); `core/record-card` gains `title`, `key`, `code`, `when` and `span`, and its head is optional (`name`, `subtitle` and `status` may each be missing; with a `title` it is a plain record view, the headless record list); the new `core/tabbed-views` is a tabs panel over a list (`each`, a `tab-title` function, `layout`, and a `body` slot holding the panels every tab shows, `@` being the tab's record). `source:` and `waits:` stay what a use already carries (`use:` takes `source`, `when`, `waits`); `pivot` is a host profile feature and not a Core parameter. Every earlier use compiles to the same ViewModel (the goldens are unchanged); the new fragment has an example and a golden; the other uses are proved in `CoreFragmentParamsTest` and `sutra/fragments-panel-keys`.

@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). -->
+<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana Data Protocol, version 1
 
 The decisions behind it are in [Rachana Data Protocol v1: decisions](#rachana-data-protocol-v1-decisions) at the end of this text. The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Section 8.2 follows the events wire protocol v1.

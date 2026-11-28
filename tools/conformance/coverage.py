@@ -143,7 +143,7 @@ def main() -> int:
     print(f"rachana.lang.json: {total} entries; uncovered: {len(core)} Core, {len(profile)} Drishti profile")
     print(f"functions.yaml: {len(cat['core'])} Core functions, {len(cat['core']) - len(fn_missing)} in an expression of a case")
     if "--write-gaps" in sys.argv:
-        GAPS.write_text("# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../LICENSE-SPEC.md (draft, not yet in force).\n"
+        GAPS.write_text("# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../LICENSE-SPEC.md.\n"
                         "# Core entries of spec/1/rachana.lang.json no case covers yet (plan R0 H5): the work queue; it may only shrink.\n"
                         "# Written by tools/conformance/coverage.py --write-gaps.\n" + "".join(g + "\n" for g in core), encoding="utf-8")
         print(f"wrote {GAPS.relative_to(ROOT)} ({len(core)} entries)")

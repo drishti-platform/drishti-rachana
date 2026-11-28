@@ -1,5 +1,5 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). The machine form of conformance/FORMAT.md; where they disagree, that is a defect in one of them.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. The machine form of conformance/FORMAT.md; where they disagree, that is a defect in one of them.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/conformance/schema/case.schema.json",
   "title": "Rachana conformance case file",

@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). -->
+<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
 **Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.2: the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
@@ -2033,7 +2033,7 @@ expression.
 
 Everything in `spec/` is covered by [LICENSE-SPEC.md](../../LICENSE-SPEC.md): free to read, implement and test
 against; the names "Rachana" and "Drishti Rachana" only for implementations that pass the conformance suite of the
-version they claim. **That licence is still a draft and not yet in force.** The runtime in this
+version they claim. The runtime in this
 repository stays under [LICENSE](../../LICENSE).
 
 ### Publication

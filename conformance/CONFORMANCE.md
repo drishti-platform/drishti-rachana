@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../LICENSE-SPEC.md (draft, not yet in force). -->
+<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../LICENSE-SPEC.md. -->
 # Rachana conformance suite
 
 The conformance suite is the **executable form of the specification** ([../spec/1/SPEC.md](../spec/1/SPEC.md)): a set of cases, each
@@ -52,7 +52,7 @@ Read [FORMAT.md](CONFORMANCE.md#conformance-case-format-rachana-1) section 10. I
 
 ## Licence
 
-Everything in `conformance/` is covered by [LICENSE-SPEC.md](../LICENSE-SPEC.md) (draft, not yet in force): free to
+Everything in `conformance/` is covered by [LICENSE-SPEC.md](../LICENSE-SPEC.md): free to
 read, implement and test against.
 
 ## Conformance case format, `rachana: 1`
@@ -114,7 +114,7 @@ no repeated key, no second document, no tags. Anchors and aliases are allowed (t
 `null` or `~` is null. Mapping order is kept.
 
 ```yaml
-# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
 suite: el/arithmetic
 since: "1.0"
 profile: core

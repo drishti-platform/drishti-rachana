@@ -1,5 +1,5 @@
 {
-  "$comment" : "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). Generated from the compiler's own tables by rachana-tools LangFiles (plan R0 H4, decision D9). Do not edit: tools/regime/levels.py writes it with each language level. Every entry has its profile and since.",
+  "$comment" : "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Generated from the compiler's own tables by rachana-tools LangFiles (plan R0 H4, decision D9). Do not edit: tools/regime/levels.py writes it with each language level. Every entry has its profile and since.",
   "codes" : [ {
     "code" : "RCH-2001",
     "profile" : "core",

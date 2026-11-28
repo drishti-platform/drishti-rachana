@@ -1,15 +1,19 @@
 # Drishti Rachana Specification Licence
 
-**Draft for the owner's review. Not yet in force.**
+**In force.** The licensor is the owner named below.
 
 Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
 
 ## 1. Scope
 
 This licence covers ONLY the contents of the `spec/` and `conformance/` folders of this repository (the
-"Specification" and the "Conformance Suite"), when they exist. It covers nothing else. In particular it grants no
+"Specification" and the "Conformance Suite"). It covers nothing else. In particular it grants no
 rights to the Drishti Rachana runtime (compiler, binder, views, SDKs, tooling, server, or any other source or object
 code), which remains under [LICENSE](LICENSE) (proprietary, all rights reserved).
+
+It covers every file in those folders whatever that file's header line says. Conformance case files are never edited once
+written (a case is added, never edited), so a header line in some of them still calls this licence a draft; that line does
+not change these terms.
 
 ## 2. Grant
 

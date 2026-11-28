@@ -1,5 +1,5 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md (draft, not yet in force). The shape of functions.yaml, written by hand; draft, completed with the coverage gate in R0 step H5.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. The shape of functions.yaml, written by hand; draft, completed with the coverage gate in R0 step H5.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://drishti.local/schema/functions.json",
   "title": "Rachana function catalogue (functions.yaml)",
