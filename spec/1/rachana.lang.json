@@ -3064,6 +3064,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "requires",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
       "name" : "section",
       "profile" : "core",
       "since" : "1.0"

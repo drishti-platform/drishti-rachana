@@ -29,7 +29,9 @@ public final class ViewDiff {
         List<Patch> out = new ArrayList<>();
         if (before.strip().size() != after.strip().size() || before.panels().size() != after.panels().size()
                 || !same(before.title(), after.title()) || !same(before.controls(), after.controls())
-                || !same(before.state(), after.state())) {                        // contract 1.2: the state values, as the controls
+                || !same(before.state(), after.state())                           // contract 1.2: the state values, as the controls
+                || !same(before.maskReasons(), after.maskReasons()) || !same(before.asOf(), after.asOf())
+                || before.historical() != after.historical()) {                   // contract 1.3: the words of the masks, the point read
             return null;
         }
         for (int i = 0; i < after.strip().size(); i++) {

@@ -172,7 +172,12 @@ public final class Binder {
         if (v instanceof Link l) {
             return new Cell(label, l.display(), null, linkView(l), emphasis, path);
         }
-        return new Cell(label, formats.format(fmt, v), Tones.resolve(tone, v), null, emphasis, path);
+        Cell cell = new Cell(label, formats.format(fmt, v), Tones.resolve(tone, v), null, emphasis, path);
+        if (value instanceof Node n && n.isMasked() && n.maskReason() != null) {             // contract 1.3: why
+            MaskUse.note();
+            return cell.withMasked(new com.ash.rachana.view.ViewModel.Masked(n.maskReason()));
+        }
+        return cell;
     }
 
     public Cell cell(Column col, EvalContext ctx, String path) {

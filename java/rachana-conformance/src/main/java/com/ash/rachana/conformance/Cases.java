@@ -511,7 +511,14 @@ public final class Cases {
      * timings) are not set, so not written.
      */
     public static void sutra(Map<String, Object> c, StringBuilder sb) {
-        sb.append("{\"viewModel\":").append(com.ash.rachana.view.ViewJson.write(screen(c).view())).append('}');
+        String view;
+        try {
+            view = com.ash.rachana.view.ViewJson.write(screen(c).view());
+        } catch (com.ash.rachana.RachanaException e) {                      // a view the painter named cannot be drawn without (PAINTER_TOO_OLD)
+            sb.append("{\"error\":{\"code\":").append(str(code(e))).append(",\"message\":").append(str(words(e))).append("}}");
+            return;
+        }
+        sb.append("{\"viewModel\":").append(view).append('}');
     }
 
     /**
@@ -627,6 +634,31 @@ public final class Cases {
             obj(g.get("state")).forEach((k, v) -> state.put(k, v instanceof List<?> l ? l.stream().map(Cases::text).toList() : v == null ? "" : text(v)));
             s.state(state);
         }
+        if (g.containsKey("maskReasons")) {                                 // contract 1.3: the host's reason words
+            Map<String, String> words = new LinkedHashMap<>();
+            obj(g.get("maskReasons")).forEach((k, v) -> words.put(k, text(v)));
+            s.maskReasons(words);
+        }
+        if (g.containsKey("notices")) {                                     // contract 1.3: the reader's notices, by panel id
+            Map<String, List<com.ash.rachana.view.ViewModel.Notice>> byPanel = new LinkedHashMap<>();
+            obj(g.get("notices")).forEach((panel, list) -> {
+                List<com.ash.rachana.view.ViewModel.Notice> ns = new ArrayList<>();
+                items(list).forEach(n -> ns.add(new com.ash.rachana.view.ViewModel.Notice(text(obj(n).get("id")), text(obj(n).get("text")),
+                        obj(n).get("tone") == null ? null : text(obj(n).get("tone")))));
+                byPanel.put(panel, ns);
+            });
+            s.notices(byPanel);
+        }
+        if (g.containsKey("reading")) {                                     // contract 1.3: the point of history read
+            Map<String, Object> rd = obj(g.get("reading"));
+            s.reading(rd.get("position") == null ? null : text(rd.get("position")), Boolean.TRUE.equals(rd.get("historical")));
+        }
+        if (g.containsKey("permissions")) {                                 // a panel's requires: the permissions the reader holds
+            s.permissions(items(g.get("permissions")).stream().map(Cases::text).toList());
+        }
+        if (g.containsKey("painter")) {                                     // contract 1.3: the painter's contract
+            s.painter(text(g.get("painter")));
+        }
         for (Map.Entry<String, Object> e : obj(g.get("tables")).entrySet()) {
             Object t = e.getValue();
             var schema = t instanceof Map<?, ?> m && m.containsKey("schema") ? com.ash.rachana.table.TableSchema.of(m.get("schema")) : null;
@@ -694,7 +726,9 @@ public final class Cases {
         if (n instanceof Number x) { return x.longValue(); }
         if (n instanceof List<?> a) { List<Object> l = new ArrayList<>(); a.forEach(x -> l.add(plain(x))); return l; }
         Map<String, Object> o = obj(n);
-        if (o.size() == 1 && o.containsKey("$masked")) { return Node.masked(); }
+        if (o.containsKey("$masked") && o.size() == (o.containsKey("reason") ? 2 : 1)) {
+            return o.containsKey("reason") ? Node.masked(text(o.get("reason"))) : Node.masked();     // with or without the host's reason (contract 1.3)
+        }
         if (o.size() == 1 && o.containsKey("$dec")) { return new BigDecimal(text(o.get("$dec"))); }
         if (o.size() == 1 && o.containsKey("$num")) { return switch (text(o.get("$num"))) { case "NaN" -> Double.NaN; case "Infinity" -> Double.POSITIVE_INFINITY; default -> Double.NEGATIVE_INFINITY; }; }
         Map<String, Object> m = new LinkedHashMap<>();

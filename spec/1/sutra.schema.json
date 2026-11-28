@@ -4695,6 +4695,11 @@
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
           "type" : [ "string", "number", "boolean" ]
         },
+        "requires" : {
+          "description" : "A permission name the host answers: a viewer without it does not get the panel (no data, no trace of it in the view)",
+          "pattern" : "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$",
+          "type" : "string"
+        },
         "root" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
           "type" : [ "string", "number", "boolean" ]
@@ -5103,6 +5108,7 @@
             "type" : "object"
           } ]
         },
+        "requires" : { },
         "section" : { },
         "slots" : {
           "description" : "The panels that fill the fragment's slots: slot: [ panels ]",
@@ -5547,6 +5553,10 @@
           "type" : {
             "enum" : [ "text", "number", "boolean", "date", "list" ],
             "type" : "string"
+          },
+          "url" : {
+            "description" : "true: the host keeps the value in the address, so a link restores it (a screen's own state; at most 8)",
+            "type" : "boolean"
           }
         },
         "required" : [ "type" ],

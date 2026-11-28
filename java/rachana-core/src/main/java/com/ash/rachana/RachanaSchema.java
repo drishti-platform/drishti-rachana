@@ -141,6 +141,8 @@ public final class RachanaSchema {
         st.put("type", Ordered.map("type", "string", "enum", com.ash.rachana.model.StateEntry.TYPES));
         st.put("default", Map.of("description", "A value of the state's type"));
         st.put("doc", Map.of("type", "string"));
+        st.put("url", Ordered.map("type", "boolean", "description", "true: the host keeps the value in the address, so a link restores it (a screen's own state; at most "
+                + com.ash.rachana.model.StateEntry.MAX_URL + ")"));
         out.put("state", Ordered.map("type", "object", "description", "The screen's state: id: { type, default }, read as state.<id>, written by effects",
                 "additionalProperties", Ordered.map("type", "object", "properties", st, "required", List.of("type"), "additionalProperties", false)));
         out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
@@ -271,7 +273,7 @@ public final class RachanaSchema {
         props.put("as", Ordered.map("type", "string", "description", "The name the Sutra reads the fragment's outputs and state by"));
         props.put("slots", Ordered.map("type", "object", "description", "The panels that fill the fragment's slots: slot: [ panels ]"));
         props.put("on", Ordered.map("type", "object", "description", "Effects by the fragment's events: event: [ effects ]"));
-        for (String k : List.of("source", "when", "waits", "section", "collapsible", "order", "phone", "emits", "children", "span", "height", "area")) {
+        for (String k : List.of("source", "when", "requires", "waits", "section", "collapsible", "order", "phone", "emits", "children", "span", "height", "area")) {
             props.putIfAbsent(k, Map.of());     // the wiring a use may carry (SutraBlocks USE_ON_ALL, USE_ON_ONE); schema_cases.py fails when one is missing
         }
         Map<String, Object> u = new LinkedHashMap<>();
@@ -325,6 +327,9 @@ public final class RachanaSchema {
                 "description", "Width in columns of a 12-column grid (default: the whole column)"));
         common.put("height", Ordered.map("type", "integer", "minimum", 1, "maximum", com.ash.rachana.model.Panel.MAX_HEIGHT,
                 "description", "Height in grid rows of 2.5rem (default: as tall as the content)"));
+        common.put(com.ash.rachana.model.Panel.REQUIRES, Ordered.map("type", "string",
+                "pattern", "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$",
+                "description", "A permission name the host answers: a viewer without it does not get the panel (no data, no trace of it in the view)"));
         common.put("form", formSchema());
         if (grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.2")) {     // the effect list (I1)
             common.put(com.ash.rachana.model.Effects.KEY, onSchema(new TreeSet<>(com.ash.rachana.model.Effects.TRIGGERS), "the panel"));

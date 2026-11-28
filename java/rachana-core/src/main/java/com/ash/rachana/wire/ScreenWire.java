@@ -251,7 +251,7 @@ public final class ScreenWire {
 
     /** Whether a screen panel is drawn at first paint: one whose {@code when} reads an event is (it waits); else its {@code when}. */
     public boolean shown(Screen s, Panel p) {
-        return p.options().get(Panel.WHEN) instanceof String w && !Wiring.refs(w).isEmpty() || binder.shown(p, s.ctx().eval());
+        return com.ash.rachana.bind.ViewBuilder.permitted(p, s.viewer()) && (p.options().get(Panel.WHEN) instanceof String w && !Wiring.refs(w).isEmpty() || binder.shown(p, s.ctx().eval()));
     }
 
     /** The groups of children of {@code panelId}, bound; a group that shows on a selection the parent has not made is hidden. */
@@ -750,7 +750,7 @@ public final class ScreenWire {
 
     private static SutraWiring.Node node(Screen s, String panelId) {
         SutraWiring.Node n = s.nodes().get(panelId);
-        if (n == null) {
+        if (n == null || s.sutra().panels().stream().anyMatch(p -> p.id().equals(panelId) && !com.ash.rachana.bind.ViewBuilder.permitted(p, s.viewer()))) {   // requires: no trace of it
             throw new RachanaException(RachanaCode.BAD_REQUEST, "this screen has no panel '" + panelId + "'");
         }
         return n;

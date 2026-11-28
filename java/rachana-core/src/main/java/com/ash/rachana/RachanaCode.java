@@ -31,7 +31,9 @@ public enum RachanaCode {
     /** A request names a panel, event, row or value the view does not have (the binder's events and drill-downs). */
     BAD_REQUEST("RCH-5001"),
     /** The viewer may not read what a request asks for (a denied source, a switched-off pivot). */
-    FORBIDDEN("RCH-5002");
+    FORBIDDEN("RCH-5002"),
+    /** A view would carry what only a newer ViewModel contract holds and the painter it is built for cannot ignore (a panel's notices). */
+    PAINTER_TOO_OLD("RCH-5004");
 
     private final String code;
 

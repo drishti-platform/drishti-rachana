@@ -25,6 +25,11 @@ public final class Nodes {
     /** The masked value. */
     public static final Node MASKED = new Val(Node.MASK);
 
+    /** The masked value with a reason (a blank reason: {@link #MASKED}). */
+    public static Node masked(String reason) {
+        return reason == null || reason.isBlank() ? MASKED : new Reasoned(reason);
+    }
+
     /** A tree of a plain Java value; a node is returned as it is. */
     public static Node of(Object value) {
         if (value instanceof Node n) {
@@ -225,6 +230,65 @@ public final class Nodes {
         @Override
         public int hashCode() {
             return Objects.hashCode(value);
+        }
+    }
+
+    /** A masked value that says why (the host's reason word); otherwise as {@link #MASKED}. */
+    static final class Reasoned implements Node {
+        private final String reason;
+
+        private Reasoned(String reason) {
+            this.reason = reason;
+        }
+
+        @Override
+        public Kind kind() {
+            return Kind.STRING;
+        }
+
+        @Override
+        public boolean isMasked() {
+            return true;
+        }
+
+        @Override
+        public String maskReason() {
+            return reason;
+        }
+
+        @Override
+        public Node get(String field) {
+            return this;
+        }
+
+        @Override
+        public Node get(int index) {
+            return this;
+        }
+
+        @Override
+        public String asText() {
+            return Node.MASK;
+        }
+
+        @Override
+        public Object value() {
+            return Node.MASK;
+        }
+
+        @Override
+        public Object unwrap() {
+            return Node.MASK;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Reasoned r && reason.equals(r.reason) || o instanceof Val v && Node.MASK.equals(v.value());
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hashCode(Node.MASK);
         }
     }
 

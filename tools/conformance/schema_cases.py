@@ -36,6 +36,8 @@ from rachana_conformance import CoreLoader  # noqa: E402  (YAML 1.2 core: `on` i
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE_KEYS = {"match", "domain"}                     # Drishti profile: a Sutra's top-level keys
 PROFILE_KINDS = {"links", "provenance"}                # Drishti profile: its panel kinds
+USE_KEYS = {"use", "with", "as", "slots", "on", "source", "when", "requires", "waits", "refresh", "section", "collapsible", "order", "phone",
+            "emits", "children", "span", "height", "area", "form"}   # what a use carries itself; any other key is a profile key passed through (profile-keys: pass)
 PROFILE_SOURCE = {"kind", "id", "search", "pack", "params", "as-of", "model"}   # Drishti profile: the entity form of a panel's source
 
 # Refused by the compiler (RCH-2029, a value of the wrong type or range) and so also by the schema: "<file>#<case id>".
@@ -44,7 +46,7 @@ MUST_REFUSE = (
     "conformance/1/problem/strict-sutra.yaml#table-limit-many",
     "conformance/1/problem/strict-sutra.yaml#table-limit-negative",
 )
-REFUSED_BUT_VALID_MAX = 194   # compiler-refused cases that validate (semantic problems); only shrinks: lower it when it does
+REFUSED_BUT_VALID_MAX = 196   # compiler-refused cases that validate (semantic problems); 196 = 194 + two semantic refusals the schema cannot see (nine states with url: true; requires: inside a tab) of 2.8; otherwise only shrinks: lower it when it does
 LENIENT_MAX = 3               # only shrinks
 
 # Where the compiler is more lenient than the grammar it documents (a value it ignores or does not check): not schema gaps.
@@ -74,6 +76,8 @@ def uses_profile(node):
         if isinstance(node.get("source"), dict) and PROFILE_SOURCE & set(node["source"]):
             return True
         if isinstance(node.get("form"), dict) and "save" in node["form"]:
+            return True
+        if "use" in node and set(node) - USE_KEYS:                # a use that passes a host profile's panel key through
             return True
         return any(uses_profile(v) for v in node.values())
     if isinstance(node, list):

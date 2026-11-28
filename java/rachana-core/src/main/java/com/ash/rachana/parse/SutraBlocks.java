@@ -622,7 +622,9 @@ public final class SutraBlocks {
     }
 
     /** Keys a use may carry beside use and with (RACHANA_REFERENCE.md 6 to 8): put on every panel it brings. */
-    private static final java.util.Set<String> USE_ON_ALL = Ordered.set("source", "when", "waits", "refresh", "section", "collapsible", "order", "phone");
+    private static final java.util.Set<String> USE_ON_ALL = Ordered.set("source", "when", "requires", "waits", "refresh", "section", "collapsible", "order", "phone");
+    /** The key a fragment sets on its first panel to let a use carry the host profile's own panel keys ({@code pivot}): {@code profile-keys: pass}. */
+    static final String PROFILE_KEYS = "profile-keys";
     /** Keys a use may carry only when it brings one panel: that panel's events, children and size. */
     private static final java.util.Set<String> USE_ON_ONE = Ordered.set("emits", "children", "span", "height", "area", "form");
 
@@ -632,13 +634,24 @@ public final class SutraBlocks {
      */
     private static List<PNode> wired(PNode use, List<PNode> brought, String file, List<SutraProblem> problems) {
         Map<String, PNode> extra = new LinkedHashMap<>();
+        Map<String, PNode> profile = new LinkedHashMap<>();      // the host profile's panel keys, for a fragment that passes them (D-R1)
+        PNode marker = brought.isEmpty() || !brought.get(0).isMap() ? null : brought.get(0).map().get(PROFILE_KEYS);
+        boolean pass = marker != null && "pass".equals(marker.text());
+        if (marker != null && !pass) {
+            problems.add(problem(PROFILE_KEYS + " is pass: the fragment's first panel lets a use carry the host profile's panel keys", file, marker.line(), marker.column()));
+        }
         use.map().forEach((k, v) -> {
             if ("use".equals(k) || "with".equals(k)) {
                 return;
             }
             if (!USE_ON_ALL.contains(k) && !USE_ON_ONE.contains(k)) {
-                problems.add(problem("a use takes use, with, and " + String.join(", ", new java.util.TreeSet<>(USE_ON_ALL)) + ", "
-                        + String.join(", ", new java.util.TreeSet<>(USE_ON_ONE)) + ", not '" + k + "'", file, v.line(), v.column()));
+                if (pass) {
+                    profile.put(k, v);
+                } else {
+                    problems.add(problem("a use takes use, with, and " + String.join(", ", new java.util.TreeSet<>(USE_ON_ALL)) + ", "
+                            + String.join(", ", new java.util.TreeSet<>(USE_ON_ONE)) + ", not '" + k + "'" + (brought.size() == 1 ? "; a key of the host profile "
+                            + "needs a fragment whose first panel says " + PROFILE_KEYS + ": pass" : ""), file, v.line(), v.column()));
+                }
             } else if (USE_ON_ONE.contains(k) && brought.size() != 1) {
                 problems.add(problem("'" + k + "' on a use that brings " + brought.size() + " panels: it wires one panel; write the panel, or use a fragment that brings one",
                         file, v.line(), v.column()));
@@ -646,16 +659,21 @@ public final class SutraBlocks {
                 extra.put(k, v);
             }
         });
-        if (extra.isEmpty()) {
+        if (extra.isEmpty() && profile.isEmpty() && marker == null) {
             return brought;
         }
         List<PNode> out = new ArrayList<>(brought.size());
-        for (PNode q : brought) {
+        for (int i = 0; i < brought.size(); i++) {
+            PNode q = brought.get(i);
             if (!q.isMap()) {
                 out.add(q);
                 continue;
             }
             Map<String, PNode> m = new LinkedHashMap<>(q.map());
+            if (i == 0) {
+                m.remove(PROFILE_KEYS);                          // the marker is the fragment's; the panel the host reads never holds it
+                m.putAll(profile);                               // validated with the panel, by the profile that owns the key (RCH-2023 when it does not)
+            }
             m.putAll(extra);
             out.add(new PNode(m, q.line(), q.column()));
         }

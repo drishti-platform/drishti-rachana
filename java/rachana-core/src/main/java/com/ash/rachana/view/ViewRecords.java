@@ -556,12 +556,22 @@ final class ViewRecords {
                 ViewJson.put(m, "phone", r.phone(), Rule.NON_EMPTY);
                 ViewJson.put(m, "datasets", r.datasets(), Rule.NON_EMPTY);
                 ViewJson.put(m, "state", r.state(), Rule.NON_EMPTY);
+                ViewJson.put(m, "maskReasons", r.maskReasons(), Rule.NON_EMPTY);
+                ViewJson.put(m, "asOf", r.asOf(), Rule.NON_NULL);
+                ViewJson.put(m, "historical", r.historical(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.ArrowRef r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "url", r.url(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "base64", r.base64(), Rule.NON_DEFAULT);
+                yield m;
+            }
+            case ViewModel.AsOf r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "date", r.date(), Rule.NON_NULL);
+                ViewJson.put(m, "instant", r.instant(), Rule.NON_NULL);
+                ViewJson.put(m, "position", r.position(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.Cell r -> {
@@ -575,6 +585,7 @@ final class ViewRecords {
                 ViewJson.put(m, "ev", r.ev(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "set", r.set(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "on", r.on(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "masked", r.masked(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.ControlView r -> {
@@ -646,6 +657,19 @@ final class ViewRecords {
                 ViewJson.put(m, "edit", r.edit(), Rule.NON_DEFAULT);
                 yield m;
             }
+            case ViewModel.Masked r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "$masked", r.$masked(), Rule.NON_NULL);
+                ViewJson.put(m, "reason", r.reason(), Rule.NON_NULL);
+                yield m;
+            }
+            case ViewModel.Notice r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "text", r.text(), Rule.NON_NULL);
+                ViewJson.put(m, "tone", r.tone(), Rule.NON_NULL);
+                yield m;
+            }
             case ViewModel.Opt r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "value", r.value(), Rule.ALWAYS);
@@ -705,6 +729,7 @@ final class ViewRecords {
                 ViewJson.put(m, "provenance", r.provenance(), Rule.NON_NULL);
                 ViewJson.put(m, "compute", r.compute(), Rule.NON_NULL);
                 ViewJson.put(m, "actions", r.actions(), Rule.NON_NULL);
+                ViewJson.put(m, "notices", r.notices(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.Provenance r -> {

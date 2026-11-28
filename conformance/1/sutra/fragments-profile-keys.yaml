@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: sutra/fragments-profile-keys
+since: "1.2"
+profile: core
+verified: false
+description: "A fragment's first panel marked profile-keys: pass lets a use carry panel keys the fragment does not name as parameters (the host profile's own keys, such as pivot in Drishti): they go onto that panel and the profile validates them with the panel; a fragment without the mark refuses them. The mark is the fragment's: it never reaches the panel the host reads. Core's own keys (code, title) stand in for a profile's here."
+cases:
+
+  - id: a-use-carries-a-key-the-fragment-passes
+    kind: sutra
+    source: "SPEC 2.3 (a use's keys); D-R1"
+    files: &files
+      rows-table.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: rows-table
+        version: 1
+        doc:
+          summary: Rows in a table, whose first panel passes the host profile's panel keys.
+        params:
+          rows: { type: table, required: true, doc: The rows, columns: { id: { type: text, doc: An id } } }
+        panels:
+          - id: list
+            profile-keys: pass
+            kind: table
+            rows: arg.rows
+            columns: [ { label: Id, bind: "@.id" } ]
+      plain-table.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: plain-table
+        version: 1
+        doc:
+          summary: Rows in a table that passes nothing.
+        params:
+          rows: { type: table, required: true, doc: The rows, columns: { id: { type: text, doc: An id } } }
+        panels:
+          - id: list
+            kind: table
+            rows: arg.rows
+            columns: [ { label: Id, bind: "@.id" } ]
+    sutra: |
+      rachana: 1.2
+      sutra: pass-through
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: A }, { id: B } ] }
+      panels:
+        - use: rows-table@1
+          with: { rows: $.t }
+          code: ORD
+          title: Orders
+    expect:
+      at:
+        /panels/0/id: list
+        /panels/0/code: ORD
+        /panels/0/title: Orders
+        /panels/0/data/rows/1/cells/0/text: B
+
+  - id: a-fragment-without-the-mark-refuses-the-key
+    kind: problem
+    source: "SPEC 2.3 (a use's keys)"
+    files: *files
+    sutra: |
+      rachana: 1.2
+      sutra: pass-through
+      version: 1
+      match: { kind: demo }
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: A }, { id: B } ] }
+      panels:
+        - use: plain-table@1
+          with: { rows: $.t }
+          code: ORD
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2048, messageStart: "a use takes use, with, and" }
+
+  - id: a-key-the-profile-does-not-know-is-refused-with-the-panel
+    kind: problem
+    source: "SPEC 2.3 (a use's keys)"
+    files: *files
+    sutra: |
+      rachana: 1.2
+      sutra: pass-through
+      version: 1
+      match: { kind: demo }
+      title: { id: "'Demo'" }
+      data:
+        t: { rows: [ { id: A }, { id: B } ] }
+      panels:
+        - use: rows-table@1
+          with: { rows: $.t }
+          bogus-key: 1
+    expect:
+      ok: false
+      problems:
+        - { code: RCH-2023, message: "option 'bogus-key' is not valid for 'table' panels" }

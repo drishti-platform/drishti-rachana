@@ -458,7 +458,8 @@ public final class EffectsReader {
 
     /**
      * A Sutra's {@code state:}: each id an EL name, not taken by a control, a let or a {@code data:} entry; a type of {@link StateEntry#TYPES};
-     * a default of that type; {@code url} and {@code remember} wait for the view-state document (S4). At most {@link StateEntry#MAX}.
+     * a default of that type; {@code url: true} keeps it in the address (a screen's own state; at most {@link StateEntry#MAX_URL} of them);
+     * {@code remember} waits for the view-state document (S4). At most {@link StateEntry#MAX}.
      */
     public List<StateEntry> state(PNode n, Set<String> taken) {
         List<StateEntry> out = new ArrayList<>();
@@ -508,10 +509,18 @@ public final class EffectsReader {
             return null;
         }
         PNode url = d.map().get("url");
-        if (url != null && !Boolean.FALSE.equals(url.value())) {
-            problem("RCH-2023", where + " " + name + ": url: true keeps a state in the view-state document the host writes into the address, which "
-                    + "comes with S4; not at this level", url);
-            return null;
+        boolean inAddress = false;
+        if (url != null) {                                             // the state is kept in the address (the host writes it as state.<id>=...)
+            if (!(url.value() instanceof Boolean b)) {
+                problem("RCH-2029", where + " " + name + ": url is true or false", url);
+                return null;
+            }
+            if (b && owner != null) {
+                problem("RCH-2023", where + " " + name + ": a fragment's private state is not kept in the address (its id is the use's); "
+                        + "keep a state of the screen's own, and hand it to the fragment", url);
+                return null;
+            }
+            inAddress = b;
         }
         PNode remember = d.map().get("remember");
         if (remember != null) {
@@ -530,7 +539,7 @@ public final class EffectsReader {
                 return null;
             }
         }
-        return new StateEntry(owner == null ? name : owner + "." + name, type, dflt, false, owner, output);
+        return new StateEntry(owner == null ? name : owner + "." + name, type, dflt, inAddress, owner, output);
     }
 
     private static Object plain(PNode n) {

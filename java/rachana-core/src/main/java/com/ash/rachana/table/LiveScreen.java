@@ -10,6 +10,7 @@ import com.ash.rachana.bind.AsOf;
 import com.ash.rachana.bind.BindHooks;
 import com.ash.rachana.bind.Entity;
 import com.ash.rachana.bind.EntityRef;
+import com.ash.rachana.bind.Masker;
 import com.ash.rachana.bind.PivotEngine;
 import com.ash.rachana.bind.TableProvider;
 import com.ash.rachana.bind.ViewBuilder;
@@ -108,6 +109,43 @@ public final class LiveScreen {
     }
 
     private final Map<String, String> state = new LinkedHashMap<>();
+    private final Map<String, String> maskReasons = new LinkedHashMap<>();
+    private final Map<String, List<ViewModel.Notice>> notices = new LinkedHashMap<>();
+    private ViewBuilder.Request.Reading reading;
+    private String painter;
+    private java.util.Set<String> permissions;
+
+    /** The host's mask reasons (contract 1.3): each word with the words people read. */
+    public LiveScreen maskReasons(Map<String, String> words) {
+        maskReasons.clear();
+        maskReasons.putAll(words);
+        return this;
+    }
+
+    /** The notices on each panel for this reader (contract 1.3), by panel id. */
+    public LiveScreen notices(Map<String, List<ViewModel.Notice>> byPanel) {
+        notices.clear();
+        notices.putAll(byPanel);
+        return this;
+    }
+
+    /** The point of the data's history the screen reads (contract 1.3): the host's own text for it, and whether it is an earlier one. */
+    public LiveScreen reading(String position, boolean historical) {
+        reading = new ViewBuilder.Request.Reading(position, historical);
+        return this;
+    }
+
+    /** The permissions this reader holds (a panel's {@code requires:} names one); never called: the reader holds every permission. */
+    public LiveScreen permissions(java.util.Collection<String> held) {
+        permissions = new java.util.LinkedHashSet<>(held);
+        return this;
+    }
+
+    /** The contract the painter speaks ({@code "1.2"}); a view that carries notices is then refused. Null: the newest. */
+    public LiveScreen painter(String contract) {
+        painter = contract;
+        return this;
+    }
 
     /**
      * Changes state values (level 1.2, S1), as a bind request carries them: text per state id (a list's items joined by commas; null: the value is no longer carried and its default stands); the next
@@ -162,7 +200,7 @@ public final class LiveScreen {
                     p.explanation(), null, error, true, p.span(), p.height()));
         }
         return new ViewModel(v.ref(), v.mnemonic(), v.title(), v.strip(), panels, v.keys(), v.provenance(), v.timings(), v.controls(),
-                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state());
+                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state(), v.maskReasons(), v.asOf(), v.historical());
     }
 
     private ViewModel built() {
@@ -171,8 +209,24 @@ public final class LiveScreen {
         Map<String, String> texts = new LinkedHashMap<>();
         ctl.forEach((k, v) -> texts.put(k, v instanceof List<?> l ? String.join(",", l.stream().map(String::valueOf).toList()) : v == null ? "" : String.valueOf(v)));
         var doc = new Entity(EntityRef.of("record", "case"), record(true));
-        return views.build(new ViewBuilder.Request(doc, sutra, null, AsOf.of(today), null, new ControlValues(texts, java.util.Set.of()), null,
-                state.isEmpty() ? null : new com.ash.rachana.control.StateValues(state)));
+        Masker viewer = maskReasons.isEmpty() && notices.isEmpty() && permissions == null ? null : new Masker() {
+            @Override
+            public boolean permits(String permission) {
+                return permissions == null || permissions.contains(permission);
+            }
+
+            @Override
+            public Map<String, String> maskReasons() {
+                return maskReasons;
+            }
+
+            @Override
+            public List<ViewModel.Notice> notices(String panelId) {
+                return notices.getOrDefault(panelId, List.of());
+            }
+        };
+        return views.build(new ViewBuilder.Request(doc, sutra, null, AsOf.of(today), viewer, new ControlValues(texts, java.util.Set.of()), null,
+                state.isEmpty() ? null : new com.ash.rachana.control.StateValues(state), reading, painter));
     }
 
     /**

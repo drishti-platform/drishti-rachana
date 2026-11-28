@@ -230,6 +230,57 @@ public final class ViewCodeGenerator {
         return ordered("$ref", "#/$defs/" + name);
     }
 
+    /**
+     * Components the Java records hold as maps (an effect list, a button, a form's values) whose shape the specification writes out
+     * ({@code EffectView}, {@code ActionView}, a list per point): taken from {@code spec/1/viewmodel.schema.json}, with the definitions
+     * they name. The test {@code ViewModelSchemaMatchesSpecTest} then holds the generated schema equal to the specification.
+     */
+    static final List<String> FROM_SPEC = List.of("PanelView.actions", "Bar.on", "Candle.on", "Chart.on", "ControlView.on", "Event.on", "Fields.on",
+            "FormPanel.on", "FormPanel.values", "Gauge.on", "Metric.on", "Point.on", "Row.on", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
+
+    private static Map<String, Object> specDefs;
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> specDefs() {
+        if (specDefs == null) {
+            try {
+                specDefs = (Map<String, Object>) ((Map<String, Object>) Json.read(Files.readString(Path.of("../../spec/1/viewmodel.schema.json"),
+                        StandardCharsets.UTF_8))).get("$defs");
+            } catch (IOException e) {
+                throw new IllegalStateException("spec/1/viewmodel.schema.json is read from the module folder (java/rachana-core)", e);
+            }
+        }
+        return specDefs;
+    }
+
+    /** The specification's type of {@code record.component}, with the definitions it names (and theirs) added to {@code defs}. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> fromSpec(String record, String component, Map<String, Object> defs) {
+        Map<String, Object> type = new LinkedHashMap<>((Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) specDefs().get(record))
+                .get("properties")).get(component));
+        type.remove("x-since");
+        copyRefs(type, defs);
+        return type;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void copyRefs(Object n, Map<String, Object> defs) {
+        if (n instanceof Map<?, ?> m) {
+            if (m.get("$ref") instanceof String r && r.startsWith("#/$defs/")) {
+                String d = r.substring("#/$defs/".length());
+                if (!defs.containsKey(d)) {
+                    Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) specDefs().get(d));
+                    copy.remove("x-since");
+                    defs.put(d, copy);
+                    copyRefs(copy, defs);
+                }
+            }
+            m.values().forEach(v -> copyRefs(v, defs));
+        } else if (n instanceof List<?> l) {
+            l.forEach(v -> copyRefs(v, defs));
+        }
+    }
+
     /** Adds {@code c}'s definition, and those of the records it holds, to {@code defs}. */
     private static void record(Class<?> c, Map<String, Object> defs) {
         String name = c.getSimpleName();
@@ -248,15 +299,21 @@ public final class ViewCodeGenerator {
             boolean always = rule(c, rc) == Include.Rule.ALWAYS;
             String key = name + "." + rc.getName();
             Map<String, Object> type;
-            if (ViewModelSchema.ENUMS.containsKey(key)) {
+            boolean verbatim = false;
+            if (FROM_SPEC.contains(key)) {
+                type = fromSpec(name, rc.getName(), defs);
+                verbatim = true;
+            } else if (ViewModelSchema.ENUMS.containsKey(key)) {
                 type = ordered("enum", ViewModelSchema.ENUMS.get(key));
+            } else if (ViewModelSchema.SHAPES.containsKey(key)) {
+                type = new LinkedHashMap<>(ViewModelSchema.SHAPES.get(key));
             } else if (ViewModelSchema.TONED.contains(key)) {
                 type = ref("Tone");
             } else {
                 type = type(rc.getGenericType(), defs);
             }
             boolean primitive = rc.getType().isPrimitive();
-            if (always && !primitive) {
+            if (always && !primitive && !verbatim) {
                 type = nullable(type);
             }
             props.put(rc.getName(), type);
@@ -271,7 +328,7 @@ public final class ViewCodeGenerator {
         def.put("additionalProperties", false);
         if (c == ViewModel.PanelView.class) {
             Map<String, Object> panel = new LinkedHashMap<>(props);
-            panel.put("kind", ordered("enum", Arrays.stream(PanelKind.values()).map(PanelKind::id).toList()));
+            panel.put("kind", ordered("enum", List.copyOf(ViewModelSchema.DATA_BY_KIND.keySet())));   // one name per kind, in the order of the specification
             def.put("properties", panel);
             def.put("allOf", ViewModelSchema.DATA_BY_KIND.entrySet().stream().map(e -> ordered(
                     "if", ordered("properties", ordered("kind", ordered("const", e.getKey())), "required", List.of("kind")),
