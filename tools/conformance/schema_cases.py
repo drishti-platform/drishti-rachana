@@ -46,7 +46,7 @@ MUST_REFUSE = (
     "conformance/1/problem/strict-sutra.yaml#table-limit-many",
     "conformance/1/problem/strict-sutra.yaml#table-limit-negative",
 )
-REFUSED_BUT_VALID_MAX = 194   # compiler-refused cases that validate (semantic problems); only shrinks: lower it when it does
+REFUSED_BUT_VALID_MAX = 196   # compiler-refused cases that validate (semantic problems); 196 = 194 + two semantic refusals the schema cannot see (nine states with url: true; requires: inside a tab) of 2.8; otherwise only shrinks: lower it when it does
 LENIENT_MAX = 3               # only shrinks
 
 # Where the compiler is more lenient than the grammar it documents (a value it ignores or does not check): not schema gaps.

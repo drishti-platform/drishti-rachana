@@ -11,7 +11,7 @@ cases:
     source: "SPEC 2.8 item 1"
     sutra: |
       rachana: 1.2
-      sutra: s
+      sutra: state-demo
       version: 1
       match: { kind: demo }
       title: { id: "'S'" }
@@ -29,7 +29,7 @@ cases:
     source: "SPEC 2.8 item 1"
     sutra: |
       rachana: 1.2
-      sutra: s
+      sutra: state-demo
       version: 1
       match: { kind: demo }
       title: { id: "'S'" }
@@ -47,7 +47,7 @@ cases:
     source: "SPEC 2.8 item 1"
     sutra: |
       rachana: 1.2
-      sutra: s
+      sutra: state-demo
       version: 1
       match: { kind: demo }
       title: { id: "'S'" }
@@ -73,7 +73,7 @@ cases:
     source: "SPEC 2.8 item 8"
     sutra: |
       rachana: 1.2
-      sutra: s
+      sutra: state-demo
       version: 1
       match: { kind: demo }
       title: { id: "'S'" }
@@ -89,7 +89,7 @@ cases:
     source: "SPEC 2.8 item 8"
     sutra: |
       rachana: 1.2
-      sutra: s
+      sutra: state-demo
       version: 1
       match: { kind: demo }
       title: { id: "'S'" }
