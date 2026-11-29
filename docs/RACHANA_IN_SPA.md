@@ -25,8 +25,8 @@ The file in the examples below is `public/app.js`; the Sutra's rows come from yo
 With the browser zip (no build step). `public/index.html`:
 
 ```html
-<link rel="stylesheet" href="/rachana/vendor/drishti-elements/3.3.1/drishti-elements.css">
-<script src="/rachana/vendor/drishti-elements/3.3.1/drishti-elements.js"></script>
+<link rel="stylesheet" href="/rachana/vendor/drishti-elements/3.4.0-dev/drishti-elements.css">
+<script src="/rachana/vendor/drishti-elements/3.4.0-dev/drishti-elements.js"></script>
 <script type="module" src="/rachana/src/rachana_view.js"></script>      <!-- registers <rachana-view> -->
 <script type="module" src="/app.js"></script>                           <!-- your page's code: an external file, never inline -->
 

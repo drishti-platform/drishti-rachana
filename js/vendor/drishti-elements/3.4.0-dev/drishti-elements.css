@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.3.1, packed by tools/elements/cli.py pack: drishti-core 3.3.1, drishti-views 3.3.1, drishti-events 3.3.1, drishti-inputs 3.3.1, drishti-chart 3.3.1, drishti-grid 3.3.1, drishti-graph 3.3.1, drishti-tree 3.3.1.
+/* Drishti Elements 3.4.0-dev, packed by tools/elements/cli.py pack: drishti-core 3.4.0-dev, drishti-views 3.4.0-dev, drishti-events 3.4.0-dev, drishti-inputs 3.4.0-dev, drishti-chart 3.4.0-dev, drishti-grid 3.4.0-dev, drishti-graph 3.4.0-dev, drishti-tree 3.4.0-dev, drishti-data 3.4.0-dev.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -647,7 +647,8 @@ html[data-rz-dragging] iframe { pointer-events: none; }
 .drishti-chips-compact.drishti-chips-open { flex-direction: column; align-items: flex-start; padding: var(--d-sp-2) 0; }
 .drishti-chips-compact.drishti-chips-open .drishti-chips-list { flex-direction: column; align-items: flex-start; }
 /* ---- css/drishti_states.css (drishti-core) ---- */
-/* The state kit (drishti-core drishti_states.js): empty, loading skeleton, error with a fix, stale. Tokens only, so every theme works in
+/* The state kit (drishti-core drishti_states.js): empty, loading skeleton, error with a fix, stale, restricted; the mask chip and the notice
+   slot (drishti_restricted.js). Tokens only, so every theme works in
    dark and light. The shimmer (--drishti-skeleton-bg, drishti-shimmer) is shared by every skeleton, a grid cell's too. */
 
 :root { --drishti-skeleton-bg: linear-gradient(90deg, var(--d-bg-2), var(--d-highlight), var(--d-bg-2)); }
@@ -673,8 +674,23 @@ html[data-rz-dragging] iframe { pointer-events: none; }
   animation: drishti-shimmer var(--d-dur-shimmer) linear infinite; }
 .drishti-skeleton-short { width: 60%; }
 .drishti-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drishti-state-restricted { color: var(--d-muted); }
+/* the mask chip: dots for the eye, the words in the label; the border and the muted ink keep 4.5:1 against the surface in every theme */
+.drishti-mask { display: inline-flex; align-items: center; gap: var(--d-sp-4); max-width: 100%; padding: 0 var(--d-sp-5); border: 1px solid var(--d-border);
+  border-radius: var(--d-radius-pill); background: var(--d-bg-2); color: var(--d-muted); font-size: var(--d-fs-12); line-height: 1.5; cursor: help; vertical-align: baseline; }
+.drishti-mask-compact { border-color: transparent; background: transparent; padding: 0; }
+.drishti-mask-dots { letter-spacing: 0.08em; }
+.drishti-mask-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drishti-mask:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+/* the notice slot: one status line under a card's title */
+.drishti-notices { display: flex; flex-direction: column; gap: var(--d-sp-2); padding: var(--d-sp-2) var(--d-sp-6); font-size: var(--d-fs-12); }
+.drishti-notices[hidden] { display: none; }
+.drishti-notice { color: var(--d-muted); padding-left: var(--d-sp-6); border-left: 3px solid var(--d-border); }
+.drishti-notice-good { border-left-color: var(--d-ok); }
+.drishti-notice-warn { border-left-color: var(--d-warn); }
+.drishti-notice-bad { border-left-color: var(--d-bad); }
 @media (prefers-reduced-motion: reduce) { .drishti-skeleton-bar { animation: none; background: var(--d-bg-2); } }
-@media (forced-colors: active) { .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
+@media (forced-colors: active) { .drishti-mask { border-color: CanvasText; color: CanvasText; } .drishti-notice { border-left-color: CanvasText; } .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
 @media print { .drishti-skeleton-bar { animation: none; } .drishti-state-fix { display: none; } }
 /* ---- css/drishti_command-palette.css (drishti-core) ---- */
 /* The command palette (drishti-core drishti_command-palette.js): a modal sheet near the top, a search box, a list. Tokens only (dark and
@@ -738,6 +754,124 @@ html[data-rz-dragging] iframe { pointer-events: none; }
 .drishti-selchip-past { position: absolute; z-index: 5; margin: var(--d-sp-4) 0 0; padding: var(--d-sp-4); list-style: none; background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius, 10px); min-width: 12rem; }
 .drishti-selchip-pick { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--d-ink); font: inherit; padding: var(--d-sp-4); cursor: pointer; }
 .drishti-selchip-pick:hover, .drishti-selchip-pick:focus-visible { background: var(--d-surface-2); outline: 2px solid var(--d-accent); outline-offset: -2px; }
+/* ---- css/drishti_shell.css (drishti-core) ---- */
+/* The application shell and the command line (drishti-core drishti_app-shell.js, drishti_command-line.js). Tokens only; the bar wraps on a
+   narrow screen and every target is 44 px high on a phone. */
+.drishti-shell { display: flex; flex-direction: column; min-height: 100%; background: var(--d-bg); color: var(--d-ink); }
+.drishti-shell-skip { position: absolute; left: var(--d-sp-8); top: calc(-1 * var(--d-sp-32)); z-index: var(--d-z-float); padding: var(--d-sp-6) var(--d-sp-10); background: var(--d-surface); color: var(--d-ink);
+  border: 2px solid var(--d-accent); border-radius: var(--d-radius); }
+.drishti-shell-skip:focus { top: var(--d-sp-8); }
+.drishti-shell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-10); padding: var(--d-sp-6) var(--d-sp-12); background: var(--d-nav); color: var(--d-ink);
+  border-bottom: 1px solid var(--d-border); }
+.drishti-shell-brand { font-weight: 600; font-size: var(--d-fs-16); color: inherit; text-decoration: none; }
+.drishti-shell-brand:focus-visible, .drishti-shell-item:focus-visible, .drishti-shell-tab:focus-visible, .drishti-shell-action:focus-visible, .drishti-shell-foot-item:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.drishti-shell-cmd { flex: 1 1 280px; min-width: 0; }
+.drishti-shell-icons { display: flex; gap: var(--d-sp-4); list-style: none; margin: 0; padding: 0; }
+.drishti-shell-item { position: relative; display: inline-flex; align-items: center; gap: var(--d-sp-4); min-height: 32px; padding: var(--d-sp-3) var(--d-sp-6); border: 1px solid transparent;
+  border-radius: var(--d-radius); background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.drishti-shell-item:hover { background: var(--d-accent-tint); border-color: var(--d-border); }
+.drishti-shell-count { min-width: 1.4em; padding: 0 var(--d-sp-4); border-radius: var(--d-radius-pill); background: var(--d-accent); color: var(--d-on-accent); font-size: var(--d-fs-11); text-align: center; line-height: 1.5; }
+.drishti-shell-count-good { background: var(--d-ok); color: var(--d-on-color); }
+.drishti-shell-count-warn { background: var(--d-warn); color: var(--d-on-color); }
+.drishti-shell-count-bad { background: var(--d-bad); color: var(--d-on-color); }
+.drishti-shell-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-12); padding: var(--d-sp-6) var(--d-sp-12); background: var(--d-bg-2); border-bottom: 1px solid var(--d-border); }
+.drishti-shell-sub[hidden], .drishti-shell-tabs[hidden], .drishti-shell-foot[hidden] { display: none; }
+.drishti-shell-title { margin: 0; font-size: var(--d-fs-16); font-weight: 600; }
+.drishti-shell-facts { display: flex; flex-wrap: wrap; gap: var(--d-sp-12); margin: 0; flex: 1 1 auto; }
+.drishti-shell-fact { display: flex; gap: var(--d-sp-4); align-items: baseline; }
+.drishti-shell-fact dt { color: var(--d-muted); font-size: var(--d-fs-12); }
+.drishti-shell-fact dd { margin: 0; font-size: var(--d-fs-13); }
+.drishti-shell-fact-bad dd { color: var(--d-bad); }
+.drishti-shell-fact-warn dd { color: var(--d-warn); }
+.drishti-shell-fact-good dd { color: var(--d-ok); }
+.drishti-shell-actions { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-left: auto; }
+.drishti-shell-action { min-height: 28px; padding: var(--d-sp-3) var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); color: var(--d-ink);
+  font: inherit; font-size: var(--d-fs-13); text-decoration: none; cursor: pointer; }
+.drishti-shell-action:hover:not(:disabled) { border-color: var(--d-accent); }
+.drishti-shell-action:disabled, .drishti-shell-action[aria-disabled="true"] { color: var(--d-faint); cursor: not-allowed; }
+.drishti-shell-tabs { display: flex; gap: var(--d-sp-2); padding: 0 var(--d-sp-12); border-bottom: 1px solid var(--d-border); background: var(--d-surface); overflow-x: auto; }
+.drishti-shell-tab { display: inline-flex; gap: var(--d-sp-4); align-items: center; padding: var(--d-sp-8) var(--d-sp-10); color: var(--d-muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.drishti-shell-tab:hover { color: var(--d-ink); }
+.drishti-shell-tab[aria-current="page"] { color: var(--d-ink); border-bottom-color: var(--d-accent); font-weight: 600; }
+.drishti-shell-main { flex: 1 1 auto; min-height: 0; padding: var(--d-sp-12); outline: none; }
+.drishti-shell-foot { display: flex; flex-wrap: wrap; gap: var(--d-sp-12); padding: var(--d-sp-6) var(--d-sp-12); border-top: 1px solid var(--d-border); background: var(--d-surface); color: var(--d-muted); font-size: var(--d-fs-12); }
+.drishti-shell-foot-text { margin-right: auto; }
+.drishti-shell-foot-item { color: var(--d-link); }
+.drishti-shell-toasts { position: fixed; right: var(--d-sp-12); bottom: var(--d-sp-12); z-index: var(--d-z-toast); display: flex; flex-direction: column; gap: var(--d-sp-6); max-width: min(420px, calc(100vw - var(--d-sp-24))); }
+.drishti-shell-toast { display: flex; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-8) var(--d-sp-12); background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border);
+  border-left-width: 4px; border-radius: var(--d-radius); box-shadow: var(--d-elev-toast); }
+.drishti-shell-toast-good { border-left-color: var(--d-ok); }
+.drishti-shell-toast-warn { border-left-color: var(--d-warn); }
+.drishti-shell-toast-bad { border-left-color: var(--d-bad); }
+.drishti-shell-toast-action { margin-left: auto; min-height: 28px; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-bg-2); color: var(--d-ink); font: inherit; cursor: pointer; }
+/* the command line */
+.drishti-cmdline { position: relative; display: flex; align-items: center; gap: var(--d-sp-4); }
+.drishti-cmdline-input { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: var(--d-sp-3) var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius);
+  background: var(--d-surface); color: var(--d-ink); font: inherit; font-family: var(--d-font-mono); letter-spacing: .02em; }
+.drishti-cmdline-input:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.drishti-cmdline-input[aria-invalid="true"] { border-color: var(--d-bad); }
+.drishti-cmdline-go { min-height: 32px; padding: 0 var(--d-sp-10); border: 1px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-accent); color: var(--d-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.drishti-cmdline-go:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.drishti-cmdline-list { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--d-z-dropdown); margin: var(--d-sp-2) 0 0; padding: var(--d-sp-3) 0; list-style: none; max-height: 50vh; overflow-y: auto;
+  background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius); box-shadow: var(--d-elev-list); }
+.drishti-cmdline-list[hidden] { display: none; }
+.drishti-cmdline-item { display: flex; gap: var(--d-sp-8); align-items: baseline; padding: var(--d-sp-5) var(--d-sp-10); cursor: pointer; }
+.drishti-cmdline-item[aria-selected="true"] { background: var(--d-accent-tint); box-shadow: inset 3px 0 0 var(--d-accent); }
+.drishti-cmdline-title { font-family: var(--d-font-mono); }
+.drishti-cmdline-detail { color: var(--d-muted); font-size: var(--d-fs-12); }
+.drishti-cmdline-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drishti-cmdline-input[aria-invalid="true"] ~ .drishti-cmdline-status { position: static; width: auto; height: auto; clip: auto; color: var(--d-bad); font-size: var(--d-fs-12); white-space: normal; }
+@media (max-width: 640px) { .drishti-shell-item, .drishti-shell-action, .drishti-cmdline-go, .drishti-cmdline-input { min-height: 44px; } .drishti-shell-tab { min-height: 44px; } }
+@media (forced-colors: active) { .drishti-shell-tab[aria-current="page"] { border-bottom-color: Highlight; } .drishti-cmdline-item[aria-selected="true"] { outline: 2px solid Highlight; } .drishti-shell-count { border: 1px solid CanvasText; } }
+@media print { .drishti-shell-bar, .drishti-shell-tabs, .drishti-shell-toasts, .drishti-shell-skip { display: none; } }
+/* ---- css/drishti_asof.css (drishti-core) ---- */
+/* The as-of control (drishti-core drishti_asof.js): Live toggle, step buttons, a field, a slider, Play, and the value in words. Tokens only. */
+.drishti-asof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-3) var(--d-sp-6); border: 1px solid var(--d-border); border-radius: var(--d-radius);
+  background: var(--d-surface); color: var(--d-ink); }
+.drishti-asof[data-live="false"] { border-color: var(--d-warn); box-shadow: inset 3px 0 0 var(--d-warn); }
+.drishti-asof-live, .drishti-asof-btn { min-height: 28px; padding: 0 var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-bg-2); color: var(--d-ink); font: inherit; cursor: pointer; }
+.drishti-asof-live[aria-pressed="true"] { background: var(--d-ok); border-color: var(--d-ok); color: var(--d-on-color); font-weight: 600; }
+.drishti-asof-btn[aria-pressed="true"] { border-color: var(--d-accent); background: var(--d-accent-tint); }
+.drishti-asof-live:focus-visible, .drishti-asof-btn:focus-visible, .drishti-asof-field:focus-visible, .drishti-asof-slider:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.drishti-asof-field { min-height: 28px; padding: 0 var(--d-sp-6); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); color: inherit; font: inherit; }
+.drishti-asof-slider { flex: 1 1 140px; min-width: 100px; accent-color: var(--d-accent); }
+.drishti-asof-words { color: var(--d-muted); font-size: var(--d-fs-12); white-space: nowrap; }
+.drishti-asof[data-live="false"] .drishti-asof-words { color: var(--d-ink); font-weight: 600; }
+.drishti-asof button:disabled, .drishti-asof input:disabled { color: var(--d-faint); cursor: not-allowed; }
+@media (max-width: 640px) { .drishti-asof-live, .drishti-asof-btn, .drishti-asof-field { min-height: 44px; } }
+@media (forced-colors: active) { .drishti-asof[data-live="false"] { border-color: Mark; } .drishti-asof-live[aria-pressed="true"] { border: 2px solid Highlight; } }
+/* ---- css/drishti_figure.css (drishti-core) ---- */
+/* The figure tile (drishti-core drishti_figure.js). Tokens only. A delta is an arrow and words as well as a colour. */
+.drishti-figure { display: flex; flex-direction: column; gap: var(--d-sp-3); padding: var(--d-sp-10) var(--d-sp-12); border: 1px solid var(--d-border); border-radius: var(--d-radius);
+  background: var(--d-surface); color: var(--d-ink); text-decoration: none; font: inherit; text-align: left; min-width: 140px; }
+a.drishti-figure:hover, button.drishti-figure:hover { border-color: var(--d-accent); }
+a.drishti-figure:focus-visible, button.drishti-figure:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+button.drishti-figure { cursor: pointer; }
+.drishti-figure-label { color: var(--d-muted); font-size: var(--d-fs-12); }
+.drishti-figure-value { font-size: var(--d-fs-tile-number); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.drishti-figure-unit { color: var(--d-muted); font-size: var(--d-fs-12); font-weight: 400; }
+.drishti-figure-delta { display: inline-flex; gap: var(--d-sp-4); align-items: baseline; font-size: var(--d-fs-13); font-variant-numeric: tabular-nums; color: var(--d-muted); }
+.drishti-figure-good { color: var(--d-pos); }
+.drishti-figure-bad { color: var(--d-neg); }
+.drishti-figure-against { color: var(--d-muted); font-size: var(--d-fs-12); }
+.drishti-figure-visual { display: block; }
+.drishti-figure-spark { display: block; width: 100%; height: 32px; }
+.drishti-figure-spark-line { fill: none; stroke: var(--d-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.drishti-figure-spark-limit { stroke: var(--d-warn); stroke-dasharray: 4 3; }
+.drishti-figure-meter { width: 100%; height: 10px; accent-color: var(--d-accent); }
+.drishti-figure-restricted .drishti-figure-value { font-size: var(--d-fs-16); }
+@media (forced-colors: active) { .drishti-figure { border-color: CanvasText; } .drishti-figure-spark-line { stroke: CanvasText; } }
+/* ---- css/drishti_toast.css (drishti-core) ---- */
+/* Toasts (drishti-core drishti_overlay.js, ToastTray and toast()): the default tray and the default toast. A host that passes its own
+   className styles its own. Tokens only. */
+.drishti-toasts { position: fixed; right: var(--d-sp-12); bottom: var(--d-sp-12); z-index: var(--d-z-toast); display: flex; flex-direction: column; gap: var(--d-sp-6); max-width: min(420px, calc(100vw - var(--d-sp-24))); }
+.drishti-toast { display: flex; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-8) var(--d-sp-12); background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border);
+  border-radius: var(--d-radius); box-shadow: var(--d-elev-toast); text-decoration: none; }
+a.drishti-toast:hover { border-color: var(--d-accent); }
+a.drishti-toast:focus-visible, .drishti-toast button:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.drishti-toast button { margin-left: auto; min-height: 28px; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-bg-2); color: var(--d-ink); font: inherit; cursor: pointer; }
+@media (forced-colors: active) { .drishti-toast { border-color: CanvasText; } }
+@media print { .drishti-toasts { display: none; } }
 /* ---- elements/drishti-views/drishti_views.css (drishti-views) ---- */
 /* drishti-views' look: the view (a region), its title line, strip, freshness line and keys, the grid of areas or columns, tabs, folds,
    sections and the divider, the panel frame and its tags, cells and tones, the cards drawn instead of a view. Every colour a
@@ -854,7 +988,24 @@ html[data-rz-dragging] iframe { pointer-events: none; }
 .dv-narrow > .dv-sec { order: 9999; }
 .dv-narrow .dv-sticky { position: static; }
 .dv-narrow .dv-split { display: none; }
-@media (pointer: coarse) { .dv-tab, .dv-fold, .dv-sec-fold, .dv-keybtn, .dv-back, .dv-retry { min-height: 44px; } }
+/* the controls (drishti-inputs' components in holders of a kept height: nothing moves when they are filled) */
+.dv-ctl-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--d-sp-6) var(--d-sp-12); }
+.dv-ctl { display: inline-flex; flex-direction: column; gap: var(--d-sp-2); min-width: 0; }
+.dv-ctl-l { color: var(--d-muted); font-size: var(--d-fs-11_5); }
+.dv-ctl-own-label > .dv-ctl-l { display: none; }
+.dv-ctl-w { display: flex; align-items: center; gap: var(--d-sp-4); min-height: 30px; min-width: 8rem; }
+.dv-ctl-c { display: block; min-width: 8rem; }
+.dv-ctl-num { width: 6.5rem; }
+.dv-ctl-dash { color: var(--d-faint); }
+.dv-ctl-note { color: var(--d-faint); font-size: var(--d-fs-11); }
+.dv-ctl-head { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-10); margin-left: auto; }
+.dv-ctl-head .dv-ctl { flex-direction: row; align-items: center; gap: var(--d-sp-4); }
+.dv-ctl-split { display: grid; grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr); gap: var(--dv-gap); align-items: start; }
+.dv-ctl-side { flex-direction: column; align-items: stretch; }
+.dv-ctl-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dv-view[data-density="terminal"] .dv-ctl-w { min-height: 24px; }
+@container (max-width: 640px) { .dv-ctl-split { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .dv-tab, .dv-fold, .dv-sec-fold, .dv-keybtn, .dv-back, .dv-retry, .dv-ctl-w { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .dv-chev::before { transition: none; } }
 @media (forced-colors: active) { .dv-panel { border-color: CanvasText; } .dv-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
 @media print { .dv-keys, .dv-back, .dv-split, .dv-fold { display: none; } .dv-panel { break-inside: avoid; } .dv-panel-b { overflow: visible; } }
@@ -872,6 +1023,14 @@ html[data-rz-dragging] iframe { pointer-events: none; }
 .dv-md-h { margin: var(--d-sp-8) 0 var(--d-sp-4); font-size: var(--d-fs-13_5); }
 .dv-md code, .dv-md-code { font-family: var(--d-font-mono); font-size: .92em; background: var(--d-surface); border-radius: var(--d-radius-4); }
 .dv-md-code { padding: var(--d-sp-6); overflow-x: auto; }
+.dv-inert { display: block; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); background: var(--d-surface); }
+.dv-inert-label { padding: var(--d-sp-4) var(--d-sp-8); border-bottom: 1px solid var(--d-border); color: var(--d-muted); font-size: var(--d-fs-12); }
+.dv-inert-label[hidden] { display: none; }
+.dv-inert-body { padding: var(--d-sp-6) var(--d-sp-8); overflow-wrap: anywhere; }
+.dv-inert-plain { white-space: pre-wrap; margin: 0; }
+.dv-inert-mark { font-family: var(--d-font-mono); font-size: .85em; color: var(--d-bad); border: 1px dashed var(--d-bad); border-radius: var(--d-radius-4); padding: 0 var(--d-sp-2); }
+.dv-inert-target, .dv-inert-image { font-family: var(--d-font-mono); font-size: .92em; color: var(--d-muted); }
+.dv-inert-cut { color: var(--d-muted); font-style: italic; }
 .dv-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--d-sp-4); }
 .dv-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--d-sp-6); }
 .dv-links-label { color: var(--d-muted); }
@@ -967,6 +1126,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-ds-grid > .dv-ds-host, .dv-ds-tree > .dv-ds-host { flex: 1 1 auto; min-height: 0; height: 100%; }
 .dv-ds-chart { min-height: 200px; }
 .dv-ds .drishti-state { min-height: 120px; }
+.dv-historical .dv-panel-acts button[disabled], .dv-historical .dv-form button[disabled] { cursor: not-allowed; }
 /* ---- elements/drishti-events/drishti_events.css (drishti-events) ---- */
 /* drishti-events: the status badge (statusBadge). The words carry the state; the dot beside them repeats it in colour, never alone.
    Tokens only, so every theme works in dark and light. */
@@ -1368,6 +1528,14 @@ input[data-di-code-upgraded][hidden], textarea[data-di-code-upgraded][hidden] { 
 .di-colmap-tools { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .di-colmap-table tr.di-invalid .di-select-control { border-color: var(--d-bad); }
 .di-colmap-summary.di-colmap-ok { color: var(--d-muted); }
+.di-guarded-preview { list-style: none; margin: 0 0 var(--d-sp-8, 8px); padding: 0; display: flex; flex-direction: column; gap: var(--d-sp-4, 4px); }
+.di-guarded-item { padding-left: var(--d-sp-8, 8px); border-left: 3px solid var(--d-border); }
+.di-guarded-item.di-t-warn { border-left-color: var(--d-warn); } .di-guarded-item.di-t-bad { border-left-color: var(--d-bad); } .di-guarded-item.di-t-good { border-left-color: var(--d-ok); }
+.di-guarded-blocks { display: block; color: var(--d-warn); font-size: var(--d-fs-12, 12px); }
+.di-guarded-expiry { color: var(--d-muted); font-size: var(--d-fs-12, 12px); margin: 0 0 var(--d-sp-8, 8px); }
+.di-guarded-expiry[hidden] { display: none; }
+.di-guarded .di-label { display: block; margin-top: var(--d-sp-8, 8px); }
+.di-btn.di-t-bad { color: var(--d-bad); border-color: currentColor; } .di-btn.di-t-warn { color: var(--d-warn); border-color: currentColor; }
 /* ---- elements/drishti-chart/drishti_chart.css (drishti-chart) ---- */
 /* drishti-chart's look: every colour a drishti-core token (light and dark come with the page's theme), the three densities (data-density
    comfortable, compact, terminal: the grid's), the card  and the studio , the map's ranking  and table  modes,
@@ -1713,6 +1881,8 @@ div.dc-lgq { cursor: default; }
 .dg-cell.dg-num { justify-content: flex-end; }
 .dg-cell.dg-list-open { align-items: flex-start; white-space: normal; padding-top: 3px; padding-bottom: 3px; }   /* an expanded list: the row is taller, the chips sit in the cell */
 .dg-text { overflow: hidden; text-overflow: ellipsis; }
+.dg-cell.dg-wrap { align-items: flex-start; white-space: normal; padding-top: 4px; padding-bottom: 4px; }   /* a wrapping column: its words break, the row grows (measureWrapped) */
+.dg-cell.dg-wrap .dg-text { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .dg-row:hover .dg-cell { box-shadow: inset 0 0 0 9999px var(--d-highlight); }
 .dg-k-group .dg-cell, .dg-parent .dg-cell, .dg-k-total .dg-cell { background-color: color-mix(in srgb, var(--d-surface-2) 70%, var(--d-bg-2)); font-weight: 600; }
 .dg-k-header .dg-cell { color: var(--d-muted); font-weight: 600; }
@@ -1886,7 +2056,7 @@ div.dc-lgq { cursor: default; }
 .dg-le-reason-in[aria-invalid="true"] { border-color: var(--d-bad); }
 .dg-le-panel { margin: 6px 0; padding: 8px; border: 1px solid var(--d-border); border-radius: 4px; max-height: 40vh; overflow: auto; }
 .dg-le-title { margin: 0 0 6px; font-size: 1em; }
-.dg-le-banner { margin: 4px 0; padding: 4px 8px; border: 1px solid var(--d-warn); border-radius: 4px; font-size: 0.9em; }
+.dg-le-banner { margin: 4px 0; }
 .dg-le-new { margin: 4px 0; padding: 2px 10px; border: 1px solid var(--d-accent); border-radius: 999px; background: var(--d-surface); color: var(--d-accent); font: inherit; cursor: pointer; }
 .dg-editor { position: absolute; z-index: 6; display: flex; }
 .dg-editor-input { width: 100%; height: 100%; border: 2px solid var(--d-accent); border-radius: 0; padding: 0 6px; background: var(--d-surface); color: var(--d-ink); font: inherit; outline: none; }
@@ -2011,6 +2181,13 @@ div.dc-lgq { cursor: default; }
 .dg-dt:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
 .dg-detail { position: absolute; left: 0; right: 0; overflow: auto; box-sizing: border-box; padding: var(--d-sp-8) var(--d-sp-12); background: var(--d-surface-2); border-top: 1px solid var(--d-border); border-bottom: 1px solid var(--d-border); color: var(--d-ink); }
 @media print { .dg-dt { display: none; } }
+
+/* link and chip cells (a column's link, chips) */
+.dg-link { color: var(--d-link); text-decoration: underline; overflow: hidden; text-overflow: ellipsis; }
+.dg-link:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dg-chip[data-tone="good"] { border-color: var(--d-ok); }
+.dg-chip[data-tone="warn"] { border-color: var(--d-warn); }
+.dg-chip[data-tone="bad"] { border-color: var(--d-bad); }
 /* ---- elements/drishti-graph/drishti_graph.css (drishti-graph) ---- */
 /* drishti-graph's look : the shell with its toolbar and status line, the canvas with its zoom buttons,
    minimap, badge and tooltip; the inspector mode's rail and inspector (A), the table mode's floating controls and card (B), the terminal
@@ -2171,6 +2348,9 @@ div.dc-lgq { cursor: default; }
 
 /* print and PDF: the drawing whole on a page, without its toolbar */
 @media print { .dn-tools, .dn-insp { display: none; } .dn-canvas { break-inside: avoid; } }
+
+/* the toolbar floating over the canvas (toolbar: 'overlay') */
+.dn-tb-overlay { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: color-mix(in srgb, var(--d-surface) 92%, transparent); border: 1px solid var(--d-border); border-radius: 8px; }
 /* ---- elements/drishti-tree/drishti_tree.css (drishti-tree) ---- */
 /* drishti-tree's look : the shell (toolbar, edit bar, breadcrumbs, the view and the side panel, the status line), the org chart's
    boxes, the partitions' slices, the tree grid's marks on drishti-grid, the proposal and the Explain card under the dt- prefix. Every
@@ -2373,3 +2553,51 @@ a.dt-mark { text-decoration: underline; }
 .dt-link-on { stroke: var(--d-accent); stroke-width: 1.5; }
 .dt-split-opt { background: var(--d-surface); color: var(--d-muted); border: 1px solid var(--d-border); border-radius: 4px; padding: 1px 6px; cursor: pointer; font: inherit; text-transform: none; }
 .dt-split-opt[aria-pressed="true"] { color: var(--d-ink); border-color: var(--d-accent); }
+
+/* Spans (drishti_spans-view.js): a treegrid of names beside one shared time axis; tokens only, heights and positions through CSSOM. */
+.ds { font-family: var(--d-font-sans); font-size: 12.5px; color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius, 10px); background: var(--d-surface); overflow: hidden; }
+.ds[data-density="comfortable"] { font-size: 13.5px; }
+.ds[data-density="terminal"] { font-family: var(--d-font-mono); font-size: 11.5px; border-radius: 3px; }
+.ds *, .ds *::before, .ds *::after { box-sizing: border-box; }
+.ds button { font: inherit; color: inherit; }
+.ds :focus-visible { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.ds-tb { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid var(--d-border); background: var(--d-surface-2); }
+.ds-scroll { height: var(--ds-height, 360px); overflow: auto; position: relative; background: var(--d-surface); }
+.ds-head { display: flex; position: sticky; top: 0; z-index: 3; height: 26px; background: var(--d-surface-2); border-bottom: 1px solid var(--d-border); min-width: min-content; }
+.ds-hname { flex: 0 0 calc(var(--ds-name, 260px) + var(--ds-cols, 0) * 92px); display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--ds-cols, 0), 92px); align-items: center; border-inline-end: 1px solid var(--d-border); color: var(--d-muted); font-weight: 600; }
+.ds-hn, .ds-hm { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-hm { text-align: end; }
+.ds-haxis { flex: 1 1 auto; min-width: 240px; position: relative; overflow: hidden; }
+.ds-axis { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: block; }
+.ds-tl { fill: var(--d-muted); font-size: 11px; }
+.ds-cuttext { fill: var(--d-accent); font-size: 10.5px; font-weight: 600; }
+.ds-rows { display: flex; min-width: min-content; }
+.ds-names { position: relative; flex: 0 0 calc(var(--ds-name, 260px) + var(--ds-cols, 0) * 92px); border-inline-end: 1px solid var(--d-border); background: var(--d-surface); }
+.ds-plotbox { position: relative; flex: 1 1 auto; min-width: 240px; }
+.ds-plot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: block; cursor: crosshair; }   /* out of flow: the box's width is the axis' width, never the other way */
+.ds-row { position: absolute; inset-inline: 0; height: var(--ds-row, 24px); display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--ds-cols, 0), 92px); align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--d-border) 55%, transparent); cursor: default; }
+.ds-row:hover { background: var(--d-highlight); }
+.ds-row.ds-on { background: var(--d-accent-tint); }
+.ds-cell { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ds-nm { display: flex; align-items: center; gap: 4px; }
+.ds-tog { width: 14px; flex: 0 0 14px; color: var(--d-muted); cursor: pointer; text-align: center; }
+.ds-lab { overflow: hidden; text-overflow: ellipsis; }
+.ds-kind { color: var(--d-faint); font-size: 0.9em; margin-inline-start: 4px; }
+.ds-fig { text-align: end; font-variant-numeric: tabular-nums; }
+.ds-tick { stroke: var(--d-border); stroke-width: 1; }
+.ds-sel { fill: var(--d-accent-tint); }
+.ds-bar { fill: var(--d-link); stroke: color-mix(in srgb, var(--d-ink) 25%, transparent); stroke-width: 0.5; cursor: pointer; }
+.ds-t-good .ds-bar { fill: var(--d-ok); } .ds-t-warn .ds-bar { fill: var(--d-warn); } .ds-t-bad .ds-bar { fill: var(--d-bad); } .ds-t-muted .ds-bar { fill: var(--d-faint); }
+.ds-grow .ds-bar { stroke-dasharray: 4 2; stroke: var(--d-ink); stroke-width: 1; fill-opacity: 0.7; }
+.ds-on .ds-bar { stroke: var(--d-ink); stroke-width: 2; }
+.ds-clip { fill: none; stroke: var(--d-ink); stroke-width: 1.5; }
+.ds-mk { fill: var(--d-accent); stroke: var(--d-surface); stroke-width: 1; }
+.ds-mk.ds-t-bad { fill: var(--d-bad); } .ds-mk.ds-t-warn { fill: var(--d-warn); } .ds-mk.ds-t-good { fill: var(--d-ok); }
+.ds-link { fill: none; stroke: var(--d-muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.ds-cut { stroke: var(--d-accent); stroke-width: 1.5; }
+.ds-status { margin: 0; padding: 4px 10px; color: var(--d-muted); min-height: 1.6em; border-top: 1px solid var(--d-border); }
+.ds-alt { border-top: 1px solid var(--d-border); padding: 4px 10px; }
+.ds-alt summary { cursor: pointer; color: var(--d-link); padding: 3px 0; }
+.ds-table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+.ds-table th, .ds-table td { border: 1px solid var(--d-border); padding: 2px 6px; text-align: start; }
+.ds-table td.dt-n { text-align: end; font-variant-numeric: tabular-nums; }

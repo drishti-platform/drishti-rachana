@@ -115,6 +115,7 @@ export function installStaticHost(o) {
     for (const t of idx.tables || []) { tables[t.name] = parseRows(t.file, await (await orig(`${base}/${t.file}`)).text()); if (t.key) keys[t.name] = t.key; }
     return new StaticHost(tables, keys, await runtimeFor(o.runtime));
   };
+  w.__rachanaFetchWrapped = true;                  // a view's worker has no such fetch: it binds on the main thread
   w.fetch = async (url, init) => {
     const u = typeof url === 'string' ? url : url.url;
     if (!u.startsWith(base + '/tables') && u !== base + '/') return orig(url, init);

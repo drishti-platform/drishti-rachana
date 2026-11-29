@@ -1,14 +1,15 @@
 {
-  "elements": "3.3.1",
+  "elements": "3.4.0-dev",
   "libraries": {
-    "drishti-core": "3.3.1",
-    "drishti-views": "3.3.1",
-    "drishti-events": "3.3.1",
-    "drishti-inputs": "3.3.1",
-    "drishti-chart": "3.3.1",
-    "drishti-grid": "3.3.1",
-    "drishti-graph": "3.3.1",
-    "drishti-tree": "3.3.1"
+    "drishti-core": "3.4.0-dev",
+    "drishti-views": "3.4.0-dev",
+    "drishti-events": "3.4.0-dev",
+    "drishti-inputs": "3.4.0-dev",
+    "drishti-chart": "3.4.0-dev",
+    "drishti-grid": "3.4.0-dev",
+    "drishti-graph": "3.4.0-dev",
+    "drishti-tree": "3.4.0-dev",
+    "drishti-data": "3.4.0-dev"
   },
   "requested": [
     "core",
@@ -17,7 +18,8 @@
     "chart",
     "grid",
     "graph",
-    "tree"
+    "tree",
+    "data"
   ],
   "theme": "all",
   "engines": [
@@ -33,12 +35,24 @@
       "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
     },
     "drishti-elements.css": {
-      "bytes": 178133,
-      "integrity": "sha384-tn68KQCusae6NyWRtPg8hTPBVe5Vu/E9B79+XIi+GbK0x2SYEjIwB1VIGJyP1gcl"
+      "bytes": 202271,
+      "integrity": "sha384-1gd/rUCAMJ5xlqSyiu2tg61lmJpJ54gROCLxKw/vYP/SHAJ/VFlXhnQ44lAV2hAk"
     },
     "drishti-elements.js": {
-      "bytes": 3178936,
-      "integrity": "sha384-5g5r4REfB0NoVXkJlaFUBnL88IPui3HVLLea+BcW5TjS79tUvv8C1PzEwXwM9ljP"
+      "bytes": 3380654,
+      "integrity": "sha384-js97QVEQqAQuAuuwqafa0LJUrlGt6r69MxRaMYlCbVoDEUpSvaUvtdJlngdK6OFV"
+    },
+    "vendor/apache-arrow/21.1.0/Arrow.es2015.min.js": {
+      "bytes": 178919,
+      "integrity": "sha384-/sB+7Bqllo41XprnaOUUav3D0S0nIpNlDHZPzhrgyGQYOz7LfbqdMgqRsgLwSPrb"
+    },
+    "vendor/apache-arrow/21.1.0/LICENSE": {
+      "bytes": 11358,
+      "integrity": "sha384-II9e1ieUDl5AxyiVq3/FflTua1Sr0kMJ25e6imG7rXg7SiAsA2VemsvEqVsLqM7/"
+    },
+    "vendor/apache-arrow/21.1.0/NOTICE": {
+      "bytes": 177,
+      "integrity": "sha384-RRrMx1X8P5O096UvtXwbg49XTaNhOqZetzzIeqXQmjRXHG6XkBDqaBnVg5DjYP/c"
     },
     "vendor/codemirror/LICENSE": {
       "bytes": 1113,

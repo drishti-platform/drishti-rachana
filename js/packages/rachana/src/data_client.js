@@ -109,6 +109,7 @@ export class DataClient {
    *   `sub` / `unsub` with `msg` pushed back. Only messages from this channel are read (never from page content or another frame).
    * @param {Object} [o.filter] (follow) a filter tree for every subscription: only matching rows (the table must declare changes.filter)
    * @param {number} [o.everyMs] (follow) ask the host to conflate a table's changes to at most one message per everyMs (PROTOCOL 8.4)
+   * @param {string} [o.asOf] read as of an ISO time or a host's opaque position (RCH-003): every query carries it; a read of the past is never followed or written
    * @param {string|function} [o.csrf] (write) the host's CSRF token, sent as X-Rachana-CSRF with every write (a function is asked each time)
    */
   constructor(o) {
@@ -116,6 +117,7 @@ export class DataClient {
     this.arrow = o.arrow || null;
     this.everyMs = o.everyMs || 0;
     this.csrf = o.csrf || null;
+    this.asOf = o.asOf || null;
     if (o.bridge) { this.bridge = new BridgeChannel(o.bridge); this.base = null; return; }
     const origin = o.origin || (typeof location !== 'undefined' ? location.origin : null);
     const base = new URL(o.base, origin || undefined);
@@ -160,19 +162,21 @@ export class DataClient {
    */
   async read(table, query, schema) {
     const doc = Object.assign({}, query || {});
+    if (this.asOf && !doc.asOf) doc.asOf = this.asOf;
     let form = this.form;
     if (form === 'arrow' && !((schema && schema.can) || []).includes('arrow')) form = 'json';
     if (form === 'arrow' && !(this.arrow || globalThis.Arrow)) throw new DataError(0, { code: 'rdp.query.unsupported', message: 'Apache Arrow JS is not loaded' });
     const rows = [];
-    let version = null;
+    let version = null, historical = false;
     for (;;) {
       const page = form === 'json' ? await this.json('POST', `/tables/${encodeURIComponent(table)}/query`, doc) : await this.rowsPage(table, doc, form);
       if (!version && page.version) version = page.version;
+      if (page.historical) historical = true;
       for (const r of pageRows(page)) rows.push(r);
       if (typeof page.next !== 'string') break;
       doc.cursor = page.next;
     }
-    return { rows, version };
+    return { rows, version, historical };
   }
 
   /**
@@ -180,8 +184,10 @@ export class DataClient {
    * @returns {Promise<{rows: Object[], version: ?{epoch: string, seq: number}, total: ?number, next: ?string}>}
    */
   async page(table, query) {
-    const page = await this.json('POST', `/tables/${encodeURIComponent(table)}/query`, Object.assign({}, query || {}));
-    return { rows: pageRows(page), version: page.version || null, total: typeof page.total === 'number' ? page.total : null, next: page.next || null };
+    const doc = Object.assign({}, query || {});
+    if (this.asOf && !doc.asOf) doc.asOf = this.asOf;
+    const page = await this.json('POST', `/tables/${encodeURIComponent(table)}/query`, doc);
+    return { rows: pageRows(page), version: page.version || null, total: typeof page.total === 'number' ? page.total : null, next: page.next || null, historical: !!page.historical };
   }
 
   /**
@@ -192,6 +198,11 @@ export class DataClient {
    * for `window(sub, keys, top)`. A window falling behind the host's capacity ends with a `gap` (read the page again).
    */
   follow(table, after, onFrame, onError, opts) {
+    if (this.asOf) {     // a read of the past has no live changes (RCH-003): refused by name, never followed
+      const e = new DataError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' });
+      Promise.resolve().then(() => { if (onError) onError(e); });
+      return () => {};
+    }
     const filter = (opts && opts.filter) || null, everyMs = (opts && opts.everyMs) || this.everyMs, win = (opts && opts.window) || null;
     const windowed = win ? { keys: win.keys || [], top: !!win.top } : undefined;
     if (this.subscribeHook) return this.subscribeHook(table, after, onFrame, onError, { filter, everyMs, window: windowed });
@@ -239,6 +250,7 @@ export class DataClient {
    * rdp.write.unsupported 405). Over HTTP the CSRF token (o.csrf) goes as X-Rachana-CSRF; over the bridge a `write` message.
    */
   async write(table, change) {
+    if (this.asOf) throw new DataError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' });
     const body = Object.assign({ op: 'update' }, change || {});
     if (!body.id) body.id = ulid();
     if (this.bridge) return this.bridge.write(table, body);

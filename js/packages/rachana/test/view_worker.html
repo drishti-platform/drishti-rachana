@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE. -->
+<meta charset="utf-8">
+<title>rachana-view worker test</title>
+<link rel="stylesheet" href="/js/vendor/drishti-elements/3.4.0-dev/drishti-elements.css">
+<script src="/js/vendor/drishti-elements/3.4.0-dev/drishti-elements.js"></script>
+<script type="module">
+  import { registerKind } from '/js/packages/rachana/src/rachana_view.js';
+  window.__registerKind = registerKind;
+  window.__events = [];
+  for (const n of ['ready', 'change', 'error']) {
+    document.addEventListener('rachana-view:' + n, (e) => window.__events.push({ name: n, detail: n === 'error' ? String(e.detail.error) : n === 'ready' ? { worker: e.detail.worker, historical: e.detail.historical, vm: JSON.stringify(e.detail.viewModel) } : null }));
+  }
+  const v = document.createElement('rachana-view');
+  v.id = 'v';
+  for (const [k, x] of Object.entries({ src: '/js/packages/rachana/test/live.sutra.yaml', data: '/rdp/v1', runtime: '/js/packages/rachana/dist/rachana.runtime.js',
+    formats: '/spec/1/formats.yaml', today: '2026-01-15', live: '' })) v.setAttribute(k, x);
+  if (new URLSearchParams(location.search).has('worker')) v.setAttribute('worker', '');
+  document.body.appendChild(v);
+</script>

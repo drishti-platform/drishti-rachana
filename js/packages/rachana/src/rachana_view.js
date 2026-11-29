@@ -1,20 +1,23 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// <rachana-view>: a Sutra compiled and bound in the page and painted by Drishti Elements' painter (<elements-view>, Elements 3.3.1,
-// vendored under js/vendor/drishti-elements/3.3.1: load drishti-elements.js before this module). The element holds no meaning of its own:
+// <rachana-view>: a Sutra compiled and bound in the page and painted by Drishti Elements' painter (<elements-view>, Elements 3.4 (3.4.0-dev, drishti-elements i9/elements-3.4 at 63ab9ca),
+// vendored under js/vendor/drishti-elements/3.4.0-dev: load drishti-elements.js before this module). The element holds no meaning of its own:
 // the bundle compiles, plans, binds and diffs; the DataClient fetches; the painter paints.
 //
-//   <script src="/vendor/drishti-elements/3.3.1/drishti-elements.js"></script>
+//   <script src="/vendor/drishti-elements/3.4.0-dev/drishti-elements.js"></script>
 //   <script type="module" src="/rachana/src/rachana_view.js"></script>
 //   <rachana-view src="/sutras/sales.sutra.yaml" data="/rdp/v1" runtime="/rachana/dist/rachana.runtime.js"
 //                 formats="/spec/1/formats.yaml" live></rachana-view>
 //
 // Attributes: src (the Sutra's address), data (the Data Protocol base), runtime (the runtime bundle), formats (format tables, comma
 // separated, Core's first), today (the as-of date), allow (other data origins, space separated),
+// as-of (read as of an ISO time or a host's opaque position: every read carries it, the view is historical, never followed or written),
+// worker (bind in a Web Worker: the runtime, the Data Protocol client and the plan, decode, bind and diff work run off the page's main thread,
+// only painting stays on it; falls back to the main thread, same output, when Workers are unavailable, the page's fetch is wrapped or the host gave its own, or form="arrow"),
 // live (follow the live tables), form (rows as json, arrow or ndjson; arrow needs js/vendor/apache-arrow's script loaded first and is
 // asked only of tables that declare it). Properties: sutra (the text instead of src), record (the host's record), controls (values),
-// host ({notify(effect, where), run(effect, where)}: the page's own handling of a Sutra's notify and host effects; the painter runs none), linkResolver (link => absolute address or null), fetch (the host's fetch), files (the libraries a Sutra uses: {'rachana_libs/<library>/<path>': text}).
+// host ({notify(effect, where), run(effect, where)}: the page's own handling of a Sutra's notify and host effects; the painter runs none), asOf (the as-of attribute), historical (read only: the last load read the past), linkResolver (link => absolute address or null), fetch (the host's fetch), files (the libraries a Sutra uses: {'rachana_libs/<library>/<path>': text}).
 //
 // Portable-view principles: every address the element is given is resolved once, against the page, to an absolute address; a link of
 // the view gets its address only from the host's linkResolver and only when that address is absolute (a relative one would mean
@@ -23,11 +26,20 @@
 // it with its DataClient (the CSRF token from <meta name="rachana-csrf"> when the page has one), asks host.write({table, change}) first
 // when the host has it (false refuses), and raises rachana-view:write {table, change, answer | error} after. element.write(table, change)
 // does the same for a host's own button.
-// Events: rachana-view:ready {viewModel}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
+// RachanaView.registerKind(name, def) / registerKind(): a host's own panel kind for the painter (Elements' registerKind, passed through).
+// Events: rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
 import { DataClient, liveTables } from './data_client.js';
 import { Screen, loadRuntime } from './screen.js';
+import { workerSupported, startWorker } from './worker_screen.js';
 
 export const RACHANA_VIEW = 'rachana-view';
+const DATE = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/;
+
+/** The ViewModel of a historical read (contract 1.3): `asOf` as the page was given it (a date, an instant, else the host's own position) and `historical`, so the painter offers no action on it. */
+export function stampReading(vm, asOf, historical) {
+  if (!historical || !vm) return vm;
+  return Object.assign({}, vm, { asOf: DATE.test(asOf || '') ? { date: asOf } : INSTANT.test(asOf || '') ? { instant: asOf } : asOf ? { position: String(asOf) } : vm.asOf, historical: true });
+}
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:/i;
 
 /** Registers <rachana-view> (or another tag); nothing when there is no window or the tag is taken. */
@@ -37,9 +49,13 @@ export function defineRachanaView(o) {
   if (!w || !w.customElements || w.customElements.get(tag)) return false;
 
   class RachanaView extends w.HTMLElement {
-    static get observedAttributes() { return ['src', 'data', 'runtime', 'formats', 'today', 'allow', 'live', 'form', 'libraries']; }
+    static get observedAttributes() { return ['src', 'data', 'runtime', 'formats', 'today', 'allow', 'live', 'form', 'libraries', 'as-of', 'worker']; }
 
-    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this._gen = 0; }
+    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
+
+    get asOf() { return this._asOf != null ? this._asOf : this.getAttribute('as-of'); }
+
+    set asOf(v) { this._asOf = v == null || v === '' ? null : String(v); if (this.isConnected) this.refresh(); }
 
     set sutra(text) { this._sutra = text; if (this.isConnected) this.refresh(); }
 
@@ -55,6 +71,12 @@ export function defineRachanaView(o) {
     get painter() { return this.querySelector('elements-view'); }
 
     dispose() { if (this.screen) { this.screen.close(); this.screen = null; } }
+
+    /** Whether this view binds in a Web Worker: asked for, supported, and nothing it reads or does lives only on the page (a host's fetch, a wrapped fetch, an Arrow form). */
+    workerWanted() {
+      return this.hasAttribute('worker') && this.getAttribute('worker') !== 'off' && workerSupported(w) && !this.fetch && !w.__rachanaFetchWrapped
+        && (this.getAttribute('form') || 'json') !== 'arrow';
+    }
 
     abs(address) { return address ? new URL(address, w.document.baseURI).href : null; }
 
@@ -76,19 +98,40 @@ export function defineRachanaView(o) {
         await Promise.all(m.files.map(async (n) => { got[n] = await (await f(this.abs(n))).text(); }));
         files = got;
       }
-      const rt = await loadRuntime(this.abs(this.getAttribute('runtime') || 'rachana.runtime.js'), formats, 'core');
-      if (gen !== this._gen) return;
       const meta = w.document.querySelector && w.document.querySelector('meta[name="rachana-csrf"]');
-      const client = this.getAttribute('data') ? new DataClient({ base: this.abs(this.getAttribute('data')), fetch: f, origin: w.location.origin,
-        allow: (this.getAttribute('allow') || '').split(/\s+/).filter(Boolean), form: this.getAttribute('form') || 'json', arrow: w.Arrow || null,
-        csrf: meta ? meta.getAttribute('content') : null }) : null;
+      const runtime = this.abs(this.getAttribute('runtime') || 'rachana.runtime.js');
+      const asOf = this.asOf || null;
+      const clientOptions = this.getAttribute('data') ? { base: this.abs(this.getAttribute('data')), origin: w.location.origin,
+        allow: (this.getAttribute('allow') || '').split(/\s+/).filter(Boolean), form: this.getAttribute('form') || 'json',
+        csrf: meta ? meta.getAttribute('content') : null, asOf } : null;
+      // the page's own client: the painter's live panels read, follow and write through it (a worker view's tables are read in the worker)
+      const client = clientOptions ? new DataClient(Object.assign({ fetch: f, arrow: w.Arrow || null }, clientOptions)) : null;
       this.client = client;
-      const screen = new Screen(rt, { sutra: text, today: this.getAttribute('today') || undefined,
-        ctl: this.controls, record: this.record, client, files });
+      const opts = { sutra: text, today: this.getAttribute('today') || undefined, ctl: this.controls, record: this.record, files };
+      let screen = null;
+      if (this.workerWanted()) {                                                       // bind in a Worker; a worker that cannot start leaves the main-thread path below
+        const attr = this.getAttribute('worker');
+        let link = null;
+        try { link = startWorker(w, attr && !['on', 'true'].includes(attr) ? this.abs(attr) : new URL('./view_worker.js', import.meta.url).href); } catch (e) { link = null; }
+        if (link) {
+          try { screen = await link.open({ runtime, formats, opts, client: clientOptions }); } catch (e) {
+            link.terminate();
+            if (!e.workerFailed) throw e;                                                // a Sutra's own problem is the same on either path
+          }
+        }
+        if (gen !== this._gen) { if (screen) screen.close(); return; }
+      }
+      this.worker = !!screen;
+      if (!screen) {
+        const rt = await loadRuntime(runtime, formats, 'core');
+        if (gen !== this._gen) return;
+        screen = new Screen(rt, Object.assign({}, opts, { client }));
+      }
       this.screen = screen;
       await screen.load();
       if (gen !== this._gen) { screen.close(); return; }
-      const vm = screen.view();
+      this.historical = !!screen.historical;
+      const vm = stampReading(await screen.view(), asOf, this.historical);
       let painter = this.painter;
       if (!painter) { painter = w.document.createElement('elements-view'); this.appendChild(painter); }
       const resolver = this.linkResolver;
@@ -96,17 +139,17 @@ export function defineRachanaView(o) {
       const hooks = () => this.host || {};
       const host = { bind: (req) => {
           if (!this.screen) return null;
-          if (!req.controls) return this.screen.setState(req.state);
+          if (!req.controls) return Promise.resolve(this.screen.setState(req.state)).then((m) => stampReading(m, this.asOf, this.historical));
           Object.assign(this.controls, req.controls);                                  // a control's change (on.change): its new value, the state beside it
           this.screen.stateDelta = Object.assign({}, req.state);
-          return this.screen.controls(req.controls);
+          return Promise.resolve(this.screen.controls(req.controls)).then((m) => stampReading(m, this.asOf, this.historical));
         },
         check: (req) => (this.screen ? this.screen.check(req.panel, req.values) : []),      // a form's rules are the runtime's, never the painter's
         confirm: hooks().confirm ? (text) => hooks().confirm(text) : undefined, allowed: hooks().allowed ? (name) => hooks().allowed(name) : undefined,
         notify: (e, where) => { if (hooks().notify) hooks().notify(e, where); }, run: (e, where) => { if (hooks().run) hooks().run(e, where); } };
       painter.options = { complete: this.hasAttribute('complete'), host, tables: client ? liveTables(client, (e) => this.onWrite(e)) : undefined, links: { href: (link) => { const h = resolver ? resolver(link) : null; return h && ABSOLUTE.test(h) ? h : null; } } };
       painter.viewModel = vm;
-      this.emit('ready', { viewModel: vm });
+      this.emit('ready', { viewModel: vm, worker: this.worker, historical: this.historical });
       if (this.hasAttribute('live')) {
         screen.live((change) => {
           if (change.viewModel) painter.viewModel = change.viewModel;
@@ -120,13 +163,14 @@ export function defineRachanaView(o) {
     async setControls(values) {
       Object.assign(this.controls, values);
       if (!this.screen) return null;
-      const vm = await this.screen.controls(values);
+      const vm = stampReading(await this.screen.controls(values), this.asOf, this.historical);
       if (this.painter) this.painter.viewModel = vm;
       return vm;
     }
 
     /** The edit hook of the live panels: the host's write({table, change}) may refuse first; every answer or error is raised. */
     onWrite(e) {
+      if (e.phase === 'before' && this.historical) return false;                     // the past is read only
       if (e.phase === 'before') return this.host && this.host.write ? this.host.write({ table: e.table, change: e.change }) : true;
       this.emit('write', e.error ? { table: e.table, change: e.change, error: e.error } : { table: e.table, change: e.change, answer: e.answer });
       return true;
@@ -142,8 +186,16 @@ export function defineRachanaView(o) {
 
     emit(name, detail) { this.dispatchEvent(new w.CustomEvent(`rachana-view:${name}`, { detail, bubbles: true, composed: true })); }
   }
+  RachanaView.registerKind = registerKind;
   w.customElements.define(tag, RachanaView);
   return true;
+}
+
+/** A host's own panel kind for the painter: Elements' registerKind (drishti-views), passed through; throws when Elements is not loaded. */
+export function registerKind(name, def, o) {
+  const v = typeof window !== 'undefined' && window.Drishti && window.Drishti.elements && window.Drishti.elements.views;
+  if (!v || typeof v.registerKind !== 'function') throw new Error('registerKind: load drishti-elements.js before it');
+  return v.registerKind(name, def, o);
 }
 
 defineRachanaView();

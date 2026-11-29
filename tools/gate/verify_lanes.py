@@ -128,6 +128,7 @@ def browser(env: dict[str, str]) -> list[str]:
     r = run(base + ["-m", "playwright", "install", "chromium"], env, quiet=True)
     need(r.returncode == 0, f"the pinned Chromium is missing and could not be installed (a browser lane never skips): uv run --with {PLAYWRIGHT} python -m playwright install chromium", failures)
     scripts = [(["js/packages/rachana/runners/view_browser.py", "--browsers", "chromium"], "painted"),
+               (["js/packages/rachana/runners/worker_browser.py"], "one ViewModel"),
                (["js/packages/rachana/runners/form_browser.py"], "submitted"),
                (["js/packages/rachana/runners/state_browser.py"], "state"),
                (["js/packages/rachana/runners/live_edit_browser.py"], "editable live table"),

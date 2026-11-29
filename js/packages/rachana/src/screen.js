@@ -53,6 +53,7 @@ export class Screen {
     this.reads = new Map();     // table -> {version, live}
     this.stops = [];
     this.plan = null;
+    this.historical = false;    // a table was read as of an earlier point (RCH-003)
     this.stateDelta = null;     // the state values the host's bind carries now (level 1.2): text per id, null for a cleared one
   }
 
@@ -71,7 +72,8 @@ export class Screen {
     for (const t of this.plan.tables) {
       if (!schemas[t.name] || this.reads.has(t.name)) continue;
       // a table read only by live panels (plan window, level 1.2): one page types the fields; the painter reads and follows it
-      const { rows, version } = t.window ? await this.client.page(t.name, t.query) : await this.client.read(t.name, t.query, schemas[t.name]);
+      const { rows, version, historical } = t.window ? await this.client.page(t.name, t.query) : await this.client.read(t.name, t.query, schemas[t.name]);
+      if (historical) this.historical = true;
       call(this.rt, 'table', { id: this.id, name: t.name, schema: schemas[t.name], rows });
       this.reads.set(t.name, { version, live: !!t.live && !t.window, schema: schemas[t.name] });
     }
