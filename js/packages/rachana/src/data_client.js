@@ -61,24 +61,36 @@ function arrowCell(A, field, x) {
 
 /**
  * An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered, read with the vendored Apache Arrow
- * JS (A: its module object, js/vendor/apache-arrow). Masked cells come back as {$masked: true} from their <name>$masked column.
+ * JS (A: its module object, js/vendor/apache-arrow). Masked cells come back as {$masked: true, reason?} from their <name>$masked and <name>$reason columns; version.at, historical and notices from the schema metadata.
  */
 export function arrowPage(A, bytes) {
   const t = A.tableFromIPC(bytes), meta = t.schema.metadata, page = { table: meta.get('rachana.table') || '' };
-  if (meta.has('rachana.epoch')) page.version = { epoch: meta.get('rachana.epoch'), seq: Number(meta.get('rachana.seq') || 0) };
-  const fields = t.schema.fields.filter((f) => !f.metadata.has('rachana.masked'));
-  const masks = new Map(t.schema.fields.filter((f) => f.metadata.has('rachana.masked')).map((f) => [f.metadata.get('rachana.masked'), t.getChild(f.name)]));
+  // PROTOCOL 2 / 6.4: version is {epoch, seq, at?}; `at` names the point of the host's history the answer read
+  if (meta.has('rachana.epoch') || meta.has('rachana.at')) {
+    page.version = { epoch: meta.get('rachana.epoch') || '', seq: Number(meta.get('rachana.seq') || 0) };
+    if (meta.has('rachana.at')) page.version.at = meta.get('rachana.at');
+  }
+  // PROTOCOL 3.2: rachana.masked = <name> marks the boolean mask column, rachana.reason = <name> the reason column
+  const side = (f) => f.metadata.has('rachana.masked') || f.metadata.has('rachana.reason');
+  const fields = t.schema.fields.filter((f) => !side(f));
+  const by = (k) => new Map(t.schema.fields.filter((f) => f.metadata.has(k)).map((f) => [f.metadata.get(k), t.getChild(f.name)]));
+  const masks = by('rachana.masked'), reasons = by('rachana.reason');
   const vecs = fields.map((f) => t.getChild(f.name));
+  const masked = (name, i) => {
+    const r = reasons.get(name), why = r ? r.get(i) : null;
+    return why !== null && why !== undefined && why !== '' ? { $masked: true, reason: String(why) } : { $masked: true };
+  };
   page.columns = fields.map((f) => f.name);
   page.values = [];
   for (let i = 0; i < t.numRows; i++) {
-    page.values.push(fields.map((f, c) => {
-      const m = masks.get(f.name);
-      return m && m.get(i) === true ? { $masked: true } : arrowCell(A, f, vecs[c].get(i));
-    }));
+    page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? masked(f.name, i) : arrowCell(A, f, vecs[c].get(i)); }));
   }
   if (meta.has('rachana.total')) page.total = Number(meta.get('rachana.total'));
   if (meta.has('rachana.next')) page.next = meta.get('rachana.next');
+  if (meta.get('rachana.historical') === 'true') page.historical = true;
+  if (meta.has('rachana.notices')) {
+    try { const n = JSON.parse(meta.get('rachana.notices')); if (Array.isArray(n)) page.notices = n; } catch (e) { /* not a list: no notices */ }
+  }
   if (meta.has('rachana.totals')) page.totals = JSON.parse(meta.get('rachana.totals'));
   if (meta.has('rachana.schema')) page.schema = JSON.parse(meta.get('rachana.schema'));
   return page;

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.4.0-dev, packed by tools/elements/cli.py pack: drishti-core 3.4.0-dev, drishti-views 3.4.0-dev, drishti-events 3.4.0-dev, drishti-inputs 3.4.0-dev, drishti-chart 3.4.0-dev, drishti-grid 3.4.0-dev, drishti-graph 3.4.0-dev, drishti-tree 3.4.0-dev, drishti-data 3.4.0-dev.
+/* Drishti Elements 3.4.0, packed by tools/elements/cli.py pack: drishti-core 3.4.0, drishti-views 3.4.0, drishti-events 3.4.0, drishti-inputs 3.4.0, drishti-chart 3.4.0, drishti-grid 3.4.0, drishti-graph 3.4.0, drishti-tree 3.4.0, drishti-data 3.4.0.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
