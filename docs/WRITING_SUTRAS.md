@@ -969,6 +969,31 @@ One implementation, the Java `LibraryTool`, reached from every launcher: `node j
 
 Exit status: 0 done, 1 the library does not verify (or a host column breaks a fragment), 2 usage.
 
+#### A private library of your own
+
+A library of your own is a folder (or an `.rlib`) with its own publisher key; the host that uses it lists that key as trusted and keeps the file in a
+folder with `rachana.lock`:
+
+```bash
+rachana lib keygen                                   # ed25519:9f3c...  and a private seed
+rachana lib build rachana_libs/acme
+rachana lib sign rachana_libs/acme ed25519:9f3c... <seed>
+rachana lib pack rachana_libs/acme --out dist --require-signed --publisher ed25519:9f3c...
+rachana lib lock dist/acme-1.0.0.rlib --lock rachana.lock --require-signed --publisher ed25519:9f3c...
+```
+
+```yaml
+rachana: 1.2
+sutra: notes
+version: 1
+libraries: [acme@1]
+panels:
+  - { use: acme/note@1, with: { text: Hello } }
+```
+
+Nothing is fetched: the library resolves from the folder and the lock. A host that does not list `ed25519:9f3c...` refuses it with `RCH-2113`
+(see the design's "Private libraries").
+
 ### 5. Building the bundled libraries
 
 ```bash

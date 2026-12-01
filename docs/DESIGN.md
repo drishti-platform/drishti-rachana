@@ -936,6 +936,25 @@ The `.rlib` is the canonical thing. A library is installed from an unpacked fold
 Keys are plain Ed25519 public keys published with the release notes and in this repository; no certificate
 authority is involved. Rotation: a library release may be signed by two keys during a changeover.
 
+#### Private libraries
+
+A customer's own library, published by a third party (a customer, a partner) under its own key, is used exactly like a first-party one. Nothing
+is registered anywhere:
+
+1. **Publisher key.** `rachana lib keygen` prints a key pair; the public key (`ed25519:<hex>`) goes in the library's manifest under
+   `publisher.key` and is published by the owner with the library.
+2. **Sign and pack.** `rachana lib build DIR`, `rachana lib sign DIR PUBLIC PRIVATE-SEED`, `rachana lib pack DIR --out FOLDER --require-signed --publisher PUBLIC`.
+3. **Trust list.** The host adds the public key to its trust list: `LibrarySet.trusting(new Library.Trust(verifier, publishers, requireSigned))`
+   on the JVM (the tools' `Ed25519.VERIFIER` is the verifier), the host's `libraries.trusted-publishers` and `libraries.require-signed`. A library
+   whose key is not in the list, or that is unsigned while signatures are required, is refused with `RCH-2113`; the first-party libraries keep their
+   own keys, so one list holds as many publishers as the host trusts.
+4. **Offline.** The `.rlib` files sit in a folder the host names (`LibraryResolver.archives(folder)`, or a folder of unpacked libraries) and
+   `rachana lib lock` pins each by its hash in `rachana.lock`; `use: acme/note@1` then resolves from that folder and the lock with no network and no
+   registry. A changed file is `RCH-2113` too.
+
+`PrivateLibraryTest` (java/rachana-tools) is the proof: a third key in the trust list resolves `use: acme/note@1` from a local folder and a lock; without
+the key, or unsigned under `require-signed`, it is refused.
+
 ### 13. Licensing
 
 Each library carries its own `LICENSE` and states it in the manifest (`licence:`); the lock file records it. The first-party libraries (`core`, `finance`) are proprietary under the Drishti Rachana libraries licence in their folders; a customer's private library carries the customer's licence. There is no technical lock: a library is readable YAML, and a licence, not obfuscation, protects it. The manifest's `licence` and, for an enterprise delivery, a `licensee:` line in a signed manifest are the record.
