@@ -2,8 +2,8 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // The Data Protocol's static-files mode (docs/IN_YOUR_APP.md), in the page: a site with no server beside it holds data/index.json and
-// data/<table>.csv|json|jsonl; this module answers the protocol's GET /tables/<t> and POST /tables/<t>/query for the DataClient from
-// those files (filter tree, sort, columns, offset, limit, cursor; no changes stream). It evaluates nothing itself: the query is answered by the runtime bundle's
+// data/<table>.csv|json|jsonl; this module answers the protocol's GET /tables/<t>, GET /tables/<t>/rows and POST /tables/<t>/query for rdpSource from
+// those files (GET rows, and the query document: filter tree, sort, columns, offset, limit, cursor; no changes stream). It evaluates nothing itself: the query is answered by the runtime bundle's
 // `query` (Core's RowQuery, the one evaluator of the filter tree and the sort order), so a static site and a server answer alike. It wraps fetch for URLs under the data folder
 // only; everything else passes through. Import it before rachana_view.js:
 //   <script type="module">import '/rachana/src/static_files_host.js'; import '/rachana/src/rachana_view.js';</script>
@@ -80,12 +80,19 @@ export class StaticHost {
   }
   handle(method, path, bodyText) {
     try {
-      const parts = path.split('/').filter(Boolean);
+      const [route, search] = path.split('?');
+      const parts = route.split('/').filter(Boolean);
       if (!parts.length && method === 'GET') return { status: 200, doc: { protocol: 'rdp', v: 1, tables: 'tables', limits: { pageRows: PAGE_ROWS } } };
       if (parts[0] === 'tables' && parts.length === 1 && method === 'GET') return { status: 200, doc: { tables: Object.keys(this.tables).map((n) => ({ name: n, can: this.schema(n).can })) } };
       if (parts[0] === 'tables' && parts[1]) {
         const name = decodeURIComponent(parts[1]);
         if (parts.length === 2 && method === 'GET') return { status: 200, doc: this.schema(name) };
+        if (parts[2] === 'rows' && method === 'GET') {          // PROTOCOL 4: the one read every host offers (limit, cursor, offset, asOf)
+          const q = {}, given = new URLSearchParams(search || '');
+          for (const k of ['limit', 'offset']) if (given.has(k)) q[k] = Number(given.get(k));
+          for (const k of ['cursor', 'asOf']) if (given.has(k)) q[k] = given.get(k);
+          return { status: 200, doc: this.query(name, q) };
+        }
         if (parts[2] === 'query' && method === 'POST') {
           let q; try { q = JSON.parse(bodyText || '{}'); } catch (e) { throw perr(422, 'rdp.query.invalid', 'the query is not JSON'); }
           return { status: 200, doc: this.query(name, q) };
@@ -118,7 +125,7 @@ export function installStaticHost(o) {
   w.__rachanaFetchWrapped = true;                  // a view's worker has no such fetch: it binds on the main thread
   w.fetch = async (url, init) => {
     const u = typeof url === 'string' ? url : url.url;
-    if (!u.startsWith(base + '/tables') && u !== base + '/') return orig(url, init);
+    if (!u.startsWith(base + '/tables') && u !== base + '/' && u !== base) return orig(url, init);      // the base document (PROTOCOL 2.1) is rdpSource's first read
     host = host || load();
     const r = (await host).handle((init && init.method) || 'GET', u.slice(base.length), init && init.body);
     return new Response(JSON.stringify(r.doc), { status: r.status, headers: { 'Content-Type': 'application/json' } });

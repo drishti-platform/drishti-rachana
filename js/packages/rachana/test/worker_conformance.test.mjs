@@ -12,7 +12,8 @@ import { createServer } from 'node:http';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { StaticHost, parseCsv, loadRuntime, Screen, DataClient, WorkerLink, DataError } from '../src/index.js';
+import { StaticHost, parseCsv, loadRuntime, Screen, WorkerLink } from '../src/index.js';
+import { PACK, tables, data } from './elements_pack.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const RUNTIME = pathToFileURL(resolve(ROOT, 'js/packages/rachana/dist/rachana.runtime.js')).href;
@@ -26,8 +27,15 @@ const server = createServer((req, res) => {
   let body = '';
   req.on('data', (c) => { body += c; });
   req.on('end', () => {
-    const path = req.url.replace(/^\/rdp/, '');
+    let path = req.url.replace(/^\/rdp/, '');
     let seenAsOf = false;
+    if (req.method === 'GET' && path.includes('/rows')) {                            // the plain read (PROTOCOL 4) is a query like any other here
+      const g = new URLSearchParams(path.split('?')[1] || ''), q = {};
+      for (const k of ['limit', 'offset']) if (g.has(k)) q[k] = Number(g.get(k));
+      for (const k of ['cursor', 'asOf']) if (g.has(k)) q[k] = g.get(k);
+      queries.push(JSON.parse(JSON.stringify(q)));
+      if (q.asOf) { seenAsOf = true; path = path.replace(/asOf=[^&]*&?/, '').replace(/[?&]$/, ''); }      // the test host holds one state: it answers a read of the past with it, saying so
+    }
     if (req.method === 'POST' && path.endsWith('/query')) {
       const q = JSON.parse(body || '{}');
       queries.push(JSON.parse(JSON.stringify(q)));
@@ -35,6 +43,7 @@ const server = createServer((req, res) => {
     }
     const r = host.handle(req.method, path, body);
     if (seenAsOf && r.doc) r.doc.historical = true;
+    if (req.method === 'GET' && /^\/tables\/sales$/.test(path) && r.doc.can) r.doc.can = r.doc.can.concat('asof');      // the test host says it reads the past (PROTOCOL 6.4: a reader asks for it only then)
     res.writeHead(r.status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(r.doc));
   });
@@ -67,10 +76,10 @@ function workerLink() {
   return link;
 }
 
-const direct = (extra, client) => new Screen(rt, Object.assign({ sutra: SUTRA, today: '2026-01-15', client: new DataClient(Object.assign({}, clientOptions, client)) }, extra));
+const direct = (extra, client) => new Screen(rt, Object.assign({ sutra: SUTRA, today: '2026-01-15', client: tables(Object.assign({}, clientOptions, client)) }, extra));
 const remote = async (extra, client) => {
   const link = workerLink();
-  const screen = await link.open({ runtime: RUNTIME, formats: FORMATS, opts: Object.assign({ sutra: SUTRA, today: '2026-01-15' }, extra), client: Object.assign({}, clientOptions, client) });
+  const screen = await link.open({ runtime: RUNTIME, formats: FORMATS, opts: Object.assign({ sutra: SUTRA, today: '2026-01-15' }, extra), client: Object.assign({}, clientOptions, client), elements: PACK });
   return { link, screen };
 };
 
@@ -106,11 +115,11 @@ test('as-of: both carry it in every query, both are historical when the host say
   const errors = [];
   b.live(() => {}, (e) => errors.push(e));
   b.close();
-  const c = new DataClient(Object.assign({}, clientOptions, { asOf: 'p7' }));
+  const c = tables(Object.assign({}, clientOptions, { asOf: 'p7' }));
   let refused = null;
-  c.follow('sales', { epoch: 'e', seq: 0 }, () => {}, (e) => { refused = e; });
+  c.source('sales').subscribe((m) => { if (m.type === 'error') refused = m.error; });
   await new Promise((ok) => setTimeout(ok, 20));
-  assert.ok(refused instanceof DataError && refused.code === 'rdp.asof.live', 'a live subscription with asOf is refused by name');
+  assert.ok(refused instanceof data.RdpError && refused.code === 'rdp.asof.live', 'a live subscription with asOf is refused by name');
   await assert.rejects(c.write('sales', { key: {}, set: {} }), (e) => e.code === 'rdp.write.forbidden');
 });
 
@@ -119,7 +128,7 @@ test('a Sutra\'s own problem is the same error through the worker', async () => 
   let main = null, via = null;
   try { direct({ sutra: bad }); } catch (e) { main = e; }
   const link = workerLink();
-  try { await link.open({ runtime: RUNTIME, formats: FORMATS, opts: { sutra: bad }, client: clientOptions }); } catch (e) { via = e; } finally { link.terminate(); }
+  try { await link.open({ runtime: RUNTIME, formats: FORMATS, opts: { sutra: bad }, client: clientOptions, elements: PACK }); } catch (e) { via = e; } finally { link.terminate(); }
   assert.ok(main && via, 'both refuse');
   assert.equal(via.message, main.message);
   assert.equal(via.code, main.code);
@@ -128,7 +137,7 @@ test('a Sutra\'s own problem is the same error through the worker', async () => 
 
 test('a worker that dies is a worker failure (the view then binds on the main thread)', async () => {
   const link = workerLink();
-  const open = link.open({ runtime: 'file:///no/such/runtime.js', formats: FORMATS, opts: { sutra: SUTRA }, client: clientOptions });
+  const open = link.open({ runtime: 'file:///no/such/runtime.js', formats: FORMATS, opts: { sutra: SUTRA }, client: clientOptions, elements: PACK });
   link.fail('gone');
   await assert.rejects(open, (e) => e.workerFailed === true);
   await assert.rejects(link.call({ op: 'view', sid: 's1' }), (e) => e.workerFailed === true);

@@ -1,19 +1,19 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// <rachana-view>: a Sutra compiled and bound in the page and painted by Drishti Elements' painter (<elements-view>, Elements 3.4 (3.4.0, drishti-elements i9/elements-3.4 at 63ab9ca),
-// vendored under js/vendor/drishti-elements/3.4.0: load drishti-elements.js before this module). The element holds no meaning of its own:
-// the bundle compiles, plans, binds and diffs; the DataClient fetches; the painter paints.
+// <rachana-view>: a Sutra compiled and bound in the page and painted by Drishti Elements' painter (<elements-view>, Elements 3.5 (tag v3.5.0),
+// vendored under js/vendor/drishti-elements/3.5.0: load drishti-elements.js before this module). The element holds no meaning of its own:
+// the bundle compiles, plans, binds and diffs; Elements' rdpSource (the one Data Protocol client) fetches; the painter paints.
 //
-//   <script src="/vendor/drishti-elements/3.4.0/drishti-elements.js"></script>
+//   <script src="/vendor/drishti-elements/3.5.0/drishti-elements.js"></script>
 //   <script type="module" src="/rachana/src/rachana_view.js"></script>
 //   <rachana-view src="/sutras/sales.sutra.yaml" data="/rdp/v1" runtime="/rachana/dist/rachana.runtime.js"
 //                 formats="/spec/1/formats.yaml" live></rachana-view>
 //
-// Attributes: src (the Sutra's address), data (the Data Protocol base), runtime (the runtime bundle), formats (format tables, comma
+// Attributes: elements (the address of drishti-elements.js, for a worker; default the page's script tag), src (the Sutra's address), data (the Data Protocol base), runtime (the runtime bundle), formats (format tables, comma
 // separated, Core's first), today (the as-of date), allow (other data origins, space separated),
 // as-of (read as of an ISO time or a host's opaque position: every read carries it, the view is historical, never followed or written),
-// worker (bind in a Web Worker: the runtime, the Data Protocol client and the plan, decode, bind and diff work run off the page's main thread,
+// worker (bind in a Web Worker: the runtime, the Data Protocol source (imported from the pack: the `elements` attribute or the page's drishti-elements script) and the plan, decode, bind and diff work run off the page's main thread,
 // only painting stays on it; falls back to the main thread, same output, when Workers are unavailable, the page's fetch is wrapped or the host gave its own, or form="arrow"),
 // live (follow the live tables), form (rows as json, arrow or ndjson; arrow needs js/vendor/apache-arrow's script loaded first and is
 // asked only of tables that declare it). Properties: sutra (the text instead of src), record (the host's record), controls (values),
@@ -23,12 +23,12 @@
 // the view gets its address only from the host's linkResolver and only when that address is absolute (a relative one would mean
 // something else in every page that embeds the view): otherwise the link is a button that raises elements-view:link for the host.
 // Live tables' edits (PROTOCOL 16): the painter's live panel saves a cell or record through options.tables(ref).write; the element sends
-// it with its DataClient (the CSRF token from <meta name="rachana-csrf"> when the page has one), asks host.write({table, change}) first
+// it with Elements' rdpSource (the CSRF token from <meta name="rachana-csrf"> when the page has one), asks host.write({table, change}) first
 // when the host has it (false refuses), and raises rachana-view:write {table, change, answer | error} after. element.write(table, change)
 // does the same for a host's own button.
 // RachanaView.registerKind(name, def) / registerKind(): a host's own panel kind for the painter (Elements' registerKind, passed through).
 // Events: rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
-import { DataClient, liveTables } from './data_client.js';
+import { RdpTables, elementsData, liveTables } from './rdp.js';
 import { Screen, loadRuntime } from './screen.js';
 import { workerSupported, startWorker } from './worker_screen.js';
 
@@ -74,8 +74,16 @@ export function defineRachanaView(o) {
 
     /** Whether this view binds in a Web Worker: asked for, supported, and nothing it reads or does lives only on the page (a host's fetch, a wrapped fetch, an Arrow form). */
     workerWanted() {
-      return this.hasAttribute('worker') && this.getAttribute('worker') !== 'off' && workerSupported(w) && !this.fetch && !w.__rachanaFetchWrapped
+      return this.hasAttribute('worker') && this.getAttribute('worker') !== 'off' && workerSupported(w) && !this.fetch && !w.__rachanaFetchWrapped && !!this.elementsUrl()
         && (this.getAttribute('form') || 'json') !== 'arrow';
+    }
+
+    /** The address of drishti-elements.js (the `elements` attribute, else the page's script tag for it): what a worker imports to read tables with rdpSource. */
+    elementsUrl() {
+      const a = this.getAttribute('elements');
+      if (a) return this.abs(a);
+      const tag = w.document.querySelector && w.document.querySelector('script[src*="drishti-elements"]');
+      return tag && tag.src ? tag.src : null;
     }
 
     abs(address) { return address ? new URL(address, w.document.baseURI).href : null; }
@@ -105,7 +113,8 @@ export function defineRachanaView(o) {
         allow: (this.getAttribute('allow') || '').split(/\s+/).filter(Boolean), form: this.getAttribute('form') || 'json',
         csrf: meta ? meta.getAttribute('content') : null, asOf } : null;
       // the page's own client: the painter's live panels read, follow and write through it (a worker view's tables are read in the worker)
-      const client = clientOptions ? new DataClient(Object.assign({ fetch: f, arrow: w.Arrow || null }, clientOptions)) : null;
+      const elements = this.elementsUrl();
+      const client = clientOptions ? new RdpTables(await elementsData(elements), Object.assign({ fetch: f, arrow: w.Arrow || null }, clientOptions)) : null;
       this.client = client;
       const opts = { sutra: text, today: this.getAttribute('today') || undefined, ctl: this.controls, record: this.record, files };
       let screen = null;
@@ -114,7 +123,7 @@ export function defineRachanaView(o) {
         let link = null;
         try { link = startWorker(w, attr && !['on', 'true'].includes(attr) ? this.abs(attr) : new URL('./view_worker.js', import.meta.url).href); } catch (e) { link = null; }
         if (link) {
-          try { screen = await link.open({ runtime, formats, opts, client: clientOptions }); } catch (e) {
+          try { screen = await link.open({ runtime, formats, opts, client: clientOptions, elements }); } catch (e) {
             link.terminate();
             if (!e.workerFailed) throw e;                                                // a Sutra's own problem is the same on either path
           }

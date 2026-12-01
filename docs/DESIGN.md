@@ -1257,7 +1257,7 @@ changes is PROTOCOL 14's "not in v1: writes", which becomes "writes only under `
 | errors | 10 | `rdp.write.unsupported` 405 (the table has no `write`), `rdp.write.forbidden` 403 (switch off, no right, a column not editable; audited), `rdp.write.conflict` 409 with `current: { version, by, at }`, `rdp.write.invalid` 422 with `fields: [{ column, rule, message }]`, `rdp.query.narrow` 422 with `anyOf` |
 
 Arrow and NDJSON pages work unchanged (the engine answers the JSON page; `rachana-data` encodes it). Filtered subscriptions and
-conflation are the existing 8.2 and 8.4. The JVM `TableClient`, the JavaScript `DataClient` and the bridge each gain `write`,
+conflation are the existing 8.2 and 8.4. The JVM `TableClient`, Drishti Elements' `rdpSource` (JavaScript) and the bridge each gain `write`,
 `window` and the two patch fields; nothing else.
 
 ### 5. The access hook
@@ -1318,7 +1318,7 @@ sealed interface Decision { record Allow() …; record Refuse(String reason) …
 | `rachana-data` `com.ash.rachana.data` | `ProtocolHost` (routes, bridge, encodings over any `TableProvider`), `Subscription` window, `TableClient.write` and `window`, the reference server serving both providers |
 | **`rachana-live`** (new) `com.ash.rachana.live` | `LiveTables` (registry, flush, upkeep), `LiveTable`, `StoreOverlay`, `WriteGuard`, `Outbox`, `PollingDiff`; `…live.spi`: `SnapshotSource`, `LiveStream`, `Authoriser`, `AuditSink`, `ChangeSink`, `OutboxStore`, `ChangeWriter`. JDK 21, depends on `rachana-data` only; no Kafka, no lake, no database driver, no web framework |
 | `rachana-server` | `live:` in `rachana-server.yaml`: file and JDBC snapshot sources, polling diff, a JDBC `ChangeWriter`, the file journal, an authoriser over its users and roles |
-| `js/packages/rachana` | `DataClient.write`, windowed `subscribe`, `<rachana-view>` server-mode table panels |
+| `js/packages/rachana` | `rdpSource.write`, windowed `subscribe`, `setWindow` (the vendored Elements), `<rachana-view>` server-mode table panels |
 | Drishti Elements (its repository) | the grid's live mode takes pages and window patches from a data client (no fetch of its own) |
 | libraries (companion repository) | `core/live-table@1` |
 | `spec/1/data-protocol`, `conformance/1` | PROTOCOL additions and schemas; cases (section 9) |
@@ -1335,7 +1335,7 @@ What the grid does for a live panel whose `LiveRef.edit` is `cells` or `beside` 
    no edit affordance at all.
 2. `cells`: an editable cell opens an editor typed by its rule (number, text, enum as a picker, date); `beside`: selecting a row opens a
    record panel with those fields and Save/Cancel. Masked cells (`{"$masked": true}`) are never editable.
-3. Check the rules in the page before sending (the same messages as the host's `422`), then send `DataClient.write(table, {id: ulid(),
+3. Check the rules in the page before sending (the same messages as the host's `422`), then send `rdpSource.write({id: ulid(),
    op: update, key, basedOn: <the row's rowVersion value>, set, reason?})` once per Save; a retry after a network failure reuses the id.
 4. Do not change the row on Save: mark it pending (the answer's `state`: `queued`, `held` with its message, `applied`); the new value
    shows when the table's patch arrives. `refused` and `failed` show the message and drop the mark.

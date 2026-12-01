@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.4.0, packed by tools/elements/cli.py pack: drishti-core 3.4.0, drishti-views 3.4.0, drishti-events 3.4.0, drishti-inputs 3.4.0, drishti-chart 3.4.0, drishti-grid 3.4.0, drishti-graph 3.4.0, drishti-tree 3.4.0, drishti-data 3.4.0.
+/* Drishti Elements 3.5.0, packed by tools/elements/cli.py pack: drishti-core 3.5.0, drishti-views 3.5.0, drishti-events 3.5.0, drishti-inputs 3.5.0, drishti-chart 3.5.0, drishti-grid 3.5.0, drishti-graph 3.5.0, drishti-tree 3.5.0, drishti-data 3.5.0.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -996,6 +996,16 @@ a.drishti-toast:focus-visible, .drishti-toast button:focus-visible { outline: 2p
 .dv-ctl-w { display: flex; align-items: center; gap: var(--d-sp-4); min-height: 30px; min-width: 8rem; }
 .dv-ctl-c { display: block; min-width: 8rem; }
 .dv-ctl-num { width: 6.5rem; }
+/* the holder keeps the size of the component that fills it (drishti-inputs may arrive after the first paint, as it does on a loaded machine), so the bar wraps the same way and nothing below moves */
+.dv-ctl-toggle { min-width: 9rem; }
+.dv-ctl-date { min-width: 19.5rem; }
+.dv-ctl-date .dv-ctl-w { min-height: 2.6rem; }
+.dv-ctl-number-range { min-width: 17.5rem; }
+.dv-ctl-number-range .dv-ctl-w { min-height: 3.3rem; }
+.dv-ctl-slider { min-width: 21.5rem; }
+.dv-ctl-slider.dv-ctl-own-label .dv-ctl-w { min-height: 7rem; }
+.dv-ctl-search { min-width: 17rem; }
+.dv-ctl-head .dv-ctl-w { min-height: 2.5rem; }
 .dv-ctl-dash { color: var(--d-faint); }
 .dv-ctl-note { color: var(--d-faint); font-size: var(--d-fs-11); }
 .dv-ctl-head { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-10); margin-left: auto; }
@@ -1127,6 +1137,94 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-ds-chart { min-height: 200px; }
 .dv-ds .drishti-state { min-height: 120px; }
 .dv-historical .dv-panel-acts button[disabled], .dv-historical .dv-form button[disabled] { cursor: not-allowed; }
+
+/* dense screens (layout.density "compact": the view's root is .dv-dense): narrow gutters and padding, a slim panel header, rows of about
+   21 px with tabular figures; tokens only, so the light and the dark themes both draw it */
+.dv-view.dv-dense { font-size: var(--d-fs-12); line-height: 1.35; --dv-gap: var(--d-sp-6); --dv-pad: var(--d-sp-8); --dv-row: 22px; --dv-tr: 21px; }
+.dv-dense .dv-head { gap: var(--d-sp-2); }
+.dv-dense .dv-title { font-size: var(--d-fs-14); }
+.dv-dense .dv-strip { gap: var(--d-sp-2) var(--d-sp-14); }
+.dv-dense .dv-fig dd { font-size: var(--d-fs-13); }
+.dv-dense .dv-panel { border-radius: var(--d-radius-4); }
+.dv-dense .dv-panel-h { box-sizing: border-box; min-height: 23px; padding: var(--d-sp-2) var(--d-sp-8); gap: var(--d-sp-6); }
+.dv-dense .dv-panel-title { font-size: var(--d-fs-10_5); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--d-accent); }
+.dv-dense .dv-panel-tags { font-size: var(--d-fs-11); color: var(--d-muted); letter-spacing: 0; text-transform: none; }
+.dv-dense .dv-panel-b { padding: var(--d-sp-4) var(--d-sp-8); }
+.dv-dense .dv-tbl { font-size: var(--d-fs-11_5); }
+.dv-dense .dv-tbl th, .dv-dense .dv-tbl td { padding: var(--d-sp-1) var(--d-sp-7); height: var(--dv-tr); box-sizing: border-box; }
+.dv-dense .dv-tbl thead th { font-size: var(--d-fs-10_5); font-weight: 500; background: var(--d-surface); }
+.dv-dense .dv-tbl .dv-num { font-family: var(--d-font-mono); }
+.dv-dense .dv-tbl tbody tr > :first-child { padding-left: calc(var(--d-sp-7) + var(--dv-depth, 0) * 1.2em); }
+.dv-dense .drishti-state { flex-direction: row; justify-content: flex-start; min-height: 0; padding: var(--d-sp-1) 0; gap: var(--d-sp-6); font-size: var(--d-fs-11_5); }
+/* an empty table under the dense density: one line of words under the panel's header, never a large empty box */
+.dv-dense .dv-tbl-none thead { display: none; }
+.dv-dense .dv-tbl-none .dv-empty-row td { color: var(--d-faint); border-bottom: 0; }
+.dv-dense .dv-tbl-none .dv-tbl-scroll { max-height: none; }
+
+/* layout.large: an area the large picture alone names, outside the picture drawn, goes below it across the whole width */
+.dv-areas > .dv-off { grid-column: 1 / -1; }
+
+/* layout.place rows: at most that many rows in the table's box, then it scrolls inside (the heading row stays) */
+.dv-tbl-scroll.dv-rows-cap { max-height: calc((var(--dv-show-rows, 10) + 1) * var(--dv-tr, 25px) + 2px); overflow: auto; }
+
+/* drawn cells (layout.place draw): a sparkline, a bullet of a limit, a strip of marks, a chip, a toned text */
+.dv-spark { display: inline-block; vertical-align: middle; overflow: visible; }
+.dv-spark-s { width: 60px; height: 12px; }
+.dv-spark-m { width: 70px; height: 14px; }
+.dv-spark-line { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dv-draw-spark:not([class*="dv-t-"]) { color: var(--d-link); }
+.dv-cbul-box { display: inline-flex; align-items: center; gap: var(--d-sp-6); vertical-align: middle; }
+.dv-cbul { position: relative; display: inline-block; width: 56px; height: 6px; border-radius: 3px; background: var(--d-bg-2); border: 1px solid var(--d-border); box-sizing: border-box; }
+.dv-cbul-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--dv-share, 0) * 100%); border-radius: 2px; background: currentColor; }
+.dv-cbul-over { position: absolute; right: -3px; top: -3px; bottom: -3px; width: 2px; background: var(--d-bad); }
+.dv-cbul-pct { font-family: var(--d-font-mono); font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+.dv-tstrip { display: inline-flex; align-items: flex-end; gap: 1px; height: 12px; vertical-align: middle; }
+.dv-tk { display: block; flex: none; width: 2px; height: 40%; background: var(--d-faint); border-radius: 1px; }
+.dv-tstrip-fine .dv-tk { width: 1px; }
+.dv-tk-ok { background: var(--d-ok); } .dv-tk-warn { background: var(--d-warn); height: 75%; } .dv-tk-bad { background: var(--d-bad); height: 100%; }
+.dv-tk-muted { background: var(--d-muted); opacity: .6; } .dv-tk-none { background: var(--d-border); }
+.dv-tstrip-sq { align-items: center; gap: 2px; height: 10px; }
+.dv-tstrip-sq .dv-tk { width: 10px; height: 10px; border-radius: 2px; }
+.dv-tstrip-sq .dv-tk-muted { opacity: .35; }
+.dv-cchip { font-size: var(--d-fs-10_5); line-height: 1.4; }
+.dv-dotted { display: inline-flex; align-items: center; gap: var(--d-sp-4); }
+.dv-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* layout.place present: a table panel as tiles, a slim line or a launch bar of chips, in a bare frame (the title stays its name) */
+.dv-panel.dv-bare { background: transparent; border: 0; border-radius: 0; contain: layout; }
+.dv-panel.dv-bare > .dv-panel-h { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.dv-bare > .dv-panel-b { padding: 0; overflow: visible; }
+.dv-present-none { color: var(--d-faint); font-size: var(--d-fs-11_5); }
+.dv-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(130px, calc((100% - 9 * var(--dv-gap)) / 10)), 1fr)); gap: var(--dv-gap); }
+.dv-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 1px; min-width: 0; min-height: 60px; box-sizing: border-box; padding: var(--d-sp-5) var(--d-sp-8);
+  background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); }
+.dv-tile-l { font-size: var(--d-fs-10); color: var(--d-muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-tile-vl { display: flex; align-items: baseline; gap: var(--d-sp-6); min-width: 0; white-space: nowrap; }
+.dv-tile-v { font-family: var(--d-font-mono); font-size: var(--d-fs-17); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.dv-tile-d { font-family: var(--d-font-mono); font-size: var(--d-fs-11); }
+.dv-tile-f { display: flex; align-items: center; justify-content: space-between; gap: var(--d-sp-4); min-width: 0; }
+.dv-tile-c { font-size: var(--d-fs-9_5); color: var(--d-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dv-tile.dv-pick:hover { border-color: var(--d-muted); background: var(--d-surface); }
+.dv-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-2) var(--d-sp-16); min-height: 20px; font-size: var(--d-fs-11); }
+.dv-line-item { display: inline-flex; align-items: baseline; gap: var(--d-sp-4); white-space: nowrap; min-width: 0; }
+.dv-line-l, .dv-line-x { color: var(--d-muted); }
+.dv-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4); }
+.dv-chips-label { color: var(--d-muted); font-size: var(--d-fs-10_5); text-transform: uppercase; letter-spacing: .06em; margin-right: var(--d-sp-4); }
+.dv-chips-label:empty { display: none; }
+.dv-lchip { font-family: var(--d-font-mono); font-size: var(--d-fs-11); padding: 1px var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius-3); background: var(--d-surface); color: var(--d-ink); white-space: nowrap; }
+.dv-lchip.dv-pick:hover { border-color: var(--d-accent); color: var(--d-accent); background: var(--d-surface); }
+.dv-tile:focus-visible, .dv-line-item:focus-visible, .dv-lchip:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+
+/* select: multi (contract 1.4): the checkbox column of a table, the bulk bar above a panel */
+.dv-bulk { display: flex; align-items: center; flex-wrap: wrap; gap: var(--d-sp-6); padding: var(--d-sp-4) var(--d-sp-8); margin-bottom: var(--d-sp-4); background: var(--d-surface-2, var(--d-surface)); border: 1px solid var(--d-border); border-radius: var(--d-radius-3); }
+.dv-bulk[hidden] { display: none; }
+.dv-bulk-n { flex: 1; min-width: 6em; color: var(--d-muted); font-size: var(--d-fs-12); }
+.dv-tbl .dv-sel { width: 1%; padding: 0; text-align: center; }
+.dv-sel-hit { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; cursor: pointer; }
+.dv-sel-hit input { margin: 0; width: 16px; height: 16px; accent-color: var(--d-accent); cursor: pointer; }
+.dv-sel-hit:focus-within { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.dv-tbl tr[aria-selected="true"] { background: var(--d-accent-wash, var(--d-surface-2, transparent)); }
+@media (pointer: coarse) { .dv-sel-hit { min-width: 44px; min-height: 44px; } .dv-bulk .dv-btn { min-height: 44px; } }
 /* ---- elements/drishti-events/drishti_events.css (drishti-events) ---- */
 /* drishti-events: the status badge (statusBadge). The words carry the state; the dot beside them repeats it in colour, never alone.
    Tokens only, so every theme works in dark and light. */
@@ -1303,6 +1401,9 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .di-form-actions { display: flex; align-items: center; gap: 8px; }
 .di-form-summary { border: 1px solid var(--d-bad); border-radius: 8px; padding: 8px 12px; color: var(--d-bad); background: color-mix(in srgb, var(--d-bad) 8%, var(--d-surface)); }
 .di-form-summary[hidden], .di-form-banner[hidden] { display: none; }
+.di-form-schema { border: 1px solid var(--d-warn); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.di-form-masked { display: inline-block; padding: 4px 0; }
+.di-form-schema ul { margin: 4px 0 0; padding-inline-start: 18px; }
 .di-form-summary ul { margin: 4px 0 0; padding-left: 18px; }
 .di-form-summary a { color: inherit; }
 .di-form-banner { border-radius: 8px; padding: 6px 12px; border: 1px solid var(--d-border); }
@@ -1358,6 +1459,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .di-complete-anchor { position: fixed; width: 1px; pointer-events: none; }
 .di-complete-pop { padding: 4px; min-width: 280px; }
 .cm-keyword { color: var(--d-accent); }
+.cm-property { color: var(--d-link); }
 .cm-builtin, .cm-def { color: var(--d-link); }
 .cm-string { color: var(--d-ok); }
 .cm-number, .cm-atom { color: var(--d-warn); }
@@ -2351,6 +2453,26 @@ div.dc-lgq { cursor: default; }
 
 /* the toolbar floating over the canvas (toolbar: 'overlay') */
 .dn-tb-overlay { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: color-mix(in srgb, var(--d-surface) 92%, transparent); border: 1px solid var(--d-border); border-radius: 8px; }
+
+/* edge words: the legend's line samples (the dash and the end are the information; colour is only a help) and the caption */
+.dn-edge-keys li { display: flex; align-items: center; gap: 6px; }
+.dn-esample { display: inline-flex; align-items: center; width: 40px; flex: none; color: var(--d-muted); }
+.dn-eline { display: inline-block; flex: 1; height: 0; border-top: 2px solid currentColor; }
+.dn-eline-dashed { border-top-style: dashed; }
+.dn-eline-dotted { border-top-style: dotted; }
+.dn-eend { font-style: normal; font-size: 11px; line-height: 1; margin-left: 1px; color: inherit; }
+.dn-caption { padding: 4px 12px; color: var(--d-muted); font-size: 0.92em; border-top: 1px solid var(--d-border); background: var(--d-surface-2); }
+.dn-caption[hidden] { display: none; }
+@media (forced-colors: active) {
+  .dn-eline { border-top-color: CanvasText; }
+  .dn-eend { color: CanvasText; forced-color-adjust: none; }
+}
+
+/* the diff: a glyph with each count (the mark is never colour alone) */
+.dn-glyph { display: inline-block; width: 14px; text-align: center; font-style: normal; }
+.dn-glyph-added { color: var(--d-ok); }
+.dn-glyph-removed { color: var(--d-bad); }
+.dn-glyph-changed { color: var(--d-warn); }
 /* ---- elements/drishti-tree/drishti_tree.css (drishti-tree) ---- */
 /* drishti-tree's look : the shell (toolbar, edit bar, breadcrumbs, the view and the side panel, the status line), the org chart's
    boxes, the partitions' slices, the tree grid's marks on drishti-grid, the proposal and the Explain card under the dt- prefix. Every

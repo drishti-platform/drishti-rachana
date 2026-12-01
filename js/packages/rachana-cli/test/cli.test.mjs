@@ -151,7 +151,7 @@ test("build static-sales: the real <rachana-view>, Elements pack and runtime are
   const d = tmp(), out = join(d, "site"), { o, io: x } = io();
   assert.equal(await main(["build", "--src", join(examples, "static-sales"), "--out", out], x), 0);
   assert.ok(!o.err.length, o.err.join("\n"));
-  for (const f of ["rachana/src/rachana_view.js", "rachana/src/screen.js", "rachana/src/data_client.js", "rachana/rachana.runtime.js",
+  for (const f of ["rachana/src/rachana_view.js", "rachana/src/screen.js", "rachana/src/rdp.js", "rachana/rachana.runtime.js",
     `vendor/drishti-elements/${ELEMENTS_VERSION}/drishti-elements.js`, `vendor/drishti-elements/${ELEMENTS_VERSION}/drishti-elements.css`, "overview.html", "data/index.json"]) assert.ok(existsSync(join(out, f)), f);
   const page = readFileSync(join(out, "overview.html"), "utf8");
   assert.ok(page.includes('./rachana/src/rachana_view.js') && page.includes("<rachana-view") && page.includes('runtime="rachana/rachana.runtime.js"'));

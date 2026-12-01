@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// Writes to a live table from JavaScript (PROTOCOL 16): DataClient.write over HTTP against the live test adapter (java/rachana-live's
+// Writes to a live table from JavaScript (PROTOCOL 16): rdpSource.write over HTTP against the live test adapter (java/rachana-live's
 // LiveReferenceServer, built by ./mvnw package): an applied change, a conflict naming the version, an invalid one naming the column, a
-// repeated id answering its first answer; the live panel's write hook (liveTables(client, onWrite)); and the bridge's write message.
+// repeated id answering its first answer; the live panel's write hook (liveTables(tables, onWrite)); and the bridge's write message.
 // Run: node --test js/packages/rachana/test/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,8 @@ import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, delimiter } from 'node:path';
-import { DataClient, liveTables, ulid } from '../src/index.js';
+import { liveTables } from '../src/index.js';
+import { tables, data } from './elements_pack.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const TARGET = resolve(ROOT, 'java/rachana-live/target');
@@ -43,7 +44,7 @@ edit:
 `;
 
 test('a ULID is 26 Crockford characters, time first', () => {
-  const a = ulid(0), b = ulid(1);
+  const a = data.ulid(0), b = data.ulid(1);
   assert.match(a, /^[0-9A-HJKMNP-TV-Z]{26}$/);
   assert.ok(a.slice(0, 10) < b.slice(0, 10));
 });
@@ -55,10 +56,10 @@ test('write over HTTP: applied, conflict, invalid, a repeat, the live panel hook
       rows: [{ id: 'a', v: 1, qty: 1, by: 'system' }], readers: { bob: { editable: ['qty'] } } })).status, 204);
     assert.equal((await post(base, '/_test/as', { reader: 'bob' })).status, 204);
     const sent = [];
-    const c = new DataClient({ base, origin: new URL(base).origin, csrf: 't0k', fetch: (u, i) => { sent.push(i && i.headers); return fetch(u, i); } });
+    const c = tables({ base, origin: new URL(base).origin, csrf: 't0k', fetch: (u, i) => { sent.push(i && i.headers); return fetch(u, i); } });
     const a = await c.write('trades', { id: 'c1', key: ['a'], basedOn: 1, set: { qty: 5 } });
     assert.deepEqual([a.change, a.state, a.version], ['c1', 'applied', 2]);
-    assert.equal(sent[0]['X-Rachana-CSRF'], 't0k');
+    assert.equal(sent.find((h) => h && h['X-Rachana-CSRF'])['X-Rachana-CSRF'], 't0k');
     assert.deepEqual(await c.write('trades', { id: 'c1', key: ['a'], basedOn: 1, set: { qty: 5 } }), a);
     await assert.rejects(c.write('trades', { key: ['a'], basedOn: 1, set: { qty: 6 } }),
       (e) => e.status === 409 && e.code === 'rdp.write.conflict' && e.error.current.version === 2 && e.error.current.by === 'bob');
@@ -81,9 +82,11 @@ test('write over HTTP: applied, conflict, invalid, a repeat, the live panel hook
 test('write over the bridge: a write message answered by res', async () => {
   const posted = [];
   let listener = null;
-  const ch = { post: (m) => { posted.push(m); if (m.t === 'write') queueMicrotask(() => listener({ rdp: 1, t: 'res', re: m.id, body: { change: m.body.id, state: 'queued', message: 'queued' } })); },
+  const ch = { post: (m) => { posted.push(m);
+      if (m.t === 'schema') queueMicrotask(() => listener({ rdp: 1, t: 'res', re: m.id, body: { name: 'trades', can: ['write'] } }));
+      if (m.t === 'write') queueMicrotask(() => listener({ rdp: 1, t: 'res', re: m.id, body: { change: m.body.id, state: 'queued', message: 'queued' } })); },
     listen: (h) => { listener = h; return () => {}; } };
-  const c = new DataClient({ bridge: ch });
+  const c = tables({ bridge: ch });
   const a = await c.write('trades', { id: 'c9', key: ['a'], basedOn: 1, set: { qty: 2 } });
   assert.deepEqual(a, { change: 'c9', state: 'queued', message: 'queued' });
   const w = posted.find((m) => m.t === 'write');
@@ -95,7 +98,7 @@ test('the live tables of a view answer schema(): the table\'s schema document, i
   const posted = [];
   let listener = null;
   const ch = { post: (m) => { posted.push(m); if (m.t === 'schema') queueMicrotask(() => listener({ rdp: 1, t: 'res', re: m.id, body: doc })); }, listen: (h) => { listener = h; return () => {}; } };
-  const t = liveTables(new DataClient({ bridge: ch }))({ table: 'trades' });
+  const t = liveTables(tables({ bridge: ch }))({ table: 'trades' });
   assert.deepEqual(await t.schema(), doc);
   assert.equal(posted.find((m) => m.t === 'schema').table, 'trades');
 });

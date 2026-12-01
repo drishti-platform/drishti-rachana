@@ -2,7 +2,9 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // A Sutra bound to its tables, in the JavaScript runtime: the bundle's screen functions (Core's LiveScreen: the plan, decoding, keyed
-// patches, binding, frames) driven by a DataClient (transport). One per view.
+// patches, binding, frames) driven by RdpTables (Elements' rdpSource, the one wire client). One per view.
+
+import { patchOf } from './rdp.js';
 
 /** Loads the runtime bundle (an ES module built by tools/js/build_js.py) and initialises it once per bundle address. */
 const loaded = new Map();
@@ -34,7 +36,7 @@ function call(rt, op, req) {
 export class Screen {
   /**
    * @param {Object} rt the initialised runtime bundle
-   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, client?: DataClient, files?: {path: text}}
+   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, client?: RdpTables, files?: {path: text}}
    *   files: the libraries a Sutra uses, as FORMAT 5.7 gives them (`rachana_libs/<library>/<path>` to text, and `rachana.lock`)
    */
   constructor(rt, o) {
@@ -72,10 +74,13 @@ export class Screen {
     for (const t of this.plan.tables) {
       if (!schemas[t.name] || this.reads.has(t.name)) continue;
       // a table read only by live panels (plan window, level 1.2): one page types the fields; the painter reads and follows it
-      const { rows, version, historical } = t.window ? await this.client.page(t.name, t.query) : await this.client.read(t.name, t.query, schemas[t.name]);
+      // rows read through a pushed-down filter follow a filtered subscription where the table offers one (PROTOCOL 8.2)
+      const extra = !t.window && t.query && t.query.filter && (schemas[t.name].can || []).includes('changes.filter') ? { filter: t.query.filter } : undefined;
+      const { rows, version, historical } = t.window ? await this.client.page(t.name, t.query).then((p) => ({ rows: p.rows, version: p.version, historical: p.historical }))
+        : await this.client.read(t.name, t.query, schemas[t.name], extra);
       if (historical) this.historical = true;
       call(this.rt, 'table', { id: this.id, name: t.name, schema: schemas[t.name], rows });
-      this.reads.set(t.name, { version, live: !!t.live && !t.window, schema: schemas[t.name] });
+      this.reads.set(t.name, { version, live: !!t.live && !t.window, schema: schemas[t.name], extra });
     }
     return this.plan;
   }
@@ -87,39 +92,30 @@ export class Screen {
   patch(table, patch) { return call(this.rt, 'patch', { id: this.id, table, patch }); }
 
   /**
-   * Follows every live table (PROTOCOL 8.3): messages applied in seq order, older ones dropped; a gap, another epoch or a skipped seq
-   * reads the table again and continues from the new version (onChange receives {viewModel} then). onChange gets each result.
+   * Follows every live table (PROTOCOL 8.3): rdpSource applies the messages in seq order and drops older ones; a gap, another epoch or a
+   * skipped seq reads the table again and continues from the new version (onChange receives {viewModel} then). onChange gets each result.
    */
   live(onChange, onError) {
     for (const [table, read] of this.reads) {
       if (!read.live || !read.version) continue;
-      let last = read.version;
-      // rows read through a pushed-down filter follow a filtered subscription where the table offers one (PROTOCOL 8.2)
-      const q = (this.plan.tables.find((x) => x.name === table) || {}).query || {};
-      const opts = q.filter && ((read.schema && read.schema.can) || []).includes('changes.filter') ? { filter: q.filter } : undefined;
+      const source = this.client.source(table, read.extra);
       const start = () => {
-        const stop = this.client.follow(table, last, (f) => {
-          if (f.t === 'msg' && f.epoch === last.epoch && (f.first || f.seq) === last.seq + 1) {   // a conflated message starts at first
-            last = { epoch: f.epoch, seq: f.seq };
-            onChange(this.patch(table, f.data));
-          } else if (f.t === 'msg' && f.epoch === last.epoch && f.seq <= last.seq) {
-            // already applied
-          } else {
-            stop();
-            this.resync(table).then((v) => { last = v; onChange({ viewModel: this.view() }); start(); }, onError);
-          }
-        }, onError, opts);
-        this.stops.push(stop);
+        this.stops.push(source.subscribe((m) => {
+          if (m.type === 'patch') onChange(this.patch(table, patchOf(m)));
+          else if (m.type === 'resync') this.resync(table).then(() => { onChange({ viewModel: this.view() }); start(); }, onError);
+          else if (m.type === 'error') onError(m.error);
+        }));
       };
       start();
     }
   }
 
   async resync(table) {
-    const t = this.plan.tables.find((x) => x.name === table);
+    const t = this.plan.tables.find((x) => x.name === table), read = this.reads.get(table);
     const schema = await this.client.schema(table);
-    const { rows, version } = await this.client.read(table, t.query, schema);
+    const { rows, version } = await this.client.read(table, t.query, schema, read && read.extra);
     call(this.rt, 'table', { id: this.id, name: table, schema, rows });
+    if (read) read.version = version;
     return version;
   }
 

@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { arrowPage } from '../src/index.js';
+import { data } from './elements_pack.mjs';
+
+const arrowPage = data.rdpArrowPage;      // the page of an Arrow answer is Elements': Rachana keeps the test that it keeps every protocol fact
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const A = createRequire(import.meta.url)(resolve(ROOT, 'js/vendor/apache-arrow/21.1.0/Arrow.es2015.min.js'));

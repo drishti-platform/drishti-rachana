@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// The worker's end of a view (R4): it holds the Screens (the runtime bundle, the Data Protocol client and the plan, decode, bind and diff
+// The worker's end of a view (R4): it holds the Screens (the runtime bundle, the Data Protocol source (Elements' rdpSource, imported from the pack at `elements`) and the plan, decode, bind and diff
 // work) so a host page's main thread only paints. It has no DOM and no meaning of its own: every request is one call of screen.js's Screen,
 // every answer its result as plain data (structured clone). The page's end is worker_screen.js; view_worker.js wires this to a Worker.
 //
-// Messages in:  {id, op: 'open', runtime, formats, opts, client} | {id, sid, op: 'load' | 'view' | 'setState' | 'controls' | 'check' | 'live' | 'close',
+// Messages in:  {id, op: 'open', runtime, formats, opts, client, elements} | {id, sid, op: 'load' | 'view' | 'setState' | 'controls' | 'check' | 'live' | 'close',
 //               stateDelta?, ...}  Messages out: {id, ok: result} | {id, error: {message, code, problems, status, error}} | {push: 'live' | 'error', sid, ...}.
 import { Screen, loadRuntime } from './screen.js';
-import { DataClient } from './data_client.js';
+import { RdpTables, elementsData } from './rdp.js';
 
 const fault = (e) => ({ message: e && e.message ? e.message : String(e), code: e && e.code, problems: e && e.problems, status: e && e.status, error: e && e.error });
 
@@ -19,7 +19,7 @@ export function serveScreens(port) {
   const run = async (m) => {
     if (m.op === 'open') {
       const rt = await loadRuntime(m.runtime, m.formats, 'core');
-      const client = m.client ? new DataClient(Object.assign({}, m.client)) : null;
+      const client = m.client ? new RdpTables(await elementsData(m.elements), m.client) : null;
       const screen = new Screen(rt, Object.assign({}, m.opts, { client }));
       const sid = `s${++n}`;
       screens.set(sid, screen);

@@ -11,7 +11,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve, delimiter } from 'node:path';
 import { createRequire } from 'node:module';
-import { DataClient, Screen, loadRuntime } from '../src/index.js';
+import { Screen, loadRuntime } from '../src/index.js';
+import { tables } from './elements_pack.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const TARGET = resolve(ROOT, 'java/rachana-data/target');
@@ -57,10 +58,10 @@ test('JSON, Arrow and NDJSON give the same rows', { skip: !existsSync(TARGET) &&
   try {
     await post(base, '/_test/fixture', ALL);
     const origin = new URL(base).origin, schema = ALL.schema, q = { sort: [{ col: 'id' }] };
-    const json = await new DataClient({ base, origin }).read('all', q, schema);
+    const json = await tables({ base, origin }).read('all', q, schema);
     assert.deepEqual(json.rows, ALL.rows);
     for (const form of ['arrow', 'ndjson']) {
-      const r = await new DataClient({ base, origin, form, arrow: Arrow }).read('all', Object.assign({ limit: 1 }, q), schema);
+      const r = await tables({ base, origin, form, arrow: Arrow }).read('all', Object.assign({ limit: 1 }, q), schema);
       assert.deepEqual(r.rows, ALL.rows, form);
       assert.deepEqual(r.version, json.version, form);
     }
@@ -77,7 +78,7 @@ test('a screen reads its tables through the plan and follows their changes', { s
       { name: 'desk', type: 'string' }, { name: 'revenue', type: 'decimal' }], can: ['page', 'filter', 'changes', 'replay'] },
     rows: [{ region: 'North', desk: 'A', revenue: '100' }, { region: 'South', desk: 'B', revenue: '50' }] });
     const rt = await loadRuntime(pathToFileURL(BUNDLE).href, [readFileSync(resolve(ROOT, 'spec/1/formats.yaml'), 'utf8')], 'core');
-    const client = new DataClient({ base, origin: new URL(base).origin });
+    const client = tables({ base, origin: new URL(base).origin });
     const screen = new Screen(rt, { sutra: SUTRA, ctl: { region: 'North' }, client });
     const plan = await screen.load();
     assert.deepEqual(plan.tables[0].readers, ['total', 'list']);
@@ -100,9 +101,10 @@ test('a screen reads its tables through the plan and follows their changes', { s
   }
 });
 
-test('the client refuses an origin that is not allowed', () => {
-  assert.throws(() => new DataClient({ base: 'https://elsewhere.test/rdp', origin: 'https://page.test' }), /allow-list/);
-  assert.ok(new DataClient({ base: '/rdp/v1', origin: 'https://page.test' }).base.startsWith('https://page.test/'));
+test('the tables refuse an origin that is not allowed', () => {
+  assert.throws(() => tables({ base: 'https://elsewhere.test/rdp', origin: 'https://page.test' }), /allow-list/);
+  assert.doesNotThrow(() => tables({ base: '/rdp/v1', origin: 'https://page.test' }));
+  assert.doesNotThrow(() => tables({ base: 'https://elsewhere.test/rdp', origin: 'https://page.test', allow: ['https://elsewhere.test'] }));
 });
 
 // The bridge (PROTOCOL 12) between a view and its host: here the reference server's test adapter carries the channel (POST /_test/bridge
@@ -132,7 +134,7 @@ test('a screen over the bridge: rows as Arrow, a filtered subscription', { skip:
       { name: 'desk', type: 'string' }, { name: 'revenue', type: 'decimal' }], can: ['page', 'filter', 'arrow', 'changes', 'changes.filter'] },
     rows: [{ region: 'North', desk: 'A', revenue: '100' }, { region: 'South', desk: 'B', revenue: '50' }, { region: 'North', desk: 'C', revenue: '7' }] });
     const rt = await loadRuntime(pathToFileURL(BUNDLE).href, [readFileSync(resolve(ROOT, 'spec/1/formats.yaml'), 'utf8')], 'core');
-    const client = new DataClient({ bridge: ch, form: 'arrow', arrow: Arrow });
+    const client = tables({ bridge: ch, form: 'arrow', arrow: Arrow });
     const sutra = SUTRA.replace("live: true }", "live: true, where: \"@.revenue >= 10\" }").replace('options: [North, South]', 'options: [North, South]');
     const screen = new Screen(rt, { sutra, ctl: { region: 'North' }, client });
     await screen.load();
