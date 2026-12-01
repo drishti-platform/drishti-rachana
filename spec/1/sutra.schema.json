@@ -421,6 +421,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -846,6 +847,7 @@
               },
               "type" : "array"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -962,6 +964,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -1079,6 +1082,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "series" : {
               "description" : "The series: { label, value, tone }",
               "type" : "array"
@@ -1217,6 +1221,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "shape" : {
               "description" : "One of bars, donut (option of hbar panels)",
               "enum" : [ "bars", "donut" ],
@@ -1521,6 +1526,7 @@
               "description" : "false hides the table's filter",
               "type" : "boolean"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -1619,6 +1625,7 @@
               "description" : "The fields: { label, bind, fmt, tone }",
               "type" : "array"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -1706,6 +1713,7 @@
                 "type" : "array"
               } ]
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -1808,6 +1816,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -1908,6 +1917,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2027,6 +2037,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2149,6 +2160,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2261,6 +2273,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "size" : {
               "description" : "option of scatter panels"
             },
@@ -2391,6 +2404,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2510,6 +2524,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2610,6 +2625,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2753,6 +2769,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2881,6 +2898,7 @@
             "label" : {
               "description" : "option of metric panels"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -2998,6 +3016,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             },
+            "select" : false,
             "shade" : {
               "description" : "Shade each country by a field of every entity of a kind: { kind: economy, field: $.gdpUsdBn, by: $.iso3, fmt: amount0, label: GDP (USD bn) }. by defaults to $.iso3; the field is read as the caller may see it (a masked field shades nothing)",
               "type" : "object"
@@ -3251,6 +3270,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3374,6 +3394,7 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3633,6 +3654,7 @@
             "rows" : {
               "description" : "option of treemap panels"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3746,6 +3768,7 @@
             "min" : {
               "description" : "option of bullet panels"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3853,6 +3876,7 @@
             "initial" : {
               "description" : "option of form panels"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3904,10 +3928,14 @@
         "then" : {
           "properties" : {
             "after" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "category" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
@@ -3956,16 +3984,42 @@
               "description" : "option of spans panels"
             },
             "end" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "label" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "limit" : {
               "description" : "option of spans panels"
             },
             "measures" : {
-              "description" : "option of spans panels"
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "additive" : {
+                    "type" : "boolean"
+                  },
+                  "field" : {
+                    "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                    "type" : "string"
+                  },
+                  "fmt" : {
+                    "type" : "string"
+                  },
+                  "label" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "field" ],
+                "type" : "object"
+              },
+              "maxItems" : 8,
+              "minItems" : 1,
+              "type" : "array"
             },
             "mode" : {
               "description" : "One of tree, gantt, timeline (option of spans panels)",
@@ -3973,15 +4027,20 @@
               "type" : "string"
             },
             "parent" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rowKey" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -4007,13 +4066,24 @@
               } ]
             },
             "start" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "status" : {
-              "description" : "option of spans panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "tones" : {
-              "description" : "option of spans panels"
+              "additionalProperties" : {
+                "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+              },
+              "propertyNames" : {
+                "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+                "type" : "string"
+              },
+              "type" : "object"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -4027,6 +4097,9 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             }
+          },
+          "propertyNames" : {
+            "enum" : [ "actions", "after", "area", "body", "category", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "end", "form", "height", "id", "infer", "key", "kind", "label", "limit", "load", "measures", "mode", "on", "on-select", "order", "panels", "parent", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "start", "status", "title", "tones", "waits", "when", "where" ]
           },
           "required" : [ "label", "rowKey", "rows", "start" ],
           "x-rachana-options" : [ "after", "category", "children", "dataset", "empty", "end", "label", "limit", "measures", "mode", "parent", "rowKey", "rows", "source", "start", "status", "tones", "waits", "when", "where" ]
@@ -4043,7 +4116,9 @@
         "then" : {
           "properties" : {
             "at" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "axis" : {
               "description" : "One of time, ordinal (option of sequence panels)",
@@ -4051,7 +4126,9 @@
               "type" : "string"
             },
             "category" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
@@ -4094,7 +4171,9 @@
               } ]
             },
             "critical" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "dataset" : {
               "description" : "option of sequence panels"
@@ -4103,24 +4182,47 @@
               "description" : "option of sequence panels"
             },
             "from" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "label" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "limit" : {
               "description" : "option of sequence panels"
             },
             "participants" : {
-              "description" : "option of sequence panels"
+              "additionalProperties" : false,
+              "properties" : {
+                "group" : {
+                  "type" : "string"
+                },
+                "id" : {
+                  "type" : "string"
+                },
+                "label" : {
+                  "type" : "string"
+                },
+                "rows" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "id", "label", "rows" ],
+              "type" : "object"
             },
             "rowKey" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -4146,13 +4248,40 @@
               } ]
             },
             "status" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "statuses" : {
-              "description" : "option of sequence panels"
+              "additionalProperties" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "end" : {
+                    "enum" : [ "arrow", "bar", "none" ]
+                  },
+                  "label" : {
+                    "type" : "string"
+                  },
+                  "line" : {
+                    "enum" : [ "solid", "dashed", "dotted" ]
+                  },
+                  "tone" : {
+                    "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+                  }
+                },
+                "required" : [ "label" ],
+                "type" : "object"
+              },
+              "propertyNames" : {
+                "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+                "type" : "string"
+              },
+              "type" : "object"
             },
             "to" : {
-              "description" : "option of sequence panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -4166,6 +4295,9 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             }
+          },
+          "propertyNames" : {
+            "enum" : [ "actions", "area", "at", "axis", "body", "category", "children", "code", "collapsible", "columns", "critical", "dataset", "description", "doc", "emits", "empty", "form", "from", "height", "id", "infer", "key", "kind", "label", "limit", "load", "on", "on-select", "order", "panels", "participants", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "status", "statuses", "title", "to", "waits", "when", "where" ]
           },
           "required" : [ "at", "from", "label", "rowKey", "rows" ],
           "x-rachana-options" : [ "at", "axis", "category", "children", "critical", "dataset", "empty", "from", "label", "limit", "participants", "rowKey", "rows", "source", "status", "statuses", "to", "waits", "when", "where" ]
@@ -4182,10 +4314,14 @@
         "then" : {
           "properties" : {
             "at" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "author" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
@@ -4234,7 +4370,9 @@
               "description" : "option of thread panels"
             },
             "labels" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "limit" : {
               "description" : "option of thread panels"
@@ -4245,18 +4383,25 @@
               "type" : "string"
             },
             "message" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "role" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rowKey" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -4282,13 +4427,34 @@
               } ]
             },
             "state" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "states" : {
-              "description" : "option of thread panels"
+              "additionalProperties" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "label" : {
+                    "type" : "string"
+                  },
+                  "tone" : {
+                    "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+                  }
+                },
+                "required" : [ "label" ],
+                "type" : "object"
+              },
+              "propertyNames" : {
+                "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+                "type" : "string"
+              },
+              "type" : "object"
             },
             "thread" : {
-              "description" : "option of thread panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -4302,6 +4468,9 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             }
+          },
+          "propertyNames" : {
+            "enum" : [ "actions", "area", "at", "author", "body", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "form", "height", "id", "infer", "key", "kind", "labels", "limit", "load", "markup", "message", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "role", "rowKey", "rows", "section", "select", "source", "span", "state", "states", "thread", "title", "waits", "when", "where" ]
           },
           "required" : [ "at", "author", "message", "rowKey", "rows" ],
           "x-rachana-options" : [ "at", "author", "children", "dataset", "empty", "labels", "limit", "markup", "message", "role", "rowKey", "rows", "source", "state", "states", "thread", "waits", "when", "where" ]
@@ -4318,7 +4487,9 @@
         "then" : {
           "properties" : {
             "card" : {
-              "description" : "option of board panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
@@ -4361,13 +4532,41 @@
               } ]
             },
             "chips" : {
-              "description" : "option of board panels"
+              "oneOf" : [ {
+                "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                "type" : "string"
+              }, {
+                "items" : {
+                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              } ]
             },
             "column" : {
-              "description" : "option of board panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "counts" : {
-              "description" : "option of board panels"
+              "additionalProperties" : false,
+              "properties" : {
+                "column" : {
+                  "type" : "string"
+                },
+                "count" : {
+                  "type" : "string"
+                },
+                "lane" : {
+                  "type" : "string"
+                },
+                "rows" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "column", "count", "rows" ],
+              "type" : "object"
             },
             "dataset" : {
               "description" : "option of board panels"
@@ -4381,21 +4580,28 @@
               "type" : "string"
             },
             "lane" : {
-              "description" : "option of board panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "limit" : {
               "description" : "option of board panels"
             },
             "measure" : {
-              "description" : "option of board panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rowKey" : {
-              "description" : "option of board panels"
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
             },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "select" : false,
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -4421,7 +4627,22 @@
               } ]
             },
             "stages" : {
-              "description" : "option of board panels"
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "label" : {
+                    "type" : "string"
+                  },
+                  "value" : {
+                    "type" : [ "string", "number", "boolean" ]
+                  }
+                },
+                "required" : [ "value" ],
+                "type" : "object"
+              },
+              "maxItems" : 40,
+              "minItems" : 1,
+              "type" : "array"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -4436,8 +4657,35 @@
               "type" : [ "string", "number", "boolean" ]
             }
           },
+          "propertyNames" : {
+            "enum" : [ "actions", "area", "body", "card", "children", "chips", "code", "collapsible", "column", "columns", "counts", "dataset", "description", "doc", "emits", "empty", "fmt", "form", "height", "id", "infer", "key", "kind", "lane", "limit", "load", "measure", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "stages", "title", "waits", "when", "where" ]
+          },
           "required" : [ "card", "column", "rowKey", "rows", "stages" ],
           "x-rachana-options" : [ "card", "children", "chips", "column", "counts", "dataset", "empty", "fmt", "lane", "limit", "measure", "rowKey", "rows", "source", "stages", "waits", "when", "where" ]
+        }
+      }, {
+        "if" : {
+          "properties" : {
+            "actions" : {
+              "contains" : {
+                "properties" : {
+                  "bulk" : {
+                    "const" : true
+                  }
+                },
+                "required" : [ "bulk" ]
+              }
+            }
+          },
+          "required" : [ "actions" ]
+        },
+        "then" : {
+          "properties" : {
+            "select" : {
+              "const" : "multi"
+            }
+          },
+          "required" : [ "select" ]
         }
       } ],
       "properties" : {
@@ -4482,7 +4730,9 @@
           "type" : "array"
         },
         "after" : {
-          "description" : "option of spans panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "agg" : {
           "description" : "How the pivot combines the values of a cell (default sum)",
@@ -4494,10 +4744,14 @@
           "type" : "string"
         },
         "at" : {
-          "description" : "option of sequence panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "author" : {
-          "description" : "option of thread panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "axis" : {
           "description" : "option of sequence panels"
@@ -4525,10 +4779,14 @@
           "type" : "string"
         },
         "card" : {
-          "description" : "option of board panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "category" : {
-          "description" : "option of spans panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "children" : {
           "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
@@ -4571,7 +4829,17 @@
           } ]
         },
         "chips" : {
-          "description" : "option of board panels"
+          "oneOf" : [ {
+            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+            "type" : "string"
+          }, {
+            "items" : {
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          } ]
         },
         "close" : {
           "description" : "option of candlestick panels"
@@ -4593,7 +4861,9 @@
           "type" : "string"
         },
         "column" : {
-          "description" : "option of board panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "columns" : {
           "items" : {
@@ -4602,10 +4872,28 @@
           "type" : "array"
         },
         "counts" : {
-          "description" : "option of board panels"
+          "additionalProperties" : false,
+          "properties" : {
+            "column" : {
+              "type" : "string"
+            },
+            "count" : {
+              "type" : "string"
+            },
+            "lane" : {
+              "type" : "string"
+            },
+            "rows" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "column", "count", "rows" ],
+          "type" : "object"
         },
         "critical" : {
-          "description" : "option of sequence panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "crumb" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
@@ -4677,7 +4965,9 @@
           "type" : "string"
         },
         "end" : {
-          "description" : "option of spans panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "expand" : {
           "description" : "Levels of the tree shown open at first (default 1: only the top level); all opens every level",
@@ -4894,7 +5184,9 @@
           "type" : "object"
         },
         "from" : {
-          "description" : "option of sequence panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "group" : {
           "description" : "option of scatter panels"
@@ -4945,7 +5237,9 @@
           "description" : "option of line panels"
         },
         "lane" : {
-          "description" : "option of board panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "layers" : {
           "description" : "option of line panels"
@@ -4993,6 +5287,10 @@
         "link" : {
           "description" : "option of table panels"
         },
+        "load" : {
+          "const" : "visible",
+          "description" : "visible: the panel's data is read when it is first on screen (language 1.3)"
+        },
         "low" : {
           "description" : "option of candlestick panels"
         },
@@ -5015,13 +5313,39 @@
           "type" : [ "string", "number", "boolean" ]
         },
         "measure" : {
-          "description" : "option of board panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "measures" : {
-          "description" : "option of spans panels"
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "additive" : {
+                "type" : "boolean"
+              },
+              "field" : {
+                "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                "type" : "string"
+              },
+              "fmt" : {
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "field" ],
+            "type" : "object"
+          },
+          "maxItems" : 8,
+          "minItems" : 1,
+          "type" : "array"
         },
         "message" : {
-          "description" : "option of thread panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "min" : {
           "description" : "option of bullet panels"
@@ -5149,7 +5473,23 @@
           "description" : "option of tree panels"
         },
         "participants" : {
-          "description" : "option of sequence panels"
+          "additionalProperties" : false,
+          "properties" : {
+            "group" : {
+              "type" : "string"
+            },
+            "id" : {
+              "type" : "string"
+            },
+            "label" : {
+              "type" : "string"
+            },
+            "rows" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "id", "label", "rows" ],
+          "type" : "object"
         },
         "path" : {
           "description" : "option of tree panels"
@@ -5305,7 +5645,9 @@
           "type" : "string"
         },
         "role" : {
-          "description" : "option of thread panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "root" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
@@ -5325,6 +5667,10 @@
         "section" : {
           "description" : "The id of one of layout.sections this panel sits in",
           "type" : "string"
+        },
+        "select" : {
+          "const" : "multi",
+          "description" : "multi: the reader may select several rows (table, grid and live panels; language 1.3)"
         },
         "series" : {
           "description" : "The series: { label, value, tone }",
@@ -5377,22 +5723,81 @@
           "description" : "option of chart panels"
         },
         "stages" : {
-          "description" : "option of board panels"
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "label" : {
+                "type" : "string"
+              },
+              "value" : {
+                "type" : [ "string", "number", "boolean" ]
+              }
+            },
+            "required" : [ "value" ],
+            "type" : "object"
+          },
+          "maxItems" : 40,
+          "minItems" : 1,
+          "type" : "array"
         },
         "start" : {
-          "description" : "option of spans panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "state" : {
-          "description" : "option of thread panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "states" : {
-          "description" : "option of thread panels"
+          "additionalProperties" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "label" : {
+                "type" : "string"
+              },
+              "tone" : {
+                "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+              }
+            },
+            "required" : [ "label" ],
+            "type" : "object"
+          },
+          "propertyNames" : {
+            "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+            "type" : "string"
+          },
+          "type" : "object"
         },
         "status" : {
           "description" : "option of timeline panels"
         },
         "statuses" : {
-          "description" : "option of sequence panels"
+          "additionalProperties" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "end" : {
+                "enum" : [ "arrow", "bar", "none" ]
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "line" : {
+                "enum" : [ "solid", "dashed", "dotted" ]
+              },
+              "tone" : {
+                "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+              }
+            },
+            "required" : [ "label" ],
+            "type" : "object"
+          },
+          "propertyNames" : {
+            "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+            "type" : "string"
+          },
+          "type" : "object"
         },
         "step" : {
           "description" : "option of line panels"
@@ -5411,14 +5816,18 @@
           "description" : "option of markdown panels"
         },
         "thread" : {
-          "description" : "option of thread panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "title" : {
           "description" : "The panel's heading (may hold ${…})",
           "type" : "string"
         },
         "to" : {
-          "description" : "option of sequence panels"
+          "description" : "A field name of the rows",
+          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "type" : "string"
         },
         "tone" : {
           "description" : "Colours the value",
@@ -5426,7 +5835,14 @@
           "type" : "string"
         },
         "tones" : {
-          "description" : "option of spans panels"
+          "additionalProperties" : {
+            "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+          },
+          "propertyNames" : {
+            "pattern" : "^[A-Za-z0-9_-]{1,64}$",
+            "type" : "string"
+          },
+          "type" : "object"
         },
         "top" : {
           "description" : "option of chart panels"
@@ -5766,6 +6182,47 @@
   "$id" : "https://ajsinha.github.io/drishti-rachana/spec/1/sutra.schema.json",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
+  "allOf" : [ {
+    "else" : {
+      "properties" : {
+        "panels" : {
+          "items" : {
+            "not" : {
+              "anyOf" : [ {
+                "properties" : {
+                  "kind" : {
+                    "enum" : [ "spans", "sequence", "thread", "board" ]
+                  }
+                },
+                "required" : [ "kind" ]
+              }, {
+                "required" : [ "load" ]
+              }, {
+                "required" : [ "select" ]
+              }, {
+                "properties" : {
+                  "actions" : {
+                    "contains" : {
+                      "required" : [ "bulk" ]
+                    }
+                  }
+                },
+                "required" : [ "actions" ]
+              } ]
+            }
+          }
+        }
+      }
+    },
+    "if" : {
+      "properties" : {
+        "rachana" : {
+          "enum" : [ 1.3, "1.3" ]
+        }
+      },
+      "required" : [ "rachana" ]
+    }
+  } ],
   "description" : "A Sutra: how entities of a kind are laid out. One YAML document per file (<name>.v<N>.sutra.yaml).",
   "properties" : {
     "controls" : {

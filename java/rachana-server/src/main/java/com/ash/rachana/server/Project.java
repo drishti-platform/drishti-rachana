@@ -70,10 +70,16 @@ final class Project {
 
     private final ServerConfig.Project config;
     private final List<Path> extra;
+    private final com.ash.rachana.lib.Library.Trust trust;
     private final Log log;
     private volatile State state;
 
     Project(ServerConfig.Project config, List<Path> extra, Log log) {
+        this(config, extra, com.ash.rachana.lib.TrustSettings.NONE, log);
+    }
+
+    Project(ServerConfig.Project config, List<Path> extra, com.ash.rachana.lib.TrustSettings settings, Log log) {
+        this.trust = settings.trust();
         this.config = config;
         this.extra = List.copyOf(extra);
         this.log = log;
@@ -154,7 +160,7 @@ final class Project {
             l.files().forEach((n, b) -> files.put("rachana_libs/" + l.name() + "/" + n, b));
             bundles.add(LibraryBundle.ofBytes(l.name(), l.files(), l.source()));
         }
-        Rachana rachana = Rachana.core().language(config.level()).libraries(LibrarySet.of(LibraryResolver.of(bundles)));
+        Rachana rachana = Rachana.core().language(config.level()).libraries(LibrarySet.of(LibraryResolver.of(bundles)).trusting(trust));
         Map<String, Sutra> sutras = new TreeMap<>();
         Path dir = sutraDir();
         List<Path> found = new ArrayList<>();
@@ -204,7 +210,8 @@ final class Project {
         for (Path p : extra) {
             found.addAll(find(p, problems));
         }
-        found.addAll(bundled(problems));
+        found = trusted(found, problems);                          // libraries.trusted-publishers, libraries.require-signed: the project's and the configured ones
+        found.addAll(bundled(problems));                           // the product's own: integrity is the jar's
         Map<String, Library> seen = new LinkedHashMap<>();
         Set<String> refused = new LinkedHashSet<>();
         for (Library l : found) {
@@ -222,6 +229,24 @@ final class Project {
             }
         }
         return new ArrayList<>(seen.values());
+    }
+
+    /** The libraries the host's trust list accepts; one it refuses is a problem (RCH-2113) and is not served. */
+    private List<Library> trusted(List<Library> found, List<String> problems) {
+        if (trust == com.ash.rachana.lib.Library.Trust.NONE) {
+            return found;
+        }
+        List<Library> out = new ArrayList<>();
+        for (Library l : found) {
+            try {
+                com.ash.rachana.lib.Library.load(LibraryBundle.ofBytes(l.name(), l.files(), l.source()), trust);
+                out.add(l);
+            } catch (SutraException e) {
+                problems.add("library " + l.name() + " (" + l.source() + ") is refused by the host's trust list: "
+                        + e.problems().stream().map(SutraProblem::toString).collect(java.util.stream.Collectors.joining("; ")));
+            }
+        }
+        return out;
     }
 
     /** Every library a path offers: itself when it is one, else each child folder or {@code .rlib} that is one. */

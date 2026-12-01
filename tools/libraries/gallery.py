@@ -42,8 +42,14 @@ def exports(lib: Path):
     return manifest, manifest.get("exports", {}).get("fragments", [])
 
 
+PAGE_LEVEL = "1.2"      # the language level of the page being built (a fragment page reads at its library's level)
+
+
 def table(title, rows, columns, span=12):
-    """A core/data-table use over inline rows: columns is [(label, field, fmt?)]."""
+    """A core/data-table use over inline rows: columns is [(label, field, fmt?)]; a plain table panel on a page above 1.2 (a Sutra uses fragments of its own level only)."""
+    if PAGE_LEVEL != "1.2":
+        return {"id": re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"), "kind": "table", "title": title, "rows": rows, "search": False,
+                "columns": [{"label": l, "bind": f"@.{f}"} for l, f in columns]}
     return {"use": "core/data-table@1", "as": re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"),
             "with": {"title": title, "search": False,
                      "rows": rows, "columns": [{"label": l, "bind": f"@.{f}"} for l, f in columns]}}
@@ -54,6 +60,8 @@ def fmt_default(v):
 
 
 def page(lib_name, manifest, frag, example_text):
+    global PAGE_LEVEL
+    PAGE_LEVEL = (manifest.get("needs") or {}).get("language", "1.2")
     """The Sutra of one fragment's page."""
     name = frag["name"]
     ex = yaml.load(example_text, Loader=Yaml12)
@@ -96,7 +104,7 @@ def page(lib_name, manifest, frag, example_text):
     panels.append({"id": "g-source-head", "kind": "markdown", "text": f"**Example source** (`{lib_name}/examples/{name}.sutra.yaml`)"})
     panels.append(table("Example source", "$.g_source", [("Line", "line"), ("Text", "text")]))
     libs = sorted(set((ex.get("libraries") or []) + ["core@1", f"{lib_name}@{manifest['version'].split('.')[0]}"]))
-    out = {"rachana": "1.2", "sutra": f"gallery-{name}", "version": 1, "libraries": libs,
+    out = {"rachana": (manifest.get("needs") or {}).get("language", "1.2"), "sutra": f"gallery-{name}", "version": 1, "libraries": libs,
            "title": {"id": f"'{lib_name}/{name}'"}, "data": data, "panels": panels}
     for k, v in ex.items():
         if k not in out and k not in ("sutra",):

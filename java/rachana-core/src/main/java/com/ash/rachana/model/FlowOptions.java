@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * which are field names, which are shaped values (a list of figures, a word map, a second dataset), and the words they take. The names
  * of the fields themselves are checked against the rows at bind (RCH-2029). Static, stateless.
  */
-final class FlowOptions {
+public final class FlowOptions {
 
     private static final Pattern FIELD = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Pattern WORD = Pattern.compile("[A-Za-z0-9_-]{1,64}");
@@ -27,7 +27,7 @@ final class FlowOptions {
 
     private FlowOptions() {}
 
-    static boolean is(PanelKind kind) {
+    public static boolean is(PanelKind kind) {
         return kind == PanelKind.SPANS || kind == PanelKind.SEQUENCE || kind == PanelKind.THREAD || kind == PanelKind.BOARD;
     }
 
@@ -140,5 +140,51 @@ final class FlowOptions {
             }
         }
         return Optional.empty();
+    }
+
+    /** The JSON Schema of a flow kind's option, or null when the option is a plain word, a number or an expression (the schema generator). */
+    public static java.util.Map<String, Object> schema(String option) {
+        if (FIELDS.contains(option)) {
+            return Ordered.map("type", "string", "pattern", "^" + FIELD.pattern() + "$", "description", "A field name of the rows");
+        }
+        java.util.Map<String, Object> word = Ordered.map("type", "string", "pattern", "^" + WORD.pattern() + "$");
+        java.util.Map<String, Object> label = Ordered.map("type", "string");
+        switch (option) {
+            case "chips":
+                return Ordered.map("oneOf", List.of(Ordered.map("type", "string", "pattern", "^" + FIELD.pattern() + "$"),
+                        Ordered.map("type", "array", "minItems", 1, "items", Ordered.map("type", "string", "pattern", "^" + FIELD.pattern() + "$"))));
+            case "measures":
+                return Ordered.map("type", "array", "minItems", 1, "maxItems", 8, "items", Ordered.map("type", "object", "required", List.of("field"),
+                        "additionalProperties", false, "properties", Ordered.map("field", Ordered.map("type", "string", "pattern", "^" + FIELD.pattern() + "$"),
+                                "label", label, "fmt", label, "additive", Ordered.map("type", "boolean"))));
+            case "tones":
+                return Ordered.map("type", "object", "propertyNames", word, "additionalProperties", Ordered.map("enum", List.copyOf(TONES)));
+            case "statuses":
+            case "states": {
+                boolean sequence = option.equals("statuses");
+                java.util.Map<String, Object> props = new java.util.LinkedHashMap<>(Ordered.map("label", label, "tone", Ordered.map("enum", List.copyOf(TONES))));
+                if (sequence) {
+                    props.put("line", Ordered.map("enum", List.copyOf(LINES)));
+                    props.put("end", Ordered.map("enum", List.copyOf(ENDS)));
+                }
+                return Ordered.map("type", "object", "propertyNames", word, "additionalProperties", Ordered.map("type", "object", "required", List.of("label"),
+                        "additionalProperties", false, "properties", props));
+            }
+            case "stages":
+                return Ordered.map("type", "array", "minItems", 1, "maxItems", 40, "items", Ordered.map("type", "object", "required", List.of("value"),
+                        "additionalProperties", false, "properties", Ordered.map("value", Ordered.map("type", List.of("string", "number", "boolean")), "label", label)));
+            case "participants":
+                return second(List.of("rows", "id", "label"), List.of("rows", "id", "label", "group"));
+            case "counts":
+                return second(List.of("rows", "column", "count"), List.of("rows", "column", "count", "lane"));
+            default:
+                return null;
+        }
+    }
+
+    private static java.util.Map<String, Object> second(List<String> required, List<String> all) {
+        java.util.Map<String, Object> props = new java.util.LinkedHashMap<>();
+        all.forEach(k -> props.put(k, Ordered.map("type", "string")));
+        return Ordered.map("type", "object", "required", required, "additionalProperties", false, "properties", props);
     }
 }

@@ -12,7 +12,6 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Signature;
 import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
 import java.util.HexFormat;
 
 /**
@@ -58,17 +57,7 @@ public final class Ed25519 implements SignatureVerifier {
 
     @Override
     public boolean verify(String publicKey, byte[] message, byte[] signature) {
-        if (publicKey == null || !publicKey.matches("ed25519:[0-9a-f]{64}") || signature == null || signature.length != 64) {
-            return false;
-        }
-        try {
-            Signature s = Signature.getInstance("Ed25519");
-            s.initVerify(KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(concat(X509, HEX.parseHex(publicKey.substring(8))))));
-            s.update(message);
-            return s.verify(signature);
-        } catch (GeneralSecurityException e) {
-            return false;
-        }
+        return com.ash.rachana.lib.Ed25519Verifier.VERIFIER.verify(publicKey, message, signature);     // the one verifier lives in Core
     }
 
     private static byte[] tail(byte[] encoded) {

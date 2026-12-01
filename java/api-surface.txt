@@ -395,6 +395,7 @@
 [experimental] class public final class com.ash.rachana.format.ListValues
 [experimental] class public final class com.ash.rachana.format.Tones
 [experimental] class public final class com.ash.rachana.format.WorldRegions
+[experimental] class public final class com.ash.rachana.lib.Ed25519Verifier
 [experimental] class public final class com.ash.rachana.lib.LibraryExports
 [experimental] class public final class com.ash.rachana.lib.LibraryLock
 [experimental] class public final class com.ash.rachana.lib.Rlib
@@ -406,6 +407,7 @@
 [experimental] class public final class com.ash.rachana.live.PollingDiff
 [experimental] class public final class com.ash.rachana.model.ControlRules
 [experimental] class public final class com.ash.rachana.model.Effects
+[experimental] class public final class com.ash.rachana.model.FlowOptions
 [experimental] class public final class com.ash.rachana.model.FormExpr
 [experimental] class public final class com.ash.rachana.model.ModelVersion
 [experimental] class public final class com.ash.rachana.model.Ordered
@@ -491,6 +493,7 @@
 [experimental] class public final record com.ash.rachana.format.FormatSpec
 [experimental] class public final record com.ash.rachana.lib.LibraryBundle
 [experimental] class public final record com.ash.rachana.lib.LibraryRef
+[experimental] class public final record com.ash.rachana.lib.TrustSettings
 [experimental] class public final record com.ash.rachana.live.spi.Change
 [experimental] class public final record com.ash.rachana.live.spi.ReaderView
 [experimental] class public final record com.ash.rachana.model.Column
@@ -2439,6 +2442,8 @@
 [experimental] com.ash.rachana.format.WorldRegions :: public java.util.Optional<java.lang.String> com.ash.rachana.format.WorldRegions.regionOf(java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.format.WorldRegions :: public java.util.Optional<java.lang.String> com.ash.rachana.format.WorldRegions.subRegionOf(java.lang.String)
 [experimental] com.ash.rachana.format.WorldRegions :: public static com.ash.rachana.format.WorldRegions com.ash.rachana.format.WorldRegions.load()
+[experimental] com.ash.rachana.lib.Ed25519Verifier :: public boolean com.ash.rachana.lib.Ed25519Verifier.verify(java.lang.String,byte[],byte[])
+[experimental] com.ash.rachana.lib.Ed25519Verifier :: public static final com.ash.rachana.lib.Ed25519Verifier com.ash.rachana.lib.Ed25519Verifier.VERIFIER
 [experimental] com.ash.rachana.lib.LibraryBundle :: public byte[] com.ash.rachana.lib.LibraryBundle.archive()
 [experimental] com.ash.rachana.lib.LibraryBundle :: public com.ash.rachana.lib.LibraryBundle(java.lang.String,java.util.Map<java.lang.String, byte[]>,java.lang.String)
 [experimental] com.ash.rachana.lib.LibraryBundle :: public final boolean com.ash.rachana.lib.LibraryBundle.equals(java.lang.Object)
@@ -2490,6 +2495,14 @@
 [experimental] com.ash.rachana.lib.Sha384 :: public static byte[] com.ash.rachana.lib.Sha384.digest(byte[])
 [experimental] com.ash.rachana.lib.Sha384 :: public static java.lang.String com.ash.rachana.lib.Sha384.hex(byte[])
 [experimental] com.ash.rachana.lib.SignatureVerifier :: public abstract boolean com.ash.rachana.lib.SignatureVerifier.verify(java.lang.String,byte[],byte[])
+[experimental] com.ash.rachana.lib.TrustSettings :: public boolean com.ash.rachana.lib.TrustSettings.requireSigned()
+[experimental] com.ash.rachana.lib.TrustSettings :: public com.ash.rachana.lib.Library$Trust com.ash.rachana.lib.TrustSettings.trust()
+[experimental] com.ash.rachana.lib.TrustSettings :: public com.ash.rachana.lib.TrustSettings(java.util.List<java.lang.String>,boolean)
+[experimental] com.ash.rachana.lib.TrustSettings :: public final boolean com.ash.rachana.lib.TrustSettings.equals(java.lang.Object)
+[experimental] com.ash.rachana.lib.TrustSettings :: public final int com.ash.rachana.lib.TrustSettings.hashCode()
+[experimental] com.ash.rachana.lib.TrustSettings :: public final java.lang.String com.ash.rachana.lib.TrustSettings.toString()
+[experimental] com.ash.rachana.lib.TrustSettings :: public java.util.List<java.lang.String> com.ash.rachana.lib.TrustSettings.trustedPublishers()
+[experimental] com.ash.rachana.lib.TrustSettings :: public static final com.ash.rachana.lib.TrustSettings com.ash.rachana.lib.TrustSettings.NONE
 [experimental] com.ash.rachana.live.FileOutboxStore :: public com.ash.rachana.live.FileOutboxStore(java.nio.file.Path,int) throws java.io.IOException
 [experimental] com.ash.rachana.live.FileOutboxStore :: public synchronized java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.live.FileOutboxStore.replay() throws java.io.IOException
 [experimental] com.ash.rachana.live.FileOutboxStore :: public synchronized void com.ash.rachana.live.FileOutboxStore.append(java.util.Map<java.lang.String, java.lang.Object>) throws java.io.IOException
@@ -2812,6 +2825,8 @@
 [experimental] com.ash.rachana.model.Effects$SetState :: public final java.lang.String com.ash.rachana.model.Effects$SetState.toString()
 [experimental] com.ash.rachana.model.Effects$SetState :: public java.lang.String com.ash.rachana.model.Effects$SetState.state()
 [experimental] com.ash.rachana.model.Effects$SetState :: public java.lang.String com.ash.rachana.model.Effects$SetState.to()
+[experimental] com.ash.rachana.model.FlowOptions :: public static boolean com.ash.rachana.model.FlowOptions.is(com.ash.rachana.model.PanelKind)
+[experimental] com.ash.rachana.model.FlowOptions :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.model.FlowOptions.schema(java.lang.String)
 [experimental] com.ash.rachana.model.Form :: public boolean com.ash.rachana.model.Form.editableBy(com.ash.rachana.model.Form$Field,java.util.List<java.lang.String>)
 [experimental] com.ash.rachana.model.Form :: public boolean com.ash.rachana.model.Form.enterableBy(com.ash.rachana.model.Form$Field,java.util.List<java.lang.String>)
 [experimental] com.ash.rachana.model.Form :: public com.ash.rachana.model.Form$Save com.ash.rachana.model.Form.save()
@@ -3676,6 +3691,7 @@
 [experimental] com.ash.rachana.server.RachanaServer :: public static com.ash.rachana.server.RachanaServer com.ash.rachana.server.RachanaServer.start(com.ash.rachana.server.ServerConfig,com.ash.rachana.server.Log) throws java.io.IOException,com.ash.rachana.server.ServerConfig$Invalid
 [experimental] com.ash.rachana.server.RachanaServer :: public static final java.lang.String com.ash.rachana.server.RachanaServer.DATA
 [experimental] com.ash.rachana.server.RachanaServer :: public void com.ash.rachana.server.RachanaServer.close()
+[experimental] com.ash.rachana.server.ServerConfig :: public com.ash.rachana.lib.TrustSettings com.ash.rachana.server.ServerConfig.libraryTrust()
 [experimental] com.ash.rachana.server.ServerConfig :: public com.ash.rachana.server.ServerConfig com.ash.rachana.server.ServerConfig.withPort(int)
 [experimental] com.ash.rachana.server.ServerConfig :: public com.ash.rachana.server.ServerConfig$Access com.ash.rachana.server.ServerConfig.access()
 [experimental] com.ash.rachana.server.ServerConfig :: public com.ash.rachana.server.ServerConfig$Approvals com.ash.rachana.server.ServerConfig.approvals()

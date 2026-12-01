@@ -105,6 +105,17 @@ public final class RachanaSchema {
         p.put("keys", Ordered.map("type", "object", "properties", keys, "additionalProperties", false,
                 "description", "Function keys: link(…) to open an entity, impact (F8), raw (F9)"));
         s.put("properties", withKeys(p, grammar));
+        if (grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.3")) {
+            // SPEC 2.1 rule 4: a Sutra that does not declare 1.3 may not use what 1.3 brought: the four kinds, load, select and bulk
+            java.util.List<Object> later = new ArrayList<>();
+            later.add(Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("enum", List.of("spans", "sequence", "thread", "board")))));
+            later.add(Map.of("required", List.of("load")));
+            later.add(Map.of("required", List.of("select")));
+            later.add(Ordered.map("required", List.of(com.ash.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.rachana.model.Effects.ACTIONS,
+                    Ordered.map("contains", Ordered.map("required", List.of("bulk"))))));
+            s.put("allOf", List.of(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.3"), "1.3")))),
+                    "else", Ordered.map("properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later))))))));
+        }
         Map<String, Object> panel = panel(formats, grammar);
         panel.put("x-rachana-use", Map.of("$ref", "#/$defs/use"));    // an item with `use:` is a shared block's use, not a panel
         Map<String, Object> defs = new LinkedHashMap<>(Ordered.map("panel", panel, "column", column(formats), "use", use()));
@@ -339,6 +350,11 @@ public final class RachanaSchema {
                             "id", Map.of("type", "string"), "label", Map.of("type", "string"), "tone", Map.of("type", "string"), "confirm", Map.of("type", List.of("string", "boolean")),
                             "requires", Map.of("type", "string"), "bulk", Map.of("type", "boolean"), "do", Ordered.map("type", "array", "items", Map.of("type", "object"))))));
         }
+        boolean level13 = grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.3");
+        if (level13) {                                      // language 1.3: a lazy panel and several selected rows (table, grid and live only: below)
+            common.put("load", Ordered.map("const", "visible", "description", "visible: the panel's data is read when it is first on screen (language 1.3)"));
+            common.put("select", Ordered.map("const", "multi", "description", "multi: the reader may select several rows (table, grid and live panels; language 1.3)"));
+        }
         common.put("refresh", refreshSchema("Fetch this panel again on an interval; the reader may slow it down or pause it, never speed it up"));
         common.put("infer", Ordered.map("type", "boolean", "description", "Let inference fill the columns"));
         common.put("where", text(EL + " that must be true for a row to be shown (it may read ctl.<id>)"));
@@ -420,13 +436,27 @@ public final class RachanaSchema {
                 props.put("panels", common.get("panels"));
             }
             // the options as THIS kind takes them (one name can mean different things on two kinds, so the shared definition above stays loose)
-            perKind.add(Ordered.map("if", Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("const", k.id()))),
-                    "then", Ordered.map("required", List.copyOf(k.required()), "x-rachana-options", List.copyOf(opts), "properties", props)));
+            if (level13 && k != PanelKind.TABLE && k != PanelKind.GRID && k != PanelKind.LIVE) {
+                props.put("select", Boolean.FALSE);          // several selected rows: table, grid and live panels only
+            }
+            Map<String, Object> then = new LinkedHashMap<>(Ordered.map("required", List.copyOf(k.required()), "x-rachana-options", List.copyOf(opts), "properties", props));
+            if (com.ash.rachana.model.FlowOptions.is(k)) {     // the new kinds are closed: a word they do not take is refused
+                java.util.Set<String> known = new TreeSet<>(common.keySet());
+                known.addAll(opts);
+                known.addAll(List.of("where", "when", "on-select", "emits", "waits", "children", "source"));
+                then.put("propertyNames", Ordered.map("enum", List.copyOf(known)));
+            }
+            perKind.add(Ordered.map("if", Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("const", k.id()))), "then", then));
         }
         Map<String, Object> panel = new LinkedHashMap<>();
         panel.put("type", "object");
         panel.put("required", List.of("kind"));
         panel.put("properties", allOptions);
+        if (level13) {                                          // a bulk action acts on a selection
+            perKind.add(Ordered.map("if", Ordered.map("required", List.of(com.ash.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.rachana.model.Effects.ACTIONS,
+                    Ordered.map("contains", Ordered.map("required", List.of("bulk"), "properties", Map.of("bulk", Map.of("const", true)))))),
+                    "then", Ordered.map("required", List.of("select"), "properties", Map.of("select", Map.of("const", "multi")))));
+        }
         panel.put("allOf", perKind);
         return panel;
     }
@@ -436,6 +466,9 @@ public final class RachanaSchema {
      * markers), else free text.
      */
     private static Map<String, Object> kindOption(PanelKind k, String o) {
+        if (com.ash.rachana.model.FlowOptions.is(k) && com.ash.rachana.model.FlowOptions.schema(o) != null) {     // language 1.3
+            return com.ash.rachana.model.FlowOptions.schema(o);
+        }
         if (k == PanelKind.PIVOT && o.equals("agg")) {
             return Ordered.map("type", "string", "enum", com.ash.rachana.model.PanelOptions.AGGREGATIONS,
                     "description", "How the pivot combines the values of a cell (default sum)");

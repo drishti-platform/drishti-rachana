@@ -127,6 +127,7 @@ public final class ServerConfig {
     private final Http http;
     private final Project project;
     private final List<Path> libraries;
+    private final com.ash.rachana.lib.TrustSettings libraryTrust;
     private final Path runtime;
     private final List<Path> drivers;
     private final Map<String, Table> tables;
@@ -136,8 +137,8 @@ public final class ServerConfig {
     private final Map<String, FileWrite> fileWrites;
     private final Approvals approvals;
 
-    private ServerConfig(Path file, Http http, Project project, List<Path> libraries, Path runtime, List<Path> drivers, Map<String, Table> tables,
-            Auth auth, Access access, Edits edits, Map<String, FileWrite> fileWrites, Approvals approvals) {
+    private ServerConfig(Path file, Http http, Project project, List<Path> libraries, com.ash.rachana.lib.TrustSettings libraryTrust, Path runtime, List<Path> drivers,
+            Map<String, Table> tables, Auth auth, Access access, Edits edits, Map<String, FileWrite> fileWrites, Approvals approvals) {
         this.edits = edits;
         this.fileWrites = fileWrites;
         this.approvals = approvals;
@@ -145,6 +146,7 @@ public final class ServerConfig {
         this.http = http;
         this.project = project;
         this.libraries = libraries;
+        this.libraryTrust = libraryTrust;
         this.runtime = runtime;
         this.drivers = drivers;
         this.tables = tables;
@@ -167,6 +169,11 @@ public final class ServerConfig {
     /** More library folders or {@code .rlib} files, beside the project's {@code rachana_libs/} and the bundled ones. */
     public List<Path> libraries() {
         return libraries;
+    }
+
+    /** {@code libraries.trusted-publishers} and {@code libraries.require-signed}: whom the host trusts to sign a library, and whether a signature is required. */
+    public com.ash.rachana.lib.TrustSettings libraryTrust() {
+        return libraryTrust;
     }
 
     /** The runtime bundle to serve instead of the jar's, or null. */
@@ -209,7 +216,7 @@ public final class ServerConfig {
     /** The same configuration on another port (0: any free one). */
     public ServerConfig withPort(int port) {
         Http h = new Http(http.bind(), port, http.origins(), http.cookieSecure(), http.sessionIdleMs(), http.sessionMaxMs(), http.maxBody());
-        return new ServerConfig(file, h, project, libraries, runtime, drivers, tables, auth, access, edits, fileWrites, approvals);
+        return new ServerConfig(file, h, project, libraries, libraryTrust, runtime, drivers, tables, auth, access, edits, fileWrites, approvals);
     }
 
     /** Reads and checks a configuration file. */
@@ -266,8 +273,27 @@ public final class ServerConfig {
         Project project = new Project(projectDir, level, r.bool(p.getOrDefault("watch", true), "project.watch"));
 
         List<Path> libraries = new ArrayList<>();
-        for (Object l : r.list(m.get("libraries"), "libraries")) {
+        Object libs = m.get("libraries");
+        List<String> publishers = new ArrayList<>();
+        boolean requireSigned = false;
+        if (libs instanceof Map<?, ?>) {                      // { paths: [..], trusted-publishers: [..], require-signed: true }
+            Map<String, Object> lm = r.map(libs, "libraries");
+            r.keys(lm, "libraries", "paths", "trusted-publishers", "require-signed");
+            libs = lm.get("paths");
+            for (Object k : r.list(lm.get("trusted-publishers"), "libraries.trusted-publishers")) {
+                publishers.add(String.valueOf(k));
+            }
+            requireSigned = r.bool(lm.getOrDefault("require-signed", false), "libraries.require-signed");
+        }
+        for (Object l : r.list(libs, "libraries")) {
             libraries.add(r.path(l, "libraries", true));
+        }
+        com.ash.rachana.lib.TrustSettings libraryTrust;
+        try {
+            libraryTrust = new com.ash.rachana.lib.TrustSettings(publishers, requireSigned);
+        } catch (IllegalArgumentException e) {
+            r.problem("libraries.trusted-publishers: " + e.getMessage());
+            libraryTrust = com.ash.rachana.lib.TrustSettings.NONE;
         }
         Map<String, Object> a = r.map(m.get("assets"), "assets");
         r.keys(a, "assets", "runtime");
@@ -384,7 +410,7 @@ public final class ServerConfig {
         if (!r.problems.isEmpty()) {
             throw new Invalid(r.problems);
         }
-        return new ServerConfig(file, http, project, List.copyOf(libraries), runtime, List.copyOf(drivers), tables, auth, access, edits,
+        return new ServerConfig(file, http, project, List.copyOf(libraries), libraryTrust, runtime, List.copyOf(drivers), tables, auth, access, edits,
                 Ordered.copy(r.fileWrites), new Approvals(List.copyOf(hold), Ordered.copy(approve)));
     }
 
