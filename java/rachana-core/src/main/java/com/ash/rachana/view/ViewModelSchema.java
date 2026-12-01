@@ -41,7 +41,11 @@ public final class ViewModelSchema {
             "TreemapCell.tone", "Bullet.tone", "Band.tone");
 
     /** Fields the server always sends although the record would let them be left out. */
-    static final Map<String, List<String>> REQUIRED = Ordered.map("ViewModel", List.of("ref", "title", "strip", "panels", "keys", "provenance", "timings", "contract"), "PanelView", List.of("id", "kind"), "Ref", List.of("kind", "id"), "LinkView", List.of("kind", "id"), "Patch", List.of("op"), "DataField", List.of("name"), "Grid", List.of("dataset"), "GridColumn", List.of("field"), "SortKey", List.of("field"), "Measure", List.of("field"), "Tree", List.of("dataset", "node"), "DataChart", List.of("dataset", "type"), "LiveRef", List.of("table"), "Treemap", List.of("cells"), "TreemapCell", List.of("label", "value", "text"), "Bullet", List.of("text", "min", "max", "bands", "tone"), "Masked", List.of("$masked"), "Notice", List.of("id", "text"));
+    static final Map<String, List<String>> REQUIRED = Ordered.map("ViewModel", List.of("ref", "title", "strip", "panels", "keys", "provenance", "timings", "contract"), "PanelView", List.of("id", "kind"), "Ref", List.of("kind", "id"), "LinkView", List.of("kind", "id"), "Patch", List.of("op"), "DataField", List.of("name"), "Grid", List.of("dataset"), "GridColumn", List.of("field"), "SortKey", List.of("field"), "Measure", List.of("field"), "Tree", List.of("dataset", "node"), "DataChart", List.of("dataset", "type"), "LiveRef", List.of("table"), "Treemap", List.of("cells"), "TreemapCell", List.of("label", "value", "text"), "Bullet", List.of("text", "min", "max", "bands", "tone"), "Masked", List.of("$masked"), "Notice", List.of("id", "text"), "SpansData", List.of("dataset", "id", "start", "label"),
+            "SpanMeasure", List.of("field"), "SequenceData", List.of("dataset", "id", "from", "at", "label"), "Participants", List.of("dataset", "id", "label"),
+            "WordStyle", List.of("label"), "ThreadData", List.of("dataset", "id", "author", "at", "body"), "ThreadState", List.of("label"),
+            "BoardData", List.of("dataset", "id", "column", "title", "columns"), "BoardColumn", List.of("value"),
+            "BoardCounts", List.of("dataset", "column", "count"));
 
     /** The word of a mask reason or a notice's id (the Data Protocol's reason word): letters, digits, {@code _} and {@code -}, 1 to 64 characters. */
     static final String WORD = "^[A-Za-z0-9_-]{1,64}$";
@@ -88,6 +92,10 @@ public final class ViewModelSchema {
         m.put("live", PanelData.Grid.class);                  // contract 1.2: a grid over a live table
         m.put("treemap", PanelData.Treemap.class);
         m.put("bullet", PanelData.Bullet.class);
+        m.put("spans", PanelData.SpansData.class);            // contract 1.4
+        m.put("sequence", PanelData.SequenceData.class);
+        m.put("thread", PanelData.ThreadData.class);
+        m.put("board", PanelData.BoardData.class);
         return java.util.Collections.unmodifiableMap(m);
     }
 

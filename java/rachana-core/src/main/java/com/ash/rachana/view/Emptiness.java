@@ -45,6 +45,10 @@ public final class Emptiness {
             case PanelData.Grid g -> false;              // a dataset's panels: the binder says empty from the dataset's rows
             case PanelData.Tree t -> false;
             case PanelData.DataChart c -> false;
+            case PanelData.SpansData sp -> false;         // contract 1.4: dataset kinds, empty from the dataset
+            case PanelData.SequenceData sq -> false;
+            case PanelData.ThreadData th -> false;
+            case PanelData.BoardData bd -> false;
             case PanelData.FormPanel f -> false;        // a form is never empty: its fields are there to fill
         };
     }

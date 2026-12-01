@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/flow-kinds
+since: "1.3"
+profile: core
+verified: false
+description: >-
+  The options of the kinds spans, sequence, thread and board (level 1.3, SPEC 2.3 "Since 1.3"): required ones (RCH-2022), unknown ones
+  (RCH-2023), field names, shaped values (RCH-2029) and the words the options take.
+cases:
+  - id: a-span-needs-its-fields
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: s, kind: spans, rows: $.jobs, label: name }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "'spans' panel 's' needs option 'rowKey'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 52, "offset": 117}}}, {"code": "RCH-2022", "severity": "error", "message": "'spans' panel 's' needs option 'start'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 52, "offset": 117}}}]}
+
+  - id: an-unknown-option-is-refused
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: thread, rows: $.m, rowKey: id, author: who, at: when, message: text, colour: red }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "option 'colour' is not valid for 'thread' panels", "path": "/panels/0/colour", "range": {"start": {"line": 6, "column": 97, "offset": 162}, "end": {"line": 6, "column": 100, "offset": 165}}}]}
+
+  - id: a-field-is-a-field-name
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: s, kind: spans, rows: $.jobs, rowKey: id, label: "@.name", start: begin }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'label' of 'spans' panels is a field name of the rows (such as status), not '@.name'", "path": "/panels/0/label", "range": {"start": {"line": 6, "column": 60, "offset": 125}, "end": {"line": 6, "column": 68, "offset": 133}}}]}
+
+  - id: a-mode-is-one-of-its-words
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: s, kind: spans, rows: $.jobs, rowKey: id, label: name, start: begin, mode: radial }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'mode' of 'spans' panels must be one of tree, gantt, timeline, not 'radial'", "path": "/panels/0/mode", "range": {"start": {"line": 6, "column": 86, "offset": 151}, "end": {"line": 6, "column": 92, "offset": 157}}}]}
+
+  - id: a-board-takes-stages-with-values
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: b, kind: board, rows: $.cards, rowKey: id, column: stage, card: name, stages: [ { label: To do } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'stages' of 'board' panels takes items { value, label }, not '{label=To do}'", "path": "/panels/0/stages", "range": {"start": {"line": 6, "column": 89, "offset": 154}, "end": {"line": 6, "column": 105, "offset": 170}}}]}
+
+  - id: a-second-dataset-needs-its-rows
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: q, kind: sequence, rows: $.calls, rowKey: id, from: a, at: t, label: x, participants: { id: id, label: title } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'participants' of 'sequence' panels is { rows, id, label } (and group if you like): rows names an entry of data: ($.entry), the others field names of its rows, not '{id=id, label=title}'", "path": "/panels/0/participants", "range": {"start": {"line": 6, "column": 97, "offset": 162}, "end": {"line": 6, "column": 119, "offset": 184}}}]}
+
+  - id: a-tone-is-a-tone
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: s, kind: spans, rows: $.jobs, rowKey: id, label: name, start: begin, tones: { ok: green } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'tones' of 'spans' panels gives 'ok' the tone 'green'; a tone is one of pos, neg, link, accent, ok, warn, bad, muted, inactive", "path": "/panels/0/tones", "range": {"start": {"line": 6, "column": 87, "offset": 152}, "end": {"line": 6, "column": 98, "offset": 163}}}]}
+
+  - id: a-status-style-has-a-line-of-the-three
+    kind: problem
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: q, kind: sequence, rows: $.calls, rowKey: id, from: a, at: t, label: x, statuses: { ok: { label: OK, line: wavy } } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'statuses' of 'sequence' panels gives 'ok' a line of solid, dashed or dotted and an end of arrow, bar or none", "path": "/panels/0/statuses", "range": {"start": {"line": 6, "column": 93, "offset": 158}, "end": {"line": 6, "column": 122, "offset": 187}}}]}

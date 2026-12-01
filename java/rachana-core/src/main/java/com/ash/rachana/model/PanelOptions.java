@@ -61,6 +61,8 @@ public final class PanelOptions {
     public static final int MAX_BINS = 200;
 
     private static final Map<PanelKind, Map<String, List<String>>> CHOICES = Ordered.map(
+            PanelKind.SPANS, Map.of("mode", List.of("tree", "gantt", "timeline")), PanelKind.SEQUENCE, Map.of("axis", List.of("time", "ordinal")),
+            PanelKind.THREAD, Map.of("markup", List.of("plain", "basic")),
             PanelKind.PIVOT, Map.of("agg", AGGREGATIONS),
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
@@ -135,7 +137,13 @@ public final class PanelOptions {
             return Optional.of("option '" + option + "' of '" + kind.id() + "' panels must be one of " + String.join(", ", allowed)
                     + ", not '" + value + "'");
         }
-        if (kind == PanelKind.GRID || kind == PanelKind.TREE || kind == PanelKind.CHART || kind == PanelKind.LIVE) {
+        if (FlowOptions.is(kind)) {
+            Optional<String> flow = FlowOptions.problem(what, option, value);                 // language 1.3: field names and shaped values
+            if (flow.isPresent()) {
+                return flow;
+            }
+        }
+        if (kind == PanelKind.GRID || kind == PanelKind.TREE || kind == PanelKind.CHART || kind == PanelKind.LIVE || FlowOptions.is(kind)) {
             Optional<String> bad = datasetProblem(kind, what, option, value);
             if (bad.isPresent()) {
                 return bad;

@@ -41,7 +41,7 @@ final class SutraBuilder {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{1,63}");
     private static final Pattern FKEY = Pattern.compile("F([1-9]|1[0-2])");
     private static final int LANGUAGE = SutraParser.LANGUAGE;
-    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc",
+    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select",
             Panel.SPAN, Panel.HEIGHT, Panel.REQUIRES, com.ash.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.rachana.model.Form.KEY,
             ScreenPhone.KEY);
     private static final Set<String> STRIP = Ordered.set("label", "bind", "fmt", "tone", "emphasis");
@@ -538,6 +538,8 @@ final class SutraBuilder {
             }
         }
         if (kind != null) {
+            panelLoadAndSelect(m, kind, nested, options);
+            bulkActions(m, kind, options, nested);
             m.forEach((opt, val) -> {
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.rachana.model.Effects.ACTIONS.equals(opt)) {
@@ -584,6 +586,49 @@ final class SutraBuilder {
         }
         return new Panel(id, kind, text(m.get("title"), null), key, text(m.get("code"), null), area, bool(m.get("infer")),
                 columns, body, options, loc(n), parts, wiring);
+    }
+
+    /** The ones of a panel's {@code load} and {@code select} keys (level 1.3): {@code load: visible}, {@code select: multi}. */
+    private void panelLoadAndSelect(Map<String, PNode> m, PanelKind kind, boolean nested, Map<String, Object> options) {
+        for (String key : List.of("load", "select")) {
+            PNode v = m.get(key);
+            if (v == null) {
+                continue;
+            }
+            if (!SutraBlocks.atLeast(grammar.level(), "1.3")) {
+                problem("RCH-2008", "'" + key + "' on a panel needs Rachana 1.3; " + grammar.levelWords("1.3"), v);
+                continue;
+            }
+            String word = "load".equals(key) ? "visible" : "multi";
+            if (!(v.value() instanceof String t) || !word.equals(t)) {
+                problem("RCH-2029", "option '" + key + "' of a panel is '" + word + "', not '" + v.text() + "'", v);
+            } else if (nested) {
+                problem("RCH-2023", "a panel inside a tab cannot have '" + key + "'; put it on the tabs panel's own panel list", v);
+            } else if ("select".equals(key) && kind != PanelKind.TABLE && kind != PanelKind.GRID && kind != PanelKind.LIVE) {
+                problem("RCH-2023", "'select: multi' applies to table, grid and live panels, not '" + kind.id() + "'", v);
+            } else {
+                options.put(key, word);
+            }
+        }
+    }
+
+    /** A bulk action (level 1.3) acts on a selection: its panel says {@code select: multi}, and the level is 1.3. */
+    private void bulkActions(Map<String, PNode> m, PanelKind kind, Map<String, Object> options, boolean nested) {
+        PNode actions = m.get(com.ash.rachana.model.Effects.ACTIONS);
+        if (actions == null || !actions.isList() || nested) {
+            return;
+        }
+        for (PNode a : actions.list()) {
+            PNode bulk = a.isMap() ? a.map().get("bulk") : null;
+            if (bulk == null || !Boolean.TRUE.equals(bulk.value())) {
+                continue;
+            }
+            if (!SutraBlocks.atLeast(grammar.level(), "1.3")) {
+                problem("RCH-2008", "'bulk' on an action needs Rachana 1.3; " + grammar.levelWords("1.3"), bulk);
+            } else if (!"multi".equals(options.get("select")) && !"multi".equals(m.get("select") == null ? null : m.get("select").value())) {
+                problem("RCH-2023", "a bulk action needs 'select: multi' on its panel", bulk);
+            }
+        }
     }
 
     /**

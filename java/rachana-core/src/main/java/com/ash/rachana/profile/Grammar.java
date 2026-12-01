@@ -46,7 +46,7 @@ public final class Grammar {
     public static final String MAJOR_ONLY = LEVEL;
 
     /** The language levels this runtime implements, oldest first. */
-    public static final List<String> LEVELS = List.of(LEVEL);
+    public static final List<String> LEVELS = List.of(LEVEL, "1.3");
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a

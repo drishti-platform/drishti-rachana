@@ -69,10 +69,13 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.3";
+    public static final String NEWEST = "1.4";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
+
+    /** The panel kinds contract 1.4 adds. */
+    public static final List<String> KINDS_1_4 = List.of("spans", "sequence", "thread", "board");
 
     /** The panel kinds contract 1.2 adds. */
     public static final List<String> KINDS_1_2 = List.of("live", "treemap", "bullet");
@@ -120,6 +123,9 @@ public record ViewModel(
         if (maskReasons != null || asOf != null || historical || hasNotices(panels)) {   // contract 1.3: mask reasons, the point read, notices
             contract = raised(contract, 3);
         }
+        if (uses14(panels) || datasets != null && datasets.values().stream().anyMatch(d -> d != null && d.rdp() != null)) {                                                // contract 1.4: the flow kinds
+            contract = raised(contract, 4);
+        }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
         }
@@ -137,6 +143,18 @@ public record ViewModel(
     static String stamp(String given, List<PanelView> panels, Map<String, Dataset> datasets, List<StateView> state) {
         int needed = state != null && !state.isEmpty() || uses12(panels) ? 2 : datasets != null && !datasets.isEmpty() || uses11(panels) ? 1 : 0;
         return raised(given, needed);
+    }
+
+    /** Whether a panel is of a kind contract 1.4 adds (or holds one in a tab). */
+    private static boolean uses14(List<PanelView> panels) {
+        for (PanelView p : panels == null ? List.<PanelView>of() : panels) {
+            if (p != null && (KINDS_1_4.contains(p.kind()) || p.load() != null || p.select() != null
+                    || p.actions() != null && p.actions().stream().anyMatch(a -> Boolean.TRUE.equals(a.get("bulk"))) || p.data() instanceof PanelData.Tabs t && t.tabs() != null
+                    && t.tabs().stream().anyMatch(tab -> tab != null && uses14(tab.panels())))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether a panel, or a panel of a tab, carries notices (contract 1.3). */
@@ -585,7 +603,14 @@ public record ViewModel(
             String id, String kind, String title, String code, String key, String area, boolean inferred,
             String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
             Map<String, Object> form, PanelProvenance provenance, PanelCompute compute, List<Map<String, Object>> actions,
-            @Include(Include.Rule.NON_EMPTY) List<Notice> notices) {
+            @Include(Include.Rule.NON_EMPTY) List<Notice> notices, String load, String select) {
+
+        /** A panel without {@code load} and {@code select} (contract 1.4 adds them). */
+        public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
+                String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
+                Map<String, Object> form, PanelProvenance provenance, PanelCompute compute, List<Map<String, Object>> actions, List<Notice> notices) {
+            this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, null, null);
+        }
 
         /** A panel without notices (contract 1.3 adds them). */
         public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
@@ -598,9 +623,19 @@ public record ViewModel(
             notices = notices == null || notices.isEmpty() ? null : List.copyOf(notices);
         }
 
+        /** The same panel that reads its data when it is first on screen ({@code load: "visible"}, contract 1.4), or as the Sutra says (null). */
+        public PanelView withLoad(String next) {
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, next, select);
+        }
+
+        /** The same panel that lets the reader select several rows ({@code select: "multi"}, contract 1.4), or one (null). */
+        public PanelView withSelect(String next) {
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, next);
+        }
+
         /** The same panel with the notices on it (contract 1.3, PROTOCOL 11), or none (null). */
         public PanelView withNotices(List<Notice> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next, load, select);
         }
 
 
@@ -616,7 +651,7 @@ public record ViewModel(
 
         /** The same panel with the buttons of its header (contract 1.2), or none (null). */
         public PanelView withActions(List<Map<String, Object>> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices, load, select);
         }
 
         /** A panel whose source is not computed. */
@@ -628,7 +663,7 @@ public record ViewModel(
 
         /** The same panel with the state of its computed source (DATA_ARCHITECTURE.md › Reactive connectors, section 12.4), or none (null). */
         public PanelView withCompute(PanelCompute next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices, load, select);
         }
 
         /** A panel without a provenance of its own (it reads the page's record). */
@@ -640,7 +675,7 @@ public record ViewModel(
 
         /** The same panel with the provenance of its own {@code source:} (RACHANA_REFERENCE.md 9), or none (null). */
         public PanelView withProvenance(PanelProvenance next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices, load, select);
         }
 
         /** A panel without a form (RACHANA_REFERENCE.md 10). */
@@ -654,7 +689,7 @@ public record ViewModel(
          * the rules, the hints, the lookups' choices and, for a table, each row's values; null for none.
          */
         public PanelView withForm(Map<String, Object> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices, load, select);
         }
 
         /** A panel that does not refresh on its own. */
@@ -665,12 +700,12 @@ public record ViewModel(
 
         /** The same panel refreshing as the Sutra says ({@code refresh:}, RACHANA_REFERENCE.md 9), or not at all (null). */
         public PanelView withRefresh(RefreshView next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices, load, select);
         }
 
         /** The same panel showing {@code next} (a mask, a filter), everything else kept. */
         public PanelView withData(PanelData next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select);
         }
 
         /** A panel without Sutra Next wiring. */
@@ -681,7 +716,7 @@ public record ViewModel(
 
         /** The same panel with its wiring for the console. */
         public PanelView withWire(Wire next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices, load, select);
         }
 
         /** {@code denied} is set when the panel's {@code source} is an entity the caller may not open (no data, no error). */
@@ -717,7 +752,13 @@ public record ViewModel(
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
-            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live) {
+            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp) {
+
+        /** A dataset of contract 1.3 and before (no Data Protocol source, contract 1.4). */
+        public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
+                String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live) {
+            this(key, fields, values, rows, more, name, arrow, pages, server, live, null);
+        }
 
         /** A dataset of contract 1.1 (no live table). */
         public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
@@ -772,6 +813,13 @@ public record ViewModel(
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record ServerRef(String url) {}
+
+    /**
+     * Contract 1.4: a dataset the painter reads from a Data Protocol host itself ({@code rdpSource}): the table, an optional query document
+     * (PROTOCOL 6) and the base address of the host's resource when it is not the page's. The view carries no rows for it.
+     */
+    @Include(Include.Rule.NON_NULL)
+    public record RdpRef(String table, Map<String, Object> query, String base) {}
 
     /**
      * A live table of the Data Protocol (contract 1.2, PROTOCOL 16): the painter reads the first {@code window} rows of the query (the

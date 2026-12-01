@@ -31,14 +31,14 @@ public final class Cases {
     /** Builds the instance the cases run on: {@code profiles} as {@code core,drishti}; the format files as {@link #instance} reads them. */
     public static void init(String profileList, List<String> files) {
         profiles = profileList;
-        rachana = instance(profileList, files);
+        rachana = instance(profileList, files).language(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL);   // the newest level; each Sutra reads at its own
         formats = rachana.formats();
         EL = rachana.compiler();
     }
 
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
-        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.rachana.profile.Grammar.LEVEL + "\",\"profiles\":" + jsonList(profiles)
+        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles)
                 + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\"]}";
     }
 
@@ -291,7 +291,7 @@ public final class Cases {
 
     /** The language level a case runs at: the minor it was written for ({@code since}; SUTRA_EXPANSION 6.1 rule 2: a case pins its level). */
     static String level(Map<String, Object> c) {
-        return com.ash.rachana.profile.Grammar.LEVEL;        // Rachana 1.x reads one level; a case's since is its history only
+        return com.ash.rachana.profile.Grammar.DEFAULT_LEVEL;        // the newest level the runtime reads; a Sutra reads at the level it declares
     }
 
     private static final Map<String, com.ash.rachana.Rachana> AT = new LinkedHashMap<>();

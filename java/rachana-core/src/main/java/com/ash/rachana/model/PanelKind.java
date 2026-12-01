@@ -91,13 +91,29 @@ public enum PanelKind {
      * Cancel; {@code initial} maps a field to the expression of its starting value (over state and controls), {@code submitLabel} and
      * {@code cancelLabel} name the buttons; {@code on: { submit, cancel }} run only after the form's rules pass.
      */
-    FORM(Set.of(), Ordered.set("initial", "submitLabel", "cancelLabel"));
+    FORM(Set.of(), Ordered.set("initial", "submitLabel", "cancelLabel")),
+    /**
+     * Language 1.3: rows as spans of work (a tree of them, a Gantt chart or a timeline): {@code rowKey}, {@code start}, {@code end},
+     * {@code parent}, {@code label}, {@code status}, {@code category}, {@code after} are field names; {@code measures} figures added up
+     * the tree; {@code tones} a status word's tone.
+     */
+    SPANS(Ordered.set("rows", "rowKey", "start", "label"), Ordered.set("end", "parent", "status", "category", "after", "mode", "measures", "tones",
+            "dataset", "limit", "empty", "where")),
+    /** Language 1.3: messages between participants over a time or an ordinal axis ({@code from}, {@code to}, {@code at}, {@code label}). */
+    SEQUENCE(Ordered.set("rows", "rowKey", "from", "at", "label"), Ordered.set("to", "category", "status", "critical", "axis", "participants",
+            "statuses", "dataset", "limit", "empty", "where")),
+    /** Language 1.3: a conversation: messages ({@code author}, {@code at}, {@code message}) grouped by {@code thread}. */
+    THREAD(Ordered.set("rows", "rowKey", "author", "at", "message"), Ordered.set("thread", "role", "state", "labels", "markup", "states", "dataset",
+            "limit", "empty", "where")),
+    /** Language 1.3: cards ({@code card}) in the columns of {@code stages}, by the field {@code column}, optionally in {@code lane}s. */
+    BOARD(Ordered.set("rows", "rowKey", "column", "card", "stages"), Ordered.set("lane", "chips", "measure", "fmt", "counts", "dataset", "limit",
+            "empty", "where"));
 
 
 
     /** The language level that brought each kind not of level 1.0 (SUTRA_EXPANSION 6.2). */
     private static final java.util.Map<PanelKind, String> SINCE = Ordered.map(GRID, "1.1", TREE, "1.1", CHART, "1.1", LIVE, "1.2", TREEMAP, "1.2",
-            BULLET, "1.2", FORM, "1.2");
+            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3");
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(

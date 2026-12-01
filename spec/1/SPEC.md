@@ -195,26 +195,28 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
   the grid's cells or in a record panel beside it: the columns offered are those the table's schema lists under `write` for the
   reader (none: the panel stays read only), each change is sent as a protocol `write`; a change shows when the host's table sends it.
 - - **Since 1.3: four flow kinds, `load: visible` and bulk selection.** The kinds below are dataset kinds like `grid` (they require `rows`, put
-  their rows into the view's `datasets`, and accept `dataset`, `rowKey`, `limit` and `empty` as `grid` does); every other option is a **field
-  name** of the dataset (`RCH-2029` otherwise, a name the dataset lacks is the problem `grid` gives) unless said. `rowKey` is the field that
-  identifies a row and is written to the record as `id`. A row click fires the panel's row event exactly as `grid` does. Level 1.2 or lower
-  is `RCH-2008`.
+  their rows into the view's `datasets`, and accept `dataset`, `limit`, `empty` and `where` as `grid` does); every other option is a **field
+  name** of the dataset (`RCH-2029` at bind when the rows do not have it, `RCH-2029` at load when it is not a name) unless said. A Sutra's panel
+  keys `id`, `kind`, `title`, `columns` and `body` are taken, so the option that fills the data record's `id`, `kind`, `title`, `columns` and
+  `body` is written `rowKey`, `category`, `card`, `stages` and `message`. A row click fires the panel's row event exactly as `grid` does.
+  Level 1.2 is `RCH-2008`.
 
   | Kind | Requires | Accepts |
   |---|---|---|
-  | `spans` | `rows`, `start`, `label` | `end`, `parent`, `status`, `kind`, `after` (field names), `mode` (`tree`, `gantt`, `timeline`; default `tree`), `measures` (a list of 1 to 8 `{field, label?, fmt?, additive?}`), `tones` (`{<status word>: tone}`) |
-  | `sequence` | `rows`, `from`, `at`, `label` | `to`, `kind`, `status`, `critical` (a boolean field), `axis` (`time`, `ordinal`; default `time`), `participants` (`{rows: $.<entry>, id, label, group?}`: a second `data:` entry), `statuses` (`{<word>: {label, tone?, line?, end?}}`) |
-  | `thread` | `rows`, `author`, `at`, `body` | `thread` (the field messages group by), `role`, `state`, `labels` (a list field), `markup` (`plain`, `basic`; default `plain`), `states` (`{<word>: {label, tone?}}`) |
-  | `board` | `rows`, `column`, `title`, `columns` | `columns` is a literal list of `{value, label}` in order; `lane`, `chips` (a list of field names), `measure`, `fmt`, `counts` (`{rows: $.<entry>, column, count, lane?}`: a second `data:` entry holding the host's column counts when not every card is sent) |
+  | `spans` | `rows`, `rowKey`, `start`, `label` | `end`, `parent`, `status`, `category`, `after` (field names), `mode` (`tree`, `gantt`, `timeline`; default `tree`), `measures` (a list of 1 to 8 `{field, label?, fmt?, additive?}`), `tones` (`{<status word>: tone}`) |
+  | `sequence` | `rows`, `rowKey`, `from`, `at`, `label` | `to`, `category`, `status`, `critical` (a boolean field), `axis` (`time`, `ordinal`; default `time`), `participants` (`{rows: $.<entry>, id, label, group?}`: a second `data:` entry), `statuses` (`{<word>: {label, tone?, line?, end?}}`) |
+  | `thread` | `rows`, `rowKey`, `author`, `at`, `message` | `thread` (the field messages group by), `role`, `state`, `labels` (a list field), `markup` (`plain`, `basic`; default `plain`), `states` (`{<word>: {label, tone?}}`) |
+  | `board` | `rows`, `rowKey`, `column`, `card`, `stages` | `stages` is a literal list of `{value, label}` in order; `lane`, `chips` (a field or a list of fields; list fields allowed), `measure`, `fmt`, `counts` (`{rows: $.<entry>, column, count, lane?}`: a second `data:` entry holding the host's column counts when not every card is sent) |
 
-  A tone is a word of 2.6; `line` (a sequence status) is `solid`, `dashed` or `dotted`; `end` is `arrow`, `bar`, `none`. A word that is not
-  in `tones`, `statuses` or `states` is shown as the word itself in the muted tone. The kinds draw what the data holds: they never fetch,
-  order or compute rows beyond what the dataset's `limit` and `sort` say (SPEC 2.4).
+  A tone is a word of 2.6; `line` (a sequence status) is `solid`, `dashed` or `dotted`; `end` is `arrow`, `bar` or `none`. A word that is not
+  in `tones`, `statuses` or `states` is shown as the word itself in the muted tone. A field named by `labels` or `chips` may hold a list of text
+  (the only lists a dataset keeps). The kinds draw what the data holds: they never fetch, order or compute rows beyond what the dataset's
+  `limit` and `where` say (SPEC 2.4).
 
-  `load: visible` on a panel (any kind) says the panel's data is read only when the panel is first on screen: the compiler writes the
-  panel with `load: "visible"` and **without data**, and a bind request that names the panel (the bind-names-its-panels path) fills it. A
-  panel without the key is read with the screen. `select: multi` on a `table`, `grid` or `live` panel lets the reader select several rows (the
-  painter reports the set as the panel's `selection`, the keys in the order shown). `bulk: true` on an action of such a panel (2.8 item 6)
+  `load: visible` on a panel (any kind) says the panel's data is read only when the panel is first on screen: a build that names no panels
+  writes the panel with `load: "visible"` and **without data**, and a bind request that names the panel (`panels=<id>`) fills it. A panel
+  without the key is read with the screen. `select: multi` on a `table`, `grid` or `live` panel lets the reader select several rows (the
+  painter reports the set as the panel's selection, the keys in the order shown). `bulk: true` on an action of such a panel (2.8 item 6)
   makes the action act on the selection: its request carries `keys` (the selected row keys); `requires` and `confirm` are unchanged (a
   `confirm` is asked once for the set). A `bulk` action on a panel without `select: multi` is `RCH-2023` with the words "a bulk action
   needs 'select: multi' on its panel". All of these are `RCH-2008` below 1.3.

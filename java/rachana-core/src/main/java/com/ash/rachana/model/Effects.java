@@ -105,7 +105,7 @@ public final class Effects {
     public static final String ACTIONS = "actions";
 
     /** The keys of one action: {@code label} and {@code do} (its effects) required. */
-    public static final java.util.Set<String> ACTION_KEYS = Ordered.set("id", "label", "tone", "confirm", "requires", "do");
+    public static final java.util.Set<String> ACTION_KEYS = Ordered.set("id", "label", "tone", "confirm", "requires", "bulk", "do");
 
     /** The most actions a panel has. */
     public static final int MAX_ACTIONS = 8;

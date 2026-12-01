@@ -4,7 +4,7 @@
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
   "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.3: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.3",
+  "x-contract": "1.4",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -1766,6 +1766,18 @@
         },
         {
           "$ref": "#/$defs/Bullet"
+        },
+        {
+          "$ref": "#/$defs/SpansData"
+        },
+        {
+          "$ref": "#/$defs/SequenceData"
+        },
+        {
+          "$ref": "#/$defs/ThreadData"
+        },
+        {
+          "$ref": "#/$defs/BoardData"
         }
       ]
     },
@@ -1840,7 +1852,11 @@
             "form",
             "live",
             "treemap",
-            "bullet"
+            "bullet",
+            "spans",
+            "sequence",
+            "thread",
+            "board"
           ],
           "description": "panel kind: one of the grammar's kinds; decides which record data carries"
         },
@@ -1947,6 +1963,16 @@
           },
           "description": "facts about the reader's scope the panel's data is subject to, drawn once in the panel's status line; left out when none (contract 1.3). An older painter ignores them, so a Sutra that needs them is compiled for a 1.3 painter",
           "x-since": "1.3"
+        },
+        "load": {
+          "type": "string",
+          "description": "\"visible\": the panel carries no data until a bind request names it (language 1.3 load: visible); a painter asks for it when the panel is first on screen (contract 1.4)",
+          "x-since": "1.4"
+        },
+        "select": {
+          "type": "string",
+          "description": "\"multi\": the reader may select several rows; the painter reports the set and a bulk action sends it as keys (contract 1.4)",
+          "x-since": "1.4"
         }
       },
       "required": [
@@ -2702,6 +2728,110 @@
                 "anyOf": [
                   {
                     "$ref": "#/$defs/Bullet"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "spans"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SpansData"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sequence"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SequenceData"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "thread"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ThreadData"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "board"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/BoardData"
                   },
                   {
                     "type": "null"
@@ -4250,38 +4380,29 @@
           "description": "a dataset the page hands the painter by this name"
         },
         "arrow": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/ArrowRef"
-            }
-          ],
+          "$ref": "#/$defs/ArrowRef",
           "description": "an Arrow IPC stream or file"
         },
         "pages": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/PagesRef"
-            }
-          ],
+          "$ref": "#/$defs/PagesRef",
           "description": "REST pages read as the reader scrolls"
         },
         "server": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/ServerRef"
-            }
-          ],
+          "$ref": "#/$defs/ServerRef",
           "description": "a server-side row model"
         },
         "live": {
           "$ref": "#/$defs/LiveRef",
-          "x-since": "1.2",
-          "description": "a live table read a window at a time and followed by key (contract 1.2, panel kind live); values are absent"
+          "description": "a live table read a window at a time and followed by key (contract 1.2, panel kind live); values are absent",
+          "x-since": "1.2"
+        },
+        "rdp": {
+          "$ref": "#/$defs/RdpRef",
+          "description": "the painter reads this dataset from a Data Protocol host itself (rdpSource): the table, an optional query document (PROTOCOL 6) and the host's base address when it is not the page's; the view carries no rows for it (contract 1.4)",
+          "x-since": "1.4"
         }
       },
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#Dataset",
-      "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
     "DataField": {
@@ -4926,6 +5047,11 @@
           "type": "string",
           "description": "a permission name the host answers"
         },
+        "bulk": {
+          "type": "boolean",
+          "description": "true: the action acts on the panel's selection (select: multi) and its request carries the selected row keys as keys; written only when true (contract 1.4)",
+          "x-since": "1.4"
+        },
         "effects": {
           "type": "array",
           "items": {
@@ -5259,6 +5385,365 @@
       },
       "additionalProperties": false,
       "x-since": "1.3"
+    },
+    "SpansData": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpanMeasure"
+          }
+        },
+        "tones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "dataset",
+        "id",
+        "start",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "data of spans (contract 1.4): rows of a dataset as spans of work, in a tree, a Gantt chart or a timeline; every value that names a column is a field name of the dataset",
+      "x-since": "1.4"
+    },
+    "SpanMeasure": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "fmt": {
+          "type": "string"
+        },
+        "additive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "additionalProperties": false,
+      "description": "a figure shown on each span: the field, its words and format, and whether a parent's figure is the sum of its children's",
+      "x-since": "1.4"
+    },
+    "SequenceData": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "critical": {
+          "type": "string"
+        },
+        "axis": {
+          "type": "string"
+        },
+        "participants": {
+          "$ref": "#/$defs/Participants"
+        },
+        "statuses": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/WordStyle"
+          }
+        }
+      },
+      "required": [
+        "dataset",
+        "id",
+        "from",
+        "at",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "data of sequence (contract 1.4): rows of a dataset as messages between participants along a time or an ordinal axis",
+      "x-since": "1.4"
+    },
+    "Participants": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "the participants of a sequence: a second dataset and its fields",
+      "x-since": "1.4"
+    },
+    "WordStyle": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "line": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "what a status word of a sequence looks like: its words, tone, line (solid, dashed, dotted) and end (arrow, bar, none)",
+      "x-since": "1.4"
+    },
+    "ThreadData": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "thread": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "string"
+        },
+        "markup": {
+          "type": "string"
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ThreadState"
+          }
+        }
+      },
+      "required": [
+        "dataset",
+        "id",
+        "author",
+        "at",
+        "body"
+      ],
+      "additionalProperties": false,
+      "description": "data of thread (contract 1.4): rows of a dataset as messages in conversations",
+      "x-since": "1.4"
+    },
+    "ThreadState": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "description": "what a state word of a thread looks like: its words and tone",
+      "x-since": "1.4"
+    },
+    "BoardData": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoardColumn"
+          }
+        },
+        "lane": {
+          "type": "string"
+        },
+        "chips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "measure": {
+          "type": "string"
+        },
+        "fmt": {
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/BoardCounts"
+        }
+      },
+      "required": [
+        "dataset",
+        "id",
+        "column",
+        "title",
+        "columns"
+      ],
+      "additionalProperties": false,
+      "description": "data of board (contract 1.4): rows of a dataset as cards in columns, optionally in lanes",
+      "x-since": "1.4"
+    },
+    "BoardColumn": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "a column of a board: the value its cards hold and the words shown",
+      "x-since": "1.4"
+    },
+    "BoardCounts": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "column": {
+          "type": "string"
+        },
+        "count": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "column",
+        "count"
+      ],
+      "additionalProperties": false,
+      "description": "the host's counts of a board when not every card is sent: a second dataset of column, count and optionally lane",
+      "x-since": "1.4"
+    },
+    "RdpRef": {
+      "type": "object",
+      "properties": {
+        "table": {
+          "type": "string"
+        },
+        "query": {
+          "type": "object"
+        },
+        "base": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "where a dataset is read from a Data Protocol host: table, query document, base address (contract 1.4)",
+      "x-since": "1.4"
     }
   }
 }

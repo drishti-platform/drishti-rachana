@@ -3048,6 +3048,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "load",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
       "name" : "order",
       "profile" : "core",
       "since" : "1.0"
@@ -3069,6 +3073,10 @@
       "since" : "1.0"
     }, {
       "name" : "section",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "select",
       "profile" : "core",
       "since" : "1.0"
     }, {
@@ -3274,7 +3282,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.2",
+  "language" : "1.3",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -3290,6 +3298,12 @@
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.0"
+  }, {
+    "name" : "board",
+    "optional" : [ "chips", "counts", "dataset", "empty", "fmt", "lane", "limit", "measure", "where" ],
+    "profile" : "core",
+    "required" : [ "card", "column", "rowKey", "rows", "stages" ],
+    "since" : "1.3"
   }, {
     "name" : "bullet",
     "optional" : [ "caption", "fmt", "label", "limit", "lower", "min", "tone", "upper", "warnAt" ],
@@ -3411,6 +3425,18 @@
     "required" : [ "rows", "x", "y" ],
     "since" : "1.0"
   }, {
+    "name" : "sequence",
+    "optional" : [ "axis", "category", "critical", "dataset", "empty", "limit", "participants", "status", "statuses", "to", "where" ],
+    "profile" : "core",
+    "required" : [ "at", "from", "label", "rowKey", "rows" ],
+    "since" : "1.3"
+  }, {
+    "name" : "spans",
+    "optional" : [ "after", "category", "dataset", "empty", "end", "limit", "measures", "mode", "parent", "status", "tones", "where" ],
+    "profile" : "core",
+    "required" : [ "label", "rowKey", "rows", "start" ],
+    "since" : "1.3"
+  }, {
     "name" : "status",
     "optional" : [ "fields" ],
     "profile" : "core",
@@ -3434,6 +3460,12 @@
     "profile" : "core",
     "required" : [ "each" ],
     "since" : "1.0"
+  }, {
+    "name" : "thread",
+    "optional" : [ "dataset", "empty", "labels", "limit", "markup", "role", "state", "states", "thread", "where" ],
+    "profile" : "core",
+    "required" : [ "at", "author", "message", "rowKey", "rows" ],
+    "since" : "1.3"
   }, {
     "name" : "timeline",
     "optional" : [ "date", "detail", "label", "status", "tone" ],
@@ -3465,8 +3497,28 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "spans" ],
+    "name" : "after",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "chart", "pivot" ],
     "name" : "agg",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "thread" ],
+    "name" : "at",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "author",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "axis",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3495,8 +3547,23 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "board" ],
+    "name" : "card",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "spans" ],
+    "name" : "category",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "ladder", "table" ],
     "name" : "children",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "chips",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3515,8 +3582,23 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "board" ],
+    "name" : "column",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "kv" ],
     "name" : "columns",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "counts",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "critical",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3525,7 +3607,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "chart", "grid", "live", "tree" ],
+    "kinds" : [ "board", "chart", "grid", "live", "sequence", "spans", "thread", "tree" ],
     "name" : "dataset",
     "profile" : "core",
     "since" : "1.0"
@@ -3570,8 +3652,13 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "grid", "ladder", "live", "table" ],
+    "kinds" : [ "board", "grid", "ladder", "live", "sequence", "spans", "table", "thread" ],
     "name" : "empty",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "end",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3585,13 +3672,18 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "candlestick", "chart", "gauge", "hbar", "histogram", "line", "map", "metric", "pivot", "scatter", "surface", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "board", "bullet", "candlestick", "chart", "gauge", "hbar", "histogram", "line", "map", "metric", "pivot", "scatter", "surface", "tree", "treemap", "waterfall" ],
     "name" : "fmt",
     "profile" : "core",
     "since" : "1.0"
   }, {
     "kinds" : [ "line" ],
     "name" : "footer",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "from",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3625,13 +3717,18 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "gauge", "graph", "hbar", "metric", "scatter", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "bullet", "gauge", "graph", "hbar", "metric", "scatter", "sequence", "spans", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "label",
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "line" ],
+    "kinds" : [ "line", "thread" ],
     "name" : "labels",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "lane",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3650,7 +3747,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "bullet", "chart", "grid", "table", "tree" ],
+    "kinds" : [ "area", "board", "bullet", "chart", "grid", "sequence", "spans", "table", "thread", "tree" ],
     "name" : "limit",
     "profile" : "core",
     "since" : "1.0"
@@ -3685,8 +3782,28 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "thread" ],
+    "name" : "markup",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "gauge" ],
     "name" : "max",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "measure",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "measures",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "message",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3695,7 +3812,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "tree" ],
+    "kinds" : [ "spans", "tree" ],
     "name" : "mode",
     "profile" : "core",
     "since" : "1.0"
@@ -3725,8 +3842,13 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "tree" ],
+    "kinds" : [ "spans", "tree" ],
     "name" : "parent",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "participants",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3745,17 +3867,22 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "thread" ],
+    "name" : "role",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "ladder", "table" ],
     "name" : "root",
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "chart", "grid", "live", "tree" ],
+    "kinds" : [ "board", "chart", "grid", "live", "sequence", "spans", "thread", "tree" ],
     "name" : "rowKey",
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "scatter", "surface", "table", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "rows",
     "profile" : "core",
     "since" : "1.0"
@@ -3790,7 +3917,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "scatter", "status", "surface", "table", "tabs", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "source",
     "profile" : "core",
     "since" : "1.0"
@@ -3800,8 +3927,33 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "timeline" ],
+    "kinds" : [ "board" ],
+    "name" : "stages",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "start",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "state",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "states",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "spans", "timeline" ],
     "name" : "status",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "statuses",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3830,8 +3982,23 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "thread" ],
+    "name" : "thread",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "to",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "bullet", "hbar", "metric", "pivot", "timeline" ],
     "name" : "tone",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "tones",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -3895,12 +4062,12 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "hbar", "histogram", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "provenance", "scatter", "status", "surface", "table", "tabs", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "hbar", "histogram", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "when",
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "candlestick", "chart", "grid", "hbar", "histogram", "ladder", "line", "live", "pivot", "scatter", "surface", "table", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "where",
     "profile" : "core",
     "since" : "1.0"
@@ -3936,7 +4103,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.2",
+  "reference" : "Drishti Rachana language 1.3",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

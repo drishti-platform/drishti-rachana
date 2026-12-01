@@ -299,6 +299,16 @@ public final class EffectsReader {
                 }
                 m.put("requires", requires.text());
             }
+            PNode bulk = a.map().get("bulk");                              // level 1.3: acts on the panel's selection (checked with the panel)
+            if (bulk != null) {
+                if (!(bulk.value() instanceof Boolean)) {
+                    problem("RCH-2012", "bulk is true or false (true: the action acts on the rows the reader selected)", bulk);
+                    continue;
+                }
+                if (Boolean.TRUE.equals(bulk.value())) {
+                    m.put("bulk", Boolean.TRUE);
+                }
+            }
             PNode does = a.map().get("do");
             if (does == null || !does.isList() || does.list().isEmpty()) {
                 problem("RCH-2012", "an action's do is a list of effects, run in order", does == null ? a : does);

@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: sutra/contract-1-4
+since: "1.3"
+profile: core
+verified: false
+description: "ViewModel contract 1.4 as the compiler writes it (SPEC 'Contract 1.4'): the stamp is 1.4 only when a document uses a flow kind (spans, sequence, thread, board), a panel with select: multi or load: visible, or a bulk action, and never otherwise; a painter below 1.4 is refused a flow kind or a bulk action (RCH-5004) and gets no load and no select. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    rows:
+      - { id: a, name: Alpha, begin: "2026-01-14T22:00:00Z", n: 1 }
+      - { id: b, name: Beta, begin: "2026-01-14T23:00:00Z", n: 2 }
+cases:
+
+  - id: a-flow-kind-stamps-contract-1-4
+    kind: sutra
+    source: "SPEC Contract 1.4"
+    sutra: &flow |
+      rachana: 1.3
+      sutra: flow
+      version: 1
+      panels:
+        - { id: s, kind: spans, rows: $.rows, rowKey: id, label: name, start: begin }
+    expect:
+      at:
+        /contract: "1.4"
+        /panels/0/kind: spans
+        /panels/0/data/dataset: s
+
+  - id: a-document-that-uses-none-of-it-keeps-its-stamp
+    kind: sutra
+    source: "SPEC Contract 1.4 (the stamp moves only when used)"
+    sutra: |
+      rachana: 1.3
+      sutra: plain
+      version: 1
+      panels:
+        - { id: note, kind: markdown, text: Plain }
+    expect:
+      at:
+        /contract: "1.0"
+
+  - id: select-multi-and-a-bulk-action-stamp-contract-1-4
+    kind: sutra
+    source: "SPEC Contract 1.4; SPEC 2.8 item 6"
+    sutra: &bulk |
+      rachana: 1.3
+      sutra: bulk
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, select: multi, actions: [ { label: Approve, bulk: true, confirm: true, do: [ { host: rows.approve } ] } ] }
+    expect:
+      at:
+        /contract: "1.4"
+        /panels/0/select: multi
+        /panels/0/actions/0/bulk: true
+        /panels/0/actions/0/confirm: true
+
+  - id: a-lazy-panel-says-so
+    kind: sutra
+    source: "SPEC Contract 1.4 (load: visible)"
+    sutra: |
+      rachana: 1.3
+      sutra: lazy
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, load: visible }
+    expect:
+      at:
+        /contract: "1.4"
+        /panels/0/load: visible
+
+  - id: a-painter-below-1-4-is-refused-a-flow-kind
+    kind: sutra
+    source: "SPEC Contract 1.4 (a kind an older painter cannot draw is refused, never cut)"
+    sutra: *flow
+    given:
+      painter: "1.3"
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 's' is a 'spans' panel (ViewModel contract 1.4)" }
+
+  - id: a-painter-below-1-4-is-refused-a-bulk-action
+    kind: sutra
+    source: "SPEC Contract 1.4"
+    sutra: *bulk
+    given:
+      painter: "1.3"
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'g' has a bulk action (ViewModel contract 1.4)" }
+
+  - id: the-same-view-is-built-for-a-painter-of-1-4
+    kind: sutra
+    source: "SPEC Contract 1.4"
+    sutra: *flow
+    given:
+      painter: "1.4"
+    expect:
+      at:
+        /contract: "1.4"
+        /panels/0/kind: spans

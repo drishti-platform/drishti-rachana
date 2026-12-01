@@ -234,6 +234,10 @@ public final class ViewBuilder {
         for (Panel p : s.panels()) {
             boolean wired = ScreenWire.wired(p);
             if (r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
+                if ("visible".equals(p.options().get("load")) && !r.values().named(p.id())) {     // contract 1.4: read when first on screen
+                    panels.add(binder.lazy(p, ctx));
+                    continue;
+                }
                 panels.add(wired ? wire.bind(screen, p) : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
             }
         }
@@ -270,8 +274,25 @@ public final class ViewBuilder {
      */
     private ViewModel withContract13(ViewModel view, Request r) {
         boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;
+        if (r.painter() != null && minor(r.painter()) < 4) {                  // contract 1.4: a kind an older painter cannot draw is refused, never cut
+            for (PanelView p : view.panels()) {
+                if (p.actions() != null && p.actions().stream().anyMatch(x -> Boolean.TRUE.equals(x.get("bulk")))) {
+                    throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' has a bulk action "
+                            + "(ViewModel contract 1.4), and the painter speaks contract " + r.painter() + ": the view is not cut but refused; "
+                            + "build it for a painter of contract 1.4 or later");
+                }
+                if (ViewModel.KINDS_1_4.contains(p.kind())) {
+                    throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' is a '" + p.kind()
+                            + "' panel (ViewModel contract 1.4), and the painter speaks contract " + r.painter() + ": the view is not cut but refused; "
+                            + "build it for a painter of contract 1.4 or later");
+                }
+            }
+        }
         List<PanelView> panels = new ArrayList<>(view.panels().size());
         boolean noticed = false;
+        if (r.painter() != null && minor(r.painter()) < 4) {                  // a lazy panel painted eagerly is safe, a single selection too
+            view = view.withPanels(view.panels().stream().map(x -> x.load() == null && x.select() == null ? x : x.withLoad(null).withSelect(null)).toList());
+        }
         for (PanelView p : view.panels()) {
             List<ViewModel.Notice> notices = r.viewer().notices(p.id());
             if (notices == null || notices.isEmpty()) {

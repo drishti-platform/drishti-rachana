@@ -784,4 +784,106 @@ public sealed interface PanelData {
      * @param tone {@code ok} or {@code warn}
      */
     record Band(double from, double to, String tone) {}
+
+    /**
+     * {@code spans} (contract 1.4): rows as spans of work in a tree, a Gantt chart or a timeline. Every value that names a column is a
+     * field name of the dataset; the dataset's rows are the painter's.
+     *
+     * @param dataset the dataset it reads
+     * @param id the field that identifies a span
+     * @param start the field holding when a span starts
+     * @param end the field holding when it ends, or none
+     * @param parent the field that names a span's parent, or none
+     * @param label the field shown as a span's name
+     * @param status the field holding a span's status word, or none
+     * @param kind the field holding a span's kind (a word the painter may draw differently), or none
+     * @param after the field that names the span a span follows, or none
+     * @param mode {@code tree} (the default), {@code gantt} or {@code timeline}
+     * @param measures the figures shown on each span
+     * @param tones a status word's tone
+     */
+    @Include(Include.Rule.NON_NULL)
+    record SpansData(String dataset, String id, String start, String end, String parent, String label, String status, String kind, String after,
+            String mode, List<SpanMeasure> measures, Map<String, String> tones) implements PanelData {}
+
+    /** A figure of a span: the field, its words, its format and whether a parent's figure is the sum of its children's. */
+    @Include(Include.Rule.NON_NULL)
+    record SpanMeasure(String field, String label, String fmt, Boolean additive) {}
+
+    /**
+     * {@code sequence} (contract 1.4): messages between participants along a time or an ordinal axis.
+     *
+     * @param dataset the dataset it reads
+     * @param id the field that identifies a message
+     * @param from the field holding the sending participant
+     * @param to the field holding the receiving participant, or none
+     * @param at the field holding when (or in what order) it happened
+     * @param label the field shown on the message
+     * @param kind the field holding the message's kind, or none
+     * @param status the field holding its status word, or none
+     * @param critical the boolean field marking a message on the critical path, or none
+     * @param axis {@code time} (the default) or {@code ordinal}
+     * @param participants the dataset of participants, or none (they are the values of from and to)
+     * @param statuses a status word's words, tone, line and end
+     */
+    @Include(Include.Rule.NON_NULL)
+    record SequenceData(String dataset, String id, String from, String to, String at, String label, String kind, String status, String critical,
+            String axis, Participants participants, Map<String, WordStyle> statuses) implements PanelData {}
+
+    /** The participants of a sequence: a dataset and its fields. */
+    @Include(Include.Rule.NON_NULL)
+    record Participants(String dataset, String id, String label, String group) {}
+
+    /** What a status word of a sequence looks like: its words, tone, line ({@code solid}, {@code dashed}, {@code dotted}) and end. */
+    @Include(Include.Rule.NON_NULL)
+    record WordStyle(String label, String tone, String line, String end) {}
+
+    /**
+     * {@code thread} (contract 1.4): messages in conversations.
+     *
+     * @param dataset the dataset it reads
+     * @param id the field that identifies a message
+     * @param author the field holding who wrote it
+     * @param at the field holding when
+     * @param body the field holding its text
+     * @param thread the field messages are grouped by, or none
+     * @param role the field holding the author's role, or none
+     * @param state the field holding the message's state word, or none
+     * @param labels the list field holding its labels, or none
+     * @param markup {@code plain} (the default) or {@code basic}
+     * @param states a state word's words and tone
+     */
+    @Include(Include.Rule.NON_NULL)
+    record ThreadData(String dataset, String id, String author, String at, String body, String thread, String role, String state, String labels,
+            String markup, Map<String, ThreadState> states) implements PanelData {}
+
+    /** What a state word of a thread looks like. */
+    @Include(Include.Rule.NON_NULL)
+    record ThreadState(String label, String tone) {}
+
+    /**
+     * {@code board} (contract 1.4): cards in columns (and lanes).
+     *
+     * @param dataset the dataset it reads
+     * @param id the field that identifies a card
+     * @param column the field holding the column a card is in
+     * @param title the field shown as the card's title
+     * @param columns the columns, in order
+     * @param lane the field holding a card's lane, or none
+     * @param chips the fields shown as chips on a card
+     * @param measure the figure field a column adds up, or none
+     * @param fmt its format, or none
+     * @param counts the host's column counts, when not every card is sent
+     */
+    @Include(Include.Rule.NON_NULL)
+    record BoardData(String dataset, String id, String column, String title, List<BoardColumn> columns, String lane, List<String> chips,
+            String measure, String fmt, BoardCounts counts) implements PanelData {}
+
+    /** A column of a board: the value cards hold and the words shown. */
+    @Include(Include.Rule.NON_NULL)
+    record BoardColumn(String value, String label) {}
+
+    /** The host's counts of a board: a dataset of {@code column}, {@code count} and optionally {@code lane}. */
+    @Include(Include.Rule.NON_NULL)
+    record BoardCounts(String dataset, String column, String count, String lane) {}
 }

@@ -1,0 +1,114 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/binder/flow-kinds
+since: "1.3"
+profile: core
+verified: false
+description: >-
+  The kinds spans, sequence, thread and board (level 1.3, SPEC 2.3 "Since 1.3"; contract 1.4): dataset kinds that name a dataset and
+  its fields, never rows. One golden per kind, a masked label (the dataset keeps the mask), the second dataset of participants and of
+  counts, a list field (labels, chips). Synthetic data only.
+given:
+  today: "2026-01-15"
+  record:
+    jobs:
+      - { id: j1, parent: "", name: Nightly load, begin: "2026-01-14T22:00:00Z", finish: "2026-01-14T23:30:00Z", state: ok, cost: 12 }
+      - { id: j2, parent: j1, name: Extract, begin: "2026-01-14T22:00:00Z", finish: "2026-01-14T22:40:00Z", state: ok, cost: 5 }
+      - { id: j3, parent: j1, name: Transform, begin: "2026-01-14T22:40:00Z", finish: "2026-01-14T23:30:00Z", state: failed, cost: 7, prior: j2 }
+    calls:
+      - { id: c1, caller: web, callee: api, at: 1, what: GET /trades, outcome: ok, slow: false }
+      - { id: c2, caller: api, callee: db, at: 2, what: select, outcome: slow, slow: true }
+    parties:
+      - { id: web, title: Web, tier: edge }
+      - { id: api, title: API, tier: core }
+      - { id: db, title: Database, tier: core }
+    messages:
+      - { id: m1, who: ana, when: "2026-01-15T09:00:00Z", text: "Please look at this.", conv: t1, labels: [urgent, risk], kind: open }
+      - { id: m2, who: bo, when: "2026-01-15T09:05:00Z", text: "On it.", conv: t1, labels: [], kind: sent }
+    cards:
+      - { id: k1, stage: todo, name: Reconcile, owner: ana, points: 3, tags: [a, b] }
+      - { id: k2, stage: doing, name: Report, owner: bo, points: 5, tags: [] }
+    counts:
+      - { stage: todo, n: 40 }
+      - { stage: doing, n: 12 }
+cases:
+  - id: spans-name-their-fields
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3"; contract 1.4 SpansData
+    sutra: |
+      rachana: 1.3
+      sutra: runs
+      version: 1
+      panels:
+        - { id: runs, kind: spans, rows: $.jobs, rowKey: id, parent: parent, label: name, start: begin, end: finish, status: state, after: prior, mode: gantt, measures: [ { field: cost, label: Cost, fmt: amount0, additive: true } ], tones: { ok: ok, failed: bad } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "runs", "kind": "spans", "area": "main", "inferred": false, "data": {"dataset": "runs", "id": "id", "start": "begin", "end": "finish", "parent": "parent", "label": "name", "status": "state", "after": "prior", "mode": "gantt", "measures": [{"field": "cost", "label": "Cost", "fmt": "amount0", "additive": true}], "tones": {"ok": "ok", "failed": "bad"}}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"runs": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "parent", "type": "string"}, {"name": "name", "type": "string"}, {"name": "begin", "type": "datetime"}, {"name": "finish", "type": "datetime"}, {"name": "state", "type": "string"}, {"name": "cost", "type": "number"}, {"name": "prior", "type": "string"}], "values": [["j1", "", "Nightly load", "2026-01-14T22:00:00Z", "2026-01-14T23:30:00Z", "ok", 12, null], ["j2", "j1", "Extract", "2026-01-14T22:00:00Z", "2026-01-14T22:40:00Z", "ok", 5, null], ["j3", "j1", "Transform", "2026-01-14T22:40:00Z", "2026-01-14T23:30:00Z", "failed", 7, "j2"]]}}}}
+
+  - id: spans-default-to-a-tree
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3"
+    sutra: |
+      rachana: 1.3
+      sutra: runs
+      version: 1
+      panels:
+        - { id: runs, kind: spans, rows: $.jobs, rowKey: id, label: name, start: begin }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "runs", "kind": "spans", "area": "main", "inferred": false, "data": {"dataset": "runs", "id": "id", "start": "begin", "label": "name", "mode": "tree"}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"runs": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "parent", "type": "string"}, {"name": "name", "type": "string"}, {"name": "begin", "type": "datetime"}, {"name": "finish", "type": "datetime"}, {"name": "state", "type": "string"}, {"name": "cost", "type": "number"}, {"name": "prior", "type": "string"}], "values": [["j1", "", "Nightly load", "2026-01-14T22:00:00Z", "2026-01-14T23:30:00Z", "ok", 12, null], ["j2", "j1", "Extract", "2026-01-14T22:00:00Z", "2026-01-14T22:40:00Z", "ok", 5, null], ["j3", "j1", "Transform", "2026-01-14T22:40:00Z", "2026-01-14T23:30:00Z", "failed", 7, "j2"]]}}}}
+
+  - id: sequence-with-participants
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3"; contract 1.4 SequenceData
+    sutra: |
+      rachana: 1.3
+      sutra: trace
+      version: 1
+      panels:
+        - { id: trace, kind: sequence, rows: $.calls, rowKey: id, from: caller, to: callee, at: at, label: what, status: outcome, critical: slow, axis: ordinal, participants: { rows: $.parties, id: id, label: title, group: tier }, statuses: { ok: { label: OK, tone: ok }, slow: { label: Slow, tone: warn, line: dashed, end: bar } } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "trace", "kind": "sequence", "area": "main", "inferred": false, "data": {"dataset": "trace", "id": "id", "from": "caller", "to": "callee", "at": "at", "label": "what", "status": "outcome", "critical": "slow", "axis": "ordinal", "participants": {"dataset": "trace.participants", "id": "id", "label": "title", "group": "tier"}, "statuses": {"ok": {"label": "OK", "tone": "ok"}, "slow": {"label": "Slow", "tone": "warn", "line": "dashed", "end": "bar"}}}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"trace": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "caller", "type": "string"}, {"name": "callee", "type": "string"}, {"name": "at", "type": "number"}, {"name": "what", "type": "string"}, {"name": "outcome", "type": "string"}, {"name": "slow", "type": "boolean"}], "values": [["c1", "web", "api", 1, "GET /trades", "ok", false], ["c2", "api", "db", 2, "select", "slow", true]]}, "trace.participants": {"fields": [{"name": "id", "type": "string"}, {"name": "title", "type": "string"}, {"name": "tier", "type": "string"}], "values": [["web", "Web", "edge"], ["api", "API", "core"], ["db", "Database", "core"]]}}}}
+
+  - id: thread-with-a-list-field
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3"; contract 1.4 ThreadData
+    sutra: |
+      rachana: 1.3
+      sutra: chat
+      version: 1
+      panels:
+        - { id: chat, kind: thread, rows: $.messages, rowKey: id, author: who, at: when, message: text, thread: conv, labels: labels, state: kind, markup: basic, states: { open: { label: Open, tone: warn }, sent: { label: Sent } } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "chat", "kind": "thread", "area": "main", "inferred": false, "data": {"dataset": "chat", "id": "id", "author": "who", "at": "when", "body": "text", "thread": "conv", "state": "kind", "labels": "labels", "markup": "basic", "states": {"open": {"label": "Open", "tone": "warn"}, "sent": {"label": "Sent"}}}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"chat": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "who", "type": "string"}, {"name": "when", "type": "datetime"}, {"name": "text", "type": "string"}, {"name": "conv", "type": "string"}, {"name": "labels", "type": "string"}, {"name": "kind", "type": "string"}], "values": [["m1", "ana", "2026-01-15T09:00:00Z", "Please look at this.", "t1", ["urgent", "risk"], "open"], ["m2", "bo", "2026-01-15T09:05:00Z", "On it.", "t1", [], "sent"]]}}}}
+
+  - id: board-with-counts-and-chips
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3"; contract 1.4 BoardData
+    sutra: |
+      rachana: 1.3
+      sutra: kanban
+      version: 1
+      panels:
+        - { id: board, kind: board, rows: $.cards, rowKey: id, column: stage, card: name, stages: [ { value: todo, label: To do }, { value: doing, label: Doing } ], chips: [ owner, tags ], measure: points, fmt: amount0, counts: { rows: $.counts, column: stage, count: n } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "board", "kind": "board", "area": "main", "inferred": false, "data": {"dataset": "board", "id": "id", "column": "stage", "title": "name", "columns": [{"value": "todo", "label": "To do"}, {"value": "doing", "label": "Doing"}], "chips": ["owner", "tags"], "measure": "points", "fmt": "amount0", "counts": {"dataset": "board.counts", "column": "stage", "count": "n"}}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"board": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "stage", "type": "string"}, {"name": "name", "type": "string"}, {"name": "owner", "type": "string"}, {"name": "points", "type": "number"}, {"name": "tags", "type": "string"}], "values": [["k1", "todo", "Reconcile", "ana", 3, ["a", "b"]], ["k2", "doing", "Report", "bo", 5, []]]}, "board.counts": {"fields": [{"name": "stage", "type": "string"}, {"name": "n", "type": "number"}], "values": [["todo", 40], ["doing", 12]]}}}}
+
+  - id: a-masked-label-stays-a-mask-in-the-dataset
+    kind: sutra
+    source: 'SPEC 2.4 (a masked value is the Data Protocol mask tag); contract 1.4'
+    sutra: |
+      rachana: 1.3
+      sutra: runs
+      version: 1
+      panels:
+        - { id: runs, kind: spans, rows: $.jobs, rowKey: id, label: name, start: begin }
+    given:
+      today: "2026-01-15"
+      record:
+        jobs:
+          - { id: j1, name: { $masked: true }, begin: "2026-01-14T22:00:00Z" }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "runs", "kind": "spans", "area": "main", "inferred": false, "data": {"dataset": "runs", "id": "id", "start": "begin", "label": "name", "mode": "tree"}, "empty": false}], "keys": [], "contract": "1.4", "datasets": {"runs": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "name", "type": "string"}, {"name": "begin", "type": "datetime"}], "values": [["j1", {"$masked": true}, "2026-01-14T22:00:00Z"]]}}}}
+
+  - id: a-field-the-rows-lack-fails-the-panel
+    kind: sutra
+    source: SPEC 2.3 "Since 1.3" (RCH-2029 at bind); a failed panel stays one panel
+    sutra: |
+      rachana: 1.3
+      sutra: runs
+      version: 1
+      panels:
+        - { id: runs, kind: spans, rows: $.jobs, rowKey: id, label: nom, start: begin }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "runs", "kind": "spans", "area": "main", "inferred": false, "error": "RCH-2029 option 'label' of 'spans' panel 'runs' names 'nom', which is not a field of the rows (they have id, parent, name, begin, finish, state, cost, prior)", "empty": true}], "keys": [], "contract": "1.4", "datasets": {"runs": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "parent", "type": "string"}, {"name": "name", "type": "string"}, {"name": "begin", "type": "datetime"}, {"name": "finish", "type": "datetime"}, {"name": "state", "type": "string"}, {"name": "cost", "type": "number"}, {"name": "prior", "type": "string"}], "values": [["j1", "", "Nightly load", "2026-01-14T22:00:00Z", "2026-01-14T23:30:00Z", "ok", 12, null], ["j2", "j1", "Extract", "2026-01-14T22:00:00Z", "2026-01-14T22:40:00Z", "ok", 5, null], ["j3", "j1", "Transform", "2026-01-14T22:40:00Z", "2026-01-14T23:30:00Z", "failed", 7, "j2"]]}}}}

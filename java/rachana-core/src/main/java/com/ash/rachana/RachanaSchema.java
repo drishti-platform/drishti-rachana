@@ -337,7 +337,7 @@ public final class RachanaSchema {
                     "description", "Buttons in the panel's header: { id, label, tone, confirm, requires, do: [ effects ] }",
                     "items", Ordered.map("type", "object", "required", List.of("label", "do"), "additionalProperties", false, "properties", Ordered.map(
                             "id", Map.of("type", "string"), "label", Map.of("type", "string"), "tone", Map.of("type", "string"), "confirm", Map.of("type", List.of("string", "boolean")),
-                            "requires", Map.of("type", "string"), "do", Ordered.map("type", "array", "items", Map.of("type", "object"))))));
+                            "requires", Map.of("type", "string"), "bulk", Map.of("type", "boolean"), "do", Ordered.map("type", "array", "items", Map.of("type", "object"))))));
         }
         common.put("refresh", refreshSchema("Fetch this panel again on an interval; the reader may slow it down or pause it, never speed it up"));
         common.put("infer", Ordered.map("type", "boolean", "description", "Let inference fill the columns"));

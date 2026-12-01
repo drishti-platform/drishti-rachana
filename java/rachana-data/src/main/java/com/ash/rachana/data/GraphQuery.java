@@ -10,7 +10,6 @@ import com.ash.rachana.parse.Json;
 import com.ash.rachana.table.TableSchema;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -151,7 +150,7 @@ final class GraphQuery {
         String node = text(around.get("node"));
         int hops = around.get("hops") instanceof Number n ? n.intValue() : 1;
         String dir = around.get("dir") instanceof String d ? d : "both";
-        Set<String> reached = new HashSet<>(List.of(node)), frontier = new LinkedHashSet<>(List.of(node));
+        Set<String> reached = new LinkedHashSet<>(List.of(node)), frontier = new LinkedHashSet<>(List.of(node));
         Set<Integer> taken = new LinkedHashSet<>();
         for (int h = 0; h < hops && !frontier.isEmpty(); h++) {
             Set<String> next = new LinkedHashSet<>();

@@ -67,6 +67,34 @@ final class ViewRecords {
                 ViewJson.put(m, "label", r.label(), Rule.ALWAYS);
                 yield m;
             }
+            case PanelData.BoardColumn r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "value", r.value(), Rule.NON_NULL);
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.BoardCounts r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "column", r.column(), Rule.NON_NULL);
+                ViewJson.put(m, "count", r.count(), Rule.NON_NULL);
+                ViewJson.put(m, "lane", r.lane(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.BoardData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "column", r.column(), Rule.NON_NULL);
+                ViewJson.put(m, "title", r.title(), Rule.NON_NULL);
+                ViewJson.put(m, "columns", r.columns(), Rule.NON_NULL);
+                ViewJson.put(m, "lane", r.lane(), Rule.NON_NULL);
+                ViewJson.put(m, "chips", r.chips(), Rule.NON_NULL);
+                ViewJson.put(m, "measure", r.measure(), Rule.NON_NULL);
+                ViewJson.put(m, "fmt", r.fmt(), Rule.NON_NULL);
+                ViewJson.put(m, "counts", r.counts(), Rule.NON_NULL);
+                yield m;
+            }
             case PanelData.Bullet r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "value", r.value(), Rule.NON_NULL);
@@ -333,6 +361,14 @@ final class ViewRecords {
                 ViewJson.put(m, "focus", r.focus(), Rule.NON_NULL);
                 yield m;
             }
+            case PanelData.Participants r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "group", r.group(), Rule.NON_NULL);
+                yield m;
+            }
             case PanelData.Pivot r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "by", r.by(), Rule.NON_NULL);
@@ -398,6 +434,22 @@ final class ViewRecords {
                 ViewJson.put(m, "more", r.more(), Rule.NON_NULL);
                 yield m;
             }
+            case PanelData.SequenceData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "from", r.from(), Rule.NON_NULL);
+                ViewJson.put(m, "to", r.to(), Rule.NON_NULL);
+                ViewJson.put(m, "at", r.at(), Rule.NON_NULL);
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "kind", r.kind(), Rule.NON_NULL);
+                ViewJson.put(m, "status", r.status(), Rule.NON_NULL);
+                ViewJson.put(m, "critical", r.critical(), Rule.NON_NULL);
+                ViewJson.put(m, "axis", r.axis(), Rule.NON_NULL);
+                ViewJson.put(m, "participants", r.participants(), Rule.NON_NULL);
+                ViewJson.put(m, "statuses", r.statuses(), Rule.NON_NULL);
+                yield m;
+            }
             case PanelData.Series r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "label", r.label(), Rule.ALWAYS);
@@ -419,6 +471,30 @@ final class ViewRecords {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "field", r.field(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "desc", r.desc(), Rule.NON_DEFAULT);
+                yield m;
+            }
+            case PanelData.SpanMeasure r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "field", r.field(), Rule.NON_NULL);
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "fmt", r.fmt(), Rule.NON_NULL);
+                ViewJson.put(m, "additive", r.additive(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.SpansData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "start", r.start(), Rule.NON_NULL);
+                ViewJson.put(m, "end", r.end(), Rule.NON_NULL);
+                ViewJson.put(m, "parent", r.parent(), Rule.NON_NULL);
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "status", r.status(), Rule.NON_NULL);
+                ViewJson.put(m, "kind", r.kind(), Rule.NON_NULL);
+                ViewJson.put(m, "after", r.after(), Rule.NON_NULL);
+                ViewJson.put(m, "mode", r.mode(), Rule.NON_NULL);
+                ViewJson.put(m, "measures", r.measures(), Rule.NON_NULL);
+                ViewJson.put(m, "tones", r.tones(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Step r -> {
@@ -483,6 +559,27 @@ final class ViewRecords {
                 ViewJson.put(m, "text", r.text(), Rule.ALWAYS);
                 yield m;
             }
+            case PanelData.ThreadData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "author", r.author(), Rule.NON_NULL);
+                ViewJson.put(m, "at", r.at(), Rule.NON_NULL);
+                ViewJson.put(m, "body", r.body(), Rule.NON_NULL);
+                ViewJson.put(m, "thread", r.thread(), Rule.NON_NULL);
+                ViewJson.put(m, "role", r.role(), Rule.NON_NULL);
+                ViewJson.put(m, "state", r.state(), Rule.NON_NULL);
+                ViewJson.put(m, "labels", r.labels(), Rule.NON_NULL);
+                ViewJson.put(m, "markup", r.markup(), Rule.NON_NULL);
+                ViewJson.put(m, "states", r.states(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.ThreadState r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "tone", r.tone(), Rule.NON_NULL);
+                yield m;
+            }
             case PanelData.Timeline r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "events", r.events(), Rule.ALWAYS);
@@ -522,6 +619,14 @@ final class ViewRecords {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "steps", r.steps(), Rule.NON_NULL);
                 ViewJson.put(m, "unit", r.unit(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.WordStyle r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "tone", r.tone(), Rule.NON_NULL);
+                ViewJson.put(m, "line", r.line(), Rule.NON_NULL);
+                ViewJson.put(m, "end", r.end(), Rule.NON_NULL);
                 yield m;
             }
             case Patch r -> {
@@ -630,6 +735,7 @@ final class ViewRecords {
                 ViewJson.put(m, "pages", r.pages(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "server", r.server(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "live", r.live(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "rdp", r.rdp(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.KeyView r -> {
@@ -730,6 +836,8 @@ final class ViewRecords {
                 ViewJson.put(m, "compute", r.compute(), Rule.NON_NULL);
                 ViewJson.put(m, "actions", r.actions(), Rule.NON_NULL);
                 ViewJson.put(m, "notices", r.notices(), Rule.NON_EMPTY);
+                ViewJson.put(m, "load", r.load(), Rule.NON_NULL);
+                ViewJson.put(m, "select", r.select(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.Provenance r -> {
@@ -749,6 +857,13 @@ final class ViewRecords {
                 ViewJson.put(m, "maskedPanels", r.maskedPanels(), Rule.ALWAYS);
                 ViewJson.put(m, "partial", r.partial(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "missing", r.missing(), Rule.NON_EMPTY);
+                yield m;
+            }
+            case ViewModel.RdpRef r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "table", r.table(), Rule.NON_NULL);
+                ViewJson.put(m, "query", r.query(), Rule.NON_NULL);
+                ViewJson.put(m, "base", r.base(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.Ref r -> {

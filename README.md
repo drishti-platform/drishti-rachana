@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
-language: "rachana: 1 (levels 1.0 to 1.2)"
+language: "rachana: 1 (levels 1.0 to 1.3)"
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries]
 runtimes: [JVM (Java 21), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
@@ -42,13 +42,13 @@ panels:
 
 | Part | What it does | Where |
 |---|---|---|
-| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.2), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
-| **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
+| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.3; the four flow kinds `spans`, `sequence`, `thread` and `board`), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
+| **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping, graph sampling and distinct values; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
 | **Conformance suite** | 2,604 cases (a Sutra plus data in, the exact expected result out); any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
 | **Compiler** | one reference implementation in Java; built for JavaScript (TeaVM); Python runs that bundle on V8; byte-identical answers everywhere | [DESIGN.md](docs/DESIGN.md), [DEVELOPING.md](docs/DEVELOPING.md) |
 | **`<rachana-view>`** | compiles and binds a Sutra in the page and paints it with Drishti Elements | `js/packages/rachana` |
 | **Live tables, server, CLI, Studio, SDKs** | tables kept current by key and version with guarded edits and approvals; a server over files, JDBC and REST; `rachana new`, `lint`, `preview`, `build`, `studio`, `lib`, `serve`; a visual editor | [IN_YOUR_APP.md](docs/IN_YOUR_APP.md), [WRITING_SUTRAS.md](docs/WRITING_SUTRAS.md) |
-| **Libraries** | typed fragments to assemble screens from: `core` (41 fragments) and `finance` (57); your own with `rachana lib` | [libraries/core](libraries/core/README.md), [libraries/finance](libraries/finance/README.md) |
+| **Libraries** | typed fragments to assemble screens from: `core` (41 fragments), `finance` (57), `ops` (7) and `ai` (5); your own with `rachana lib` | [libraries/core](libraries/core/README.md), [libraries/finance](libraries/finance/README.md) |
 | **Flask and SPA guides** | the short customer paths: [Rachana in your Flask app](docs/RACHANA_IN_FLASK.md) (wheel, compile a Sutra, the page, strict CSP) and [Rachana in a JavaScript SPA](docs/RACHANA_IN_SPA.md) (npm or browser zip, render, events); the JavaScript facade is experimental at 1.x | [Flask](docs/RACHANA_IN_FLASK.md), [SPA](docs/RACHANA_IN_SPA.md) |
 
 ## Ways to use it
@@ -107,7 +107,7 @@ Then [the tutorial](docs/TUTORIAL.md) writes a real dashboard, a library, a live
 | [DECISIONS.md](docs/DECISIONS.md) | the decisions behind it |
 | [ROADMAP.md](docs/ROADMAP.md) | what is planned |
 | [DEVELOPING.md](docs/DEVELOPING.md) | build and test every runtime, the IDE launchers, the tools |
-| [libraries/core](libraries/core/README.md), [libraries/finance](libraries/finance/README.md) | the fragments of each library |
+| [libraries/core](libraries/core/README.md), [libraries/finance](libraries/finance/README.md), [libraries/ops](libraries/ops/README.md), [libraries/ai](libraries/ai/README.md) | the fragments of each library |
 | [CHANGELOG.md](CHANGELOG.md), [LICENSE-SPEC.md](LICENSE-SPEC.md) | what changed when; the licence of the specification |
 
 ## Build and run in the IDE
@@ -135,8 +135,8 @@ Typed fragments, grouped by domain, built and released with Rachana. Each librar
 | genomics | planned | |
 | economy | planned | |
 | geo | planned | |
-| ops | planned | |
-| ai | planned | |
+| [ops](libraries/ops/README.md) | built, 1.0.0 (7 fragments, two examples each; language 1.3) | runs, plans, health, problems, approvals and tasks; generic terms, every figure arrives as data |
+| [ai](libraries/ai/README.md) | built, 1.0.0 (5 fragments, two examples each; language 1.3) | conversations, calls, evaluations, answers and their sources; no product or framework named |
 
 Build, test, sign and pack: `python3 tools/libraries/build.py [--update-goldens] [LIBRARY ...]` (after `cd java && ./mvnw clean package -DskipTests`;
 the jars come from this repository's build, nothing is installed). The check alone, `tools/libraries/LibCheck.java`, also runs

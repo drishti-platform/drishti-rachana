@@ -88,6 +88,19 @@ public final class Binder {
         return pivots.records(p, sourced(p, c));
     }
 
+    /** A panel with {@code load: visible} in a build that does not name it: its place and title, no data (a bind that names it fills it). */
+    public PanelView lazy(Panel p, BindContext c) {
+        String title;
+        try {
+            title = p.title() == null ? null : el.template(p.title()).render(c.eval());
+        } catch (RuntimeException | StackOverflowError e) {
+            title = p.title();
+        }
+        PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null, null,
+                false, p.span().orElse(null), p.height().orElse(null)).withLoad("visible");
+        return "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;
+    }
+
     public PanelView bind(Panel p, BindContext c) {
         String title;
         try {
@@ -142,12 +155,14 @@ public final class Binder {
             case MAP -> maps.map(p, c);
             case TREEMAP -> more.treemap(p, c);                           // language 1.2
             case BULLET -> more.bullet(p, c);
-            case GRID, TREE, CHART, LIVE -> datasets.bind(p, c);          // language 1.1 (1.2: live): the rows go into the view's datasets
+            case GRID, TREE, CHART, LIVE, SPANS, SEQUENCE, THREAD, BOARD -> datasets.bind(p, c);          // language 1.1 (1.2: live): the rows go into the view's datasets
             case FORM -> form(p, c);                                       // language 1.2: a standalone form
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.rachana.view.Emptiness.of(data);
         PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer() || explanation != null,
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
+        v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
+        v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
         return p.options().containsKey(com.ash.rachana.model.Effects.ACTIONS) ? v.withActions(actions(p, c.eval())) : v;
     }
 
@@ -362,6 +377,9 @@ public final class Binder {
             }
             if (a.get("requires") != null) {
                 v.put("requires", a.get("requires"));
+            }
+            if (Boolean.TRUE.equals(a.get("bulk"))) {                       // contract 1.4: acts on the panel's selection
+                v.put("bulk", true);
             }
             v.put("effects", effects(com.ash.rachana.model.Effects.effectsOf(a), rc));
             out.add(v);

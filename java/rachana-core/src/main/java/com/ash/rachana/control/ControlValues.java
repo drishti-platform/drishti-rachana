@@ -62,6 +62,11 @@ public record ControlValues(Map<String, String> raw, Set<String> only) {
         return raw.get(id);
     }
 
+    /** Whether the request names panel {@code id} (a lazy panel, {@code load: visible}, is built only when it is named). */
+    public boolean named(String id) {
+        return only.contains(id);
+    }
+
     /** Whether panel {@code id} is to be built. */
     public boolean builds(String id) {
         return only.isEmpty() || only.contains(id);

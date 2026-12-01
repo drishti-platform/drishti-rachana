@@ -36,7 +36,7 @@ class LangFilesTest {
 
     @Test
     void theLevelIsWhatSpecHolds() throws IOException {
-        String newest = Grammar.LEVEL;
+        String newest = Grammar.DEFAULT_LEVEL;
         Map<String, String> now = LangFiles.generate(newest);
         for (String f : List.of("rachana.lang.json", "sutra.schema.json")) {
             assertEquals(read(root().resolve("spec/1").resolve(f)), now.get(f), "spec/1/" + f + " is not the generated file of level " + newest);

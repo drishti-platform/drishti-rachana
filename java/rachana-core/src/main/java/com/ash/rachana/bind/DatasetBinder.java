@@ -40,9 +40,11 @@ final class DatasetBinder {
     private static final int INFER_ROWS = 50;
 
     private final Binder binder;
+    private final FlowKinds flow;
 
     DatasetBinder(Binder binder) {
         this.binder = binder;
+        this.flow = new FlowKinds(binder);
     }
 
     /** The panel's data; its dataset put into {@code c.datasets()} (when no panel put one of that name before). */
@@ -57,6 +59,7 @@ final class DatasetBinder {
             case GRID, LIVE -> grid(p, name, ds);
             case TREE -> tree(p, name, ds);
             case CHART -> chart(p, name);
+            case SPANS, SEQUENCE, THREAD, BOARD -> flow.bind(p, name, ds, c);          // language 1.3 (contract 1.4)
             default -> throw new IllegalArgumentException("not a dataset panel: " + p.kind().id());
         };
     }
@@ -67,10 +70,14 @@ final class DatasetBinder {
             case PanelData.Grid g -> g.dataset();
             case PanelData.Tree t -> t.dataset();
             case PanelData.DataChart d -> d.dataset();
+            case PanelData.SpansData d -> d.dataset();
+            case PanelData.SequenceData d -> d.dataset();
+            case PanelData.ThreadData d -> d.dataset();
+            case PanelData.BoardData d -> d.dataset();
             default -> null;
         };
         ViewModel.Dataset ds = name == null ? null : c.datasets().get(name);
-        if (ds != null && ds.live() != null) {
+        if (ds != null && (ds.live() != null || ds.rdp() != null)) {
             return false;                                              // a live table's rows are the host's: never known empty here
         }
         return ds == null || ds.values() == null || ds.values().isEmpty();
@@ -88,13 +95,17 @@ final class DatasetBinder {
         List<String> fmts = new ArrayList<>();
         List<String> binds = new ArrayList<>();
         List<Column> cols = p.columns();
+        Set<String> listFields = new LinkedHashSet<>();                    // contract 1.4: fields that hold a list of text (labels, chips)
+        for (String o : FlowKinds.LIST_FIELD_OPTIONS) {
+            listFields.addAll(words(p.options().get(o)));
+        }
         if (cols.isEmpty()) {
             Set<String> seen = new LinkedHashSet<>();
             for (int i = 0; i < Math.min(count, INFER_ROWS); i++) {
                 Node r = rows.get(i);
                 if (r.kind() == Node.Kind.OBJECT) {
                     r.fields().forEach((k, v) -> {
-                        if (!k.startsWith("_") && v.kind() != Node.Kind.OBJECT && v.kind() != Node.Kind.ARRAY) {
+                        if (!k.startsWith("_") && v.kind() != Node.Kind.OBJECT && (v.kind() != Node.Kind.ARRAY || listFields.contains(k))) {
                             seen.add(k);
                         }
                     });
@@ -132,7 +143,7 @@ final class DatasetBinder {
                         v = null;                                   // one cell that cannot be read is empty, never the panel
                     }
                 }
-                out.add(raw(v));
+                out.add(listFields.contains(names.get(k)) && v instanceof Node ln && ln.isArray() ? rawList(ln) : raw(v));
             }
             values.add(out);
         }
@@ -208,6 +219,46 @@ final class DatasetBinder {
         return key.stream().allMatch(names::contains) ? key : List.of();
     }
 
+    /** A list field's value: the list of its elements as the dataset holds them (contract 1.4). */
+    private static List<Object> rawList(Node list) {
+        List<Object> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            out.add(raw(list.get(i)));
+        }
+        return out;
+    }
+
+    /** A second dataset of a flow panel (its participants, its counts): every plain field of the first rows, all rows up to the dataset limit. */
+    static ViewModel.Dataset inferred(Node all, String name) {
+        Node rows = all.isArray() ? all : Node.list(List.of());
+        int count = Math.min(rows.size(), PanelOptions.DATASET_ROWS);
+        Set<String> seen = new LinkedHashSet<>();
+        for (int i = 0; i < Math.min(count, INFER_ROWS); i++) {
+            Node r = rows.get(i);
+            if (r.kind() == Node.Kind.OBJECT) {
+                r.fields().forEach((k, v) -> {
+                    if (!k.startsWith("_") && v.kind() != Node.Kind.OBJECT && v.kind() != Node.Kind.ARRAY) {
+                        seen.add(k);
+                    }
+                });
+            }
+        }
+        List<String> names = new ArrayList<>(seen);
+        List<List<Object>> values = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            List<Object> out = new ArrayList<>(names.size());
+            for (String n : names) {
+                out.add(raw(rows.get(i).get(n)));
+            }
+            values.add(out);
+        }
+        List<ViewModel.DataField> fields = new ArrayList<>();
+        for (int k = 0; k < names.size(); k++) {
+            fields.add(new ViewModel.DataField(names.get(k), type(values, k), null, null));
+        }
+        return ViewModel.Dataset.of(List.of(), fields, values, rows.size() - count);
+    }
+
     /** A value as the dataset holds it: numbers, text, booleans, null; a link its id; masked as the Data Protocol's tag. */
     static Object raw(Object v) {
         if (Values.masked(v)) {
@@ -244,7 +295,7 @@ final class DatasetBinder {
             if (v == null || v instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("$masked"))) {
                 continue;
             }
-            String vt = v instanceof Number ? "number" : v instanceof Boolean ? "boolean"
+            String vt = v instanceof List ? "string" : v instanceof Number ? "number" : v instanceof Boolean ? "boolean"
                     : v instanceof String s && ISO_DATE.matcher(s).matches() ? "date"
                     : v instanceof String s && ISO_TIME.matcher(s).matches() ? "datetime" : "string";
             if (t == null) {
@@ -329,7 +380,7 @@ final class DatasetBinder {
 
     /** A dataset panel's kinds. */
     static boolean reads(PanelKind k) {
-        return k == PanelKind.GRID || k == PanelKind.TREE || k == PanelKind.CHART || k == PanelKind.LIVE;
+        return k == PanelKind.GRID || k == PanelKind.TREE || k == PanelKind.CHART || k == PanelKind.LIVE || FlowKinds.is(k);
     }
 
 }
