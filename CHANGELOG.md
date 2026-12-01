@@ -3,6 +3,11 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.3.0 (unreleased)
+
+- **Data Protocol v1 additions for large graphs and pick lists (RCH-014; words, step R0)**: `can` gains `sample`, `around` and `distinct`; a graph is two tables (`<name>.nodes`, `<name>.edges`) whose schema documents may carry `graph`; `sample` `{top, by, keep?}` answers every kept edge then the heaviest of the rest and carries `hidden` (the reader's own count of edges not sent); `around` `{node, hops?, dir?}` reads the neighbourhood (an unknown or hidden node: empty, 200); `distinct` `{col, limit?, search?, counts?}` lists values with `more`. Schemas `filter.json`, `page.json`, `schema.json`; Arrow metadata `rachana.hidden`, `rachana.more`; case words `graph-sample`, `distinct`. PROTOCOL 6.5, 6.6.
+- **Language level 1.3 and ViewModel contract 1.4 (RCH-008, RCH-009; words, step R0)**: the kinds `spans`, `sequence`, `thread` and `board`, panel `load: visible`, `select: multi` and action `bulk: true` (SPEC 2.3 "Since 1.3", "Contract 1.4").
+
 ## 1.2.0 (2026-12-01)
 
 - **Library `core` 1.3.0** (was shipped as 1.2.0 with seven screen fragments in v1.1.2; the head changes `data-table`, `record-card`, `tabbed-views` and `tree-table`, so it is a new version): 41 fragments, MANIFEST rebuilt. A use that pins `core` 1.2.0 still resolves the v1.1.2 text from that release.

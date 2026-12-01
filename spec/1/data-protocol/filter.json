@@ -94,6 +94,26 @@
           "description": "PROTOCOL.md 6.4: a version {epoch, seq} the reader was sent (can: snapshot), or text (can: asof): a date, a timestamp with Z or an offset, or an opaque position the host handed out as version.at.",
           "anyOf": [ { "type": "null" }, { "$ref": "schema.json#/$defs/version" }, { "type": "string", "minLength": 1, "maxLength": 256 } ]
         },
+        "sample": {
+          "description": "PROTOCOL.md 6.5 (can: sample): every edge matching keep, then the top heaviest of the rest by a numeric column; with it cursor, offset, group, sort and limit are rdp.query.invalid.",
+          "type": "object", "required": ["top", "by"],
+          "properties": { "top": { "type": "integer", "minimum": 1 }, "by": { "type": "string", "minLength": 1 }, "keep": { "$ref": "#/$defs/node" } },
+          "additionalProperties": false
+        },
+        "around": {
+          "description": "PROTOCOL.md 6.5 (can: around): the edges within hops of a node.",
+          "type": "object", "required": ["node"],
+          "properties": { "node": { "type": ["string", "integer"] }, "hops": { "type": "integer", "minimum": 1, "maximum": 3, "default": 1 },
+                          "dir": { "enum": ["both", "out", "in"], "default": "both" } },
+          "additionalProperties": false
+        },
+        "distinct": {
+          "description": "PROTOCOL.md 6.6 (can: distinct): the distinct values of a column; with it every other field but filter, asOf and params is rdp.query.invalid.",
+          "type": "object", "required": ["col"],
+          "properties": { "col": { "type": "string", "minLength": 1 }, "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 },
+                          "search": { "type": "string" }, "counts": { "type": "boolean", "default": false } },
+          "additionalProperties": false
+        },
         "params": { "type": "object", "description": "Host-defined named parameters." }
       }
     }

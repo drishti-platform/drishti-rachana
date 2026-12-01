@@ -70,3 +70,38 @@ examples:
           provenance: { layout: null, fingerprint: null, source: null, generation: 0, fetchedAt: null, live: false, businessDate: null, updatedAt: null,
                         staleAfter: null, stale: false, sutra: null, masked: 0, maskedPanels: [] },
           historical: "yes" }
+  - name: sample, around and distinct are query fields (PROTOCOL 6.5, 6.6)
+    schema: data-protocol/filter.json#/$defs/query
+    valid:
+      - { sample: { top: 50, by: weight } }
+      - { sample: { top: 50, by: weight, keep: { op: "==", args: [ { col: kind }, { lit: x } ] } }, filter: { op: is-null, args: [ { col: gone } ] } }
+      - { around: { node: n1 } }
+      - { around: { node: 7, hops: 2, dir: out }, sample: { top: 10, by: weight } }
+      - { distinct: { col: status } }
+      - { distinct: { col: status, limit: 1000, search: ru, counts: true } }
+    invalid:
+      - { sample: { top: 0, by: weight } }
+      - { sample: { by: weight } }
+      - { sample: { top: 5, by: weight, extra: 1 } }
+      - { around: { node: n1, hops: 4 } }
+      - { around: { node: n1, dir: sideways } }
+      - { distinct: { col: status, limit: 1001 } }
+      - { distinct: { limit: 5 } }
+  - name: a sampled page says what it hides; a distinct page says there is more
+    schema: data-protocol/page.json
+    valid:
+      - { table: g.edges, columns: [id, source, target], values: [ [e1, a, b] ], total: 900, hidden: 899 }
+      - { table: t, columns: [status], values: [ [open] ], more: true }
+    invalid:
+      - { table: t, columns: [id], values: [], hidden: -1 }
+      - { table: t, columns: [id], values: [], more: false }
+  - name: a graph table says which table it pairs with (PROTOCOL 6.5)
+    schema: data-protocol/schema.json
+    valid:
+      - { name: g.edges, key: [id], columns: [ { name: id, type: string }, { name: source, type: string }, { name: target, type: string }, { name: w, type: number } ],
+          can: [ page, sample, around ], graph: { role: edges, pair: g.nodes, weight: w } }
+      - { name: g.nodes, columns: [ { name: id, type: string } ], graph: { role: nodes, pair: g.edges }, can: [ distinct ] }
+    invalid:
+      - { name: g.edges, columns: [ { name: id, type: string } ], graph: { role: hub, pair: g.nodes } }
+      - { name: g.edges, columns: [ { name: id, type: string } ], graph: { role: edges } }
+      - { name: g.edges, columns: [ { name: id, type: string } ], can: [ shuffle ] }

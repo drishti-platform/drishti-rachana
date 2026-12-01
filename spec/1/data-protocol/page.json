@@ -17,7 +17,9 @@
     "totals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/cell" } },
     "schema": { "$ref": "schema.json" },
     "notices": { "type": "array", "items": { "$ref": "schema.json#/$defs/notice" }, "description": "Section 11: facts about the reader's scope, never from rows." },
-    "historical": { "const": true, "description": "Section 6.4: the answer reads an earlier point (asOf a time or a position); version.at names it." }
+    "historical": { "const": true, "description": "Section 6.4: the answer reads an earlier point (asOf a time or a position); version.at names it." },
+    "hidden": { "type": "integer", "minimum": 0, "description": "Section 6.5: with sample, the count of edges that match the filter and were not sent (the reader's visible rows only)." },
+    "more": { "const": true, "description": "Section 6.6: with distinct, values beyond limit exist." }
   },
   "oneOf": [
     { "required": ["columns", "values"], "not": { "required": ["rows"] } },
@@ -35,7 +37,8 @@
         "table": { "type": "string" }, "version": { "$ref": "schema.json#/$defs/version" },
         "columns": { "type": "array", "items": { "type": "string" } },
         "total": { "type": "integer", "minimum": 0 }, "next": { "type": "string" },
-        "notices": { "type": "array", "items": { "$ref": "schema.json#/$defs/notice" } }, "historical": { "const": true }
+        "notices": { "type": "array", "items": { "$ref": "schema.json#/$defs/notice" } }, "historical": { "const": true },
+        "hidden": { "type": "integer", "minimum": 0 }, "more": { "const": true }
       }
     },
     "arrowSchemaMetadata": {
@@ -47,7 +50,8 @@
         "rachana.epoch": { "type": "string" }, "rachana.seq": { "type": "string", "pattern": "^[0-9]+$" },
         "rachana.total": { "type": "string", "pattern": "^[0-9]+$" }, "rachana.next": { "type": "string" },
         "rachana.at": { "type": "string" }, "rachana.historical": { "const": "true" },
-        "rachana.notices": { "type": "string", "description": "JSON text of the notices list." }
+        "rachana.notices": { "type": "string", "description": "JSON text of the notices list." },
+        "rachana.hidden": { "type": "string", "pattern": "^[0-9]+$" }, "rachana.more": { "const": "true" }
       },
       "additionalProperties": { "type": "string" }
     }

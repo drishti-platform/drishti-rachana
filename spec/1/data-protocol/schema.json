@@ -24,7 +24,8 @@
     "narrow": { "type": "object", "required": ["anyOf"], "properties": { "anyOf": { "type": "array", "minItems": 1, "items": { "type": "string" } } },
       "description": "A list must filter on one of these columns (can: narrow); a bare list is rdp.query.narrow." },
     "view": { "$ref": "#/$defs/view" },
-    "write": { "$ref": "#/$defs/write" }
+    "write": { "$ref": "#/$defs/write" },
+    "graph": { "$ref": "#/$defs/graph" }
   },
   "$defs": {
     "tableName": { "type": "string", "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$", "maxLength": 128 },
@@ -51,10 +52,19 @@
         { "if": { "properties": { "type": { "const": "list" } }, "required": ["type"] }, "then": { "required": ["items"] } }
       ]
     },
+    "graph": {
+      "description": "PROTOCOL.md 6.5: this table is one half of a graph (<name>.nodes with key [id], <name>.edges with key [id] and the columns source and target). Optional; a reader that does not know it ignores it.",
+      "type": "object", "required": ["role", "pair"],
+      "properties": {
+        "role": { "enum": ["nodes", "edges"] }, "pair": { "$ref": "#/$defs/tableName" },
+        "source": { "type": "string", "default": "source" }, "target": { "type": "string", "default": "target" },
+        "weight": { "type": "string", "description": "A numeric column a reader may sample by." }
+      }
+    },
     "can": {
       "type": "array", "uniqueItems": true,
       "items": { "enum": ["page", "offset", "sort", "filter", "group", "count", "snapshot", "arrow", "arrow.lz4", "changes", "changes.filter", "replay",
-                         "changes.window", "write", "narrow", "asof"] }
+                         "changes.window", "write", "narrow", "asof", "sample", "around", "distinct"] }
     },
     "version": {
       "description": "A position in this reader's numbering of the table's stream (section 9.1); at: the host's own text for the point of its history an answer read (section 6.4), which the reader may send back as asOf.",

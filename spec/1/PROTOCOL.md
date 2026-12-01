@@ -33,6 +33,7 @@ separator, at most 128 characters. The schema document ([schema.json](data-proto
 | `version` | | `{ epoch, seq, at? }`: the position in this reader's change stream the schema was read at (section 9.1); `at` names the point of the host's history an answer read (section 6.4) |
 | `limits` | | this table's limits (section 13) |
 | `append` | | `{ window }`: an append-only table (section 8.6) |
+| `graph` | | `{ role, pair, source?, target?, weight? }`: this table is one half of a graph (section 6.5) |
 
 A **column**: `name` and `type` (required); `nullable` (default true), `label`, `fmt` (a Rachana format name), `unit`, `scale`
 (decimal), `grain` (date: `day`, `month`, `quarter`, `year`), `items` (list: the element type), `hint`, `masked` (the whole
@@ -41,7 +42,7 @@ column MUST give `items`.
 
 `can` values: `page` (cursor paging), `offset`, `sort`, `filter`, `group` (aggregation push-down), `count` (an exact `total` is
 cheap), `snapshot` (consistent paging: `asOf` with a version), `asof` (reading as of a time or a host position, section 6.4), `arrow`,
-`arrow.lz4`, `changes`, `changes.filter`, `replay`, and for a live table
+`arrow.lz4`, `changes`, `changes.filter`, `replay`, `sample`, `around` and `distinct` (sections 6.5 and 6.6), and for a live table
 (section 16) `changes.window`, `write` and `narrow`. A reader MUST NOT
 use a capability the table does not declare; a table with none is read whole.
 
@@ -129,7 +130,7 @@ A reader MUST accept both. Other fields: `version` (the change-stream position t
 `Accept: application/vnd.apache.arrow.stream` returns an Arrow IPC **stream**: the schema message, then record batches of at most
 65,536 rows. Protocol facts travel as schema metadata ([page.json](data-protocol/page.json) `arrowSchemaMetadata`): `rachana.table`,
 `rachana.key` (JSON text of the key list), `rachana.epoch`, `rachana.seq`, `rachana.at`, `rachana.historical` (`true`),
-`rachana.total`, `rachana.next`, `rachana.notices` (JSON text of the list). Per-field metadata:
+`rachana.total`, `rachana.next`, `rachana.notices` (JSON text of the list), `rachana.hidden` (the count of section 6.5, as a decimal integer), `rachana.more` (`true`, section 6.6). Per-field metadata:
 `rachana.type` (when the Arrow type is not enough), `rachana.fmt`, `rachana.label`, `rachana.unit`. Compression is none or
 LZ4 frame (`can` has `arrow.lz4`); a reader MUST NOT require zstd. Paging uses the same `cursor`; `rachana.next` carries the next
 one. Decimals and 64-bit integers MUST be read without loss. A host that does not declare `arrow` and is asked for it answers `406`
@@ -149,7 +150,7 @@ runtime never holds the table. A runtime MUST say so ("this needs a server table
 ## 6. Query
 
 `POST {base}/tables/{name}/query` takes a **query document** ([filter.json](data-protocol/filter.json) `$defs/query`), all fields optional:
-`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `params`. The answer has the form of section 5 (by
+`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `sample` and `around` (section 6.5), `distinct` (section 6.6), `params`. The answer has the form of section 5 (by
 `Accept`). A host MUST answer `rdp.query.invalid` for a document that does not validate and `rdp.column.unknown` for a column the
 table lacks (also inside `filter`, `sort` and `group`).
 
@@ -198,6 +199,36 @@ MUST NOT answer the current rows. A time or a position the host does not keep (b
 handed out) is `410 rdp.asof.unavailable`. Changes are always of now: a subscription that carries `asOf` (in `meta`, the bridge `sub`
 or the body of `POST {base}/changes`) is refused with `422 rdp.asof.live`. A reader that shows a historical answer subscribes to
 nothing and offers no write or action on it.
+
+### 6.5 Sampling a graph
+
+A **graph** is two ordinary tables: `<name>.nodes` (key `[id]`) and `<name>.edges` (key `[id]`, with the columns `source` and `target`
+holding node ids). Each table's schema document MAY carry `graph`: `{ role: "nodes" | "edges", pair: "<the other table>", source?:
+"source", target?: "target", weight?: "<column>" }`, where `source` and `target` name the edge columns when they are not the defaults
+and `weight` a numeric column a reader may sample by. A reader that does not know `graph` ignores it; nodes are read like any table
+(a list of ids is the `in` filter on `id`), so no operation is added for them.
+
+`sample` (only when `can` has `sample`; edges tables) is `{ top, by, keep? }`: `top` is an integer from 1 to the table's `pageRows`, `by`
+a numeric column, `keep` a filter tree (section 7). The answer's rows are every edge matching `keep`, then the `top` heaviest of the
+rest by `by` descending, ties in key order; all of it after `filter` and after the caller's rights, and never more than `pageRows` rows
+(the kept edges come first, and are cut to `pageRows` by the same order when they alone exceed it). The answer carries **`hidden`**: the
+count of edges that match `filter` and were not sent; `total` is as always the count that match `filter`. `hidden` and `total` count the
+caller's visible rows only (section 9.1): two readers whose scopes hold the same rows are sent the same `hidden`. With `sample`, `cursor`,
+`offset`, `group`, `sort` and `limit` are `rdp.query.invalid`; the rows are in the order above.
+
+`around` (only when `can` has `around`; edges tables) is `{ node, hops?, dir? }`: the edges within `hops` (1 to 3, default 1) of the node
+`node`, following `dir` (`both`, the default, `out` from source to target, or `in`), after `filter`. It MAY be combined with `sample`,
+which then samples inside that set, and the answer then carries `hidden`; without `sample` it is read like any query (paging, `sort`,
+`limit` apply). A node that does not exist and a node the caller may not see are answered alike: **empty rows, `200`**, never an error.
+
+### 6.6 Distinct values
+
+`distinct` (only when `can` has `distinct`; any table) is `{ col, limit?, search?, counts? }`: `limit` 1 to 1,000 (default 100), `search` a
+text, `counts` a boolean. The answer's columns are `col` and, with `counts`, `count` (the rows holding the value); its rows are the
+distinct values of `col` after `filter`, ascending by the order of section 6.1 with null last, and `more: true` when values beyond `limit`
+exist. `search` keeps the values whose text form contains it, ignoring case. With `distinct` every other query field except `filter`,
+`asOf` and `params` is `rdp.query.invalid`. A masked column is refused as filtering on it is (`rdp.forbidden`, section 11): its values
+are never listed. `total` is not sent.
 
 ## 7. The filter syntax tree
 
@@ -368,7 +399,7 @@ the events protocol's `err` frame with the same `code` and the words in `detail`
 | `rdp.table.unknown` | 404 | no such table; `expired: true` when the host took the table away (section 16) | `error` |
 | `rdp.column.unknown` | 422 | a column the table lacks; `column`, `expected` (nearest first) | `error` |
 | `rdp.query.invalid` | 422 | the query document or a parameter is malformed | `error` |
-| `rdp.query.unsupported` | 422 (`406` for a format) | an operation, parameter or format the table cannot do; `operation` names it | local fallback or `error` |
+| `rdp.query.unsupported` | 422 (`406` for a format) | an operation, parameter or format the table cannot do; `operation` names it (`offset`, `filter`, `group`, `asof`, `sample`, `around`, `distinct`) | local fallback or `error` |
 | `rdp.cursor.invalid` | 410 | cursor expired or of another query | re-read from the start |
 | `rdp.limit.rows` | 413 | a row or size limit | `error` |
 | `rdp.limit.time` | 504 | the time limit | `error`, retry |
@@ -519,8 +550,8 @@ A plain fixture may also give `maskReasons` (served in the base document, 3.2) a
 answer of its table, as the host's rights would, 11); a live fixture's reader view may give `maskReasons` (the reason word of each
 column masked for that reader) and `notices`.
 
-A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11) or
-`reader-numbering` (9.1). The checker reports such a case `pending` for a host whose entry in
+A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11),
+`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`) or `distinct` (6.6). The checker reports such a case `pending` for a host whose entry in
 `tools/conformance/protocol_pending.yaml` lists that addition, and runs it for every other host; a pending case is never a pass, and
 a release has every list empty.
 
@@ -681,7 +712,19 @@ it never takes `asOf`.
 A mask's reason and a notice are the host's words, listed by the host (`maskReasons`) and decided from the reader's rights. Neither
 may carry or depend on a hidden value or on rows outside the scope, so showing them reveals nothing a mask hides.
 
+### A graph is two tables
+
+A graph needs no new kind of resource: nodes and edges are tables a host already can serve, with the paging, masks, rights and noninterference
+of every table. The schema's `graph` only says which two belong together and where the ends are, so a reader can draw them. What a
+large graph needs is not more rows but fewer: `sample` and `around` let the host choose the rows worth drawing, by a number it can sort on.
+
+### The host counts what it hides
+
+A sampled picture must say it is one. `hidden` is the host's own count of the edges it did not send, over the reader's rows only, so that
+a view shows "n not shown" truthfully and a reader learns nothing about rows outside their scope.
+
 ### Deliberately not in v1
+
 
 Writes (a form submits through the host's own endpoints and signals `submit`); joins across tables (a host exposes a joined table
 under a name); server-side expression text; binary WebSocket frames for Arrow patches (JSON patches only; reserved); schema
