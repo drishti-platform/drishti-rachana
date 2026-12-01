@@ -99,13 +99,14 @@ def write_readme(lib):
     summary = re.search(r"^summary: (.+)$", manifest, re.M).group(1)
     version = re.search(r"^version: (.+)$", manifest, re.M).group(1)
     cats = dict(re.findall(r"\{ id: (\S+?),\s+title: (.+?) \}", manifest))
+    language = (re.search(r'^needs: \{ language: "([0-9.]+)"', manifest, re.M) or [None, "1.2"])[1]
     rows = []
     for f in sorted((lib / "fragments").glob("*.fragment.yaml")):
         d = read_front(f.read_text())
         params = d.get("params", {})
         rows.append((d["doc"].get("category", ""), d["fragment"], d["doc"]["summary"], params, d.get("emits", []), d.get("slots", {})))
     lines = ["---", f"library: {lib.name}", f"version: {version}", f"summary: {summary}", f"fragments: {len(rows)}",
-             "language: \"1.2\"", "licence: proprietary (see LICENSE)", "---", "", f"# {title} library", "",
+             f"language: \"{language}\"", "licence: proprietary (see LICENSE)", "---", "", f"# {title} library", "",
              summary, "", f"{len(rows)} fragments, written as typed fragments (fragments are functions): local parameter and column names,"
              " the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under"
              " `examples/` and a ViewModel snapshot under `goldens/`.", ""]

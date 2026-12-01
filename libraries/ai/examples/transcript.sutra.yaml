@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: transcript-example
+version: 1
+libraries: [ai@1]
+title: { id: "'transcript'" }
+data:
+  items:
+    rows:
+      - { ID: m1, WHO: ana, WHEN: "2026-01-15T09:00:00Z", BODY: "What changed since Friday?", CONVERSATION: t1, ROLE: user, STATE: sent }
+      - { ID: m2, WHO: helper, WHEN: "2026-01-15T09:00:04Z", BODY: Two limits were raised, CONVERSATION: t1, ROLE: assistant, STATE: streaming }
+panels:
+  - use: ai/transcript@1
+    with:
+      rows: { from: $.items, columns: { id: ID, author: WHO, at: WHEN, text: BODY, thread: CONVERSATION, role: ROLE, state: STATE } }

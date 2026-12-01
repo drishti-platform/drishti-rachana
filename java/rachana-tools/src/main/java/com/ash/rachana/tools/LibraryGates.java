@@ -74,7 +74,7 @@ public final class LibraryGates {
         Map<String, byte[]> files = LibraryTool.read(dir);
         Map<String, Map<String, Object>> entries = LibraryExports.entries(files);
         Map<String, Example> examples = new TreeMap<>();
-        Rachana rachana = rachana(root, "1.2");
+        Rachana rachana = rachana(root, com.ash.rachana.profile.Grammar.DEFAULT_LEVEL);
         for (String f : entries.keySet()) {
             Path p = dir.resolve("examples/" + f + ".sutra.yaml");
             if (Files.isRegularFile(p)) {
@@ -270,9 +270,9 @@ public final class LibraryGates {
                 fail.add(f + ": does not compile at its stated level " + level);
             }
         }
-        long listedAt11 = entries.values().stream().filter(e -> e.get("needs") instanceof Map<?, ?> n && "1.2".compareTo(String.valueOf(n.get("language"))) < 0).count();
+        long listedAt11 = entries.values().stream().filter(e -> e.get("needs") instanceof Map<?, ?> n && com.ash.rachana.profile.Grammar.DEFAULT_LEVEL.compareTo(String.valueOf(n.get("language"))) < 0).count();
         if (listedAt11 > 0) {
-            fail.add(listedAt11 + " fragment(s) need a level above 1.2, which no host runs");
+            fail.add(listedAt11 + " fragment(s) need a level above " + com.ash.rachana.profile.Grammar.DEFAULT_LEVEL + ", which no host runs");
         }
         return new Result("LG4", "Level replay", fail, List.of("the library index for a host at level L lists only fragments whose needs.language is at most L"));
     }
@@ -460,7 +460,7 @@ public final class LibraryGates {
     public static void freeze(Path root, String library) {
         Path dir = root.resolve(library);
         Map<String, byte[]> files = LibraryTool.read(dir);
-        Rachana rachana = rachana(root, "1.2");
+        Rachana rachana = rachana(root, com.ash.rachana.profile.Grammar.DEFAULT_LEVEL);
         try {
             TreeMap<String, String> frozen = new TreeMap<>();
             byte[] old = files.get("FROZEN.sha384");

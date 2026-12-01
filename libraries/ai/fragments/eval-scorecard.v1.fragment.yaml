@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: eval-scorecard
+version: 1
+doc:
+  summary: Scores against targets - each metric with its score, its target, how much was covered, and a mark where it is simulated.
+  description: >-
+    One row per metric. The score is drawn as a figure beside its target; coverage, when given, says what share of cases
+    the score rests on, and a simulated score carries a chip so it is never read as measured.
+  category: runs
+  tags: [evaluation, scores, targets]
+  use-when:
+    - "Scores of an evaluation are read against targets, with how much they rest on."
+  avoid-when:
+    - "Individual calls are reviewed: use ai/call-log."
+    - "Only one answer matters: use ai/answer-card."
+  data:
+    table: rows
+    in-words: "One row per metric: its name, its score, optionally its target, its coverage (0 to 1) and whether it is simulated."
+    sample-row: { metric: Grounded answers, score: 0.91, target: 0.9, coverage: 0.75, simulated: false }
+  example: { use: ai/eval-scorecard@1, with: { rows: { from: "$.scores", columns: { metric: NAME, score: SCORE, target: GOAL, coverage: COVERED, simulated: FAKE } } } }
+  see-also: [ai/call-log, ai/answer-card]
+  keywords: [evaluation, score, target, coverage, simulated]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per metric
+    columns:
+      metric: { type: text, doc: "The metric" }
+      score: { type: number, doc: "The score" }
+      target: { type: number, optional: true, doc: "The target the score is read against" }
+      coverage: { type: number, optional: true, doc: "The share of cases it rests on, 0 to 1" }
+      simulated: { type: boolean, optional: true, doc: "True when the score is simulated, not measured" }
+  title: { type: text, default: Scores, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+panels:
+  - id: card
+    kind: table
+    title: arg.title
+    rows: "map(arg.rows, {metric: @.metric, score: @.score, target: @.target, coverage: @.coverage, chip: if(@.simulated, 'simulated', '')})"
+    highlight: "@.target != null && @.score < @.target"
+    empty: arg.empty
+    columns:
+      - { label: Metric, bind: "@.metric" }
+      - { label: Score, bind: "@.score", fmt: amount2 }
+      - { label: Target, bind: "@.target", fmt: amount2 }
+      - { label: Coverage, bind: "@.coverage", fmt: pct0 }
+      - { label: Basis, bind: "@.chip" }

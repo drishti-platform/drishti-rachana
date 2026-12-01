@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: approval-queue
+version: 1
+doc:
+  summary: Changes waiting for a decision - what, who asked, since when - each carrying the host's hash, sent back unchanged.
+  description: >-
+    One row per change waiting. Each row carries a hash the host gave it; a click raises the decide event with that hash
+    and the subject exactly as given, so the host decides on the very content shown. The runtime never builds, shortens or
+    checks the hash.
+  category: approvals
+  tags: [approval, decision, queue]
+  use-when:
+    - "Changes wait for a person to approve or reject them."
+  avoid-when:
+    - "The reader only reads problems: use ops/problem-list."
+    - "A form edits a record: use core/entry-form."
+  data:
+    table: rows
+    in-words: "One row per change: the hash the host gave it, what it is about, optionally who asked, since when and a risk word."
+    sample-row: { hash: "sha256:9f2c", subject: Raise limit of desk A, requester: ana, since: "2026-01-14", risk: high }
+  example: { use: ops/approval-queue@1, with: { rows: { from: "$.waiting", columns: { hash: DIGEST, subject: WHAT, requester: BY, since: SINCE, risk: RISK } } } }
+  see-also: [ops/problem-list, core/held-changes]
+  keywords: [approval, decide, hash, four-eyes, queue]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per change waiting
+    columns:
+      hash: { type: text, doc: "The host's own text for this change; sent back unchanged" }
+      subject: { type: text, doc: "What the change is about" }
+      requester: { type: text, optional: true, doc: "Who asked" }
+      since: { type: datetime, optional: true, doc: "Since when" }
+      risk: { type: text, optional: true, doc: "high, medium or low" }
+  title: { type: text, default: Waiting for a decision, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: decide, payload: { hash: text, subject: text }, doc: A change was chosen to be decided and its hash goes back as the host gave it }
+panels:
+  - id: queue
+    kind: table
+    title: "${arg.title} (${size(arg.rows)})"
+    rows: "map(arg.rows, {hash: @.hash, subject: @.subject, requester: @.requester, since: @.since, risk: @.risk})"
+    highlight: "@.risk == 'high'"
+    empty: arg.empty
+    columns:
+      - { label: Change, bind: "@.subject" }
+      - { label: Asked by, bind: "@.requester" }
+      - { label: Since, bind: "@.since" }
+      - { label: Risk, bind: "@.risk" }
+    emits: [ { name: decide, on: row-click, payload: { hash: "@.hash", subject: "@.subject" } } ]

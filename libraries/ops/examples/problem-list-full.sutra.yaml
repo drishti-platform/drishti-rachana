@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: problem-list-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'problem-list (full)'" }
+data:
+  items:
+    rows:
+      - { LEVEL: high, TEXT: Reconcile failed twice, SUBJECT: Nightly load, SINCE: "2026-01-14", HITS: 2 }
+      - { LEVEL: low, TEXT: Slow publish, SUBJECT: Publish, SINCE: "2026-01-13", HITS: 5 }
+panels:
+  - use: ops/problem-list@1
+    as: shown
+    with:
+      title: Needs attention
+      rows: { from: $.items, columns: { severity: LEVEL, summary: TEXT, subject: SUBJECT, since: SINCE, count: HITS } }

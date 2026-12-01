@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: call-log
+version: 1
+doc:
+  summary: Calls made - what was called, how it ended, how long it took and what it cost.
+  description: >-
+    One row per call. A failed call is marked. A click names the call. Use it to see which calls were slow, failed or
+    expensive.
+  category: runs
+  tags: [calls, log, duration]
+  use-when:
+    - "Calls to services or models are reviewed by status, duration and cost."
+  avoid-when:
+    - "The calls of one run form a tree: use ops/run-timeline."
+    - "Quality is scored: use ai/eval-scorecard."
+  data:
+    table: rows
+    in-words: "One row per call: its id, what was called, a status word, optionally when, how long (seconds) and what it cost."
+    sample-row: { call: c-17, target: retrieval, status: ok, at: "2026-01-15T09:00:01Z", seconds: 0.8, cost: 0.002 }
+  example: { use: ai/call-log@1, with: { rows: { from: "$.calls", columns: { call: ID, target: TARGET, status: OUTCOME, at: WHEN, seconds: TOOK, cost: COST } } } }
+  see-also: [ai/eval-scorecard, ops/job-runs]
+  keywords: [calls, log, latency, cost, status]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per call
+    columns:
+      call: { type: text, doc: "The call" }
+      target: { type: text, doc: "What was called" }
+      status: { type: text, doc: "ok, slow or failed" }
+      at: { type: datetime, optional: true, doc: "When (ISO 8601)" }
+      seconds: { type: number, optional: true, doc: "How long it took, in seconds" }
+      cost: { type: number, optional: true, doc: "What it cost" }
+  title: { type: text, default: Calls, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: open, payload: { call: text }, doc: A call was chosen }
+panels:
+  - id: log
+    kind: table
+    title: "${arg.title} (${size(arg.rows)})"
+    rows: "map(arg.rows, {call: @.call, target: @.target, status: @.status, at: @.at, seconds: @.seconds, cost: @.cost})"
+    highlight: "@.status == 'failed'"
+    empty: arg.empty
+    columns:
+      - { label: Call, bind: "@.call" }
+      - { label: Target, bind: "@.target" }
+      - { label: Status, bind: "@.status" }
+      - { label: When, bind: "@.at" }
+      - { label: Seconds, bind: "@.seconds", fmt: amount2 }
+      - { label: Cost, bind: "@.cost", fmt: amount4 }
+    emits: [ { name: open, on: row-click, payload: { call: "@.call" } } ]

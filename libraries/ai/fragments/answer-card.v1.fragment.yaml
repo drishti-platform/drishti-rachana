@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: answer-card
+version: 1
+doc:
+  summary: One answer with its confidence and what it is based on.
+  description: >-
+    The answer in words, how confident it is (0 to 1) when known, and a line saying what it is based on. Use it where one
+    answer is read with its basis; for the sources themselves use citation-list.
+  category: answers
+  tags: [answer, confidence, basis]
+  use-when:
+    - "One answer is shown with its confidence and basis."
+  avoid-when:
+    - "Many sources back the answer: add ai/citation-list."
+    - "A conversation is read: use ai/transcript."
+  data:
+    table: record
+    in-words: "One record: the answer, optionally its confidence (0 to 1) and a line on what it is based on."
+    sample-row: { answer: Two limits were raised., confidence: 0.82, basis: 3 documents }
+  example: { use: ai/answer-card@1, with: { record: "{answer: $.reply.TEXT, confidence: $.reply.CONF, basis: $.reply.BASIS}" } }
+  see-also: [ai/citation-list, ai/transcript]
+  keywords: [answer, confidence, basis, card]
+params:
+  record: { type: "record{answer: text, confidence: number?, basis: text?}", required: true, doc: "The answer, optionally its confidence (0 to 1) and what it is based on" }
+  title: { type: text, default: Answer, doc: The panel's title }
+panels:
+  - id: card
+    kind: kv
+    title: arg.title
+    rows: arg.record
+    columns:
+      - { label: Answer, bind: "arg.record.answer" }
+      - { label: Confidence, bind: "arg.record.confidence", fmt: pct0 }
+      - { label: Based on, bind: "arg.record.basis" }

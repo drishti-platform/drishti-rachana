@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: citation-list-example
+version: 1
+libraries: [ai@1]
+title: { id: "'citation-list'" }
+data:
+  items:
+    rows:
+      - { ID: d-4, NAME: Limit policy, ORIGIN: Risk handbook, QUOTE: Limits are reviewed quarterly. }
+      - { ID: d-9, NAME: Escalation steps, ORIGIN: Operations guide, QUOTE: Escalate after two failures. }
+panels:
+  - use: ai/citation-list@1
+    with:
+      rows: { from: $.items, columns: { id: ID, title: NAME, origin: ORIGIN, passage: QUOTE } }

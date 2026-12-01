@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: citation-list
+version: 1
+doc:
+  summary: The sources behind an answer - title, where from, and the passage - each openable.
+  description: >-
+    One row per source. The passage, when given, is shown beneath the title. A click names the source. Use it beside an
+    answer so that the reader can check it.
+  category: answers
+  tags: [sources, citations, evidence]
+  use-when:
+    - "The sources behind an answer are listed so that the reader can open them."
+  avoid-when:
+    - "One answer is shown: use ai/answer-card."
+    - "A list of any records: use core/data-table."
+  data:
+    table: rows
+    in-words: "One row per source: its id, a title and optionally where it is from and the passage used."
+    sample-row: { id: d-4, title: Limit policy, origin: Risk handbook, passage: "Limits are reviewed quarterly." }
+  example: { use: ai/citation-list@1, with: { rows: { from: "$.sources", columns: { id: ID, title: NAME, origin: ORIGIN, passage: QUOTE } } } }
+  see-also: [ai/answer-card, core/data-table]
+  keywords: [sources, citations, evidence, passages]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per source
+    columns:
+      id: { type: text, doc: "The source" }
+      title: { type: text, doc: "Its title" }
+      origin: { type: text, optional: true, doc: "Where it is from" }
+      passage: { type: text, optional: true, doc: "The passage used" }
+  title: { type: text, default: Sources, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: open, payload: { id: text }, doc: A source was chosen }
+panels:
+  - id: list
+    kind: table
+    title: "${arg.title} (${size(arg.rows)})"
+    rows: "map(arg.rows, {id: @.id, title: @.title, origin: @.origin, passage: @.passage})"
+    empty: arg.empty
+    columns:
+      - { label: Source, bind: "@.title" }
+      - { label: From, bind: "@.origin" }
+      - { label: Passage, bind: "@.passage" }
+    emits: [ { name: open, on: row-click, payload: { id: "@.id" } } ]

@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: answer-card-full-example
+version: 1
+libraries: [ai@1]
+title: { id: "'answer-card (full)'" }
+data:
+  reply: { record: { TEXT: Two limits were raised., CONF: 0.82, BASIS: 3 documents } }
+panels:
+  - use: ai/answer-card@1
+    as: shown
+    with:
+      title: Reply
+      record: "{answer: $.reply.TEXT, confidence: $.reply.CONF, basis: $.reply.BASIS}"

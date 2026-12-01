@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: transcript
+version: 1
+doc:
+  summary: A conversation as messages - who said what and when - grouped by thread, with a message still arriving marked.
+  description: >-
+    One row per message, in the order given; messages of one thread are kept together. A state word marks a message that
+    is still arriving or not yet final, and it is never shown as sent. Message text is drawn as plain text.
+  category: conversations
+  tags: [messages, conversation, thread]
+  use-when:
+    - "A conversation between people and assistants is read in order."
+  avoid-when:
+    - "Calls are compared by status and duration: use ai/call-log."
+    - "One answer is shown with its basis: use ai/answer-card."
+  data:
+    table: rows
+    in-words: "One row per message: its id, who wrote it, when, its text, and optionally its thread, the author's role and a state word."
+    sample-row: { id: m1, author: ana, at: "2026-01-15T09:00:00Z", text: "What changed?", thread: t1, role: user, state: sent }
+  example: { use: ai/transcript@1, with: { rows: { from: "$.messages", columns: { id: ID, author: WHO, at: WHEN, text: BODY, thread: CONVERSATION, role: ROLE, state: STATE } } } }
+  see-also: [ai/answer-card, ai/call-log]
+  keywords: [transcript, messages, chat, thread, conversation]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per message
+    columns:
+      id: { type: text, doc: "The message" }
+      author: { type: text, doc: "Who wrote it" }
+      at: { type: datetime, doc: "When (ISO 8601)" }
+      text: { type: text, doc: "What it says" }
+      thread: { type: text, optional: true, doc: "The conversation it belongs to" }
+      role: { type: text, optional: true, doc: "The author's role" }
+      state: { type: text, optional: true, doc: "sent, streaming or draft" }
+  title: { type: text, default: Conversation, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+panels:
+  - id: messages
+    kind: thread
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, author: @.author, at: @.at, text: @.text, thread: @.thread, role: @.role, state: @.state})"
+    rowKey: id
+    author: author
+    at: at
+    message: text
+    thread: thread
+    role: role
+    state: state
+    markup: plain
+    states: { streaming: { label: Arriving, tone: warn }, draft: { label: Draft, tone: muted }, sent: { label: Sent } }
+    empty: arg.empty

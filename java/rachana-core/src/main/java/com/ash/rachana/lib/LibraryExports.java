@@ -77,7 +77,8 @@ public final class LibraryExports {
         boolean typed = root.map().get("params") != null && root.map().get("params").isMap()
                 && root.map().get("params").map().values().stream().allMatch(p -> p.isMap() && p.map().containsKey("type"));
         Map<String, Object> needs = new LinkedHashMap<>();
-        needs.put("language", typed ? "1.2" : "1.0");
+        String declared = root.map().get("rachana") == null ? null : root.map().get("rachana").text();
+        needs.put("language", !typed ? "1.0" : declared != null && declared.matches("1\\.[0-9]+") && declared.compareTo("1.2") > 0 ? declared : "1.2");
         out.put("needs", needs);
         Object params = plain(root.map().get("params"));
         if (typed && params instanceof Map<?, ?> pm) {

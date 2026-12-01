@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: plan-gantt-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'plan-gantt (full)'" }
+data:
+  items:
+    rows:
+      - { ID: t1, NAME: Design, BEGIN: "2026-02-02", FINISH: "2026-02-04", AFTER: "", STATE: ok }
+      - { ID: t2, NAME: Build, BEGIN: "2026-02-04", FINISH: "2026-02-10", AFTER: t1, STATE: running }
+      - { ID: t3, NAME: Release, BEGIN: "2026-02-10", FINISH: "2026-02-11", AFTER: t2, STATE: waiting }
+panels:
+  - use: ops/plan-gantt@1
+    as: shown
+    with:
+      title: Release plan
+      rows: { from: $.items, columns: { id: ID, label: NAME, start: BEGIN, end: FINISH, after: AFTER, status: STATE } }
