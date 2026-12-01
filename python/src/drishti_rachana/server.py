@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal, InvalidOperation
 from typing import Any, Callable, Iterable, Iterator, Optional
 
+from . import graph_query
 from .protocol import Column, ProtocolError, TableSchema, Version
 from .rows_forms import ARROW_MEDIA, NDJSON_MEDIA, arrow_available, arrow_write, ndjson_write
 from .subscription import Subscription
@@ -496,6 +497,7 @@ class DataHost:
 
         for c in q.get("columns") or []:
             column(c)
+        graph_query.validate(q, sch, t.name, PAGE_ROWS, column)            # sample, around, distinct (PROTOCOL 6.5, 6.6)
         if q.get("filter"):
             for c in _refs(q["filter"]):
                 if column(c).get("masked"):
@@ -506,6 +508,35 @@ class DataHost:
             need("sort")
         if q.get("offset"):
             need("offset")
+        if q.get("distinct"):
+            values, more = graph_query.distinct(rows, q["distinct"], types.get(q["distinct"]["col"], "string"))
+            out = {"table": t.name, "version": version, "columns": [q["distinct"]["col"]] + (["count"] if q["distinct"].get("counts") else []),
+                   "values": values}
+            if more:
+                out["more"] = True
+            if historical:
+                out["historical"] = True
+            return out
+        if q.get("around"):
+            src, dst = graph_query.ends(sch, t.name)
+            rows = graph_query.around(rows, q["around"], src, dst)
+        if q.get("sample"):
+            smp = q["sample"]
+            keep = None
+            if smp.get("keep"):
+                for c in _refs(smp["keep"]):
+                    if column(c).get("masked"):
+                        raise ProtocolError("rdp.forbidden", f"{c} is masked and cannot be filtered", table=t.name, column=c)
+                keep = lambda r: bool(_eval(smp["keep"], r, types))        # noqa: E731
+            sent = graph_query.sample(rows, smp, list(t.key or []), PAGE_ROWS, keep, types.get(smp["by"], "number"))
+            cols = q.get("columns") or known
+            out = {"table": t.name, "version": version, "columns": cols, "values": [[r.get(c) for c in cols] for r in sent]}
+            if "count" in can:
+                out["total"] = len(rows)
+            out["hidden"] = len(rows) - len(sent)
+            if historical:
+                out["historical"] = True
+            return out
         grouped = q.get("group")
         if grouped:
             need("group")

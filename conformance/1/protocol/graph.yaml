@@ -1,0 +1,195 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/graph
+since: "1.0"
+profile: core
+verified: false
+description: "A graph is two tables (PROTOCOL 6.5): sample (the heaviest edges, the kept ones first, never more than pageRows, with hidden: the count not sent), around (the neighbourhood of a node, 1 to 3 hops, in a direction), their combination, the checks on both, the capability absent. Run by tools/conformance/protocol_check.py; the cases need graph-sample (PROTOCOL 15)."
+cases:
+  - id: sample-sends-the-heaviest-edges-and-counts-the-rest
+    kind: protocol
+    source: "PROTOCOL 6.5 (the top heaviest by the column, descending; hidden = matching edges not sent; total as usual)"
+    needs: [graph-sample]
+    fixture: &edges
+      name: g.edges
+      schema:
+        name: g.edges
+        key: [id]
+        columns: [ { name: id, type: string }, { name: source, type: string }, { name: target, type: string }, { name: kind, type: string }, { name: w, type: integer } ]
+        can: [page, sort, filter, count, sample, around]
+        graph: { role: edges, pair: g.nodes, weight: w }
+      rows:
+        - { id: e1, source: a, target: b, kind: road, w: 10 }
+        - { id: e2, source: a, target: c, kind: road, w: 5 }
+        - { id: e3, source: b, target: c, kind: rail, w: 8 }
+        - { id: e4, source: c, target: d, kind: rail, w: 1 }
+        - { id: e5, source: d, target: e, kind: road, w: 3 }
+        - { id: e6, source: e, target: f, kind: road, w: 9 }
+        - { id: e7, source: f, target: a, kind: rail, w: 2 }
+    steps:
+      - request: { method: GET, path: /tables/g.edges }
+        expect: { status: 200, body: { name: g.edges, graph: { role: edges, pair: g.nodes, weight: w } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id, w], sample: { top: 2, by: w } } }
+        expect: { status: 200, body: { columns: [id, w], values: [ [e1, 10], [e6, 9] ], total: 7, hidden: 5 } }
+
+  - id: sample-ties-break-by-key
+    kind: protocol
+    source: "PROTOCOL 6.5 (ties in key order)"
+    needs: [graph-sample]
+    fixture:
+      name: g.ties
+      schema:
+        name: g.ties
+        key: [id]
+        columns: [ { name: id, type: string }, { name: source, type: string }, { name: target, type: string }, { name: w, type: integer } ]
+        can: [page, count, sample]
+      rows:
+        - { id: t3, source: a, target: b, w: 5 }
+        - { id: x, source: a, target: c, w: 9 }
+        - { id: t1, source: b, target: c, w: 5 }
+        - { id: t4, source: c, target: d, w: 5 }
+        - { id: t2, source: d, target: e, w: 5 }
+    steps:
+      - request: { method: POST, path: /tables/g.ties/query, body: { columns: [id], sample: { top: 3, by: w } } }
+        expect: { status: 200, body: { values: [ [x], [t1], [t2] ], total: 5, hidden: 2 } }
+
+  - id: keep-wins-the-cap
+    kind: protocol
+    source: "PROTOCOL 6.5 (every edge matching keep, then the top heaviest of the rest)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], sample: { top: 1, by: w, keep: { op: "==", args: [ { col: kind }, { lit: rail } ] } } } }
+        expect: { status: 200, body: { values: [ [e3], [e7], [e4], [e1] ], total: 7, hidden: 3 } }
+
+  - id: sample-is-over-the-filtered-edges
+    kind: protocol
+    source: "PROTOCOL 6.5 (after filter: hidden and total count the edges that match it)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], filter: { op: "==", args: [ { col: kind }, { lit: rail } ] }, sample: { top: 2, by: w } } }
+        expect: { status: 200, body: { values: [ [e3], [e7] ], total: 3, hidden: 1 } }
+
+  - id: sample-is-never-more-than-the-page-rows
+    kind: protocol
+    source: "PROTOCOL 6.5 (top is 1 to pageRows)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 7, by: w } } }
+        expect: { status: 200, body: { total: 7, hidden: 0 } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 100000, by: w } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+
+  - id: sample-hidden-reaches-ndjson
+    kind: protocol
+    source: "PROTOCOL 5.3, 6.5 (hidden is a field of the answer in every form)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], sample: { top: 2, by: w } }, headers: { Accept: application/x-ndjson } }
+        expect: { status: 200, body: { columns: [id], values: [ [e1], [e6] ], total: 7, hidden: 5 } }
+
+  - id: around-one-hop-both-directions
+    kind: protocol
+    source: "PROTOCOL 6.5 (the edges within hops of the node; hops 1, dir both by default)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a } } }
+        expect: { status: 200, body: { values: [ [e1], [e2], [e7] ], total: 3 } }
+
+  - id: around-two-hops
+    kind: protocol
+    source: "PROTOCOL 6.5"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, hops: 2 } } }
+        expect: { status: 200, body: { values: [ [e1], [e2], [e3], [e4], [e6], [e7] ], total: 6 } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, hops: 3 } } }
+        expect: { status: 200, body: { values: [ [e1], [e2], [e3], [e4], [e5], [e6], [e7] ], total: 7 } }
+
+  - id: around-follows-the-direction
+    kind: protocol
+    source: "PROTOCOL 6.5 (dir out: source to target; in: target to source)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, dir: out } } }
+        expect: { status: 200, body: { values: [ [e1], [e2] ], total: 2 } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, dir: in } } }
+        expect: { status: 200, body: { values: [ [e7] ], total: 1 } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, dir: out, hops: 2 } } }
+        expect: { status: 200, body: { values: [ [e1], [e2], [e3], [e4] ], total: 4 } }
+
+  - id: around-and-sample-combine
+    kind: protocol
+    source: "PROTOCOL 6.5 (sampling inside the neighbourhood; hidden counts the neighbourhood's edges not sent)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: a, hops: 2 }, sample: { top: 2, by: w } } }
+        expect: { status: 200, body: { values: [ [e1], [e6] ], total: 6, hidden: 4 } }
+
+  - id: around-an-unknown-node-is-empty
+    kind: protocol
+    source: "PROTOCOL 6.5 (an unknown or hidden node: empty rows, 200, never an error)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: nobody } } }
+        expect: { status: 200, body: { values: [ ], total: 0 } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { columns: [id], around: { node: nobody }, sample: { top: 5, by: w } } }
+        expect: { status: 200, body: { values: [ ], total: 0, hidden: 0 } }
+
+  - id: invalid-combinations-are-refused
+    kind: protocol
+    source: "PROTOCOL 6.5 (with sample cursor, offset, group, sort and limit are rdp.query.invalid; shapes of the three fields)"
+    needs: [graph-sample]
+    fixture: *edges
+    steps:
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: w }, sort: [ { col: id } ] } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: w }, limit: 3 } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: w }, offset: 1 } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: w }, cursor: abc } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 0, by: w } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { by: w } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: kind } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: w, more: 1 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { sample: { top: 2, by: nope } } }
+        expect: { status: 422, body: { error: { code: rdp.column.unknown } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { around: { node: a, hops: 4 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { around: { node: a, hops: 0 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { around: { node: a, dir: sideways } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/g.edges/query, body: { around: { hops: 1 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+
+  - id: a-table-without-the-capability-says-so
+    kind: protocol
+    source: "PROTOCOL 2, 6.5, 10.1 (rdp.query.unsupported names the operation; a reader never sends what the table does not declare)"
+    needs: [graph-sample]
+    fixture:
+      name: g.plain
+      schema:
+        name: g.plain
+        key: [id]
+        columns: [ { name: id, type: string }, { name: source, type: string }, { name: target, type: string }, { name: w, type: integer } ]
+        can: [page, count]
+      rows: [ { id: e1, source: a, target: b, w: 1 } ]
+    steps:
+      - request: { method: POST, path: /tables/g.plain/query, body: { sample: { top: 1, by: w } } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: sample } } }
+      - request: { method: POST, path: /tables/g.plain/query, body: { around: { node: a } } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: around } } }

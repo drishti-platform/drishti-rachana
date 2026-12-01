@@ -36,7 +36,7 @@ public final class NdjsonRows {
             head.put("version", page.get("version"));
         }
         head.put("columns", cols);
-        for (String k : List.of("total", "next", "totals", "schema")) {
+        for (String k : List.of("total", "next", "totals", "schema", "hidden", "more")) {
             if (page.get(k) != null) {
                 head.put(k, page.get(k));
             }

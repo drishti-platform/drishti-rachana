@@ -38,7 +38,8 @@ public final class RowQuery {
     public static final int PAGE_ROWS = 10_000;
     public static final int FILTER_DEPTH = 32;
 
-    private static final Set<String> FIELDS = Ordered.set("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params");
+    private static final Set<String> FIELDS = Ordered.set("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params", "sample",
+            "around", "distinct");
 
     private final ElCompiler el = new ElCompiler(1000);
 
@@ -66,6 +67,7 @@ public final class RowQuery {
                 }
             }
         }
+        GraphQuery.validate(s, doc, PAGE_ROWS);                                 // sample, around, distinct (6.5, 6.6)
         if (doc.get("asOf") != null && !(doc.get("asOf") instanceof String || doc.get("asOf") instanceof Map)) {
             throw ProtocolError.of("rdp.query.invalid", 422, "asOf is a time, a position (text) or a version { epoch, seq }");
         }
@@ -108,6 +110,29 @@ public final class RowQuery {
         out.put("version", version);
         if (doc.get("group") instanceof Map<?, ?> g) {
             return group(s, (Map<String, Object>) g, all, doc, out);
+        }
+        if (doc.get("distinct") != null) {
+            return GraphQuery.distinct(s, all, doc, out);
+        }
+        if (doc.get("around") instanceof Map<?, ?> a) {
+            all = GraphQuery.around(s, all, (Map<String, Object>) a);
+        }
+        if (doc.get("sample") instanceof Map<?, ?> sm) {
+            Map<String, Object> sample = (Map<String, Object>) sm;
+            List<Map<String, Object>> sent = GraphQuery.sample(s, all, sample, PAGE_ROWS, sample.get("keep") == null ? null : matcher(s, sample.get("keep")));
+            out.put("columns", columns);
+            List<Object> values = new ArrayList<>();
+            for (Map<String, Object> r : sent) {
+                List<Object> v = new ArrayList<>();
+                columns.forEach(c -> v.add(r.get(c)));
+                values.add(v);
+            }
+            out.put("values", values);
+            if (s.can("count")) {
+                out.put("total", (long) all.size());
+            }
+            out.put("hidden", (long) (all.size() - sent.size()));
+            return out;
         }
         List<Object> sort = doc.get("sort") instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
         all.sort(order(s, sort));

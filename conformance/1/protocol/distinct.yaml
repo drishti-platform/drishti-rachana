@@ -1,0 +1,132 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/distinct
+since: "1.0"
+profile: core
+verified: false
+description: "Distinct values of a column (PROTOCOL 6.6): ascending order with null last, search, limit with more, counts, a masked column refused, the combinations that are rdp.query.invalid, the capability absent. Run by tools/conformance/protocol_check.py; the cases need distinct (PROTOCOL 15)."
+cases:
+  - id: distinct-lists-ascending-with-null-last
+    kind: protocol
+    source: "PROTOCOL 6.6 (values ascending by 6.1's order, null last)"
+    needs: [distinct]
+    fixture: &items
+      name: d.items
+      schema:
+        name: d.items
+        key: [id]
+        columns: [ { name: id, type: string }, { name: status, type: string }, { name: n, type: integer } ]
+        can: [page, sort, filter, count, distinct]
+      rows:
+        - { id: "1", status: open, n: 3 }
+        - { id: "2", status: Closed, n: 10 }
+        - { id: "3", status: open, n: 2 }
+        - { id: "4", status: null, n: 2 }
+        - { id: "5", status: blocked, n: null }
+        - { id: "6", status: open, n: 3 }
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status } } }
+        expect: { status: 200, body: { columns: [status], values: [ [Closed], [blocked], [open], [null] ] } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: n } } }
+        expect: { status: 200, body: { columns: [n], values: [ [2], [3], [10], [null] ] } }
+
+  - id: distinct-counts
+    kind: protocol
+    source: "PROTOCOL 6.6 (counts: true adds the count column)"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, counts: true } } }
+        expect: { status: 200, body: { columns: [status, count], values: [ [Closed, 1], [blocked, 1], [open, 3], [null, 1] ] } }
+
+  - id: distinct-search-is-a-case-insensitive-contains
+    kind: protocol
+    source: "PROTOCOL 6.6"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, search: "LO" } } }
+        expect: { status: 200, body: { values: [ [Closed], [blocked] ] } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: n, search: "1" } } }
+        expect: { status: 200, body: { values: [ [10] ] } }
+
+  - id: distinct-limit-says-more
+    kind: protocol
+    source: "PROTOCOL 6.6 (more: true when values beyond limit exist)"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, limit: 2 } } }
+        expect: { status: 200, body: { values: [ [Closed], [blocked] ], more: true } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, limit: 4 } } }
+        expect: { status: 200, body: { values: [ [Closed], [blocked], [open], [null] ] } }
+
+  - id: distinct-is-after-the-filter
+    kind: protocol
+    source: "PROTOCOL 6.6 (filter is allowed with distinct)"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { filter: { op: ">", args: [ { col: n }, { lit: 2 } ] }, distinct: { col: status, counts: true } } }
+        expect: { status: 200, body: { values: [ [Closed, 1], [open, 2] ] } }
+
+  - id: distinct-in-ndjson-carries-more
+    kind: protocol
+    source: "PROTOCOL 5.3, 6.6"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, limit: 1 } }, headers: { Accept: application/x-ndjson } }
+        expect: { status: 200, body: { columns: [status], values: [ [Closed] ], more: true } }
+
+  - id: distinct-combinations-are-invalid
+    kind: protocol
+    source: "PROTOCOL 6.6 (with distinct every other query field but filter, asOf and params is rdp.query.invalid; limit is 1 to 1,000)"
+    needs: [distinct]
+    fixture: *items
+    steps:
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status }, sort: [ { col: id } ] } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status }, limit: 5 } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status }, columns: [status] } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, limit: 1001 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: status, limit: 0 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { limit: 5 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/d.items/query, body: { distinct: { col: nope } } }
+        expect: { status: 422, body: { error: { code: rdp.column.unknown } } }
+
+  - id: distinct-without-the-capability-is-unsupported
+    kind: protocol
+    source: "PROTOCOL 2, 6.6, 10.1"
+    needs: [distinct]
+    fixture:
+      name: d.plain
+      schema:
+        name: d.plain
+        key: [id]
+        columns: [ { name: id, type: string }, { name: status, type: string } ]
+        can: [page]
+      rows: [ { id: "1", status: open } ]
+    steps:
+      - request: { method: POST, path: /tables/d.plain/query, body: { distinct: { col: status } } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: distinct } } }
+
+  - id: a-masked-column-is-never-listed
+    kind: protocol
+    source: "PROTOCOL 6.6, 11 (a masked column is refused as filtering on it is)"
+    needs: [distinct]
+    fixture:
+      name: d.masked
+      schema:
+        name: d.masked
+        key: [id]
+        columns: [ { name: id, type: string }, { name: owner, type: string, masked: true, maskReason: entitlement } ]
+        can: [page, distinct]
+      rows: [ { id: "1", owner: { $masked: true, reason: entitlement } } ]
+    steps:
+      - request: { method: POST, path: /tables/d.masked/query, body: { distinct: { col: owner } } }
+        expect: { status: 403, body: { error: { code: rdp.forbidden } } }

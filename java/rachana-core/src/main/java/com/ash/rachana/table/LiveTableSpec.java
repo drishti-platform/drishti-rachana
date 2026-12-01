@@ -52,7 +52,7 @@ public final class LiveTableSpec {
     /** The keys Core reads. */
     public static final Set<String> CORE_KEYS = Collections.unmodifiableSet(new LinkedHashSet<>(List.of("rachana", KEY, "title", "snapshot",
             "stream", "where", "key", "version", "changed-by", "changed-at", "columns", "sort", "group-by", "subtotals", "narrow", "retention",
-            "tray", "edit")));
+            "tray", "edit", "graph")));
     /** The keys a host's profile may add, at the top and in {@code edit}; without that profile each is a problem. */
     public static final Set<String> PROFILE_KEYS = Ordered.set("kind", "query", "links", "edit.roles", "edit.save", "edit.fields.editable-by");
     /** The column fields a declaration may write. */
@@ -99,6 +99,7 @@ public final class LiveTableSpec {
     private final List<String> groupBy;
     private final List<String> subtotals;
     private final List<String> narrow;
+    private final Map<String, Object> graph;
     private final Retention retention;
     private final boolean tray;
     private final Map<String, Object> edit;
@@ -122,6 +123,7 @@ public final class LiveTableSpec {
         groupBy = List.copyOf(r.groupBy);
         subtotals = List.copyOf(r.subtotals);
         narrow = List.copyOf(r.narrow);
+        graph = r.graph == null ? null : Collections.unmodifiableMap(r.graph);
         retention = r.retention;
         tray = r.tray;
         edit = r.edit == null ? null : Collections.unmodifiableMap(r.edit);
@@ -210,6 +212,7 @@ public final class LiveTableSpec {
         final List<String> groupBy = new ArrayList<>();
         final List<String> subtotals = new ArrayList<>();
         final List<String> narrow = new ArrayList<>();
+        Map<String, Object> graph;
         Retention retention;
         boolean tray;
         Map<String, Object> edit;
@@ -283,6 +286,7 @@ public final class LiveTableSpec {
             names(m.get("group-by"), "group-by", groupBy);
             names(m.get("subtotals"), "subtotals", subtotals);
             readNarrow(m.get("narrow"));
+            readGraph(m.get("graph"));
             readRetention(m.get("retention"));
             PNode t = m.get("tray");
             if (t != null && !(t.value() instanceof Boolean)) {
@@ -433,6 +437,33 @@ public final class LiveTableSpec {
                 sort.add(e);
                 named.put("sort|" + col, s.map().get("col"));
             }
+        }
+
+        /** {@code graph: {role: nodes|edges, pair: <table>, source?, target?, weight?}} (PROTOCOL 6.5): the table is one half of a graph. */
+        void readGraph(PNode n) {
+            if (n == null || n.value() == null) {
+                return;
+            }
+            Map<String, Object> g = new LinkedHashMap<>();
+            if (!n.isMap()) {
+                problem("RCH-2012", "'graph' is { role: nodes | edges, pair: <table>, source?, target?, weight? }", n);
+                return;
+            }
+            for (Map.Entry<String, PNode> e : n.map().entrySet()) {
+                String k = e.getKey();
+                if (!Ordered.set("role", "pair", "source", "target", "weight").contains(k)) {
+                    problem("RCH-2011", "unknown key '" + k + "' in 'graph' (it reads role, pair, source, target, weight)", e.getValue());
+                } else if (!(e.getValue().value() instanceof String v) || v.isBlank()) {
+                    problem("RCH-2012", "'graph." + k + "' is text", e.getValue());
+                } else {
+                    g.put(k, v);
+                }
+            }
+            if (!"nodes".equals(g.get("role")) && !"edges".equals(g.get("role")) || g.get("pair") == null) {
+                problem("RCH-2012", "'graph' needs role: nodes or edges, and pair: the other table", n);
+                return;
+            }
+            graph = g;
         }
 
         void readNarrow(PNode n) {
@@ -721,6 +752,11 @@ public final class LiveTableSpec {
         return subtotals;
     }
 
+    /** The graph this table is half of ({@code role}, {@code pair}, optional {@code source}, {@code target}, {@code weight}), or null. */
+    public Map<String, Object> graph() {
+        return graph;
+    }
+
     /** The columns a list must filter on one of (empty: a bare list is allowed). */
     public List<String> narrow() {
         return narrow;
@@ -816,6 +852,14 @@ public final class LiveTableSpec {
                 "changes.window", "replay", "arrow"));
         if (!narrow.isEmpty()) {
             can.add("narrow");
+        }
+        if (graph != null) {                                       // PROTOCOL 6.5, 6.6: a graph table can be sampled and listed
+            if ("edges".equals(graph.get("role"))) {
+                can.add("sample");
+                can.add("around");
+            }
+            can.add("distinct");
+            m.put("graph", graph);
         }
         m.put("can", can);
         if (version != null) {

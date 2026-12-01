@@ -84,7 +84,7 @@ def ndjson_write(page: dict) -> bytes:
     if page.get("version") is not None:
         head["version"] = page["version"]
     head["columns"] = cols
-    for k in ("total", "next", "totals", "schema"):
+    for k in ("total", "next", "totals", "schema", "hidden", "more"):
         if page.get(k) is not None:
             head[k] = page[k]
     lines = [_compact(head)] + [_compact(r) for r in _values(page, cols)]
@@ -172,9 +172,11 @@ def arrow_write(page: dict, schema: dict, batch_rows: int = BATCH_ROWS) -> bytes
         md["rachana.historical"] = "true"
     if page.get("notices"):
         md["rachana.notices"] = _compact(page["notices"])
-    for k in ("total", "next"):
+    for k in ("total", "next", "hidden"):
         if page.get(k) is not None:
             md["rachana." + k] = str(page[k])
+    if page.get("more") is True:
+        md["rachana.more"] = "true"
     for k in ("totals", "schema"):
         if page.get(k) is not None:
             md["rachana." + k] = _compact(page[k])

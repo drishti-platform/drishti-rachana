@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/noninterference-graph
+since: "1.0"
+profile: core
+verified: false
+description: "Noninterference for sampled graphs and distinct values (PROTOCOL 9.1, 6.5, 6.6): two readers, one edge only one of them may see: the shapes of what they are sent are identical, and hidden counts only the reader's own visible edges. Live fixtures (a live table declares graph: and so can sample, around and distinct); run with a host that has live tables."
+cases:
+  - id: hidden-counts-only-the-readers-edges
+    kind: protocol
+    source: "PROTOCOL 9.1 item 1, 6.5 (hidden and total are over the reader's visible rows)"
+    needs: [graph-sample, reader-numbering]
+    fixture: &net
+      name: net.edges
+      declaration: &decl |
+        rachana: 1
+        live-table: net.edges
+        snapshot: net.edges
+        stream: net.edges.live
+        key: id
+        version: v
+        columns: [ { name: id }, { name: v, type: integer }, { name: source }, { name: target }, { name: book }, { name: w, type: integer } ]
+        graph: { role: edges, pair: net.nodes, weight: w }
+      rows:
+        - { id: e1, v: 1, source: a, target: b, book: A, w: 10 }
+        - { id: e2, v: 1, source: b, target: c, book: A, w: 5 }
+        - { id: e3, v: 1, source: c, target: d, book: B, w: 99 }
+      readers:
+        alice: { rowFilter: { op: "==", args: [ { col: book }, { lit: A } ] } }
+        bob: { }
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], sample: { top: 1, by: w } } }
+        expect: { status: 200, body: { values: [ [e1] ], total: 2, hidden: 1 } }
+      - request: { method: POST, path: /_test/as, body: { reader: bob } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], sample: { top: 1, by: w } } }
+        expect: { status: 200, body: { values: [ [e3] ], total: 3, hidden: 2 } }
+
+  - id: the-same-reader-without-the-hidden-edge
+    kind: protocol
+    source: "PROTOCOL 9.1 (the same answers, field by field, whatever else the table holds)"
+    needs: [graph-sample, reader-numbering]
+    fixture:
+      name: net.edges
+      declaration: *decl
+      rows:
+        - { id: e1, v: 1, source: a, target: b, book: A, w: 10 }
+        - { id: e2, v: 1, source: b, target: c, book: A, w: 5 }
+      readers:
+        alice: { rowFilter: { op: "==", args: [ { col: book }, { lit: A } ] } }
+        bob: { }
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], sample: { top: 1, by: w } } }
+        expect: { status: 200, body: { values: [ [e1] ], total: 2, hidden: 1 } }
+
+  - id: a-hidden-edge-is-not-around-a-node
+    kind: protocol
+    source: "PROTOCOL 6.5, 9.1 (a node only a hidden edge reaches is unknown to the reader: empty rows, 200)"
+    needs: [graph-sample, reader-numbering]
+    fixture: *net
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], around: { node: d } } }
+        expect: { status: 200, body: { values: [ ], total: 0 } }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], around: { node: nobody } } }
+        expect: { status: 200, body: { values: [ ], total: 0 } }
+      - request: { method: POST, path: /_test/as, body: { reader: bob } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { columns: [id], around: { node: d } } }
+        expect: { status: 200, body: { values: [ [e3] ], total: 1 } }
+
+  - id: distinct-lists-only-the-readers-values
+    kind: protocol
+    source: "PROTOCOL 9.1, 6.6 (the values and their counts are over the reader's rows)"
+    needs: [distinct, reader-numbering]
+    fixture: *net
+    steps:
+      - request: { method: POST, path: /_test/as, body: { reader: alice } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { distinct: { col: book, counts: true } } }
+        expect: { status: 200, body: { values: [ [A, 2] ] } }
+      - request: { method: POST, path: /_test/as, body: { reader: bob } }
+        expect: { status: 204 }
+      - request: { method: POST, path: /tables/net.edges/query, body: { distinct: { col: book, counts: true } } }
+        expect: { status: 200, body: { values: [ [A, 2], [B, 1] ] } }

@@ -732,7 +732,8 @@ public final class LiveTables implements TableProvider, AutoCloseable {
         }
         doc.put("columns", columns);
         Map<String, Object> page = queries.page(r.schema(), visible, doc, t.epoch(), (Map<String, Object>) now[1]);
-        if (!page.containsKey("total") && page.containsKey("values") && doc.get("group") == null) {
+        if (!page.containsKey("total") && page.containsKey("values") && doc.get("group") == null && doc.get("distinct") == null
+                && doc.get("around") == null && doc.get("sample") == null) {
             page.put("total", (long) (doc.get("filter") == null ? visible.size() : visible.stream().filter(filter).count()));
         }
         return page;

@@ -399,7 +399,7 @@ sets up the edit path (PROTOCOL 16 Writes); a reader's view may add `editable: [
 `unsupported`.
 
 A case may name the protocol additions it needs in `needs` (PROTOCOL 15): `asof`, `mask-reason`, `notices`,
-`reader-numbering`. A plain fixture may give `maskReasons` (the base document's) and `notices` (attached to every answer of its
+`reader-numbering`, `graph-sample` (sample and around, PROTOCOL 6.5) and `distinct` (PROTOCOL 6.6). A plain fixture may give `maskReasons` (the base document's) and `notices` (attached to every answer of its
 table); a live fixture's reader view may give `maskReasons` (column to reason word) and `notices`. `protocol_check.py` reports a
 case `pending` for a host whose entry in `tools/conformance/protocol_pending.yaml` lists one of its `needs` (`--pending` for a host
 of your own), and runs it for every other host.

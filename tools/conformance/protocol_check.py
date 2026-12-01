@@ -21,7 +21,7 @@ Usage: python3 tools/conformance/protocol_check.py --reference          (starts 
 A case whose fixture is a live table (`declaration`, FORMAT 5.12) is loaded with POST {base}/_test/live (PROTOCOL 15) and runs only
 against a host with live tables (--live, or --base with --with-live); other hosts report it unsupported.
 
-A case that names protocol additions in `needs` (PROTOCOL 15: asof, mask-reason, notices, reader-numbering) is reported `pending`, never
+A case that names protocol additions in `needs` (PROTOCOL 15: asof, mask-reason, notices, reader-numbering, graph-sample, distinct) is reported `pending`, never
 run and never a pass, for a host that has not built one of them: the reference hosts' lists are tools/conformance/protocol_pending.yaml
 (--reference, --python and --live read their entry); a host of your own names its own with --pending. A release has every list empty."""
 import argparse, base64, fnmatch, http.client, json, os, socket, subprocess, sys, time, urllib.parse

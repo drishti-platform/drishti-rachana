@@ -290,6 +290,12 @@ public final class ArrowRows {
             if ("true".equals(meta.get("rachana.historical"))) {
                 page.put("historical", true);
             }
+            if (meta.containsKey("rachana.hidden")) {
+                page.put("hidden", Long.parseLong(meta.get("rachana.hidden")));
+            }
+            if ("true".equals(meta.get("rachana.more"))) {
+                page.put("more", true);
+            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -327,6 +333,12 @@ public final class ArrowRows {
         }
         if (page.get("notices") != null) {
             m.put("rachana.notices", Json.write(page.get("notices")));
+        }
+        if (page.get("hidden") != null) {
+            m.put("rachana.hidden", String.valueOf(page.get("hidden")));
+        }
+        if (Boolean.TRUE.equals(page.get("more"))) {
+            m.put("rachana.more", "true");
         }
         if (page.get("total") != null) {
             m.put("rachana.total", String.valueOf(page.get("total")));
