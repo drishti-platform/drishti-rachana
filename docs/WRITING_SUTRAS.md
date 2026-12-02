@@ -994,6 +994,19 @@ panels:
 Nothing is fetched: the library resolves from the folder and the lock. A host that does not list `ed25519:9f3c...` refuses it with `RCH-2113`
 (see the design's "Private libraries").
 
+The standalone JVM server (`rachana-server`; the only host that reads these settings) takes them in its configuration file:
+
+```yaml
+libraries:
+  paths: [/opt/rachana/libs, /opt/rachana/acme-1.0.0.rlib]   # more folders or .rlib files, beside the project's rachana_libs/
+  trusted-publishers: [ed25519:9f3c...]                      # whom the host trusts to sign a library
+  require-signed: true                                       # an unsigned library is refused (RCH-2113)
+```
+
+The bundled libraries (`core`, `finance`, `ops`, `ai`) are part of the product and are never checked against this list. With `require-signed: true`
+and no `trusted-publishers`, every private library is refused ("require-signed is on but no trusted publishers are configured"): list the
+publishers you trust.
+
 ### 5. Building the bundled libraries
 
 ```bash

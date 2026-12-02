@@ -160,7 +160,7 @@ final class Project {
             l.files().forEach((n, b) -> files.put("rachana_libs/" + l.name() + "/" + n, b));
             bundles.add(LibraryBundle.ofBytes(l.name(), l.files(), l.source()));
         }
-        Rachana rachana = Rachana.core().language(config.level()).libraries(LibrarySet.of(LibraryResolver.of(bundles)).trusting(trust));
+        Rachana rachana = Rachana.core().language(config.level()).libraries(LibrarySet.of(LibraryResolver.of(bundles)));   // no trust check here: the bundled libraries ship unsigned, trusted() vetted the others
         Map<String, Sutra> sutras = new TreeMap<>();
         Path dir = sutraDir();
         List<Path> found = new ArrayList<>();
@@ -235,6 +235,12 @@ final class Project {
     private List<Library> trusted(List<Library> found, List<String> problems) {
         if (trust == com.ash.rachana.lib.Library.Trust.NONE) {
             return found;
+        }
+        if (trust.requireSigned() && trust.publishers().isEmpty()) {           // fail closed: never accept a self-signed library
+            for (Library l : found) {
+                problems.add("library " + l.name() + " (" + l.source() + ") is refused by the host's trust list: require-signed is on but no trusted publishers are configured (RCH-2113)");
+            }
+            return new ArrayList<>();
         }
         List<Library> out = new ArrayList<>();
         for (Library l : found) {

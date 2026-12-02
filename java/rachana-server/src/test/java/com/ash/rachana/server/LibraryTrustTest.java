@@ -98,6 +98,31 @@ class LibraryTrustTest {
         assertTrue(p.state().libraryFiles().keySet().stream().anyMatch(k -> k.startsWith("rachana_libs/ops/")));
     }
 
+    private static void addSutra(Path dir) throws IOException {
+        Path root = Path.of(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize().resolve("libraries/core/examples/alert-banner.sutra.yaml");
+        Files.copy(root, dir.resolve("sutras/banner.sutra.yaml"));
+    }
+
+    @Test
+    void theBundledLibrariesAreServedWhateverTheTrustSettings(@TempDir Path tmp) throws Exception {
+        KeyPair a = keys();
+        for (TrustSettings t : List.of(new TrustSettings(List.of(), true), new TrustSettings(List.of(publicKey(a)), true), new TrustSettings(List.of(publicKey(a)), false))) {
+            Path dir = project(tmp.resolve("t" + t.hashCode()), null);
+            addSutra(dir);
+            Project p = open(dir, t);
+            assertEquals(List.of(), p.state().sutras().get("banner").problems(), "use: core/... compiles under " + t);
+        }
+    }
+
+    @Test
+    void requireSignedWithNoPublishersRefusesEveryPrivateLibrary(@TempDir Path tmp) throws Exception {
+        KeyPair a = keys();
+        Project p = open(project(tmp, a), new TrustSettings(List.of(), true));
+        assertFalse(p.state().libraryFiles().containsKey(SERVED));
+        assertTrue(p.state().problems().stream().anyMatch(x -> x.contains("library ops") && x.contains("require-signed is on but no trusted publishers are configured")),
+                p.state().problems().toString());
+    }
+
     @Test
     void aPublisherKeyIsChecked() {
         assertEquals(List.of(), new TrustSettings(List.of(), false).trustedPublishers());
