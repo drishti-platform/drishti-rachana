@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.5.0, packed by tools/elements/cli.py pack: drishti-core 3.5.0, drishti-views 3.5.0, drishti-events 3.5.0, drishti-inputs 3.5.0, drishti-chart 3.5.0, drishti-grid 3.5.0, drishti-graph 3.5.0, drishti-tree 3.5.0, drishti-data 3.5.0.
+/* Drishti Elements 3.5.1, packed by tools/elements/cli.py pack: drishti-core 3.5.1, drishti-views 3.5.1, drishti-events 3.5.1, drishti-inputs 3.5.1, drishti-chart 3.5.1, drishti-grid 3.5.1, drishti-graph 3.5.1, drishti-tree 3.5.1, drishti-data 3.5.1.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -1225,6 +1225,66 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-sel-hit:focus-within { outline: 2px solid var(--d-accent); outline-offset: -2px; }
 .dv-tbl tr[aria-selected="true"] { background: var(--d-accent-wash, var(--d-surface-2, transparent)); }
 @media (pointer: coarse) { .dv-sel-hit { min-width: 44px; min-height: 44px; } .dv-bulk .dv-btn { min-height: 44px; } }
+/* ---- elements/drishti-views/drishti_views-threads.css (drishti-views) ---- */
+/* drishti-views's threads part: a scroll window of threads (a heading, then its messages as articles). Colours are theme tokens; the draft
+   is marked by a dashed edge and the word "Draft", never by colour alone. */
+.dv-th { display: block; color: var(--d-ink); font-family: var(--d-font-sans); font-size: var(--d-fs-12_5); line-height: 1.45; }
+.dv-th[data-density="comfortable"] { font-size: var(--d-fs-13_5); }
+.dv-th[data-density="terminal"] { font-family: var(--d-font-mono); font-size: var(--d-fs-11_5); }
+.dv-th-scroll { height: var(--dv-th-h, 420px); overflow: auto; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); background: var(--d-surface); contain: content; }
+.dv-th-scroll:focus-visible { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.dv-th-head { display: flex; align-items: baseline; gap: var(--d-sp-8); margin: 0; padding: var(--d-sp-4) var(--d-sp-8); background: var(--d-surface-2, var(--d-surface)); border-bottom: 1px solid var(--d-border); font-size: inherit; font-weight: 600; }
+.dv-th-toggle { display: inline-flex; gap: var(--d-sp-6); align-items: baseline; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+.dv-th-toggle:focus-visible, .dv-th-msg:focus-visible, .dv-th-more:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dv-th-count { color: var(--d-muted); font-weight: 400; font-size: var(--d-fs-11_5); }
+.dv-th-msg { padding: var(--d-sp-6) var(--d-sp-10); border-bottom: 1px solid var(--d-border); }
+.dv-th-msg.is-selected { background: var(--d-accent-tint); }
+.dv-thread-provisional { border-left: 3px dashed var(--d-warn); }
+.dv-th-mh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); }
+.dv-th-time { color: var(--d-muted); font-size: var(--d-fs-11_5); font-variant-numeric: tabular-nums; }
+.dv-th-body { margin-top: var(--d-sp-2); overflow-wrap: anywhere; }
+.dv-th-body p { margin: 0 0 var(--d-sp-4); }
+.dv-th-more { border: 0; background: none; color: var(--d-link); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
+.dv-th-composer { margin-top: var(--d-sp-6); }
+.dv-th-status, .dv-th-empty { margin: var(--d-sp-4) 0 0; color: var(--d-muted); font-size: var(--d-fs-11_5); }
+.dv-th-empty { padding: var(--d-sp-10); }
+.dv-th-alt summary { cursor: pointer; color: var(--d-muted); font-size: var(--d-fs-11_5); }
+.dv-th-table { border-collapse: collapse; width: 100%; font-size: var(--d-fs-11_5); }
+.dv-th-table th, .dv-th-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: left; vertical-align: top; }
+@media (forced-colors: active) { .dv-thread-provisional { border-left-color: Highlight; } .dv-th-msg.is-selected { outline: 2px solid Highlight; } }
+/* ---- elements/drishti-views/drishti_views-board.css (drishti-views) ---- */
+/* drishti-views's board part: columns of fixed-height cards (and lanes as bands), each cell a scroll window. Colours are theme tokens; a move
+   target and a card in motion are marked by an outline and a word in the announcement, never by colour alone. */
+.dv-bd { display: block; color: var(--d-ink); font-family: var(--d-font-sans); font-size: var(--d-fs-12_5); line-height: 1.4; }
+.dv-bd[data-density="comfortable"] { font-size: var(--d-fs-13_5); }
+.dv-bd[data-density="terminal"] { font-family: var(--d-font-mono); font-size: var(--d-fs-11_5); }
+.dv-bd-scroll { overflow-x: auto; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); background: var(--d-surface); }
+.dv-bd-heads, .dv-bd-cells { display: grid; grid-template-columns: repeat(var(--dv-bd-cols, 1), minmax(180px, 1fr)); gap: var(--d-sp-6); padding: 0 var(--d-sp-6); }
+.dv-bd-heads { position: sticky; top: 0; z-index: 2; background: var(--d-surface); border-bottom: 1px solid var(--d-border); padding-top: var(--d-sp-4); padding-bottom: var(--d-sp-4); }
+.dv-bd-head { display: flex; justify-content: space-between; gap: var(--d-sp-6); font-weight: 600; }
+.dv-bd-count { color: var(--d-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dv-bd-lane { padding-bottom: var(--d-sp-6); border-bottom: 1px solid var(--d-border); }
+.dv-bd-lanehead { position: sticky; left: 0; z-index: 1; padding: var(--d-sp-4) var(--d-sp-8); font-weight: 600; color: var(--d-muted); background: var(--d-surface); }
+.dv-bd-cell { min-width: 0; border-radius: var(--d-radius-4); background: var(--d-surface-2, var(--d-surface)); }
+.dv-bd-list { max-height: var(--dv-bd-h, 360px); overflow-y: auto; }
+.dv-bd-ul { list-style: none; margin: 0; box-sizing: border-box; }
+.dv-bd-card { box-sizing: border-box; height: var(--dv-bd-card, 64px); overflow: hidden; margin: 0; padding: var(--d-sp-4) var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); background: var(--d-surface); cursor: default; }
+.dv-bd-card:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dv-bd-card.is-selected { background: var(--d-accent-tint); }
+.dv-bd-card.is-moving { outline: 2px dashed var(--d-accent); }
+.dv-bd-card-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-bd-chips { display: flex; gap: var(--d-sp-4); overflow: hidden; white-space: nowrap; }
+.dv-bd-measure { font-variant-numeric: tabular-nums; color: var(--d-muted); }
+.dv-bd-target { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.dv-bd-moved { animation: dv-bd-in 150ms ease-out; }
+@keyframes dv-bd-in { from { transform: translateY(-6px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dv-bd-moved { animation: none; } }
+.dv-bd-status, .dv-bd-empty { margin: var(--d-sp-4) 0 0; color: var(--d-muted); font-size: var(--d-fs-11_5); }
+.dv-bd-empty { padding: var(--d-sp-10); }
+.dv-bd-alt summary { cursor: pointer; color: var(--d-muted); font-size: var(--d-fs-11_5); }
+.dv-bd-table { border-collapse: collapse; width: 100%; font-size: var(--d-fs-11_5); }
+.dv-bd-table th, .dv-bd-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: left; vertical-align: top; }
+@media (forced-colors: active) { .dv-bd-target, .dv-bd-card.is-selected { outline: 2px solid Highlight; } .dv-bd-card { border-color: CanvasText; } }
 /* ---- elements/drishti-events/drishti_events.css (drishti-events) ---- */
 /* drishti-events: the status badge (statusBadge). The words carry the state; the dot beside them repeats it in colour, never alone.
    Tokens only, so every theme works in dark and light. */
@@ -1237,6 +1297,38 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .drishti-events-badge-state[data-tone="bad"]::before { background: var(--d-bad); }
 .drishti-events-badge-state[data-tone="good"] .drishti-state-text { color: var(--d-ink); }
 @media (forced-colors: active) { .drishti-events-badge-state::before { background: CanvasText; } }
+/* ---- elements/drishti-events/drishti_events-inspector.css (drishti-events) ---- */
+/* The events inspector (drishti-events' inspector part): a bar of tabs, a filter and buttons over the panes; the lists are drishti-grids.
+   Tokens only (dark and light, every density); a drawer at the page's side when no element is given. */
+
+.drishti-events-inspector { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--d-surface); color: var(--d-ink);
+  font-size: var(--d-fs-13); }
+.dei-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--d-sp-6); padding: var(--d-sp-5) var(--d-sp-6); border-bottom: 1px solid var(--d-border); }
+.dei-tabs { display: flex; gap: var(--d-sp-2); }
+.dei-tab, .dei-pause, .dei-close, .dei-why-go { font: inherit; color: var(--d-ink); background: transparent; border: 1px solid var(--d-border);
+  border-radius: var(--d-radius); padding: var(--d-sp-2) var(--d-sp-10); cursor: pointer; }
+.dei-tab[aria-selected="true"] { background: var(--d-accent-tint); border-color: var(--d-accent); font-weight: 600; }
+.dei-tab:focus-visible, .dei-pause:focus-visible, .dei-close:focus-visible, .dei-why-go:focus-visible, .dei-filter:focus-visible,
+.dei-why-form input:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.dei-pause[aria-pressed="true"] { border-color: var(--d-warn); color: var(--d-warn); }
+.dei-filter, .dei-why-form input { font: inherit; color: var(--d-ink); background: var(--d-bg); border: 1px solid var(--d-border); border-radius: var(--d-radius);
+  padding: var(--d-sp-2) var(--d-sp-6); min-width: 16em; }
+.dei-status { color: var(--d-muted); margin-left: auto; }
+.dei-body { flex: 1; min-height: 0; display: flex; }
+.dei-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: var(--d-sp-5); }
+.dei-pane[hidden] { display: none; }
+.dei-grid { flex: 1; min-height: 12em; }
+.dei-detail { margin: var(--d-sp-5) 0 0; padding: var(--d-sp-6); max-height: 40%; overflow: auto; background: var(--d-bg-2); border: 1px solid var(--d-border);
+  border-radius: var(--d-radius); font-family: var(--d-font-mono); font-size: var(--d-fs-12); white-space: pre-wrap; }
+.dei-figures { display: grid; grid-template-columns: max-content 1fr; gap: var(--d-sp-2) var(--d-sp-12); margin: 0 0 var(--d-sp-10); }
+.dei-figures dt { color: var(--d-muted); }
+.dei-figures dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dei-timeline { margin: 0; padding-left: 1.4em; font-family: var(--d-font-mono); font-size: var(--d-fs-12); }
+.dei-why-form { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-bottom: var(--d-sp-10); }
+.dei-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); z-index: 1000; box-shadow: var(--d-elev-drawer); background: var(--d-surface); }
+.dei-drawer[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .drishti-events-inspector * { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .dei-tab[aria-selected="true"] { border: 2px solid Highlight; } }
 /* ---- elements/drishti-inputs/drishti_inputs.css (drishti-inputs) ---- */
 /* drishti-inputs' look: every colour a drishti-core token (light and dark come with the page's theme); the densities of the family
    (data-density comfortable, compact, terminal on an ancestor) set the heights; popovers float in the page's body. */
@@ -1638,6 +1730,41 @@ input[data-di-code-upgraded][hidden], textarea[data-di-code-upgraded][hidden] { 
 .di-guarded-expiry[hidden] { display: none; }
 .di-guarded .di-label { display: block; margin-top: var(--d-sp-8, 8px); }
 .di-btn.di-t-bad { color: var(--d-bad); border-color: currentColor; } .di-btn.di-t-warn { color: var(--d-warn); border-color: currentColor; }
+/* ---- elements/drishti-inputs/drishti_inputs-approval.css (drishti-inputs) ---- */
+/* drishti-inputs's approval part: styles (S0 stub; its lane fills it). */
+.di-approval { display: block; max-width: 860px; font-family: var(--d-font-sans); color: var(--d-ink); }
+.di-approval-sec, .di-approval-head { margin: 0 0 14px; }
+.di-approval-subject { margin: 0 0 4px; font-size: 1.25em; }
+.di-approval-deadline { margin: 0; color: var(--d-muted); }
+.di-approval-deadline.di-t-bad { color: var(--d-bad); font-weight: 700; }
+.di-approval-h { margin: 0 0 6px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--d-muted); }
+.di-approval-risky { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.di-approval-risk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--d-warn); border-inline-start-width: 5px; border-radius: 6px; background: var(--d-surface-2); }
+.di-approval-check, .di-approval-flag { font-weight: 700; border: 1px solid var(--d-warn); border-radius: 10px; padding: 0 7px; font-size: 0.85em; }
+.di-approval-path, .di-approval-hash { font-family: var(--d-font-mono); }
+.di-approval-missing { color: var(--d-muted); font-style: italic; }
+.di-approval-tree { border: 1px solid var(--d-border); border-radius: 8px; padding: 6px 0; max-height: 320px; overflow: auto; background: var(--d-surface); }
+.di-approval-node { display: flex; gap: 8px; align-items: baseline; padding: 3px 10px 3px calc(10px + var(--di-depth, 0) * 18px); cursor: default; }
+.di-approval-node:focus-visible, .di-approval :focus-visible { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.di-approval-node.di-approval-risky-node { background: var(--d-surface-2); box-shadow: inset 4px 0 0 var(--d-warn); }
+.di-approval-key { color: var(--d-muted); }
+.di-approval-size { color: var(--d-faint); font-size: 0.9em; }
+.di-approval-context { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0; }
+.di-approval-context dt { color: var(--d-muted); } .di-approval-context dd { margin: 0; }
+.di-approval-hashrow { display: flex; align-items: flex-start; gap: 10px; }
+.di-approval-hash { word-break: break-all; overflow-wrap: anywhere; padding: 6px 8px; border: 1px solid var(--d-border); border-radius: 6px; background: var(--d-surface-2); flex: 1 1 auto; }
+.di-approval-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.di-approval-void .di-approval-who { text-decoration: line-through; } .di-approval-void { color: var(--d-muted); }
+.di-approval-note { font-weight: 700; padding: 6px 10px; border: 1px solid var(--d-warn); border-radius: 6px; }
+.di-approval-changes { border-collapse: collapse; width: 100%; margin: 6px 0; }
+.di-approval-changes th, .di-approval-changes td { border: 1px solid var(--d-border); padding: 2px 6px; text-align: start; }
+.di-approval-problems { color: var(--d-bad); margin: 6px 0; padding-inline-start: 18px; }
+.di-approval-reason { margin: 0 0 10px; }
+.di-approval-actions { flex-wrap: wrap; margin-top: 6px; }
+@media (pointer: coarse) { .di-approval .di-btn, .di-approval-node { min-height: 44px; } }
+@media (forced-colors: active) { .di-approval-risk, .di-approval-node.di-approval-risky-node { border-color: Highlight; } .di-approval-void .di-approval-who { text-decoration: line-through; } }
+.di-approval-reason { display: grid; gap: 4px; }
+.di-approval .di-msg { color: var(--d-ink); }
 /* ---- elements/drishti-chart/drishti_chart.css (drishti-chart) ---- */
 /* drishti-chart's look: every colour a drishti-core token (light and dark come with the page's theme), the three densities (data-density
    comfortable, compact, terminal: the grid's), the card  and the studio , the map's ranking  and table  modes,
@@ -2723,3 +2850,63 @@ a.dt-mark { text-decoration: underline; }
 .ds-table { border-collapse: collapse; width: 100%; margin-top: 6px; }
 .ds-table th, .ds-table td { border: 1px solid var(--d-border); padding: 2px 6px; text-align: start; }
 .ds-table td.dt-n { text-align: end; font-variant-numeric: tabular-nums; }
+/* ---- elements/drishti-tree/drishti_tree-sequence.css (drishti-tree) ---- */
+/* drishti-tree's sequence part: styles (S0 stub; its lane fills it). */
+
+.dq { font-family: var(--d-font-sans); font-size: 12.5px; color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius, 10px); background: var(--d-surface); overflow: hidden; }
+.dq[data-density="comfortable"] { font-size: 13.5px; }
+.dq[data-density="terminal"] { font-family: var(--d-font-mono); font-size: 11.5px; border-radius: 3px; }
+.dq *, .dq *::before, .dq *::after { box-sizing: border-box; }
+.dq button { font: inherit; color: inherit; }
+.dq :focus-visible { outline: 2px solid var(--d-accent); outline-offset: -2px; }
+.dq-tb { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid var(--d-border); background: var(--d-surface-2); }
+.dq-frame { position: relative; }
+.dq-scroll { height: var(--dq-height, 420px); overflow: auto; position: relative; background: var(--d-surface); }
+.dq-inner { position: relative; min-width: 100%; }
+.dq-head { display: flex; position: sticky; top: 0; z-index: 4; height: var(--dq-head, 44px); background: var(--d-surface-2); border-bottom: 1px solid var(--d-border); }
+.dq-corner { position: sticky; inset-inline-start: 0; z-index: 5; flex: 0 0 var(--dq-gutter, 64px); background: var(--d-surface-2); border-inline-end: 1px solid var(--d-border); }
+.dq-heads { position: relative; flex: 0 0 auto; height: 100%; }
+.dq-head-b, .dq-head-p { position: absolute; top: 5px; height: calc(var(--dq-head, 44px) - 10px); display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.dq-head-p { color: var(--d-ink); }
+.dq-head-b { background: var(--d-surface); }
+.dq-hl { overflow: hidden; text-overflow: ellipsis; }
+.dq-badge { background: var(--d-accent-tint); color: var(--d-accent); border-radius: 9px; padding: 0 6px; font-size: 0.9em; }
+.dq-main { display: flex; position: relative; }
+.dq-gutter { position: sticky; inset-inline-start: 0; z-index: 3; flex: 0 0 var(--dq-gutter, 64px); background: var(--d-surface-2); border-inline-end: 1px solid var(--d-border); overflow: hidden; }
+.dq-tick, .dq-brk { position: absolute; inset-inline: 0; padding: 0 6px; color: var(--d-muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--d-border); }
+.dq-brk { inset-inline: auto 2px; border-top: 0; color: var(--d-warn); font-weight: 700; }
+.dq-body { position: relative; flex: 0 0 auto; }
+.dq-plot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: block; }
+.dq-list { position: absolute; inset: 0; }
+.dq-life { stroke: var(--d-border); stroke-width: 1; stroke-dasharray: 2 4; }
+.dq-act { fill: var(--d-accent-tint); stroke: var(--d-accent); stroke-width: 1; }
+.dq-selbar { fill: var(--d-accent-tint); }
+.dq-line, .dq-head-open, .dq-cross { stroke: var(--d-ink); stroke-width: 1.5; fill: none; }
+.dq-head-fill { fill: var(--d-ink); stroke: none; }
+.dq-l-dashed .dq-line { stroke-dasharray: 7 4; }
+.dq-l-dotted .dq-line { stroke-dasharray: 2 3; }
+.dq-cross { stroke-width: 2; stroke-dasharray: none; }
+.dq-crit .dq-line, .dq-crit .dq-head-open, .dq-crit .dq-cross { stroke-width: 3; }
+.dq-t-good { --dq-c: var(--d-ok); } .dq-t-warn { --dq-c: var(--d-warn); } .dq-t-bad { --dq-c: var(--d-bad); } .dq-t-info { --dq-c: var(--d-link); } .dq-t-muted { --dq-c: var(--d-faint); }
+[class*="dq-t-"] .dq-line, [class*="dq-t-"] .dq-head-open, [class*="dq-t-"] .dq-cross { stroke: var(--dq-c); } [class*="dq-t-"] .dq-head-fill { fill: var(--dq-c); }
+.dq-on .dq-line { stroke-width: 3; }
+.dq-ev { position: absolute; display: flex; align-items: flex-start; gap: 6px; padding: 2px 4px; overflow: hidden; cursor: pointer; border-radius: 4px; }
+.dq-ev:hover { background: var(--d-highlight); }
+.dq-ev.dq-on { font-weight: 600; }
+.dq-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dq-st, .dq-flag { flex: 0 0 auto; color: var(--d-muted); font-size: 0.88em; border: 1px solid var(--d-border); border-radius: 8px; padding: 0 5px; white-space: nowrap; }
+.dq-flag { color: var(--d-ink); border-color: var(--d-ink); }
+.dq-new { position: absolute; inset-block-end: 10px; inset-inline-end: 14px; z-index: 6; background: var(--d-accent); color: var(--d-surface); border-color: var(--d-accent); }
+.dq-new[hidden] { display: none; }
+.dq-status { margin: 0; padding: 4px 10px; color: var(--d-muted); min-height: 1.6em; border-top: 1px solid var(--d-border); }
+.dq-alt { border-top: 1px solid var(--d-border); padding: 4px 10px; max-height: 320px; overflow: auto; }
+.dq-alt[hidden] { display: none; }
+.dq-table { border-collapse: collapse; width: 100%; }
+.dq-table th, .dq-table td { border: 1px solid var(--d-border); padding: 2px 6px; text-align: start; }
+.dq-table tr.dq-crit td:first-child { font-weight: 700; }
+@media (pointer: coarse) { .dq .dt-btn, .dq .dt-seg button, .dq-head-b { min-height: 44px; min-width: 44px; } .dq-ev { min-height: 44px; } }
+@media (forced-colors: active) {
+  .dq-line, .dq-head-open, .dq-cross, .dq-life { stroke: CanvasText; } .dq-head-fill { fill: CanvasText; } .dq-act { fill: Canvas; stroke: CanvasText; } .dq-selbar { fill: Highlight; opacity: 0.35; }
+  .dq-ev:focus-visible { outline-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) { .dq * { transition: none; animation: none; scroll-behavior: auto; } }

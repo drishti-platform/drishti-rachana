@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md.
+rachana: 1.3
+sutra: flow-demo
+version: 1
+title: { id: "'Flow kinds'" }
+data:
+  calls:
+    rows:
+      - { id: c1, caller: web, callee: api, at: 1, what: GET /trades, outcome: ok }
+      - { id: c2, caller: api, callee: db, at: 2, what: select, outcome: ok }
+  parties:
+    rows:
+      - { id: web, title: Web }
+      - { id: api, title: API }
+      - { id: db, title: Database }
+  messages:
+    rows:
+      - { id: m1, who: ana, when: "2026-01-15T09:00:00Z", text: "Please look at this.", conv: t1 }
+      - { id: m2, who: bo, when: "2026-01-15T09:05:00Z", text: "On it.", conv: t1 }
+  cards:
+    rows:
+      - { id: k1, stage: todo, name: Reconcile, owner: ana }
+      - { id: k2, stage: doing, name: Report, owner: bo }
+panels:
+  - { id: seq, kind: sequence, rows: $.calls, rowKey: id, from: caller, to: callee, at: at, label: what, axis: ordinal, participants: { rows: $.parties, id: id, label: title } }
+  - { id: conv, kind: thread, rows: $.messages, rowKey: id, author: who, at: when, message: text, thread: conv }
+  - { id: kanban, kind: board, rows: $.cards, rowKey: id, column: stage, card: name, stages: [ { value: todo, label: To do }, { value: doing, label: Doing } ] }

@@ -131,6 +131,7 @@ def browser(env: dict[str, str]) -> list[str]:
                (["js/packages/rachana/runners/worker_browser.py"], "one ViewModel"),
                (["js/packages/rachana/runners/form_browser.py"], "submitted"),
                (["js/packages/rachana/runners/state_browser.py"], "state"),
+               (["js/packages/rachana/runners/flow_browser.py"], "painted from the vendored pack"),
                (["js/packages/rachana/runners/live_edit_browser.py"], "editable live table"),
                (["js/packages/rachana-cli/test/paint_check.py"], "ok"),
                (["js/packages/rachana-studio/test/studio_check.py"], "ok")]
