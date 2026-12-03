@@ -1,0 +1,52 @@
+{
+ "columns": [
+  {
+   "name": "TENOR_BUCKET",
+   "type": "text"
+  },
+  {
+   "name": "DELTA",
+   "type": "number"
+  },
+  {
+   "name": "GAMMA",
+   "type": "number"
+  },
+  {
+   "name": "VEGA",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "TENOR_BUCKET": "1Y",
+   "DELTA": 69600.0,
+   "GAMMA": 1860.0,
+   "VEGA": 35900.0
+  },
+  {
+   "TENOR_BUCKET": "2Y",
+   "DELTA": -13900.0,
+   "GAMMA": 1780.0,
+   "VEGA": 4600.0
+  },
+  {
+   "TENOR_BUCKET": "5Y",
+   "DELTA": 69400.0,
+   "GAMMA": 780.0,
+   "VEGA": -11200.0
+  },
+  {
+   "TENOR_BUCKET": "10Y",
+   "DELTA": -15400.0,
+   "GAMMA": -550.0,
+   "VEGA": 25400.0
+  },
+  {
+   "TENOR_BUCKET": "30Y",
+   "DELTA": 10800.0,
+   "GAMMA": 230.0,
+   "VEGA": -9400.0
+  }
+ ]
+}

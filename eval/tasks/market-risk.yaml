@@ -1,0 +1,240 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Market-risk questions over synthetic tables (eval/fixtures). Each task: the question, the tables in hand, the drafts the mock model
+# plays (a competent model's, after reading the catalogue; an earlier draft with a slip where the task exercises the repair loop), and
+# assertions over the ViewModel. A task that the kit cannot yet satisfy stays in the set and shows as a finding.
+domain: market-risk
+tasks:
+  - id: var-by-desk-ranked
+    ask: "Which desks carry the most VaR? Show them biggest first."
+    tables: [var_by_desk]
+    mock:
+      attempts:
+        - |
+          - { use: core/ranked-bars@1, with: { rows: { from: "sort($.var_by_desk, @.VAR, true)", columns: { label: DESK, value: VAR } }, title: VaR by desk, fmt: amount0 } }
+        - |
+          - { use: core/ranked-bars@1, with: { rows: { from: "sort($.var_by_desk, @.VAR_99, true)", columns: { label: DESK, value: VAR_99 } }, title: VaR by desk, fmt: amount0 } }
+    expect:
+      - { panel: { kind: hbar }, rows: 6, sorted: desc }
+      - { reads: [var_by_desk.DESK, var_by_desk.VAR_99] }
+
+  - id: firm-var-tiles
+    ask: "Show the firm's VaR and expected shortfall against the limit, with the change since yesterday."
+    tables: [{ name: firm_risk, record: true }]
+    mock:
+      attempts:
+        - |
+          - { use: finance/var-tiles@1, with: { var: "$.firm_risk.VAR_99", es: "$.firm_risk.ES_99", limit: "$.firm_risk.VAR_LIMIT", previous-var: "$.firm_risk.VAR_99_PREV" } }
+        - |
+          - { use: finance/var-tiles@1, with: { var: "$.firm_risk.VAR_99", es: "$.firm_risk.ES_975", limit: "$.firm_risk.VAR_LIMIT", previous-var: "$.firm_risk.VAR_99_PREV", fmt: amount0 } }
+    expect:
+      - { panel: { kind: metric }, count: 2 }
+      - { figure: [8377000, 10639000] }
+      - { panel: { kind: gauge } }
+
+  - id: limit-use-table
+    ask: "Which limits are close to breaching? Show the use against each limit."
+    tables: [limit_use]
+    mock:
+      attempts:
+        - |
+          - { use: finance/limit-list@1, with: { rows: { from: "$.limit_use", columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD } } } }
+        - |
+          - { use: finance/limit-table@1, with: { rows: { from: "$.limit_use", columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD, owner: OWNER } }, title: Limit use, fmt: amount0 } }
+    expect:
+      - { panel: { kind: table }, rows: 8, has: [Vega FX, Country Italy] }
+
+  - id: desk-var-change
+    ask: "What changed in VaR since yesterday, by desk?"
+    tables: [var_by_desk]
+    mock:
+      attempts:
+        - |
+          - { use: core/measure-table@1, with: { rows: { from: "$.var_by_desk", columns: { name: DESK, first: VAR_99, second: VAR_CHANGE } }, title: VaR change since yesterday, name-label: Desk, first-label: VaR, second-label: Change, first-fmt: amount0, second-fmt: signed0 } }
+    expect:
+      - { panel: { kind: table }, rows: 6 }
+      - { reads: [var_by_desk.VAR_CHANGE] }
+
+  - id: var-hierarchy
+    ask: "Show VaR down the hierarchy from the firm to each desk, with the limits."
+    tables: [var_hierarchy]
+    mock:
+      attempts:
+        - |
+          - { use: finance/risk-hierarchy-tree@1, with: { rows: { from: "$.var_hierarchy", columns: { id: NODE_ID, parent: PARENT_ID, name: NODE_NAME, value: VAR_99, limit: VAR_LIMIT } }, title: VaR by level, fmt: amount0 } }
+    expect:
+      - { panel: { kind: tree } }
+      - { text: [Firm, Swaps desk] }
+
+  - id: var-contributors
+    ask: "What makes up the VaR of the portfolio? Show each position's contribution."
+    tables: [var_contrib]
+    mock:
+      attempts:
+        - |
+          - { use: finance/var-contributors@1, with: { rows: { from: "$.var_contrib", columns: { name: POSITION, component: COMPONENT_VAR, standalone: STANDALONE_VAR } }, title: VaR contributors, fmt: amount0 } }
+    expect:
+      - { text: [ACME Corp 5Y] }
+      - { panels: { min: 1 } }
+
+  - id: scenario-pnl-distribution
+    ask: "Show the distribution of scenario P&L with the VaR and expected shortfall marked."
+    tables: [var_scenarios, { name: firm_risk, record: true }]
+    mock:
+      attempts:
+        - |
+          - { use: finance/var-histogram@1, with: { rows: { from: "$.var_scenarios", columns: { pnl: SCENARIO_PNL } }, var: "$.firm_risk.VAR_99", es: "$.firm_risk.ES_975" } }
+    expect:
+      - { panels: { min: 1 } }
+      - { reads: [var_scenarios.SCENARIO_PNL, firm_risk.VAR_99] }
+
+  - id: daily-pnl-worst-days
+    ask: "Show the daily P&L against the date and list the worst days."
+    tables: [pnl_daily]
+    mock:
+      attempts:
+        - |
+          - { use: finance/var-path@1, with: { rows: { from: "$.pnl_daily", columns: { date: BIZ_DATE, pnl: PNL_USD } }, title: Daily P&L, fmt: amount0 } }
+    expect:
+      - { panels: { min: 1 } }
+      - { reads: [pnl_daily.BIZ_DATE, pnl_daily.PNL_USD] }
+
+  - id: backtest-chart
+    ask: "Backtest: show the daily P&L against the VaR and mark the exceptions."
+    tables: [backtest]
+    mock:
+      attempts:
+        - |
+          - { use: finance/backtest-chart@1, with: { rows: { from: "$.backtest", columns: { date: BIZ_DATE, pnl: PNL, var: VAR_99 } }, title: Backtest, fmt: amount0 } }
+    expect:
+      - { panels: { min: 1 } }
+      - { reads: [backtest.PNL, backtest.VAR_99] }
+
+  - id: backtest-verdict
+    ask: "How many VaR exceptions were there in the last 60 days, and what zone is that?"
+    tables: [backtest]
+    mock:
+      attempts:
+        - |
+          - { use: finance/backtest-traffic-light@1, with: { rows: { from: "$.backtest", columns: { date: BIZ_DATE, pnl: PNL, var: VAR_99 } }, window: 60, title: Backtest verdict } }
+    expect:
+      - { panel: { kind: metric } }
+      - { text: ["2"] }
+
+  - id: stress-worst-first
+    ask: "Show the stress scenarios with their P&L, worst first."
+    tables: [stress_results]
+    mock:
+      attempts:
+        - |
+          - { use: finance/stress-table@1, with: { rows: { from: "$.stress_results", columns: { scenario: SCENARIO, pnl: PNL_USD, description: DESCRIPTION } }, title: Stress scenarios, format: amount0 } }
+        - |
+          - { use: finance/stress-table@1, with: { rows: { from: "$.stress_results", columns: { scenario: SCENARIO, pnl: PNL_USD, description: DESCRIPTION } }, title: Stress scenarios, fmt: amount0 } }
+    expect:
+      - { panel: { kind: table }, rows: 6, first: "Equity -20%" }
+
+  - id: scenario-by-book
+    ask: "Show the P&L of each stress scenario across the books."
+    tables: [scenario_by_book]
+    mock:
+      attempts:
+        - |
+          - { use: finance/scenario-matrix@1, with: { rows: { from: "$.scenario_by_book", columns: { scenario: SCENARIO, group: BOOK, pnl: PNL_USD } }, title: Stress by book, fmt: amount0 } }
+    expect:
+      - { text: [Rates +100bp, Credit] }
+
+  - id: dv01-grid
+    ask: "Show DV01 by currency and tenor as a heat map with totals."
+    tables: [dv01_grid]
+    mock:
+      attempts:
+        - |
+          - { use: finance/sensitivity-heatmap@1, with: { rows: { from: "$.dv01_grid", columns: { factor: CURRENCY, bucket: TENOR, value: DV01 } }, title: DV01, fmt: amount0 } }
+    expect:
+      - { panel: { kind: pivot } }
+      - { text: [USD, 10Y] }
+
+  - id: factor-correlations
+    ask: "Show the correlations between the market factors as a shaded square."
+    tables: [correlations]
+    mock:
+      attempts:
+        - |
+          - { use: finance/correlation-matrix@1, with: { rows: { from: "$.correlations", columns: { a: FACTOR_A, b: FACTOR_B, value: CORR } }, title: Factor correlations } }
+    expect:
+      - { panel: { kind: pivot } }
+      - { text: [Gold, EUR] }
+
+  - id: greeks-by-bucket
+    ask: "Show delta, gamma and vega by tenor bucket."
+    tables: [greeks_by_bucket]
+    mock:
+      attempts:
+        - |
+          - { use: finance/greeks-ladder@1, with: { rows: { from: "$.greeks_by_bucket", columns: { bucket: TENOR_BUCKET, delta: DELTA, gamma: GAMMA, vega: VEGA } }, title: Sensitivities by tenor } }
+    expect:
+      - { panel: { kind: table }, rows: 5 }
+
+  - id: pnl-history
+    ask: "How has daily P&L built up over the last month? Show the running total and the best and worst day."
+    tables: [pnl_daily]
+    mock:
+      attempts:
+        - |
+          - { use: finance/pnl-history@1, with: { rows: { from: "$.pnl_daily", columns: { date: BIZ_DATE, pnl: PNL_USD } }, title: Daily P&L, fmt: amount0 } }
+    expect:
+      - { panel: { kind: line } }
+      - { panel: { kind: metric }, count: 2 }
+
+  - id: pnl-by-book
+    ask: "Which books made and lost the most money today? Show P&L by book."
+    tables: [pnl_by_book]
+    mock:
+      attempts:
+        - |
+          - { use: finance/pnl-attribution-bars@1, with: { rows: { from: "$.pnl_by_book", columns: { label: BOOK, pnl: PNL_USD } }, title: P&L by book, fmt: amount0 } }
+    expect:
+      - { panel: { kind: hbar }, rows: 8 }
+
+  - id: zero-curve
+    ask: "Show the zero curve as a line with its pillars underneath."
+    tables: [yield_curve]
+    mock:
+      attempts:
+        - |
+          - { use: finance/curve-overview@1, with: { rows: { from: "$.yield_curve", columns: { tenor: TENOR, zero: ZERO } }, title: USD zero curve } }
+    expect:
+      - { panel: { kind: line } }
+      - { panel: { kind: table }, rows: 8 }
+
+  - id: exposure-through-time
+    ask: "Show expected and potential future exposure through time."
+    tables: [exposure_profile]
+    mock:
+      attempts:
+        - |
+          - { use: finance/exposure-profile@1, with: { rows: { from: "$.exposure_profile", columns: { date: EXPO_DATE, expected: EE, potential: PFE } }, title: Exposure profile, fmt: amount0 } }
+    expect:
+      - { panel: { kind: area } }
+      - { reads: [exposure_profile.EE, exposure_profile.PFE] }
+
+  - id: morning-risk-board
+    ask: "Build the morning risk board: firm VaR and ES with the limit, VaR by desk, limit use and where exposure concentrates."
+    tables: [{ name: firm_risk, record: true }, var_by_desk, limit_use, exposure_by_cpty]
+    mock:
+      needs:
+        - { query: "var es tiles at the head of a risk screen", tables: [firm_risk], want: [finance/var-tiles] }
+        - { query: "rank desks by value at risk", tables: [var_by_desk], want: [core/ranked-bars, finance/risk-hierarchy-tree] }
+        - { query: "many limits utilisation breaches first", tables: [limit_use], want: [finance/limit-table, core/use-bar-table] }
+        - { query: "where exposure concentrates by counterparty and sector", tables: [exposure_by_cpty], want: [finance/concentration-treemap] }
+      attempts:
+        - |
+          - { use: finance/var-tiles@1, with: { var: "$.firm_risk.VAR_99", es: "$.firm_risk.ES_975", limit: "$.firm_risk.VAR_LIMIT", previous-var: "$.firm_risk.VAR_99_PREV", fmt: amount0 } }
+          - { use: core/ranked-bars@1, with: { rows: { from: "sort($.var_by_desk, @.VAR_99, true)", columns: { label: DESK, value: VAR_99 } }, title: VaR by desk, fmt: amount0 } }
+          - { use: finance/limit-table@1, with: { rows: { from: "$.limit_use", columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD, owner: OWNER } }, title: Limit use, fmt: amount0 } }
+          - { use: finance/concentration-treemap@1, with: { rows: { from: "$.exposure_by_cpty", columns: { group: SECTOR, name: COUNTERPARTY, exposure: EXPOSURE_USD, pnl: PNL_USD } }, title: Exposure by counterparty, fmt: amount0 } }
+    expect:
+      - { panels: { min: 5 } }
+      - { panel: { kind: hbar }, sorted: desc }
+      - { panel: { kind: treemap } }
+      - { figure: 8377000 }

@@ -1,0 +1,54 @@
+{
+ "columns": [
+  {
+   "name": "CHANGED_AT",
+   "type": "text"
+  },
+  {
+   "name": "USER_NAME",
+   "type": "text"
+  },
+  {
+   "name": "ACTION",
+   "type": "text"
+  },
+  {
+   "name": "FIELD_NAME",
+   "type": "text"
+  },
+  {
+   "name": "OLD_VALUE",
+   "type": "text"
+  },
+  {
+   "name": "NEW_VALUE",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "CHANGED_AT": "2026-11-20 09:12",
+   "USER_NAME": "mira",
+   "ACTION": "edit",
+   "FIELD_NAME": "limit",
+   "OLD_VALUE": "4,500,000",
+   "NEW_VALUE": "5,000,000"
+  },
+  {
+   "CHANGED_AT": "2026-11-20 10:40",
+   "USER_NAME": "jon",
+   "ACTION": "edit",
+   "FIELD_NAME": "owner",
+   "OLD_VALUE": "Rates",
+   "NEW_VALUE": "Credit"
+  },
+  {
+   "CHANGED_AT": "2026-11-20 11:05",
+   "USER_NAME": "asha",
+   "ACTION": "approve",
+   "FIELD_NAME": "",
+   "OLD_VALUE": "",
+   "NEW_VALUE": ""
+  }
+ ]
+}

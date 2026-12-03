@@ -1,0 +1,38 @@
+{
+ "columns": [
+  {
+   "name": "DEPARTMENT",
+   "type": "text"
+  },
+  {
+   "name": "HEADCOUNT",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "DEPARTMENT": "Engineering",
+   "HEADCOUNT": 118
+  },
+  {
+   "DEPARTMENT": "Sales",
+   "HEADCOUNT": 64
+  },
+  {
+   "DEPARTMENT": "Support",
+   "HEADCOUNT": 41
+  },
+  {
+   "DEPARTMENT": "Finance",
+   "HEADCOUNT": 22
+  },
+  {
+   "DEPARTMENT": "People",
+   "HEADCOUNT": 12
+  },
+  {
+   "DEPARTMENT": "Legal",
+   "HEADCOUNT": 6
+  }
+ ]
+}

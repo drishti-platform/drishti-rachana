@@ -1,0 +1,68 @@
+{
+ "columns": [
+  {
+   "name": "NODE_ID",
+   "type": "text"
+  },
+  {
+   "name": "PARENT_ID",
+   "type": "text"
+  },
+  {
+   "name": "NODE_NAME",
+   "type": "text"
+  },
+  {
+   "name": "VAR_99",
+   "type": "number"
+  },
+  {
+   "name": "VAR_LIMIT",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "NODE_ID": "FIRM",
+   "PARENT_ID": null,
+   "NODE_NAME": "Firm",
+   "VAR_99": 8400000.0,
+   "VAR_LIMIT": 12000000.0
+  },
+  {
+   "NODE_ID": "RATES",
+   "PARENT_ID": "FIRM",
+   "NODE_NAME": "Rates division",
+   "VAR_99": 4100000.0,
+   "VAR_LIMIT": 6000000.0
+  },
+  {
+   "NODE_ID": "FXC",
+   "PARENT_ID": "FIRM",
+   "NODE_NAME": "FX and commodities",
+   "VAR_99": 3000000.0,
+   "VAR_LIMIT": 5000000.0
+  },
+  {
+   "NODE_ID": "UST",
+   "PARENT_ID": "RATES",
+   "NODE_NAME": "Treasuries desk",
+   "VAR_99": 2200000.0,
+   "VAR_LIMIT": 3000000.0
+  },
+  {
+   "NODE_ID": "SWP",
+   "PARENT_ID": "RATES",
+   "NODE_NAME": "Swaps desk",
+   "VAR_99": 2400000.0,
+   "VAR_LIMIT": 3000000.0
+  },
+  {
+   "NODE_ID": "FXD",
+   "PARENT_ID": "FXC",
+   "NODE_NAME": "FX desk",
+   "VAR_99": 1800000.0,
+   "VAR_LIMIT": 2500000.0
+  }
+ ]
+}

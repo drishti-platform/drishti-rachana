@@ -1,0 +1,78 @@
+{
+ "columns": [
+  {
+   "name": "SAMPLE_ID",
+   "type": "text"
+  },
+  {
+   "name": "READ_DEPTH",
+   "type": "number"
+  },
+  {
+   "name": "QUALITY_SCORE",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "SAMPLE_ID": "S-01",
+   "READ_DEPTH": 32,
+   "QUALITY_SCORE": 28.1
+  },
+  {
+   "SAMPLE_ID": "S-02",
+   "READ_DEPTH": 58,
+   "QUALITY_SCORE": 30.6
+  },
+  {
+   "SAMPLE_ID": "S-03",
+   "READ_DEPTH": 39,
+   "QUALITY_SCORE": 31.0
+  },
+  {
+   "SAMPLE_ID": "S-04",
+   "READ_DEPTH": 38,
+   "QUALITY_SCORE": 24.0
+  },
+  {
+   "SAMPLE_ID": "S-05",
+   "READ_DEPTH": 35,
+   "QUALITY_SCORE": 33.7
+  },
+  {
+   "SAMPLE_ID": "S-06",
+   "READ_DEPTH": 58,
+   "QUALITY_SCORE": 26.1
+  },
+  {
+   "SAMPLE_ID": "S-07",
+   "READ_DEPTH": 30,
+   "QUALITY_SCORE": 38.6
+  },
+  {
+   "SAMPLE_ID": "S-08",
+   "READ_DEPTH": 18,
+   "QUALITY_SCORE": 36.3
+  },
+  {
+   "SAMPLE_ID": "S-09",
+   "READ_DEPTH": 23,
+   "QUALITY_SCORE": 32.3
+  },
+  {
+   "SAMPLE_ID": "S-10",
+   "READ_DEPTH": 26,
+   "QUALITY_SCORE": 34.2
+  },
+  {
+   "SAMPLE_ID": "S-11",
+   "READ_DEPTH": 30,
+   "QUALITY_SCORE": 26.8
+  },
+  {
+   "SAMPLE_ID": "S-12",
+   "READ_DEPTH": 26,
+   "QUALITY_SCORE": 33.6
+  }
+ ]
+}

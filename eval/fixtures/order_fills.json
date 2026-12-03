@@ -1,0 +1,52 @@
+{
+ "columns": [
+  {
+   "name": "FILL_TIME",
+   "type": "text"
+  },
+  {
+   "name": "FILL_QTY",
+   "type": "number"
+  },
+  {
+   "name": "FILL_PX",
+   "type": "number"
+  },
+  {
+   "name": "VENUE",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "FILL_TIME": "09:30:00",
+   "FILL_QTY": 2000,
+   "FILL_PX": 100.1,
+   "VENUE": "XNYS"
+  },
+  {
+   "FILL_TIME": "09:34:00",
+   "FILL_QTY": 1500,
+   "FILL_PX": 100.2,
+   "VENUE": "XNAS"
+  },
+  {
+   "FILL_TIME": "09:38:00",
+   "FILL_QTY": 3000,
+   "FILL_PX": 100.15,
+   "VENUE": "XNYS"
+  },
+  {
+   "FILL_TIME": "09:42:00",
+   "FILL_QTY": 500,
+   "FILL_PX": 100.3,
+   "VENUE": "ARCX"
+  },
+  {
+   "FILL_TIME": "09:46:00",
+   "FILL_QTY": 1200,
+   "FILL_PX": 100.25,
+   "VENUE": "XNAS"
+  }
+ ]
+}

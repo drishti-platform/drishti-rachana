@@ -1,0 +1,82 @@
+{
+ "columns": [
+  {
+   "name": "INSTRUMENT",
+   "type": "text"
+  },
+  {
+   "name": "QUANTITY",
+   "type": "number"
+  },
+  {
+   "name": "PRICE",
+   "type": "number"
+  },
+  {
+   "name": "MKT_VALUE",
+   "type": "number"
+  },
+  {
+   "name": "PNL",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "INSTRUMENT": "UST 10Y",
+   "QUANTITY": 1000,
+   "PRICE": 98.4,
+   "MKT_VALUE": 98400.0,
+   "PNL": 32800.0
+  },
+  {
+   "INSTRUMENT": "Bund 5Y",
+   "QUANTITY": 800,
+   "PRICE": 101.2,
+   "MKT_VALUE": 80960.0,
+   "PNL": 139800.0
+  },
+  {
+   "INSTRUMENT": "ACME Corp 5Y",
+   "QUANTITY": 500,
+   "PRICE": 95.1,
+   "MKT_VALUE": 47550.0,
+   "PNL": -78600.0
+  },
+  {
+   "INSTRUMENT": "Globex 7Y",
+   "QUANTITY": 400,
+   "PRICE": 99.7,
+   "MKT_VALUE": 39880.0,
+   "PNL": -23400.0
+  },
+  {
+   "INSTRUMENT": "EURUSD fwd",
+   "QUANTITY": 10000,
+   "PRICE": 1.08,
+   "MKT_VALUE": 10800.0,
+   "PNL": -50400.0
+  },
+  {
+   "INSTRUMENT": "Gold fut",
+   "QUANTITY": 120,
+   "PRICE": 2310.5,
+   "MKT_VALUE": 277260.0,
+   "PNL": -5200.0
+  },
+  {
+   "INSTRUMENT": "SPX fut",
+   "QUANTITY": 60,
+   "PRICE": 5120.0,
+   "MKT_VALUE": 307200.0,
+   "PNL": 72200.0
+  },
+  {
+   "INSTRUMENT": "Brent fut",
+   "QUANTITY": 300,
+   "PRICE": 82.2,
+   "MKT_VALUE": 24660.0,
+   "PNL": -49600.0
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "columns": [
+  {
+   "name": "METRIC",
+   "type": "text"
+  },
+  {
+   "name": "SCORE",
+   "type": "number"
+  },
+  {
+   "name": "TARGET",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "METRIC": "Grounded answers",
+   "SCORE": 0.91,
+   "TARGET": 0.9
+  },
+  {
+   "METRIC": "Refusals",
+   "SCORE": 0.62,
+   "TARGET": 0.8
+  },
+  {
+   "METRIC": "Latency under 3s",
+   "SCORE": 0.88,
+   "TARGET": 0.85
+  }
+ ]
+}

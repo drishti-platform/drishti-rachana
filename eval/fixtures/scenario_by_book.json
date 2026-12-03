@@ -1,0 +1,78 @@
+{
+ "columns": [
+  {
+   "name": "SCENARIO",
+   "type": "text"
+  },
+  {
+   "name": "BOOK",
+   "type": "text"
+  },
+  {
+   "name": "PNL_USD",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "SCENARIO": "Rates +100bp",
+   "BOOK": "Rates",
+   "PNL_USD": 1237000.0
+  },
+  {
+   "SCENARIO": "Rates +100bp",
+   "BOOK": "Credit",
+   "PNL_USD": -3115000.0
+  },
+  {
+   "SCENARIO": "Rates +100bp",
+   "BOOK": "FX",
+   "PNL_USD": -1591000.0
+  },
+  {
+   "SCENARIO": "Credit +50%",
+   "BOOK": "Rates",
+   "PNL_USD": -510000.0
+  },
+  {
+   "SCENARIO": "Credit +50%",
+   "BOOK": "Credit",
+   "PNL_USD": -1744000.0
+  },
+  {
+   "SCENARIO": "Credit +50%",
+   "BOOK": "FX",
+   "PNL_USD": -2288000.0
+  },
+  {
+   "SCENARIO": "Equity -20%",
+   "BOOK": "Rates",
+   "PNL_USD": 1912000.0
+  },
+  {
+   "SCENARIO": "Equity -20%",
+   "BOOK": "Credit",
+   "PNL_USD": -436000.0
+  },
+  {
+   "SCENARIO": "Equity -20%",
+   "BOOK": "FX",
+   "PNL_USD": -191000.0
+  },
+  {
+   "SCENARIO": "USD +10%",
+   "BOOK": "Rates",
+   "PNL_USD": -2287000.0
+  },
+  {
+   "SCENARIO": "USD +10%",
+   "BOOK": "Credit",
+   "PNL_USD": -1738000.0
+  },
+  {
+   "SCENARIO": "USD +10%",
+   "BOOK": "FX",
+   "PNL_USD": -2368000.0
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "columns": [
+  {
+   "name": "HOSPITAL",
+   "type": "text"
+  },
+  {
+   "name": "WAIT_MINUTES",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "HOSPITAL": "St Anne",
+   "WAIT_MINUTES": 48
+  },
+  {
+   "HOSPITAL": "Riverside",
+   "WAIT_MINUTES": 95
+  },
+  {
+   "HOSPITAL": "Central",
+   "WAIT_MINUTES": 132
+  },
+  {
+   "HOSPITAL": "Lakeview",
+   "WAIT_MINUTES": 61
+  },
+  {
+   "HOSPITAL": "Northgate",
+   "WAIT_MINUTES": 77
+  }
+ ]
+}

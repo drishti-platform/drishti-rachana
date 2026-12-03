@@ -1,0 +1,158 @@
+{
+ "columns": [
+  {
+   "name": "TRADE_ID",
+   "type": "text"
+  },
+  {
+   "name": "PRODUCT",
+   "type": "text"
+  },
+  {
+   "name": "COUNTERPARTY",
+   "type": "text"
+  },
+  {
+   "name": "BOOK",
+   "type": "text"
+  },
+  {
+   "name": "NOTIONAL",
+   "type": "number"
+  },
+  {
+   "name": "CCY",
+   "type": "text"
+  },
+  {
+   "name": "MATURITY",
+   "type": "date"
+  },
+  {
+   "name": "STATUS",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "TRADE_ID": "T-100200",
+   "PRODUCT": "IRS",
+   "COUNTERPARTY": "Alpha Bank",
+   "BOOK": "Book-1",
+   "NOTIONAL": 34000000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-01-15",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100201",
+   "PRODUCT": "CDS",
+   "COUNTERPARTY": "Beta Capital",
+   "BOOK": "Book-2",
+   "NOTIONAL": 24800000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-03-01",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100202",
+   "PRODUCT": "FX Forward",
+   "COUNTERPARTY": "Gamma Insurance",
+   "BOOK": "Book-3",
+   "NOTIONAL": 21700000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-04-15",
+   "STATUS": "Pending"
+  },
+  {
+   "TRADE_ID": "T-100203",
+   "PRODUCT": "Swaption",
+   "COUNTERPARTY": "Delta Energy",
+   "BOOK": "Book-4",
+   "NOTIONAL": 37000000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-05-30",
+   "STATUS": "Matured"
+  },
+  {
+   "TRADE_ID": "T-100204",
+   "PRODUCT": "Bond",
+   "COUNTERPARTY": "Epsilon Fund",
+   "BOOK": "Book-1",
+   "NOTIONAL": 33700000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-07-14",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100205",
+   "PRODUCT": "Repo",
+   "COUNTERPARTY": "Zeta Re",
+   "BOOK": "Book-2",
+   "NOTIONAL": 27600000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-08-28",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100206",
+   "PRODUCT": "IRS",
+   "COUNTERPARTY": "Eta Sovereign",
+   "BOOK": "Book-3",
+   "NOTIONAL": 2600000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-10-12",
+   "STATUS": "Pending"
+  },
+  {
+   "TRADE_ID": "T-100207",
+   "PRODUCT": "CDS",
+   "COUNTERPARTY": "Theta Bank",
+   "BOOK": "Book-4",
+   "NOTIONAL": 4600000.0,
+   "CCY": "USD",
+   "MATURITY": "2027-11-26",
+   "STATUS": "Matured"
+  },
+  {
+   "TRADE_ID": "T-100208",
+   "PRODUCT": "FX Forward",
+   "COUNTERPARTY": "Iota Oil",
+   "BOOK": "Book-1",
+   "NOTIONAL": 40400000.0,
+   "CCY": "USD",
+   "MATURITY": "2028-01-10",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100209",
+   "PRODUCT": "Swaption",
+   "COUNTERPARTY": "Kappa Pension",
+   "BOOK": "Book-2",
+   "NOTIONAL": 10000000.0,
+   "CCY": "USD",
+   "MATURITY": "2028-02-24",
+   "STATUS": "Live"
+  },
+  {
+   "TRADE_ID": "T-100210",
+   "PRODUCT": "Bond",
+   "COUNTERPARTY": "Alpha Bank",
+   "BOOK": "Book-3",
+   "NOTIONAL": 8900000.0,
+   "CCY": "USD",
+   "MATURITY": "2028-04-09",
+   "STATUS": "Pending"
+  },
+  {
+   "TRADE_ID": "T-100211",
+   "PRODUCT": "Repo",
+   "COUNTERPARTY": "Beta Capital",
+   "BOOK": "Book-4",
+   "NOTIONAL": 19300000.0,
+   "CCY": "USD",
+   "MATURITY": "2028-05-24",
+   "STATUS": "Matured"
+  }
+ ]
+}

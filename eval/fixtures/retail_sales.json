@@ -1,0 +1,94 @@
+{
+ "columns": [
+  {
+   "name": "REGION",
+   "type": "text"
+  },
+  {
+   "name": "PRODUCT",
+   "type": "text"
+  },
+  {
+   "name": "REVENUE",
+   "type": "number"
+  },
+  {
+   "name": "UNITS",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "REGION": "North",
+   "PRODUCT": "Widgets",
+   "REVENUE": 50800.0,
+   "UNITS": 516
+  },
+  {
+   "REGION": "North",
+   "PRODUCT": "Gadgets",
+   "REVENUE": 74000.0,
+   "UNITS": 1211
+  },
+  {
+   "REGION": "North",
+   "PRODUCT": "Gizmos",
+   "REVENUE": 84100.0,
+   "UNITS": 723
+  },
+  {
+   "REGION": "South",
+   "PRODUCT": "Widgets",
+   "REVENUE": 27900.0,
+   "UNITS": 1418
+  },
+  {
+   "REGION": "South",
+   "PRODUCT": "Gadgets",
+   "REVENUE": 67900.0,
+   "UNITS": 1094
+  },
+  {
+   "REGION": "South",
+   "PRODUCT": "Gizmos",
+   "REVENUE": 72700.0,
+   "UNITS": 445
+  },
+  {
+   "REGION": "East",
+   "PRODUCT": "Widgets",
+   "REVENUE": 34700.0,
+   "UNITS": 395
+  },
+  {
+   "REGION": "East",
+   "PRODUCT": "Gadgets",
+   "REVENUE": 44300.0,
+   "UNITS": 283
+  },
+  {
+   "REGION": "East",
+   "PRODUCT": "Gizmos",
+   "REVENUE": 36300.0,
+   "UNITS": 405
+  },
+  {
+   "REGION": "West",
+   "PRODUCT": "Widgets",
+   "REVENUE": 68600.0,
+   "UNITS": 748
+  },
+  {
+   "REGION": "West",
+   "PRODUCT": "Gadgets",
+   "REVENUE": 28500.0,
+   "UNITS": 1217
+  },
+  {
+   "REGION": "West",
+   "PRODUCT": "Gizmos",
+   "REVENUE": 67700.0,
+   "UNITS": 495
+  }
+ ]
+}

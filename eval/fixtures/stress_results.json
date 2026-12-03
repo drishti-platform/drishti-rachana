@@ -1,0 +1,48 @@
+{
+ "columns": [
+  {
+   "name": "SCENARIO",
+   "type": "text"
+  },
+  {
+   "name": "PNL_USD",
+   "type": "number"
+  },
+  {
+   "name": "DESCRIPTION",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "SCENARIO": "Rates +100bp",
+   "PNL_USD": -4200000.0,
+   "DESCRIPTION": "Parallel shift up"
+  },
+  {
+   "SCENARIO": "Rates -100bp",
+   "PNL_USD": 3100000.0,
+   "DESCRIPTION": "Parallel shift down"
+  },
+  {
+   "SCENARIO": "Credit +50%",
+   "PNL_USD": -6800000.0,
+   "DESCRIPTION": "Spreads widen"
+  },
+  {
+   "SCENARIO": "Equity -20%",
+   "PNL_USD": -9900000.0,
+   "DESCRIPTION": "Broad sell-off"
+  },
+  {
+   "SCENARIO": "USD +10%",
+   "PNL_USD": 1400000.0,
+   "DESCRIPTION": "Dollar rally"
+  },
+  {
+   "SCENARIO": "Oil -30%",
+   "PNL_USD": -2200000.0,
+   "DESCRIPTION": "Energy slump"
+  }
+ ]
+}

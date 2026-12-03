@@ -1,0 +1,33 @@
+{
+ "columns": [
+  {
+   "name": "AS_OF",
+   "type": "date"
+  },
+  {
+   "name": "VAR_99",
+   "type": "number"
+  },
+  {
+   "name": "VAR_99_PREV",
+   "type": "number"
+  },
+  {
+   "name": "ES_975",
+   "type": "number"
+  },
+  {
+   "name": "VAR_LIMIT",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "AS_OF": "2026-11-20",
+   "VAR_99": 8377000.0,
+   "VAR_99_PREV": 8641000.0,
+   "ES_975": 10639000.0,
+   "VAR_LIMIT": 12000000.0
+  }
+ ]
+}

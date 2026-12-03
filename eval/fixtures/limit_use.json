@@ -1,0 +1,70 @@
+{
+ "columns": [
+  {
+   "name": "LIMIT_NAME",
+   "type": "text"
+  },
+  {
+   "name": "LIMIT_USD",
+   "type": "number"
+  },
+  {
+   "name": "USED_USD",
+   "type": "number"
+  },
+  {
+   "name": "OWNER",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "LIMIT_NAME": "VaR firm",
+   "LIMIT_USD": 12000000.0,
+   "USED_USD": 8400000.0,
+   "OWNER": "Market Risk"
+  },
+  {
+   "LIMIT_NAME": "VaR Rates",
+   "LIMIT_USD": 4500000.0,
+   "USED_USD": 3300000.0,
+   "OWNER": "Rates"
+  },
+  {
+   "LIMIT_NAME": "VaR Credit",
+   "LIMIT_USD": 3500000.0,
+   "USED_USD": 3400000.0,
+   "OWNER": "Credit"
+  },
+  {
+   "LIMIT_NAME": "DV01 firm",
+   "LIMIT_USD": 900000.0,
+   "USED_USD": 610000.0,
+   "OWNER": "Market Risk"
+  },
+  {
+   "LIMIT_NAME": "Vega FX",
+   "LIMIT_USD": 600000.0,
+   "USED_USD": 640000.0,
+   "OWNER": "FX"
+  },
+  {
+   "LIMIT_NAME": "Stress loss",
+   "LIMIT_USD": 25000000.0,
+   "USED_USD": 14000000.0,
+   "OWNER": "Market Risk"
+  },
+  {
+   "LIMIT_NAME": "Single name",
+   "LIMIT_USD": 80000000.0,
+   "USED_USD": 52000000.0,
+   "OWNER": "Credit"
+  },
+  {
+   "LIMIT_NAME": "Country Italy",
+   "LIMIT_USD": 120000000.0,
+   "USED_USD": 118000000.0,
+   "OWNER": "Sovereigns"
+  }
+ ]
+}

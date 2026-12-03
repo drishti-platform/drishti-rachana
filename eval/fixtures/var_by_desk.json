@@ -1,0 +1,58 @@
+{
+ "columns": [
+  {
+   "name": "DESK",
+   "type": "text"
+  },
+  {
+   "name": "VAR_99",
+   "type": "number"
+  },
+  {
+   "name": "VAR_99_PREV",
+   "type": "number"
+  },
+  {
+   "name": "VAR_CHANGE",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "DESK": "Rates",
+   "VAR_99": 4018000.0,
+   "VAR_99_PREV": 3573000.0,
+   "VAR_CHANGE": 445000.0
+  },
+  {
+   "DESK": "Credit",
+   "VAR_99": 1343000.0,
+   "VAR_99_PREV": 1179000.0,
+   "VAR_CHANGE": 164000.0
+  },
+  {
+   "DESK": "FX",
+   "VAR_99": 1760000.0,
+   "VAR_99_PREV": 1779000.0,
+   "VAR_CHANGE": -19000.0
+  },
+  {
+   "DESK": "Equities",
+   "VAR_99": 2067000.0,
+   "VAR_99_PREV": 2320000.0,
+   "VAR_CHANGE": -253000.0
+  },
+  {
+   "DESK": "Commodities",
+   "VAR_99": 1474000.0,
+   "VAR_99_PREV": 1558000.0,
+   "VAR_CHANGE": -84000.0
+  },
+  {
+   "DESK": "Muni",
+   "VAR_99": 4068000.0,
+   "VAR_99_PREV": 4289000.0,
+   "VAR_CHANGE": -221000.0
+  }
+ ]
+}

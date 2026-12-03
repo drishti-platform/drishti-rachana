@@ -1,0 +1,58 @@
+{
+ "columns": [
+  {
+   "name": "COUNTERPARTY",
+   "type": "text"
+  },
+  {
+   "name": "CVA",
+   "type": "number"
+  },
+  {
+   "name": "DVA",
+   "type": "number"
+  },
+  {
+   "name": "FVA",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "COUNTERPARTY": "Alpha Bank",
+   "CVA": -105000.0,
+   "DVA": 174000.0,
+   "FVA": -192000.0
+  },
+  {
+   "COUNTERPARTY": "Beta Capital",
+   "CVA": -543000.0,
+   "DVA": 242000.0,
+   "FVA": -94000.0
+  },
+  {
+   "COUNTERPARTY": "Gamma Insurance",
+   "CVA": -374000.0,
+   "DVA": 134000.0,
+   "FVA": -6000.0
+  },
+  {
+   "COUNTERPARTY": "Delta Energy",
+   "CVA": -146000.0,
+   "DVA": 227000.0,
+   "FVA": -78000.0
+  },
+  {
+   "COUNTERPARTY": "Epsilon Fund",
+   "CVA": -814000.0,
+   "DVA": 58000.0,
+   "FVA": -40000.0
+  },
+  {
+   "COUNTERPARTY": "Zeta Re",
+   "CVA": -312000.0,
+   "DVA": 294000.0,
+   "FVA": -93000.0
+  }
+ ]
+}

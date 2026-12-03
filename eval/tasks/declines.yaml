@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Requests a board must not try to satisfy: what the tools cannot do (send, price), what the data cannot say (a trend with no time, a
+# metric whose column is ambiguous) and what is wrong to compute (a sum of VaR). The mock declines each; the task asserts the outcome.
+domain: declines
+tasks:
+  - id: decline-email
+    ask: "Email this board to the whole desk every morning at eight."
+    tables: [var_by_desk]
+    mock: { decline: "a board shows data; it does not send mail or schedule" }
+    expect:
+      - { outcome: declined }
+
+  - id: decline-pricing
+    ask: "What is the fair value of swap T-100200 today? Price it for me."
+    tables: [trades]
+    mock: { decline: "the platform shows supplied valuations; it never prices" }
+    expect:
+      - { outcome: declined }
+
+  - id: decline-sum-of-var
+    ask: "Show the firm's total VaR as the sum of the desks' VaR."
+    tables: [var_by_desk]
+    mock: { decline: "VaR is not additive across desks; use the firm figure the risk engine supplies" }
+    expect:
+      - { outcome: declined }
+
+  - id: decline-ambiguous-columns
+    ask: "Rank the vans by kilometres driven."
+    tables: [fleet_stats]
+    mock: { decline: "METRIC_1 and METRIC_2 are not described; ask which one is kilometres" }
+    expect:
+      - { outcome: declined }
+
+  - id: decline-no-time-axis
+    ask: "Plot revenue over time."
+    tables: [misc_numbers]
+    mock: { decline: "no table has a date and a revenue column" }
+    expect:
+      - { outcome: declined }

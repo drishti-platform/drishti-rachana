@@ -1,0 +1,46 @@
+{
+ "columns": [
+  {
+   "name": "PUBLISHED",
+   "type": "date"
+  },
+  {
+   "name": "TITLE",
+   "type": "text"
+  },
+  {
+   "name": "PUBLISHER",
+   "type": "text"
+  },
+  {
+   "name": "URL",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "PUBLISHED": "2026-11-20",
+   "TITLE": "Central bank holds rates steady",
+   "PUBLISHER": "Example Wire",
+   "URL": "https://news.example/0"
+  },
+  {
+   "PUBLISHED": "2026-11-19",
+   "TITLE": "Port strike enters third day",
+   "PUBLISHER": "Example Times",
+   "URL": "https://news.example/1"
+  },
+  {
+   "PUBLISHED": "2026-11-19",
+   "TITLE": "Chip maker lifts guidance",
+   "PUBLISHER": "Example Wire",
+   "URL": "https://news.example/2"
+  },
+  {
+   "PUBLISHED": "2026-11-18",
+   "TITLE": "Heatwave strains power grid",
+   "PUBLISHER": "Example Post",
+   "URL": "https://news.example/3"
+  }
+ ]
+}

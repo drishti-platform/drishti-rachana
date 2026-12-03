@@ -1,0 +1,98 @@
+{
+ "columns": [
+  {
+   "name": "LINE_ITEM",
+   "type": "text"
+  },
+  {
+   "name": "FISCAL_YEAR",
+   "type": "text"
+  },
+  {
+   "name": "AMOUNT",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "LINE_ITEM": "Revenue",
+   "FISCAL_YEAR": "2023",
+   "AMOUNT": 90000000.0
+  },
+  {
+   "LINE_ITEM": "Revenue",
+   "FISCAL_YEAR": "2024",
+   "AMOUNT": 95400000.0
+  },
+  {
+   "LINE_ITEM": "Revenue",
+   "FISCAL_YEAR": "2025",
+   "AMOUNT": 100800000.0
+  },
+  {
+   "LINE_ITEM": "Revenue",
+   "FISCAL_YEAR": "2026",
+   "AMOUNT": 106200000.0
+  },
+  {
+   "LINE_ITEM": "Cost of sales",
+   "FISCAL_YEAR": "2023",
+   "AMOUNT": -52000000.0
+  },
+  {
+   "LINE_ITEM": "Cost of sales",
+   "FISCAL_YEAR": "2024",
+   "AMOUNT": -55120000.0
+  },
+  {
+   "LINE_ITEM": "Cost of sales",
+   "FISCAL_YEAR": "2025",
+   "AMOUNT": -58240000.0
+  },
+  {
+   "LINE_ITEM": "Cost of sales",
+   "FISCAL_YEAR": "2026",
+   "AMOUNT": -61360000.0
+  },
+  {
+   "LINE_ITEM": "Operating expenses",
+   "FISCAL_YEAR": "2023",
+   "AMOUNT": -21000000.0
+  },
+  {
+   "LINE_ITEM": "Operating expenses",
+   "FISCAL_YEAR": "2024",
+   "AMOUNT": -22260000.0
+  },
+  {
+   "LINE_ITEM": "Operating expenses",
+   "FISCAL_YEAR": "2025",
+   "AMOUNT": -23520000.0
+  },
+  {
+   "LINE_ITEM": "Operating expenses",
+   "FISCAL_YEAR": "2026",
+   "AMOUNT": -24780000.0
+  },
+  {
+   "LINE_ITEM": "Net income",
+   "FISCAL_YEAR": "2023",
+   "AMOUNT": 12000000.0
+  },
+  {
+   "LINE_ITEM": "Net income",
+   "FISCAL_YEAR": "2024",
+   "AMOUNT": 12720000.0
+  },
+  {
+   "LINE_ITEM": "Net income",
+   "FISCAL_YEAR": "2025",
+   "AMOUNT": 13440000.0
+  },
+  {
+   "LINE_ITEM": "Net income",
+   "FISCAL_YEAR": "2026",
+   "AMOUNT": 14160000.0
+  }
+ ]
+}

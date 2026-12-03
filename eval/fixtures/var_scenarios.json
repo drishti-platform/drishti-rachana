@@ -1,0 +1,760 @@
+{
+ "columns": [
+  {
+   "name": "SCENARIO_PNL",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "SCENARIO_PNL": -1638000.0
+  },
+  {
+   "SCENARIO_PNL": 156900.0
+  },
+  {
+   "SCENARIO_PNL": 680900.0
+  },
+  {
+   "SCENARIO_PNL": -223100.0
+  },
+  {
+   "SCENARIO_PNL": -99700.0
+  },
+  {
+   "SCENARIO_PNL": -493800.0
+  },
+  {
+   "SCENARIO_PNL": -433400.0
+  },
+  {
+   "SCENARIO_PNL": -2217200.0
+  },
+  {
+   "SCENARIO_PNL": 53100.0
+  },
+  {
+   "SCENARIO_PNL": -774600.0
+  },
+  {
+   "SCENARIO_PNL": 1437000.0
+  },
+  {
+   "SCENARIO_PNL": 198100.0
+  },
+  {
+   "SCENARIO_PNL": -115000.0
+  },
+  {
+   "SCENARIO_PNL": 1497300.0
+  },
+  {
+   "SCENARIO_PNL": 4600.0
+  },
+  {
+   "SCENARIO_PNL": 130600.0
+  },
+  {
+   "SCENARIO_PNL": -571100.0
+  },
+  {
+   "SCENARIO_PNL": -1439500.0
+  },
+  {
+   "SCENARIO_PNL": 385700.0
+  },
+  {
+   "SCENARIO_PNL": 707100.0
+  },
+  {
+   "SCENARIO_PNL": -1158900.0
+  },
+  {
+   "SCENARIO_PNL": 32100.0
+  },
+  {
+   "SCENARIO_PNL": -200100.0
+  },
+  {
+   "SCENARIO_PNL": 74100.0
+  },
+  {
+   "SCENARIO_PNL": 874100.0
+  },
+  {
+   "SCENARIO_PNL": 970700.0
+  },
+  {
+   "SCENARIO_PNL": -116000.0
+  },
+  {
+   "SCENARIO_PNL": -477000.0
+  },
+  {
+   "SCENARIO_PNL": 1794700.0
+  },
+  {
+   "SCENARIO_PNL": -275700.0
+  },
+  {
+   "SCENARIO_PNL": -451400.0
+  },
+  {
+   "SCENARIO_PNL": 407700.0
+  },
+  {
+   "SCENARIO_PNL": -3067000.0
+  },
+  {
+   "SCENARIO_PNL": 537100.0
+  },
+  {
+   "SCENARIO_PNL": -51700.0
+  },
+  {
+   "SCENARIO_PNL": -210000.0
+  },
+  {
+   "SCENARIO_PNL": 320800.0
+  },
+  {
+   "SCENARIO_PNL": 1495900.0
+  },
+  {
+   "SCENARIO_PNL": 1184500.0
+  },
+  {
+   "SCENARIO_PNL": 1518000.0
+  },
+  {
+   "SCENARIO_PNL": -522400.0
+  },
+  {
+   "SCENARIO_PNL": -1399100.0
+  },
+  {
+   "SCENARIO_PNL": 459300.0
+  },
+  {
+   "SCENARIO_PNL": 1900300.0
+  },
+  {
+   "SCENARIO_PNL": -594600.0
+  },
+  {
+   "SCENARIO_PNL": -924700.0
+  },
+  {
+   "SCENARIO_PNL": -1478500.0
+  },
+  {
+   "SCENARIO_PNL": 795400.0
+  },
+  {
+   "SCENARIO_PNL": 599600.0
+  },
+  {
+   "SCENARIO_PNL": 826900.0
+  },
+  {
+   "SCENARIO_PNL": 253500.0
+  },
+  {
+   "SCENARIO_PNL": 409200.0
+  },
+  {
+   "SCENARIO_PNL": 1449400.0
+  },
+  {
+   "SCENARIO_PNL": 81600.0
+  },
+  {
+   "SCENARIO_PNL": 60800.0
+  },
+  {
+   "SCENARIO_PNL": -1825100.0
+  },
+  {
+   "SCENARIO_PNL": -994700.0
+  },
+  {
+   "SCENARIO_PNL": -1727300.0
+  },
+  {
+   "SCENARIO_PNL": 1591400.0
+  },
+  {
+   "SCENARIO_PNL": 127300.0
+  },
+  {
+   "SCENARIO_PNL": 230900.0
+  },
+  {
+   "SCENARIO_PNL": 689100.0
+  },
+  {
+   "SCENARIO_PNL": 242500.0
+  },
+  {
+   "SCENARIO_PNL": -1610500.0
+  },
+  {
+   "SCENARIO_PNL": -1282000.0
+  },
+  {
+   "SCENARIO_PNL": -127400.0
+  },
+  {
+   "SCENARIO_PNL": 757600.0
+  },
+  {
+   "SCENARIO_PNL": 215400.0
+  },
+  {
+   "SCENARIO_PNL": 1159100.0
+  },
+  {
+   "SCENARIO_PNL": 777400.0
+  },
+  {
+   "SCENARIO_PNL": 1076700.0
+  },
+  {
+   "SCENARIO_PNL": -560300.0
+  },
+  {
+   "SCENARIO_PNL": -505600.0
+  },
+  {
+   "SCENARIO_PNL": -355100.0
+  },
+  {
+   "SCENARIO_PNL": 329400.0
+  },
+  {
+   "SCENARIO_PNL": 476400.0
+  },
+  {
+   "SCENARIO_PNL": -93000.0
+  },
+  {
+   "SCENARIO_PNL": -1467400.0
+  },
+  {
+   "SCENARIO_PNL": 511000.0
+  },
+  {
+   "SCENARIO_PNL": -237000.0
+  },
+  {
+   "SCENARIO_PNL": 213900.0
+  },
+  {
+   "SCENARIO_PNL": -321600.0
+  },
+  {
+   "SCENARIO_PNL": 1531800.0
+  },
+  {
+   "SCENARIO_PNL": 442700.0
+  },
+  {
+   "SCENARIO_PNL": -2680800.0
+  },
+  {
+   "SCENARIO_PNL": -1724200.0
+  },
+  {
+   "SCENARIO_PNL": -1077200.0
+  },
+  {
+   "SCENARIO_PNL": 402000.0
+  },
+  {
+   "SCENARIO_PNL": 1981700.0
+  },
+  {
+   "SCENARIO_PNL": 2211700.0
+  },
+  {
+   "SCENARIO_PNL": -1581100.0
+  },
+  {
+   "SCENARIO_PNL": -493500.0
+  },
+  {
+   "SCENARIO_PNL": 866600.0
+  },
+  {
+   "SCENARIO_PNL": 2311700.0
+  },
+  {
+   "SCENARIO_PNL": 226500.0
+  },
+  {
+   "SCENARIO_PNL": 1509200.0
+  },
+  {
+   "SCENARIO_PNL": 1288300.0
+  },
+  {
+   "SCENARIO_PNL": -70100.0
+  },
+  {
+   "SCENARIO_PNL": -544800.0
+  },
+  {
+   "SCENARIO_PNL": -2291700.0
+  },
+  {
+   "SCENARIO_PNL": -1792600.0
+  },
+  {
+   "SCENARIO_PNL": -1379200.0
+  },
+  {
+   "SCENARIO_PNL": -2196900.0
+  },
+  {
+   "SCENARIO_PNL": 209500.0
+  },
+  {
+   "SCENARIO_PNL": 405300.0
+  },
+  {
+   "SCENARIO_PNL": -570300.0
+  },
+  {
+   "SCENARIO_PNL": -698000.0
+  },
+  {
+   "SCENARIO_PNL": -436000.0
+  },
+  {
+   "SCENARIO_PNL": 618400.0
+  },
+  {
+   "SCENARIO_PNL": 573400.0
+  },
+  {
+   "SCENARIO_PNL": -202600.0
+  },
+  {
+   "SCENARIO_PNL": -415500.0
+  },
+  {
+   "SCENARIO_PNL": -278200.0
+  },
+  {
+   "SCENARIO_PNL": -260500.0
+  },
+  {
+   "SCENARIO_PNL": 781800.0
+  },
+  {
+   "SCENARIO_PNL": 483000.0
+  },
+  {
+   "SCENARIO_PNL": -2156900.0
+  },
+  {
+   "SCENARIO_PNL": -563800.0
+  },
+  {
+   "SCENARIO_PNL": -443500.0
+  },
+  {
+   "SCENARIO_PNL": -921500.0
+  },
+  {
+   "SCENARIO_PNL": 260800.0
+  },
+  {
+   "SCENARIO_PNL": 294400.0
+  },
+  {
+   "SCENARIO_PNL": -1225000.0
+  },
+  {
+   "SCENARIO_PNL": -1063900.0
+  },
+  {
+   "SCENARIO_PNL": -1525700.0
+  },
+  {
+   "SCENARIO_PNL": -1609300.0
+  },
+  {
+   "SCENARIO_PNL": 244400.0
+  },
+  {
+   "SCENARIO_PNL": -84700.0
+  },
+  {
+   "SCENARIO_PNL": 1045100.0
+  },
+  {
+   "SCENARIO_PNL": 153600.0
+  },
+  {
+   "SCENARIO_PNL": 1339500.0
+  },
+  {
+   "SCENARIO_PNL": -707400.0
+  },
+  {
+   "SCENARIO_PNL": 1771600.0
+  },
+  {
+   "SCENARIO_PNL": 2118000.0
+  },
+  {
+   "SCENARIO_PNL": 210200.0
+  },
+  {
+   "SCENARIO_PNL": -206700.0
+  },
+  {
+   "SCENARIO_PNL": 613900.0
+  },
+  {
+   "SCENARIO_PNL": 64600.0
+  },
+  {
+   "SCENARIO_PNL": -1550300.0
+  },
+  {
+   "SCENARIO_PNL": 1263100.0
+  },
+  {
+   "SCENARIO_PNL": 2535600.0
+  },
+  {
+   "SCENARIO_PNL": -299700.0
+  },
+  {
+   "SCENARIO_PNL": -1055200.0
+  },
+  {
+   "SCENARIO_PNL": -580700.0
+  },
+  {
+   "SCENARIO_PNL": -1214200.0
+  },
+  {
+   "SCENARIO_PNL": 1513300.0
+  },
+  {
+   "SCENARIO_PNL": 990200.0
+  },
+  {
+   "SCENARIO_PNL": -312900.0
+  },
+  {
+   "SCENARIO_PNL": -2455700.0
+  },
+  {
+   "SCENARIO_PNL": -1469300.0
+  },
+  {
+   "SCENARIO_PNL": 238800.0
+  },
+  {
+   "SCENARIO_PNL": -769700.0
+  },
+  {
+   "SCENARIO_PNL": 2459800.0
+  },
+  {
+   "SCENARIO_PNL": -1119500.0
+  },
+  {
+   "SCENARIO_PNL": -822800.0
+  },
+  {
+   "SCENARIO_PNL": 1035800.0
+  },
+  {
+   "SCENARIO_PNL": -309400.0
+  },
+  {
+   "SCENARIO_PNL": 413300.0
+  },
+  {
+   "SCENARIO_PNL": 600600.0
+  },
+  {
+   "SCENARIO_PNL": -880700.0
+  },
+  {
+   "SCENARIO_PNL": 1543200.0
+  },
+  {
+   "SCENARIO_PNL": -995900.0
+  },
+  {
+   "SCENARIO_PNL": -1970400.0
+  },
+  {
+   "SCENARIO_PNL": 56000.0
+  },
+  {
+   "SCENARIO_PNL": 187400.0
+  },
+  {
+   "SCENARIO_PNL": 593800.0
+  },
+  {
+   "SCENARIO_PNL": 40100.0
+  },
+  {
+   "SCENARIO_PNL": -792400.0
+  },
+  {
+   "SCENARIO_PNL": 987900.0
+  },
+  {
+   "SCENARIO_PNL": 1098200.0
+  },
+  {
+   "SCENARIO_PNL": -748500.0
+  },
+  {
+   "SCENARIO_PNL": 860500.0
+  },
+  {
+   "SCENARIO_PNL": -2018300.0
+  },
+  {
+   "SCENARIO_PNL": -885500.0
+  },
+  {
+   "SCENARIO_PNL": -977300.0
+  },
+  {
+   "SCENARIO_PNL": 361700.0
+  },
+  {
+   "SCENARIO_PNL": -26800.0
+  },
+  {
+   "SCENARIO_PNL": -27900.0
+  },
+  {
+   "SCENARIO_PNL": 700800.0
+  },
+  {
+   "SCENARIO_PNL": -58500.0
+  },
+  {
+   "SCENARIO_PNL": 138200.0
+  },
+  {
+   "SCENARIO_PNL": 611500.0
+  },
+  {
+   "SCENARIO_PNL": 1450500.0
+  },
+  {
+   "SCENARIO_PNL": -2155700.0
+  },
+  {
+   "SCENARIO_PNL": 1422500.0
+  },
+  {
+   "SCENARIO_PNL": 1351500.0
+  },
+  {
+   "SCENARIO_PNL": 2698600.0
+  },
+  {
+   "SCENARIO_PNL": 225500.0
+  },
+  {
+   "SCENARIO_PNL": -1085500.0
+  },
+  {
+   "SCENARIO_PNL": 3013700.0
+  },
+  {
+   "SCENARIO_PNL": 1613300.0
+  },
+  {
+   "SCENARIO_PNL": 378600.0
+  },
+  {
+   "SCENARIO_PNL": 1535300.0
+  },
+  {
+   "SCENARIO_PNL": -955200.0
+  },
+  {
+   "SCENARIO_PNL": 669500.0
+  },
+  {
+   "SCENARIO_PNL": 119200.0
+  },
+  {
+   "SCENARIO_PNL": -374100.0
+  },
+  {
+   "SCENARIO_PNL": -1359200.0
+  },
+  {
+   "SCENARIO_PNL": 446900.0
+  },
+  {
+   "SCENARIO_PNL": -151800.0
+  },
+  {
+   "SCENARIO_PNL": -1767800.0
+  },
+  {
+   "SCENARIO_PNL": -1012800.0
+  },
+  {
+   "SCENARIO_PNL": -567700.0
+  },
+  {
+   "SCENARIO_PNL": -1202100.0
+  },
+  {
+   "SCENARIO_PNL": -525400.0
+  },
+  {
+   "SCENARIO_PNL": -220900.0
+  },
+  {
+   "SCENARIO_PNL": 2013400.0
+  },
+  {
+   "SCENARIO_PNL": -1423000.0
+  },
+  {
+   "SCENARIO_PNL": -557300.0
+  },
+  {
+   "SCENARIO_PNL": -1027200.0
+  },
+  {
+   "SCENARIO_PNL": -492500.0
+  },
+  {
+   "SCENARIO_PNL": -694000.0
+  },
+  {
+   "SCENARIO_PNL": -604500.0
+  },
+  {
+   "SCENARIO_PNL": 912500.0
+  },
+  {
+   "SCENARIO_PNL": 458400.0
+  },
+  {
+   "SCENARIO_PNL": 2291400.0
+  },
+  {
+   "SCENARIO_PNL": 2282300.0
+  },
+  {
+   "SCENARIO_PNL": 1131000.0
+  },
+  {
+   "SCENARIO_PNL": 571000.0
+  },
+  {
+   "SCENARIO_PNL": -1657300.0
+  },
+  {
+   "SCENARIO_PNL": -638300.0
+  },
+  {
+   "SCENARIO_PNL": -1521900.0
+  },
+  {
+   "SCENARIO_PNL": -1395900.0
+  },
+  {
+   "SCENARIO_PNL": 2302200.0
+  },
+  {
+   "SCENARIO_PNL": 780200.0
+  },
+  {
+   "SCENARIO_PNL": 870000.0
+  },
+  {
+   "SCENARIO_PNL": -735900.0
+  },
+  {
+   "SCENARIO_PNL": 827400.0
+  },
+  {
+   "SCENARIO_PNL": 141400.0
+  },
+  {
+   "SCENARIO_PNL": 1137300.0
+  },
+  {
+   "SCENARIO_PNL": 67400.0
+  },
+  {
+   "SCENARIO_PNL": -458300.0
+  },
+  {
+   "SCENARIO_PNL": -947600.0
+  },
+  {
+   "SCENARIO_PNL": 62800.0
+  },
+  {
+   "SCENARIO_PNL": 1440100.0
+  },
+  {
+   "SCENARIO_PNL": -76200.0
+  },
+  {
+   "SCENARIO_PNL": 405300.0
+  },
+  {
+   "SCENARIO_PNL": -328900.0
+  },
+  {
+   "SCENARIO_PNL": -769900.0
+  },
+  {
+   "SCENARIO_PNL": -249900.0
+  },
+  {
+   "SCENARIO_PNL": 107800.0
+  },
+  {
+   "SCENARIO_PNL": 1621500.0
+  },
+  {
+   "SCENARIO_PNL": 1799500.0
+  },
+  {
+   "SCENARIO_PNL": 123900.0
+  },
+  {
+   "SCENARIO_PNL": -2070900.0
+  },
+  {
+   "SCENARIO_PNL": -1836400.0
+  },
+  {
+   "SCENARIO_PNL": 185900.0
+  },
+  {
+   "SCENARIO_PNL": -360800.0
+  },
+  {
+   "SCENARIO_PNL": 659100.0
+  },
+  {
+   "SCENARIO_PNL": -1429400.0
+  }
+ ]
+}

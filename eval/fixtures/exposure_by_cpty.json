@@ -1,0 +1,82 @@
+{
+ "columns": [
+  {
+   "name": "COUNTERPARTY",
+   "type": "text"
+  },
+  {
+   "name": "SECTOR",
+   "type": "text"
+  },
+  {
+   "name": "EXPOSURE_USD",
+   "type": "number"
+  },
+  {
+   "name": "PNL_USD",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "COUNTERPARTY": "Alpha Bank",
+   "SECTOR": "Banks",
+   "EXPOSURE_USD": 46240000.0,
+   "PNL_USD": -154400.0
+  },
+  {
+   "COUNTERPARTY": "Beta Capital",
+   "SECTOR": "Insurers",
+   "EXPOSURE_USD": 35660000.0,
+   "PNL_USD": 49700.0
+  },
+  {
+   "COUNTERPARTY": "Gamma Insurance",
+   "SECTOR": "Energy",
+   "EXPOSURE_USD": 33880000.0,
+   "PNL_USD": 113000.0
+  },
+  {
+   "COUNTERPARTY": "Delta Energy",
+   "SECTOR": "Funds",
+   "EXPOSURE_USD": 6930000.0,
+   "PNL_USD": 211300.0
+  },
+  {
+   "COUNTERPARTY": "Epsilon Fund",
+   "SECTOR": "Sovereigns",
+   "EXPOSURE_USD": 30390000.0,
+   "PNL_USD": 393900.0
+  },
+  {
+   "COUNTERPARTY": "Zeta Re",
+   "SECTOR": "Banks",
+   "EXPOSURE_USD": 5100000.0,
+   "PNL_USD": 303200.0
+  },
+  {
+   "COUNTERPARTY": "Eta Sovereign",
+   "SECTOR": "Insurers",
+   "EXPOSURE_USD": 29210000.0,
+   "PNL_USD": -161600.0
+  },
+  {
+   "COUNTERPARTY": "Theta Bank",
+   "SECTOR": "Energy",
+   "EXPOSURE_USD": 48660000.0,
+   "PNL_USD": -198700.0
+  },
+  {
+   "COUNTERPARTY": "Iota Oil",
+   "SECTOR": "Funds",
+   "EXPOSURE_USD": 52770000.0,
+   "PNL_USD": 332000.0
+  },
+  {
+   "COUNTERPARTY": "Kappa Pension",
+   "SECTOR": "Sovereigns",
+   "EXPOSURE_USD": 27950000.0,
+   "PNL_USD": -303500.0
+  }
+ ]
+}

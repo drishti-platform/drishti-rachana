@@ -1,0 +1,93 @@
+{
+ "columns": [
+  {
+   "name": "CURRENCY",
+   "type": "text"
+  },
+  {
+   "name": "TENOR",
+   "type": "text"
+  },
+  {
+   "name": "DV01",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "CURRENCY": "USD",
+   "TENOR": "1Y",
+   "DV01": 11600.0
+  },
+  {
+   "CURRENCY": "USD",
+   "TENOR": "2Y",
+   "DV01": -33300.0
+  },
+  {
+   "CURRENCY": "USD",
+   "TENOR": "5Y",
+   "DV01": 34000.0
+  },
+  {
+   "CURRENCY": "USD",
+   "TENOR": "10Y",
+   "DV01": -15600.0
+  },
+  {
+   "CURRENCY": "USD",
+   "TENOR": "30Y",
+   "DV01": 83700.0
+  },
+  {
+   "CURRENCY": "EUR",
+   "TENOR": "1Y",
+   "DV01": -38600.0
+  },
+  {
+   "CURRENCY": "EUR",
+   "TENOR": "2Y",
+   "DV01": 22700.0
+  },
+  {
+   "CURRENCY": "EUR",
+   "TENOR": "5Y",
+   "DV01": 24500.0
+  },
+  {
+   "CURRENCY": "EUR",
+   "TENOR": "10Y",
+   "DV01": 64600.0
+  },
+  {
+   "CURRENCY": "EUR",
+   "TENOR": "30Y",
+   "DV01": 33000.0
+  },
+  {
+   "CURRENCY": "GBP",
+   "TENOR": "1Y",
+   "DV01": -25400.0
+  },
+  {
+   "CURRENCY": "GBP",
+   "TENOR": "2Y",
+   "DV01": 57600.0
+  },
+  {
+   "CURRENCY": "GBP",
+   "TENOR": "5Y",
+   "DV01": 1300.0
+  },
+  {
+   "CURRENCY": "GBP",
+   "TENOR": "10Y",
+   "DV01": 78600.0
+  },
+  {
+   "CURRENCY": "GBP",
+   "TENOR": "30Y",
+   "DV01": 66300.0
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "columns": [
+  {
+   "name": "TENOR",
+   "type": "text"
+  },
+  {
+   "name": "YEARS",
+   "type": "number"
+  },
+  {
+   "name": "ZERO",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "TENOR": "1M",
+   "YEARS": 0.083,
+   "ZERO": 0.03604
+  },
+  {
+   "TENOR": "3M",
+   "YEARS": 0.25,
+   "ZERO": 0.03762
+  },
+  {
+   "TENOR": "6M",
+   "YEARS": 0.5,
+   "ZERO": 0.03774
+  },
+  {
+   "TENOR": "1Y",
+   "YEARS": 1,
+   "ZERO": 0.03868
+  },
+  {
+   "TENOR": "2Y",
+   "YEARS": 2,
+   "ZERO": 0.04034
+  },
+  {
+   "TENOR": "5Y",
+   "YEARS": 5,
+   "ZERO": 0.04227
+  },
+  {
+   "TENOR": "10Y",
+   "YEARS": 10,
+   "ZERO": 0.04532
+  },
+  {
+   "TENOR": "30Y",
+   "YEARS": 30,
+   "ZERO": 0.05047
+  }
+ ]
+}

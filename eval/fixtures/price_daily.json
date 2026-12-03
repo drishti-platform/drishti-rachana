@@ -1,0 +1,174 @@
+{
+ "columns": [
+  {
+   "name": "TRADE_DATE",
+   "type": "date"
+  },
+  {
+   "name": "CLOSE",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "TRADE_DATE": "2026-10-01",
+   "CLOSE": 99.76
+  },
+  {
+   "TRADE_DATE": "2026-10-02",
+   "CLOSE": 101.2
+  },
+  {
+   "TRADE_DATE": "2026-10-05",
+   "CLOSE": 100.99
+  },
+  {
+   "TRADE_DATE": "2026-10-06",
+   "CLOSE": 104.08
+  },
+  {
+   "TRADE_DATE": "2026-10-07",
+   "CLOSE": 105.65
+  },
+  {
+   "TRADE_DATE": "2026-10-08",
+   "CLOSE": 105.49
+  },
+  {
+   "TRADE_DATE": "2026-10-09",
+   "CLOSE": 106.25
+  },
+  {
+   "TRADE_DATE": "2026-10-12",
+   "CLOSE": 104.46
+  },
+  {
+   "TRADE_DATE": "2026-10-13",
+   "CLOSE": 102.26
+  },
+  {
+   "TRADE_DATE": "2026-10-14",
+   "CLOSE": 102.79
+  },
+  {
+   "TRADE_DATE": "2026-10-15",
+   "CLOSE": 101.22
+  },
+  {
+   "TRADE_DATE": "2026-10-16",
+   "CLOSE": 100.16
+  },
+  {
+   "TRADE_DATE": "2026-10-19",
+   "CLOSE": 100.36
+  },
+  {
+   "TRADE_DATE": "2026-10-20",
+   "CLOSE": 99.75
+  },
+  {
+   "TRADE_DATE": "2026-10-21",
+   "CLOSE": 100.48
+  },
+  {
+   "TRADE_DATE": "2026-10-22",
+   "CLOSE": 101.78
+  },
+  {
+   "TRADE_DATE": "2026-10-23",
+   "CLOSE": 101.2
+  },
+  {
+   "TRADE_DATE": "2026-10-26",
+   "CLOSE": 101.08
+  },
+  {
+   "TRADE_DATE": "2026-10-27",
+   "CLOSE": 100.04
+  },
+  {
+   "TRADE_DATE": "2026-10-28",
+   "CLOSE": 98.95
+  },
+  {
+   "TRADE_DATE": "2026-10-29",
+   "CLOSE": 100.49
+  },
+  {
+   "TRADE_DATE": "2026-10-30",
+   "CLOSE": 102.8
+  },
+  {
+   "TRADE_DATE": "2026-11-02",
+   "CLOSE": 103.45
+  },
+  {
+   "TRADE_DATE": "2026-11-03",
+   "CLOSE": 106.37
+  },
+  {
+   "TRADE_DATE": "2026-11-04",
+   "CLOSE": 106.46
+  },
+  {
+   "TRADE_DATE": "2026-11-05",
+   "CLOSE": 109.92
+  },
+  {
+   "TRADE_DATE": "2026-11-06",
+   "CLOSE": 111.46
+  },
+  {
+   "TRADE_DATE": "2026-11-09",
+   "CLOSE": 111.76
+  },
+  {
+   "TRADE_DATE": "2026-11-10",
+   "CLOSE": 110.47
+  },
+  {
+   "TRADE_DATE": "2026-11-11",
+   "CLOSE": 112.15
+  },
+  {
+   "TRADE_DATE": "2026-11-12",
+   "CLOSE": 113.06
+  },
+  {
+   "TRADE_DATE": "2026-11-13",
+   "CLOSE": 112.73
+  },
+  {
+   "TRADE_DATE": "2026-11-16",
+   "CLOSE": 114.31
+  },
+  {
+   "TRADE_DATE": "2026-11-17",
+   "CLOSE": 113.31
+  },
+  {
+   "TRADE_DATE": "2026-11-18",
+   "CLOSE": 112.69
+  },
+  {
+   "TRADE_DATE": "2026-11-19",
+   "CLOSE": 111.84
+  },
+  {
+   "TRADE_DATE": "2026-11-20",
+   "CLOSE": 111.86
+  },
+  {
+   "TRADE_DATE": "2026-11-23",
+   "CLOSE": 111.19
+  },
+  {
+   "TRADE_DATE": "2026-11-24",
+   "CLOSE": 110.27
+  },
+  {
+   "TRADE_DATE": "2026-11-25",
+   "CLOSE": 112.85
+  }
+ ]
+}

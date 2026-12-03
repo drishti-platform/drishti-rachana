@@ -1,0 +1,43 @@
+{
+ "columns": [
+  {
+   "name": "AGENCY",
+   "type": "text"
+  },
+  {
+   "name": "BUDGET_USD",
+   "type": "number"
+  },
+  {
+   "name": "SPENT_USD",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "AGENCY": "Transport",
+   "BUDGET_USD": 420000000.0,
+   "SPENT_USD": 390000000.0
+  },
+  {
+   "AGENCY": "Health",
+   "BUDGET_USD": 800000000.0,
+   "SPENT_USD": 612000000.0
+  },
+  {
+   "AGENCY": "Education",
+   "BUDGET_USD": 650000000.0,
+   "SPENT_USD": 640000000.0
+  },
+  {
+   "AGENCY": "Parks",
+   "BUDGET_USD": 90000000.0,
+   "SPENT_USD": 41000000.0
+  },
+  {
+   "AGENCY": "Public safety",
+   "BUDGET_USD": 510000000.0,
+   "SPENT_USD": 498000000.0
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "columns": [
+  {
+   "name": "BOOK",
+   "type": "text"
+  },
+  {
+   "name": "PNL_USD",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "BOOK": "Rates-1",
+   "PNL_USD": 278900.0
+  },
+  {
+   "BOOK": "Rates-2",
+   "PNL_USD": -133700.0
+  },
+  {
+   "BOOK": "Credit-IG",
+   "PNL_USD": 354900.0
+  },
+  {
+   "BOOK": "Credit-HY",
+   "PNL_USD": -148000.0
+  },
+  {
+   "BOOK": "FX-G10",
+   "PNL_USD": 310600.0
+  },
+  {
+   "BOOK": "FX-EM",
+   "PNL_USD": 165200.0
+  },
+  {
+   "BOOK": "EQ-Cash",
+   "PNL_USD": -150600.0
+  },
+  {
+   "BOOK": "EQ-Deriv",
+   "PNL_USD": 163400.0
+  }
+ ]
+}

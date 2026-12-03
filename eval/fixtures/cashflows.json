@@ -1,0 +1,94 @@
+{
+ "columns": [
+  {
+   "name": "PAY_DATE",
+   "type": "date"
+  },
+  {
+   "name": "FLOW_TYPE",
+   "type": "text"
+  },
+  {
+   "name": "AMOUNT",
+   "type": "number"
+  },
+  {
+   "name": "CCY",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "PAY_DATE": "2026-12-01",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": -620000.0,
+   "CCY": "EUR"
+  },
+  {
+   "PAY_DATE": "2026-12-10",
+   "FLOW_TYPE": "Principal",
+   "AMOUNT": 174000.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2026-12-19",
+   "FLOW_TYPE": "Fee",
+   "AMOUNT": -472800.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2026-12-28",
+   "FLOW_TYPE": "Margin",
+   "AMOUNT": -313300.0,
+   "CCY": "EUR"
+  },
+  {
+   "PAY_DATE": "2027-01-06",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": -466400.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2027-01-15",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": 15400.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2027-01-24",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": 604600.0,
+   "CCY": "EUR"
+  },
+  {
+   "PAY_DATE": "2027-02-02",
+   "FLOW_TYPE": "Principal",
+   "AMOUNT": 142800.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2027-02-11",
+   "FLOW_TYPE": "Fee",
+   "AMOUNT": 190700.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2027-02-20",
+   "FLOW_TYPE": "Margin",
+   "AMOUNT": 414600.0,
+   "CCY": "EUR"
+  },
+  {
+   "PAY_DATE": "2027-03-01",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": -10800.0,
+   "CCY": "USD"
+  },
+  {
+   "PAY_DATE": "2027-03-10",
+   "FLOW_TYPE": "Coupon",
+   "AMOUNT": 211700.0,
+   "CCY": "USD"
+  }
+ ]
+}

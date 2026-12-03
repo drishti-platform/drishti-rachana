@@ -1,0 +1,82 @@
+{
+ "columns": [
+  {
+   "name": "CARD_ID",
+   "type": "text"
+  },
+  {
+   "name": "STAGE",
+   "type": "text"
+  },
+  {
+   "name": "TITLE",
+   "type": "text"
+  },
+  {
+   "name": "OWNER",
+   "type": "text"
+  },
+  {
+   "name": "POINTS",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "CARD_ID": "C-1",
+   "STAGE": "to do",
+   "TITLE": "Add export",
+   "OWNER": "Mira",
+   "POINTS": 3
+  },
+  {
+   "CARD_ID": "C-2",
+   "STAGE": "to do",
+   "TITLE": "Fix login redirect",
+   "OWNER": "Jon",
+   "POINTS": 2
+  },
+  {
+   "CARD_ID": "C-3",
+   "STAGE": "doing",
+   "TITLE": "Rate limiter",
+   "OWNER": "Asha",
+   "POINTS": 5
+  },
+  {
+   "CARD_ID": "C-4",
+   "STAGE": "doing",
+   "TITLE": "Search facets",
+   "OWNER": "Li",
+   "POINTS": 8
+  },
+  {
+   "CARD_ID": "C-5",
+   "STAGE": "review",
+   "TITLE": "Audit log page",
+   "OWNER": "Mira",
+   "POINTS": 3
+  },
+  {
+   "CARD_ID": "C-6",
+   "STAGE": "review",
+   "TITLE": "Dark theme",
+   "OWNER": "Jon",
+   "POINTS": 2
+  },
+  {
+   "CARD_ID": "C-7",
+   "STAGE": "done",
+   "TITLE": "Onboarding tour",
+   "OWNER": "Asha",
+   "POINTS": 5
+  },
+  {
+   "CARD_ID": "C-8",
+   "STAGE": "done",
+   "TITLE": "CSV import",
+   "OWNER": "Li",
+   "POINTS": 3
+  }
+ ]
+}

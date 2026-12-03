@@ -1,0 +1,48 @@
+{
+ "columns": [
+  {
+   "name": "EMP_ID",
+   "type": "text"
+  },
+  {
+   "name": "MANAGER_ID",
+   "type": "text"
+  },
+  {
+   "name": "EMP_NAME",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "EMP_ID": "e1",
+   "MANAGER_ID": null,
+   "EMP_NAME": "Rhea Kapoor"
+  },
+  {
+   "EMP_ID": "e2",
+   "MANAGER_ID": "e1",
+   "EMP_NAME": "Tom Hale"
+  },
+  {
+   "EMP_ID": "e3",
+   "MANAGER_ID": "e1",
+   "EMP_NAME": "Ines Duarte"
+  },
+  {
+   "EMP_ID": "e4",
+   "MANAGER_ID": "e2",
+   "EMP_NAME": "Wen Zhao"
+  },
+  {
+   "EMP_ID": "e5",
+   "MANAGER_ID": "e2",
+   "EMP_NAME": "Omar Haddad"
+  },
+  {
+   "EMP_ID": "e6",
+   "MANAGER_ID": "e3",
+   "EMP_NAME": "Sofia Rossi"
+  }
+ ]
+}

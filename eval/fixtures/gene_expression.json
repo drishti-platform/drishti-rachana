@@ -1,0 +1,118 @@
+{
+ "columns": [
+  {
+   "name": "SAMPLE",
+   "type": "text"
+  },
+  {
+   "name": "GENE",
+   "type": "text"
+  },
+  {
+   "name": "EXPRESSION",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "SAMPLE": "S-01",
+   "GENE": "BRCA1",
+   "EXPRESSION": 69.4
+  },
+  {
+   "SAMPLE": "S-01",
+   "GENE": "TP53",
+   "EXPRESSION": 43.6
+  },
+  {
+   "SAMPLE": "S-01",
+   "GENE": "EGFR",
+   "EXPRESSION": 18.4
+  },
+  {
+   "SAMPLE": "S-01",
+   "GENE": "MYC",
+   "EXPRESSION": 44.8
+  },
+  {
+   "SAMPLE": "S-02",
+   "GENE": "BRCA1",
+   "EXPRESSION": 75.3
+  },
+  {
+   "SAMPLE": "S-02",
+   "GENE": "TP53",
+   "EXPRESSION": 40.2
+  },
+  {
+   "SAMPLE": "S-02",
+   "GENE": "EGFR",
+   "EXPRESSION": 42.5
+  },
+  {
+   "SAMPLE": "S-02",
+   "GENE": "MYC",
+   "EXPRESSION": 1.7
+  },
+  {
+   "SAMPLE": "S-03",
+   "GENE": "BRCA1",
+   "EXPRESSION": 44.6
+  },
+  {
+   "SAMPLE": "S-03",
+   "GENE": "TP53",
+   "EXPRESSION": 68.8
+  },
+  {
+   "SAMPLE": "S-03",
+   "GENE": "EGFR",
+   "EXPRESSION": 76.3
+  },
+  {
+   "SAMPLE": "S-03",
+   "GENE": "MYC",
+   "EXPRESSION": 21.2
+  },
+  {
+   "SAMPLE": "S-04",
+   "GENE": "BRCA1",
+   "EXPRESSION": 1.8
+  },
+  {
+   "SAMPLE": "S-04",
+   "GENE": "TP53",
+   "EXPRESSION": 72.8
+  },
+  {
+   "SAMPLE": "S-04",
+   "GENE": "EGFR",
+   "EXPRESSION": 81.3
+  },
+  {
+   "SAMPLE": "S-04",
+   "GENE": "MYC",
+   "EXPRESSION": 56.6
+  },
+  {
+   "SAMPLE": "S-05",
+   "GENE": "BRCA1",
+   "EXPRESSION": 79.9
+  },
+  {
+   "SAMPLE": "S-05",
+   "GENE": "TP53",
+   "EXPRESSION": 80.3
+  },
+  {
+   "SAMPLE": "S-05",
+   "GENE": "EGFR",
+   "EXPRESSION": 41.9
+  },
+  {
+   "SAMPLE": "S-05",
+   "GENE": "MYC",
+   "EXPRESSION": 13.2
+  }
+ ]
+}

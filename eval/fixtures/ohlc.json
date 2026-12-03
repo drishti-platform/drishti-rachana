@@ -1,0 +1,190 @@
+{
+ "columns": [
+  {
+   "name": "TRADE_DATE",
+   "type": "date"
+  },
+  {
+   "name": "OPEN",
+   "type": "number"
+  },
+  {
+   "name": "HIGH",
+   "type": "number"
+  },
+  {
+   "name": "LOW",
+   "type": "number"
+  },
+  {
+   "name": "CLOSE",
+   "type": "number"
+  },
+  {
+   "name": "VOLUME",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "TRADE_DATE": "2026-10-01",
+   "OPEN": 112.99,
+   "HIGH": 113.44,
+   "LOW": 112.32,
+   "CLOSE": 112.77,
+   "VOLUME": 2713119
+  },
+  {
+   "TRADE_DATE": "2026-10-02",
+   "OPEN": 112.49,
+   "HIGH": 112.94,
+   "LOW": 111.9,
+   "CLOSE": 112.34,
+   "VOLUME": 3714002
+  },
+  {
+   "TRADE_DATE": "2026-10-05",
+   "OPEN": 112.56,
+   "HIGH": 113.79,
+   "LOW": 112.11,
+   "CLOSE": 113.33,
+   "VOLUME": 3148329
+  },
+  {
+   "TRADE_DATE": "2026-10-06",
+   "OPEN": 114.04,
+   "HIGH": 114.49,
+   "LOW": 112.1,
+   "CLOSE": 112.55,
+   "VOLUME": 1948632
+  },
+  {
+   "TRADE_DATE": "2026-10-07",
+   "OPEN": 113.32,
+   "HIGH": 113.77,
+   "LOW": 112.66,
+   "CLOSE": 113.11,
+   "VOLUME": 1160783
+  },
+  {
+   "TRADE_DATE": "2026-10-08",
+   "OPEN": 113.49,
+   "HIGH": 114.31,
+   "LOW": 113.04,
+   "CLOSE": 113.86,
+   "VOLUME": 2431066
+  },
+  {
+   "TRADE_DATE": "2026-10-09",
+   "OPEN": 114.42,
+   "HIGH": 116.94,
+   "LOW": 113.96,
+   "CLOSE": 116.47,
+   "VOLUME": 2021724
+  },
+  {
+   "TRADE_DATE": "2026-10-12",
+   "OPEN": 116.05,
+   "HIGH": 116.51,
+   "LOW": 113.92,
+   "CLOSE": 114.38,
+   "VOLUME": 3194014
+  },
+  {
+   "TRADE_DATE": "2026-10-13",
+   "OPEN": 114.29,
+   "HIGH": 114.75,
+   "LOW": 111.59,
+   "CLOSE": 112.04,
+   "VOLUME": 3579176
+  },
+  {
+   "TRADE_DATE": "2026-10-14",
+   "OPEN": 112.39,
+   "HIGH": 113.07,
+   "LOW": 111.94,
+   "CLOSE": 112.62,
+   "VOLUME": 3723038
+  },
+  {
+   "TRADE_DATE": "2026-10-15",
+   "OPEN": 111.61,
+   "HIGH": 112.05,
+   "LOW": 111.04,
+   "CLOSE": 111.49,
+   "VOLUME": 4234327
+  },
+  {
+   "TRADE_DATE": "2026-10-16",
+   "OPEN": 111.3,
+   "HIGH": 112.32,
+   "LOW": 110.86,
+   "CLOSE": 111.87,
+   "VOLUME": 3653293
+  },
+  {
+   "TRADE_DATE": "2026-10-19",
+   "OPEN": 111.97,
+   "HIGH": 112.42,
+   "LOW": 109.49,
+   "CLOSE": 109.93,
+   "VOLUME": 1354273
+  },
+  {
+   "TRADE_DATE": "2026-10-20",
+   "OPEN": 109.53,
+   "HIGH": 110.76,
+   "LOW": 109.09,
+   "CLOSE": 110.32,
+   "VOLUME": 1431335
+  },
+  {
+   "TRADE_DATE": "2026-10-21",
+   "OPEN": 109.94,
+   "HIGH": 110.38,
+   "LOW": 108.13,
+   "CLOSE": 108.57,
+   "VOLUME": 1017905
+  },
+  {
+   "TRADE_DATE": "2026-10-22",
+   "OPEN": 108.03,
+   "HIGH": 109.1,
+   "LOW": 107.6,
+   "CLOSE": 108.67,
+   "VOLUME": 3037809
+  },
+  {
+   "TRADE_DATE": "2026-10-23",
+   "OPEN": 108.4,
+   "HIGH": 108.83,
+   "LOW": 107.12,
+   "CLOSE": 107.55,
+   "VOLUME": 3072296
+  },
+  {
+   "TRADE_DATE": "2026-10-26",
+   "OPEN": 107.53,
+   "HIGH": 108.11,
+   "LOW": 107.1,
+   "CLOSE": 107.68,
+   "VOLUME": 3115106
+  },
+  {
+   "TRADE_DATE": "2026-10-27",
+   "OPEN": 107.46,
+   "HIGH": 109.13,
+   "LOW": 107.04,
+   "CLOSE": 108.69,
+   "VOLUME": 2869430
+  },
+  {
+   "TRADE_DATE": "2026-10-28",
+   "OPEN": 108.47,
+   "HIGH": 109.9,
+   "LOW": 108.04,
+   "CLOSE": 109.46,
+   "VOLUME": 4795176
+  }
+ ]
+}

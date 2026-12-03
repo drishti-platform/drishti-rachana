@@ -1,0 +1,48 @@
+{
+ "columns": [
+  {
+   "name": "SERVICE",
+   "type": "text"
+  },
+  {
+   "name": "STATE",
+   "type": "text"
+  },
+  {
+   "name": "NOTE",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "SERVICE": "payments",
+   "STATE": "degraded",
+   "NOTE": "Retries rising"
+  },
+  {
+   "SERVICE": "web",
+   "STATE": "ok",
+   "NOTE": ""
+  },
+  {
+   "SERVICE": "orders",
+   "STATE": "ok",
+   "NOTE": ""
+  },
+  {
+   "SERVICE": "reports",
+   "STATE": "down",
+   "NOTE": "Disk full"
+  },
+  {
+   "SERVICE": "search",
+   "STATE": "ok",
+   "NOTE": ""
+  },
+  {
+   "SERVICE": "auth",
+   "STATE": "ok",
+   "NOTE": ""
+  }
+ ]
+}

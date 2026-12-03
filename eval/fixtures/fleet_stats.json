@@ -1,0 +1,48 @@
+{
+ "columns": [
+  {
+   "name": "VEHICLE",
+   "type": "text"
+  },
+  {
+   "name": "METRIC_1",
+   "type": "number"
+  },
+  {
+   "name": "METRIC_2",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "VEHICLE": "Van-1",
+   "METRIC_1": 3181,
+   "METRIC_2": 10.8
+  },
+  {
+   "VEHICLE": "Van-2",
+   "METRIC_1": 1163,
+   "METRIC_2": 9.2
+  },
+  {
+   "VEHICLE": "Van-3",
+   "METRIC_1": 2249,
+   "METRIC_2": 6.2
+  },
+  {
+   "VEHICLE": "Van-4",
+   "METRIC_1": 3854,
+   "METRIC_2": 12.0
+  },
+  {
+   "VEHICLE": "Van-5",
+   "METRIC_1": 1039,
+   "METRIC_2": 12.8
+  },
+  {
+   "VEHICLE": "Van-6",
+   "METRIC_1": 3001,
+   "METRIC_2": 9.1
+  }
+ ]
+}

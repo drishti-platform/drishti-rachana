@@ -1,0 +1,48 @@
+{
+ "columns": [
+  {
+   "name": "POSITION",
+   "type": "text"
+  },
+  {
+   "name": "COMPONENT_VAR",
+   "type": "number"
+  },
+  {
+   "name": "STANDALONE_VAR",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "POSITION": "UST 10Y",
+   "COMPONENT_VAR": 2100000.0,
+   "STANDALONE_VAR": 2783000.0
+  },
+  {
+   "POSITION": "Bund 5Y",
+   "COMPONENT_VAR": 1400000.0,
+   "STANDALONE_VAR": 1762000.0
+  },
+  {
+   "POSITION": "ACME Corp 5Y",
+   "COMPONENT_VAR": 1900000.0,
+   "STANDALONE_VAR": 2963000.0
+  },
+  {
+   "POSITION": "Globex 7Y",
+   "COMPONENT_VAR": 700000.0,
+   "STANDALONE_VAR": 1127000.0
+  },
+  {
+   "POSITION": "Gold fut",
+   "COMPONENT_VAR": 500000.0,
+   "STANDALONE_VAR": 843000.0
+  },
+  {
+   "POSITION": "SPX fut",
+   "COMPONENT_VAR": 1200000.0,
+   "STANDALONE_VAR": 1885000.0
+  }
+ ]
+}

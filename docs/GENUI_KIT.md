@@ -127,4 +127,4 @@ Built and checked: the Java changes (`DocBlockLint`, `DocSchema`, the panel `doc
 
 1. ~~The bundle exports `DocBlockLint`~~ done (i9c GR2): the tools bundle's `docLint` is the one checker; the kit asks V8 and has no Python copy.
 2. Drishti's ~548 Sutras get their doc blocks (a lane), and its guard test.
-3. Preference memory per user and an evaluation set (AI_GENUI 6) with Drishti i9.
+3. Preference memory per user with Drishti i9. The evaluation set (AI_GENUI 6) exists: `eval/` (59 tasks, the mock model, offline replay); a real provider adapter and the held-out third come later.

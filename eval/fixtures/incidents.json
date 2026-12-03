@@ -1,0 +1,52 @@
+{
+ "columns": [
+  {
+   "name": "SEVERITY",
+   "type": "text"
+  },
+  {
+   "name": "SUMMARY",
+   "type": "text"
+  },
+  {
+   "name": "SERVICE",
+   "type": "text"
+  },
+  {
+   "name": "OCCURRENCES",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "SEVERITY": "critical",
+   "SUMMARY": "Payments API errors above 5%",
+   "SERVICE": "payments",
+   "OCCURRENCES": 3
+  },
+  {
+   "SEVERITY": "high",
+   "SUMMARY": "Slow checkout in EU",
+   "SERVICE": "web",
+   "OCCURRENCES": 7
+  },
+  {
+   "SEVERITY": "medium",
+   "SUMMARY": "Report export timing out",
+   "SERVICE": "reports",
+   "OCCURRENCES": 12
+  },
+  {
+   "SEVERITY": "low",
+   "SUMMARY": "Typo on the help page",
+   "SERVICE": "web",
+   "OCCURRENCES": 1
+  },
+  {
+   "SEVERITY": "high",
+   "SUMMARY": "Queue backlog growing",
+   "SERVICE": "orders",
+   "OCCURRENCES": 4
+  }
+ ]
+}

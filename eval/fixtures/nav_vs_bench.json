@@ -1,0 +1,138 @@
+{
+ "columns": [
+  {
+   "name": "MONTH_END",
+   "type": "date"
+  },
+  {
+   "name": "NAV",
+   "type": "number"
+  },
+  {
+   "name": "BENCHMARK",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "MONTH_END": "2025-01-01",
+   "NAV": 101.7,
+   "BENCHMARK": 103.01
+  },
+  {
+   "MONTH_END": "2025-02-01",
+   "NAV": 99.68,
+   "BENCHMARK": 102.28
+  },
+  {
+   "MONTH_END": "2025-03-01",
+   "NAV": 97.81,
+   "BENCHMARK": 105.75
+  },
+  {
+   "MONTH_END": "2025-04-01",
+   "NAV": 97.84,
+   "BENCHMARK": 105.69
+  },
+  {
+   "MONTH_END": "2025-05-01",
+   "NAV": 101.46,
+   "BENCHMARK": 104.48
+  },
+  {
+   "MONTH_END": "2025-06-01",
+   "NAV": 102.07,
+   "BENCHMARK": 104.99
+  },
+  {
+   "MONTH_END": "2025-07-01",
+   "NAV": 99.94,
+   "BENCHMARK": 104.71
+  },
+  {
+   "MONTH_END": "2025-08-01",
+   "NAV": 99.11,
+   "BENCHMARK": 103.98
+  },
+  {
+   "MONTH_END": "2025-09-01",
+   "NAV": 101.45,
+   "BENCHMARK": 104.6
+  },
+  {
+   "MONTH_END": "2025-10-01",
+   "NAV": 104.56,
+   "BENCHMARK": 109.23
+  },
+  {
+   "MONTH_END": "2025-11-01",
+   "NAV": 105.28,
+   "BENCHMARK": 112.83
+  },
+  {
+   "MONTH_END": "2025-12-01",
+   "NAV": 105.44,
+   "BENCHMARK": 115.55
+  },
+  {
+   "MONTH_END": "2026-01-01",
+   "NAV": 108.18,
+   "BENCHMARK": 115.2
+  },
+  {
+   "MONTH_END": "2026-02-01",
+   "NAV": 106.53,
+   "BENCHMARK": 114.23
+  },
+  {
+   "MONTH_END": "2026-03-01",
+   "NAV": 110.25,
+   "BENCHMARK": 113.24
+  },
+  {
+   "MONTH_END": "2026-04-01",
+   "NAV": 109.86,
+   "BENCHMARK": 115.75
+  },
+  {
+   "MONTH_END": "2026-05-01",
+   "NAV": 112.66,
+   "BENCHMARK": 118.0
+  },
+  {
+   "MONTH_END": "2026-06-01",
+   "NAV": 114.8,
+   "BENCHMARK": 116.09
+  },
+  {
+   "MONTH_END": "2026-07-01",
+   "NAV": 111.61,
+   "BENCHMARK": 116.54
+  },
+  {
+   "MONTH_END": "2026-08-01",
+   "NAV": 111.65,
+   "BENCHMARK": 120.21
+  },
+  {
+   "MONTH_END": "2026-09-01",
+   "NAV": 107.69,
+   "BENCHMARK": 120.62
+  },
+  {
+   "MONTH_END": "2026-10-01",
+   "NAV": 107.6,
+   "BENCHMARK": 120.88
+  },
+  {
+   "MONTH_END": "2026-11-01",
+   "NAV": 112.12,
+   "BENCHMARK": 120.66
+  },
+  {
+   "MONTH_END": "2026-12-01",
+   "NAV": 112.76,
+   "BENCHMARK": 125.23
+  }
+ ]
+}

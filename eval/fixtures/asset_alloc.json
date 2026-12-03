@@ -1,0 +1,38 @@
+{
+ "columns": [
+  {
+   "name": "ASSET_CLASS",
+   "type": "text"
+  },
+  {
+   "name": "MARKET_VALUE",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "ASSET_CLASS": "Equities",
+   "MARKET_VALUE": 23750000.0
+  },
+  {
+   "ASSET_CLASS": "Government bonds",
+   "MARKET_VALUE": 35330000.0
+  },
+  {
+   "ASSET_CLASS": "Corporate bonds",
+   "MARKET_VALUE": 32120000.0
+  },
+  {
+   "ASSET_CLASS": "Cash",
+   "MARKET_VALUE": 34860000.0
+  },
+  {
+   "ASSET_CLASS": "Real estate",
+   "MARKET_VALUE": 35730000.0
+  },
+  {
+   "ASSET_CLASS": "Commodities",
+   "MARKET_VALUE": 27680000.0
+  }
+ ]
+}

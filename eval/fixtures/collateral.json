@@ -1,0 +1,78 @@
+{
+ "columns": [
+  {
+   "name": "ASSET",
+   "type": "text"
+  },
+  {
+   "name": "DIRECTION",
+   "type": "text"
+  },
+  {
+   "name": "NOMINAL",
+   "type": "number"
+  },
+  {
+   "name": "CCY",
+   "type": "text"
+  },
+  {
+   "name": "HAIRCUT",
+   "type": "number"
+  },
+  {
+   "name": "VALUE",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "ASSET": "Cash USD",
+   "DIRECTION": "Held",
+   "NOMINAL": 5000000.0,
+   "CCY": "USD",
+   "HAIRCUT": 0.0,
+   "VALUE": 5000000.0
+  },
+  {
+   "ASSET": "UST 5Y",
+   "DIRECTION": "Held",
+   "NOMINAL": 8000000.0,
+   "CCY": "USD",
+   "HAIRCUT": 0.02,
+   "VALUE": 7840000.0
+  },
+  {
+   "ASSET": "Bund 10Y",
+   "DIRECTION": "Posted",
+   "NOMINAL": 6000000.0,
+   "CCY": "EUR",
+   "HAIRCUT": 0.03,
+   "VALUE": 5820000.0
+  },
+  {
+   "ASSET": "Cash EUR",
+   "DIRECTION": "Posted",
+   "NOMINAL": 2000000.0,
+   "CCY": "EUR",
+   "HAIRCUT": 0.0,
+   "VALUE": 2000000.0
+  },
+  {
+   "ASSET": "Corp IG",
+   "DIRECTION": "Held",
+   "NOMINAL": 3000000.0,
+   "CCY": "USD",
+   "HAIRCUT": 0.08,
+   "VALUE": 2760000.0
+  },
+  {
+   "ASSET": "Equity basket",
+   "DIRECTION": "Posted",
+   "NOMINAL": 4000000.0,
+   "CCY": "USD",
+   "HAIRCUT": 0.15,
+   "VALUE": 3400000.0
+  }
+ ]
+}

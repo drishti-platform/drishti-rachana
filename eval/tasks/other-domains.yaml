@@ -1,0 +1,273 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# The platform is for any domain: sales, operations, people, public sector, life sciences, health, energy, news. Synthetic tables only.
+domain: general
+tasks:
+  - id: sales-region-by-product
+    domain: sales
+    ask: "Show revenue by region across products as a cross-tab with totals."
+    tables: [retail_sales]
+    mock:
+      attempts:
+        - |
+          - { use: core/pivot-table@1, with: { by: REGION, across: PRODUCT, value: REVENUE, rows: "$.retail_sales", title: Revenue by region and product, fmt: amount0 } }
+    expect:
+      - { panel: { kind: pivot } }
+      - { text: [North, Widgets] }
+
+  - id: sales-table-with-totals
+    domain: sales
+    ask: "Show the sales rows in a sortable table with a total for revenue and units."
+    tables: [retail_sales]
+    mock:
+      attempts:
+        - |
+          - { use: core/data-table@1, with: { rows: "$.retail_sales", columns: [{ label: Region, bind: "@.REGION" }, { label: Product, bind: "@.PRODUCT" }, { label: Revenue, bind: "@.REVENUE", fmt: amount0, total: true }, { label: Units, bind: "@.UNITS", fmt: amount0, total: true }], title: Sales } }
+    expect:
+      - { panel: { kind: table }, rows: 12 }
+
+  - id: revenue-trend
+    domain: sales
+    ask: "How has monthly revenue trended over the year?"
+    tables: [monthly_revenue]
+    mock:
+      attempts:
+        - |
+          - { use: core/series-line@1, with: { rows: { from: "$.monthly_revenue", columns: { x: MONTH, y: REVENUE } }, title: Monthly revenue, fmt: amount0 } }
+    expect:
+      - { panel: { kind: line } }
+      - { reads: [monthly_revenue.MONTH, monthly_revenue.REVENUE] }
+
+  - id: open-incidents
+    domain: operations
+    ask: "What open incidents need attention first? Most severe at the top."
+    tables: [incidents]
+    mock:
+      attempts:
+        - |
+          - { use: ops/problem-list@1, with: { rows: { from: "$.incidents", columns: { severity: SEVERITY, summary: SUMMARY, subject: SERVICE, count: OCCURRENCES } }, title: Open incidents } }
+        - |
+          # rachana: 1.3
+          - { use: ops/problem-list@1, with: { rows: { from: "$.incidents", columns: { severity: SEVERITY, summary: SUMMARY, subject: SERVICE, count: OCCURRENCES } }, title: Open incidents } }
+    expect:
+      - { panel: { kind: table }, rows: 5, first: critical }
+      - { text: [Payments API] }
+
+  - id: service-health
+    domain: operations
+    ask: "Show the health of each service, worst first."
+    tables: [service_health]
+    mock:
+      attempts:
+        - |
+          - { use: ops/health-board@1, with: { rows: { from: "$.service_health", columns: { component: SERVICE, state: STATE, detail: NOTE } }, title: Service health } }
+        - |
+          # rachana: 1.3
+          - { use: ops/health-board@1, with: { rows: { from: "$.service_health", columns: { component: SERVICE, state: STATE, detail: NOTE } }, title: Service health } }
+    expect:
+      - { text: [Disk full] }
+      - { panels: { min: 1 } }
+
+  - id: scheduled-jobs
+    domain: operations
+    ask: "Which scheduled jobs ran last night, and which failed?"
+    tables: [job_runs]
+    mock:
+      attempts:
+        - |
+          - { use: ops/job-runs@1, with: { rows: { from: "$.job_runs", columns: { job: JOB_NAME, run: RUN_ID, state: RUN_STATE, started: STARTED_AT, seconds: DURATION_S } }, title: Job runs } }
+        - |
+          # rachana: 1.3
+          - { use: ops/job-runs@1, with: { rows: { from: "$.job_runs", columns: { job: JOB_NAME, run: RUN_ID, state: RUN_STATE, started: STARTED_AT, seconds: DURATION_S } }, title: Job runs } }
+    expect:
+      - { panel: { kind: table }, rows: 6 }
+      - { text: [export-reports, failed] }
+
+  - id: release-plan
+    domain: project
+    ask: "Show the release plan as a Gantt chart with each task after the one it depends on."
+    tables: [project_tasks]
+    mock:
+      attempts:
+        - |
+          - { use: ops/plan-gantt@1, with: { rows: { from: "$.project_tasks", columns: { id: TASK_ID, label: TASK_NAME, start: START_DATE, end: END_DATE, after: DEPENDS, status: STATUS } }, title: Release plan } }
+        - |
+          - { use: ops/plan-gantt@1, with: { rows: { from: "$.project_tasks", columns: { id: TASK_ID, label: TASK_NAME, start: START_DATE, end: END_DATE, after: DEPENDS_ON, status: STATUS } }, title: Release plan } }
+        - |
+          # rachana: 1.3
+          - { use: ops/plan-gantt@1, with: { rows: { from: "$.project_tasks", columns: { id: TASK_ID, label: TASK_NAME, start: START_DATE, end: END_DATE, after: DEPENDS_ON, status: STATUS } }, title: Release plan } }
+    expect:
+      - { panels: { min: 1 } }
+      - { text: [Requirements, Release] }
+
+  - id: sprint-board
+    domain: project
+    ask: "Show the sprint as cards in columns: to do, doing, review and done."
+    tables: [sprint_cards]
+    mock:
+      attempts:
+        - |
+          - { use: ops/task-board@1, with: { rows: { from: "$.sprint_cards", columns: { id: CARD_ID, stage: STAGE, title: TITLE, owner: OWNER, points: POINTS } }, title: Sprint board } }
+        - |
+          # rachana: 1.3
+          - { use: ops/task-board@1, with: { rows: { from: "$.sprint_cards", columns: { id: CARD_ID, stage: STAGE, title: TITLE, owner: OWNER, points: POINTS } }, title: Sprint board } }
+    expect:
+      - { panels: { min: 1 } }
+      - { text: [Rate limiter, Audit log page] }
+
+  - id: headcount-split
+    domain: people
+    ask: "How is headcount split across departments?"
+    tables: [headcount]
+    mock:
+      attempts:
+        - |
+          - { use: core/donut-breakdown@1, with: { rows: { from: "$.headcount", columns: { label: DEPARTMENT, value: HEADCOUNT } }, title: Headcount by department } }
+    expect:
+      - { panel: { kind: hbar }, rows: 6 }
+      - { text: [Engineering] }
+
+  - id: reporting-lines
+    domain: people
+    ask: "Show who reports to whom as an expanding tree."
+    tables: [org_chart]
+    mock:
+      attempts:
+        - |
+          - { use: core/tree-table@1, with: { rows: { from: "$.org_chart", columns: { id: EMP_ID, parent: MANAGER_ID, name: EMP_NAME } }, title: Reporting lines } }
+    expect:
+      - { text: [Rhea Kapoor, Wen Zhao] }
+
+  - id: budget-spent
+    domain: public-sector
+    ask: "Which agencies have spent most of their budget? Show the share used."
+    tables: [agency_budget]
+    mock:
+      attempts:
+        - |
+          - { use: core/use-bar-table@1, with: { rows: { from: "$.agency_budget", columns: { name: AGENCY, value: SPENT_USD, limit: BUDGET_USD } }, title: Budget used, fmt: amount0 } }
+    expect:
+      - { panel: { kind: grid } }
+      - { text: [Education, Parks] }
+
+  - id: gene-expression-grid
+    domain: life-sciences
+    ask: "Show gene expression by sample as a heat map."
+    tables: [gene_expression]
+    mock:
+      attempts:
+        - |
+          - { use: core/pivot-table@1, with: { by: SAMPLE, across: GENE, value: EXPRESSION, rows: "$.gene_expression", heat: true, title: Expression by sample } }
+    expect:
+      - { panel: { kind: pivot } }
+      - { text: [BRCA1, S-03] }
+
+  - id: sample-quality
+    domain: life-sciences
+    ask: "Plot read depth against quality score for each sample."
+    tables: [sample_qc]
+    mock:
+      attempts:
+        - |
+          - { use: core/scatter-plot@1, with: { rows: { from: "$.sample_qc", columns: { x: READ_DEPTH, y: QUALITY_SCORE, label: SAMPLE_ID } }, title: Depth against quality } }
+        - |
+          - { use: core/scatter-plot@1, with: { rows: { from: "$.sample_qc", columns: { x: READ_DEPTH, y: QUALITY_SCORE, label: SAMPLE_ID } }, title: Depth against quality, x-label: Read depth, y-label: Quality score } }
+    expect:
+      - { panel: { kind: scatter } }
+      - { reads: [sample_qc.READ_DEPTH, sample_qc.QUALITY_SCORE] }
+
+  - id: hourly-energy
+    domain: energy
+    ask: "Show electricity use by hour of the day."
+    tables: [energy_use]
+    mock:
+      attempts:
+        - |
+          - { use: core/series-line@1, with: { rows: { from: "$.energy_use", columns: { x: HOUR_OF_DAY, y: KWH } }, title: Use by hour, unit: kWh } }
+    expect:
+      - { panel: { kind: line } }
+
+  - id: longest-waits
+    domain: health
+    ask: "Which hospitals have the longest waits? Longest first."
+    tables: [wait_times]
+    mock:
+      attempts:
+        - |
+          - { use: core/ranked-bars@1, with: { rows: { from: "sort($.wait_times, @.WAIT_MINUTES, true)", columns: { label: HOSPITAL, value: WAIT_MINUTES } }, title: Wait in minutes } }
+    expect:
+      - { panel: { kind: hbar }, rows: 5, first: Central, sorted: desc }
+
+  - id: latest-news
+    domain: news
+    ask: "Show the latest headlines with their source."
+    tables: [news_headlines]
+    mock:
+      attempts:
+        - |
+          - { use: core/headline-list@1, with: { rows: { from: "$.news", columns: { date: PUBLISHED, headline: TITLE, source: PUBLISHER, link: URL } }, title: Headlines } }
+        - |
+          - { use: core/headline-list@1, with: { rows: { from: "$.news_headlines", columns: { date: PUBLISHED, headline: TITLE, source: PUBLISHER, link: URL } }, title: Headlines } }
+    expect:
+      - { panels: { min: 1 } }
+      - { text: [Central bank holds rates steady, Example Wire] }
+
+  - id: upcoming-dates
+    domain: planning
+    ask: "What dates are coming up? Show the next events in order."
+    tables: [calendar_events]
+    mock:
+      attempts:
+        - |
+          - { use: core/calendar-list@1, with: { rows: { from: "$.calendar_events", columns: { date: EVENT_DATE, time: EVENT_TIME, title: EVENT_NAME, kind: EVENT_KIND } }, title: Coming up } }
+    expect:
+      - { text: [Risk committee, Board pack due] }
+
+  - id: who-changed-what
+    domain: governance
+    ask: "Who changed what and when? Show the change history of the limits."
+    tables: [audit_log]
+    mock:
+      attempts:
+        - |
+          - { use: core/audit-trail@1, with: { rows: { from: "$.audit_log", columns: { at: CHANGED_AT, actor: USER_NAME, action: ACTION, field: FIELD_NAME, before: OLD_VALUE, after: NEW_VALUE } }, title: Change history } }
+    expect:
+      - { panel: { kind: table }, rows: 3 }
+      - { text: [mira, approve] }
+
+  - id: model-scorecard
+    domain: ai-quality
+    ask: "How does the assistant score against its targets?"
+    tables: [eval_scores]
+    mock:
+      attempts:
+        - |
+          - { use: ai/eval-scorecard@1, with: { rows: { from: "$.eval_scores", columns: { metric: METRIC, score: SCORE, target: TARGET } }, title: Assistant scores } }
+        - |
+          # rachana: 1.3
+          - { use: ai/eval-scorecard@1, with: { rows: { from: "$.eval_scores", columns: { metric: METRIC, score: SCORE, target: TARGET } }, title: Assistant scores } }
+    expect:
+      - { text: [Grounded answers, Refusals] }
+
+  - id: mixed-domain-board
+    domain: general
+    ask: "One board for the operations review: service health, open incidents, and monthly revenue."
+    tables: [service_health, incidents, monthly_revenue]
+    mock:
+      needs:
+        - { query: "health of each service worst first", tables: [service_health], want: [ops/health-board] }
+        - { query: "open incidents most severe first", tables: [incidents], want: [ops/problem-list] }
+        - { query: "monthly trend line", tables: [monthly_revenue], want: [core/series-line] }
+      attempts:
+        - |
+          - { use: ops/health-board@1, with: { rows: { from: "$.service_health", columns: { component: SERVICE, state: STATE, detail: NOTE } }, title: Service health } }
+          - { use: ops/problem-list@1, with: { rows: { from: "$.incidents", columns: { severity: SEVERITY, summary: SUMMARY, subject: SERVICE, count: OCCURRENCES } }, title: Open incidents } }
+          - { use: core/series-line@1, with: { rows: { from: "$.monthly_revenue", columns: { x: MONTH, y: REVENUE } }, title: Monthly revenue } }
+        - |
+          # rachana: 1.3
+          - { use: ops/health-board@1, with: { rows: { from: "$.service_health", columns: { component: SERVICE, state: STATE, detail: NOTE } }, title: Service health } }
+          - { use: ops/problem-list@1, with: { rows: { from: "$.incidents", columns: { severity: SEVERITY, summary: SUMMARY, subject: SERVICE, count: OCCURRENCES } }, title: Open incidents } }
+          - { use: core/series-line@1, with: { rows: { from: "$.monthly_revenue", columns: { x: MONTH, y: REVENUE } }, title: Monthly revenue } }
+    expect:
+      - { panels: { min: 3 } }
+      - { text: [Disk full, Payments API] }

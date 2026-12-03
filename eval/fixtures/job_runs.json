@@ -1,0 +1,68 @@
+{
+ "columns": [
+  {
+   "name": "JOB_NAME",
+   "type": "text"
+  },
+  {
+   "name": "RUN_ID",
+   "type": "text"
+  },
+  {
+   "name": "RUN_STATE",
+   "type": "text"
+  },
+  {
+   "name": "STARTED_AT",
+   "type": "text"
+  },
+  {
+   "name": "DURATION_S",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "JOB_NAME": "nightly-load",
+   "RUN_ID": "r100",
+   "RUN_STATE": "ok",
+   "STARTED_AT": "2026-11-20 00:15:00",
+   "DURATION_S": 620
+  },
+  {
+   "JOB_NAME": "rebuild-index",
+   "RUN_ID": "r101",
+   "RUN_STATE": "ok",
+   "STARTED_AT": "2026-11-20 01:15:00",
+   "DURATION_S": 635
+  },
+  {
+   "JOB_NAME": "export-reports",
+   "RUN_ID": "r102",
+   "RUN_STATE": "failed",
+   "STARTED_AT": "2026-11-20 02:15:00",
+   "DURATION_S": 278
+  },
+  {
+   "JOB_NAME": "purge-temp",
+   "RUN_ID": "r103",
+   "RUN_STATE": "ok",
+   "STARTED_AT": "2026-11-20 03:15:00",
+   "DURATION_S": 155
+  },
+  {
+   "JOB_NAME": "sync-ledger",
+   "RUN_ID": "r104",
+   "RUN_STATE": "running",
+   "STARTED_AT": "2026-11-20 04:15:00",
+   "DURATION_S": 78
+  },
+  {
+   "JOB_NAME": "backup",
+   "RUN_ID": "r105",
+   "RUN_STATE": "ok",
+   "STARTED_AT": "2026-11-20 05:15:00",
+   "DURATION_S": 410
+  }
+ ]
+}

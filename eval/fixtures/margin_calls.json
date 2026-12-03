@@ -1,0 +1,82 @@
+{
+ "columns": [
+  {
+   "name": "CALL_DATE",
+   "type": "date"
+  },
+  {
+   "name": "DIRECTION",
+   "type": "text"
+  },
+  {
+   "name": "AMOUNT",
+   "type": "number"
+  },
+  {
+   "name": "CCY",
+   "type": "text"
+  },
+  {
+   "name": "STATUS",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "CALL_DATE": "2026-11-02",
+   "DIRECTION": "Pay",
+   "AMOUNT": 1662000.0,
+   "CCY": "USD",
+   "STATUS": "Issued"
+  },
+  {
+   "CALL_DATE": "2026-11-03",
+   "DIRECTION": "Receive",
+   "AMOUNT": 2349000.0,
+   "CCY": "USD",
+   "STATUS": "Agreed"
+  },
+  {
+   "CALL_DATE": "2026-11-04",
+   "DIRECTION": "Pay",
+   "AMOUNT": 1117000.0,
+   "CCY": "USD",
+   "STATUS": "Disputed"
+  },
+  {
+   "CALL_DATE": "2026-11-05",
+   "DIRECTION": "Receive",
+   "AMOUNT": 2821000.0,
+   "CCY": "USD",
+   "STATUS": "Settled"
+  },
+  {
+   "CALL_DATE": "2026-11-06",
+   "DIRECTION": "Pay",
+   "AMOUNT": 1754000.0,
+   "CCY": "USD",
+   "STATUS": "Issued"
+  },
+  {
+   "CALL_DATE": "2026-11-09",
+   "DIRECTION": "Receive",
+   "AMOUNT": 2383000.0,
+   "CCY": "USD",
+   "STATUS": "Agreed"
+  },
+  {
+   "CALL_DATE": "2026-11-10",
+   "DIRECTION": "Pay",
+   "AMOUNT": 1814000.0,
+   "CCY": "USD",
+   "STATUS": "Disputed"
+  },
+  {
+   "CALL_DATE": "2026-11-11",
+   "DIRECTION": "Receive",
+   "AMOUNT": 613000.0,
+   "CCY": "USD",
+   "STATUS": "Settled"
+  }
+ ]
+}

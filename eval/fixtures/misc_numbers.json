@@ -1,0 +1,70 @@
+{
+ "columns": [
+  {
+   "name": "CODE",
+   "type": "text"
+  },
+  {
+   "name": "TOTAL",
+   "type": "number"
+  },
+  {
+   "name": "NUMBER",
+   "type": "number"
+  },
+  {
+   "name": "FLAG",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "CODE": "K0",
+   "TOTAL": 13,
+   "NUMBER": 6,
+   "FLAG": ""
+  },
+  {
+   "CODE": "K1",
+   "TOTAL": 102,
+   "NUMBER": 6,
+   "FLAG": "x"
+  },
+  {
+   "CODE": "K2",
+   "TOTAL": 61,
+   "NUMBER": 6,
+   "FLAG": ""
+  },
+  {
+   "CODE": "K3",
+   "TOTAL": 415,
+   "NUMBER": 2,
+   "FLAG": "x"
+  },
+  {
+   "CODE": "K4",
+   "TOTAL": 130,
+   "NUMBER": 2,
+   "FLAG": ""
+  },
+  {
+   "CODE": "K5",
+   "TOTAL": 363,
+   "NUMBER": 9,
+   "FLAG": "x"
+  },
+  {
+   "CODE": "K6",
+   "TOTAL": 58,
+   "NUMBER": 7,
+   "FLAG": ""
+  },
+  {
+   "CODE": "K7",
+   "TOTAL": 242,
+   "NUMBER": 8,
+   "FLAG": "x"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Counterparty, collateral, portfolio and trading questions over synthetic tables.
+domain: counterparty-credit
+tasks:
+  - id: exposure-concentration
+    ask: "Where does our counterparty exposure concentrate? Group by sector and show the P&L tone."
+    tables: [exposure_by_cpty]
+    mock:
+      attempts:
+        - |
+          - { use: finance/concentration-treemap@1, with: { rows: { from: "$.exposure_by_cpty", columns: { group: SECTOR, name: COUNTERPARTY, exposure: EXPOSURE_USD, pnl: PNL_USD } }, title: Exposure by counterparty, fmt: amount0 } }
+    expect:
+      - { panel: { kind: treemap } }
+      - { text: [Alpha Bank, Banks] }
+
+  - id: xva-by-counterparty
+    ask: "Show CVA, DVA and FVA for each counterparty."
+    tables: [xva_by_cpty]
+    mock:
+      attempts:
+        - |
+          - { use: finance/valuation-adjustments@1, with: { rows: { from: "$.xva_by_cpty", columns: { name: COUNTERPARTY, credit: CVA, debit: DVA, funding: FVA } }, title: Valuation adjustments, fmt: amount0 } }
+    expect:
+      - { panel: { kind: table }, rows: 6 }
+
+  - id: open-margin-calls
+    ask: "Which margin calls are still open, and what is the open total?"
+    tables: [margin_calls]
+    mock:
+      attempts:
+        - |
+          - { use: finance/margin-call-ladder@1, with: { rows: { from: "$.margin_calls", columns: { date: CALL_DATE, direction: DIRECTION, amount: AMOUNT, currency: CCY, status: STATUS } }, title: Margin calls, fmt: amount0 } }
+    expect:
+      - { panel: { kind: ladder } }
+      - { panel: { kind: metric } }
+
+  - id: collateral-position
+    ask: "Show the collateral we hold and have posted, with haircuts and values."
+    tables: [collateral]
+    mock:
+      attempts:
+        - |
+          - { use: finance/collateral-ledger@1, with: { rows: { from: "$.collateral", columns: { asset: ASSET, direction: DIRECTION, nominal: NOMINAL, currency: CCY, haircut: HAIRCUT, value: VALUE } }, title: Collateral, fmt: amount0 } }
+    expect:
+      - { panel: { kind: table }, rows: 6 }
+      - { text: [Cash USD, Posted] }
+
+  - id: next-cashflows
+    ask: "List the next cash flows by date with a running net."
+    tables: [cashflows]
+    mock:
+      attempts:
+        - |
+          - { use: finance/cashflow-ladder@1, with: { rows: { from: "$.cashflows", columns: { date: PAY_DATE, amount: AMOUNT, currency: CCY, type: FLOW_TYPE } }, title: Cash flows, fmt: amount0 } }
+    expect:
+      - { panel: { kind: ladder } }
+      - { text: [Coupon] }
+
+  - id: settlement-this-week
+    ask: "What is due today, in the next seven days, and overdue?"
+    tables: [cashflows]
+    mock:
+      attempts:
+        - |
+          - { use: finance/settlement-figures@1, with: { rows: { from: "$.cashflows", columns: { pay_date: PAY_DATE, amount: AMOUNT } }, today: "'2026-12-01'", fmt: amount0 } }
+    expect:
+      - { panel: { kind: metric }, count: 3 }
+
+  - id: positions-with-share
+    ask: "Show positions by instrument with market value, P&L and share of the total."
+    tables: [positions]
+    mock:
+      attempts:
+        - |
+          - { use: finance/position-table@1, with: { rows: { from: "$.positions", columns: { instrument: INSTRUMENT, quantity: QUANTITY, value: MKT_VALUE, price: PRICE, pnl: PNL } }, title: Positions } }
+    expect:
+      - { panel: { kind: table }, rows: 8 }
+      - { text: ["UST 10Y", "Brent fut"] }
+
+  - id: trade-list
+    ask: "List the live trades with counterparty, book, notional and maturity."
+    tables: [trades]
+    mock:
+      attempts:
+        - |
+          - { use: finance/trade-blotter@1, with: { rows: { from: "$.trades", columns: { id: TRADE_ID, product: PRODUCT, counterparty: COUNTERPARTY, book: BOOK, notional: NOTIONAL, currency: CCY, maturity: MATURITY, status: STATUS } }, title: Trades } }
+    expect:
+      - { panel: { kind: table }, rows: 12 }
+      - { text: [T-100200] }
+
+  - id: asset-mix
+    ask: "How is the portfolio split across asset classes?"
+    tables: [asset_alloc]
+    mock:
+      attempts:
+        - |
+          - { use: finance/allocation-donut@1, with: { rows: { from: "$.asset_alloc", columns: { label: ASSET_CLASS, value: MARKET_VALUE } }, title: Asset allocation, fmt: amount0 } }
+    expect:
+      - { panel: { kind: hbar }, rows: 6 }
+
+  - id: fund-vs-benchmark
+    ask: "Show the fund against its benchmark rebased to 100, with the drawdown underneath."
+    tables: [nav_vs_bench]
+    mock:
+      attempts:
+        - |
+          - { use: finance/performance-chart@1, with: { rows: { from: "$.nav_vs_bench", columns: { date: MONTH_END, value: NAV, benchmark: BENCHMARK } }, title: Fund against benchmark } }
+    expect:
+      - { panel: { kind: line } }
+
+  - id: income-statement
+    ask: "Show the income statement with the four fiscal years across."
+    tables: [income_statement]
+    mock:
+      attempts:
+        - |
+          - { use: finance/financials-table@1, with: { rows: { from: "$.income_statement", columns: { item: LINE_ITEM, period: FISCAL_YEAR, value: AMOUNT } }, title: Income statement, fmt: compact, periods: 4 } }
+    expect:
+      - { panel: { kind: pivot } }
+      - { text: [Revenue, "2026"] }
+
+  - id: order-fill-quality
+    ask: "How did the order for 8,000 shares fill? Show the executions, the average price and what is left."
+    tables: [order_fills]
+    mock:
+      attempts:
+        - |
+          - { use: finance/fills-summary@1, with: { rows: { from: "$.order_fills", columns: { time: FILL_TIME, qty: FILL_QTY, price: FILL_PX, venue: VENUE } }, ordered: 8000 } }
+    expect:
+      - { panel: { kind: table }, rows: 5 }
+      - { text: [XNYS] }
+
+  - id: price-trend
+    ask: "Show the closing price over the last two months with the high, low and return."
+    tables: [price_daily]
+    mock:
+      attempts:
+        - |
+          - { use: finance/price-history@1, with: { rows: { from: "$.price_daily", columns: { date: TRADE_DATE, close: CLOSE } }, title: Closing price } }
+    expect:
+      - { panel: { kind: line } }
+
+  - id: price-candles
+    ask: "Show open, high, low and close as candles with volume."
+    tables: [ohlc]
+    mock:
+      attempts:
+        - |
+          - { use: finance/price-bars@1, with: { rows: { from: "$.ohlc", columns: { date: TRADE_DATE, open: OPEN, high: HIGH, low: LOW, close: CLOSE, volume: VOLUME } }, title: Price } }
+    expect:
+      - { panels: { min: 1 } }

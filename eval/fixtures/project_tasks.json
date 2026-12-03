@@ -1,0 +1,70 @@
+{
+ "columns": [
+  {
+   "name": "TASK_ID",
+   "type": "text"
+  },
+  {
+   "name": "TASK_NAME",
+   "type": "text"
+  },
+  {
+   "name": "START_DATE",
+   "type": "date"
+  },
+  {
+   "name": "END_DATE",
+   "type": "date"
+  },
+  {
+   "name": "DEPENDS_ON",
+   "type": "text"
+  },
+  {
+   "name": "STATUS",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "TASK_ID": "t1",
+   "TASK_NAME": "Requirements",
+   "START_DATE": "2026-12-01",
+   "END_DATE": "2026-12-10",
+   "DEPENDS_ON": null,
+   "STATUS": "done"
+  },
+  {
+   "TASK_ID": "t2",
+   "TASK_NAME": "Design",
+   "START_DATE": "2026-12-11",
+   "END_DATE": "2026-12-24",
+   "DEPENDS_ON": "t1",
+   "STATUS": "done"
+  },
+  {
+   "TASK_ID": "t3",
+   "TASK_NAME": "Build",
+   "START_DATE": "2026-12-28",
+   "END_DATE": "2027-02-05",
+   "DEPENDS_ON": "t2",
+   "STATUS": "active"
+  },
+  {
+   "TASK_ID": "t4",
+   "TASK_NAME": "Test",
+   "START_DATE": "2027-02-08",
+   "END_DATE": "2027-02-26",
+   "DEPENDS_ON": "t3",
+   "STATUS": "planned"
+  },
+  {
+   "TASK_ID": "t5",
+   "TASK_NAME": "Release",
+   "START_DATE": "2027-03-01",
+   "END_DATE": "2027-03-05",
+   "DEPENDS_ON": "t4",
+   "STATUS": "planned"
+  }
+ ]
+}

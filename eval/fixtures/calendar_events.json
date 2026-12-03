@@ -1,0 +1,40 @@
+{
+ "columns": [
+  {
+   "name": "EVENT_DATE",
+   "type": "date"
+  },
+  {
+   "name": "EVENT_TIME",
+   "type": "text"
+  },
+  {
+   "name": "EVENT_NAME",
+   "type": "text"
+  },
+  {
+   "name": "EVENT_KIND",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "EVENT_DATE": "2026-12-04",
+   "EVENT_TIME": "09:00",
+   "EVENT_NAME": "Risk committee",
+   "EVENT_KIND": "meeting"
+  },
+  {
+   "EVENT_DATE": "2026-12-07",
+   "EVENT_TIME": "14:30",
+   "EVENT_NAME": "Curve rebuild freeze",
+   "EVENT_KIND": "deadline"
+  },
+  {
+   "EVENT_DATE": "2026-12-10",
+   "EVENT_TIME": "10:00",
+   "EVENT_NAME": "Board pack due",
+   "EVENT_KIND": "deadline"
+  }
+ ]
+}

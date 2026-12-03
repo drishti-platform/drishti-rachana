@@ -1,0 +1,110 @@
+{
+ "columns": [
+  {
+   "name": "HOUR_OF_DAY",
+   "type": "number"
+  },
+  {
+   "name": "KWH",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "HOUR_OF_DAY": 0,
+   "KWH": 45.4
+  },
+  {
+   "HOUR_OF_DAY": 1,
+   "KWH": 44.5
+  },
+  {
+   "HOUR_OF_DAY": 2,
+   "KWH": 44.4
+  },
+  {
+   "HOUR_OF_DAY": 3,
+   "KWH": 44.4
+  },
+  {
+   "HOUR_OF_DAY": 4,
+   "KWH": 45.9
+  },
+  {
+   "HOUR_OF_DAY": 5,
+   "KWH": 45.4
+  },
+  {
+   "HOUR_OF_DAY": 6,
+   "KWH": 44.4
+  },
+  {
+   "HOUR_OF_DAY": 7,
+   "KWH": 68.5
+  },
+  {
+   "HOUR_OF_DAY": 8,
+   "KWH": 62.5
+  },
+  {
+   "HOUR_OF_DAY": 9,
+   "KWH": 67.6
+  },
+  {
+   "HOUR_OF_DAY": 10,
+   "KWH": 66.5
+  },
+  {
+   "HOUR_OF_DAY": 11,
+   "KWH": 68.2
+  },
+  {
+   "HOUR_OF_DAY": 12,
+   "KWH": 63.0
+  },
+  {
+   "HOUR_OF_DAY": 13,
+   "KWH": 60.5
+  },
+  {
+   "HOUR_OF_DAY": 14,
+   "KWH": 69.7
+  },
+  {
+   "HOUR_OF_DAY": 15,
+   "KWH": 64.5
+  },
+  {
+   "HOUR_OF_DAY": 16,
+   "KWH": 64.1
+  },
+  {
+   "HOUR_OF_DAY": 17,
+   "KWH": 66.1
+  },
+  {
+   "HOUR_OF_DAY": 18,
+   "KWH": 67.9
+  },
+  {
+   "HOUR_OF_DAY": 19,
+   "KWH": 61.8
+  },
+  {
+   "HOUR_OF_DAY": 20,
+   "KWH": 68.3
+  },
+  {
+   "HOUR_OF_DAY": 21,
+   "KWH": 63.7
+  },
+  {
+   "HOUR_OF_DAY": 22,
+   "KWH": 45.8
+  },
+  {
+   "HOUR_OF_DAY": 23,
+   "KWH": 45.1
+  }
+ ]
+}

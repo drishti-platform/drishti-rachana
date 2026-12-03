@@ -1,0 +1,143 @@
+{
+ "columns": [
+  {
+   "name": "FACTOR_A",
+   "type": "text"
+  },
+  {
+   "name": "FACTOR_B",
+   "type": "text"
+  },
+  {
+   "name": "CORR",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "FACTOR_A": "USD",
+   "FACTOR_B": "USD",
+   "CORR": 1.0
+  },
+  {
+   "FACTOR_A": "USD",
+   "FACTOR_B": "EUR",
+   "CORR": 0.3
+  },
+  {
+   "FACTOR_A": "USD",
+   "FACTOR_B": "GBP",
+   "CORR": 0.4
+  },
+  {
+   "FACTOR_A": "USD",
+   "FACTOR_B": "JPY",
+   "CORR": 0.5
+  },
+  {
+   "FACTOR_A": "USD",
+   "FACTOR_B": "Gold",
+   "CORR": 0.6
+  },
+  {
+   "FACTOR_A": "EUR",
+   "FACTOR_B": "USD",
+   "CORR": 0.3
+  },
+  {
+   "FACTOR_A": "EUR",
+   "FACTOR_B": "EUR",
+   "CORR": 1.0
+  },
+  {
+   "FACTOR_A": "EUR",
+   "FACTOR_B": "GBP",
+   "CORR": 0.5
+  },
+  {
+   "FACTOR_A": "EUR",
+   "FACTOR_B": "JPY",
+   "CORR": 0.6
+  },
+  {
+   "FACTOR_A": "EUR",
+   "FACTOR_B": "Gold",
+   "CORR": 0.7
+  },
+  {
+   "FACTOR_A": "GBP",
+   "FACTOR_B": "USD",
+   "CORR": 0.4
+  },
+  {
+   "FACTOR_A": "GBP",
+   "FACTOR_B": "EUR",
+   "CORR": 0.5
+  },
+  {
+   "FACTOR_A": "GBP",
+   "FACTOR_B": "GBP",
+   "CORR": 1.0
+  },
+  {
+   "FACTOR_A": "GBP",
+   "FACTOR_B": "JPY",
+   "CORR": 0.7
+  },
+  {
+   "FACTOR_A": "GBP",
+   "FACTOR_B": "Gold",
+   "CORR": 0.2
+  },
+  {
+   "FACTOR_A": "JPY",
+   "FACTOR_B": "USD",
+   "CORR": 0.5
+  },
+  {
+   "FACTOR_A": "JPY",
+   "FACTOR_B": "EUR",
+   "CORR": 0.6
+  },
+  {
+   "FACTOR_A": "JPY",
+   "FACTOR_B": "GBP",
+   "CORR": 0.7
+  },
+  {
+   "FACTOR_A": "JPY",
+   "FACTOR_B": "JPY",
+   "CORR": 1.0
+  },
+  {
+   "FACTOR_A": "JPY",
+   "FACTOR_B": "Gold",
+   "CORR": 0.3
+  },
+  {
+   "FACTOR_A": "Gold",
+   "FACTOR_B": "USD",
+   "CORR": 0.6
+  },
+  {
+   "FACTOR_A": "Gold",
+   "FACTOR_B": "EUR",
+   "CORR": 0.7
+  },
+  {
+   "FACTOR_A": "Gold",
+   "FACTOR_B": "GBP",
+   "CORR": 0.2
+  },
+  {
+   "FACTOR_A": "Gold",
+   "FACTOR_B": "JPY",
+   "CORR": 0.3
+  },
+  {
+   "FACTOR_A": "Gold",
+   "FACTOR_B": "Gold",
+   "CORR": 1.0
+  }
+ ]
+}
