@@ -1,6 +1,6 @@
 {
   "name": "drishti-rachana-cli",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "description": "The command line: rachana new / dev / build / lint / preview / lib",
   "license": "SEE LICENSE IN ../../../LICENSE",
