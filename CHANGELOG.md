@@ -3,7 +3,18 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased
+## 1.4.0 (2026-12-03)
+
+**Breaking for Sutras written at level 1.2 that use `core@` or `finance@` fragments: move them to `rachana: 1.3` (see Migration).** The language itself is unchanged; 1.3 only adds names.
+
+### Migration
+
+A Sutra uses fragments of its own level only (`RCH-2008` otherwise). `libraries/core` (1.4.0) and `libraries/finance` (1.1.0) are now level 1.3, so a Sutra at `rachana: 1.2` that names a `core@1` or `finance@1` fragment no longer compiles against the bundled libraries. To move it:
+1. Change the header line `rachana: 1.2` to `rachana: 1.3` in that Sutra, and in every fragment or Sutra file of yours that it uses (one Sutra cannot mix levels, so a module's own fragments it uses move with it).
+2. Change nothing else: 1.3 adds the kinds `spans`, `sequence`, `thread`, `board`, `load: visible`, `select: multi` and `bulk: true`; no 1.2 text changes meaning.
+3. Where a project pins libraries (`rachana.lock`), lock `core` 1.4.0 and `finance` 1.1.0 again (`rachana lib lock`); `ops` is 1.0.1.
+4. Compile once: `rachana check` (or your host's check) names any file still at 1.2 with `RCH-2008`.
+Sutras that use no `core@` or `finance@` fragment, and fragments of your own libraries that name none, need no change.
 
 - **Libraries core and finance are written for level 1.3; the catalogue shows each fragment's level (i9c, GR2 follow-up)**: every fragment and example of `libraries/core` and `libraries/finance` is `rachana: 1.3` and their manifests need language 1.3, so a Sutra can mix core, finance, ops and ai fragments (a Sutra uses fragments of its own level only: core at 1.2 beside ops at 1.3 could not compile). `search_fragments` and `get_fragment` carry `level`. `LiveScreens` writes its Sutra at the newest level; library tests, the CLI tests and the example moved to 1.3. Conformance 0 failing at 1.2 and 1.3. `ops/problem-list` and `core/exceptions-list` sort and highlight a `critical` severity above `high` (`ops/approval-queue` highlights it); the doc blocks of `core/ranked-bars`, `series-line`, `measure-table` and `pivot-table` gain the words and the use-when sentence a question uses ; the ranker's name weight rose from 3.0 to 5.0 (`catalogue.py`) so a question that names a fragment finds it, and the doc schema gained `panel-id`.
 - **`check_sutra` resolves tables and columns inside a source expression (RGK-112, new RGK-113)**: `from: "sort($.t, @.X, true)"` or a filter source is checked against the table's columns (mapped columns and the `@.COLUMN` the expression reads; a `map(...)` source builds its own rows and is not judged), and a `$.name` that no `data:` entry declares is refused (`RGK-113`, with the declared names). Shared cases: `tools/sajha/tests/fixtures/check_cases.json` (16), run by `tests/test_check_cases.py`; Drishti's `GenUiCheck` reads the same file.
