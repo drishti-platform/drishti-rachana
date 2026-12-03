@@ -8,7 +8,8 @@ Kit codes (a host's, SPEC 6.2):
 
     RGK-101  the Sutra is larger than the limit              RGK-111  a table that was not offered
     RGK-102  not a YAML mapping with a sutra: name           RGK-112  a column the offered table does not have
-    RGK-103  more panels than the limit                      RGK-120  a library that is not allowed or not found
+    RGK-103  more panels than the limit                      RGK-113  a $.name that no data: entry declares
+    RGK-120  a library that is not allowed or not found
     RGK-110  a data source an agent may not write            RGK-121  a fragment the catalogue does not have
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
@@ -33,6 +34,8 @@ from .settings import settings
 
 MAX_PROBLEMS = 25
 MARKUP = re.compile(r"(?i)<\s*(script|iframe|object|embed|style|link|meta|svg)\b|javascript:|\bon[a-z]+\s*=|data:text/html")
+TABLE_REF = re.compile(r"\$\.([A-Za-z_][A-Za-z0-9_]*)")
+ROW_REF = re.compile(r"@\.([A-Za-z_][A-Za-z0-9_]*)")
 FIELD_REF = re.compile(r"\$\.([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)")
 
 _attempts: dict[tuple[str, str], int] = {}
@@ -205,14 +208,27 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
                       f"(add {e.library}@{e.major})", f"{here}/use")
         for pname, val in (p.get("with") or {}).items() if isinstance(p.get("with"), dict) else []:
             if isinstance(val, dict) and isinstance(val.get("columns"), dict):
-                m = re.match(r"^\$\.([A-Za-z_][A-Za-z0-9_]*)$", str(val.get("from", "")))
-                t = alias.get(m.group(1), m.group(1)) if m else None
+                # the source is a path ($.t) or an expression over tables (sort($.t, @.X, true), $.t[?@.x > 1]): the tables it names
+                # are looked up, and when it names one and does not build new rows (map), its columns are that table's
+                src = str(val.get("from", ""))
+                refs = sorted(set(TABLE_REF.findall(src)))
+                t = alias.get(refs[0], refs[0]) if len(refs) == 1 and "map(" not in src else None
                 if t in cols_of and cols_of[t]:
                     for local, caller in val["columns"].items():
                         if caller not in cols_of[t]:
                             probs.add("RGK-112", f"table '{t}' has no column '{caller}' (for {local})",
                                       f"{here}/with/{pname}/columns/{local}", expected=sorted(cols_of[t]))
+                    if src != f"$.{refs[0]}":
+                        for c in sorted(set(ROW_REF.findall(src))):
+                            if c not in cols_of[t]:
+                                probs.add("RGK-112", f"table '{t}' has no column '{c}' (read by the source expression)",
+                                          f"{here}/with/{pname}/from", expected=sorted(cols_of[t]))
+    declared = sorted(data) if isinstance(data, dict) else []
     for v, p in _strings(doc.get("panels"), "/panels"):
+        for name in sorted(set(TABLE_REF.findall(v))):
+            if name not in declared:
+                probs.add("RGK-113", f"'$.{name}' names no data entry; data: declares {declared or 'nothing'}: add "
+                          f"'{name}: {{ table: <offered table> }}' to data: or read one of them", p, expected=declared)
         for m in FIELD_REF.finditer(v):
             t = alias.get(m.group(1), m.group(1))
             if t in cols_of and cols_of[t] and m.group(2) not in cols_of[t]:

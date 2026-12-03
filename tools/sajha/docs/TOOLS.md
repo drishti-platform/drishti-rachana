@@ -57,7 +57,7 @@ example on synthetic data). Not found: `{"found": false, "nearest": [...]}`.
 * `check_token`: present when `ok`; binds this exact text.
 
 Kit codes (a host's, SPEC 6.2): `RGK-101` too large · `RGK-102` not a Sutra · `RGK-103` too many panels · `RGK-110` a source an agent
-may not write (`url:`, a long `rows:`) · `RGK-111` table not offered · `RGK-112` column not in the table · `RGK-120` library not
+may not write (`url:`, a long `rows:`) · `RGK-111` table not offered · `RGK-112` column not in the table (mapped, or read inside a sort or filter source) · `RGK-113` `$.name` no data entry declares · `RGK-120` library not
 listed, allowed or installed · `RGK-121` fragment not in the catalogue · `RGK-130` markup or script text · `RGK-140` too many attempts
 · `RGK-150` compiler unavailable. Compiler codes: SPEC 6.2 (`RCH-2071` unknown column, `RCH-2114`..`2118` fragment uses, `RCH-2101`
 expressions, ...). The board's own doc block is linted as a warning (`RCH-2093`).
