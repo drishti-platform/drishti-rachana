@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per call: date, direction, amount, currency and status."
     sample-row: { date: "2026-11-20", direction: Received, amount: 250000, currency: USD, status: Open }
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "the open total adds the amounts of the calls not yet settled" }
   example: { use: finance/margin-call-ladder@1, with: { rows: { from: "$.calls", columns: { date: CALL_DT, direction: SIDE, amount: AMT, currency: CCY, status: STATE } } } }
   see-also: [finance/collateral-ledger, finance/agreement-terms]
   keywords: [margin call, collateral, dispute, settlement, open]

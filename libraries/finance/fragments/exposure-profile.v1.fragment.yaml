@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per future date: expected exposure and optionally potential future exposure."
     sample-row: { date: "2026-11-20", expected: 4200000, potential: 9800000 }
+  aggregates:
+    - { function: max, of: rows.potential, in-words: "the peak exposure figure" }
   example: { use: finance/exposure-profile@1, with: { rows: { from: "$.prof", columns: { date: DT, expected: EE } } } }
   see-also: [finance/addon-breakdown, finance/netting-summary, finance/counterparty-card]
   keywords: [pfe, epe, exposure, profile, ccr]

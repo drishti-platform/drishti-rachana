@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per ordered pair: factor a, factor b and the value (both orders given)."
     sample-row: { a: USD-SOFR, b: EUR-ESTR, value: 1250000 }
+  aggregates:
+    - { function: average, of: rows.value, in-words: "each cell where several rows share a pair" }
   example: { use: finance/correlation-matrix@1, with: { rows: { from: "$.corr", columns: { a: F1, b: F2, value: RHO } } } }
   see-also: [core/scatter-plot, finance/sensitivity-heatmap]
   keywords: [correlation, matrix, factors, pairs, heat map]

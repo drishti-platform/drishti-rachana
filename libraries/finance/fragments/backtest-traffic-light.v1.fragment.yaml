@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per day: date, P&L and that day's VaR as a positive amount."
     sample-row: { date: "2026-11-20", pnl: -125000, var: 2400000 }
+  aggregates:
+    - { function: count, of: rows.pnl, in-words: "the days within the window on which the loss exceeded the VaR" }
   example: { use: finance/backtest-traffic-light@1, with: { amber-from: 2, red-from: 4, rows: { from: "$.days", columns: { date: BIZ_DATE, pnl: PNL_USD, var: VAR_USD } } } }
   see-also: [finance/backtest-chart, finance/var-tiles]
   keywords: [backtest, traffic light, zone, exceptions, basel]

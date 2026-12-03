@@ -42,6 +42,31 @@
       "additionalProperties" : false,
       "description" : "The doc block (SPEC 2.9) of a Sutra, fragment, block, parameter, slot or panel: what it is, when to use it and what data it takes, as data the compiler checks. People, component browsers, the GenUI catalogue and AI agents read it; nothing else describes a fragment. Missing: RCH-2055; thin: RCH-2093",
       "properties" : {
+        "aggregates" : {
+          "description" : "The figures this fragment sums, averages or otherwise combines itself, so that a host can refuse a fragment that would add up a non-additive measure (a VaR, a ratio); empty or absent: it combines nothing",
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "function" : {
+                "description" : "How the figures are combined; choice: a parameter of the fragment picks it (name it in in-words)",
+                "enum" : [ "sum", "average", "count", "min", "max", "choice" ]
+              },
+              "in-words" : {
+                "description" : "What is combined and where it shows, in plain words",
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "of" : {
+                "description" : "The column or parameter that is combined, such as rows.value",
+                "minLength" : 1,
+                "type" : "string"
+              }
+            },
+            "required" : [ "function", "of" ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
         "avoid-when" : {
           "description" : "Sentences: when not to use it, each naming what to use instead",
           "items" : {

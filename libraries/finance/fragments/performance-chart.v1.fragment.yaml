@@ -18,6 +18,9 @@ doc:
     table: rows
     in-words: "One row per date: portfolio value and optionally the benchmark's."
     sample-row: { date: "2026-11-20", value: 1250000, benchmark: 104.2 }
+  aggregates:
+    - { function: min, of: rows.value, in-words: "the worst drawdown" }
+    - { function: max, of: rows.value, in-words: "the running peak" }
   example: { use: finance/performance-chart@1, with: { rows: { from: "$.nav", columns: { date: NAV_DATE, value: NAV } } } }
   see-also: [finance/pnl-history, finance/price-history]
   keywords: [performance, benchmark, drawdown, return, rebased]

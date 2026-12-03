@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per holding: name and value, optionally quantity, weight and change."
     sample-row: { name: Rates Desk, value: 1250000, quantity: 5000, weight: 0.085, change: -12500 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the weight, when no weight is given" }
   example: { use: finance/holdings-table@1, with: { rows: { from: "$.hold", columns: { name: ISSUER, value: MV } } } }
   see-also: [finance/position-table, finance/allocation-donut]
   keywords: [holdings, portfolio, weights, fund, holders]

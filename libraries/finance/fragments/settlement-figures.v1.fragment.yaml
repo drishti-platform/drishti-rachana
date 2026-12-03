@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per payment: payment date, amount and optionally status; plus the business day."
     sample-row: { pay_date: "2026-11-20", amount: 250000, status: Open }
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "the amounts due today, in the next seven days and overdue" }
   example: { use: finance/settlement-figures@1, with: { today: "'2026-01-15'", rows: { from: "$.pay", columns: { pay_date: PAYDT, amount: AMT } } } }
   see-also: [finance/payment-schedule, finance/cashflow-ladder]
   keywords: [settlement, due, overdue, payments, operations]

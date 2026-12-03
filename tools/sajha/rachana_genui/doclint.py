@@ -21,7 +21,7 @@ import yaml
 CODE = "RCH-2093"
 SUMMARY_MAX = 120
 #: The keys a doc block takes: the GenUI fields, then the docstring keys that came before them (RCH-2055).
-KEYS = ("summary", "description", "category", "tags", "use-when", "avoid-when", "data", "example", "see-also", "keywords",
+KEYS = ("summary", "description", "category", "tags", "use-when", "avoid-when", "data", "aggregates", "example", "see-also", "keywords",
         "intents", "params", "emits", "expects", "examples", "since", "uses")
 DATA_KEYS = ("table", "in-words", "sample-row")
 REF = re.compile(r"^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$")

@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per asset and direction: asset, direction, nominal, currency, haircut and value after haircut."
     sample-row: { asset: "UST 4.25% 2034", direction: Received, nominal: 10000000, currency: USD, haircut: 0.02, value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the value by direction" }
   example: { use: finance/collateral-ledger@1, with: { rows: { from: "$.coll", columns: { asset: ASSET, direction: SIDE, nominal: NOMINAL, currency: CCY, value: VAL } } } }
   see-also: [finance/agreement-terms, finance/margin-call-ladder]
   keywords: [collateral, haircut, held, posted, ledger]

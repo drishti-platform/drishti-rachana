@@ -63,6 +63,19 @@ public final class DocSchema {
                             "type", "object",
                             "minProperties", 1,
                             "description", "One synthetic row, in the fragment's own column names"))),
+                "aggregates", Ordered.map(
+                    "type", "array",
+                    "items", Ordered.map(
+                        "type", "object",
+                        "additionalProperties", false,
+                        "required", List.of("function", "of"),
+                        "properties", Ordered.map(
+                            "function", Ordered.map(
+                                "enum", List.of("sum", "average", "count", "min", "max", "choice"),
+                                "description", "How the figures are combined; choice: a parameter of the fragment picks it (name it in in-words)"),
+                            "of", Ordered.map("type", "string", "minLength", 1, "description", "The column or parameter that is combined, such as rows.value"),
+                            "in-words", Ordered.map("type", "string", "minLength", 1, "description", "What is combined and where it shows, in plain words"))),
+                    "description", "The figures this fragment sums, averages or otherwise combines itself, so that a host can refuse a fragment that would add up a non-additive measure (a VaR, a ratio); empty or absent: it combines nothing"),
                 "example", Ordered.map(
                     "type", "object",
                     "required", List.of("use"),

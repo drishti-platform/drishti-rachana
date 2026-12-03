@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * RCH-2093 (SPEC 2.9): a thin doc block is reported field by field, at its place, with the JSON Pointer of the field; a complete one gives
- * nothing. The same cases run against the GenUI kit's Python mirror (tools/sajha/tests/test_doc_blocks.py), which must agree.
+ * nothing. The GenUI kit reads the same rule from the bundle (tools/sajha/tests/test_doc_blocks.py), with no copy of its own.
  */
 class DocBlockLintTest {
 
@@ -100,5 +100,13 @@ class DocBlockLintTest {
     void aPartsDocMayBeALineOrABlock() {
         assertThat(TypedFragment.docLine(new PositionalYamlReader().read("doc: { summary: The rows }").map().get("doc"))).isEqualTo("The rows");
         assertThat(TypedFragment.docLine(new PositionalYamlReader().read("doc: The rows").map().get("doc"))).isEqualTo("The rows");
+    }
+
+    @Test
+    void aggregatesAreCheckedWhenWritten() {
+        String good = COMPLETE.replace("  see-also:", "  aggregates:\n    - { function: sum, of: rows.value, in-words: the total }\n  see-also:");
+        assertThat(paths(good)).isEmpty();
+        String bad = COMPLETE.replace("  see-also:", "  aggregates:\n    - { function: median, of: \"\" }\n    - 5\n  see-also:");
+        assertThat(paths(bad)).containsExactly("/doc/aggregates/0/function", "/doc/aggregates/0/of", "/doc/aggregates/1");
     }
 }

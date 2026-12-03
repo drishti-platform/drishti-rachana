@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per factor and bucket: factor, bucket and value."
     sample-row: { factor: USD-SOFR, bucket: "5Y", value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "each cell and the totals: an additive sensitivity only" }
   example: { use: finance/sensitivity-heatmap@1, with: { rows: { from: "$.dv01", columns: { factor: CCY, bucket: TENOR, value: DV01_USD } } } }
   see-also: [finance/greeks-ladder, core/pivot-table]
   keywords: [sensitivity, dv01, heat map, tenor, factor]

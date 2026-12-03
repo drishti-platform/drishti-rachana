@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
  *
  * <p>Not part of the compile (a compile's warnings are recorded by the conformance cases): hosts run it where docs matter, the library gate
  * LG3 fails a library on any of its problems, and the GenUI kit (tools/sajha) applies the same rule
- * in Python ({@code rachana_genui/doclint.py}) until the bundle exports this class. The rules, messages and paths of the two are the same.
+ * from the bundle ({@code ToolsMain.docLint}); there is no second implementation.
  * Stateless and thread-safe.
  */
 public final class DocBlockLint {
@@ -47,10 +47,12 @@ public final class DocBlockLint {
     /** A doc block missing or too thin. */
     public static final String CODE = "RCH-2093";
     /** The keys a doc block takes: the GenUI fields, then the docstring keys that came before them ({@link SutraDocstring}). */
-    public static final Set<String> KEYS = Ordered.set("summary", "description", "category", "tags", "use-when", "avoid-when", "data", "example",
+    public static final Set<String> KEYS = Ordered.set("summary", "description", "category", "tags", "use-when", "avoid-when", "data", "aggregates", "example",
             "see-also", "keywords", "intents", "params", "emits", "expects", "examples", "since", "uses");
     /** The keys of {@code doc.data}. */
     public static final Set<String> DATA_KEYS = Ordered.set("table", "in-words", "sample-row");
+    /** The values of {@code doc.aggregates[].function}. */
+    private static final Set<String> AGGREGATE_FUNCTIONS = Ordered.set("sum", "average", "count", "min", "max", "choice");
     public static final int SUMMARY_MAX = 120;
     public static final int MIN_WORDS = 4;
     public static final int MIN_DESCRIPTION = 40;
@@ -133,6 +135,7 @@ public final class DocBlockLint {
         Map<String, PNode> params = strict && m.get("params") != null ? m.get("params").map() : Map.of();
         data(c, doc, strict, params);
         example(c, doc, strict, name, params);
+        aggregates(c, d.get("aggregates"));
         PNode see = d.get("see-also");
         if (see == null && strict) {
             c.add(doc, "/doc/see-also", "doc.see-also lists the related fragments (library/name), one or more");
@@ -171,6 +174,37 @@ public final class DocBlockLint {
             }
         });
         return out;
+    }
+
+    /** {@code doc.aggregates}, when written: a list of {@code {function, of, in-words?}}, the function one of the six of the doc schema (sum, average, count, min, max, choice). */
+    private static void aggregates(Ctx c, PNode agg) {
+        if (agg == null) {
+            return;
+        }
+        if (!agg.isList()) {
+            c.add(agg, "/doc/aggregates", "doc.aggregates is a list of { function, of } (the figures the fragment combines itself)");
+            return;
+        }
+        for (int i = 0; i < agg.list().size(); i++) {
+            PNode a = agg.list().get(i);
+            String at = "/doc/aggregates/" + i;
+            if (!a.isMap()) {
+                c.add(a, at, "doc.aggregates[" + i + "] is a mapping: function, of, in-words");
+                continue;
+            }
+            a.map().forEach((k, v) -> {
+                if (!k.equals("function") && !k.equals("of") && !k.equals("in-words")) {
+                    c.add(v, at + "/" + k, "doc.aggregates[" + k + "] is not a key (function, of, in-words)");
+                }
+            });
+            if (!AGGREGATE_FUNCTIONS.contains(text(a.map().get("function")))) {
+                c.add(at(a.map().get("function"), a), at + "/function", "doc.aggregates[" + i + "].function is one of "
+                        + String.join(", ", AGGREGATE_FUNCTIONS));
+            }
+            if (blank(text(a.map().get("of")))) {
+                c.add(at(a.map().get("of"), a), at + "/of", "doc.aggregates[" + i + "].of names the column or parameter that is combined");
+            }
+        }
     }
 
     private static void data(Ctx c, PNode doc, boolean strict, Map<String, PNode> params) {

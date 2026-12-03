@@ -19,6 +19,9 @@ doc:
     table: rows
     in-words: "One row per instrument: instrument, quantity and value, optionally price and P&L."
     sample-row: { instrument: SOFR swap, quantity: 5000, value: 1250000, price: 101.25, pnl: -125000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the share of the total and the totals row" }
+    - { function: sum, of: rows.pnl, in-words: "the totals row" }
   example: { use: finance/position-table@1, with: { rows: { from: "$.pos", columns: { instrument: SYM, quantity: QTY, value: MKT_VAL } } } }
   see-also: [finance/holdings-table, finance/trade-blotter]
   keywords: [positions, inventory, market value, "p&l", book]

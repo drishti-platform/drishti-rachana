@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per contributor: name and component, optionally stand-alone and incremental."
     sample-row: { name: Rates Desk, component: 640000, standalone: 910000, incremental: 520000 }
+  aggregates:
+    - { function: sum, of: rows.component, in-words: "the total the shares are taken over, when no total is given" }
   example: { use: finance/var-contributors@1, with: { rows: { from: "$.contrib", columns: { name: BOOK, component: COMP } } } }
   see-also: [finance/var-tiles, finance/risk-hierarchy-tree]
   keywords: [var, contributors, component var, incremental, drivers]

@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per cash flow: date, signed amount, currency and optionally a type."
     sample-row: { date: "2026-11-20", amount: 250000, currency: USD, type: Coupon }
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "the running net after each cash flow" }
   example: { use: finance/cashflow-ladder@1, with: { rows: { from: "$.flows", columns: { date: CF_DATE, amount: CF_AMT, currency: CCY } } } }
   see-also: [finance/payment-schedule, finance/settlement-figures]
   keywords: [cash flow, ladder, liquidity, net, dates]

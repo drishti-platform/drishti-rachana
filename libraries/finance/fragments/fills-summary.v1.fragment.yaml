@@ -18,6 +18,8 @@ doc:
     table: rows
     in-words: "One row per execution: time, quantity, price and optionally venue; plus the quantity ordered."
     sample-row: { time: "2026-11-20T09:30:00Z", qty: 5000, price: 101.25, venue: XNYS }
+  aggregates:
+    - { function: sum, of: rows.qty, in-words: "the filled quantity and the totals row" }
   example: { use: finance/fills-summary@1, with: { ordered: 12000, rows: { from: "$.fills", columns: { time: EXEC_TS, qty: EXEC_QTY, price: EXEC_PX } } } }
   see-also: [finance/order-ticket, finance/trade-blotter]
   keywords: [fills, executions, slippage, average price, order]

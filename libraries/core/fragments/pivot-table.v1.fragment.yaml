@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "Rows at any grain with a row field, a column field and a numeric measure."
     sample-row: { REGION: North, QUARTER: Q1, REVENUE: 100 }
+  aggregates:
+    - { function: choice, of: measure, in-words: "the parameter agg picks sum, avg, min, max or count of the measure per cell and in the totals" }
   example: { use: core/pivot-table@1, with: { title: Revenue, rows: "$.sales", by: REGION, across: QUARTER, value: REVENUE, heat: true } }
   see-also: [core/drill-table, finance/scenario-matrix, finance/sensitivity-heatmap]
   keywords: [pivot, cross tab, matrix, totals, heat]

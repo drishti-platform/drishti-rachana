@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per line item and period: item, period text that sorts, and value (long form)."
     sample-row: { item: Revenue, period: "2025-Q4", value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the cells of the table where several rows share a line and a period" }
   example: { use: finance/financials-table@1, with: { rows: { from: "$.inc", columns: { item: LINE, period: FY, value: AMT } } } }
   see-also: [core/pivot-table, core/series-line]
   keywords: [financials, statements, periods, fundamentals, reported]

@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per slice: a label and a value."
     sample-row: { label: Rates, value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the weights, when as-weights is on" }
   example: { use: finance/allocation-donut@1, with: { rows: { from: "$.alloc", columns: { label: CLASS, value: MV } } } }
   see-also: [core/donut-breakdown, finance/holdings-table]
   keywords: [allocation, weights, portfolio, asset class, mix]

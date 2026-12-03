@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased
 
+- **Doc schema: `aggregates:` (i9c lane GR2)**: a doc block may list the figures a fragment sums, averages or otherwise combines itself, `aggregates: [{ function: sum|average|count|min|max|choice, of: rows.value, in-words }]`, so that a host (Drishti's GD2) can refuse a fragment that would add up a non-additive measure. `DocSchema` (the source) and `DocBlockLint` know it; `spec/1/sutra.schema.json` and `tools/sajha/schemas/doc.schema.json` regenerated from it; 19 fragments of `core` and `finance` that aggregate are marked (manifests rewritten).
 - **GenUI kit: two backends and `describe_data` (i9c lane GR1; `tools/sajha`, plugin 0.2.0)**: the kit's tools sit behind a `Backend` protocol (`rachana_genui/backends`); today's code moved unchanged in behaviour to `backends/standalone.py`; new `backends/drishti.py` speaks HTTP to a Drishti server's `/api/v1/genui` endpoint set with the user's own token (`RACHANA_GENUI_DRISHTI_TOKEN`, never a setting; no model inside; model-written rows refused, `RGK-173`). Settings `backend` (`standalone` | `drishti`) and `drishti.url`; fifth tool `describe_data` (names, types, masked flags, synthetic sample row; never data). `tests/test_backend_contract.py` runs one case file against both backends, Drishti as a fake HTTP server answering the recorded shapes in `tests/fixtures/drishti_shapes.json`.
 
 ## 1.3.0 (2026-12-01)

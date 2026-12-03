@@ -18,6 +18,10 @@ doc:
     table: rows
     in-words: "One row per day: date and P&L."
     sample-row: { date: "2026-11-20", pnl: -125000 }
+  aggregates:
+    - { function: sum, of: rows.pnl, in-words: "the running total of the daily P&L" }
+    - { function: max, of: rows.pnl, in-words: "the best day" }
+    - { function: min, of: rows.pnl, in-words: "the worst day" }
   example: { use: finance/pnl-history@1, with: { rows: { from: "$.daily", columns: { date: BIZ_DATE, pnl: PNL_USD } } } }
   see-also: [finance/pnl-tiles, finance/performance-chart]
   keywords: ["p&l", history, cumulative, daily, trend]
