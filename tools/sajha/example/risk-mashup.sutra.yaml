@@ -20,8 +20,8 @@ data:
 panels:
   - use: finance/var-tiles@1
     with: {"es": "$.firm_risk.ES_975", "var": "$.firm_risk.VAR_99", "limit": "$.firm_risk.VAR_LIMIT", "previous-var": "$.firm_risk.VAR_99_PREV", "var-label": "VaR 99% 1d", "es-label": "ES 97.5% 1d"}
-  - use: core/ranked-bars@1
-    with: {"rows": {"from": "$.var_by_desk", "columns": {"label": "DESK", "value": "VAR_99"}}, "title": "VaR by desk", "fmt": "amount0"}
+  - use: finance/risk-hierarchy-tree@1
+    with: {"rows": {"from": "$.var_by_desk", "columns": {"name": "DESK", "value": "VAR_99"}}, "title": "VaR by desk", "fmt": "amount0"}
   - use: finance/limit-table@1
     with: {"rows": {"from": "$.limit_use", "columns": {"owner": "OWNER", "name": "LIMIT_NAME", "limit": "LIMIT_USD", "used": "USED_USD"}}, "title": "Limit use"}
   - use: finance/concentration-treemap@1

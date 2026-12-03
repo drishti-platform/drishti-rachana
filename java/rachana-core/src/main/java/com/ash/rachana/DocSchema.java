@@ -171,6 +171,8 @@ public final class DocSchema {
                     "enum", List.of("ok", "no"),
                     "description", "ok | no: whether every read is push-down-able (LIBRARIES 5)"),
                 "dynamic", Ordered.map("type", "boolean"),
+                "panel-id", Ordered.map("type", "boolean",
+                    "description", "a parameter of type id that names the fragment's first panel exactly as written (DESIGN 8)"),
                 "of", Ordered.map("type", "string"))));
         out.put("fragmentSlot", Ordered.map(
             "type", "object",

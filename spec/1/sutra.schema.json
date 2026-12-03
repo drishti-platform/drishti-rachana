@@ -320,6 +320,10 @@
         "options" : {
           "type" : "array"
         },
+        "panel-id" : {
+          "description" : "a parameter of type id that names the fragment's first panel exactly as written (DESIGN 8)",
+          "type" : "boolean"
+        },
         "pattern" : {
           "type" : "string"
         },

@@ -28,7 +28,7 @@ FRAGMENT_FILE = re.compile(r"^fragments/([a-z][a-z0-9-]{1,63})\.v([0-9]+)\.fragm
 WORD = re.compile(r"[a-z0-9&]+")
 STOP = {"a", "an", "the", "by", "of", "for", "and", "or", "in", "on", "to", "with", "per", "show", "me", "what", "is", "it", "its",
         "as", "at", "from", "each", "one", "all", "my", "our", "screen", "panel", "board", "view"}
-WEIGHTS = {"name": 3.0, "keywords": 3.0, "summary": 2.0, "use-when": 2.0, "tags": 2.0, "category": 1.5, "description": 1.0}
+WEIGHTS = {"name": 5.0, "keywords": 3.0, "summary": 2.0, "use-when": 2.0, "tags": 2.0, "category": 1.5, "description": 1.0}
 NUMBER = {"number", "integer", "decimal", "money", "float", "double", "int", "long", "bigint"}
 TEXT = {"text", "string", "str", "varchar"}
 DATE = {"date"}
