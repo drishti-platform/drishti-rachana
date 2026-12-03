@@ -2,7 +2,7 @@
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 rachana: 1
 library: core
-version: 1.4.0
+version: 1.4.1
 title: Core
 summary: Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
 publisher: { name: "Ashutosh Sinha" }

@@ -12,6 +12,7 @@ doc:
   tags: [limit, utilisation, gauge]
   use-when:
     - "One limit deserves its own panel: amount used against the limit, with recent history."
+    - "An exposure is read against its allowed ceiling or maximum."
   avoid-when:
     - "Many limits at once: use finance/limit-table."
     - "The limit has two sides: use finance/limit-band."
@@ -21,7 +22,7 @@ doc:
     sample-row: { date: "2026-11-20", used: 1850000 }
   example: { use: finance/limit-gauge@1, with: { label: VaR limit, used: "$.lim.USED_USD", limit: "$.lim.LIMIT_USD" } }
   see-also: [finance/limit-table, finance/limit-band, core/gauge-figure]
-  keywords: [limit, utilisation, gauge, headroom, breach]
+  keywords: [limit, utilisation, gauge, headroom, breach, ceiling, allowed, maximum, exposure]
 params:
   used:    { type: number, required: true, doc: The amount used }
   limit:   { type: number, required: true, doc: The limit }

@@ -1,0 +1,40 @@
+{
+ "columns": [
+  {
+   "name": "ID",
+   "type": "text"
+  },
+  {
+   "name": "TITLE",
+   "type": "text"
+  },
+  {
+   "name": "ORIGIN",
+   "type": "text"
+  },
+  {
+   "name": "PASSAGE",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "ID": "D-1",
+   "TITLE": "Limit change memo",
+   "ORIGIN": "Risk committee",
+   "PASSAGE": "The VaR limit moved to 12M."
+  },
+  {
+   "ID": "D-2",
+   "TITLE": "Desk mandate",
+   "ORIGIN": "Policy library",
+   "PASSAGE": "Rates may run a 4.5M VaR."
+  },
+  {
+   "ID": "D-3",
+   "TITLE": "Approval log",
+   "ORIGIN": "Workflow",
+   "PASSAGE": "Both changes were approved on 2026-11-20."
+  }
+ ]
+}

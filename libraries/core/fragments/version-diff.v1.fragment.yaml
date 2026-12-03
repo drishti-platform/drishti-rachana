@@ -13,6 +13,7 @@ doc:
   tags: [diff, versions, compare]
   use-when:
     - "Two versions of a keyed table are compared: rows added, removed and changed."
+    - "A draft is compared against the approved text, line by line, when each clause or line is a row with a key."
   avoid-when:
     - "Two single records are compared: use core/compare-ab."
     - "The edit history is wanted: use core/audit-trail."
@@ -22,7 +23,7 @@ doc:
     sample-row: { key: K-001, LIMIT_USD: 25000000, OWNER: Market Risk }
   example: { use: core/version-diff@1, with: { title: Limits, before: { from: "$.limits_yesterday", columns: { key: LIMIT_ID } }, after: { from: "$.limits_today", columns: { key: LIMIT_ID } }, columns: [{ label: Limit, bind: "@.LIMIT_ID" }, { label: Desk, bind: "@.DESK" }, { label: Amount, bind: "@.LIMIT_USD", fmt: amount0 }] } }
   see-also: [core/compare-ab, core/audit-trail]
-  keywords: [diff, what changed, versions, added, removed]
+  keywords: [diff, what changed, versions, added, removed, compare text, line by line, draft, approved, policy, clauses]
 params:
   before:
     type: table

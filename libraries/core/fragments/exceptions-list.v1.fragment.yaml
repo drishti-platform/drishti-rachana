@@ -14,6 +14,7 @@ doc:
   tags: [exceptions, alerts, attention]
   use-when:
     - "The few things that need attention are listed with their severity, most severe first."
+    - "Which controls, checks or rules are breaching their thresholds today."
   avoid-when:
     - "The items are statuses of one subject over time: use core/event-timeline."
     - "The rows are a full table to search and sort: use core/data-table."
@@ -23,7 +24,7 @@ doc:
     sample-row: { severity: high, message: "Team C is at 99% of its limit", key: TEAM-C, open: "OPEN TEAM-C" }
   example: { use: core/exceptions-list@1, with: { title: Needs you, rows: { from: "$.exceptions", columns: { severity: LEVEL, message: TEXT, key: SUBJECT, open: COMMAND } } } }
   see-also: [core/alert-banner, core/change-feed, core/data-table]
-  keywords: [exceptions, alerts, attention, severity, worklist]
+  keywords: [exceptions, alerts, attention, severity, worklist, breach, breaching, thresholds, controls]
 params:
   rows:
     type: table

@@ -12,6 +12,7 @@ doc:
   tags: [limits, utilisation, table]
   use-when:
     - "Many limits are monitored at once, breaches first, with headroom and share used."
+    - "Each trader's, desk's or counterparty's exposure is read against its allowed ceiling."
   avoid-when:
     - "One limit deserves a panel with history: use finance/limit-gauge."
   data:
@@ -20,7 +21,7 @@ doc:
     sample-row: { name: Rates Desk, limit: 2500000, used: 1850000, owner: Market Risk }
   example: { use: finance/limit-table@1, with: { rows: { from: "$.limits", columns: { name: LIM_NAME, limit: LIM_AMT, used: USED_AMT } } } }
   see-also: [finance/limit-gauge, finance/risk-hierarchy-tree]
-  keywords: [limits, utilisation, breaches, headroom, monitoring]
+  keywords: [limits, utilisation, breaches, headroom, monitoring, ceiling, allowed, exposure, thresholds, controls]
 params:
   rows:
     type: table

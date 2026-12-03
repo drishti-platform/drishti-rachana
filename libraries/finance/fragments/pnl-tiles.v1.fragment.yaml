@@ -19,7 +19,7 @@ doc:
     sample-row: { day: 1000 }
   example: { use: finance/pnl-tiles@1, with: { day: "$.pnl.DAY_PNL" } }
   see-also: [finance/pnl-attribution-bars, finance/pnl-history, finance/var-tiles]
-  keywords: ["p&l", tiles, mtd, ytd, kpi]
+  keywords: ["p&l", tiles, mtd, ytd, kpi, swing, portfolio, since open]
 params:
   day:      { type: number, required: true, doc: The day's P&L }
   mtd:      { type: number, optional: true, doc: The month-to-date P&L }

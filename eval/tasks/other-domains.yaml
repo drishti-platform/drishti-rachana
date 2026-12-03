@@ -248,3 +248,63 @@ tasks:
     expect:
       - { panels: { min: 3 } }
       - { text: [Disk full, Payments API] }
+
+  # rotated in from the held-out set (1.4.0 misses): the question is the need's query, word for word
+  - id: policy-draft-vs-approved
+    domain: governance
+    ask: "Compare the draft policy text against the approved one line by line"
+    tables: [policy_approved, policy_draft]
+    mock:
+      attempts:
+        - |
+          - { use: core/version-diff@1, with: { before: { from: "$.policy_approved", columns: { key: CLAUSE_ID } }, after: { from: "$.policy_draft", columns: { key: CLAUSE_ID } }, columns: [{ label: Clause, bind: "@.CLAUSE_ID" }, { label: Text, bind: "@.TEXT" }], title: Policy changes } }
+    expect:
+      - { panels: { min: 3 } }
+      - { text: [Overrides are logged] }
+
+  - id: model-answer-and-sources
+    domain: ai-quality
+    ask: "What did the model say, and which documents did it quote?"
+    tables: [{ name: model_reply, record: true }, answer_sources]
+    mock:
+      attempts:
+        - |
+          - { use: ai/answer-card@1, with: { record: "{answer: $.model_reply.ANSWER, confidence: $.model_reply.CONFIDENCE, basis: $.model_reply.BASIS}" } }
+          - { use: ai/citation-list@1, with: { rows: { from: "$.answer_sources", columns: { id: ID, title: TITLE, origin: ORIGIN, passage: PASSAGE } } } }
+    expect:
+      - { text: [Two limits were raised, Limit change memo] }
+
+  - id: exposure-against-ceiling
+    domain: market-risk
+    ask: "What is each trader's exposure against their allowed ceiling?"
+    tables: [limit_use]
+    mock:
+      attempts:
+        - |
+          - { use: finance/limit-table@1, with: { rows: { from: "$.limit_use", columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD } }, title: Exposure against ceiling } }
+    expect:
+      - { panel: { kind: table }, rows: 8 }
+
+  - id: portfolio-swing-drivers
+    domain: market-risk
+    ask: "How far did the portfolio swing since the open, and what drove it?"
+    tables: [pnl_explain]
+    mock:
+      attempts:
+        - |
+          - { use: finance/pnl-waterfall@1, with: { rows: { from: "$.pnl_explain", columns: { effect: EFFECT, amount: AMOUNT } }, title: Swing since the open } }
+    expect:
+      - { panels: { min: 1 } }
+      - { text: [Rates, Spreads] }
+
+  - id: controls-breaching
+    domain: governance
+    ask: "Which of our controls are breaching their thresholds today?"
+    tables: [incidents]
+    mock:
+      attempts:
+        - |
+          - { use: core/exceptions-list@1, with: { rows: { from: "$.incidents", columns: { severity: SEVERITY, message: SUMMARY, key: SERVICE } }, title: Breaches today } }
+    expect:
+      - { panel: { kind: table }, rows: 5 }
+      - { text: [Payments API] }

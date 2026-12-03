@@ -144,3 +144,11 @@ def _event(resp):
 def test_tables_described_from_rows_carry_names_and_types_only():
     d = checker.describe_tables({"t": {"rows": [{"A": 1, "B": "x", "C": "2026-11-20"}]}})
     assert d == {"t": {"columns": [{"name": "A", "type": "number"}, {"name": "B", "type": "text"}, {"name": "C", "type": "date"}]}}
+
+
+def test_search_words_meet_across_inflections_and_ignore_pronouns():
+    from rachana_genui import catalogue
+    assert catalogue._tokens("quote quoted quotes quoting") == ["quot"] * 4
+    assert catalogue._tokens("breach breaching breaches") == ["breach"] * 3
+    assert catalogue._tokens("class pass") == ["class", "pass"]            # 'ss' is kept
+    assert catalogue._tokens("their controls and they") == ["control"]    # pronouns are no subject

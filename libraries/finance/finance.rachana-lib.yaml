@@ -2,7 +2,7 @@
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 rachana: 1
 library: finance
-version: 1.1.0
+version: 1.1.1
 title: Finance
 summary: Trading, P&L, market risk, limits, counterparty and collateral, market data and funds as typed fragments, in generic terms; every figure arrives as data.
 publisher: { name: "Ashutosh Sinha" }

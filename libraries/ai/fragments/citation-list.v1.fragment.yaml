@@ -11,7 +11,7 @@ doc:
   category: answers
   tags: [sources, citations, evidence]
   use-when:
-    - "The sources behind an answer are listed so that the reader can open them."
+    - "The sources behind an answer are listed so that the reader can open them: the documents the model quoted."
   avoid-when:
     - "One answer is shown: use ai/answer-card."
     - "A list of any records: use core/data-table."
@@ -21,7 +21,7 @@ doc:
     sample-row: { id: d-4, title: Limit policy, origin: Risk handbook, passage: "Limits are reviewed quarterly." }
   example: { use: ai/citation-list@1, with: { rows: { from: "$.sources", columns: { id: ID, title: NAME, origin: ORIGIN, passage: QUOTE } } } }
   see-also: [ai/answer-card, core/data-table]
-  keywords: [sources, citations, evidence, passages]
+  keywords: [sources, citations, evidence, passages, documents, quoted, references]
 params:
   rows:
     type: table

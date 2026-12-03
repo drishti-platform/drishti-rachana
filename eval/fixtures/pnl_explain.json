@@ -1,0 +1,38 @@
+{
+ "columns": [
+  {
+   "name": "EFFECT",
+   "type": "text"
+  },
+  {
+   "name": "AMOUNT",
+   "type": "number"
+  }
+ ],
+ "rows": [
+  {
+   "EFFECT": "Opening value",
+   "AMOUNT": 1000000.0
+  },
+  {
+   "EFFECT": "Rates",
+   "AMOUNT": 120000.0
+  },
+  {
+   "EFFECT": "Spreads",
+   "AMOUNT": -45000.0
+  },
+  {
+   "EFFECT": "FX",
+   "AMOUNT": 30000.0
+  },
+  {
+   "EFFECT": "Carry",
+   "AMOUNT": 15000.0
+  },
+  {
+   "EFFECT": "Unexplained",
+   "AMOUNT": -5000.0
+  }
+ ]
+}

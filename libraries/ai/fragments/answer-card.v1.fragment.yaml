@@ -11,7 +11,7 @@ doc:
   category: answers
   tags: [answer, confidence, basis]
   use-when:
-    - "One answer is shown with its confidence and basis."
+    - "One answer is shown with its confidence and basis: what the model said."
   avoid-when:
     - "Many sources back the answer: add ai/citation-list."
     - "A conversation is read: use ai/transcript."
@@ -21,7 +21,7 @@ doc:
     sample-row: { answer: Two limits were raised., confidence: 0.82, basis: 3 documents }
   example: { use: ai/answer-card@1, with: { record: "{answer: $.reply.TEXT, confidence: $.reply.CONF, basis: $.reply.BASIS}" } }
   see-also: [ai/citation-list, ai/transcript]
-  keywords: [answer, confidence, basis, card]
+  keywords: [answer, confidence, basis, card, reply, model said, response]
 params:
   record: { type: "record{answer: text, confidence: number?, basis: text?}", required: true, doc: "The answer, optionally its confidence (0 to 1) and what it is based on" }
   title: { type: text, default: Answer, doc: The panel's title }

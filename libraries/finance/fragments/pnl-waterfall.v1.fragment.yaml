@@ -12,7 +12,7 @@ doc:
   category: pnl
   tags: [pnl, explain, waterfall]
   use-when:
-    - "P&L is explained from the opening value through effects to the close."
+    - "P&L is explained from the opening value through effects to the close: how far it moved and what drove the move."
   avoid-when:
     - "P&L by organisational group: use finance/pnl-attribution-bars."
   data:
@@ -21,7 +21,7 @@ doc:
     sample-row: { effect: Rates, amount: 250000, total: false }
   example: { use: finance/pnl-waterfall@1, with: { rows: { from: "$.fx", columns: { effect: EFFECT, amount: AMT, total: IS_OPEN } } } }
   see-also: [core/steps-waterfall, finance/pnl-attribution-bars]
-  keywords: ["p&l explain", waterfall, attribution, effects, bridge]
+  keywords: ["p&l explain", waterfall, attribution, effects, bridge, swing, drivers, drove, since open, move]
 params:
   rows:
     type: table

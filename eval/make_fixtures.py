@@ -208,6 +208,19 @@ def build() -> dict:
           [{"VEHICLE": f"Van-{i + 1}", "METRIC_1": int(r.uniform(900, 4000)), "METRIC_2": round(r.uniform(6, 14), 1)} for i in range(6)])
     table("misc_numbers", [("CODE", T), ("TOTAL", N), ("NUMBER", N), ("FLAG", T)],
           [{"CODE": f"K{i}", "TOTAL": round(r.uniform(10, 500)), "NUMBER": round(r.uniform(1, 9)), "FLAG": "x" if i % 2 else ""} for i in range(8)])
+    table("policy_approved", [("CLAUSE_ID", T), ("TEXT", T)],
+          [{"CLAUSE_ID": f"C-{i}", "TEXT": t} for i, t in enumerate(["Limits are reviewed yearly.", "Breaches are reported the same day.", "Exceptions need two approvers.", "Records are kept for five years."], 1)])
+    table("policy_draft", [("CLAUSE_ID", T), ("TEXT", T)],
+          [{"CLAUSE_ID": f"C-{i}", "TEXT": t} for i, t in enumerate(["Limits are reviewed twice a year.", "Breaches are reported the same day.", "Exceptions need two approvers.", "Records are kept for seven years."], 1)] +
+          [{"CLAUSE_ID": "C-5", "TEXT": "Overrides are logged."}])
+    table("model_reply", [("ANSWER", T), ("CONFIDENCE", N), ("BASIS", T)],
+          [{"ANSWER": "Two limits were raised last week.", "CONFIDENCE": 0.82, "BASIS": "3 documents"}])
+    table("answer_sources", [("ID", T), ("TITLE", T), ("ORIGIN", T), ("PASSAGE", T)],
+          [{"ID": f"D-{i}", "TITLE": t, "ORIGIN": o, "PASSAGE": p} for i, (t, o, p) in enumerate([
+              ("Limit change memo", "Risk committee", "The VaR limit moved to 12M."), ("Desk mandate", "Policy library", "Rates may run a 4.5M VaR."),
+              ("Approval log", "Workflow", "Both changes were approved on 2026-11-20.")], 1)])
+    table("pnl_explain", [("EFFECT", T), ("AMOUNT", N)],
+          [{"EFFECT": a, "AMOUNT": b} for a, b in [("Opening value", 1000000.0), ("Rates", 120000.0), ("Spreads", -45000.0), ("FX", 30000.0), ("Carry", 15000.0), ("Unexplained", -5000.0)]])
     return {k: {"columns": c, "rows": rr} for k, (c, rr) in f.items()}
 
 

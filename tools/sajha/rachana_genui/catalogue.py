@@ -26,7 +26,9 @@ import yaml
 FRAGMENT_FILE = re.compile(r"^fragments/([a-z][a-z0-9-]{1,63})\.v([0-9]+)\.fragment\.yaml$")
 WORD = re.compile(r"[a-z0-9&]+")
 STOP = {"a", "an", "the", "by", "of", "for", "and", "or", "in", "on", "to", "with", "per", "show", "me", "what", "is", "it", "its",
-        "as", "at", "from", "each", "one", "all", "my", "our", "screen", "panel", "board", "view"}
+        "as", "at", "from", "each", "one", "all", "my", "our", "screen", "panel", "board", "view",
+        # pronouns and question words carry no subject: "their" must not match a fragment that happens to say "their"
+        "their", "they", "them", "we", "you", "your", "us", "whom", "which", "how", "where", "that", "this", "are", "was", "were", "be", "do", "did", "does", "can", "i", "have", "has", "much", "many"}
 WEIGHTS = {"name": 5.0, "keywords": 3.0, "summary": 2.0, "use-when": 2.0, "tags": 2.0, "category": 1.5, "description": 1.0}
 NUMBER = {"number", "integer", "decimal", "money", "float", "double", "int", "long", "bigint"}
 TEXT = {"text", "string", "str", "varchar"}
@@ -56,6 +58,26 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+def _stem(w: str) -> str:
+    """One light, deterministic stem for both sides of a match (a request's word and a doc's word), so that quote, quoted and quotes
+    meet, as do breach, breaching and breaches. Short words and words ending in 'ss' are left alone."""
+    if len(w) <= 3 or not w.isalpha():
+        return w
+    if w.endswith("ies") and len(w) > 4:
+        w = w[:-3] + "y"
+    elif w.endswith("ing") and len(w) > 5:
+        w = w[:-3]
+    elif w.endswith("ed") and len(w) > 4:
+        w = w[:-2]
+    elif (w.endswith("es") and len(w) > 4 and w[-3] in "sxz") or w.endswith(("ches", "shes")):
+        w = w[:-2]
+    elif w.endswith("s") and not w.endswith("ss"):
+        w = w[:-1]
+    if len(w) > 4 and w.endswith("e"):
+        w = w[:-1]
+    return w
+
+
 def _tokens(text: Any) -> list[str]:
     if isinstance(text, (list, tuple)):
         text = " ".join(map(str, text))
@@ -63,7 +85,7 @@ def _tokens(text: Any) -> list[str]:
     for w in WORD.findall(str(text or "").lower().replace("p&l", "pnl")):
         if w in STOP:
             continue
-        out.append(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)
+        out.append(_stem(w))
     return out
 
 

@@ -1,0 +1,23 @@
+{
+ "columns": [
+  {
+   "name": "ANSWER",
+   "type": "text"
+  },
+  {
+   "name": "CONFIDENCE",
+   "type": "number"
+  },
+  {
+   "name": "BASIS",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "ANSWER": "Two limits were raised last week.",
+   "CONFIDENCE": 0.82,
+   "BASIS": "3 documents"
+  }
+ ]
+}

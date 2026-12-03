@@ -1,0 +1,34 @@
+{
+ "columns": [
+  {
+   "name": "CLAUSE_ID",
+   "type": "text"
+  },
+  {
+   "name": "TEXT",
+   "type": "text"
+  }
+ ],
+ "rows": [
+  {
+   "CLAUSE_ID": "C-1",
+   "TEXT": "Limits are reviewed twice a year."
+  },
+  {
+   "CLAUSE_ID": "C-2",
+   "TEXT": "Breaches are reported the same day."
+  },
+  {
+   "CLAUSE_ID": "C-3",
+   "TEXT": "Exceptions need two approvers."
+  },
+  {
+   "CLAUSE_ID": "C-4",
+   "TEXT": "Records are kept for seven years."
+  },
+  {
+   "CLAUSE_ID": "C-5",
+   "TEXT": "Overrides are logged."
+  }
+ ]
+}

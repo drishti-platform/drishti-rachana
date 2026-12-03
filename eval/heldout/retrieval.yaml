@@ -1,29 +1,34 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-# HELD-OUT retrieval set (i9c, Rachana 1.4.0 gate item 6). Written from fragment NAMES only, without reading the doc blocks' keywords or
-# the tuning questions; text only (no table shapes). FROZEN: never use these questions to tune a doc block or the ranker. When a miss is
-# fixed by a keyword, move that question to the tuning set (eval/tasks) and write a fresh one here.
+# HELD-OUT retrieval set, second edition (i9c, Rachana 1.4.2 lane). The first edition's five misses were rotated into the tuning set
+# (eval/tasks/other-domains.yaml, "rotated in from the held-out set") and its other 17 questions are now in-sample knowledge, so this set
+# is new: 25 questions written from the fragments' names and one-line summaries only, in realistic user phrasings across finance, risk,
+# operations, health, retail, public sector, people and AI; text only (no table shapes). FROZEN: never use these questions to tune a doc
+# block or the ranker. When a miss is fixed by a keyword, that question moves to the tuning set and a new one replaces it.
 # `want` lists the fragments a reasonable author would accept; a hit is any of them in the top 3.
 questions:
-  - { id: ho-01, ask: "How many patients are waiting in the emergency department right now compared with this time last week?", want: [core/period-compare, core/key-figure, core/kpi-strip] }
-  - { id: ho-02, ask: "Rank our warehouses by how many orders they shipped late", want: [core/ranked-bars] }
-  - { id: ho-03, ask: "Plot rainfall across the monsoon season month by month", want: [core/series-line, core/area-stack] }
-  - { id: ho-04, ask: "Which nightly batch jobs failed and how long did each one run?", want: [ops/job-runs, ops/run-timeline] }
-  - { id: ho-05, ask: "Show the construction schedule with each phase's start and finish", want: [ops/plan-gantt] }
-  - { id: ho-06, ask: "I need a form for a new supplier to fill in", want: [core/entry-form, core/stepped-form] }
-  - { id: ho-07, ask: "Who changed the pricing table and when?", want: [core/audit-trail, core/change-feed] }
-  - { id: ho-08, ask: "Is the overnight data feed up to date or stale?", want: [core/freshness-badge, ops/health-board] }
-  - { id: ho-09, ask: "Share of our budget by department as a pie", want: [core/donut-breakdown, finance/allocation-donut] }
-  - { id: ho-10, ask: "Compare the draft policy text against the approved one line by line", want: [core/version-diff] }
-  - { id: ho-11, ask: "Heights versus weights of the survey respondents, to spot outliers", want: [core/scatter-plot, core/distribution] }
-  - { id: ho-12, ask: "A single big number for this quarter's churn with a traffic light", want: [core/gauge-figure, core/key-figure] }
-  - { id: ho-13, ask: "What did the model say, and which documents did it quote?", want: [ai/answer-card, ai/citation-list] }
-  - { id: ho-14, ask: "Walk me through the chat between the customer and the assistant", want: [ai/transcript] }
-  - { id: ho-15, ask: "Tasks by stage for the sprint, like a kanban wall", want: [ops/task-board] }
-  - { id: ho-16, ask: "How is the whole yield curve positioned today versus a month ago?", want: [finance/curve-compare, finance/curve-overview] }
-  - { id: ho-17, ask: "What is each trader's exposure against their allowed ceiling?", want: [finance/limit-band, finance/limit-gauge, finance/limit-table] }
-  - { id: ho-18, ask: "How far did the portfolio swing since the open, and what drove it?", want: [finance/pnl-waterfall, finance/pnl-attribution-bars, finance/pnl-tiles] }
-  - { id: ho-19, ask: "Rows I can tick and then send off for approval", want: [core/row-picker, ops/approval-queue] }
-  - { id: ho-20, ask: "A map of who is connected to whom in our supplier network", want: [core/network-graph] }
-  - { id: ho-21, ask: "Show the latest news items relevant to our clients", want: [core/headline-list, core/headline-rail] }
-  - { id: ho-22, ask: "Which of our controls are breaching their thresholds today?", want: [core/exceptions-list, ops/problem-list, finance/limit-table] }
+  - { id: ho2-01, ask: "How did our equity book do against the S&P over the last year, including the worst drawdown?", want: [finance/performance-chart] }
+  - { id: ho2-02, ask: "Which counterparties are we most exposed to, as boxes sized by exposure?", want: [finance/concentration-treemap] }
+  - { id: ho2-03, ask: "Show me the order book for this stock, bids and asks", want: [finance/depth-ladder] }
+  - { id: ho2-04, ask: "How many VaR backtest exceptions did we have this year, are we in the red zone?", want: [finance/backtest-traffic-light, finance/backtest-chart] }
+  - { id: ho2-05, ask: "What payments are overdue or due this week?", want: [finance/settlement-figures, finance/payment-schedule, finance/margin-call-ladder] }
+  - { id: ho2-06, ask: "Display the correlation between our main risk factors", want: [finance/correlation-matrix] }
+  - { id: ho2-07, ask: "Where do my VaR losses come from historically, which dates were the worst?", want: [finance/var-path, finance/var-histogram] }
+  - { id: ho2-08, ask: "List the legs of this swap, pay and receive side by side", want: [finance/leg-table, finance/trade-ticket] }
+  - { id: ho2-09, ask: "What are the terms of the collateral agreement with this bank, minimum transfer and thresholds?", want: [finance/agreement-terms] }
+  - { id: ho2-10, ask: "Which hospital wards have the most unfilled shifts this week?", want: [core/ranked-bars, core/use-bar-table, core/data-table] }
+  - { id: ho2-11, ask: "Show monthly electricity consumption for the three plants over the past two years", want: [core/series-line, core/area-stack] }
+  - { id: ho2-12, ask: "Break down support tickets by priority and team in a cross-tab", want: [core/pivot-table, core/measure-table] }
+  - { id: ho2-13, ask: "A scoreboard of the key numbers for the store: sales, footfall, basket size", want: [core/kpi-strip, core/tile-grid, core/key-figure] }
+  - { id: ho2-14, ask: "Give me a profile page for one customer with their details", want: [core/record-card, core/field-list] }
+  - { id: ho2-15, ask: "Which survey respondents are unusual compared with the rest?", want: [core/distribution, core/scatter-plot] }
+  - { id: ho2-16, ask: "List upcoming inspections on a calendar", want: [core/calendar-list, core/event-timeline] }
+  - { id: ho2-17, ask: "Walk the org chart from the director down to team leads", want: [core/tree-table] }
+  - { id: ho2-18, ask: "A banner warning that the payments system is down", want: [core/alert-banner, ops/health-board] }
+  - { id: ho2-19, ask: "Which pending requests are waiting for a manager to sign off?", want: [core/held-changes, ops/approval-queue] }
+  - { id: ho2-20, ask: "How long did each stage of the release pipeline take?", want: [ops/run-timeline, ops/job-runs, ops/plan-gantt] }
+  - { id: ho2-21, ask: "Show every call to the language model with its cost and latency", want: [ai/call-log] }
+  - { id: ho2-22, ask: "How well is our chatbot scoring on accuracy and safety tests?", want: [ai/eval-scorecard] }
+  - { id: ho2-23, ask: "Trace the money: from revenue down to net profit, step by step", want: [core/steps-waterfall, finance/pnl-waterfall] }
+  - { id: ho2-24, ask: "Which stress scenarios hurt the most?", want: [finance/stress-table, finance/scenario-matrix] }
+  - { id: ho2-25, ask: "Latest announcements from the central bank and the finance ministry", want: [core/headline-list, core/headline-rail] }
