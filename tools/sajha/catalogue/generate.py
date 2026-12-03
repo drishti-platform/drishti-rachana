@@ -43,6 +43,9 @@ def main(argv=None) -> int:
         print(f"{len(cat.entries)} fragments from {len(cat.libraries)} libraries into {a.out}; {len(cat.problems)} doc problems")
     else:
         print(doc)
+    from rachana_genui import checker
+    if checker.engine() is None:
+        print("doc lint skipped: the V8 bundle is not available here (the compiler's own rule runs there)", file=sys.stderr)
     for p in cat.problems:
         print(f"{p['file']}:{p['range']['start']['line']}: {p['code']} {p['message']}", file=sys.stderr)
     return 1 if cat.problems else 0

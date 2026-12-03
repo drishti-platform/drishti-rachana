@@ -125,6 +125,6 @@ its rows) and board view is an event `rachana.genui.<kind>` with the caller, to 
 
 Built and checked: the Java changes (`DocBlockLint`, `DocSchema`, the panel `doc` key, the parts' doc as a block, LG3) with their suites, and the board page `spa/` in Chromium.
 
-1. The bundle exports `DocBlockLint` so the kit asks V8 instead of its Python mirror (`rachana_genui/doclint.py`).
+1. ~~The bundle exports `DocBlockLint`~~ done (i9c GR2): the tools bundle's `docLint` is the one checker; the kit asks V8 and has no Python copy.
 2. Drishti's ~548 Sutras get their doc blocks (a lane), and its guard test.
 3. Preference memory per user and an evaluation set (AI_GENUI 6) with Drishti i9.

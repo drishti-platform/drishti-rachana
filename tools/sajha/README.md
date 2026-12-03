@@ -29,7 +29,7 @@ tools/sajha/
   tools/*.py              the four tools: each file defines one BaseMCPTool subclass, as SAJHA's plugin loader expects
   schemas/*.json          each tool's definition in SAJHA's tool format (name, description, annotations, inputSchema,
                           outputSchema, metadata); doc.schema.json: the doc definitions of spec/1/sutra.schema.json, by $ref
-  rachana_genui/          the kit: catalogue, doc lint, check, row sources, boards and the board server, settings, audit
+  rachana_genui/          the kit: catalogue, check (the doc lint is the bundle's `docLint`), row sources, boards and the board server, settings, audit
   catalogue/generate.py   the catalogue as JSON (from the libraries' doc blocks), and a search from the command line
   spa/                    the board page: index.html, app.js, app.css
   example/                the worked example: a risk mash-up composed, checked, fixed and published (synthetic data)

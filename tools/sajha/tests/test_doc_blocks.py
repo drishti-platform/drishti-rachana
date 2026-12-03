@@ -1,7 +1,9 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The guard: every fragment of the shipped libraries carries a complete doc block (RCH-2093, the kit's mirror of the compiler's
-DocBlockLint), its see-also names fragments that exist, and its sample row validates against the doc schema. And the rule itself."""
+"""The guard: every fragment of the shipped libraries has a see-also naming fragments that exist and a doc that validates against the doc
+schema, and the kit asks the bundle for the doc block lint (RCH-2093, the compiler's DocBlockLint, there is no copy of it here). The
+lint's own cases and the shipped libraries' lint run on the bundle in Node: js/packages/rachana/test/doc_lint.test.mjs; the cases here
+that need V8 in Python are skipped where mini-racer is not installed."""
 import glob
 import json
 
@@ -9,15 +11,11 @@ import jsonschema
 import yaml
 
 from conftest import KIT, ROOT
-from rachana_genui import doclint
+import pytest
+
+from rachana_genui import catalogue, checker
 
 FRAGMENTS = sorted(glob.glob(str(ROOT / "libraries" / "*" / "fragments" / "*.fragment.yaml")))
-
-
-def test_every_library_fragment_has_a_complete_doc():
-    assert len(FRAGMENTS) >= 90
-    problems = [p.to_json() for f in FRAGMENTS for p in doclint.check(open(f, encoding="utf-8").read(), f, "fragment")]
-    assert problems == []
 
 
 def test_see_also_names_fragments_that_exist_and_docs_fit_the_schema():
@@ -45,28 +43,37 @@ panels: []
 """
 
 
-def test_a_thin_doc_is_reported_at_its_place():
-    got = {(p.path, p.line) for p in doclint.check(THIN, "thin.yaml")}
-    paths = {p for p, _ in got}
-    for want in ("/doc/summary", "/doc/description", "/doc/category", "/doc/use-when/0", "/doc/avoid-when", "/doc/keywords",
-                 "/doc/data", "/doc/example", "/doc/see-also/0", "/doc/surprise"):
-        assert want in paths, want
-    assert ("/doc/summary", 5) in got and ("/doc/surprise", 9) in got
-    assert all(p.code == "RCH-2093" for p in doclint.check(THIN, "thin.yaml"))
+class FakeEngine:
+    """Stands in for the V8 engine: the kit's wiring of the bundle's doc lint, without V8."""
+    calls: list = []
+
+    def doc_lint(self, text, file, kind, severity):
+        self.calls.append((file, kind, severity))
+        return [{"code": "RCH-2093", "severity": severity, "message": "x", "path": "/doc/summary",
+                 "range": {"start": {"line": 5, "column": 3}}}]
 
 
-def test_a_sample_row_needs_the_required_columns_and_the_example_the_required_params():
-    text = THIN.replace("  surprise: 1\n", "  data: { table: rows, in-words: One row per bar with its label, sample-row: { label: A } }\n"
-                        "  example: { use: core/other@1, with: { nope: 1 } }\n")
-    msgs = {p.path: p.message for p in doclint.check(text, "thin.yaml")}
-    assert "missing value" in msgs["/doc/data/sample-row"]
-    assert "use of thin-one" in msgs["/doc/example/use"]
-    assert "/doc/example/with/nope" in msgs and "required parameter 'rows'" in msgs["/doc/example/with"]
+def test_the_kit_asks_the_engine_and_has_no_lint_of_its_own(monkeypatch):
+    fake = FakeEngine()
+    monkeypatch.setattr(checker, "engine", lambda: fake)
+    got = checker.doc_lint(THIN, "thin.yaml", "fragment")
+    assert got[0]["file"] == "thin.yaml" and got[0]["path"] == "/doc/summary" and fake.calls == [("thin.yaml", "fragment", "warning")]
+    cat = catalogue.Catalogue([{"name": "t", "files": {"fragments/thin-one.v1.fragment.yaml": THIN}}])
+    assert [p["path"] for p in cat.problems] == ["/doc/summary"] and cat.problems[0]["file"] == "t/fragments/thin-one.v1.fragment.yaml"
+    assert not hasattr(checker, "doclint") and not (KIT / "rachana_genui" / "doclint.py").exists()
 
 
-def test_a_sutra_without_doc_and_a_screen_doc_needs_less_than_a_fragment():
-    assert [p.path for p in doclint.check("rachana: 1.2\nsutra: s\nversion: 1\npanels: []\n")] == ["/doc"]
-    screen = ("rachana: 1.2\nsutra: s\nversion: 1\ndoc:\n  summary: The desk's risk at a glance today\n  description: Firm VaR, VaR "
-              "by desk and limit use for the morning meeting.\n  category: market-risk\n  use-when: [The morning risk meeting reads it]\n"
-              "  avoid-when: [\"Intraday trading: use the live blotter\"]\n  keywords: [var, desk, limits]\npanels: []\n")
-    assert doclint.check(screen) == []
+def test_without_the_engine_no_doc_problems_are_invented(monkeypatch):
+    monkeypatch.setattr(checker, "engine", lambda: None)
+    assert checker.doc_lint(THIN, "thin.yaml", "fragment") == []
+
+
+def test_the_bundle_reports_a_thin_doc_at_its_place_and_the_shipped_libraries_are_clean():
+    pytest.importorskip("py_mini_racer")
+    eng = checker.engine()
+    if eng is None:
+        pytest.skip("the V8 bundle is not built here")
+    got = eng.doc_lint(THIN, "thin.yaml", None, "warning")
+    assert {"/doc/summary", "/doc/description", "/doc/category", "/doc/use-when/0", "/doc/see-also/0", "/doc/surprise"} <= {p["path"] for p in got}
+    assert len(FRAGMENTS) >= 90
+    assert [p for f in FRAGMENTS for p in eng.doc_lint(open(f, encoding="utf-8").read(), f, "fragment", "error")] == []

@@ -27,7 +27,7 @@ from typing import Any, Optional
 
 import yaml
 
-from . import audit, doclint
+from . import audit
 from .catalogue import Catalogue
 from .settings import settings
 
@@ -64,6 +64,16 @@ def engine():
             except Exception as e:  # noqa: BLE001 - reported as RGK-150
                 _engine = e
         return None if isinstance(_engine, Exception) else _engine
+
+
+def doc_lint(text: str, file: str, kind: str) -> list[dict]:
+    """The RCH-2093 problems of one file's text, asked of the bundle (the compiler's own rule: no copy of it here); none when the bundle
+    is not available, which RGK-150 reports for a check. Each carries ``file`` as the kit's problems do."""
+    eng = engine()
+    if eng is None:
+        return []
+    with _elock:
+        return [{**p, "file": file} for p in eng.doc_lint(text, file, kind, "warning")]
 
 
 def _index(text: str) -> dict[str, yaml.Node]:
@@ -209,9 +219,9 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
                 probs.add("RGK-112", f"table '{t}' has no column '{m.group(2)}'", p, expected=sorted(cols_of[t]))
     if count > s.max_panels:
         probs.add("RGK-103", f"{count} panels; at most {s.max_panels}: split the board or use fewer fragments", "/panels")
-    for d in doclint.check(text, "sutra.yaml", "sutra"):
-        if d.path in ("/doc", "/doc/summary", "/doc/description"):
-            probs.items.append({**d.to_json(), "severity": "warning"})
+    for d in doc_lint(text, "sutra.yaml", "sutra"):
+        if d["path"] in ("/doc", "/doc/summary", "/doc/description"):
+            probs.items.append({**d, "severity": "warning"})
     return plan
 
 

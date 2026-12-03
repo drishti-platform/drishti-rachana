@@ -116,6 +116,12 @@ public final class ToolsMain {
         return Cases.run(Cases::live, request);
     }
 
+    /** The doc block lint (RCH-2093) of one file's text: {@code {text, file?, severity?, kind?}} answered {@code {problems}} (Cases.docLint). */
+    @JSExport
+    public static String docLint(String request) {
+        return Cases.run(Cases::docLint, request);
+    }
+
     @JSExport
     public static String viewModelSchema() {
         return Json.write(ViewModelSchema.build());

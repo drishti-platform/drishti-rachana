@@ -394,6 +394,35 @@ public final class Cases {
         sb.append(",\"schema\":").append(spec == null ? "null" : com.ash.rachana.parse.Json.write(spec.schema())).append('}');
     }
 
+    /**
+     * The doc block lint (RCH-2093, SPEC 2.9) of one file's text, {@code {text, file?, severity?, kind?}} (kind: fragment or sutra, found
+     * from the text when absent; severity: warning by default) answered {@code {problems: [...]}}, each with its JSON Pointer and range.
+     * Not a conformance kind: the tools bundle's {@code docLint}, which the GenUI kit calls.
+     */
+    public static void docLint(Map<String, Object> c, StringBuilder sb) {
+        String file = c.get("file") == null ? "case.sutra.yaml" : text(c.get("file"));
+        String severity = c.get("severity") == null ? null : text(c.get("severity"));
+        String kind = c.get("kind") == null ? null : text(c.get("kind"));
+        List<com.ash.rachana.SutraProblem> ps;
+        if (kind == null) {
+            ps = com.ash.rachana.parse.DocBlockLint.check(text(c.get("text")), file, severity);
+        } else {
+            ps = new ArrayList<>();
+            try {
+                var root = new com.ash.rachana.parse.PositionalYamlReader().read(text(c.get("text")).replace("%{", "pXq{"));
+                if (root != null && root.isMap()) {
+                    ps = com.ash.rachana.parse.DocBlockLint.check(root, "fragment".equals(kind)
+                            ? com.ash.rachana.parse.DocBlockLint.Kind.FRAGMENT : com.ash.rachana.parse.DocBlockLint.Kind.SUTRA, file, severity);
+                }
+            } catch (RuntimeException e) {
+                // the compiler reports the text (RCH-2001)
+            }
+        }
+        sb.append("{\"problems\":");
+        problems(c, ps, file, sb);
+        sb.append('}');
+    }
+
     static void problems(Map<String, Object> c, List<com.ash.rachana.SutraProblem> ps, StringBuilder sb) {
         problems(c, ps, null, sb);
     }

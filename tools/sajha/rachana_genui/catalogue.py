@@ -22,7 +22,6 @@ from typing import Any, Iterable, Optional
 
 import yaml
 
-from . import doclint
 
 FRAGMENT_FILE = re.compile(r"^fragments/([a-z][a-z0-9-]{1,63})\.v([0-9]+)\.fragment\.yaml$")
 WORD = re.compile(r"[a-z0-9&]+")
@@ -169,6 +168,7 @@ class Catalogue:
     """The entries of a set of libraries. Built once per set of library hashes; thread-safe to read."""
 
     def __init__(self, libraries: list[dict]):
+        from . import checker                          # the bundle's doc block lint lives there (checker imports this module)
         self.libraries = {l["name"]: l for l in libraries}
         self.entries: dict[str, Entry] = {}
         self.problems: list[dict] = []
@@ -177,8 +177,7 @@ class Catalogue:
                 m = FRAGMENT_FILE.match(path)
                 if not m:
                     continue
-                for p in doclint.check(text, f"{lib['name']}/{path}", "fragment"):
-                    self.problems.append(p.to_json())
+                self.problems.extend(checker.doc_lint(text, f"{lib['name']}/{path}", "fragment"))
                 d = yaml.safe_load(text.replace("%{", "_{")) or {}
                 doc = d.get("doc") or {}
                 e = Entry(id=f"{lib['name']}/{m.group(1)}@{m.group(2)}", library=lib["name"], library_version=lib.get("version", ""),

@@ -113,6 +113,20 @@ class Rachana:
             req["files"] = files                       # the libraries: ``rachana_libs/<library>/<path>`` to text
         return self._call("check", req)
 
+    def doc_lint(self, text: str, file: str = "case.sutra.yaml", kind: str | None = None, severity: str | None = None) -> list[dict[str, Any]]:
+        """The doc block lint (RCH-2093, SPEC 2.9) of one file's text, the compiler's own rule (``DocBlockLint``): a ``doc:`` block missing
+        or too thin to choose and use a Sutra or fragment from. ``kind`` is ``fragment`` or ``sutra`` (found from the text when not given);
+        ``severity`` is ``warning`` unless given. Each problem has its code, severity, message, JSON Pointer ``path`` and ``range``."""
+        req: dict[str, Any] = {"text": text, "file": file}
+        if kind:
+            req["kind"] = kind
+        if severity:
+            req["severity"] = severity
+        out = self._call("docLint", req)
+        if "error" in out:
+            raise RuntimeError(out["error"])
+        return out["problems"]
+
     def format(self, value: Any, format: str | None = None) -> dict[str, Any]:
         request: dict[str, Any] = {"value": value}
         if format:
