@@ -64,7 +64,7 @@ def use_block(use: dict, extra: dict) -> str:
 
 def compose(uses: dict[str, dict]) -> str:
     return (
-        "rachana: 1.2\n"
+        "rachana: 1.3\n"
         "sutra: risk-mashup\n"
         "version: 1\n"
         "doc:\n"

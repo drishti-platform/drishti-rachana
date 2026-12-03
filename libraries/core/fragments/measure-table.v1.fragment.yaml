@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.2
+rachana: 1.3
 fragment: measure-table
 version: 1
 doc:
@@ -12,6 +12,7 @@ doc:
   tags: [table, measure, change]
   use-when:
     - A short list of names with one measure and an optional signed change is compared.
+    - The question asks what changed since yesterday, by name.
   avoid-when:
     - "More than two measures are needed: use core/data-table."
     - "The measure is ranked visually: use core/ranked-bars."
@@ -21,7 +22,7 @@ doc:
     sample-row: { name: Rates Desk, first: 1250000, second: -42000 }
   example: { use: core/measure-table@1, with: { title: By region, rows: { from: "$.by_region", columns: { name: REGION, first: REVENUE, second: GROWTH } }, name-label: Region, first-label: Revenue, second-label: Growth, second-fmt: pct2 } }
   see-also: [core/data-table, core/ranked-bars]
-  keywords: [table, measure, change, comparison, simple]
+  keywords: [table, measure, change, changed, since yesterday, difference, movement, versus, comparison, simple]
 params:
   rows:
     type: table

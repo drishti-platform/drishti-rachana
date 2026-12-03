@@ -13,7 +13,7 @@ code (no script, HTML, CSS or handlers: the grammar has no place for them) and n
 compiles it again and paints it with Drishti Elements. The agent composes, the kit checks, the page paints.
 
 ```yaml
-rachana: 1.2
+rachana: 1.3
 sutra: risk-mashup
 version: 1
 doc:
@@ -68,7 +68,8 @@ is written in its own column names, you map yours onto them. The compiler rename
 
 | Code | Meaning | The fix |
 |---|---|---|
-| `RGK-112` | a column the table does not have | use one of `expected` |
+| `RGK-112` | a column the table does not have (also one a `sort(...)` or filter source reads) | use one of `expected` |
+| `RGK-113` | `$.name` that no `data:` entry declares (also inside `sort(...)` or a filter source) | declare it under `data:` or use a declared name |
 | `RGK-111` | a table that was not offered | use one of `expected`, or offer the table |
 | `RGK-121` | a fragment the catalogue does not have | search again; `expected` lists near names |
 | `RGK-120` | a library not in `libraries:` (or not allowed) | add `<library>@<major>` |

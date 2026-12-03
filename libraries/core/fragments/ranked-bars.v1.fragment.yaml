@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.2
+rachana: 1.3
 fragment: ranked-bars
 version: 1
 doc:
@@ -12,6 +12,7 @@ doc:
   tags: [bars, ranking, breakdown]
   use-when:
     - "Named items are ranked by one measure (top desks, top counterparties)."
+    - "The question asks which items are biggest, largest, longest or highest on one measure."
   avoid-when:
     - "The parts make up a whole and shares matter: use core/donut-breakdown."
     - "The values are P&L with signs: use finance/pnl-attribution-bars."
@@ -21,7 +22,7 @@ doc:
     sample-row: { label: Rates, value: 1250000 }
   example: { use: core/ranked-bars@1, with: { title: Revenue by region, rows: { from: "$.sales", columns: { label: REGION, value: REVENUE } } } }
   see-also: [finance/pnl-attribution-bars, core/donut-breakdown, core/data-table]
-  keywords: [bars, ranking, top n, by, compare]
+  keywords: [bars, ranking, top n, biggest, largest, longest, highest, most, least, rank, compare, by]
 params:
   rows:
     type: table

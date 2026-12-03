@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** LiveTables.screen (LIVE_TABLES 2.2, LT-12): the Sutra a declaration gives compiles against the bundled core library at 1.2. */
+/** LiveTables.screen (LIVE_TABLES 2.2, LT-12): the Sutra a declaration gives compiles against the bundled core library at 1.3. */
 class LiveScreensTest {
 
     private static final String BLOTTER = """
@@ -82,7 +82,7 @@ class LiveScreensTest {
 
     private static String view(String sutraText) throws Exception {
         Path libs = Path.of(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize().resolve("libraries");
-        Rachana rachana = Rachana.core().language("1.2").libraries(LibrarySet.of(LibraryResolver.folder(libs)));
+        Rachana rachana = Rachana.core().language("1.3").libraries(LibrarySet.of(LibraryResolver.folder(libs)));
         Sutra sutra = rachana.parser().parse(sutraText, "screen.sutra.yaml", "screen");
         assertEquals(java.util.List.of(), sutra.advisories(), sutraText);
         return ViewJson.write(new LiveScreen(rachana, sutra, LocalDate.of(2026, 11, 21), null, Map.of()).view());

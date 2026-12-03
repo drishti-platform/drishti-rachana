@@ -133,6 +133,7 @@ class Entry:
     library_version: str
     name: str
     major: int
+    level: str
     file: str
     doc: dict
     params: dict
@@ -156,8 +157,8 @@ class Entry:
         return {"tables": tables, "values": values}
 
     def summary_json(self) -> dict:
-        return {"id": self.id, "library": self.library, "name": self.name, "major": self.major, "doc": self.doc,
-                "shape": self.shape()}
+        return {"id": self.id, "library": self.library, "name": self.name, "major": self.major, "level": self.level,
+                "doc": self.doc, "shape": self.shape()}
 
     def full_json(self) -> dict:
         return {**self.summary_json(), "library_version": self.library_version, "file": self.file, "params": self.params,
@@ -181,7 +182,7 @@ class Catalogue:
                 d = yaml.safe_load(text.replace("%{", "_{")) or {}
                 doc = d.get("doc") or {}
                 e = Entry(id=f"{lib['name']}/{m.group(1)}@{m.group(2)}", library=lib["name"], library_version=lib.get("version", ""),
-                          name=m.group(1), major=int(m.group(2)), file=path, doc=doc, params=d.get("params") or {},
+                          name=m.group(1), major=int(m.group(2)), level=str(d.get("rachana") or ""), file=path, doc=doc, params=d.get("params") or {},
                           slots=d.get("slots") or {}, emits=d.get("emits") or [],
                           text={"name": _tokens(m.group(1).replace("-", " ")), "keywords": _tokens(doc.get("keywords")),
                                 "summary": _tokens(doc.get("summary")), "use-when": _tokens(doc.get("use-when")),

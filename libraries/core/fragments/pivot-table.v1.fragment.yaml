@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.2
+rachana: 1.3
 fragment: pivot-table
 version: 1
 doc:
@@ -12,6 +12,7 @@ doc:
   tags: [pivot, cross-tab, heat]
   use-when:
     - "One measure is cross-tabulated by a field down the side and a field across the top, with totals."
+    - "The question asks for one measure as a heat map or grid across two fields, such as samples by genes."
   avoid-when:
     - "The grouping is a nested hierarchy: use core/drill-table."
     - "The cells are scenario P&L: use finance/scenario-matrix."
@@ -23,7 +24,7 @@ doc:
     - { function: choice, of: measure, in-words: "the parameter agg picks sum, avg, min, max or count of the measure per cell and in the totals" }
   example: { use: core/pivot-table@1, with: { title: Revenue, rows: "$.sales", by: REGION, across: QUARTER, value: REVENUE, heat: true } }
   see-also: [core/drill-table, finance/scenario-matrix, finance/sensitivity-heatmap]
-  keywords: [pivot, cross tab, matrix, totals, heat]
+  keywords: [pivot, cross tab, matrix, totals, heat, heat map, heatmap, grid, by sample, by region]
 params:
   rows:
     type: table

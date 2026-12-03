@@ -17,7 +17,7 @@ doc:
     - "A problem needs a decision on a change: use ops/approval-queue."
   data:
     table: rows
-    in-words: "One row per problem: a severity (high, medium or low), what is wrong, optionally what it is about, since when and how often."
+    in-words: "One row per problem: a severity (critical, high, medium or low), what is wrong, optionally what it is about, since when and how often."
     sample-row: { severity: high, summary: Reconcile failed twice, subject: Nightly load, since: "2026-01-14", count: 2 }
   example: { use: ops/problem-list@1, with: { rows: { from: "$.problems", columns: { severity: LEVEL, summary: TEXT, subject: SUBJECT, since: SINCE, count: HITS } } } }
   see-also: [ops/health-board, core/exceptions-list]
@@ -28,7 +28,7 @@ params:
     required: true
     doc: One row per problem
     columns:
-      severity: { type: text, doc: "high, medium or low" }
+      severity: { type: text, doc: "critical, high, medium or low" }
       summary: { type: text, doc: "What is wrong, in one sentence" }
       subject: { type: text, optional: true, doc: "What it is about" }
       since: { type: datetime, optional: true, doc: "Since when" }
@@ -41,8 +41,8 @@ panels:
   - id: list
     kind: table
     title: "${arg.title} (${size(arg.rows)})"
-    rows: "map(sort(arg.rows, if(@.severity == 'high', 0, if(@.severity == 'medium', 1, 2))), {severity: @.severity, summary: @.summary, subject: @.subject, since: @.since, count: @.count})"
-    highlight: "@.severity == 'high'"
+    rows: "map(sort(arg.rows, if(@.severity == 'critical', 0, if(@.severity == 'high', 1, if(@.severity == 'medium', 2, 3)))), {severity: @.severity, summary: @.summary, subject: @.subject, since: @.since, count: @.count})"
+    highlight: "@.severity == 'critical' || @.severity == 'high'"
     empty: arg.empty
     columns:
       - { label: Severity, bind: "@.severity" }

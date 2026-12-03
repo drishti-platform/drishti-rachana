@@ -43,7 +43,7 @@ panels:
     kind: table
     title: "${arg.title} (${size(arg.rows)})"
     rows: "map(arg.rows, {hash: @.hash, subject: @.subject, requester: @.requester, since: @.since, risk: @.risk})"
-    highlight: "@.risk == 'high'"
+    highlight: "@.risk == 'critical' || @.risk == 'high'"
     empty: arg.empty
     columns:
       - { label: Change, bind: "@.subject" }

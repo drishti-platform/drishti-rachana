@@ -31,7 +31,7 @@ class CoreFragmentParamsTest {
 
     private static String view(String sutra) throws Exception {
         Path repo = Paths.get(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize();
-        Rachana rachana = Rachana.core().language("1.2").libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
+        Rachana rachana = Rachana.core().language("1.3").libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
         Sutra parsed = rachana.parser().parse(sutra, "t.sutra.yaml", "library");
         assertEquals(List.of(), new SutraExpressions(rachana.compiler()).check(parsed));
         assertEquals(List.of(), parsed.advisories());
@@ -39,7 +39,7 @@ class CoreFragmentParamsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.2
+            rachana: 1.3
             sutra: params-test
             version: 1
             libraries: [core@1]

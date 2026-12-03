@@ -112,7 +112,7 @@ class LibrariesCheckTest {
         Path dir = root.resolve(name);
         Files.createDirectories(dir.resolve("fragments"));
         Files.writeString(dir.resolve(name + ".rachana-lib.yaml"), MainTest.MANIFEST.replace("library: demo", "library: " + name));
-        Files.writeString(dir.resolve("fragments/figure.v1.fragment.yaml"), MainTest.FIGURE);
+        Files.writeString(dir.resolve("fragments/figure.v1.fragment.yaml"), MainTest.FIGURE.replace("rachana: 1.2", "rachana: 1.3"));   // beside core, at core's level
         Files.writeString(dir.resolve("LICENSE"), licence);
         assertEquals(0, Main.run(new String[] {"lib", "build", dir.toString()}));
         return dir;
@@ -129,7 +129,7 @@ class LibrariesCheckTest {
         LibraryResolver all = LibraryResolver.first(List.of(LibraryResolver.folder(repo.resolve("libraries")),
                 LibraryResolver.folder(folders), LibraryResolver.archives(tmp.resolve("rlibs"))));
         String sutra = """
-                rachana: 1.2
+                rachana: 1.3
                 sutra: mixed
                 version: 1
                 libraries: [core@1, extfolder@1, extpack@1]
@@ -146,7 +146,7 @@ class LibrariesCheckTest {
                     as: other
                     with: { value: "sum($.sales, 'REVENUE_USD')" }
                 """;
-        Rachana rachana = Rachana.core().language("1.2").libraries(LibrarySet.of(all));
+        Rachana rachana = Rachana.core().language("1.3").libraries(LibrarySet.of(all));
         Sutra parsed = rachana.parser().parse(sutra, "mixed.sutra.yaml", "library");
         assertEquals(List.of(), new SutraExpressions(rachana.compiler()).check(parsed));
         assertEquals(List.of(), parsed.advisories());

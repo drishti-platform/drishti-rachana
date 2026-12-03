@@ -4,7 +4,7 @@ library: core
 version: 1.3.0
 summary: Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
 fragments: 41
-language: "1.2"
+language: "1.3"
 licence: proprietary (see LICENSE)
 ---
 

@@ -32,7 +32,7 @@ class CoreScreenFragmentsTest {
 
     private static String view(String panels) throws Exception {
         Path repo = Paths.get(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize();
-        Rachana rachana = Rachana.core().language("1.2").libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
+        Rachana rachana = Rachana.core().language("1.3").libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
         Sutra parsed = rachana.parser().parse(HEAD + panels, "t.sutra.yaml", "library");
         assertEquals(List.of(), new SutraExpressions(rachana.compiler()).check(parsed));
         assertEquals(List.of(), parsed.advisories());
@@ -40,7 +40,7 @@ class CoreScreenFragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.2
+            rachana: 1.3
             sutra: screen-fragments-test
             version: 1
             libraries: [core@1]

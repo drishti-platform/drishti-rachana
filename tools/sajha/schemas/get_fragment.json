@@ -123,6 +123,10 @@
       "major": {
         "type": "integer"
       },
+      "level": {
+        "type": "string",
+        "description": "The language level the fragment is written for; a Sutra uses fragments of its own level only, so write rachana: <level> (RCH-2008)"
+      },
       "library_version": {
         "type": "string"
       },
