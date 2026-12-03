@@ -91,13 +91,13 @@ def test_text_figure_panels_reads_and_outcome_assertions():
 # ---- compose and the mock -----------------------------------------------------------------------------------------------------------
 def test_compose_reads_the_level_marker_the_libraries_and_quotes_the_title():
     t = {"id": "demo-task", "ask": "Show what's \"best\" by desk, biggest first.", "domain": "x", "tables": [{"name": "firm", "record": True}, "rows"]}
-    text = ev.compose(t, "# rachana: 1.3\n- { use: ops/problem-list@1, with: {} }\n- { use: core/note@1, with: {} }\n")
+    text = ev.compose(t, "# rachana: 1.2\n- { use: ops/problem-list@1, with: {} }\n- { use: core/note@1, with: {} }\n")
     import yaml
     doc = yaml.safe_load(text)
-    assert doc["rachana"] == 1.3 and doc["libraries"] == ["core@1", "ops@1"] and doc["sutra"] == "demo-task"
+    assert doc["rachana"] == 1.2 and doc["libraries"] == ["core@1", "ops@1"] and doc["sutra"] == "demo-task"
     assert doc["data"] == {"firm": {"table": "firm", "as": "record"}, "rows": {"table": "rows"}}
     assert "\"" not in doc["title"]["id"] and "'" not in doc["title"]["id"][1:-1] and len(doc["panels"]) == 2
-    assert yaml.safe_load(ev.compose(t, "- { use: core/note@1, with: {} }\n"))["rachana"] == 1.2
+    assert yaml.safe_load(ev.compose(t, "- { use: core/note@1, with: {} }\n"))["rachana"] == 1.3
 
 
 def test_the_mock_plays_the_task_s_drafts_or_declines():
@@ -129,10 +129,15 @@ def test_three_invalid_drafts_end_at_the_floor_and_the_task_does_not_pass(harnes
 
 
 @needs_engine
-def test_a_valid_draft_that_reads_a_missing_column_inside_an_expression_is_a_finding_not_a_pass(harness):
+def test_a_wrong_column_inside_a_sort_source_is_caught_and_repaired(harness):
     r = harness.run_task(ev.load_tasks(only=["var-by-desk-ranked"])[0], ev.MockModel())
-    assert r["attempts"][0]["ok"] is True                  # check_sutra does not look inside sort(...): the board is empty, which the assertions see
-    assert not r["pass"] and any("0 items" in a["detail"] for a in r["assertions"])
+    assert [a["ok"] for a in r["attempts"]] == [False, True] and r["attempts"][0]["codes"] == ["RGK-112"] and r["pass"]
+
+
+@needs_engine
+def test_a_draft_reading_an_undeclared_table_is_refused_not_passed_as_an_empty_board(harness):
+    r = harness.run_task(ev.load_tasks(only=["latest-news"])[0], ev.MockModel())
+    assert r["attempts"][0]["codes"] == ["RGK-113"] and r["attempts"][1]["ok"] and r["pass"]
 
 
 # ---- record and replay --------------------------------------------------------------------------------------------------------------

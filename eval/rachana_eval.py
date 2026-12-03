@@ -128,7 +128,7 @@ def shapes_of(task: dict) -> dict:
 # ---- the Sutra a draft stands in ----------------------------------------------------------------------------------------------------
 def compose(task: dict, panels: str) -> str:
     """The Sutra for a draft: the header an agent writes (doc, libraries, title, data) and the model's panels text."""
-    level = (re.match(r"#\s*rachana:\s*([0-9.]+)", panels) or [None, "1.2"])[1]       # a draft may open with "# rachana: 1.3"
+    level = (re.match(r"#\s*rachana:\s*([0-9.]+)", panels) or [None, "1.3"])[1]       # the level of every library; a draft may open with "# rachana: 1.2" to say otherwise
     panels = re.sub(r"^#\s*rachana:.*\n", "", panels)
     libs = sorted({m.group(1) for m in re.finditer(r"use:\s*([a-z][a-z0-9-]*)/", panels)})
     header = {"rachana": float(level), "sutra": task["id"], "version": 1,

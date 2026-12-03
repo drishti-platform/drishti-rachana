@@ -181,6 +181,8 @@ tasks:
     mock:
       attempts:
         - |
+          - { use: finance/pnl-history@1, with: { rows: { from: "$.pnl_daily", columns: { date: BIZ_DATE, pnl: PNL } }, title: Daily P&L, fmt: amount0 } }
+        - |
           - { use: finance/pnl-history@1, with: { rows: { from: "$.pnl_daily", columns: { date: BIZ_DATE, pnl: PNL_USD } }, title: Daily P&L, fmt: amount0 } }
     expect:
       - { panel: { kind: line } }
