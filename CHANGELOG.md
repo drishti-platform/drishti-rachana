@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.4.1 (2026-12-03)
+
+- **The Drishti backend of the GenUI kit no longer lets a model choose the request path (gate finding M6)**: `table`, fragment `id` and `board` are checked against their allowed shape (names `^[A-Za-z0-9_.-]{1,128}$` without `..`, boards `^[A-Za-z0-9_-]{8,64}$`, fragment ids `[library/]name[@n]`) and percent-encoded as one segment; anything else is refused locally with `RGK-182` before any request (`..`, `/`, encoded slashes, absolute URLs, query and fragment characters). The three tool schemas carry the same patterns. The HTTP opener follows no redirect (urllib would resend `Authorization` to another host), and a non-https `drishti.url` is refused with `RGK-183` unless it is loopback. The kit already sends `note` on publish; the server side of it is Drishti's.
+
 ## 1.4.0 (2026-12-03)
 
 **Breaking for Sutras written at level 1.2 that use `core@` or `finance@` fragments: move them to `rachana: 1.3` (see Migration).** The language itself is unchanged; 1.3 only adds names.

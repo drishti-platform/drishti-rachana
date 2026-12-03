@@ -19,6 +19,7 @@ class FakeDrishti:
     def __init__(self):
         self.requests: list[dict] = []
         self.boards: dict[str, dict] = {}
+        self.redirect_to = ""               # answer every request with a 302 to this URL
         self.plain_errors = False           # answer refusals as {"error": "<text>"}, as a sign-in filter or a proxy does
         fake = self
 
@@ -39,6 +40,11 @@ class FakeDrishti:
                 body = json.loads(self.rfile.read(n)) if n else None
                 path = self.path.split("?")[0]
                 fake.requests.append({"method": method, "path": self.path, "auth": self.headers.get("Authorization", ""), "body": body})
+                if fake.redirect_to:
+                    self.send_response(302)
+                    self.send_header("Location", fake.redirect_to)
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
                 if self.headers.get("Authorization") != "Bearer " + SHAPES["token"]:
                     return self._send(401, {"error": "Unauthorized"} if fake.plain_errors else SHAPES["errors"]["unauthorised"])
                 code, out = fake.route(method, path, body)
@@ -83,7 +89,7 @@ class FakeDrishti:
             if "USED_USD" not in (body or {}).get("sutra", ""):
                 return 422, s["errors"]["unchecked"]       # re-checked on the server every time
             if method == "POST":
-                bid, version = "b%d" % (len(self.boards) + 1), 1
+                bid, version = "board%03d" % (len(self.boards) + 1), 1
             else:
                 bid = path.rsplit("/", 1)[1]
                 if bid not in self.boards:

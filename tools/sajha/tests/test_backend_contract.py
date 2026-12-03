@@ -192,8 +192,53 @@ def test_drishti_trusts_no_check_token_the_server_checks_again(dr):
 
 def test_publish_to_an_unknown_board_is_an_error_answer(dr):
     tools, _ = dr
-    out = tools["publish_ui"].execute({"sutra": SUTRA, "check_token": "x", "board": "nope"})
+    out = tools["publish_ui"].execute({"sutra": SUTRA, "check_token": "x", "board": "nope-board"})
     assert out["published"] is False and out["error"]["code"] == "DRS-404"
+
+
+BAD = ["..", "../..", "../../tables", "a/b", "a%2Fb", "%2e%2e", "http://evil.example/x", "//evil.example", "x?y=1", "x#f", "a b", "", "x" * 200]
+
+
+@pytest.mark.parametrize("bad", BAD)
+def test_model_chosen_names_never_reach_the_path_describe(dr, bad):
+    tools, fake = dr
+    r = tools["describe_data"].execute({"table": bad})
+    if bad:
+        assert r["tables"] == [] and r["error"]["code"] == "RGK-182"
+        assert not fake.requests
+    else:
+        assert [q["path"] for q in fake.requests] == ["/api/v1/genui/tables"]
+
+
+@pytest.mark.parametrize("bad", [b for b in BAD if b and b != "a/b"] + ["finance/..", "../limit-table", "finance/limit-table/x", "finance/limit%2Ftable", "Finance/x"])
+def test_model_chosen_names_never_reach_the_path_get(dr, bad):
+    tools, fake = dr
+    r = tools["get_fragment"].execute({"id": bad})
+    assert r["found"] is False and r["error"]["code"] == "RGK-182" and not fake.requests
+
+
+@pytest.mark.parametrize("bad", [b for b in BAD if b] + ["short", "b/../x12345678"])
+def test_model_chosen_names_never_reach_the_path_publish(dr, bad):
+    tools, fake = dr
+    r = tools["publish_ui"].execute({"sutra": SUTRA, "check_token": "x", "board": bad})
+    assert r["published"] is False and r["error"]["code"] == "RGK-182" and not fake.requests
+
+
+def test_good_names_are_sent_as_one_encoded_segment(dr):
+    tools, fake = dr
+    tools["describe_data"].execute({"table": "limit_use"})
+    tools["get_fragment"].execute({"id": "finance/limit-table@1"})
+    assert [q["path"] for q in fake.requests] == ["/api/v1/genui/tables/limit_use", "/api/v1/genui/fragments/finance/limit-table"]
+
+
+def test_plain_http_to_a_remote_host_is_refused_and_redirects_are_not_followed(kit, tools, fake, monkeypatch):
+    kit.backend, kit.drishti_url = "drishti", "http://drishti.example.com"
+    monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", TOKEN)
+    assert tools["describe_data"].execute({})["error"]["code"] == "RGK-183"
+    kit.drishti_url = fake.url
+    fake.redirect_to = "http://evil.example/steal"
+    r = tools["describe_data"].execute({})
+    assert r["error"]["code"].startswith("DRS-30") and [q["path"] for q in fake.requests] == ["/api/v1/genui/tables"]
 
 
 def test_the_settings_name_the_backend_and_the_server():

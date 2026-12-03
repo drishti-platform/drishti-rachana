@@ -19,7 +19,8 @@
       },
       "table": {
         "type": "string",
-        "description": "one table by name, for its full column list"
+        "description": "one table by name, for its full column list",
+        "pattern": "^(?!\\.\\.)[A-Za-z0-9_.-]{1,128}$"
       },
       "domain": {
         "type": "string"

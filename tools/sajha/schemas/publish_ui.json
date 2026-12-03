@@ -76,7 +76,8 @@
       "board": {
         "type": "string",
         "maxLength": 64,
-        "description": "Update this board (its open pages follow)"
+        "description": "Update this board (its open pages follow)",
+        "pattern": "^[A-Za-z0-9_-]{8,64}$"
       },
       "note": {
         "type": "string",

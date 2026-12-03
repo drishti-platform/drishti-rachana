@@ -1,6 +1,6 @@
 {
   "name": "drishti-rachana",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "The browser and Node runtime: the compiler built from the Java reference (TeaVM, no hand-written logic), the facade, <rachana-view>, the tables of a view over Elements' rdpSource and the desktop bridge",
   "license": "SEE LICENSE IN ../../../LICENSE",

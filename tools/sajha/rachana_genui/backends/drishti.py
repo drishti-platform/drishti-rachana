@@ -9,8 +9,10 @@ provider the host registers (set_token_provider: inside SAJHA, the caller's conn
 D6: rows written by a model are refused here (every figure on a Drishti board comes from Drishti); tables are Drishti's, by name."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -33,6 +35,42 @@ def _token() -> str:
     return ((_provider() if _provider else "") or os.environ.get("RACHANA_GENUI_DRISHTI_TOKEN", "")).strip()
 
 
+_NAME = re.compile(r"^(?!\.\.)[A-Za-z0-9_.-]{1,128}$")                    # a table or a fragment name: no slash, no "..", one segment
+_BOARD = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+_FRAG_ID = re.compile(r"^(?:[a-z][a-z0-9-]*/)?[a-z][a-z0-9_-]*(?:@[0-9]+)?$")
+
+
+def _seg(value: Any, pattern: "re.Pattern[str]", what: str) -> str:
+    """One path segment from model input: it must have the allowed shape (else ValueError, before any request), and is encoded whole."""
+    v = value if isinstance(value, str) else ""
+    if not pattern.match(v) or v in (".", "..") or ".." in v.split("/"):
+        raise ValueError(what)
+    return urllib.parse.quote(v, safe="")
+
+
+def _refused(what: str) -> Dict[str, Any]:
+    return _err("RGK-182", f"{what} is not a valid name here (letters, digits, - _ . only, one segment); nothing was sent")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):                         # urllib would resend Authorization to another host: follow nothing
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _safe_url(url: str) -> bool:
+    u = urllib.parse.urlsplit(url)
+    if u.scheme == "https":
+        return True
+    host = u.hostname or ""
+    try:
+        return u.scheme == "http" and (host == "localhost" or ipaddress.ip_address(host).is_loopback)
+    except ValueError:
+        return False
+
+
 def _err(code: str, message: str) -> Dict[str, Any]:
     return {"error": {"code": code, "message": message}}
 
@@ -48,12 +86,14 @@ class DrishtiBackend:
             return 0, _err("RGK-180", "the Drishti backend needs the setting drishti.url (RACHANA_GENUI_DRISHTI_URL)")
         if not token:
             return 0, _err("RGK-180", "no Drishti token: set RACHANA_GENUI_DRISHTI_TOKEN to your personal token (scope read + genui:use)")
+        if not _safe_url(s.drishti_url):
+            return 0, _err("RGK-183", "drishti.url must be https (plain http only for localhost): the token is never sent in clear")
         req = urllib.request.Request(s.drishti_url.rstrip("/") + path, method=method,
                                      data=None if body is None else json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + token, "Accept": "application/json",
                                               "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=s.drishti_timeout) as r:
+            with _OPENER.open(req, timeout=s.drishti_timeout) as r:
                 return r.status, json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as e:
             try:
@@ -78,6 +118,8 @@ class DrishtiBackend:
 
     def get(self, a):
         ref = str(a["id"])
+        if len(ref) > 140 or not _FRAG_ID.match(ref):
+            return {"found": False, "id": ref[:140], "nearest": [], **_refused("the fragment id")}
         lib, _, rest = ref.partition("/")
         if not rest:                                               # a bare name: ask the server which library has it
             code, found = self._call("POST", PREFIX + "/fragments/search", {"query": ref, "limit": 25})
@@ -86,7 +128,11 @@ class DrishtiBackend:
                 return {"found": False, "id": ref, "nearest": [r["id"] for r in found.get("results", [])][:5]} if code in (200, 404) else found
             lib, rest = hits[0]["library"], hits[0]["name"]
         name = rest.split("@")[0]
-        code, out = self._call("GET", f"{PREFIX}/fragments/{urllib.parse.quote(lib)}/{urllib.parse.quote(name)}")
+        try:
+            path = f"{PREFIX}/fragments/{_seg(lib, _NAME, 'the library')}/{_seg(name, _NAME, 'the fragment name')}"
+        except ValueError as e:
+            return {"found": False, "id": ref, "nearest": [], **_refused(str(e))}
+        code, out = self._call("GET", path)
         audit.event("get", backend="drishti", fragment=ref, status=code)
         if code == 404:
             return {"found": False, "id": ref, "nearest": []}
@@ -106,7 +152,11 @@ class DrishtiBackend:
     def describe(self, a):
         table = a.get("table", "")
         if table:
-            code, out = self._call("GET", f"{PREFIX}/tables/{urllib.parse.quote(table)}")
+            try:
+                path = f"{PREFIX}/tables/{_seg(table, _NAME, 'the table')}"
+            except ValueError as e:
+                return {"tables": [], "more": False, **_refused(str(e))}
+            code, out = self._call("GET", path)
             if code == 404:
                 return {"tables": [], "more": False}
         else:
@@ -134,8 +184,11 @@ class DrishtiBackend:
                     "a board on Drishti reads Drishti tables by name: tool, protocol and row sources are not used (omit tables)"}}
         body = {k: a[k] for k in ("sutra", "title", "note") if a.get(k)}
         board = a.get("board")
-        code, out = self._call("PUT" if board else "POST",
-                               PREFIX + "/boards" + (f"/{urllib.parse.quote(board)}" if board else ""), body)
+        try:
+            tail = f"/{_seg(board, _BOARD, 'the board id')}" if board else ""
+        except ValueError as e:
+            return {"published": False, **_refused(str(e))}
+        code, out = self._call("PUT" if board else "POST", PREFIX + "/boards" + tail, body)
         audit.event("publish", backend="drishti", board=board or out.get("board", ""), status=code)
         if code in (200, 201) and "error" not in out:
             return {"published": True, **out}

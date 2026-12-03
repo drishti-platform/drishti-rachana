@@ -18,7 +18,8 @@
     "properties": {
       "id": {
         "type": "string",
-        "maxLength": 140
+        "maxLength": 140,
+        "pattern": "^(?:[a-z][a-z0-9-]*/)?[a-z][a-z0-9_-]*(?:@[0-9]+)?$"
       },
       "tables": {
         "type": "object",
