@@ -45,7 +45,7 @@ def load_tool(name):
 @pytest.fixture
 def tools():
     out = {}
-    for n in ("search_fragments", "get_fragment", "check_sutra", "publish_ui"):
+    for n in ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui"):
         mod = load_tool(n)
         cls = next(v for v in vars(mod).values() if isinstance(v, type) and getattr(v, "TOOL", "") == n)
         out[n] = cls({})

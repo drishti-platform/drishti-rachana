@@ -1,0 +1,146 @@
+{
+  "name": "describe_data",
+  "implementation": "describe_data.DescribeDataTool",
+  "description": "The tables this user may read: name, title, the contract in words, grain, columns with types and units, which columns are masked, a synthetic sample row, and `source` (what publish_ui takes for the table). Names and shapes only: never a row of data.\nReturns {tables: [...], more}; a table the user may not read does not appear (absent, not forbidden).\nInputs: query (words to find tables by), table (one table by name, for its full column list), domain, limit.\nExample: {\"query\": \"limits\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "words to find tables by (name, contract text, column names)"
+      },
+      "table": {
+        "type": "string",
+        "description": "one table by name, for its full column list"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20
+      }
+    },
+    "examples": [
+      {
+        "query": "limits"
+      },
+      {
+        "table": "limit_use"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "tables"
+    ],
+    "properties": {
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "columns"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "in-words": {
+              "type": "string"
+            },
+            "grain": {
+              "type": "string"
+            },
+            "live": {
+              "type": "boolean"
+            },
+            "dated": {
+              "type": "boolean"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "type"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "masked": {
+                    "type": "boolean"
+                  },
+                  "additive": {
+                    "type": "boolean"
+                  },
+                  "in-words": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "sample-row": {
+              "type": "object",
+              "description": "synthetic, from the contract; masked columns left out"
+            },
+            "source": {
+              "type": "object",
+              "description": "what publish_ui takes for this table, ready to paste"
+            }
+          }
+        }
+      },
+      "more": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

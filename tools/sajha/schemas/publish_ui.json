@@ -15,8 +15,7 @@
     "additionalProperties": false,
     "required": [
       "sutra",
-      "check_token",
-      "tables"
+      "check_token"
     ],
     "properties": {
       "sutra": {
@@ -67,7 +66,8 @@
               "description": "Rows you wrote yourself (labels, targets): never a tool's data"
             }
           }
-        }
+        },
+        "description": " standalone only: {tool|protocol|rows} per table. On the drishti backend omit it (tables are Drishti's, by name; rows written by a model are refused)."
       },
       "title": {
         "type": "string",
@@ -77,6 +77,11 @@
         "type": "string",
         "maxLength": 64,
         "description": "Update this board (its open pages follow)"
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 400,
+        "description": "the user's question in short, kept as evidence (drishti backend)"
       }
     }
   },

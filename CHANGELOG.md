@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased
+
+- **GenUI kit: two backends and `describe_data` (i9c lane GR1; `tools/sajha`, plugin 0.2.0)**: the kit's tools sit behind a `Backend` protocol (`rachana_genui/backends`); today's code moved unchanged in behaviour to `backends/standalone.py`; new `backends/drishti.py` speaks HTTP to a Drishti server's `/api/v1/genui` endpoint set with the user's own token (`RACHANA_GENUI_DRISHTI_TOKEN`, never a setting; no model inside; model-written rows refused, `RGK-173`). Settings `backend` (`standalone` | `drishti`) and `drishti.url`; fifth tool `describe_data` (names, types, masked flags, synthetic sample row; never data). `tests/test_backend_contract.py` runs one case file against both backends, Drishti as a fake HTTP server answering the recorded shapes in `tests/fixtures/drishti_shapes.json`.
+
 ## 1.3.0 (2026-12-01)
 
 - **Data Protocol v1 additions for large graphs and pick lists (RCH-014; words, step R0)**: `can` gains `sample`, `around` and `distinct`; a graph is two tables (`<name>.nodes`, `<name>.edges`) whose schema documents may carry `graph`; `sample` `{top, by, keep?}` answers every kept edge then the heaviest of the rest and carries `hidden` (the reader's own count of edges not sent); `around` `{node, hops?, dir?}` reads the neighbourhood (an unknown or hidden node: empty, 200); `distinct` `{col, limit?, search?, counts?}` lists values with `more`. Schemas `filter.json`, `page.json`, `schema.json`; Arrow metadata `rachana.hidden`, `rachana.more`; case words `graph-sample`, `distinct`. PROTOCOL 6.5, 6.6.

@@ -9,24 +9,12 @@ _KIT = str(Path(__file__).resolve().parents[1])          # tools/sajha: the rach
 if _KIT not in sys.path:
     sys.path.insert(0, _KIT)
 
-from rachana_genui import audit, catalogue  # noqa: E402
+from rachana_genui import backends  # noqa: E402
 from rachana_genui.base import KitTool  # noqa: E402
-from rachana_genui.settings import settings  # noqa: E402
 
 
-class SearchFragmentsTool(KitTool):
+class below(KitTool):
     TOOL = "search_fragments"
 
     def run(self, arguments):
-        s = settings()
-        cat = catalogue.load(s.libraries)
-        limit = min(int(arguments.get("limit") or s.search_limit), 25)
-        results = cat.search(arguments.get("query", ""), tables=arguments.get("tables") or None,
-                             category=arguments.get("category", ""), library=arguments.get("library", ""), limit=limit,
-                             allowed=s.allowed_libraries)
-        audit.event("search", query=arguments.get("query", ""), tables=sorted((arguments.get("tables") or {}).keys()),
-                    results=[r["id"] for r in results])
-        return {"results": results, "count": len(results),
-                "categories": sorted({e.doc.get("category", "") for e in cat.entries.values()} - {""}),
-                "hint": "get_fragment gives a fragment's whole interface; compose a Sutra with the 'use' of each result; then "
-                        "check_sutra"}
+        return backends.current().search(arguments)

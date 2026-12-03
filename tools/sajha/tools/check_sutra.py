@@ -9,7 +9,7 @@ _KIT = str(Path(__file__).resolve().parents[1])          # tools/sajha: the rach
 if _KIT not in sys.path:
     sys.path.insert(0, _KIT)
 
-from rachana_genui import checker  # noqa: E402
+from rachana_genui import backends  # noqa: E402
 from rachana_genui.base import KitTool  # noqa: E402
 
 
@@ -17,4 +17,4 @@ class CheckSutraTool(KitTool):
     TOOL = "check_sutra"
 
     def run(self, arguments):
-        return checker.check(arguments["sutra"], arguments.get("tables") or None)
+        return backends.current().check(arguments)

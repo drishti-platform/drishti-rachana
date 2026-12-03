@@ -1,12 +1,13 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Rachana GenUI kit for SAJHA
 
-Four MCP tools that let an agent build a **real, checked, live UI** for its user at runtime, from the Rachana fragment libraries:
+Five MCP tools (two backends: standalone, or a Drishti server; see GENUI_GUIDE 5a) that let an agent build a **real, checked, live UI** for its user at runtime, from the Rachana fragment libraries:
 
 | Tool | What it does |
 |---|---|
 | `search_fragments` | finds fragments by what the user asked **and** by the shape of the data in hand (column names and types, never rows); answers each fragment's documented contract and a ready `use:` mapped to your columns |
 | `get_fragment` | one fragment's whole interface: doc block, parameters with their columns, slots, events, source, an example Sutra on synthetic data |
+| `describe_data` | the tables the user may read: names, columns, types, masked flags, a synthetic sample row; never data |
 | `check_sutra` | the mandatory check: the kit's safety rules and the Rachana compiler; problems at exact positions with the expected names; a `check_token` when clean |
 | `publish_ui` | publishes the checked Sutra as a live **board**; the kit fetches the rows itself (as the user) from a data tool, or the page reads a Data Protocol host; rows never pass through the model |
 

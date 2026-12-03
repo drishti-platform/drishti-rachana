@@ -110,6 +110,20 @@ A system-prompt block that works:
 A board takes one hand-over for all its tables (one Data Protocol host, or all pushed). Constants the agent wrote (`{rows: [...]}`,
 at most 200) count as pushed.
 
+## 5a. Two backends: standalone or Drishti
+
+The same five tools (`search_fragments`, `get_fragment`, `describe_data`, `check_sutra`, `publish_ui`) answer the same shapes from either backend; the setting `backend` chooses (`RACHANA_GENUI_BACKEND`, or `"backend"` in the `RACHANA_GENUI_CONFIG` file).
+
+| | `standalone` (default) | `drishti` |
+|---|---|---|
+| For | your own Flask/FastAPI app or agent with its own data | work on Drishti's data |
+| Fragments, check, boards | the kit's libraries, checker and board server | the Drishti server's, as the user (`/api/v1/genui/...`) |
+| `describe_data` | tables your app registered with `rachana_genui.backends.standalone.register_table` | the tables the user may read; masked columns flagged, no value |
+| Rows | a data tool, a Data Protocol host, or up to 200 constants | **Drishti tables by name only**; a model's own rows are refused (`RGK-173`) |
+| Identity | SAJHA's caller | the user's own Drishti token |
+
+Settings for `drishti`: `drishti.url` (`RACHANA_GENUI_DRISHTI_URL`, the server's address) and the user's personal token (scope `read` + `genui:use`) in `RACHANA_GENUI_DRISHTI_TOKEN`; the token is never a setting. A host with its own sign-in registers `rachana_genui.backends.drishti.set_token_provider(fn)`. No token or no `drishti.url` answers `RGK-180`, an unreachable server `RGK-181`; Drishti's own refusals keep their codes. Drishti checks every Sutra again when it is published, so the `check_token` carries no trust there; `check_sutra` needs no `tables` (the server knows them). A board is then the user's own, opened on Drishti with sign-in.
+
 ## 5. The app developer: Python app and page
 
 **Inside SAJHA** nothing is to build: deploy the folder ([README](../README.md)), allow your data tools, and give the agent the four

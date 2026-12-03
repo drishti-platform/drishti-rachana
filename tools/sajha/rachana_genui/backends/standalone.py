@@ -1,0 +1,107 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+"""The standalone backend: today's code of the five tools, moved here unchanged in behaviour. Fragments from the Rachana libraries on
+disk, the kit's checker (rules + the compiler on V8), rows fetched by the kit from an allow-listed data tool (or a Data Protocol
+host), boards on the kit's own board server. describe_data answers the tables the application registered (register_table)."""
+from __future__ import annotations
+
+from typing import Any, Dict
+
+from .. import audit, boards, catalogue, checker, rows
+from ..settings import settings
+
+_TABLES: Dict[str, Dict[str, Any]] = {}
+
+
+def register_table(name: str, columns: list, in_words: str = "", title: str = "", source: Any = None) -> None:
+    """Declare a table's shape for describe_data: columns are {name, type, ...} dicts (names and types, never rows)."""
+    _TABLES[name] = {"name": name, "title": title or name, "in-words": in_words, "columns": [dict(c) for c in columns],
+                     "source": source if source is not None else {"table": name}}
+
+
+def unregister_table(name: str) -> None:
+    _TABLES.pop(name, None)
+
+
+class StandaloneBackend:
+    name = "standalone"
+
+    def search(self, arguments):
+        s = settings()
+        cat = catalogue.load(s.libraries)
+        limit = min(int(arguments.get("limit") or s.search_limit), 25)
+        results = cat.search(arguments.get("query", ""), tables=arguments.get("tables") or None,
+                             category=arguments.get("category", ""), library=arguments.get("library", ""), limit=limit,
+                             allowed=s.allowed_libraries)
+        audit.event("search", query=arguments.get("query", ""), tables=sorted((arguments.get("tables") or {}).keys()),
+                    results=[r["id"] for r in results])
+        return {"results": results, "count": len(results),
+                "categories": sorted({e.doc.get("category", "") for e in cat.entries.values()} - {""}),
+                "hint": "get_fragment gives a fragment's whole interface; compose a Sutra with the 'use' of each result; then "
+                        "check_sutra"}
+
+    def get(self, arguments):
+        s = settings()
+        cat = catalogue.load(s.libraries)
+        ref = str(arguments["id"])
+        e = cat.find(ref)
+        if e is None or (s.allowed_libraries and e.library not in s.allowed_libraries):
+            return {"found": False, "id": ref, "nearest": cat.nearest(ref)}
+        files = cat.libraries[e.library]["files"]
+        out = {"found": True, **e.full_json(), "use": cat.use_of(e, cat.fit(e, arguments["tables"]) if arguments.get("tables") else None),
+               "libraries_line": f"{e.library}@{e.major}"}
+        if arguments.get("include_source", True):
+            out["source"] = files.get(e.file, "")
+        example = files.get(f"examples/{e.name}.sutra.yaml")
+        if example and arguments.get("include_example", True):
+            out["example_sutra"] = example
+        audit.event("get", fragment=e.id)
+        return out
+
+    def describe(self, arguments):
+        s = settings()
+        table, query = arguments.get("table", ""), str(arguments.get("query", "")).lower().split()
+        limit = min(int(arguments.get("limit") or 20), 50)
+        out = []
+        for name, t in sorted(_TABLES.items()):
+            text = " ".join([name, t.get("title", ""), t.get("in-words", "")] + [c["name"] for c in t["columns"]]).lower()
+            if (table and name != table) or (query and not all(w in text for w in query)):
+                continue
+            out.append(dict(t))
+        audit.event("describe", query=arguments.get("query", ""), table=table, tables=[t["name"] for t in out[:limit]])
+        return {"tables": out[:limit], "more": len(out) > limit}
+
+    def check(self, arguments):
+        return checker.check(arguments["sutra"], arguments.get("tables") or None)
+
+    def publish(self, arguments):
+        s = settings()
+        sutra = arguments["sutra"]
+        if not checker.token_ok(sutra, arguments.get("check_token", "")):
+            return {"published": False, "error": {"code": "RGK-170", "message": "this exact Sutra has no passing check: call "
+                    "check_sutra and pass its check_token (any change to the text needs a new check)"}}
+        try:
+            tables, protocol = rows.resolve_all(arguments.get("tables") or {})
+        except rows.SourceError as e:
+            return {"published": False, "error": {"code": e.code, "message": str(e), "table": e.table}}
+        cat = catalogue.load(s.libraries)
+        # the check again, now against the columns the tables really have (a tool's answer may differ from what was described)
+        described = checker.describe_tables({n: t for n, t in tables.items() if "rows" in t})
+        verdict = checker.check(sutra, described or None, cat, count=False)
+        if not verdict["ok"]:
+            return {"published": False, "error": {"code": "RGK-171", "message": "the Sutra does not fit the tables as fetched"},
+                    "problems": verdict["problems"], "summary": verdict["summary"]}
+        url = boards.ensure_server(lambda: catalogue.load(settings().libraries))
+        try:
+            b = boards.STORE.publish(sutra, tables, protocol, verdict["plan"]["libraries"], arguments.get("title", ""),
+                                     arguments.get("board"))
+        except (KeyError, PermissionError) as e:
+            return {"published": False, "error": {"code": "RGK-172", "message": str(e).strip("'\"")}}
+        counts = {n: (len(t["rows"]) if "rows" in t else None) for n, t in tables.items()}
+        audit.event("publish", board=b.id, version=b.version, sutra_hash=checker.sutra_hash(sutra),
+                    tables={n: {"rows": counts[n], "source": t["source"]} for n, t in tables.items()})
+        return {"published": True, "board": b.id, "version": b.version, "url": f"{url}/b/{b.id}",
+                "expires_minutes": s.board_ttl_minutes, "tables": {n: {"rows": c} for n, c in counts.items()},
+                "fragments": verdict["plan"]["fragments"],
+                "summary": f"Board {b.id} v{b.version}: {len(verdict['plan']['fragments'])} fragments over "
+                           + ", ".join(f"{n} ({c if c is not None else 'Data Protocol'} rows)" for n, c in counts.items())}

@@ -131,6 +131,7 @@
       "engine": {
         "enum": [
           "v8",
+          "server",
           "unavailable",
           "not-run"
         ]

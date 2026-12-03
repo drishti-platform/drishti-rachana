@@ -22,6 +22,12 @@ def _list(v: str) -> list[str]:
 
 @dataclass
 class Settings:
+    #: Which backend answers the tools: standalone (the kit's own libraries, checker and board server) or drishti (HTTP to a Drishti server)
+    backend: str = "standalone"
+    #: The Drishti server (backend drishti), e.g. https://drishti.example:18480. Config-file key: "drishti.url". The user's token is
+    #: never a setting: RACHANA_GENUI_DRISHTI_TOKEN, or the host's token provider (backends.drishti.set_token_provider)
+    drishti_url: str = ""
+    drishti_timeout: int = 30
     #: Library folders or .rlib files (RACHANA_LIBS, path-separated); default: the checkout's libraries/, else the wheel's search
     libraries: list[str] = field(default_factory=list)
     #: Libraries an agent may use (empty: every library found)
@@ -57,6 +63,7 @@ class Settings:
         cfg = env.get("RACHANA_GENUI_CONFIG")
         if cfg:
             for k, v in json.loads(Path(cfg).read_text(encoding="utf-8")).items():
+                k = k.replace(".", "_")
                 if k in {f.name for f in fields(Settings)}:
                     setattr(s, k, v)
         for f in fields(Settings):
@@ -72,6 +79,8 @@ class Settings:
                 setattr(s, f.name, raw.strip().lower() in ("1", "true", "yes", "on"))
             else:
                 setattr(s, f.name, raw)
+        if s.backend not in ("standalone", "drishti"):
+            raise ValueError(f"backend must be standalone or drishti, not {s.backend!r}")
         if not s.libraries and CHECKOUT_LIBRARIES.is_dir():
             s.libraries = [str(CHECKOUT_LIBRARIES)]
         if not s.secret:

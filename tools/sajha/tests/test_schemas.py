@@ -9,7 +9,7 @@ import jsonschema
 from conftest import KIT, ROOT
 from rachana_genui.base import definition
 
-TOOLS = ("search_fragments", "get_fragment", "check_sutra", "publish_ui")
+TOOLS = ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui")
 
 
 def test_doc_definitions_are_the_specs():
