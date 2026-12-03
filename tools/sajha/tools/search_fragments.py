@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """search_fragments: find fragments by what the user asked (text) and by the shape of the data in hand (column names and types,
-never rows). SAJHA's plugin loader registers the class below; schemas/search_fragments.json is its definition."""
+never rows). SAJHA's plugin loader registers the class SearchFragmentsTool; schemas/search_fragments.json is its definition."""
 import sys
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from rachana_genui import backends  # noqa: E402
 from rachana_genui.base import KitTool  # noqa: E402
 
 
-class below(KitTool):
+class SearchFragmentsTool(KitTool):
     TOOL = "search_fragments"
 
     def run(self, arguments):

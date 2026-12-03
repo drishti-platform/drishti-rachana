@@ -60,7 +60,11 @@ class DrishtiBackend:
                 data = json.loads(e.read() or b"{}")
             except ValueError:
                 data = {}
-            return e.code, data if "error" in data else _err(f"DRS-{e.code}", e.reason or "refused")
+            err = data.get("error") if isinstance(data, dict) else None
+            if isinstance(err, dict) and err.get("code") and err.get("message"):
+                return e.code, data
+            text = err if isinstance(err, str) and err else (e.reason or "refused")      # a sign-in filter or proxy may answer a string
+            return e.code, _err(f"DRS-{e.code}", text)
         except (urllib.error.URLError, OSError, ValueError) as e:
             return 0, _err("RGK-181", f"Drishti at {s.drishti_url} did not answer: {getattr(e, 'reason', e)}")
 

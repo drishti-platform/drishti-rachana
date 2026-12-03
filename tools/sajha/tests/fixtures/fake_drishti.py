@@ -19,6 +19,7 @@ class FakeDrishti:
     def __init__(self):
         self.requests: list[dict] = []
         self.boards: dict[str, dict] = {}
+        self.plain_errors = False           # answer refusals as {"error": "<text>"}, as a sign-in filter or a proxy does
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -39,7 +40,7 @@ class FakeDrishti:
                 path = self.path.split("?")[0]
                 fake.requests.append({"method": method, "path": self.path, "auth": self.headers.get("Authorization", ""), "body": body})
                 if self.headers.get("Authorization") != "Bearer " + SHAPES["token"]:
-                    return self._send(401, SHAPES["errors"]["unauthorised"])
+                    return self._send(401, {"error": "Unauthorized"} if fake.plain_errors else SHAPES["errors"]["unauthorised"])
                 code, out = fake.route(method, path, body)
                 self._send(code, out)
 

@@ -212,14 +212,14 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
                 # are looked up, and when it names one and does not build new rows (map), its columns are that table's
                 src = str(val.get("from", ""))
                 refs = sorted(set(TABLE_REF.findall(src)))
-                t = alias.get(refs[0], refs[0]) if len(refs) == 1 and "map(" not in src else None
+                t = alias.get(refs[0], refs[0]) if len(refs) == 1 and keeps_rows(src) else None
                 if t in cols_of and cols_of[t]:
                     for local, caller in val["columns"].items():
                         if caller not in cols_of[t]:
                             probs.add("RGK-112", f"table '{t}' has no column '{caller}' (for {local})",
                                       f"{here}/with/{pname}/columns/{local}", expected=sorted(cols_of[t]))
                     if src != f"$.{refs[0]}":
-                        for c in sorted(set(ROW_REF.findall(src))):
+                        for c in sorted(set(ROW_REF.findall(outer_level(src)))):
                             if c not in cols_of[t]:
                                 probs.add("RGK-112", f"table '{t}' has no column '{c}' (read by the source expression)",
                                           f"{here}/with/{pname}/from", expected=sorted(cols_of[t]))
@@ -239,6 +239,63 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
         if d["path"] in ("/doc", "/doc/summary", "/doc/description"):
             probs.items.append({**d, "severity": "warning"})
     return plan
+
+
+ROW_KEEPING = ("sort", "take", "drop")            # list functions whose result is still the table's rows
+_BASE = re.compile(r"^\$\.[A-Za-z_][A-Za-z0-9_]*(\[\?.*\])?$", re.S)
+
+
+def _first_arg(args: str) -> str:
+    depth, quote = 0, ""
+    for i, ch in enumerate(args):
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "'\"":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            return args[:i]
+    return args
+
+
+def keeps_rows(src: str) -> bool:
+    """True when the source is the table's own rows: $.t, a filter over it, or sort/take/drop around one of those. Any other call
+    (group, map, ...) builds its own rows, and its columns are not guessed."""
+    src = src.strip()
+    while True:
+        m = re.match(r"^(%s)\((.*)\)$" % "|".join(ROW_KEEPING), src, re.S)
+        if not m:
+            break
+        src = _first_arg(m.group(2)).strip()
+    return bool(_BASE.match(src))
+
+
+def outer_level(src: str) -> str:
+    """The expression without the bodies of nested filters: '@.x' inside a filter within a filter reads a nested list, not the row."""
+    out, stack, i = [], [], 0                          # stack: True for a filter bracket '[?', False for any other bracket
+    while i < len(src):
+        if src.startswith("[?", i):
+            stack.append(True)
+            i += 2
+            if sum(stack) == 1:
+                out.append("[?")
+            continue
+        ch = src[i]
+        if ch == "[":
+            stack.append(False)
+        elif ch == "]" and stack:
+            was_filter = stack.pop()
+            if was_filter and sum(stack) == 0:
+                out.append("]")
+            i += 1
+            continue
+        if sum(stack) <= 1:
+            out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = None, count: bool = True) -> dict:

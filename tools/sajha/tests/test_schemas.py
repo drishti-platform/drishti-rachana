@@ -6,10 +6,19 @@ import json
 
 import jsonschema
 
-from conftest import KIT, ROOT
+from conftest import KIT, ROOT, load_tool
 from rachana_genui.base import definition
 
 TOOLS = ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui")
+
+
+def test_every_tool_is_found_by_the_class_name_its_schema_names():
+    """SAJHA resolves "implementation": "<module>.<Class>"; the class must exist in tools/<module>.py and carry the schema's tool name."""
+    for t in TOOLS:
+        module, _, cls = json.loads((KIT / "schemas" / f"{t}.json").read_text())["implementation"].partition(".")
+        found = getattr(load_tool(module), cls, None)
+        assert isinstance(found, type), f"{t}: tools/{module}.py has no class {cls}"
+        assert found.TOOL == t, f"{t}: class {cls} carries TOOL={found.TOOL!r}"
 
 
 def test_doc_definitions_are_the_specs():

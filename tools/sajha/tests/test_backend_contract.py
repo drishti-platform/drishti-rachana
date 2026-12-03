@@ -155,6 +155,17 @@ def test_a_wrong_token_is_reported_not_raised(dr, monkeypatch):
     assert p["published"] is False and p["error"]["code"] == "DRS-401"
 
 
+def test_a_string_error_body_is_a_problem_not_an_exception(dr, monkeypatch):
+    tools, fake = dr
+    fake.plain_errors = True
+    monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", "expired")
+    c = tools["check_sutra"].execute({"sutra": SUTRA})
+    assert c["ok"] is False and c["problems"][0]["code"] == "DRS-401" and c["problems"][0]["message"] == "Unauthorized"
+    assert tools["describe_data"].execute({})["error"]["code"] == "DRS-401"
+    assert tools["search_fragments"].execute({"query": "x"})["error"]["code"] == "DRS-401"
+    assert tools["publish_ui"].execute({"sutra": SUTRA, "check_token": "x"})["error"]["code"] == "DRS-401"
+
+
 def test_an_unreachable_server_is_an_error_answer(kit, tools, monkeypatch):
     kit.backend, kit.drishti_url = "drishti", "http://127.0.0.1:9"
     monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", TOKEN)
