@@ -462,6 +462,25 @@ def render(rep: dict) -> str:
     return "\n".join(L)
 
 
+def heldout(h: Harness) -> dict:
+    """retrieval@3 on the held-out questions: text only, the ranker as a model's first call would meet it. Never tuned against."""
+    qs = yaml.safe_load((Path(__file__).parent / "heldout" / "retrieval.yaml").read_text(encoding="utf-8"))["questions"]
+    rows = []
+    for q in qs:
+        got = h.tools["search_fragments"].execute({"query": q["ask"], "limit": 3})["results"]
+        ids = [r["id"].split("@")[0] for r in got]
+        rows.append({"id": q["id"], "ask": q["ask"], "want": q["want"], "top3": ids, "hit": any(w in ids for w in q["want"])})
+    return {"label": "held-out retrieval", "questions": len(rows), "hits": sum(1 for r in rows if r["hit"]),
+            "retrieval_at_3": round(sum(1 for r in rows if r["hit"]) / max(len(rows), 1), 3), "misses": [r for r in rows if not r["hit"]]}
+
+
+def render_heldout(rep: dict) -> str:
+    L = [f"held-out retrieval@3 {rep['retrieval_at_3']:.1%} ({rep['hits']}/{rep['questions']})"]
+    for m in rep["misses"]:
+        L.append(f"  MISS {m['id']}: '{m['ask'][:60]}' wants {m['want']}, top3 {m['top3']}")
+    return "\n".join(L)
+
+
 def read_replay(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
@@ -496,12 +515,20 @@ def main(argv=None) -> int:
     r.add_argument("--tasks", help="comma-separated task ids")
     r.add_argument("--record", help="write the transcripts here (JSONL)")
     r.add_argument("--json", help="write the report here")
+    ho = sub.add_parser("heldout", help="retrieval@3 on the held-out question set (eval/heldout/retrieval.yaml), reported on its own")
+    ho.add_argument("--json")
     rp = sub.add_parser("replay", help="re-verify a recorded run offline")
     rp.add_argument("recording")
     rp.add_argument("--json")
     a = ap.parse_args(argv)
     h = Harness()
     try:
+        if a.cmd == "heldout":
+            rep = heldout(h)
+            print(render_heldout(rep))
+            if a.json:
+                Path(a.json).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            return 0
         if a.cmd == "run":
             tasks = load_tasks(only=a.tasks.split(",") if a.tasks else None)
             results = [h.run_task(t, MockModel()) for t in tasks]

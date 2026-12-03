@@ -130,12 +130,12 @@ Typed fragments, grouped by domain, built and released with Rachana. Each librar
 
 | Library | Status | What it holds |
 |---|---|---|
-| [core](libraries/core/README.md) | built, 1.3.0 (41 fragments) | generic screens for any domain: figures, records, tables, basic charts, forms, states, history |
-| [finance](libraries/finance/README.md) | built, 1.0.0 (57 fragments, two examples each) | trading, P&L, market risk, limits, counterparty and collateral, market data, funds; generic terms, every figure arrives as data |
+| [core](libraries/core/README.md) | built, 1.4.0 (41 fragments) | generic screens for any domain: figures, records, tables, basic charts, forms, states, history |
+| [finance](libraries/finance/README.md) | built, 1.1.0 (57 fragments, two examples each) | trading, P&L, market risk, limits, counterparty and collateral, market data, funds; generic terms, every figure arrives as data |
 | genomics | planned | |
 | economy | planned | |
 | geo | planned | |
-| [ops](libraries/ops/README.md) | built, 1.0.0 (7 fragments, two examples each; language 1.3) | runs, plans, health, problems, approvals and tasks; generic terms, every figure arrives as data |
+| [ops](libraries/ops/README.md) | built, 1.0.1 (7 fragments, two examples each; language 1.3) | runs, plans, health, problems, approvals and tasks; generic terms, every figure arrives as data |
 | [ai](libraries/ai/README.md) | built, 1.0.0 (5 fragments, two examples each; language 1.3) | conversations, calls, evaluations, answers and their sources; no product or framework named |
 
 Build, test, sign and pack: `python3 tools/libraries/build.py [--update-goldens] [LIBRARY ...]` (after `cd java && ./mvnw clean package -DskipTests`;

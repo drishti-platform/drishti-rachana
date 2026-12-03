@@ -178,3 +178,16 @@ def test_the_report_counts_what_it_says():
     assert rep["first_try_validity"] == round(1 / 3, 3) and rep["validity_within_3"] == round(2 / 3, 3) and rep["retrieval_at_3"] == 0.5
     assert rep["problem_codes"] == {"RGK-112": 4} and [f["id"] for f in rep["failures"]] == ["c"]
     assert "3/4 tasks pass (75.0%)" in ev.render(rep)
+
+
+def test_the_heldout_set_is_well_formed_and_reports_on_its_own(harness):
+    import yaml
+    qs = yaml.safe_load((EVAL / "heldout" / "retrieval.yaml").read_text(encoding="utf-8"))["questions"]
+    assert len(qs) >= 20 and len({q["id"] for q in qs}) == len(qs)
+    known = {i.split("@")[0] for i in harness.cat.entries}
+    assert all(set(q["want"]) <= known for q in qs), "a want names no fragment"
+    tuning = " ".join(t["ask"] for t in TASKS)
+    assert not any(q["ask"] in tuning for q in qs), "a held-out question is also a tuning task"
+    rep = ev.heldout(harness)
+    assert rep["questions"] == len(qs) and 0 <= rep["retrieval_at_3"] <= 1
+    assert "held-out retrieval@3" in ev.render_heldout(rep)

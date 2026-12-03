@@ -2,7 +2,7 @@
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 rachana: 1
 library: ops
-version: 1.0.0
+version: 1.0.1
 title: Operations
 summary: Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data.
 publisher: { name: "Ashutosh Sinha" }

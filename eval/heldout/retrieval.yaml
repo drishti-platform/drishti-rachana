@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# HELD-OUT retrieval set (i9c, Rachana 1.4.0 gate item 6). Written from fragment NAMES only, without reading the doc blocks' keywords or
+# the tuning questions; text only (no table shapes). FROZEN: never use these questions to tune a doc block or the ranker. When a miss is
+# fixed by a keyword, move that question to the tuning set (eval/tasks) and write a fresh one here.
+# `want` lists the fragments a reasonable author would accept; a hit is any of them in the top 3.
+questions:
+  - { id: ho-01, ask: "How many patients are waiting in the emergency department right now compared with this time last week?", want: [core/period-compare, core/key-figure, core/kpi-strip] }
+  - { id: ho-02, ask: "Rank our warehouses by how many orders they shipped late", want: [core/ranked-bars] }
+  - { id: ho-03, ask: "Plot rainfall across the monsoon season month by month", want: [core/series-line, core/area-stack] }
+  - { id: ho-04, ask: "Which nightly batch jobs failed and how long did each one run?", want: [ops/job-runs, ops/run-timeline] }
+  - { id: ho-05, ask: "Show the construction schedule with each phase's start and finish", want: [ops/plan-gantt] }
+  - { id: ho-06, ask: "I need a form for a new supplier to fill in", want: [core/entry-form, core/stepped-form] }
+  - { id: ho-07, ask: "Who changed the pricing table and when?", want: [core/audit-trail, core/change-feed] }
+  - { id: ho-08, ask: "Is the overnight data feed up to date or stale?", want: [core/freshness-badge, ops/health-board] }
+  - { id: ho-09, ask: "Share of our budget by department as a pie", want: [core/donut-breakdown, finance/allocation-donut] }
+  - { id: ho-10, ask: "Compare the draft policy text against the approved one line by line", want: [core/version-diff] }
+  - { id: ho-11, ask: "Heights versus weights of the survey respondents, to spot outliers", want: [core/scatter-plot, core/distribution] }
+  - { id: ho-12, ask: "A single big number for this quarter's churn with a traffic light", want: [core/gauge-figure, core/key-figure] }
+  - { id: ho-13, ask: "What did the model say, and which documents did it quote?", want: [ai/answer-card, ai/citation-list] }
+  - { id: ho-14, ask: "Walk me through the chat between the customer and the assistant", want: [ai/transcript] }
+  - { id: ho-15, ask: "Tasks by stage for the sprint, like a kanban wall", want: [ops/task-board] }
+  - { id: ho-16, ask: "How is the whole yield curve positioned today versus a month ago?", want: [finance/curve-compare, finance/curve-overview] }
+  - { id: ho-17, ask: "What is each trader's exposure against their allowed ceiling?", want: [finance/limit-band, finance/limit-gauge, finance/limit-table] }
+  - { id: ho-18, ask: "How far did the portfolio swing since the open, and what drove it?", want: [finance/pnl-waterfall, finance/pnl-attribution-bars, finance/pnl-tiles] }
+  - { id: ho-19, ask: "Rows I can tick and then send off for approval", want: [core/row-picker, ops/approval-queue] }
+  - { id: ho-20, ask: "A map of who is connected to whom in our supplier network", want: [core/network-graph] }
+  - { id: ho-21, ask: "Show the latest news items relevant to our clients", want: [core/headline-list, core/headline-rail] }
+  - { id: ho-22, ask: "Which of our controls are breaching their thresholds today?", want: [core/exceptions-list, ops/problem-list, finance/limit-table] }
