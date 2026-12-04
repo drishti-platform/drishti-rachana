@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: gene-impact-matrix
 version: 1
 doc:
@@ -13,8 +13,6 @@ doc:
   tags: [genes, impact, matrix, variants, counts]
   use-when:
     - "Genes are compared by how many variants of each impact class they carry."
-    - "Example question: Which genes carry mostly high-impact changes?"
-    - "Example question: Show gene against impact."
   avoid-when:
     - "The count by consequence over all genes is wanted: use genomics/variant-consequence-bars."
     - "Genes are ranked by altered samples: use genomics/gene-burden-table."
@@ -25,7 +23,15 @@ doc:
   aggregates:
     - { function: count, of: rows.gene, in-words: "the variants counted in each gene and impact cell and in the totals" }
   example: { use: genomics/gene-impact-matrix@1, with: { rows: { from: "$.variants", columns: { gene: GENE, impact: IMPACT } } } }
-  see-also: [genomics/variant-consequence-bars, genomics/gene-burden-table, core/pivot-table]
+  questions:
+    - "Which genes carry mostly high-impact changes?"
+    - "Show gene against impact."
+    - "Count the variants of each impact class per gene."
+  combines-with:
+    - { fragment: genomics/variant-consequence-bars, how: the same classes across the whole call set }
+    - { fragment: genomics/gene-burden-table, how: how many samples carry them }
+  status: stable
+  see-also: [core/pivot-table]
   keywords: [genes, impact, high impact, matrix, heat map, cross-table, loss of function, damaging, counts]
 params:
   rows:
@@ -37,7 +43,7 @@ params:
       impact: { type: text, doc: "The impact class: HIGH, MODERATE, LOW or MODIFIER" }
   title: { type: text, default: Variants by gene and impact, doc: "The panel's title" }
 panels:
-  - id: gim-matrix
+  - id: matrix
     kind: pivot
     title: arg.title
     rows: "arg.rows[?!is_blank(@.gene) && !is_blank(@.impact)]"

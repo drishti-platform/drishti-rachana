@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: sample-embedding-chart
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [samples, embedding, clusters, projection, scatter]
   use-when:
     - "Samples are shown on a supplied two-dimensional map, coloured by cluster or by an attribute."
-    - "Example question: Do the samples cluster, and do the clusters follow response?"
-    - "Example question: Show the sample map coloured by response."
   avoid-when:
     - "Only the counts per attribute are wanted: use genomics/sample-breakdown-bars."
     - "Two measured quantities are compared: use core/scatter-plot."
@@ -27,7 +25,15 @@ doc:
   aggregates:
     - { function: count, of: rows.group, in-words: "the samples counted per group in the group table; coordinates are never combined" }
   example: { use: genomics/sample-embedding-chart@1, with: { rows: { from: "$.map", columns: { x: EMB_X, y: EMB_Y } } } }
-  see-also: [genomics/sample-breakdown-bars, genomics/sample-table, core/scatter-plot]
+  questions:
+    - "Do the samples cluster, and do the clusters follow response?"
+    - "Show the sample map coloured by response."
+    - "Plot the samples on the two-dimensional embedding."
+  combines-with:
+    - { fragment: genomics/sample-breakdown-bars, how: the group sizes behind the colours }
+    - { fragment: genomics/sample-table, how: the samples in a cluster }
+  status: stable
+  see-also: [core/scatter-plot]
   keywords: [embedding, clusters, UMAP, t-SNE, PCA, samples, map, projection, response]
 params:
   rows:
@@ -43,7 +49,7 @@ params:
   group-label: { type: text, default: Group, doc: "What the group is, such as Cluster or Response, written in the title" }
   title:       { type: text, default: Sample map, doc: "The chart's title" }
 panels:
-  - id: sec-map
+  - id: map
     kind: scatter
     title: "${arg.title}, grouped by ${lower(arg.group-label)}"
     rows: "sort(arg.rows, @.x, false)"
@@ -56,7 +62,7 @@ panels:
     xFmt: amount2
     fmt: amount2
     emits: [ { name: open, on: point-click, payload: { sample_id: "@.sample_id" } } ]
-  - id: sec-groups
+  - id: groups
     kind: table
     when: "count(arg.rows, 'group') > 0"
     title: "Samples by ${lower(arg.group-label)}"

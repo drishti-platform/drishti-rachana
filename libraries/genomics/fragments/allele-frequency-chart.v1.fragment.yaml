@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: allele-frequency-chart
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [allele frequency, histogram, rare variants, spectrum, bands]
   use-when:
     - "The frequency spectrum of a call set is read: how many variants are rare and how many are common."
-    - "Example question: How rare are the variants in this call set?"
-    - "Example question: Show the allele frequency spectrum."
   avoid-when:
     - "One variant's frequency by population is wanted: use genomics/population-frequency-bars."
     - "The variants are listed: use genomics/variant-table. Not for clinical decisions: this displays supplied data."
@@ -25,7 +23,15 @@ doc:
     in-words: "One row per variant: its allele frequency as a fraction between 0 and 1."
     sample-row: { af: 0.0021 }
   example: { use: genomics/allele-frequency-chart@1, with: { rows: { from: "$.variants", columns: { af: AF } } } }
-  see-also: [genomics/variant-table, genomics/population-frequency-bars, genomics/callset-qc-tiles, core/distribution]
+  questions:
+    - "How rare are the variants in this call set?"
+    - "Show the allele frequency spectrum."
+    - "How many variants are rare and how many are common?"
+  combines-with:
+    - { fragment: genomics/population-frequency-bars, how: the frequency of one variant by ancestry group }
+    - { fragment: genomics/variant-table, how: the variants behind each frequency bin }
+  status: stable
+  see-also: [genomics/callset-qc-tiles, core/distribution]
   keywords: [allele frequency, spectrum, rare, common, histogram, MAF, bands, singleton, distribution]
 params:
   rows:
@@ -41,7 +47,7 @@ params:
   bins:      { type: integer, default: 30, min: 2, max: 200, doc: "How many bins" }
   title:     { type: text, default: Allele frequency spectrum, doc: "The panel's title" }
 panels:
-  - id: afc-histogram
+  - id: histogram
     kind: histogram
     title: arg.title
     rows: "map(arg.rows[?@.af > 0], if(arg.log-scale, log10(@.af), @.af))"
@@ -49,28 +55,28 @@ panels:
     markers: [ { label: This variant, value: "if(is_blank(arg.mark), null, if(arg.mark > 0 && arg.log-scale, log10(arg.mark), arg.mark))" } ]
     fmt: amount2
     unit: "${arg.log-scale ? 'log10 of the allele frequency' : 'allele frequency'}"
-  - id: afc-very-rare
+  - id: very-rare
     kind: metric
     title: Very rare
     value: "size(arg.rows[?@.af < arg.bands[0]])"
     fmt: amount0
     tone: accent
     caption: "frequency below ${fmt(arg.bands[0], 'pct4')}"
-  - id: afc-rare
+  - id: rare
     kind: metric
     title: Rare
     value: "size(arg.rows[?@.af >= arg.bands[0] && @.af < arg.bands[1]])"
     fmt: amount0
     tone: accent
     caption: "${fmt(arg.bands[0], 'pct4')} to below ${fmt(arg.bands[1], 'pct4')}"
-  - id: afc-low
+  - id: low
     kind: metric
     title: Low frequency
     value: "size(arg.rows[?@.af >= arg.bands[1] && @.af < arg.bands[2]])"
     fmt: amount0
     tone: accent
     caption: "${fmt(arg.bands[1], 'pct4')} to below ${fmt(arg.bands[2], 'pct4')}"
-  - id: afc-common
+  - id: common
     kind: metric
     title: Common
     value: "size(arg.rows[?@.af >= arg.bands[2]])"

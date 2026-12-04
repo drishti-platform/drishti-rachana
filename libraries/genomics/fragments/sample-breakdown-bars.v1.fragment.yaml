@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: sample-breakdown-bars
 version: 1
 doc:
@@ -14,8 +14,6 @@ doc:
   tags: [samples, breakdown, bars, cohort, attribute]
   use-when:
     - "A cohort is described by how its samples divide on one attribute, such as tumour type, stage, sex or response."
-    - "Example question: How is the cohort split by tumour type?"
-    - "Example question: Show samples by population, and response by stage."
   avoid-when:
     - "The samples themselves are wanted: use genomics/sample-table."
     - "Variants per sample are the question: use genomics/mutation-burden-chart. Not for clinical decisions: this displays supplied data."
@@ -26,7 +24,15 @@ doc:
   aggregates:
     - { function: count, of: rows.value, in-words: "the samples counted by attribute value and in the cross-table; nothing else is added" }
   example: { use: genomics/sample-breakdown-bars@1, with: { attribute-label: Tumour type, rows: { from: "$.samples", columns: { value: GROUP } } } }
-  see-also: [genomics/cohort-tiles, genomics/sample-table, genomics/carrier-outcome-matrix, core/ranked-bars]
+  questions:
+    - "How is the cohort split by tumour type?"
+    - "Show samples by population, and response by stage."
+    - "How many samples are in each group of one attribute?"
+  combines-with:
+    - { fragment: genomics/cohort-tiles, how: the study's headline numbers }
+    - { fragment: genomics/carrier-outcome-matrix, how: the attribute crossed with carrier status }
+  status: stable
+  see-also: [genomics/sample-table, core/ranked-bars]
   keywords: [samples, breakdown, split, tumour type, stage, response, population, sex, counts, bars]
 params:
   rows:
@@ -42,7 +48,7 @@ params:
   top:             { type: integer, default: 12, min: 1, max: 40, doc: "The most bars drawn" }
   title:           { type: text, default: "", doc: "The panel's title; 'Samples by <attribute>' when not given" }
 panels:
-  - id: sbb-bars
+  - id: bars
     kind: hbar
     title: "${is_blank(arg.title) ? 'Samples by ' + lower(arg.attribute-label) : arg.title}"
     rows: "map(take(sort(group(arg.rows[?!is_blank(@.value)], 'value'), @.value, true, @.label, false), arg.top), {label: @.label, value: @.value})"
@@ -51,7 +57,7 @@ panels:
     fmt: "%{fmt}"
     tone: accent
     emits: [ { name: open, on: bar-click, payload: { value: "@.label" } } ]
-  - id: sbb-cross
+  - id: cross
     kind: pivot
     when: "count(arg.rows, 'split') > 0"
     title: "${arg.attribute-label} by ${lower(coalesce(arg.split-label, 'second attribute'))}"

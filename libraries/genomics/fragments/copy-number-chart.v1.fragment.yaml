@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: copy-number-chart
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [copy number, CNV, segments, gains, losses, gene]
   use-when:
     - "The copy-number gains and losses of a cohort or a sample are summarised, or those over one gene or chromosome are listed."
-    - "Example question: Are there copy-number gains or losses over this gene?"
-    - "Example question: Show the CNV segments on chromosome 7."
   avoid-when:
     - "Point variants along a protein are wanted: use genomics/protein-variants-chart."
     - "Not for clinical decisions: this displays supplied copy-number calls."
@@ -27,7 +25,15 @@ doc:
   aggregates:
     - { function: count, of: rows.call, in-words: "the segments counted by call; copy numbers are never added up" }
   example: { use: genomics/copy-number-chart@1, with: { rows: { from: "$.cnv", columns: { sample_id: SAMPLE_ID, chrom: CHROM, start: START, end: END, copy_number: COPY_NUMBER, call: CALL } } } }
-  see-also: [genomics/gene-card, genomics/sample-card, core/ranked-bars]
+  questions:
+    - "Are there copy-number gains or losses over this gene?"
+    - "Show the CNV segments on chromosome 7."
+    - "Which regions are amplified or deleted in this sample?"
+  combines-with:
+    - { fragment: genomics/gene-card, how: the gene the segment covers }
+    - { fragment: genomics/sample-card, how: the sample the segments belong to }
+  status: stable
+  see-also: [core/ranked-bars]
   keywords: [copy number, CNV, gain, loss, amplification, deletion, segments, chromosome, gene]
 params:
   rows:
@@ -45,7 +51,7 @@ params:
   title: { type: text, default: Copy-number segments, doc: "The panel's title" }
   top:   { type: integer, default: 100, min: 1, max: 2000, doc: "The most segments listed" }
 panels:
-  - id: cnc-calls
+  - id: calls
     kind: hbar
     title: "${arg.title}, segments by call"
     rows: "map(sort(group(arg.rows[?!is_blank(@.call)], 'call'), @.value, true, @.label, false), {label: concat(upper(left(@.label, 1)), mid(@.label, 2, 40)), value: @.value})"
@@ -53,7 +59,7 @@ panels:
     value: value
     fmt: amount0
     tone: accent
-  - id: cnc-list
+  - id: list
     kind: table
     title: Segments
     rows: "sort(arg.rows, @.chrom, false, @.start, false, @.sample_id, false)"

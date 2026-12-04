@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
-# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
-rachana: 1.3
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
+rachana: 1.4
 sutra: variant-detail-page
 version: 1
 libraries: [genomics@1]
@@ -23,24 +22,31 @@ data:
       - { SAMPLE_ID: S0021, VARIANT_ID: HX-004928, GENOTYPE: 1/1, VAF: 0.98, DEPTH: 29, GENE: HLXK7 }
       - { SAMPLE_ID: S0056, VARIANT_ID: HX-004928, GENOTYPE: 0/1, VAF: 0.38, DEPTH: 12, GENE: HLXK7 }
 panels:
-  # slot head: the variant at a glance
-  - use: genomics/variant-card@1
-    with:
-      variant: "{variant_id: $.v.VARIANT_ID, chrom: $.v.CHROM, pos: $.v.POS, ref: $.v.REF, alt: $.v.ALT, gene: $.v.GENE, consequence: $.v.CONSEQUENCE, impact: $.v.IMPACT, protein_pos: $.v.PROTEIN_POS, aa_ref: $.v.AA_REF, aa_alt: $.v.AA_ALT, qual: $.v.QUAL, filter: $.v.FILTER, af: $.v.AF, carriers: $.v.CARRIERS, significance: $.v.SIGNIFICANCE, updated: $.v.UPDATED, source: $.v.SOURCE}"
-  # slot populations: frequency by population
-  - use: genomics/population-frequency-bars@1
-    with:
-      rows: { from: "$.pop", columns: { population: POPULATION, af: AF, allele_count: AC, allele_number: AN } }
-      source: "Synthetic reference panel"
-  # slot calls: the samples that carry it
-  - use: genomics/variant-calls-table@1
-    with:
-      rows: { from: "$.calls", columns: { sample_id: SAMPLE_ID, variant_id: VARIANT_ID, genotype: GENOTYPE, vaf: VAF, depth: DEPTH, gene: GENE } }
-      title: "Carriers of HX-004928"
-  # slot gene: the gene it sits in
-  - use: genomics/gene-card@1
-    with:
-      gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START, end: $.g.END, strand: $.g.STRAND, role: $.g.ROLE, protein_length: $.g.PROTEIN_LENGTH, variants: $.g.VARIANTS, altered_samples: $.g.ALTERED_SAMPLES, altered_fraction: $.g.ALTERED_FRACTION, flag: $.g.DRIVER}"
-  # slot foot: always last
-  - use: genomics/research-use-note@1
-    with: { source: "Study ONC-1 call set", synthetic: true }
+  - use: genomics/variant-detail-page@1
+    slots:
+      head:
+        - use: genomics/variant-card@1
+          as: head
+          with:
+            variant: "{variant_id: $.v.VARIANT_ID, chrom: $.v.CHROM, pos: $.v.POS, ref: $.v.REF, alt: $.v.ALT, gene: $.v.GENE, consequence: $.v.CONSEQUENCE, impact: $.v.IMPACT, protein_pos: $.v.PROTEIN_POS, aa_ref: $.v.AA_REF, aa_alt: $.v.AA_ALT, qual: $.v.QUAL, filter: $.v.FILTER, af: $.v.AF, carriers: $.v.CARRIERS, significance: $.v.SIGNIFICANCE, updated: $.v.UPDATED, source: $.v.SOURCE}"
+      populations:
+        - use: genomics/population-frequency-bars@1
+          as: populations
+          with:
+            rows: { from: "$.pop", columns: { population: POPULATION, af: AF, allele_count: AC, allele_number: AN } }
+            source: "Synthetic reference panel"
+      calls:
+        - use: genomics/variant-calls-table@1
+          as: calls
+          with:
+            rows: { from: "$.calls", columns: { sample_id: SAMPLE_ID, variant_id: VARIANT_ID, genotype: GENOTYPE, vaf: VAF, depth: DEPTH, gene: GENE } }
+            title: "Carriers of HX-004928"
+      gene:
+        - use: genomics/gene-card@1
+          as: gene
+          with:
+            gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START, end: $.g.END, strand: $.g.STRAND, role: $.g.ROLE, protein_length: $.g.PROTEIN_LENGTH, variants: $.g.VARIANTS, altered_samples: $.g.ALTERED_SAMPLES, altered_fraction: $.g.ALTERED_FRACTION, flag: $.g.DRIVER}"
+      note:
+        - use: genomics/research-use-note@1
+          as: note
+          with: { source: "Study ONC-1 call set", synthetic: true }

@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: association-study-page
+version: 1
+doc:
+  summary: One association study on one page, from the genome-wide picture to the lead variant and the outcome by carrier.
+  description: >-
+    Six slots from the top down. The study in a few figures, strength across the genome, the strongest hits with their
+    effects, the lead variant, carriers set against the outcome and the research-use note that closes every page.
+  kind: recipe
+  category: pages
+  tags: [association, gwas, page, study]
+  use-when:
+    - "The result of one association study is read from the genome-wide picture down to one variant."
+  avoid-when:
+    - "Only a list of hits: use genomics/association-table."
+  data:
+    in-words: "The association results, the lead variant's record and the carriers with their outcome."
+    sample-row: { head: core/kpi-strip }
+  example: { use: genomics/association-study-page@1, with: {}, slots: { head: [ { use: core/kpi-strip@1 } ] } }
+  questions:
+    - "Build the association study page for response."
+    - "Show a GWAS summary page with the top hit."
+    - "Give me one page of association results from the genome to the lead variant."
+    - "Show the overview of an association study."
+  see-also: [core/kpi-strip, genomics/association-manhattan-chart, genomics/association-table, genomics/variant-card, genomics/carrier-outcome-matrix, genomics/research-use-note]
+  status: stable
+  keywords: [association study overview, association study, gwas page, genome-wide association summary, study results page]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The study in a few figures", see-also: [core/kpi-strip] } }
+  genome: { accepts: panels, max: 1, doc: { summary: "The association strength across the genome", see-also: [genomics/association-manhattan-chart] } }
+  hits: { accepts: panels, max: 1, doc: { summary: "The strongest hits with their effects", see-also: [genomics/association-table] } }
+  lead: { accepts: panels, max: 1, doc: { summary: "The lead variant", see-also: [genomics/variant-card] } }
+  outcome: { accepts: panels, max: 1, doc: { summary: "Carriers against the outcome", see-also: [genomics/carrier-outcome-matrix] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: genome }
+  - { slot: hits }
+  - { slot: lead }
+  - { slot: outcome }
+  - { slot: note }

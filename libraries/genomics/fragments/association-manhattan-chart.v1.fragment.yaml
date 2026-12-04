@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: association-manhattan-chart
 version: 1
 doc:
@@ -17,8 +17,6 @@ doc:
   tags: [association, GWAS, manhattan, genome-wide, peaks, significance]
   use-when:
     - "Association results for one trait are read across the genome to see where the peaks are and which pass the significance line."
-    - "Example question: Show the genome-wide association results for response."
-    - "Example question: Draw a Manhattan plot for toxicity. Where are the association peaks?"
   avoid-when:
     - "Only the top hits with their effect sizes are wanted: use genomics/association-table."
     - "Not for clinical decisions: this displays supplied association results, not a prediction for a person."
@@ -27,7 +25,16 @@ doc:
     in-words: "One row per tested variant: its chromosome, its genome-wide position (cumulative position, the position plus the lengths of the chromosomes before it), its association strength (minus log10 of the p-value) and optionally its id and gene. Send the strongest results and a thinned sample of the rest."
     sample-row: { chrom: "7", x: 1260000000, neg_log10_p: 8.4, variant_id: HX-004928, gene: HLXK7 }
   example: { use: genomics/association-manhattan-chart@1, with: { trait: Response, rows: { from: "$.gwas", columns: { chrom: CHROM, x: CUM_POS, neg_log10_p: NEG_LOG10_P } } } }
-  see-also: [genomics/association-table, genomics/variant-card, genomics/gene-card, core/scatter-plot]
+  questions:
+    - "Show the genome-wide association results for response."
+    - "Draw a Manhattan plot for toxicity."
+    - "Where are the association peaks?"
+    - "Which association signals pass the genome-wide significance line?"
+  combines-with:
+    - { fragment: genomics/association-table, how: the hits listed with their effect sizes }
+    - { fragment: genomics/gene-card, how: the gene under a peak }
+  status: stable
+  see-also: [genomics/variant-card, core/scatter-plot]
   keywords: [manhattan, GWAS, association, genome-wide, significance, peaks, p-value, trait, hits, chromosome]
 params:
   rows:
@@ -47,14 +54,14 @@ params:
   top:         { type: integer, default: 5, min: 1, max: 50, doc: "The most hits named in the table" }
   max-points:  { type: integer, default: 5000, min: 100, max: 20000, doc: "The most points drawn, strongest first" }
 panels:
-  - id: amc-line
+  - id: line
     kind: metric
     title: "Tests past the genome-wide line"
     value: "size(arg.rows[?@.neg_log10_p >= arg.significance])"
     fmt: amount0
     tone: accent
     caption: "${size(arg.rows[?@.neg_log10_p >= arg.suggestive && @.neg_log10_p < arg.significance])} more past the suggestive line, of ${size(arg.rows)} tests for ${arg.trait}"
-  - id: amc-manhattan
+  - id: manhattan
     kind: scatter
     title: "Association with ${arg.trait}, strength against genome position"
     rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.max-points)"
@@ -67,7 +74,7 @@ panels:
     xFmt: compact
     fmt: amount2
     emits: [ { name: open, on: point-click, payload: { variant_id: "@.variant_id" } } ]
-  - id: amc-hits
+  - id: hits
     kind: table
     title: "Strongest associations with ${arg.trait}"
     rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.top)"

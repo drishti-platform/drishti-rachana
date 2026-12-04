@@ -112,3 +112,9 @@
 {"question": "What is the coverage ratio of our liquidity buffer?", "libraries": ["core", "finance", "genomics"], "expected": [], "known": true}
 {"question": "Show our position by desk", "libraries": ["core", "genomics"], "expected": [], "known": true}
 {"question": "Show our position by desk", "libraries": ["core", "finance", "genomics"], "expected": [], "known": true}
+{"question": "gene overview", "libraries": ["core", "genomics"], "expected": "genomics/gene-overview-page", "first": true}
+{"question": "Overview page for the variant HX-004928", "libraries": ["core", "genomics"], "expected": "genomics/variant-detail-page", "first": true}
+{"question": "Cohort comparison dashboard for responders against non-responders", "libraries": ["core", "genomics"], "expected": "genomics/cohort-compare-page", "first": true}
+{"question": "Quality overview of the sequencing run", "libraries": ["core", "genomics"], "expected": "genomics/qc-report-page", "first": true}
+{"question": "Association study overview page", "libraries": ["core", "genomics"], "expected": "genomics/association-study-page", "first": true}
+{"question": "Study overview page for the cohort", "libraries": ["core", "genomics"], "expected": "genomics/cohort-overview-page", "first": true}

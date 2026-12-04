@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: cohort-tiles
 version: 1
 doc:
@@ -14,8 +14,6 @@ doc:
   tags: [cohort, tiles, summary, samples, burden]
   use-when:
     - "A cohort or study is introduced by its headline numbers at the top of a page."
-    - "Example question: Give me the headline numbers for cohort ONC-1."
-    - "Example question: How many samples and variants are in this study?"
   avoid-when:
     - "The call set's quality is the question: use genomics/callset-qc-tiles."
     - "The figures need a change and a history beside them: use core/kpi-strip."
@@ -24,7 +22,15 @@ doc:
     in-words: "One record for one cohort: its code and sample count, and optionally the variants, the genes with a variant, the median variants per sample, the share of high-impact variants and an as-of date."
     sample-row: { cohort: ONC-1, samples: 240, variants: 18420, genes: 412, median_burden: 61, high_impact_share: 0.04, as_of: "2026-11-20" }
   example: { use: genomics/cohort-tiles@1, with: { cohort: "{cohort: $.c.COHORT, samples: $.c.SAMPLES}" } }
-  see-also: [genomics/sample-breakdown-bars, genomics/gene-burden-table, genomics/callset-qc-tiles, core/tile-grid]
+  questions:
+    - "Give me the headline numbers for cohort ONC-1."
+    - "How many samples and variants are in this study?"
+    - "Show the study summary figures at the top of the page."
+  combines-with:
+    - { fragment: genomics/sample-breakdown-bars, how: how the samples divide on an attribute }
+    - { fragment: genomics/gene-burden-table, how: the genes most often altered }
+  status: stable
+  see-also: [genomics/callset-qc-tiles, core/tile-grid]
   keywords: [cohort, study, samples, variants, burden, headline, summary, tiles, counts]
 params:
   cohort:
@@ -33,10 +39,10 @@ params:
     doc: "The cohort: cohort (its code), samples, and optionally variants, genes, median_burden, high_impact_share (a fraction) and as_of (a date)"
   title: { type: text, default: Cohort, doc: "The heading over the tiles; the cohort's code follows it" }
 panels:
-  - id: ct-head
+  - id: head
     kind: markdown
     text: "### ${arg.title} ${arg.cohort.cohort}"
-  - id: ct-samples
+  - id: samples
     kind: metric
     when: "true"
     title: Samples
@@ -44,7 +50,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Samples in the cohort${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: ct-variants
+  - id: variants
     kind: metric
     when: "!is_blank(arg.cohort.variants)"
     title: Variants
@@ -52,7 +58,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Variants found${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: ct-genes
+  - id: genes
     kind: metric
     when: "!is_blank(arg.cohort.genes)"
     title: Genes with a variant
@@ -60,7 +66,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Genes carrying at least one variant${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: ct-median-burden
+  - id: median-burden
     kind: metric
     when: "!is_blank(arg.cohort.median_burden)"
     title: Median variants per sample
@@ -68,7 +74,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Median of the per-sample variant counts, as supplied${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: ct-high-impact-share
+  - id: high-impact-share
     kind: metric
     when: "!is_blank(arg.cohort.high_impact_share)"
     title: High-impact share

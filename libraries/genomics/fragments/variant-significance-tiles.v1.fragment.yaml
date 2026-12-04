@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: variant-significance-tiles
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [variants, classification, significance, ClinVar, counts, tiles]
   use-when:
     - "The variants of a gene or a call set are summarised by the source's classification, with the source and its date."
-    - "Example question: How many pathogenic and uncertain variants are in this gene?"
-    - "Example question: Give me a classification summary for these variants."
   avoid-when:
     - "The counts are by consequence (missense, stop gained): use genomics/variant-consequence-bars."
     - "The variants themselves are wanted: use genomics/variant-table. Not for clinical decisions: this displays supplied data."
@@ -27,7 +25,15 @@ doc:
   aggregates:
     - { function: count, of: rows.significance, in-words: "the variants counted by the source's classification label; labels are never merged or re-mapped" }
   example: { use: genomics/variant-significance-tiles@1, with: { source: ClinVar, rows: { from: "$.variants", columns: { significance: SIGNIFICANCE } } } }
-  see-also: [genomics/variant-table, genomics/variant-consequence-bars, genomics/research-use-note, genomics/variant-classification-timeline]
+  questions:
+    - "How many pathogenic and uncertain variants are in this gene?"
+    - "Give me a classification summary for these variants."
+    - "How many variants does the source call benign?"
+  combines-with:
+    - { fragment: genomics/research-use-note, how: the research-use statement that closes the page }
+    - { fragment: genomics/variant-table, how: the variants behind each count }
+  status: stable
+  see-also: [genomics/variant-consequence-bars, genomics/variant-classification-timeline]
   keywords: [classification, significance, pathogenic, uncertain, benign, conflicting, ClinVar, ACMG, VUS, counts]
 params:
   rows:
@@ -46,10 +52,10 @@ params:
     doc: "The classes to show, in order, written exactly as the source writes them"
   title: { type: text, default: Classifications, doc: "The heading over the tiles" }
 panels:
-  - id: vst-head
+  - id: head
     kind: markdown
     text: "### ${arg.title}"
-  - id: vst-c0
+  - id: c0
     kind: metric
     when: "size(arg.classes) > 0"
     title: "${coalesce(arg.classes[0], '')}"
@@ -57,7 +63,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-c1
+  - id: c1
     kind: metric
     when: "size(arg.classes) > 1"
     title: "${coalesce(arg.classes[1], '')}"
@@ -65,7 +71,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-c2
+  - id: c2
     kind: metric
     when: "size(arg.classes) > 2"
     title: "${coalesce(arg.classes[2], '')}"
@@ -73,7 +79,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-c3
+  - id: c3
     kind: metric
     when: "size(arg.classes) > 3"
     title: "${coalesce(arg.classes[3], '')}"
@@ -81,7 +87,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-c4
+  - id: c4
     kind: metric
     when: "size(arg.classes) > 4"
     title: "${coalesce(arg.classes[4], '')}"
@@ -89,7 +95,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-c5
+  - id: c5
     kind: metric
     when: "size(arg.classes) > 5"
     title: "${coalesce(arg.classes[5], '')}"
@@ -97,7 +103,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: vst-other
+  - id: other
     kind: metric
     when: "count(arg.rows, 'significance') > size(arg.rows[?one_of(@.significance, arg.classes)])"
     title: Other

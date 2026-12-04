@@ -3,8 +3,8 @@
 library: genomics
 version: 1.0.0
 summary: Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data.
-fragments: 29
-language: "1.3"
+fragments: 35
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data.
 
-29 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+35 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Variants
 

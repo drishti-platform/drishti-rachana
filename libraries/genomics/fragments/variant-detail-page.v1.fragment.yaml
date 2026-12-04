@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: variant-detail-page
+version: 1
+doc:
+  summary: One variant on one page - its card, frequency by population, the samples that carry it and its gene.
+  description: >-
+    Five slots from the top down. The variant at a glance, its frequency by population, the samples that carry it, the
+    gene it sits in and the research-use note that closes every page. Each slot is filled with a fragment over the
+    variant's own tables.
+  kind: recipe
+  category: pages
+  tags: [variant, page, detail]
+  use-when:
+    - "One variant is the subject of a page and its frequency, carriers and gene are read together."
+  avoid-when:
+    - "A whole gene rather than one variant: use genomics/gene-overview-page."
+  data:
+    in-words: "The variant record, its frequency by population, its calls and its gene record."
+    sample-row: { head: genomics/variant-card }
+  example: { use: genomics/variant-detail-page@1, with: {}, slots: { head: [ { use: genomics/variant-card@1 } ] } }
+  questions:
+    - "Show the variant detail page for HX-004928."
+    - "Build a page on one variant with its frequency and carriers."
+    - "Give me a full page about a single variant."
+  see-also: [genomics/variant-card, genomics/population-frequency-bars, genomics/variant-calls-table, genomics/gene-card, genomics/research-use-note]
+  status: stable
+  keywords: [variant detail, variant page, variant summary page, one variant]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The variant at a glance", see-also: [genomics/variant-card] } }
+  populations: { accepts: panels, max: 1, doc: { summary: "The frequency by population", see-also: [genomics/population-frequency-bars] } }
+  calls: { accepts: panels, max: 1, doc: { summary: "The samples that carry the variant", see-also: [genomics/variant-calls-table] } }
+  gene: { accepts: panels, max: 1, doc: { summary: "The gene the variant sits in", see-also: [genomics/gene-card] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: populations }
+  - { slot: calls }
+  - { slot: gene }
+  - { slot: note }

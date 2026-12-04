@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: cohort-overview-page
+version: 1
+doc:
+  summary: One cohort on one page - its headline numbers, how its samples divide and the samples themselves.
+  description: >-
+    Four slots from the top down. The cohort's headline figures, how the samples divide on an attribute crossed with
+    response, the samples themselves and the research-use note that closes every page.
+  kind: recipe
+  category: pages
+  tags: [cohort, page, overview, samples]
+  use-when:
+    - "A study or cohort is introduced on one page, from its numbers to its samples."
+  avoid-when:
+    - "Two groups compared side by side: use genomics/cohort-compare-page."
+  data:
+    in-words: "The cohort record and its samples with their attributes."
+    sample-row: { head: genomics/cohort-tiles }
+  example: { use: genomics/cohort-overview-page@1, with: {}, slots: { head: [ { use: genomics/cohort-tiles@1 } ] } }
+  questions:
+    - "Give me the cohort overview for ONC-1."
+    - "Build a study overview page."
+    - "Show one page on a cohort and its samples."
+  see-also: [genomics/cohort-tiles, genomics/sample-breakdown-bars, genomics/sample-table, genomics/research-use-note]
+  status: stable
+  keywords: [cohort overview, study overview, cohort page, study page]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The cohort's headline figures", see-also: [genomics/cohort-tiles] } }
+  split: { accepts: panels, max: 1, doc: { summary: "How the samples divide on an attribute", see-also: [genomics/sample-breakdown-bars] } }
+  samples: { accepts: panels, max: 1, doc: { summary: "The samples themselves", see-also: [genomics/sample-table] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: split }
+  - { slot: samples }
+  - { slot: note }

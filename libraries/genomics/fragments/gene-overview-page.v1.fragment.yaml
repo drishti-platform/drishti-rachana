@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: gene-overview-page
+version: 1
+doc:
+  summary: One gene on one page - its card, where its variants fall on the protein, their kinds, classifications and a list.
+  description: >-
+    Six slots from the top down. The gene at a glance, where the variants fall along the protein, what kinds of change
+    they are, what the source calls them, the variants themselves and the research-use note that closes every page. Each
+    slot is filled with a fragment over the gene's own tables.
+  kind: recipe
+  category: pages
+  tags: [gene, page, overview, variants]
+  use-when:
+    - "One gene is the subject of a page and its variants are reviewed in one place."
+  avoid-when:
+    - "One variant rather than a gene: use genomics/variant-detail-page."
+  data:
+    in-words: "The gene record, its variants, their protein positions and domains."
+    sample-row: { head: genomics/gene-card }
+  example: { use: genomics/gene-overview-page@1, with: {}, slots: { head: [ { use: genomics/gene-card@1 } ] } }
+  questions:
+    - "Give me the gene overview for HLXK7."
+    - "Build a gene page with its variants and protein."
+    - "Show an overview of one gene."
+  see-also: [genomics/gene-card, genomics/protein-variants-chart, genomics/variant-consequence-bars, genomics/variant-significance-tiles, genomics/variant-table, genomics/research-use-note]
+  status: stable
+  keywords: [gene overview, gene page, gene summary page, gene and its variants]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The gene at a glance", see-also: [genomics/gene-card] } }
+  protein: { accepts: panels, max: 1, doc: { summary: "Where the variants fall along the protein", see-also: [genomics/protein-variants-chart] } }
+  mix: { accepts: panels, max: 1, doc: { summary: "What kinds of change the variants are", see-also: [genomics/variant-consequence-bars, genomics/gene-impact-matrix] } }
+  classes: { accepts: panels, max: 1, doc: { summary: "What the source calls the variants", see-also: [genomics/variant-significance-tiles] } }
+  list: { accepts: panels, max: 1, doc: { summary: "The variants of the gene", see-also: [genomics/variant-table] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: protein }
+  - { slot: mix }
+  - { slot: classes }
+  - { slot: list }
+  - { slot: note }

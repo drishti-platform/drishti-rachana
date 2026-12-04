@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: variant-table
 version: 1
 doc:
@@ -16,8 +16,6 @@ doc:
   tags: [variants, table, consequence, frequency, gene]
   use-when:
     - "A call set or the variants of one gene are listed with location, change, consequence, frequency and carriers."
-    - "Example question: Show me the variants in BRCA1 with their consequence and frequency."
-    - "Example question: Which ClinVar variants in this gene are of uncertain significance? (give the rows of that gene and class)"
   avoid-when:
     - "One variant is the subject: use genomics/variant-card."
     - "Only the counts by consequence are wanted: use genomics/variant-consequence-bars."
@@ -27,7 +25,15 @@ doc:
     in-words: "One row per variant: its id, chromosome, position, reference and alternate allele, optionally the gene, consequence, impact, allele frequency (a fraction), carriers, classification and filter state."
     sample-row: { variant_id: HX-004928, chrom: "7", pos: 92703082, ref: G, alt: A, gene: HLXK7, consequence: missense_variant, impact: MODERATE, af: 0.0021, carriers: 3, significance: Uncertain significance }
   example: { use: genomics/variant-table@1, with: { rows: { from: "$.variants", columns: { variant_id: VARIANT_ID, chrom: CHROM, pos: POS, ref: REF, alt: ALT, gene: GENE, af: AF } } } }
-  see-also: [genomics/variant-card, genomics/variant-consequence-bars, genomics/variant-significance-tiles, core/data-table]
+  questions:
+    - "Show me the variants in BRCA1 with their consequence and frequency."
+    - "Which ClinVar variants in this gene are of uncertain significance?"
+    - "List the variants of a call set with their location and carriers."
+  combines-with:
+    - { fragment: genomics/variant-card, how: one variant opened }
+    - { fragment: genomics/variant-consequence-bars, how: the kinds of variant in the list }
+  status: stable
+  see-also: [genomics/variant-significance-tiles, core/data-table]
   keywords: [variants, mutation, SNP, SNV, indel, table, gene, consequence, frequency, missense, rare, classification]
 params:
   rows:
@@ -52,7 +58,7 @@ params:
   top:     { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
   rarer-than:  { type: number, optional: true, doc: "Show only variants with a frequency at or below this fraction (0.01 is one per cent)" }
 panels:
-  - id: vt-variants
+  - id: variants
     kind: table
     title: arg.title
     rows: "sort(arg.rows, if(arg.sort-by == 'frequency', @.af, if(arg.sort-by == 'impact', switch(@.impact, 'HIGH', 0, 'MODERATE', 1, 'LOW', 2, 3), @.chrom)), false, @.chrom, false, @.pos, false)"

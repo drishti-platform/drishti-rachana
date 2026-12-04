@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: call-quality-chart
 version: 1
 doc:
@@ -13,8 +13,6 @@ doc:
   tags: [quality, distribution, depth, allele fraction, threshold, histogram]
   use-when:
     - "The spread of one quality measure over calls is read against a threshold."
-    - "Example question: What does the distribution of read depth look like for this sample?"
-    - "Example question: Show the allele fraction histogram."
   avoid-when:
     - "A call set's headline quality is wanted: use genomics/callset-qc-tiles."
     - "The calls are listed: use genomics/variant-calls-table."
@@ -25,7 +23,15 @@ doc:
   aggregates:
     - { function: count, of: rows.value, in-words: "the rows counted into bins and below or at or above the threshold; the measure itself is never totalled" }
   example: { use: genomics/call-quality-chart@1, with: { measure-label: Read depth, rows: { from: "$.calls", columns: { value: DEPTH } } } }
-  see-also: [genomics/callset-qc-tiles, genomics/variant-calls-table, genomics/sample-qc-table, core/distribution]
+  questions:
+    - "What does the distribution of read depth look like for this sample?"
+    - "Show the allele fraction histogram."
+    - "How are call quality scores spread against the threshold?"
+  combines-with:
+    - { fragment: genomics/callset-qc-tiles, how: the summary metrics of the same run }
+    - { fragment: genomics/variant-calls-table, how: the calls behind the spread }
+  status: stable
+  see-also: [genomics/sample-qc-table, core/distribution]
   keywords: [quality, read depth, allele fraction, VAF, quality score, histogram, threshold, distribution, calls]
 params:
   rows:
@@ -41,15 +47,15 @@ params:
   fmt:           { type: format, default: amount2, doc: "How the values are written" }
   title:         { type: text, default: "", doc: "The panel's title; the measure's name when not given" }
 panels:
-  - id: cqc-histogram
+  - id: histogram
     kind: histogram
     title: "${is_blank(arg.title) ? arg.measure-label : arg.title}"
     rows: "map(arg.rows[?!is_blank(@.value)], @.value)"
     bins: arg.bins
-    markers: [ { label: Threshold, value: "arg.threshold" } ]
+    markers: [ { label: Threshold, value: "if(is_blank(arg.threshold), null, arg.threshold)" } ]
     fmt: "%{fmt}"
     unit: "${arg.measure-label}"
-  - id: cqc-below
+  - id: below
     kind: metric
     when: "!is_blank(arg.threshold)"
     title: Below the threshold
@@ -57,7 +63,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "of ${count(arg.rows, 'value')} calls"
-  - id: cqc-above
+  - id: above
     kind: metric
     when: "!is_blank(arg.threshold)"
     title: At or above the threshold

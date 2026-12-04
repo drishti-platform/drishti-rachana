@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
-# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
-rachana: 1.3
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
+rachana: 1.4
 sutra: cohort-overview-page
 version: 1
 libraries: [genomics@1]
@@ -20,20 +19,26 @@ data:
       - { SAMPLE_ID: S0063, COHORT: COH-A, SEX: null, POPULATION: null, GROUP: Breast, STAGE: null, AGE_BAND: 30-39, OUTCOME: null, VARIANTS: null, QC_STATE: null }
   c: { record: { COHORT: ONC-1, SAMPLES: 240, VARIANTS: 18420, GENES: 412, MEDIAN_BURDEN: 61, HIGH_IMPACT_SHARE: 0.04, AS_OF: "2026-11-20" } }
 panels:
-  # slot head: the cohort's headline figures
-  - use: genomics/cohort-tiles@1
-    with:
-      cohort: "{cohort: $.c.COHORT, samples: $.c.SAMPLES, variants: $.c.VARIANTS, genes: $.c.GENES, median_burden: $.c.MEDIAN_BURDEN, high_impact_share: $.c.HIGH_IMPACT_SHARE, as_of: $.c.AS_OF}"
-  # slot split: how the samples divide, crossed with response
-  - use: genomics/sample-breakdown-bars@1
-    with:
-      attribute-label: Tumour type
-      split-label: Response
-      rows: { from: "$.samples", columns: { value: GROUP, split: OUTCOME } }
-  # slot samples: the samples themselves
-  - use: genomics/sample-table@1
-    with:
-      rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, sex: SEX, population: POPULATION, group: GROUP, stage: STAGE, age_band: AGE_BAND, outcome: OUTCOME, variants: VARIANTS, qc_state: QC_STATE } }
-  # slot foot: always last
-  - use: genomics/research-use-note@1
-    with: { source: "Study ONC-1 call set", synthetic: true }
+  - use: genomics/cohort-overview-page@1
+    slots:
+      head:
+        - use: genomics/cohort-tiles@1
+          as: head
+          with:
+            cohort: "{cohort: $.c.COHORT, samples: $.c.SAMPLES, variants: $.c.VARIANTS, genes: $.c.GENES, median_burden: $.c.MEDIAN_BURDEN, high_impact_share: $.c.HIGH_IMPACT_SHARE, as_of: $.c.AS_OF}"
+      split:
+        - use: genomics/sample-breakdown-bars@1
+          as: split
+          with:
+            attribute-label: Tumour type
+            split-label: Response
+            rows: { from: "$.samples", columns: { value: GROUP, split: OUTCOME } }
+      samples:
+        - use: genomics/sample-table@1
+          as: samples
+          with:
+            rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, sex: SEX, population: POPULATION, group: GROUP, stage: STAGE, age_band: AGE_BAND, outcome: OUTCOME, variants: VARIANTS, qc_state: QC_STATE } }
+      note:
+        - use: genomics/research-use-note@1
+          as: note
+          with: { source: "Study ONC-1 call set", synthetic: true }

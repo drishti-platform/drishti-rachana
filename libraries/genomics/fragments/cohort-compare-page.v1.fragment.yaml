@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: cohort-compare-page
+version: 1
+doc:
+  summary: Two groups of one study on one page - a headline strip each, the genes that differ and how the samples divide.
+  description: >-
+    Four slots from the top down. One headline strip for each group (the slot takes two), the genes altered more often
+    in one group than the other, how the samples divide crossed with response and the research-use note that closes
+    every page.
+  kind: recipe
+  category: pages
+  tags: [cohort, compare, page, responders]
+  use-when:
+    - "Two cohorts or outcome groups are compared gene by gene on one page."
+  avoid-when:
+    - "One cohort on its own: use genomics/cohort-overview-page."
+  data:
+    in-words: "Two cohort records, a comparison by gene and the samples with their group and outcome."
+    sample-row: { head: genomics/cohort-tiles }
+  example: { use: genomics/cohort-compare-page@1, with: {}, slots: { head: [ { use: genomics/cohort-tiles@1 } ] } }
+  questions:
+    - "Compare responders and non-responders on one page."
+    - "Build a cohort comparison page."
+    - "Show two study groups side by side with the genes that differ."
+  see-also: [genomics/cohort-tiles, genomics/cohort-compare-table, genomics/sample-breakdown-bars, genomics/research-use-note]
+  status: stable
+  keywords: [cohort comparison, compare groups, responders versus non-responders, compare cohorts page]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 2, doc: { summary: "One headline strip for each group", see-also: [genomics/cohort-tiles] } }
+  genes: { accepts: panels, max: 1, doc: { summary: "The genes that differ between the groups", see-also: [genomics/cohort-compare-table] } }
+  split: { accepts: panels, max: 1, doc: { summary: "How the samples divide crossed with response", see-also: [genomics/sample-breakdown-bars] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: genes }
+  - { slot: split }
+  - { slot: note }

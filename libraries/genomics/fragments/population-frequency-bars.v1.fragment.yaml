@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: population-frequency-bars
 version: 1
 doc:
@@ -14,8 +14,6 @@ doc:
   tags: [population, allele frequency, ancestry, variant, bars]
   use-when:
     - "One variant's frequency is compared across populations or ancestry groups."
-    - "Example question: How does this variant's frequency differ between populations?"
-    - "Example question: Is this variant common in any ancestry group?"
   avoid-when:
     - "The frequencies of many variants are summarised: use genomics/allele-frequency-chart."
     - "The variant's whole record is wanted: use genomics/variant-card. Not for clinical decisions: this displays supplied data."
@@ -26,7 +24,15 @@ doc:
   aggregates:
     - { function: count, of: rows.allele_count, in-words: "the rows counted to decide whether the allele-count table is shown; frequencies are never added or averaged across populations" }
   example: { use: genomics/population-frequency-bars@1, with: { rows: { from: "$.pop", columns: { population: POPULATION, af: AF } } } }
-  see-also: [genomics/variant-card, genomics/allele-frequency-chart, core/ranked-bars]
+  questions:
+    - "How does this variant's frequency differ between populations?"
+    - "Is this variant common in any ancestry group?"
+    - "Compare the allele frequency of one variant across ancestry groups."
+  combines-with:
+    - { fragment: genomics/variant-card, how: the variant's identity and effect }
+    - { fragment: genomics/allele-frequency-chart, how: the whole call set's frequency spectrum }
+  status: stable
+  see-also: [core/ranked-bars]
   keywords: [population, ancestry, allele frequency, gnomAD, EUR, AFR, EAS, SAS, AMR, compare, common, rare]
 params:
   rows:
@@ -41,7 +47,7 @@ params:
   source: { type: text, default: "", doc: "Where the frequencies come from, written under the bars" }
   title:  { type: text, default: Frequency by population, doc: "The panel's title" }
 panels:
-  - id: pfb-bars
+  - id: bars
     kind: hbar
     title: arg.title
     rows: "map(arg.rows, {label: @.population, value: @.af})"
@@ -49,7 +55,7 @@ panels:
     value: value
     fmt: pct4
     tone: accent
-  - id: pfb-counts
+  - id: counts
     kind: table
     when: "count(arg.rows, 'allele_count') > 0"
     title: Allele counts
@@ -59,7 +65,7 @@ panels:
       - { label: Alternate alleles, bind: "@.allele_count", fmt: amount0 }
       - { label: Alleles examined, bind: "@.allele_number", fmt: amount0 }
     search: false
-  - id: pfb-source
+  - id: source
     kind: markdown
     when: "!is_blank(arg.source)"
     text: "Source: ${arg.source}"

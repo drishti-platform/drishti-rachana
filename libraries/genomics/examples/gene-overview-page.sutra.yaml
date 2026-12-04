@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
-# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
-rachana: 1.3
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
+rachana: 1.4
 sutra: gene-overview-page
 version: 1
 libraries: [genomics@1]
@@ -34,32 +33,40 @@ data:
       - { NAME: Regulatory region, FROM: 280, TO: 330 }
   g: { record: { GENE: HLXK7, CHROM: "7", START: 92648590, END: 92745191, STRAND: "+", ROLE: tumour suppressor, PROTEIN_LENGTH: 412, VARIANTS: 6, ALTERED_SAMPLES: 21, ALTERED_FRACTION: 0.105, DRIVER: driver } }
 panels:
-  # slot head: the gene at a glance
-  - use: genomics/gene-card@1
-    with:
-      gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START, end: $.g.END, strand: $.g.STRAND, role: $.g.ROLE, protein_length: $.g.PROTEIN_LENGTH, variants: $.g.VARIANTS, altered_samples: $.g.ALTERED_SAMPLES, altered_fraction: $.g.ALTERED_FRACTION, flag: $.g.DRIVER}"
-  # slot protein: where the variants fall along the protein
-  - use: genomics/protein-variants-chart@1
-    with:
-      protein-length: 412
-      gene: HLXK7
-      rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS, consequence: CONSEQUENCE, variant_id: VARIANT_ID, label: LABEL } }
-      domains: { from: "$.dom", columns: { name: NAME, from: FROM, to: TO } }
-  # slot mix: what kinds of change
-  - use: genomics/variant-consequence-bars@1
-    with:
-      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { consequence: CONSEQUENCE, impact: IMPACT } }
-  # slot classes: what the source calls them
-  - use: genomics/variant-significance-tiles@1
-    with:
-      source: ClinVar
-      as-of: "2026-09-14"
-      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { significance: SIGNIFICANCE } }
-  # slot list: the variants
-  - use: genomics/variant-table@1
-    with:
-      title: "Variants of HLXK7"
-      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { variant_id: VARIANT_ID, chrom: CHROM, pos: POS, ref: REF, alt: ALT, gene: GENE, consequence: CONSEQUENCE, impact: IMPACT, af: AF, carriers: CARRIERS, significance: SIGNIFICANCE, filter: FILTER } }
-  # slot foot: always last
-  - use: genomics/research-use-note@1
-    with: { source: "Study ONC-1 call set", synthetic: true }
+  - use: genomics/gene-overview-page@1
+    slots:
+      head:
+        - use: genomics/gene-card@1
+          as: head
+          with:
+            gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START, end: $.g.END, strand: $.g.STRAND, role: $.g.ROLE, protein_length: $.g.PROTEIN_LENGTH, variants: $.g.VARIANTS, altered_samples: $.g.ALTERED_SAMPLES, altered_fraction: $.g.ALTERED_FRACTION, flag: $.g.DRIVER}"
+      protein:
+        - use: genomics/protein-variants-chart@1
+          as: protein
+          with:
+            protein-length: 412
+            gene: HLXK7
+            rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS, consequence: CONSEQUENCE, variant_id: VARIANT_ID, label: LABEL } }
+            domains: { from: "$.dom", columns: { name: NAME, from: FROM, to: TO } }
+      mix:
+        - use: genomics/variant-consequence-bars@1
+          as: mix
+          with:
+            rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { consequence: CONSEQUENCE, impact: IMPACT } }
+      classes:
+        - use: genomics/variant-significance-tiles@1
+          as: classes
+          with:
+            source: ClinVar
+            as-of: "2026-09-14"
+            rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { significance: SIGNIFICANCE } }
+      list:
+        - use: genomics/variant-table@1
+          as: list
+          with:
+            title: "Variants of HLXK7"
+            rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { variant_id: VARIANT_ID, chrom: CHROM, pos: POS, ref: REF, alt: ALT, gene: GENE, consequence: CONSEQUENCE, impact: IMPACT, af: AF, carriers: CARRIERS, significance: SIGNIFICANCE, filter: FILTER } }
+      note:
+        - use: genomics/research-use-note@1
+          as: note
+          with: { source: "Study ONC-1 call set", synthetic: true }

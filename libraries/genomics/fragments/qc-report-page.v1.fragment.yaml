@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: qc-report-page
+version: 1
+doc:
+  summary: The quality of one call set on one page - its metrics against expected ranges and the samples behind them.
+  description: >-
+    Three slots from the top down. The call set's quality against its expected ranges, the samples behind the figures
+    and the research-use note that closes every page.
+  kind: recipe
+  category: pages
+  tags: [qc, quality, page, report]
+  use-when:
+    - "A run is checked before analysis and the samples behind a poor metric are listed."
+  avoid-when:
+    - "The read depth of genes rather than a run's quality: use genomics/coverage-table."
+  data:
+    in-words: "The call set's quality metrics and its samples with their QC state."
+    sample-row: { head: genomics/callset-qc-tiles }
+  example: { use: genomics/qc-report-page@1, with: {}, slots: { head: [ { use: genomics/callset-qc-tiles@1 } ] } }
+  questions:
+    - "Give me the QC report for this call set."
+    - "Build a sequencing run quality page."
+    - "Show the quality of one run and the samples behind it."
+  see-also: [genomics/callset-qc-tiles, genomics/sample-qc-table, genomics/research-use-note]
+  status: stable
+  keywords: [qc report, quality report, call set quality page, run quality]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The call set's quality against expected ranges", see-also: [genomics/callset-qc-tiles] } }
+  samples: { accepts: panels, max: 1, doc: { summary: "The samples behind the figures", see-also: [genomics/sample-qc-table, genomics/sample-table] } }
+  note: { accepts: panels, max: 1, doc: { summary: "The research-use statement that closes the page", see-also: [genomics/research-use-note] } }
+panels:
+  - { slot: head }
+  - { slot: samples }
+  - { slot: note }

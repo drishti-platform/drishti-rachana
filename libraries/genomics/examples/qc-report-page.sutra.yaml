@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
-# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
-rachana: 1.3
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
+rachana: 1.4
 sutra: qc-report-page
 version: 1
 libraries: [genomics@1]
@@ -17,18 +16,23 @@ data:
       - { METRIC: Call rate, VALUE: 0.991, LOW: 0.98, HIGH: 1, UNIT: fraction }
       - { METRIC: Het/hom ratio, VALUE: 1.62, LOW: 1.3, HIGH: 2.0, UNIT: ratio }
 panels:
-  # slot head: the call set's quality against expected ranges
-  - use: genomics/callset-qc-tiles@1
-    with:
-      rows: { from: "$.qc", columns: { metric: METRIC, value: VALUE, low: LOW, high: HIGH, unit: UNIT } }
-      as-of: "2026-11-20"
-      pipeline: "Synthetic pipeline run r4"
-  # slot samples: the samples behind the figures
-  - use: genomics/sample-table@1
-    with:
-      title: "Samples and their QC state"
-      sort-by: variants
-      rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, qc_state: QC_STATE, variants: VARIANTS } }
-  # slot foot: always last
-  - use: genomics/research-use-note@1
-    with: { source: "Study ONC-1 call set", synthetic: true }
+  - use: genomics/qc-report-page@1
+    slots:
+      head:
+        - use: genomics/callset-qc-tiles@1
+          as: head
+          with:
+            rows: { from: "$.qc", columns: { metric: METRIC, value: VALUE, low: LOW, high: HIGH, unit: UNIT } }
+            as-of: "2026-11-20"
+            pipeline: "Synthetic pipeline run r4"
+      samples:
+        - use: genomics/sample-table@1
+          as: samples
+          with:
+            title: "Samples and their QC state"
+            sort-by: variants
+            rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, qc_state: QC_STATE, variants: VARIANTS } }
+      note:
+        - use: genomics/research-use-note@1
+          as: note
+          with: { source: "Study ONC-1 call set", synthetic: true }

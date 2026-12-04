@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: protein-variants-chart
 version: 1
 doc:
@@ -17,8 +17,6 @@ doc:
   tags: [gene, protein, lollipop, domains, variants, position]
   use-when:
     - "The variants of one gene are read along its protein, to see clusters and which domain they fall in."
-    - "Example question: Where along the protein do the variants fall, and in which domains?"
-    - "Example question: Show a lollipop plot for this gene. Which domain has the most variants?"
   avoid-when:
     - "The variants are listed with all their columns: use genomics/variant-table."
     - "Copy-number gains and losses over the gene are wanted: use genomics/copy-number-chart. Not for clinical decisions: this displays supplied data."
@@ -27,7 +25,15 @@ doc:
     in-words: "One row per variant that changes the protein: its protein position, its carriers (send 1 when only the position is known), and optionally its consequence, id and label. The optional domains table has one row per domain: name, first and last residue."
     sample-row: { protein_pos: 177, carriers: 3, consequence: missense_variant, variant_id: HX-004928, label: H177A }
   example: { use: genomics/protein-variants-chart@1, with: { protein-length: 412, rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS } } } }
-  see-also: [genomics/gene-card, genomics/variant-table, genomics/variant-consequence-bars, genomics/copy-number-chart]
+  questions:
+    - "Where along the protein do the variants fall, and in which domains?"
+    - "Show a lollipop plot for this gene."
+    - "Which domain has the most variants?"
+  combines-with:
+    - { fragment: genomics/gene-card, how: the gene the protein belongs to }
+    - { fragment: genomics/variant-table, how: the variants behind each lollipop }
+  status: stable
+  see-also: [genomics/variant-consequence-bars, genomics/copy-number-chart]
   keywords: [protein, lollipop, domains, variants, residue, position, hotspot, cluster, gene]
 params:
   rows:
@@ -54,7 +60,7 @@ params:
   title:          { type: text, default: Variants along the protein, doc: "The chart's title" }
   top:            { type: integer, default: 10, min: 1, max: 50, doc: "The most variants listed in the text alternative" }
 panels:
-  - id: pvc-lollipop
+  - id: lollipop
     kind: scatter
     title: "${arg.title}${is_blank(arg.gene) ? '' : ' - ' + arg.gene} (${fmt(arg.protein-length, 'amount0')} residues)"
     rows: "sort(arg.rows, @.protein_pos, false)"
@@ -67,7 +73,7 @@ panels:
     xFmt: amount0
     fmt: amount0
     emits: [ { name: open, on: point-click, payload: { variant_id: "@.variant_id" } } ]
-  - id: pvc-domains
+  - id: domains
     kind: table
     when: "!is_blank(arg.domains)"
     title: Domains
@@ -78,7 +84,7 @@ panels:
       - { label: To residue, bind: "@.to", fmt: amount0 }
       - { label: Variants inside, bind: "let(lo = @.from, hi = @.to, size(arg.rows[?@.protein_pos >= lo && @.protein_pos <= hi]))", fmt: amount0 }
     search: false
-  - id: pvc-top
+  - id: top
     kind: table
     title: Most carried variants
     rows: "sort(arg.rows, @.carriers, true, @.protein_pos, false)"

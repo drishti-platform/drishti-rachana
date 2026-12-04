@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: association-table
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [association, GWAS, p-value, effect size, odds ratio, hits]
   use-when:
     - "The strongest association results are listed with their effect sizes, errors and significance."
-    - "Example question: What are the top association hits and their effect sizes?"
-    - "Example question: Which variants have both a large effect and strong significance?"
   avoid-when:
     - "The pattern across the genome is wanted: use genomics/association-manhattan-chart."
     - "Not for clinical decisions: this displays supplied association results, not a prediction for a person."
@@ -25,7 +23,15 @@ doc:
     in-words: "One row per test: the variant, its p-value, and optionally the trait, effect size, its standard error, gene, chromosome, position, linkage to the lead variant (r squared) and odds ratio."
     sample-row: { variant_id: HX-004928, trait: Response, p: 4.1e-9, beta: 0.42, se: 0.07, gene: HLXK7, r2_lead: 1.0 }
   example: { use: genomics/association-table@1, with: { rows: { from: "$.assoc", columns: { variant_id: VARIANT_ID, p: P } } } }
-  see-also: [genomics/association-manhattan-chart, genomics/variant-card, genomics/carrier-outcome-matrix, core/data-table]
+  questions:
+    - "What are the top association hits and their effect sizes?"
+    - "Which variants have both a large effect and strong significance?"
+    - "List the association results with odds ratio and p-value."
+  combines-with:
+    - { fragment: genomics/association-manhattan-chart, how: the same results across the genome }
+    - { fragment: genomics/variant-card, how: one hit in detail }
+  status: stable
+  see-also: [genomics/carrier-outcome-matrix, core/data-table]
   keywords: [association, GWAS, hits, p-value, effect size, beta, odds ratio, significance, lead variant]
 params:
   rows:
@@ -47,7 +53,7 @@ params:
   top:          { type: integer, default: 25, min: 1, max: 500, doc: "The most hits shown" }
   significance: { type: number, default: 0.00000005, doc: "The genome-wide line as a p-value (5e-8)" }
 panels:
-  - id: at-list
+  - id: list
     kind: table
     title: arg.title
     rows: "take(sort(arg.rows, @.p, false, @.variant_id, false), arg.top)"

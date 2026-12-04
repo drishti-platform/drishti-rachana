@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: sample-table
 version: 1
 doc:
@@ -15,8 +15,6 @@ doc:
   tags: [samples, table, cohort, stage, outcome, qc]
   use-when:
     - "The samples of a cohort or call set are listed with their study attributes, searchable, and one can be opened."
-    - "Example question: List the samples with stage and response."
-    - "Example question: Show the samples in cohort A."
   avoid-when:
     - "One sample is the subject: use genomics/sample-card."
     - "Why samples fail quality control is the question: use genomics/sample-qc-table. Not for clinical decisions: this displays supplied data."
@@ -25,7 +23,15 @@ doc:
     in-words: "One row per sample: its study code, and optionally cohort, sex, population, group (such as tumour type), stage, age band, outcome, variant count and QC state. Study codes only; no names or other identity columns."
     sample-row: { sample_id: S0042, cohort: ONC-1, group: Lung adenocarcinoma, stage: III, age_band: 60-69, outcome: Partial response, variants: 61, qc_state: Pass }
   example: { use: genomics/sample-table@1, with: { rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, stage: STAGE } } } }
-  see-also: [genomics/sample-card, genomics/sample-breakdown-bars, genomics/sample-qc-table, core/data-table]
+  questions:
+    - "List the samples with stage and response."
+    - "Show the samples in cohort A."
+    - "Search the cohort's samples by attribute."
+  combines-with:
+    - { fragment: genomics/sample-card, how: one sample opened }
+    - { fragment: genomics/sample-breakdown-bars, how: the counts per attribute value }
+  status: stable
+  see-also: [genomics/sample-qc-table, core/data-table]
   keywords: [samples, specimens, cohort, stage, response, outcome, tumour type, age band, qc, list]
 params:
   rows:
@@ -47,7 +53,7 @@ params:
   sort-by: { type: text, default: sample, doc: "The order, one of sample (by study code) or variants (most variants first)" }
   top:     { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
 panels:
-  - id: st-samples
+  - id: samples
     kind: table
     title: arg.title
     rows: "sort(arg.rows, if(arg.sort-by == 'variants', @.variants, @.sample_id), arg.sort-by == 'variants')"
