@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: var-trend-chart
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: measures
   tags: [var, trend, history, limit, breach, line]
   use-when:
-    - "A risk measure is read through time against its limit. Example question: How has our VaR moved over the last three months against the limit?"
-    - "The reader asks when the limit was last broken. Example question: When did we last breach the VaR limit?"
+    - "A risk measure is read through time against its limit."
+    - "The reader asks when the limit was last broken."
   avoid-when:
     - "One limit with only today's usage and a small history: use finance/limit-gauge."
     - "The history is P&L against VaR to test the model: use finance/backtest-chart."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per business date: the date, the measure, optionally expected shortfall and the limit."
     sample-row: { date: "2026-12-01", var: 17900000, es: 23300000, limit: 25000000 }
   example: { use: market-risk/var-trend-chart@1, with: { rows: { from: "$.series", columns: { date: AS_OF, var: VAR_99 } } } }
-  see-also: [finance/var-tiles, finance/limit-gauge, finance/backtest-chart, market-risk/var-change-waterfall, market-risk/risk-measures-tiles]
+  questions:
+    - "How has our VaR moved over the last three months against the limit?"
+    - "When did we last breach the VaR limit?"
+    - "Show the history of VaR with its limit line."
+    - "Has the risk level been rising since the start of the quarter?"
+  combines-with:
+    - { fragment: market-risk/risk-measures-tiles, how: today's figures above the history }
+    - { fragment: market-risk/var-change-waterfall, how: the drivers of a jump in the line }
+  status: stable
+  see-also: [finance/var-tiles, finance/limit-gauge, finance/backtest-chart]
   keywords: [var, trend, history, over time, limit, breach, risk trend, time series, expected shortfall, risk moving up]
 params:
   rows:
@@ -60,6 +69,6 @@ panels:
       - { label: Date, bind: "last(sort(arg.rows, @.date)).date" }
       - { label: Latest, bind: "last(sort(arg.rows, @.date)).var", fmt: "%{fmt}" }
       - { label: Share of limit, bind: "if(is_blank(last(sort(arg.rows, @.date)).limit) || last(sort(arg.rows, @.date)).limit <= 0, 'No limit given', fmt(last(sort(arg.rows, @.date)).var / last(sort(arg.rows, @.date)).limit, 'pct0'))" }
-      - { label: State, bind: "if(is_blank(last(sort(arg.rows, @.date)).limit) || last(sort(arg.rows, @.date)).limit <= 0, 'No limit given', if(last(sort(arg.rows, @.date)).var > last(sort(arg.rows, @.date)).limit, 'Breach', if(last(sort(arg.rows, @.date)).var >= arg.warn-at * last(sort(arg.rows, @.date)).limit, 'Warning', 'Within')))", tone: status }
+      - { label: State, bind: "if(is_blank(last(sort(arg.rows, @.date)).limit) || last(sort(arg.rows, @.date)).limit <= 0, 'No limit given', if(last(sort(arg.rows, @.date)).var > last(sort(arg.rows, @.date)).limit, 'Breach', if(last(sort(arg.rows, @.date)).var >= arg.warn-at * last(sort(arg.rows, @.date)).limit, 'Warning', 'Within')))", tone: "${if(is_blank(last(sort(arg.rows, @.date)).limit) || last(sort(arg.rows, @.date)).limit <= 0, '', if(last(sort(arg.rows, @.date)).var > last(sort(arg.rows, @.date)).limit, 'bad', if(last(sort(arg.rows, @.date)).var >= arg.warn-at * last(sort(arg.rows, @.date)).limit, 'warn', 'ok')))}" }
       - { label: Breach days, bind: "size(arg.rows[?!is_blank(@.limit) && @.var > @.limit])" }
       - { label: Last breach, bind: "if(size(arg.rows[?!is_blank(@.limit) && @.var > @.limit]) == 0, 'None in the period', last(sort(arg.rows[?!is_blank(@.limit) && @.var > @.limit], @.date)).date)" }

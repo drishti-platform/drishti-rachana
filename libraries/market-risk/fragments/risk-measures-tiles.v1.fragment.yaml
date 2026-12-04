@@ -1,20 +1,20 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: risk-measures-tiles
 version: 1
 doc:
-  summary: Up to eight headline risk measures as tiles, each with its change on the day and its share of limit in words.
+  summary: Up to eight headline risk measures as tiles, each with its change on the day and its share of limit.
   description: >-
     Give one row per measure (VaR, stressed VaR, expected shortfall, DV01, CS01 and the like) with its value, optionally the
     previous value and the limit. Each tile shows the value, the change against the previous value and, when a limit is
-    given, the share of the limit used with the word Within, Warning or Breach. The measures are shown in the order given; a
+    given, the share of the limit used, and the tile's tone shows whether the measure is within the limit, past the warning share or in breach. The measures are shown in the order given; a
     measure beyond the eighth is left out. Nothing is added up: the measures are different things and each arrives as data.
   category: measures
   tags: [risk, measures, tiles, var, limits]
   use-when:
-    - "A morning page opens with the headline risk numbers and each one is read against its limit. Example question: Show VaR, stressed VaR and ES with their limits."
-    - "Any set of up to eight risk measures of different kinds sits in one row. Example question: What are the headline risk numbers today?"
+    - "A morning page opens with the headline risk numbers and each one is read against its limit."
+    - "Any set of up to eight risk measures of different kinds sits in one row."
   avoid-when:
     - "Exactly VaR and expected shortfall with fixed labels: use finance/var-tiles."
     - "One limit with its history: use finance/limit-gauge."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per measure: its name, its value, optionally the previous value, the limit and a unit."
     sample-row: { measure: "VaR 99% 1d", value: 18400000, previous: 17900000, limit: 25000000, unit: USD }
   example: { use: market-risk/risk-measures-tiles@1, with: { rows: { from: "$.measures", columns: { measure: MEASURE, value: VALUE } } } }
-  see-also: [finance/var-tiles, finance/limit-gauge, market-risk/var-breakdown-bars, market-risk/var-trend-chart, regulatory/limit-breach-list]
+  questions:
+    - "Show VaR, stressed VaR and ES with their limits."
+    - "What are the headline risk numbers today?"
+    - "How much of each risk limit have we used?"
+    - "Which risk measure is closest to its limit?"
+  combines-with:
+    - { fragment: market-risk/var-trend-chart, how: the history of one of the measures }
+    - { fragment: market-risk/var-breakdown-bars, how: the measure split by desk }
+  status: stable
+  see-also: [finance/var-tiles, finance/limit-gauge, regulatory/limit-breach-list]
   keywords: [risk measures, headline, tiles, var, stressed var, expected shortfall, es, dv01, cs01, limits, usage, risk numbers]
 params:
   rows:
@@ -45,355 +54,91 @@ params:
   fmt:       { type: format, default: compact, doc: How the values are written }
   delta-fmt: { type: format, default: signed0, doc: How the changes are written }
 panels:
-  - id: m0-none
+  - id: m0
     kind: metric
-    when: "size(arg.rows) > 0 && (is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0)"
+    when: "size(arg.rows) > 0"
     title: "${arg.rows[0].measure}${if(is_blank(arg.rows[0].unit), '', ' (' + arg.rows[0].unit + ')')}"
     value: "arg.rows[0].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0, 'accent', if(arg.rows[0].value > arg.rows[0].limit, 'bad', if(arg.rows[0].value >= arg.warn-at * arg.rows[0].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].value - arg.rows[0].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m0-bad
+    caption: "${if(!(is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0), fmt(arg.rows[0].value / arg.rows[0].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m1
     kind: metric
-    when: "size(arg.rows) > 0 && (!(is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0) && arg.rows[0].value > arg.rows[0].limit)"
-    title: "${arg.rows[0].measure}${if(is_blank(arg.rows[0].unit), '', ' (' + arg.rows[0].unit + ')')}"
-    value: "arg.rows[0].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].value - arg.rows[0].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[0].value / arg.rows[0].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m0-warn
-    kind: metric
-    when: "size(arg.rows) > 0 && (!(is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0) && arg.rows[0].value <= arg.rows[0].limit && arg.rows[0].value >= arg.warn-at * arg.rows[0].limit)"
-    title: "${arg.rows[0].measure}${if(is_blank(arg.rows[0].unit), '', ' (' + arg.rows[0].unit + ')')}"
-    value: "arg.rows[0].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].value - arg.rows[0].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[0].value / arg.rows[0].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m0-ok
-    kind: metric
-    when: "size(arg.rows) > 0 && (!(is_blank(arg.rows[0].limit) || arg.rows[0].limit <= 0) && arg.rows[0].value < arg.warn-at * arg.rows[0].limit)"
-    title: "${arg.rows[0].measure}${if(is_blank(arg.rows[0].unit), '', ' (' + arg.rows[0].unit + ')')}"
-    value: "arg.rows[0].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].value - arg.rows[0].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[0].value / arg.rows[0].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m1-none
-    kind: metric
-    when: "size(arg.rows) > 1 && (is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0)"
+    when: "size(arg.rows) > 1"
     title: "${arg.rows[1].measure}${if(is_blank(arg.rows[1].unit), '', ' (' + arg.rows[1].unit + ')')}"
     value: "arg.rows[1].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0, 'accent', if(arg.rows[1].value > arg.rows[1].limit, 'bad', if(arg.rows[1].value >= arg.warn-at * arg.rows[1].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].value - arg.rows[1].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m1-bad
+    caption: "${if(!(is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0), fmt(arg.rows[1].value / arg.rows[1].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m2
     kind: metric
-    when: "size(arg.rows) > 1 && (!(is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0) && arg.rows[1].value > arg.rows[1].limit)"
-    title: "${arg.rows[1].measure}${if(is_blank(arg.rows[1].unit), '', ' (' + arg.rows[1].unit + ')')}"
-    value: "arg.rows[1].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].value - arg.rows[1].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[1].value / arg.rows[1].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m1-warn
-    kind: metric
-    when: "size(arg.rows) > 1 && (!(is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0) && arg.rows[1].value <= arg.rows[1].limit && arg.rows[1].value >= arg.warn-at * arg.rows[1].limit)"
-    title: "${arg.rows[1].measure}${if(is_blank(arg.rows[1].unit), '', ' (' + arg.rows[1].unit + ')')}"
-    value: "arg.rows[1].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].value - arg.rows[1].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[1].value / arg.rows[1].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m1-ok
-    kind: metric
-    when: "size(arg.rows) > 1 && (!(is_blank(arg.rows[1].limit) || arg.rows[1].limit <= 0) && arg.rows[1].value < arg.warn-at * arg.rows[1].limit)"
-    title: "${arg.rows[1].measure}${if(is_blank(arg.rows[1].unit), '', ' (' + arg.rows[1].unit + ')')}"
-    value: "arg.rows[1].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].value - arg.rows[1].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[1].value / arg.rows[1].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m2-none
-    kind: metric
-    when: "size(arg.rows) > 2 && (is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0)"
+    when: "size(arg.rows) > 2"
     title: "${arg.rows[2].measure}${if(is_blank(arg.rows[2].unit), '', ' (' + arg.rows[2].unit + ')')}"
     value: "arg.rows[2].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0, 'accent', if(arg.rows[2].value > arg.rows[2].limit, 'bad', if(arg.rows[2].value >= arg.warn-at * arg.rows[2].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].value - arg.rows[2].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m2-bad
+    caption: "${if(!(is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0), fmt(arg.rows[2].value / arg.rows[2].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m3
     kind: metric
-    when: "size(arg.rows) > 2 && (!(is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0) && arg.rows[2].value > arg.rows[2].limit)"
-    title: "${arg.rows[2].measure}${if(is_blank(arg.rows[2].unit), '', ' (' + arg.rows[2].unit + ')')}"
-    value: "arg.rows[2].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].value - arg.rows[2].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[2].value / arg.rows[2].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m2-warn
-    kind: metric
-    when: "size(arg.rows) > 2 && (!(is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0) && arg.rows[2].value <= arg.rows[2].limit && arg.rows[2].value >= arg.warn-at * arg.rows[2].limit)"
-    title: "${arg.rows[2].measure}${if(is_blank(arg.rows[2].unit), '', ' (' + arg.rows[2].unit + ')')}"
-    value: "arg.rows[2].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].value - arg.rows[2].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[2].value / arg.rows[2].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m2-ok
-    kind: metric
-    when: "size(arg.rows) > 2 && (!(is_blank(arg.rows[2].limit) || arg.rows[2].limit <= 0) && arg.rows[2].value < arg.warn-at * arg.rows[2].limit)"
-    title: "${arg.rows[2].measure}${if(is_blank(arg.rows[2].unit), '', ' (' + arg.rows[2].unit + ')')}"
-    value: "arg.rows[2].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].value - arg.rows[2].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[2].value / arg.rows[2].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m3-none
-    kind: metric
-    when: "size(arg.rows) > 3 && (is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0)"
+    when: "size(arg.rows) > 3"
     title: "${arg.rows[3].measure}${if(is_blank(arg.rows[3].unit), '', ' (' + arg.rows[3].unit + ')')}"
     value: "arg.rows[3].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0, 'accent', if(arg.rows[3].value > arg.rows[3].limit, 'bad', if(arg.rows[3].value >= arg.warn-at * arg.rows[3].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].value - arg.rows[3].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m3-bad
+    caption: "${if(!(is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0), fmt(arg.rows[3].value / arg.rows[3].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m4
     kind: metric
-    when: "size(arg.rows) > 3 && (!(is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0) && arg.rows[3].value > arg.rows[3].limit)"
-    title: "${arg.rows[3].measure}${if(is_blank(arg.rows[3].unit), '', ' (' + arg.rows[3].unit + ')')}"
-    value: "arg.rows[3].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].value - arg.rows[3].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[3].value / arg.rows[3].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m3-warn
-    kind: metric
-    when: "size(arg.rows) > 3 && (!(is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0) && arg.rows[3].value <= arg.rows[3].limit && arg.rows[3].value >= arg.warn-at * arg.rows[3].limit)"
-    title: "${arg.rows[3].measure}${if(is_blank(arg.rows[3].unit), '', ' (' + arg.rows[3].unit + ')')}"
-    value: "arg.rows[3].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].value - arg.rows[3].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[3].value / arg.rows[3].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m3-ok
-    kind: metric
-    when: "size(arg.rows) > 3 && (!(is_blank(arg.rows[3].limit) || arg.rows[3].limit <= 0) && arg.rows[3].value < arg.warn-at * arg.rows[3].limit)"
-    title: "${arg.rows[3].measure}${if(is_blank(arg.rows[3].unit), '', ' (' + arg.rows[3].unit + ')')}"
-    value: "arg.rows[3].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].value - arg.rows[3].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[3].value / arg.rows[3].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m4-none
-    kind: metric
-    when: "size(arg.rows) > 4 && (is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0)"
+    when: "size(arg.rows) > 4"
     title: "${arg.rows[4].measure}${if(is_blank(arg.rows[4].unit), '', ' (' + arg.rows[4].unit + ')')}"
     value: "arg.rows[4].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0, 'accent', if(arg.rows[4].value > arg.rows[4].limit, 'bad', if(arg.rows[4].value >= arg.warn-at * arg.rows[4].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[4].previous), null, arg.rows[4].value - arg.rows[4].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m4-bad
+    caption: "${if(!(is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0), fmt(arg.rows[4].value / arg.rows[4].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m5
     kind: metric
-    when: "size(arg.rows) > 4 && (!(is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0) && arg.rows[4].value > arg.rows[4].limit)"
-    title: "${arg.rows[4].measure}${if(is_blank(arg.rows[4].unit), '', ' (' + arg.rows[4].unit + ')')}"
-    value: "arg.rows[4].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[4].previous), null, arg.rows[4].value - arg.rows[4].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[4].value / arg.rows[4].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m4-warn
-    kind: metric
-    when: "size(arg.rows) > 4 && (!(is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0) && arg.rows[4].value <= arg.rows[4].limit && arg.rows[4].value >= arg.warn-at * arg.rows[4].limit)"
-    title: "${arg.rows[4].measure}${if(is_blank(arg.rows[4].unit), '', ' (' + arg.rows[4].unit + ')')}"
-    value: "arg.rows[4].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[4].previous), null, arg.rows[4].value - arg.rows[4].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[4].value / arg.rows[4].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m4-ok
-    kind: metric
-    when: "size(arg.rows) > 4 && (!(is_blank(arg.rows[4].limit) || arg.rows[4].limit <= 0) && arg.rows[4].value < arg.warn-at * arg.rows[4].limit)"
-    title: "${arg.rows[4].measure}${if(is_blank(arg.rows[4].unit), '', ' (' + arg.rows[4].unit + ')')}"
-    value: "arg.rows[4].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[4].previous), null, arg.rows[4].value - arg.rows[4].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[4].value / arg.rows[4].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m5-none
-    kind: metric
-    when: "size(arg.rows) > 5 && (is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0)"
+    when: "size(arg.rows) > 5"
     title: "${arg.rows[5].measure}${if(is_blank(arg.rows[5].unit), '', ' (' + arg.rows[5].unit + ')')}"
     value: "arg.rows[5].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0, 'accent', if(arg.rows[5].value > arg.rows[5].limit, 'bad', if(arg.rows[5].value >= arg.warn-at * arg.rows[5].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[5].previous), null, arg.rows[5].value - arg.rows[5].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m5-bad
+    caption: "${if(!(is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0), fmt(arg.rows[5].value / arg.rows[5].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m6
     kind: metric
-    when: "size(arg.rows) > 5 && (!(is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0) && arg.rows[5].value > arg.rows[5].limit)"
-    title: "${arg.rows[5].measure}${if(is_blank(arg.rows[5].unit), '', ' (' + arg.rows[5].unit + ')')}"
-    value: "arg.rows[5].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[5].previous), null, arg.rows[5].value - arg.rows[5].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[5].value / arg.rows[5].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m5-warn
-    kind: metric
-    when: "size(arg.rows) > 5 && (!(is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0) && arg.rows[5].value <= arg.rows[5].limit && arg.rows[5].value >= arg.warn-at * arg.rows[5].limit)"
-    title: "${arg.rows[5].measure}${if(is_blank(arg.rows[5].unit), '', ' (' + arg.rows[5].unit + ')')}"
-    value: "arg.rows[5].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[5].previous), null, arg.rows[5].value - arg.rows[5].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[5].value / arg.rows[5].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m5-ok
-    kind: metric
-    when: "size(arg.rows) > 5 && (!(is_blank(arg.rows[5].limit) || arg.rows[5].limit <= 0) && arg.rows[5].value < arg.warn-at * arg.rows[5].limit)"
-    title: "${arg.rows[5].measure}${if(is_blank(arg.rows[5].unit), '', ' (' + arg.rows[5].unit + ')')}"
-    value: "arg.rows[5].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[5].previous), null, arg.rows[5].value - arg.rows[5].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[5].value / arg.rows[5].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m6-none
-    kind: metric
-    when: "size(arg.rows) > 6 && (is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0)"
+    when: "size(arg.rows) > 6"
     title: "${arg.rows[6].measure}${if(is_blank(arg.rows[6].unit), '', ' (' + arg.rows[6].unit + ')')}"
     value: "arg.rows[6].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0, 'accent', if(arg.rows[6].value > arg.rows[6].limit, 'bad', if(arg.rows[6].value >= arg.warn-at * arg.rows[6].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[6].previous), null, arg.rows[6].value - arg.rows[6].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m6-bad
+    caption: "${if(!(is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0), fmt(arg.rows[6].value / arg.rows[6].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"
+  - id: m7
     kind: metric
-    when: "size(arg.rows) > 6 && (!(is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0) && arg.rows[6].value > arg.rows[6].limit)"
-    title: "${arg.rows[6].measure}${if(is_blank(arg.rows[6].unit), '', ' (' + arg.rows[6].unit + ')')}"
-    value: "arg.rows[6].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[6].previous), null, arg.rows[6].value - arg.rows[6].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[6].value / arg.rows[6].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m6-warn
-    kind: metric
-    when: "size(arg.rows) > 6 && (!(is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0) && arg.rows[6].value <= arg.rows[6].limit && arg.rows[6].value >= arg.warn-at * arg.rows[6].limit)"
-    title: "${arg.rows[6].measure}${if(is_blank(arg.rows[6].unit), '', ' (' + arg.rows[6].unit + ')')}"
-    value: "arg.rows[6].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[6].previous), null, arg.rows[6].value - arg.rows[6].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[6].value / arg.rows[6].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m6-ok
-    kind: metric
-    when: "size(arg.rows) > 6 && (!(is_blank(arg.rows[6].limit) || arg.rows[6].limit <= 0) && arg.rows[6].value < arg.warn-at * arg.rows[6].limit)"
-    title: "${arg.rows[6].measure}${if(is_blank(arg.rows[6].unit), '', ' (' + arg.rows[6].unit + ')')}"
-    value: "arg.rows[6].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[6].previous), null, arg.rows[6].value - arg.rows[6].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[6].value / arg.rows[6].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m7-none
-    kind: metric
-    when: "size(arg.rows) > 7 && (is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0)"
+    when: "size(arg.rows) > 7"
     title: "${arg.rows[7].measure}${if(is_blank(arg.rows[7].unit), '', ' (' + arg.rows[7].unit + ')')}"
     value: "arg.rows[7].value"
     fmt: "%{fmt}"
-    tone: accent
+    tone: "${if(is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0, 'accent', if(arg.rows[7].value > arg.rows[7].limit, 'bad', if(arg.rows[7].value >= arg.warn-at * arg.rows[7].limit, 'warn', 'ok')))}"
     delta: "if(is_blank(arg.rows[7].previous), null, arg.rows[7].value - arg.rows[7].previous)"
     deltaFmt: "%{delta-fmt}"
     deltaTone: accent
-    caption: "${arg.as-of}"
-  - id: m7-bad
-    kind: metric
-    when: "size(arg.rows) > 7 && (!(is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0) && arg.rows[7].value > arg.rows[7].limit)"
-    title: "${arg.rows[7].measure}${if(is_blank(arg.rows[7].unit), '', ' (' + arg.rows[7].unit + ')')}"
-    value: "arg.rows[7].value"
-    fmt: "%{fmt}"
-    tone: bad
-    delta: "if(is_blank(arg.rows[7].previous), null, arg.rows[7].value - arg.rows[7].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[7].value / arg.rows[7].limit, 'pct0')} of limit - Breach${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m7-warn
-    kind: metric
-    when: "size(arg.rows) > 7 && (!(is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0) && arg.rows[7].value <= arg.rows[7].limit && arg.rows[7].value >= arg.warn-at * arg.rows[7].limit)"
-    title: "${arg.rows[7].measure}${if(is_blank(arg.rows[7].unit), '', ' (' + arg.rows[7].unit + ')')}"
-    value: "arg.rows[7].value"
-    fmt: "%{fmt}"
-    tone: warn
-    delta: "if(is_blank(arg.rows[7].previous), null, arg.rows[7].value - arg.rows[7].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[7].value / arg.rows[7].limit, 'pct0')} of limit - Warning${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
-  - id: m7-ok
-    kind: metric
-    when: "size(arg.rows) > 7 && (!(is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0) && arg.rows[7].value < arg.warn-at * arg.rows[7].limit)"
-    title: "${arg.rows[7].measure}${if(is_blank(arg.rows[7].unit), '', ' (' + arg.rows[7].unit + ')')}"
-    value: "arg.rows[7].value"
-    fmt: "%{fmt}"
-    tone: ok
-    delta: "if(is_blank(arg.rows[7].previous), null, arg.rows[7].value - arg.rows[7].previous)"
-    deltaFmt: "%{delta-fmt}"
-    deltaTone: accent
-    caption: "${fmt(arg.rows[7].value / arg.rows[7].limit, 'pct0')} of limit - Within${if(arg.as-of == '', '', ' - ' + arg.as-of)}"
+    caption: "${if(!(is_blank(arg.rows[7].limit) || arg.rows[7].limit <= 0), fmt(arg.rows[7].value / arg.rows[7].limit, 'pct0') + ' of limit' + if(arg.as-of == '', '', ' - ' + arg.as-of), arg.as-of)}"

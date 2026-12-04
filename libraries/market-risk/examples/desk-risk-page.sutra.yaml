@@ -21,18 +21,6 @@ rachana: 1.4
 sutra: desk-risk-page
 version: 1
 libraries: [core@1, finance@1, market-risk@1]
-doc:
-  summary: The morning risk page of one desk - headline measures, trend, what changed, where it sits, limits and P&L.
-  description: >-
-    A page of seven slots for a desk head or a market risk manager, ready to bind to a desk's tables. Headline risk measures
-    with their limits open the page, followed by the measure's trend against the limit, the walk from the previous day, the books
-    that carry it, every limit with headroom and the P&L of the desk, ending with the age of the data. The desk is the page
-    argument; with no data the page says it needs data.
-  use-when:
-    - "Build me the morning risk page for the Rates desk."
-    - "A desk head opens the day with what moved, why, and how close each limit is."
-  data:
-    in-words: "Per desk: headline measures, a daily series of the measure and its limit, the drivers of the last change, the measure by book, limits, P&L and the as-of date."
 args:
   desk: { type: text, default: Rates, label: Desk, doc: The desk the page is for }
 title: { id: "'Morning risk - ' + args.desk" }
@@ -80,50 +68,58 @@ panels:
     as: needs-data
     when: "size($.measures) == 0"
     with: { is: needs-data, heading: "'No risk data for this desk yet'", text: "'The desk has no measures for the date; check the feed or choose another desk.'" }
-  - use: market-risk/risk-measures-tiles@1
-    as: head
-    when: "size($.measures) > 0"
-    with:
-      rows: { from: $.measures, columns: { measure: MEASURE, value: VALUE, previous: PREV, limit: LIM } }
-      as-of: "$.meta.AS_OF"
-  - use: market-risk/var-trend-chart@1
-    as: trend
-    when: "size($.measures) > 0"
-    with:
-      rows: { from: $.series, columns: { date: AS_OF, var: VAR_99, limit: LIM } }
-      title: "'VaR 99% 1d against its limit'"
-      window: last 8 business days
-  - use: market-risk/var-change-waterfall@1
-    as: why
-    when: "size($.measures) > 0"
-    with:
-      opening: 7800000
-      closing: 8200000
-      rows: { from: $.drivers, columns: { driver: DRIVER, amount: EFFECT } }
-      title: Why VaR changed since the last business day
-      from-label: Previous day
-      to-label: Today
-  - use: market-risk/var-breakdown-bars@1
-    as: where
-    when: "size($.measures) > 0"
-    with:
-      rows: { from: $.books, columns: { group: BOOK, var: VAR_99, limit: LIM, previous: PREV } }
-      total: 8200000
-      group-label: Book
-      title: Where the VaR sits
-  - use: finance/limit-table@1
-    as: limits
-    when: "size($.measures) > 0"
-    with:
-      rows: { from: $.limits, columns: { name: NAME, limit: LIM, used: USED, owner: OWNER } }
-      title: Desk limits
-  - use: finance/pnl-tiles@1
-    as: pnl
-    when: "size($.measures) > 0"
-    with:
-      day: "$.pnl.DAY"
-      mtd: "$.pnl.MTD"
-      ytd: "$.pnl.YTD"
+  - use: market-risk/desk-risk-page@1
+    slots:
+      head:
+        - use: market-risk/risk-measures-tiles@1
+          as: head
+          when: "size($.measures) > 0"
+          with:
+            rows: { from: $.measures, columns: { measure: MEASURE, value: VALUE, previous: PREV, limit: LIM } }
+            as-of: "$.meta.AS_OF"
+      trend:
+        - use: market-risk/var-trend-chart@1
+          as: trend
+          when: "size($.measures) > 0"
+          with:
+            rows: { from: $.series, columns: { date: AS_OF, var: VAR_99, limit: LIM } }
+            title: "'VaR 99% 1d against its limit'"
+            window: last 8 business days
+      why:
+        - use: market-risk/var-change-waterfall@1
+          as: why
+          when: "size($.measures) > 0"
+          with:
+            opening: 7800000
+            closing: 8200000
+            rows: { from: $.drivers, columns: { driver: DRIVER, amount: EFFECT } }
+            title: Why VaR changed since the last business day
+            from-label: Previous day
+            to-label: Today
+      where:
+        - use: market-risk/var-breakdown-bars@1
+          as: where
+          when: "size($.measures) > 0"
+          with:
+            rows: { from: $.books, columns: { group: BOOK, var: VAR_99, limit: LIM, previous: PREV } }
+            total: 8200000
+            group-label: Book
+            title: Where the VaR sits
+      limits:
+        - use: finance/limit-table@1
+          as: limits
+          when: "size($.measures) > 0"
+          with:
+            rows: { from: $.limits, columns: { name: NAME, limit: LIM, used: USED, owner: OWNER } }
+            title: Desk limits
+      pnl:
+        - use: finance/pnl-tiles@1
+          as: pnl
+          when: "size($.measures) > 0"
+          with:
+            day: "$.pnl.DAY"
+            mtd: "$.pnl.MTD"
+            ytd: "$.pnl.YTD"
   - use: core/freshness-badge@1
     as: foot
     when: "size($.measures) > 0"

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: frtb-capital-table
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: testing
   tags: [frtb, capital, standardised-approach, sbm, drc, rrao]
   use-when:
-    - "Market-risk capital under the standardised approach is read by risk class. Example question: What is our market risk capital by risk class under the standardised approach?"
-    - "The components of the charge are compared. Example question: What is our standardised approach charge?"
+    - "Market-risk capital under the standardised approach is read by risk class."
+    - "The components of the charge are compared."
   avoid-when:
     - "Risk-weighted assets by risk type across all risks: use regulatory/rwa-breakdown-table."
     - "Backtesting and attribution results: use market-risk/pnl-explain-table."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per risk class: its name, the charge by component (delta, vega, curvature, default risk, residual) and the total charge."
     sample-row: { risk_class: Interest rate, delta: 41000000, vega: 9000000, curvature: 6000000, charge: 56000000 }
   example: { use: market-risk/frtb-capital-table@1, with: { rows: { from: "$.capital", columns: { risk_class: CLASS, charge: TOTAL } } } }
-  see-also: [market-risk/pnl-explain-table, finance/addon-breakdown, finance/stress-table, regulatory/rwa-breakdown-table]
+  questions:
+    - "What is our market risk capital by risk class under the standardised approach?"
+    - "What is our standardised approach charge?"
+    - "How much of the capital charge is delta, vega and curvature?"
+    - "Which risk class needs the most capital?"
+  combines-with:
+    - { fragment: regulatory/rwa-breakdown-table, how: the same charge as risk-weighted assets }
+    - { fragment: market-risk/pnl-explain-table, how: the desks' attribution test behind the model approval }
+  status: stable
+  see-also: [finance/addon-breakdown, finance/stress-table]
   keywords: [frtb, standardised approach, capital charge, market risk capital, sbm, drc, rrao, delta, vega, curvature, risk class]
   aggregates:
     - { function: sum, of: rows.charge, in-words: "The total row adds each column over the risk classes when additive is true" }

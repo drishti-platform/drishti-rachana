@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: risk-factor-movers-table
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: changes
   tags: [movers, risk-factors, market-moves, sigma, pnl]
   use-when:
-    - "The reader asks what moved in the market and what it cost. Example question: What were the biggest market moves today and what did they cost us?"
-    - "Moves are ranked by how unusual they were. Example question: Which risk factors moved by more than three standard deviations?"
+    - "The reader asks what moved in the market and what it cost."
+    - "Moves are ranked by how unusual they were."
   avoid-when:
     - "The risk factors as a heat map against tenor: use finance/sensitivity-heatmap."
     - "Why a risk measure changed: use market-risk/var-change-waterfall."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per risk factor: its name, the move and optionally the unit, the move in standard deviations, the P&L effect and the asset class."
     sample-row: { factor: USD 10Y swap rate, move: 14, unit: bp, sigma: 2.6, pnl: -340000, asset_class: Rates }
   example: { use: market-risk/risk-factor-movers-table@1, with: { rows: { from: "$.moves", columns: { factor: FACTOR, move: MOVE } } } }
-  see-also: [market-risk/var-change-waterfall, finance/sensitivity-heatmap, finance/stress-table, core/change-feed]
+  questions:
+    - "What were the biggest market moves today and what did they cost us?"
+    - "Which risk factors moved by more than three standard deviations?"
+    - "Which market moves hurt the book most this week?"
+    - "Rank the risk factors by their P&L effect today."
+  combines-with:
+    - { fragment: market-risk/var-change-waterfall, how: the VaR change those moves explain }
+    - { fragment: finance/sensitivity-heatmap, how: the sensitivity to the factors that moved }
+  status: stable
+  see-also: [finance/stress-table, core/change-feed]
   keywords: [movers, market moves, risk factors, biggest moves, standard deviations, sigma, z-score, largest moves, what moved]
 params:
   rows:

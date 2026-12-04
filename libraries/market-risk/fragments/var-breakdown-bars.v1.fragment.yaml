@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: var-breakdown-bars
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: measures
   tags: [var, breakdown, desk, limits, diversification]
   use-when:
-    - "A risk measure is read by desk, book or asset class against each one's limit. Example question: Which desks carry the most VaR and how close is each to its limit?"
-    - "The reader asks what diversification is worth. Example question: What is our diversification benefit?"
+    - "A risk measure is read by desk, book or asset class against each one's limit."
+    - "The reader asks what diversification is worth."
   avoid-when:
     - "More than two levels of hierarchy: use finance/risk-hierarchy-tree."
     - "Only the top contributors to one portfolio's VaR by position: use finance/var-contributors."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per group: its name, its measure, optionally its limit and the previous value."
     sample-row: { group: Rates, var: 8200000, limit: 10000000, previous: 7800000 }
   example: { use: market-risk/var-breakdown-bars@1, with: { rows: { from: "$.byDesk", columns: { group: DESK, var: VAR_99 } } } }
-  see-also: [finance/risk-hierarchy-tree, finance/var-contributors, finance/var-tiles, market-risk/var-trend-chart, market-risk/risk-measures-tiles]
+  questions:
+    - "Which desks carry the most VaR and how close is each to its limit?"
+    - "What is our diversification benefit?"
+    - "Split the VaR by book and asset class."
+    - "How much smaller is the total VaR than the sum of the desks?"
+  combines-with:
+    - { fragment: market-risk/var-change-waterfall, how: why the total moved }
+    - { fragment: market-risk/risk-measures-tiles, how: the headline numbers above the split }
+  status: stable
+  see-also: [finance/risk-hierarchy-tree, finance/var-contributors, finance/var-tiles, market-risk/var-trend-chart]
   keywords: [var, by desk, breakdown, limits, usage, diversification, desks, asset class, book, headroom]
   aggregates:
     - { function: sum, of: rows.var, in-words: "Only the sum of the parts is shown, beside the diversified total you supply, to state the diversification benefit; it is labelled Sum of the parts and never presented as a total of the measure" }

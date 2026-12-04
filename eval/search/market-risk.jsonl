@@ -24,3 +24,4 @@
 {"question": "What is our market risk capital by risk class under the standardised approach?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/frtb-capital-table"}
 {"question": "What is our standardised approach charge?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/frtb-capital-table"}
 {"question": "Show the P&L waterfall for yesterday", "libraries": ["core", "finance", "market-risk"], "expected": "finance/pnl-waterfall"}
+{"question": "Show me the risk dashboard for the rates desk this morning", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/desk-risk-page", "first": true}

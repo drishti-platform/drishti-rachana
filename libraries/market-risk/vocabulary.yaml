@@ -3,196 +3,67 @@
 # Vocabulary of the library: the terms its columns mean, their synonyms and the spellings a host table is likely to use.
 # Shared terms are written identically in every banking library. Synonyms are lower case.
 terms:
-- id: var
-  title: Value at risk
-  type: number
-  synonyms:
-  - value at risk
-  - value-at-risk
-  - var
-  - 99% var
-  - risk number
-  columns:
-  - VAR
-  - VAR_99
-  - VAR_1D
-- id: expected-shortfall
-  title: Expected shortfall
-  type: number
-  synonyms:
-  - es
-  - cvar
-  - conditional var
-  - tail loss
-  columns:
-  - ES
-  - ES_975
-- id: risk-measure
-  title: Risk measure
-  type: text
-  synonyms:
-  - metric
-  - measure
-  - svar
-  - stressed var
-  - irc
-  - dv01
-  - pv01
-  - cs01
-  - vega
-  columns:
-  - MEASURE
-  - METRIC
-- id: desk
-  title: Desk
-  type: text
-  synonyms:
-  - trading desk
-  - book
-  - portfolio
-  - business
-  - unit
-  - strategy
-  columns:
-  - DESK
-  - BOOK
-  - PORTFOLIO
-- id: limit-amount
-  title: Limit
-  type: number
-  synonyms:
-  - limit
-  - cap
-  - ceiling
-  - threshold
-  - appetite
-  - allowed
-  columns:
-  - LIMIT
-  - LIM_AMT
-- id: utilisation
-  title: Utilisation
-  type: number
-  synonyms:
-  - usage
-  - used
-  - utilization
-  - share of limit
-  - headroom
-  columns:
-  - USED_AMT
-  - UTIL
-- id: breach-state
-  title: Breach state
-  type: text
-  synonyms:
-  - breach
-  - excess
-  - over limit
-  - violation
-  - escalated
-  - cured
-  columns:
-  - BREACH_STATUS
-- id: risk-factor
-  title: Risk factor
-  type: text
-  synonyms:
-  - factor
-  - curve point
-  - underlying
-  - driver
-  columns:
-  - RISK_FACTOR
-  - RF
-- id: pnl
-  title: P&L
-  type: number
-  synonyms:
-  - p&l
-  - profit and loss
-  - pnl
-  - clean p&l
-  - unexplained
-  columns:
-  - PNL
-- id: pnl-actual
-  title: Actual P&L
-  type: number
-  synonyms:
-  - apl
-  - actual p&l
-  columns:
-  - APL
-  - PNL_ACTUAL
-- id: pnl-hypothetical
-  title: Hypothetical P&L
-  type: number
-  synonyms:
-  - hpl
-  - hypothetical p&l
-  - clean p&l
-  columns:
-  - HPL
-- id: pnl-risk-theoretical
-  title: Risk-theoretical P&L
-  type: number
-  synonyms:
-  - rtpl
-  - risk-theoretical p&l
-  - model p&l
-  columns:
-  - RTPL
-- id: change-driver
-  title: Change driver
-  type: text
-  synonyms:
-  - driver
-  - reason
-  - effect
-  - component
-  - explain
-  - attribution
-  - bridge
-  - walk
-  columns:
-  - DRIVER
-  - EFFECT
-- id: test-zone
-  title: Test zone
-  type: text
-  synonyms:
-  - traffic light
-  - green
-  - amber
-  - red
-  - zone
-  columns:
-  - ZONE
-- id: as-of-date
-  title: As-of date
-  type: date
-  synonyms:
-  - as of
-  - cob
-  - business date
-  - reporting date
-  - valuation date
-  columns:
-  - AS_OF
-  - COB_DATE
-- id: capital-charge
-  title: Capital charge
-  type: number
-  synonyms:
-  - capital requirement
-  - charge
-  - sa
-  - standardised approach
-  - frtb
-  - sbm
-  - drc
-  - rrao
-  columns:
-  - CAPITAL
-  - CHARGE
+  var:
+    doc: Value at risk
+    synonyms: [value at risk, value-at-risk, var, 99% var, risk number]
+    columns: [VAR, VAR_99, VAR_1D]
+  expected-shortfall:
+    doc: Expected shortfall
+    synonyms: [es, cvar, conditional var, tail loss]
+    columns: [ES, ES_975]
+  risk-measure:
+    doc: Risk measure
+    synonyms: [metric, measure, svar, stressed var, irc, dv01, pv01, cs01, vega]
+    columns: [MEASURE, METRIC]
+  desk:
+    doc: Desk
+    synonyms: [trading desk]
+    columns: [DESK, BOOK, PORTFOLIO]
+  limit-amount:
+    doc: Limit
+    synonyms: [limit, cap, ceiling, threshold, appetite, allowed]
+    columns: [LIMIT, LIM_AMT]
+  utilisation:
+    doc: Utilisation
+    synonyms: [usage, utilization, share of limit]
+    columns: [USED_AMT, UTIL]
+  breach-state:
+    doc: Breach state
+    synonyms: [breach, excess, over limit, violation, escalated, cured]
+    columns: [BREACH_STATUS]
+  risk-factor:
+    doc: Risk factor
+    synonyms: [factor, curve point, underlying, driver]
+    columns: [RISK_FACTOR, RF]
+  pnl:
+    doc: P&L
+    synonyms: [p&l, profit and loss, pnl, clean p&l, unexplained]
+    columns: [PNL]
+  pnl-actual:
+    doc: Actual P&L
+    synonyms: [apl, actual p&l]
+    columns: [APL, PNL_ACTUAL]
+  pnl-hypothetical:
+    doc: Hypothetical P&L
+    synonyms: [hpl, hypothetical p&l, clean p&l]
+    columns: [HPL]
+  pnl-risk-theoretical:
+    doc: Risk-theoretical P&L
+    synonyms: [rtpl, risk-theoretical p&l, model p&l]
+    columns: [RTPL]
+  change-driver:
+    doc: Change driver
+    synonyms: [driver, reason, effect, component, explain, attribution, bridge, walk]
+    columns: [DRIVER, EFFECT]
+  test-zone:
+    doc: Test zone
+    synonyms: [traffic light, green, amber, red, zone]
+    columns: [ZONE]
+  as-of-date:
+    doc: As-of date
+    synonyms: [as of, cob, business date, reporting date, valuation date]
+    columns: [AS_OF, COB_DATE]
+  capital-charge:
+    doc: Capital charge
+    synonyms: [capital requirement, charge, sa, standardised approach, frtb, sbm, drc, rrao]
+    columns: [CAPITAL, CHARGE]

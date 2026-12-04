@@ -3,8 +3,8 @@
 library: market-risk
 version: 1.0.0
 summary: Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data.
-fragments: 8
-language: "1.3"
+fragments: 9
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,13 +12,13 @@ licence: proprietary (see LICENSE)
 
 Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data.
 
-8 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+9 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Risk measures
 
 ### `market-risk/risk-measures-tiles@1`
 
-Up to eight headline risk measures as tiles, each with its change on the day and its share of limit in words.
+Up to eight headline risk measures as tiles, each with its change on the day and its share of limit.
 
 | Parameter | Kind | Notes |
 |---|---|---|
@@ -139,4 +139,18 @@ Actual, hypothetical and risk-theoretical P&L by desk with the unexplained amoun
 Events: `open`
 
 Example: `examples/pnl-explain-table.sutra.yaml`.
+
+## Pages
+
+### `market-risk/desk-risk-page@1`
+
+The morning risk page of one desk - headline measures, trend, what changed, where it sits, limits and P&L.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `when` | boolean | optional. A condition: the whole page is left out, with no empty box, where it is false |
+
+Slots: `head`, `trend`, `why`, `where`, `limits`, `pnl`
+
+Example: `examples/desk-risk-page.sutra.yaml`.
 

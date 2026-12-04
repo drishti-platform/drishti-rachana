@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: backtest-exceptions-table
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: testing
   tags: [backtest, exceptions, var, causes, excess]
   use-when:
-    - "The days that broke VaR are listed with their reasons. Example question: Which days broke VaR this year and why?"
-    - "The exceptions are reviewed for the cause. Example question: List the backtesting exceptions."
+    - "The days that broke VaR are listed with their reasons."
+    - "The exceptions are reviewed for the cause."
   avoid-when:
     - "The daily P&L against VaR as a chart: use finance/backtest-chart."
     - "Only the zone, green, amber or red: use finance/backtest-traffic-light."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per exception day: the date, the VaR, the P&L (a loss is negative) and optionally the kind of P&L, the cause and the desk."
     sample-row: { date: "2026-10-15", var: 8200000, pnl: -11300000, kind: Actual, cause: Rate shock after policy surprise, desk: Rates }
   example: { use: market-risk/backtest-exceptions-table@1, with: { rows: { from: "$.exceptions", columns: { date: AS_OF, var: VAR_99, pnl: PNL } } } }
-  see-also: [finance/backtest-chart, finance/backtest-traffic-light, market-risk/pnl-explain-table, market-risk/var-trend-chart]
+  questions:
+    - "Which days broke VaR this year and why?"
+    - "List the backtesting exceptions."
+    - "How many VaR exceptions have we had in the last 250 days?"
+    - "What caused the backtesting breach on the worst day?"
+  combines-with:
+    - { fragment: finance/backtest-traffic-light, how: the zone the exception count puts the desk in }
+    - { fragment: market-risk/pnl-explain-table, how: the attribution test beside the exceptions }
+  status: stable
+  see-also: [finance/backtest-chart, market-risk/var-trend-chart]
   keywords: [backtest, exceptions, breaks, var breaks, excess, cause, overshoot, backtesting, loss beyond var]
   aggregates:
     - { function: max, of: rows.pnl, in-words: "The largest excess is the largest loss beyond VaR over the exception days; nothing is added" }
