@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: rwa-breakdown-table
 version: 1
 doc:
@@ -16,7 +16,6 @@ doc:
   tags: [rwa, breakdown, density, requirement]
   use-when:
     - "Risk-weighted assets are read by risk type or portfolio with the share, the change and the density."
-    - "Example question: Where do our risk-weighted assets sit? RWA by risk type and the change on the quarter. What is the RWA density by portfolio?"
   avoid-when:
     - "Why the total moved, driver by driver: use regulatory/rwa-movement-waterfall."
     - "PD, LGD and EAD by segment: use credit-risk/pd-lgd-ead-table."
@@ -27,7 +26,16 @@ doc:
   aggregates:
     - { function: sum, of: rows.rwa, in-words: "the total row adds the risk-weighted assets, the previous figures, the exposures and the requirement" }
   example: { use: regulatory/rwa-breakdown-table@1, with: { rows: { from: "$.rwa", columns: { line: RISK_TYPE, rwa: RWA } } } }
-  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall, credit-risk/pd-lgd-ead-table, market-risk/frtb-capital-table]
+  questions:
+    - "Where do our risk-weighted assets sit?"
+    - "RWA by risk type and the change on the quarter."
+    - "What is the RWA density by portfolio?"
+    - "How much of the RWA is credit, market and operational risk?"
+  combines-with:
+    - { fragment: regulatory/rwa-movement-waterfall, how: why the total changed }
+    - { fragment: regulatory/capital-ratio-tiles, how: the ratios that divide by these assets }
+  status: stable
+  see-also: [credit-risk/pd-lgd-ead-table, market-risk/frtb-capital-table]
   keywords: [rwa, risk weighted assets, rwa by risk type, rwa density, credit risk, market risk, operational risk, capital requirement, approach, pillar 1]
 params:
   rows:

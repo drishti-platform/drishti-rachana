@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: limit-usage-heatmap
 version: 1
 doc:
@@ -15,7 +15,6 @@ doc:
   tags: [limits, utilisation, heat map, history]
   use-when:
     - "Limit usage over time is scanned across many limits for persistent heat and one-day spikes."
-    - "Example question: Which desks ran hot against limits this month? Show limit utilisation history across desks. Which limits are always near the ceiling?"
   avoid-when:
     - "Today's limits with headroom: use finance/limit-table."
     - "Only the limits breached now, with owners: use regulatory/limit-breach-list."
@@ -26,7 +25,16 @@ doc:
   aggregates:
     - { function: max, of: rows.used, in-words: "a cell is the largest share of the limit used among the rows of that limit and date; shares are never added" }
   example: { use: regulatory/limit-usage-heatmap@1, with: { rows: { from: "$.usage", columns: { name: LIM_NAME, date: AS_OF, used: USED_AMT, limit: LIM_AMT } } } }
-  see-also: [regulatory/limit-breach-list, finance/limit-table, finance/limit-band, market-risk/var-trend-chart]
+  questions:
+    - "Which desks ran hot against limits this month?"
+    - "Show limit utilisation history across desks."
+    - "Which limits are always near the ceiling?"
+    - "Were there one-day spikes in limit usage last week?"
+  combines-with:
+    - { fragment: regulatory/limit-breach-list, how: the open breaches among the hot limits }
+    - { fragment: market-risk/var-trend-chart, how: one measure's history against its limit }
+  status: stable
+  see-also: [finance/limit-table, finance/limit-band]
   keywords: [limit utilisation, heat map, limit history, ran hot, desks against limits, usage by day, persistent breach, spikes, utilisation trend, limit monitoring]
 params:
   rows:

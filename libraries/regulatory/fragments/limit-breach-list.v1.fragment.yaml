@@ -15,7 +15,6 @@ doc:
   tags: [limits, breach, work list, owner]
   use-when:
     - "Open limit breaches are worked as a list: who owns each, how far over, since when and what state."
-    - "Example question: Which limits are breached right now? Who owns the open breaches? How long has the Rates breach been open?"
   avoid-when:
     - "Every limit with its headroom, breached or not: use finance/limit-table."
     - "One limit with its history: use finance/limit-gauge."
@@ -24,7 +23,16 @@ doc:
     in-words: "One row per breach: limit name, amount used, limit, owner, the date it began and its state, and optionally the kind of limit and a note."
     sample-row: { limit_name: Rates desk VaR, used: 2900000, limit: 2500000, owner: Head of Rates, since: "2026-11-24", state: escalated, kind: market, note: "Hedge booked, review on Monday" }
   example: { use: regulatory/limit-breach-list@1, with: { rows: { from: "$.breaches", columns: { limit_name: LIM_NAME, used: USED_AMT, limit: LIM_AMT, owner: OWNER, since: SINCE, state: STATUS } } } }
-  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, core/exceptions-list, market-risk/risk-measures-tiles]
+  questions:
+    - "Which limits are breached right now?"
+    - "Who owns the open breaches?"
+    - "How long has the Rates breach been open?"
+    - "List the limit breaches with the amount over and the state."
+  combines-with:
+    - { fragment: regulatory/limit-usage-heatmap, how: the history of usage behind each breach }
+    - { fragment: market-risk/risk-measures-tiles, how: the measures read against their limits }
+  status: stable
+  see-also: [finance/limit-table, core/exceptions-list]
   keywords: [limit breach, excess, over limit, breach owner, escalated, approved excess, cured, days open, breach list, limit violation]
 params:
   rows:
@@ -51,7 +59,7 @@ panels:
   - id: list
     kind: table
     title: arg.title
-    rows: "map(sort(arg.rows[?arg.show-cured || lower(@.state) != 'cured'], (@.used - @.limit) / @.limit, true), {limit_name: @.limit_name, kind: @.kind, note: @.note, used: @.used, limit: @.limit, over: @.used - @.limit, share: if(@.limit > 0, (@.used - @.limit) / @.limit, null), owner: @.owner, since: @.since, days: if(is_blank(arg.as-of), null, days_between(@.since, arg.as-of)), state: switch(lower(@.state), 'open', 'Open (breach)', 'escalated', 'Escalated (breach)', 'approved', 'Approved excess (warning)', 'cured', 'Cured', @.state)})"
+    rows: "map(sort(arg.rows[?arg.show-cured || lower(@.state) != 'cured'], (@.used - @.limit) / @.limit, true), {limit_name: @.limit_name, kind: @.kind, note: @.note, used: @.used, limit: @.limit, over: @.used - @.limit, share: if(@.limit > 0, (@.used - @.limit) / @.limit, null), owner: @.owner, since: @.since, days: if(is_blank(arg.as-of), null, days_between(@.since, arg.as-of)), state: switch(lower(@.state), 'open', 'Open', 'escalated', 'Escalated', 'approved', 'Approved excess', 'cured', 'Cured', @.state)})"
     search: true
     columns:
       - { label: Limit, bind: "@.limit_name", sub: "${coalesce(@.note, '')}" }
@@ -63,5 +71,5 @@ panels:
       - { label: Owner, bind: "@.owner" }
       - { label: Since, bind: "@.since", fmt: date }
       - { label: Days open, bind: "@.days", fmt: amount0 }
-      - { label: State, bind: "@.state", tone: status }
+      - { label: State, bind: "@.state", tone: "${switch(@.state, 'Open', 'bad', 'Escalated', 'bad', 'Approved excess', 'warn', 'Cured', 'ok', '')}" }
     emits: [ { name: open, on: row-click, payload: { limit_name: "@.limit_name" } } ]

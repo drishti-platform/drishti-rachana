@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: capital-overview-page
+version: 1
+doc:
+  summary: The capital page - ratios, the requirement stack, risk-weighted assets, their movement and large exposures.
+  description: >-
+    Five slots from the top down. The capital ratios with their headroom, what the requirement is made of, where the
+    risk-weighted assets sit, why they moved and the exposures above the reporting threshold of Tier 1. Each slot is
+    filled with a fragment over its own table; give another fragment with the same columns to change a slot. The empty
+    state and the age of the data belong to the Sutra that holds the page.
+  kind: recipe
+  category: pages
+  tags: [capital, regulatory, dashboard, page]
+  use-when:
+    - "One page answers whether the bank is above its capital requirements, why, and where the risk sits."
+  avoid-when:
+    - "Liquidity rather than capital: use liquidity/liquidity-overview-page."
+  data:
+    in-words: "Five tables: ratios, layers, rwa, drivers and exposures, each with the columns of the fragment that fills its slot."
+    sample-row: { head: regulatory/capital-ratio-tiles }
+  example: { use: regulatory/capital-overview-page@1, with: {}, slots: { head: [ { use: regulatory/capital-ratio-tiles@1 } ] } }
+  questions:
+    - "Give me the capital overview for the risk committee."
+    - "Show the capital page."
+    - "Build a capital and RWA dashboard."
+    - "One page on whether we are above the capital requirements."
+  see-also: [regulatory/capital-ratio-tiles, regulatory/capital-requirement-waterfall, regulatory/rwa-breakdown-table, regulatory/rwa-movement-waterfall, regulatory/large-exposure-table]
+  status: stable
+  keywords: [capital overview, capital dashboard, rwa page, capital adequacy page, risk committee capital, regulatory capital page]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The capital ratios with their headroom", see-also: [regulatory/capital-ratio-tiles] } }
+  stack: { accepts: panels, max: 1, doc: { summary: "What the requirement is made of", see-also: [regulatory/capital-requirement-waterfall] } }
+  rwa: { accepts: panels, max: 1, doc: { summary: "Where the risk-weighted assets sit", see-also: [regulatory/rwa-breakdown-table] } }
+  change: { accepts: panels, max: 1, doc: { summary: "Why the risk-weighted assets moved", see-also: [regulatory/rwa-movement-waterfall] } }
+  concentration: { accepts: panels, max: 1, doc: { summary: "The exposures above the reporting threshold", see-also: [regulatory/large-exposure-table] } }
+panels:
+  - { slot: head }
+  - { slot: stack }
+  - { slot: rwa }
+  - { slot: change }
+  - { slot: concentration }

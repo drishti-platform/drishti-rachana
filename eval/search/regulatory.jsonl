@@ -21,3 +21,4 @@
 {"question": "RWA flow statement", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-movement-waterfall"}
 {"question": "Which desks ran hot against their limits this month?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-usage-heatmap", "first": true}
 {"question": "Limit utilisation history across desks", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-usage-heatmap"}
+{"question": "Capital dashboard for the board", "libraries": ["core", "regulatory", "liquidity"], "expected": "regulatory/capital-overview-page", "first": true}

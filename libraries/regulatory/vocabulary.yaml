@@ -1,144 +1,48 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 # Terms the fragments of this library bind to: an AI or a host maps its own column names to a term, then to the column.
-vocabulary: 1
-library: regulatory
 terms:
-- id: as-of-date
-  title: As-of date
-  type: date
-  synonyms:
-  - as of
-  - COB
-  - business date
-  - reporting date
-  - valuation date
-  columns:
-  - AS_OF
-  - COB_DATE
-- id: breach-state
-  title: Breach state
-  type: text
-  synonyms:
-  - breach
-  - excess
-  - over limit
-  - violation
-  - escalated
-  - cured
-  columns:
-  - BREACH_STATUS
-- id: capital-amount
-  title: Capital amount
-  type: number
-  synonyms:
-  - capital
-  - own funds
-  - tier 1 capital
-  - eligible capital
-  columns:
-  - CAPITAL
-  - TIER1
-- id: capital-ratio
-  title: Capital ratio
-  type: text
-  synonyms:
-  - CET1
-  - common equity tier 1
-  - tier 1
-  - total capital
-  - leverage ratio
-  - capital adequacy
-  - CAR
-  columns:
-  - RATIO
-- id: change-driver
-  title: Change driver
-  type: text
-  synonyms:
-  - driver
-  - reason
-  - effect
-  - component
-  - explain
-  - attribution
-  - bridge
-  - walk
-  columns:
-  - DRIVER
-  - EFFECT
-- id: counterparty
-  title: Counterparty
-  type: text
-  synonyms:
-  - cpty
-  - client
-  - obligor
-  - borrower
-  - customer
-  - name
-  - issuer
-  - group
-  columns:
-  - CPTY
-  - CPTY_NAME
-  - OBLIGOR
-- id: exposure-amount
-  title: Exposure amount
-  type: number
-  synonyms:
-  - exposure
-  - EAD
-  - current exposure
-  - CE
-  - MtM exposure
-  - outstanding
-  - drawn
-  columns:
-  - EXPOSURE
-  - EXP_AMT
-- id: limit-amount
-  title: Limit amount
-  type: number
-  synonyms:
-  - limit
-  - cap
-  - ceiling
-  - threshold
-  - appetite
-  - allowed
-  columns:
-  - LIMIT
-  - LIM_AMT
-- id: risk-type
-  title: Risk type
-  type: text
-  synonyms:
-  - credit risk
-  - market risk
-  - operational risk
-  - CVA risk
-  - approach
-  columns:
-  - RISK_TYPE
-- id: rwa
-  title: Risk-weighted assets
-  type: number
-  synonyms:
-  - risk-weighted assets
-  - risk weighted exposure
-  - RWEA
-  columns:
-  - RWA
-- id: utilisation
-  title: Utilisation
-  type: number
-  synonyms:
-  - usage
-  - used
-  - utilization
-  - share of limit
-  - headroom
-  columns:
-  - USED_AMT
-  - UTIL
+  as-of-date:
+    doc: As-of date
+    synonyms: [as of, COB, business date, reporting date, valuation date]
+    columns: [AS_OF, COB_DATE]
+  breach-state:
+    doc: Breach state
+    synonyms: [breach, excess, over limit, violation, escalated, cured]
+    columns: [BREACH_STATUS]
+  capital-amount:
+    doc: Capital amount
+    synonyms: [capital, own funds, tier 1 capital, eligible capital]
+    columns: [CAPITAL, TIER1]
+  capital-ratio:
+    doc: Capital ratio
+    synonyms: [CET1, common equity tier 1, tier 1, total capital, leverage ratio, capital adequacy, CAR]
+    columns: [RATIO]
+  change-driver:
+    doc: Change driver
+    synonyms: [driver, reason, effect, component, explain, attribution, bridge, walk]
+    columns: [DRIVER, EFFECT]
+  counterparty:
+    doc: Counterparty
+    synonyms: [cpty, obligor, borrower]
+    columns: [CPTY, CPTY_NAME, OBLIGOR]
+  exposure-amount:
+    doc: Exposure amount
+    synonyms: [exposure, EAD, current exposure, CE, MtM exposure, outstanding, drawn]
+    columns: [EXPOSURE, EXP_AMT]
+  limit-amount:
+    doc: Limit amount
+    synonyms: [limit, cap, ceiling, threshold, appetite, allowed]
+    columns: [LIMIT, LIM_AMT]
+  risk-type:
+    doc: Risk type
+    synonyms: [credit risk, market risk, operational risk, CVA risk, approach]
+    columns: [RISK_TYPE]
+  rwa:
+    doc: Risk-weighted assets
+    synonyms: [risk-weighted assets, risk weighted exposure, RWEA]
+    columns: [RWA]
+  utilisation:
+    doc: Utilisation
+    synonyms: [usage, utilization, share of limit]
+    columns: [USED_AMT, UTIL]

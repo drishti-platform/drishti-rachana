@@ -3,8 +3,8 @@
 library: regulatory
 version: 1.0.0
 summary: Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data.
-fragments: 7
-language: "1.3"
+fragments: 8
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data.
 
-7 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+8 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Capital
 
@@ -119,4 +119,18 @@ Limit usage by limit and by date as a shaded grid, so persistent heat and one-da
 | `title` | text | default 'Limit usage over time'. The panel's title |
 
 Example: `examples/limit-usage-heatmap.sutra.yaml`.
+
+## Page templates
+
+### `regulatory/capital-overview-page@1`
+
+The capital page - ratios, the requirement stack, risk-weighted assets, their movement and large exposures.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `when` | boolean | optional. A condition: the whole page is left out, with no empty box, where it is false |
+
+Slots: `head`, `stack`, `rwa`, `change`, `concentration`
+
+Example: `examples/capital-overview-page.sutra.yaml`.
 

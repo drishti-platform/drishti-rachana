@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: capital-requirement-waterfall
 version: 1
 doc:
@@ -9,14 +9,13 @@ doc:
     One row per layer in order, each a share of risk-weighted assets: the minimum, the supervisory add-on, the
     conservation, countercyclical and systemic buffers. The layers stack in a bridge to the total requirement, and the
     ratio held is given once. The line above states the requirement, the ratio held and the headroom, and the table says,
-    layer by layer, whether the ratio held covers the layers up to and including it: Covered, or Breach: not covered
+    layer by layer, whether the ratio held covers the layers up to and including it: Covered, or Not covered
     where the ratio held falls inside that layer.
     CET1 is common equity tier 1 capital, RWA risk-weighted assets, and Pillar 2 the supervisory add-on above the minimum.
   category: capital
   tags: [capital requirement, buffers, pillar 2, stack]
   use-when:
     - "The capital requirement is read as a stack of layers with the ratio held shown against them."
-    - "Example question: What makes up our capital requirement? How far are we above the buffers? Which buffer would we dip into first?"
   avoid-when:
     - "The ratios against their requirements as tiles: use regulatory/capital-ratio-tiles."
     - "How the risk-weighted assets moved: use regulatory/rwa-movement-waterfall."
@@ -27,7 +26,16 @@ doc:
   aggregates:
     - { function: sum, of: rows.share, in-words: "the total requirement adds the layers; the ratio held is never added" }
   example: { use: regulatory/capital-requirement-waterfall@1, with: { actual: 0.115, rows: { from: "$.layers", columns: { layer: LAYER, share: SHARE } } } }
-  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-breakdown-table, regulatory/rwa-movement-waterfall]
+  questions:
+    - "What makes up our capital requirement?"
+    - "How far are we above the buffers?"
+    - "Which buffer would we dip into first?"
+    - "Stack the minimum, the buffers and the management target against our ratio."
+  combines-with:
+    - { fragment: regulatory/capital-ratio-tiles, how: the ratios the layers are read against }
+    - { fragment: regulatory/rwa-movement-waterfall, how: why the denominator moved }
+  status: stable
+  see-also: [regulatory/rwa-breakdown-table]
   keywords: [capital requirement, buffer stack, conservation buffer, countercyclical, systemic buffer, pillar 2, minimum requirement, distance to buffer, mda, cet1 stack]
 params:
   rows:
@@ -60,10 +68,10 @@ panels:
   - id: layers
     kind: table
     title: "Layers against the ratio held"
-    rows: "map(arg.rows, {layer: @.layer, share: @.share, cumulative: sum(take(arg.rows, #index + 1), 'share'), state: if(sum(take(arg.rows, #index + 1), 'share') <= arg.actual, 'Covered', 'Breach: not covered')})"
+    rows: "map(arg.rows, {layer: @.layer, share: @.share, cumulative: sum(take(arg.rows, #index + 1), 'share'), state: if(sum(take(arg.rows, #index + 1), 'share') <= arg.actual, 'Covered', 'Not covered')})"
     search: false
     columns:
       - { label: Layer, bind: "@.layer" }
       - { label: Size, bind: "@.share", fmt: pct2 }
       - { label: Cumulative, bind: "@.cumulative", fmt: pct2 }
-      - { label: State, bind: "@.state", tone: status }
+      - { label: State, bind: "@.state", tone: "${switch(@.state, 'Covered', 'ok', 'Not covered', 'bad', '')}" }
