@@ -276,3 +276,38 @@ def test_the_settings_name_the_backend_and_the_server():
 def test_the_standalone_row_cap_is_unchanged(kit, tools):
     kit.backend = "standalone"
     assert backends.current().name == "standalone" and json.dumps(kit.max_inline_rows)
+
+
+# --- the link map of Drishti's Data Protocol base (PROTOCOL 4.1): the shape the fake serves is the shape Rachana's schema holds, per reader
+def _get(fake, path, token=None, **headers):
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(fake.url + path, headers={"Authorization": "Bearer " + (token or TOKEN), **headers})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read()
+
+
+def test_the_fake_publishes_a_link_map_that_matches_the_protocol_schema_per_reader(fake):
+    spec = KIT.parents[1] / "spec" / "1" / "data-protocol"
+    links = json.loads((spec / "links.json").read_text(encoding="utf-8"))
+    schema = json.loads((spec / "schema.json").read_text(encoding="utf-8"))
+    st, h, body = _get(fake, "/rdp/v1/")
+    assert st == 200 and json.loads(body)["links"] == "/rdp/v1/links"
+    st, h, body = _get(fake, "/rdp/v1/links")
+    doc = json.loads(body)
+    jsonschema.validate(doc, links)
+    assert set(doc["kinds"]) == {"trade", "counterparty", "desk"} and h["ETag"] == '"%s"' % doc["version"]
+    assert h["Cache-Control"] == "private, max-age=300"
+    assert _get(fake, "/rdp/v1/links", **{"If-None-Match": h["ETag"]})[0] == 304
+    st, _, body = _get(fake, "/rdp/v1/links", token=fake_drishti.LIMITED_TOKEN)
+    assert set(json.loads(body)["kinds"]) == {"trade"}
+    full = json.loads(_get(fake, "/rdp/v1/tables/limit_use")[2])
+    limited = json.loads(_get(fake, "/rdp/v1/tables/limit_use", token=fake_drishti.LIMITED_TOKEN)[2])
+    jsonschema.validate(full, schema)
+    jsonschema.validate(limited, schema)
+    assert full["columns"][0]["ref"] == {"kind": "desk"} and "ref" not in limited["columns"][0]
+    fake.link_pattern = "{base}/moved/{kind}/{id}"
+    assert _get(fake, "/rdp/v1/links", **{"If-None-Match": h["ETag"]})[0] == 200          # the host moved its pages: a new version, no code change
