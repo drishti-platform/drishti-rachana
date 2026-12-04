@@ -122,6 +122,11 @@ public final class LangFiles {
         lang.put("tones", tones);
         if (atLeast(level, "1.4")) {
             lang.put("icons", com.ash.rachana.model.Icons.NAMES);             // SPEC 2.11.7: the names an icon: takes
+            Map<String, Object> ids = new LinkedHashMap<>();                  // and the Bootstrap Icons id each is drawn as (spec/1/icons.yaml)
+            for (int i = 0; i < com.ash.rachana.model.Icons.NAMES.size(); i++) {
+                ids.put(com.ash.rachana.model.Icons.NAMES.get(i), com.ash.rachana.model.Icons.IDS.get(i));
+            }
+            lang.put("iconIds", ids);
         }
         lang.put("codes", codes());
         lang.put("limits", limits());
