@@ -88,5 +88,6 @@ class RachanaBlueprint(Blueprint):
             except ProtocolError as e:
                 return Response(json.dumps(e.to_json()), status=_STATUS.get(e.code, 500), mimetype="application/json")
             return Response(stream, mimetype="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
-        r = self.host.handle(request.method, sub, request.args.to_dict(), request.get_data(), request.headers.get("Accept", "application/json"))
-        return Response(r.body, status=r.status, mimetype=r.content_type)
+        r = self.host.handle(request.method, sub, request.args.to_dict(), request.get_data(), request.headers.get("Accept", "application/json"),
+                             headers=dict(request.headers))
+        return Response(r.body, status=r.status, mimetype=r.content_type, headers=r.headers)

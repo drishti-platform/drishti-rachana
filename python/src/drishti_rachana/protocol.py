@@ -54,16 +54,17 @@ class Column:
     items: Optional[str] = None
     hint: Optional[str] = None
     masked: Optional[bool] = None
+    ref: Optional[dict] = None             # {kind, id?}: the values name records of this kind (PROTOCOL 4.1)
 
     def to_json(self) -> dict:
         d: dict = {"name": self.name, "type": self.type}
         return _put(d, nullable=self.nullable, label=self.label, fmt=self.fmt, unit=self.unit, scale=self.scale,
-                    grain=self.grain, items=self.items, hint=self.hint, masked=self.masked)
+                    grain=self.grain, items=self.items, hint=self.hint, masked=self.masked, ref=self.ref)
 
     @classmethod
     def from_json(cls, d: dict) -> "Column":
         return cls(**{k: d[k] for k in ("name", "type", "nullable", "label", "fmt", "unit", "scale", "grain",
-                                         "items", "hint", "masked") if k in d})
+                                         "items", "hint", "masked", "ref") if k in d})
 
 
 @dataclass

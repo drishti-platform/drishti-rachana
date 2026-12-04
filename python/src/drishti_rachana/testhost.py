@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import threading
+from typing import Optional
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
@@ -39,9 +40,11 @@ class TestHost:
             def log_message(self, *a):  # noqa: D401
                 pass
 
-            def _send(self, status: int, body: bytes = b"", ctype: str = "application/json") -> None:
+            def _send(self, status: int, body: bytes = b"", ctype: str = "application/json", extra: Optional[dict] = None) -> None:
                 self.send_response(status)
                 self.send_header("Content-Type", ctype)
+                for k, v in (extra or {}).items():
+                    self.send_header(k, v)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -59,8 +62,9 @@ class TestHost:
                         return self._test(rel, body)
                     if rel == "/changes" and self.command in ("GET", "POST"):
                         return self._stream(q, body)
-                    r = outer.host.handle(self.command, rel, q, body, self.headers.get("Accept") or "application/json")
-                    self._send(r.status, r.body, r.content_type)
+                    r = outer.host.handle(self.command, rel, q, body, self.headers.get("Accept") or "application/json",
+                                       headers=dict(self.headers))
+                    self._send(r.status, r.body, r.content_type, r.headers)
                 except ProtocolError as e:
                     self._send(_STATUS.get(e.code, 500), json.dumps(e.to_json()).encode())
 

@@ -10,6 +10,7 @@ with a numbered log, the SSE change stream (``GET`` or ``POST /changes``; filter
 streams) and, in :mod:`drishti_rachana.bridge`, the in-process bridge's subscriptions."""
 from __future__ import annotations
 
+import hashlib
 import json
 import queue
 import threading
@@ -17,7 +18,7 @@ import time
 import uuid
 import zlib
 import datetime
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Context, Decimal, InvalidOperation
 from typing import Any, Callable, Iterable, Iterator, Optional
 
@@ -37,6 +38,7 @@ class Response:
     status: int
     body: bytes
     content_type: str = "application/json"
+    headers: dict = field(default_factory=dict)       # extra response headers (the link map's ETag and Cache-Control)
 
 
 def _key_text(row: dict, key: list[str]) -> str:
@@ -360,6 +362,20 @@ class DataHost:
         self.base = base.rstrip("/")
         self.tables: dict[str, _Table] = {}
         self.mask_reasons: dict[str, str] = {}     # the reason words this host's masks use, with words for people (PROTOCOL 3.2)
+        self.links: Optional[Callable[[Any], dict]] = None     # the link map of a caller (PROTOCOL 4.1): {base, kinds, signIn?}; see set_links
+
+    def set_links(self, source: Callable[[Any], dict]) -> None:
+        """Publish the link map (PROTOCOL 4.1). ``source(caller)`` returns ``{"base", "kinds": {kind: {"address", "title"?}}, "signIn"?}`` of the kinds
+        THIS caller may open (absent, not forbidden); the host adds ``links`` and ``version`` (a hash of the content, also the ETag)."""
+        self.links = source
+
+    def link_map(self, caller: Any = None) -> dict:
+        """The link map document of ``caller`` (PROTOCOL 4.1), with its content hash as ``version``."""
+        raw = dict(self.links(caller))
+        raw.pop("links", None)
+        raw.pop("version", None)
+        digest = hashlib.sha256(json.dumps(raw, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()[:16]
+        return {"links": 1, "version": digest, **raw}
 
     def add_table(self, name: str, source: Callable[[], list[dict]] | list[dict], key: Optional[list[str]] = None,
                   title: Optional[str] = None, schema: Optional[dict] = None, epoch: Optional[str] = None,
@@ -384,7 +400,7 @@ class DataHost:
 
     # -- HTTP -------------------------------------------------------------------------------------------------------
     def handle(self, method: str, path: str, query: Optional[dict[str, str]] = None, body: Optional[bytes] = None,
-               accept: str = "application/json") -> Response:
+               accept: str = "application/json", caller: Any = None, headers: Optional[dict[str, str]] = None) -> Response:
         """``path`` is relative to the protocol base (``/``, ``/tables``, ``/tables/x``, ``/tables/x/rows``, ``/tables/x/query``)."""
         query = query or {}
         try:
@@ -392,9 +408,19 @@ class DataHost:
             if not parts and method == "GET":
                 doc = {"protocol": "rdp", "v": 1, "tables": f"{self.base}/tables", "changes": f"{self.base}/changes",
                        "limits": {"pageRows": PAGE_ROWS}}
+                if self.links:
+                    doc["links"] = f"{self.base}/links"
                 if self.mask_reasons:
                     doc["maskReasons"] = dict(self.mask_reasons)
                 return self._json(doc)
+            if parts == ["links"] and method == "GET" and self.links:
+                doc = self.link_map(caller)
+                tag = '"' + doc["version"] + '"'
+                have = {k.lower(): v for k, v in (headers or {}).items()}.get("if-none-match", "")
+                out = {"ETag": tag, "Cache-Control": "private, max-age=300"}
+                if tag in [t.strip() for t in have.split(",")] or have.strip() == "*":
+                    return Response(304, b"", headers=out)
+                return Response(200, json.dumps(doc, ensure_ascii=False).encode(), headers=out)
             if parts == ["tables"] and method == "GET":
                 return self._json({"tables": [{"name": t.name, **({"title": t.title} if t.title else {}),
                                                **({"key": t.key} if t.key else {}), "can": t.schema()["can"]} for t in self.tables.values()]})

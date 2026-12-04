@@ -111,5 +111,5 @@ class RachanaRouter(APIRouter):
             return StreamingResponse(frames(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
         body = await request.body()
         loop = asyncio.get_running_loop()
-        r = await loop.run_in_executor(None, lambda: self.host.handle(request.method, sub, q, body, request.headers.get("accept", "application/json")))
-        return Response(r.body, status_code=r.status, media_type=r.content_type)
+        r = await loop.run_in_executor(None, lambda: self.host.handle(request.method, sub, q, body, request.headers.get("accept", "application/json"), headers=dict(request.headers)))
+        return Response(r.body, status_code=r.status, media_type=r.content_type, headers=r.headers)
