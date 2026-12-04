@@ -21,6 +21,14 @@ doc:
     in-words: "A state word and the words to show; no table."
     sample-row: { is: not-found, text: Text }
   example: { use: core/page-state@1, with: { is: not-found, heading: Page not found, text: The page you asked for does not exist or has moved., code: E404 } }
+  questions:
+    - "What does a page show when it cannot be opened, and where can the reader go next?"
+    - "How do I show a not found, access denied or module off page?"
+    - "How do I offer a button such as Open the lens on a page that has no data yet?"
+    - "Show a page that is under construction."
+  combines-with:
+    - { fragment: core/alert-banner, how: a line of attention on a page that still works }
+    - { fragment: core/nav-tiles, how: tiles that send the reader to other pages under the state }
   see-also: [core/alert-banner, core/note]
   keywords: [not found, denied, forbidden, module off, unavailable, needs data, under construction, empty page, error page]
 params:
@@ -30,6 +38,7 @@ params:
   code:    { type: text, optional: true, doc: "A code the host owns, shown as written (for support to quote)" }
   hint:    { type: text, default: "", dynamic: true, doc: "What the reader can do next" }
   links:   { type: emits, default: [], doc: "Up to four links, each { label, link: { route: home } } or { label, link: { route: x, args: { id: \"'7'\" } } } (route links, SPEC 2.11.8)" }
+  actions: { type: actions, optional: true, doc: "Up to four buttons, each { id, label, icon, tone, do: [effects] } (for example Open the lens), drawn as the alert's actions beside its links" }
   id:      { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written; <as>-state when not given" }
 panels:
   - id: state
@@ -40,3 +49,4 @@ panels:
     code: arg.code
     hint: "${arg.hint}"
     links: "%{links}"
+    actions: "%{actions}"

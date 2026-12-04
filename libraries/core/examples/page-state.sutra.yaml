@@ -6,6 +6,8 @@ sutra: page-state-example
 version: 1
 libraries: [core@1]
 title: { id: "'Page state'" }
+state:
+  lens: { type: text }
 panels:
   - use: core/page-state@1
     with:
@@ -15,3 +17,4 @@ panels:
       code: E403
       hint: Ask the owner for access.
       links: [ { label: Home, link: { route: home } } ]
+      actions: [ { id: open-lens, label: Open the lens, icon: arrow-right, do: [ { set: { state: lens, to: "'open'" } } ] } ]

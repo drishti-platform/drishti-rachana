@@ -645,6 +645,7 @@ A whole page that is a state: not found, access denied, module off, needs data, 
 | `code` | text | optional. A code the host owns, shown as written (for support to quote) |
 | `hint` | text | default ''. What the reader can do next |
 | `links` | emits | default []. Up to four links, each { label, link: { route: home } } or { label, link: { route: x, args: { id: "'7'" } } } (route links, SPEC 2.11.8) |
+| `actions` | actions | optional. Up to four buttons, each { id, label, icon, tone, do: [effects] } (for example Open the lens), drawn as the alert's actions beside its links |
 | `id` | id | optional. The panel's own id, exactly as written; <as>-state when not given |
 
 Example: `examples/page-state.sutra.yaml`.
