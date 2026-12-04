@@ -24,6 +24,8 @@ doc:
     table: rows
     in-words: "One row per sample: two supplied coordinates x and y, and optionally the sample's study code and the group that colours it."
     sample-row: { x: -1.84, y: 0.62, sample_id: S0042, group: C3 }
+  aggregates:
+    - { function: count, of: rows.group, in-words: "the samples counted per group in the group table; coordinates are never combined" }
   example: { use: genomics/sample-embedding-chart@1, with: { rows: { from: "$.map", columns: { x: EMB_X, y: EMB_Y } } } }
   see-also: [genomics/sample-breakdown-bars, genomics/sample-table, core/scatter-plot]
   keywords: [embedding, clusters, UMAP, t-SNE, PCA, samples, map, projection, response]

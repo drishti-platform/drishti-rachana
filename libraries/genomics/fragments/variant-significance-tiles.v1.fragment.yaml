@@ -24,6 +24,8 @@ doc:
     table: rows
     in-words: "One row per variant with the source's classification text, such as Pathogenic or Uncertain significance."
     sample-row: { significance: Uncertain significance }
+  aggregates:
+    - { function: count, of: rows.significance, in-words: "the variants counted by the source's classification label; labels are never merged or re-mapped" }
   example: { use: genomics/variant-significance-tiles@1, with: { source: ClinVar, rows: { from: "$.variants", columns: { significance: SIGNIFICANCE } } } }
   see-also: [genomics/variant-table, genomics/variant-consequence-bars, genomics/research-use-note, genomics/variant-classification-timeline]
   keywords: [classification, significance, pathogenic, uncertain, benign, conflicting, ClinVar, ACMG, VUS, counts]

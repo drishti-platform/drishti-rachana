@@ -25,7 +25,7 @@ doc:
     in-words: "One row per pathway: its name and the number of genes in it, and optionally the number altered, the enrichment strength (minus log10 of the p-value) and the number of altered samples."
     sample-row: { pathway: Growth signalling, genes: 48, altered_genes: 14, neg_log10_p: 6.2, altered_samples: 61 }
   example: { use: genomics/pathway-burden-bars@1, with: { rows: { from: "$.paths", columns: { pathway: PATHWAY, genes: GENES, altered_genes: ALTERED_GENES } } } }
-  see-also: [genomics/gene-burden-table, genomics/gene-sample-matrix, core/ranked-bars]
+  see-also: [genomics/gene-burden-table, core/ranked-bars]
   keywords: [pathway, enrichment, gene set, altered genes, signalling, burden, ranking, cohort]
 params:
   rows:

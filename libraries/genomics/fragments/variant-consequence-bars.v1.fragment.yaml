@@ -23,6 +23,8 @@ doc:
     table: rows
     in-words: "One row per variant: its consequence term, and optionally its impact class."
     sample-row: { consequence: missense_variant, impact: MODERATE }
+  aggregates:
+    - { function: count, of: rows.consequence, in-words: "the variants counted by consequence and the high-impact share of the rows; frequencies are never combined" }
   example: { use: genomics/variant-consequence-bars@1, with: { rows: { from: "$.variants", columns: { consequence: CONSEQUENCE, impact: IMPACT } } } }
   see-also: [genomics/variant-table, genomics/variant-significance-tiles, genomics/gene-impact-matrix, core/ranked-bars]
   keywords: [consequence, variant types, missense, stop gained, frameshift, impact, counts, bars, annotation]

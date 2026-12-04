@@ -6,7 +6,7 @@ version: 1
 doc:
   summary: Per-sample quality - call rate, depth, het ratio, contamination, sex check - with a state and the failing metric named.
   description: >-
-    One row per sample, identified by its study code only. Each sample gets a state, Pass or Fail, and the metrics that
+    One row per sample, identified by its study code only. Each sample is given a state, Pass or Fail, and the metrics that
     caused a failure are named in words beside it, so a state is never a colour alone. A state you supply is shown as
     given; when none is supplied it is derived by comparing each supplied metric with the thresholds in the parameters
     (call rate below its floor, depth below its floor, contamination above its ceiling, a sex check that does not read

@@ -23,6 +23,8 @@ doc:
     table: rows
     in-words: "One row per sample: whether it carries the change (Carrier or Non-carrier, or a genotype) and its outcome group."
     sample-row: { carrier: Carrier, outcome: Responder }
+  aggregates:
+    - { function: count, of: rows.carrier, in-words: "the samples counted in each carrier and outcome cell and in the totals; the supplied test result is never recomputed" }
   example: { use: genomics/carrier-outcome-matrix@1, with: { rows: { from: "$.samples", columns: { carrier: CARRIER, outcome: OUTCOME } } } }
   see-also: [genomics/association-table, genomics/cohort-compare-table, genomics/sample-breakdown-bars, genomics/research-use-note]
   keywords: [carriers, non-carriers, outcome, genotype, response, cross-table, association, odds ratio, 2x2]

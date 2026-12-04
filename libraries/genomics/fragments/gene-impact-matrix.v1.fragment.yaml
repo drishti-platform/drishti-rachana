@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: gene-impact-matrix
+version: 1
+doc:
+  summary: Genes by impact class with counts in the cells - which genes carry mostly high-impact variants.
+  description: >-
+    One row per variant with its gene and impact class (HIGH, MODERATE, LOW, MODIFIER). A cross-table counts the
+    variants of each gene in each impact class, shaded by count, with totals per gene and per class. Counting rows is
+    the only arithmetic. The impact classes are the annotation's and are shown as given.
+  category: genes
+  tags: [genes, impact, matrix, variants, counts]
+  use-when:
+    - "Genes are compared by how many variants of each impact class they carry."
+    - "Example question: Which genes carry mostly high-impact changes?"
+    - "Example question: Show gene against impact."
+  avoid-when:
+    - "The count by consequence over all genes is wanted: use genomics/variant-consequence-bars."
+    - "Genes are ranked by altered samples: use genomics/gene-burden-table."
+  data:
+    table: rows
+    in-words: "One row per variant: its gene and its impact class."
+    sample-row: { gene: HLXK7, impact: HIGH }
+  aggregates:
+    - { function: count, of: rows.gene, in-words: "the variants counted in each gene and impact cell and in the totals" }
+  example: { use: genomics/gene-impact-matrix@1, with: { rows: { from: "$.variants", columns: { gene: GENE, impact: IMPACT } } } }
+  see-also: [genomics/variant-consequence-bars, genomics/gene-burden-table, core/pivot-table]
+  keywords: [genes, impact, high impact, matrix, heat map, cross-table, loss of function, damaging, counts]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per variant"
+    columns:
+      gene:   { type: text, doc: "The gene symbol" }
+      impact: { type: text, doc: "The impact class: HIGH, MODERATE, LOW or MODIFIER" }
+  title: { type: text, default: Variants by gene and impact, doc: "The panel's title" }
+panels:
+  - id: gim-matrix
+    kind: pivot
+    title: arg.title
+    rows: "arg.rows[?!is_blank(@.gene) && !is_blank(@.impact)]"
+    by: gene
+    across: impact
+    value: gene
+    agg: count
+    fmt: amount0
+    heat: true
+    totals: true

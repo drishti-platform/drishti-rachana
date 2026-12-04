@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: call-quality-chart-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Call quality chart'" }
+data:
+  calls:
+    rows:
+      - { DEPTH: 12 }
+      - { DEPTH: 18 }
+      - { DEPTH: 22 }
+      - { DEPTH: 25 }
+      - { DEPTH: 28 }
+      - { DEPTH: 29 }
+      - { DEPTH: 31 }
+      - { DEPTH: 33 }
+      - { DEPTH: 34 }
+      - { DEPTH: 36 }
+      - { DEPTH: 38 }
+      - { DEPTH: 41 }
+      - { DEPTH: 44 }
+      - { DEPTH: 52 }
+      - { DEPTH: null }
+panels:
+  - use: genomics/call-quality-chart@1
+    with:
+      measure-label: Read depth
+      rows: { from: "$.calls", columns: { value: DEPTH } }

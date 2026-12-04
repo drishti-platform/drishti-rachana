@@ -23,6 +23,8 @@ doc:
     table: rows
     in-words: "One row per sample: the attribute value to count (such as Lung adenocarcinoma), and optionally a second attribute value to split by."
     sample-row: { value: Lung adenocarcinoma, split: Partial response }
+  aggregates:
+    - { function: count, of: rows.value, in-words: "the samples counted by attribute value and in the cross-table; nothing else is added" }
   example: { use: genomics/sample-breakdown-bars@1, with: { attribute-label: Tumour type, rows: { from: "$.samples", columns: { value: GROUP } } } }
   see-also: [genomics/cohort-tiles, genomics/sample-table, genomics/carrier-outcome-matrix, core/ranked-bars]
   keywords: [samples, breakdown, split, tumour type, stage, response, population, sex, counts, bars]

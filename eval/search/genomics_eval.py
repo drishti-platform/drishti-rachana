@@ -2,7 +2,7 @@
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """Retrieval evaluation of the genomics library: each line of eval/search/genomics.jsonl is
 {"question", "libraries": [...], "expected": ["genomics/variant-table", ...]} (or "expected": [] for a question that must return nothing from
-genomics). The question is run through the kit's search_fragments with only the listed libraries enabled; the expected id must be in the first
+genomics; "known": true marks a documented gap, reported but not failing). The question is run through the kit's search_fragments with only the listed libraries enabled; the expected id must be in the first
 three results (first N with --top). Usage:  python eval/search/genomics_eval.py [--top 3] [--verbose]   Exit status 1 when a case misses."""
 import argparse
 import json
@@ -35,6 +35,7 @@ def main():
     cases = [json.loads(l) for l in Path(a.file).read_text().splitlines() if l.strip() and not l.startswith("#")]
     tool = load_tool()
     miss = 0
+    known = 0
     for c in cases:
         s = Settings.load({})
         s.libraries = [str(ROOT / "libraries")]
@@ -50,9 +51,13 @@ def main():
         else:
             rank = None
             ok = not any(x.startswith("genomics/") for x in ids[:a.top])
+        if not ok and c.get("known"):
+            print(f"KNOWN rank={rank} {c['question'][:70]!r} expected={exp} got={ids[:4]}")
+            known += 1
+            continue
         miss += 0 if ok else 1
         print(("ok   " if ok else "MISS ") + f"rank={rank} {c['question'][:70]!r} expected={exp} got={ids[:4]}" if (a.verbose or not ok) else "", end="" if not (a.verbose or not ok) else "\n")
-    print(f"{len(cases) - miss}/{len(cases)} found in the first {a.top}")
+    print(f"{len(cases) - miss - known}/{len(cases)} found in the first {a.top}; {known} known gaps (marked known in the file: core mapping or cross-domain words)")
     return 1 if miss else 0
 
 

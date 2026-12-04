@@ -23,6 +23,8 @@ doc:
     table: rows
     in-words: "One row per population: its name and the allele frequency (a fraction), and optionally the allele count, the allele number and the source."
     sample-row: { population: EUR, af: 0.0031, allele_count: 62, allele_number: 20000 }
+  aggregates:
+    - { function: count, of: rows.allele_count, in-words: "the rows counted to decide whether the allele-count table is shown; frequencies are never added or averaged across populations" }
   example: { use: genomics/population-frequency-bars@1, with: { rows: { from: "$.pop", columns: { population: POPULATION, af: AF } } } }
   see-also: [genomics/variant-card, genomics/allele-frequency-chart, core/ranked-bars]
   keywords: [population, ancestry, allele frequency, gnomAD, EUR, AFR, EAS, SAS, AMR, compare, common, rare]

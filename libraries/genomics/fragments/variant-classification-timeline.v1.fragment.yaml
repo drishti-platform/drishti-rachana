@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-classification-timeline
+version: 1
+doc:
+  summary: How a source's classification of one variant changed over time - each dated label in date order, with its source.
+  description: >-
+    One row per record of the source: the date, the classification exactly as the source wrote it, and optionally the
+    source's name and a note. The records are listed in date order with the source beside each label. Labels are never
+    re-mapped or merged and no entry is toned as better or worse, so a change is shown as a change of wording and date.
+    Not for clinical decisions: this displays supplied labels.
+  category: variants
+  tags: [classification, history, timeline, ClinVar]
+  use-when:
+    - "The history of one variant's classification is read, label by label with dates."
+    - "Example question: Has the classification of this variant changed over time?"
+    - "Example question: Which source changed this variant's classification and when?"
+  avoid-when:
+    - "Only the current classification is wanted: use genomics/variant-card."
+    - "Changes across many variants are wanted: use core/change-feed with a mapping. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per record: its date, the classification as the source wrote it, and optionally the source and a note."
+    sample-row: { date: "2026-09-14", significance: Uncertain significance, source: ClinVar, note: "No new evidence" }
+  example: { use: genomics/variant-classification-timeline@1, with: { rows: { from: "$.hist", columns: { date: DATE, significance: SIGNIFICANCE } } } }
+  see-also: [genomics/variant-card, genomics/variant-significance-tiles, core/event-timeline, core/change-feed]
+  keywords: [classification history, timeline, ClinVar, significance, changed, review, evidence date]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per classification record"
+    columns:
+      date:         { type: date, doc: "The date of the record" }
+      significance: { type: text, doc: "The classification as the source wrote it" }
+      source:       { type: text, optional: true, doc: "The source's name, such as ClinVar" }
+      note:         { type: text, optional: true, doc: "A note from the source" }
+  title: { type: text, default: Classification history, doc: "The panel's title" }
+panels:
+  - id: vcl-timeline
+    kind: timeline
+    title: arg.title
+    rows: "map(sort(arg.rows, @.date, true), {date: @.date, label: @.significance, detail: concat(coalesce(@.source, 'source not given'), if(is_blank(@.note), '', concat(': ', @.note)))})"
+    date: date
+    label: label
+    detail: detail

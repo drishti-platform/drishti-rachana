@@ -18,7 +18,7 @@ doc:
     - "Example question: What are the most frequently mutated genes?"
   avoid-when:
     - "One gene is the subject: use genomics/gene-card."
-    - "Which samples carry the alterations is the question: use genomics/gene-sample-matrix."
+    - "Which samples carry the alterations is the question: use core/pivot-table over the gene and sample rows."
   data:
     table: rows
     in-words: "One row per gene: the symbol and the number of altered samples, and optionally the number of samples it is counted over, the variant count, the role and the study's flag."
@@ -26,7 +26,7 @@ doc:
   aggregates:
     - { function: count, of: rows.altered_samples, in-words: "a sample altered in several genes is counted in each, so the counts are never added across genes" }
   example: { use: genomics/gene-burden-table@1, with: { cohort-size: 240, rows: { from: "$.genes", columns: { gene: GENE, altered_samples: ALTERED_SAMPLES } } } }
-  see-also: [genomics/gene-sample-matrix, genomics/pathway-burden-bars, genomics/cohort-tiles, core/use-bar-table]
+  see-also: [genomics/pathway-burden-bars, genomics/cohort-tiles, core/use-bar-table]
   keywords: [genes, burden, altered samples, mutated, frequency, ranking, driver, cohort]
 params:
   rows:
