@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/levels-1-4
+since: "1.3"
+profile: core
+verified: false
+description: "The names of level 1.4 (part A) used by a Sutra that declares 1.3 are RCH-2008 with the Sutra's own words (SPEC 2.1 rule 4, 2.11): args, the kinds group, prose, image and alert, icon on a panel, row-actions, a column's sub, tabIcon; plural stays a reserved name (RCH-2101)."
+cases:
+
+  - id: args-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.1"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        q: { type: text }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'args' needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/args/q", "range": {"start": {"line": 6, "column": 3, "offset": 66}, "end": {"line": 6, "column": 18, "offset": 81}}}]}
+
+  - id: group-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.3"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g, kind: group, panels: [ { id: n, kind: markdown, text: Hi } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'group' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 25, "offset": 90}}}]}
+
+  - id: prose-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.4"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: p, kind: prose, text: "# Hi" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'prose' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 25, "offset": 90}}}]}
+
+  - id: image-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.7"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: i, kind: image, src: "'logo'", alt: Logo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'image' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 25, "offset": 90}}}]}
+
+  - id: alert-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.6"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: a, kind: alert, is: info, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'alert' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 25, "offset": 90}}}]}
+
+  - id: icon-on-a-panel-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.7"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: n, kind: markdown, text: Hi, icon: info }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'icon' on a panel needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/icon", "range": {"start": {"line": 6, "column": 46, "offset": 111}, "end": {"line": 6, "column": 50, "offset": 115}}}]}
+
+  - id: row-actions-need-level-1-4
+    kind: problem
+    source: "SPEC 2.11.10"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: table, rows: $.rows, columns: [ { label: A, bind: "@.a" } ], row-actions: [ { label: Edit, do: [ { host: rows.edit } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'row-actions' of 'table' panels needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/row-actions", "range": {"start": {"line": 6, "column": 94, "offset": 159}, "end": {"line": 6, "column": 134, "offset": 199}}}]}
+
+  - id: tab-icon-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.7"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: tabs, each: $.rows, tabIcon: layers, body: { kind: kv, columns: [ { label: A, bind: "@.a" } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'tabIcon' of 'tabs' panels needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/tabIcon", "range": {"start": {"line": 6, "column": 49, "offset": 114}, "end": {"line": 6, "column": 55, "offset": 120}}}]}
+
+  - id: a-column-sub-below-1-4-is-an-unknown-key
+    kind: problem
+    source: "SPEC 2.11.11 (below 1.4 the column takes no sub)"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: table, rows: $.rows, columns: [ { label: A, bind: "@.a", sub: "${@.b}" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'sub' in column", "path": "/panels/0/columns/0/sub", "range": {"start": {"line": 6, "column": 82, "offset": 147}, "end": {"line": 6, "column": 90, "offset": 155}}}]}
+
+  - id: plural-below-1-4-is-a-reserved-name
+    kind: problem
+    source: "SPEC 2.11.12, 4.15"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: n, kind: markdown, text: "${plural(2, 'row')}" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "severity": "error", "message": "template '${plural(2, 'row')}': 'plural' is reserved for a later version of Rachana at 0", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 57, "offset": 122}}}]}

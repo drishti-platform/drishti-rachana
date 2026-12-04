@@ -620,7 +620,10 @@ final class SutraBuilder {
                 wiring = wiring().read(m, kind);
             }
         }
-        return new Panel(id, kind, text(m.get("title"), null), key, text(m.get("code"), null), area, bool(m.get("infer")),
+        if (kind == PanelKind.ALERT && m.get("code") != null) {                  // level 1.4: an alert's code is the host's code it shows, not a header tag
+            options.put("code", text(m.get("code"), null));
+        }
+        return new Panel(id, kind, text(m.get("title"), null), key, kind == PanelKind.ALERT ? null : text(m.get("code"), null), area, bool(m.get("infer")),
                 columns, body, options, loc(n), parts, wiring);
     }
 

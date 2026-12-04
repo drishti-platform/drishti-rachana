@@ -1,0 +1,98 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/prose
+since: "1.4"
+profile: core
+verified: false
+description: "The kind prose (SPEC 2.11.4, level 1.4, contract 1.5): the server parses Markdown into blocks and spans; raw HTML is carried as the characters written; a link goes to http, https, mailto, a #heading or a route:, any other address is dropped and its words stay; an image is a handle the host resolves, else its words; heading anchors and the contents list. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    about: "Loaded <b>by</b> [a script](javascript:alert(1)) and **checked**."
+  images:
+    logo: { url: "/pictures/logo.png", width: 40, height: 20 }
+cases:
+
+  - id: headings-paragraphs-and-marks
+    kind: sutra
+    source: "SPEC 2.11.4"
+    sutra: |
+      rachana: 1.4
+      sutra: help
+      version: 1
+      panels:
+        - { id: help, kind: prose, toc: true, text: "# Loading a file\n\nDrop the file on **Load**, then *wait* for ~~it~~ `ok`.\n\n## Loading a file" }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/blocks/0: { is: heading, level: 2, anchor: loading-a-file, spans: [ { text: Loading a file } ] }
+        /panels/0/data/blocks/1/spans: [ { text: "Drop the file on " }, { text: Load, strong: true }, { text: ", then " }, { text: wait, em: true }, { text: " for " }, { text: it, strike: true }, { text: " " }, { text: ok, code: true }, { text: "." } ]
+        /panels/0/data/blocks/2/anchor: loading-a-file-2
+        /panels/0/data/toc: [ { level: 2, text: Loading a file, anchor: loading-a-file }, { level: 3, text: Loading a file, anchor: loading-a-file-2 } ]
+        /panels/0/data/more: 0
+
+  - id: html-from-data-is-text-and-an-unsafe-link-keeps-its-words
+    kind: sutra
+    source: "SPEC 2.11.4 (raw HTML is never passed on; another scheme: the link is dropped and its words stay)"
+    sutra: |
+      rachana: 1.4
+      sutra: about
+      version: 1
+      panels:
+        - { id: about, kind: prose, text: "${$.about}" }
+    expect:
+      at:
+        /panels/0/data/blocks: [ { is: para, spans: [ { text: "Loaded <b>by</b> a script and " }, { text: checked, strong: true }, { text: "." } ] } ]
+
+  - id: links-routes-lists-quotes-code-and-tables
+    kind: sutra
+    source: "SPEC 2.11.4, 2.11.8 (route:<name>?<arg>=<value>)"
+    sutra: |
+      rachana: 1.4
+      sutra: guide
+      version: 1
+      panels:
+        - id: guide
+          kind: prose
+          level: 1
+          text: |-
+            See [the formats](route:help.article?name=formats), [mail](mailto:ops@example.com) and [below](#steps).
+
+            1. First
+            2. Second
+               - inner
+
+            > Quoted *words*
+
+            ```yaml
+            a: 1
+            ```
+
+            | Format | Read |
+            |:---|---:|
+            | JSONL | yes |
+
+            ---
+            ![Logo](logo) ![Missing](nobody)
+    expect:
+      at:
+        /panels/0/data/blocks/0/spans: [ { text: "See " }, { text: the formats, route: { route: help.article, args: { name: formats } } }, { text: ", " }, { text: mail, href: "mailto:ops@example.com" }, { text: " and " }, { text: below, href: "#steps" }, { text: "." } ]
+        /panels/0/data/blocks/1: { is: list, ordered: true, start: 1, items: [ [ { is: para, spans: [ { text: First } ] } ], [ { is: para, spans: [ { text: Second } ] }, { is: list, ordered: false, items: [ [ { is: para, spans: [ { text: inner } ] } ] ] } ] ] }
+        /panels/0/data/blocks/2: { is: quote, blocks: [ { is: para, spans: [ { text: "Quoted " }, { text: words, em: true } ] } ] }
+        /panels/0/data/blocks/3: { is: code, lang: yaml, text: "a: 1" }
+        /panels/0/data/blocks/4: { is: table, columns: [ { spans: [ { text: Format } ], align: left }, { spans: [ { text: Read } ], align: right } ], rows: [ [ [ { text: JSONL } ], [ { text: yes } ] ] ] }
+        /panels/0/data/blocks/5: { is: rule }
+        /panels/0/data/blocks/6/spans: [ { text: Logo, image: { url: "/pictures/logo.png", width: 40, height: 20 } }, { text: " Missing" } ]
+
+  - id: an-empty-document-is-empty
+    kind: sutra
+    source: "SPEC 2.11.4 (empty: no block)"
+    sutra: |
+      rachana: 1.4
+      sutra: nothing
+      version: 1
+      panels:
+        - { id: p, kind: prose, text: "${$.none}" }
+    expect:
+      at:
+        /panels/0/empty: true
+        /panels/0/data: { blocks: [], more: 0 }

@@ -1,0 +1,369 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-4
+since: "1.4"
+profile: core
+verified: false
+description: "The problems of level 1.4, part A (SPEC 2.11; 6.2 RCH-2131 to RCH-2138): an argument that cannot stand, an unknown argument, a group too deep or in a tab, prose written with HTML or an address it does not take, an icon or a picture's source, a route link, a row action that cannot stand, sub on a column that takes none, a group's panel with a key it does not take."
+cases:
+
+  - id: an-argument-of-an-unknown-type
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2131)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        q: { type: money }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2131", "severity": "error", "message": "argument q: type is one of text, integer, number, boolean, date, list", "path": "/args/q/type", "range": {"start": {"line": 6, "column": 14, "offset": 77}, "end": {"line": 6, "column": 19, "offset": 82}}}]}
+
+  - id: a-required-argument-with-a-default
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2131)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        q: { type: text, required: true, default: x }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2131", "severity": "error", "message": "argument q is required and has a default: a required argument has none (the page cannot be shown without it)", "path": "/args/q/default", "range": {"start": {"line": 6, "column": 45, "offset": 108}, "end": {"line": 6, "column": 46, "offset": 109}}}]}
+
+  - id: options-on-an-integer-argument
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2131)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        n: { type: integer, options: [a] }
+      panels:
+        - { id: n1, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2131", "severity": "error", "message": "argument n: options are the values of a text or list argument, not of an integer one", "path": "/args/n/options", "range": {"start": {"line": 6, "column": 32, "offset": 95}, "end": {"line": 6, "column": 34, "offset": 97}}}]}
+
+  - id: a-default-outside-the-bounds
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2131)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        n: { type: integer, default: 0, min: 1 }
+      panels:
+        - { id: n1, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2131", "severity": "error", "message": "argument n: the default '0' is out of bounds", "path": "/args/n/default", "range": {"start": {"line": 6, "column": 32, "offset": 95}, "end": {"line": 6, "column": 33, "offset": 96}}}]}
+
+  - id: an-argument-named-like-a-state-value
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2024)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      state:
+        q: { type: text }
+      args:
+        q: { type: text }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2024", "severity": "error", "message": "argument 'q' has the name of a control, a state value, a let or a data: entry of this Sutra", "path": "/args/q", "range": {"start": {"line": 8, "column": 6, "offset": 96}, "end": {"line": 8, "column": 18, "offset": 108}}}]}
+
+  - id: an-argument-the-sutra-does-not-declare
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2101)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        q: { type: text }
+      panels:
+        - { id: n, kind: markdown, text: "${args.page}" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "severity": "error", "message": "template '${args.page}': unknown argument 'page': this Sutra declares q (a field named args is read as $.args or @.args) at 5", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 96}, "end": {"line": 8, "column": 50, "offset": 141}}}]}
+
+  - id: an-argument-read-in-a-function-body
+    kind: problem
+    source: "SPEC 2.11.1 (RCH-2101)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        q: { type: text }
+      functions:
+        shout: { params: { x: text }, is: "upper(args.q)" }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "severity": "error", "message": "expression 'shout(null)': shout reads args.q: a function reads only its parameters at 0", "path": "/rachana", "range": {"start": {"line": 1, "column": 1, "offset": 0}, "end": {"line": 1, "column": 13, "offset": 12}}}]}
+
+  - id: a-group-inside-a-tab
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2133)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: tabs, each: $.rows, panels: [ { id: g, kind: group, panels: [ { id: n, kind: markdown, text: Hi } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2133", "severity": "error", "message": "a group is not written inside a tab; put the tabs inside the group", "path": "/panels/0/panels/0/kind", "range": {"start": {"line": 6, "column": 65, "offset": 130}, "end": {"line": 6, "column": 70, "offset": 135}}}]}
+
+  - id: a-group-five-deep
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2133)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g1, kind: group, panels: [ { id: g2, kind: group, panels: [ { id: g3, kind: group, panels: [ { id: g4, kind: group, panels: [ { id: g5, kind: group, panels: [ { id: n, kind: markdown, text: Hi } ] } ] } ] } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2133", "severity": "error", "message": "a group holds groups four deep at most", "path": "/panels/0/panels/0/panels/0/panels/0/panels/0/panels", "range": {"start": {"line": 6, "column": 168, "offset": 233}, "end": {"line": 6, "column": 203, "offset": 268}}}]}
+
+  - id: actions-inside-a-group-with-each
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2023)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g, kind: group, each: $.rows, panels: [ { id: n, kind: markdown, text: Hi, actions: [ { label: Go, do: [ { host: go } ] } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "a panel inside a group with each cannot have 'actions' at this level", "path": "/panels/0/panels/0/actions", "range": {"start": {"line": 6, "column": 95, "offset": 160}, "end": {"line": 6, "column": 126, "offset": 191}}}]}
+
+  - id: requires-inside-a-group
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2023)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g, kind: group, panels: [ { id: n, kind: markdown, text: Hi, requires: admin.read } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "a panel inside a group cannot have 'requires' at this level; put it on the group", "path": "/panels/0/panels/0/requires", "range": {"start": {"line": 6, "column": 82, "offset": 147}, "end": {"line": 6, "column": 92, "offset": 157}}}]}
+
+  - id: an-inner-id-written-twice
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2024)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+        - { id: g, kind: group, panels: [ { id: n, kind: markdown, text: Again } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2024", "severity": "error", "message": "duplicate panel id 'n'", "path": "/panels/1/panels/0", "range": {"start": {"line": 7, "column": 37, "offset": 142}, "end": {"line": 7, "column": 73, "offset": 178}}}]}
+
+  - id: a-group-limit-out-of-range
+    kind: problem
+    source: "SPEC 2.11.3 (RCH-2029)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g, kind: group, each: $.rows, limit: 500, panels: [ { id: n, kind: markdown, text: Hi } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'limit' of 'group' panels is a whole number from 1 to 200, not '500'", "path": "/panels/0/limit", "range": {"start": {"line": 6, "column": 48, "offset": 113}, "end": {"line": 6, "column": 51, "offset": 116}}}]}
+
+  - id: prose-written-with-html
+    kind: problem
+    source: "SPEC 2.11.4 (RCH-2134)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: p, kind: prose, text: "Hello <script>x</script>" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2134", "severity": "error", "message": "a prose text is Markdown: it holds no HTML (a tag, a comment or an entity); write the words, emphasis and links in Markdown", "path": "/panels/0/text", "range": {"start": {"line": 6, "column": 33, "offset": 98}, "end": {"line": 6, "column": 59, "offset": 124}}}]}
+
+  - id: prose-with-a-javascript-link
+    kind: problem
+    source: "SPEC 2.11.4 (RCH-2134)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: p, kind: prose, text: "[go](javascript:alert)" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2134", "severity": "error", "message": "a prose link goes to http:, https:, mailto:, a #heading or a route:<name>, not 'javascript:alert'", "path": "/panels/0/text", "range": {"start": {"line": 6, "column": 33, "offset": 98}, "end": {"line": 6, "column": 57, "offset": 122}}}]}
+
+  - id: prose-html-from-data-is-no-problem
+    kind: problem
+    source: "SPEC 2.11.4 (text from data is made safe when the panel binds)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: p, kind: prose, text: "${$.html}" }
+    expect: {"ok": true, "problems": []}
+
+  - id: prose-image-written-as-an-address
+    kind: problem
+    source: "SPEC 2.11.4, 2.11.7 (RCH-2135)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: p, kind: prose, text: "![x](https://example.com/x.png)" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2135", "severity": "error", "message": "a prose image's source is a handle the host resolves, not an address ('https://example.com/x.png')", "path": "/panels/0/text", "range": {"start": {"line": 6, "column": 33, "offset": 98}, "end": {"line": 6, "column": 66, "offset": 131}}}]}
+
+  - id: an-icon-outside-the-set
+    kind: problem
+    source: "SPEC 2.11.7 (RCH-2135)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: n, kind: markdown, text: Hi, icon: unicorn }
+    expect: {"ok": false, "problems": [{"code": "RCH-2135", "severity": "error", "message": "icon 'unicorn' is not one of the icon names (did you mean 'undo'?)", "path": "/panels/0/icon", "range": {"start": {"line": 6, "column": 46, "offset": 111}, "end": {"line": 6, "column": 53, "offset": 118}}}]}
+
+  - id: an-image-src-written-as-an-address
+    kind: problem
+    source: "SPEC 2.11.7 (RCH-2135)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: i, kind: image, src: "'/pictures/a.png'", alt: A }
+    expect: {"ok": false, "problems": [{"code": "RCH-2135", "severity": "error", "message": "an image's src is a handle the host resolves (an expression giving one), never an address", "path": "/panels/0/src", "range": {"start": {"line": 6, "column": 32, "offset": 97}, "end": {"line": 6, "column": 51, "offset": 116}}}]}
+
+  - id: an-empty-alt-without-decorative
+    kind: problem
+    source: "SPEC 2.11.7 (RCH-2135)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: i, kind: image, src: "'logo'", alt: "" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2135", "severity": "error", "message": "an image's alt names what it shows; a picture that says nothing is written alt: '' with decorative: true", "path": "/panels/0/alt", "range": {"start": {"line": 6, "column": 47, "offset": 112}, "end": {"line": 6, "column": 49, "offset": 114}}}]}
+
+  - id: a-route-that-is-not-a-dotted-name
+    kind: problem
+    source: "SPEC 2.11.8 (RCH-2136)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: i, kind: image, src: "'logo'", alt: A, link: { route: "Admin Users" } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2136", "severity": "error", "message": "a link's route is a dotted name of the host's routes (admin.users), not 'Admin Users'", "path": "/panels/0/link/route", "range": {"start": {"line": 6, "column": 65, "offset": 130}, "end": {"line": 6, "column": 78, "offset": 143}}}]}
+
+  - id: an-alert-word-outside-the-list
+    kind: problem
+    source: "SPEC 2.11.6 (RCH-2029)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: a, kind: alert, is: oops, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'is' of 'alert' panels must be one of not-found, denied, unavailable, needs-data, needs-args, not-yet, soon, error, info, not 'oops'", "path": "/panels/0/is", "range": {"start": {"line": 6, "column": 31, "offset": 96}, "end": {"line": 6, "column": 35, "offset": 100}}}]}
+
+  - id: row-actions-on-a-grid
+    kind: problem
+    source: "SPEC 2.11.10 (RCH-2137)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, row-actions: [ { label: Edit, do: [ { host: rows.edit } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2137", "severity": "error", "message": "row-actions are the actions of a table's or a ladder's rows, not of 'grid' panels", "path": "/panels/0/row-actions", "range": {"start": {"line": 6, "column": 53, "offset": 118}, "end": {"line": 6, "column": 93, "offset": 158}}}]}
+
+  - id: a-bulk-row-action
+    kind: problem
+    source: "SPEC 2.11.10 (RCH-2137)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: table, rows: $.rows, columns: [ { label: A, bind: "@.a" } ], row-actions: [ { label: Edit, bulk: true, do: [ { host: rows.edit } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2137", "severity": "error", "message": "a row action acts on its own row: it takes no 'bulk'", "path": "/panels/0/row-actions/0/bulk", "range": {"start": {"line": 6, "column": 117, "offset": 182}, "end": {"line": 6, "column": 121, "offset": 186}}}]}
+
+  - id: seven-row-actions
+    kind: problem
+    source: "SPEC 2.11.10 (RCH-2137)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: table, rows: $.rows, columns: [ { label: A, bind: "@.a" } ], row-actions: [ { label: a, do: [ { host: x } ] }, { label: b, do: [ { host: x } ] }, { label: c, do: [ { host: x } ] }, { label: d, do: [ { host: x } ] }, { label: e, do: [ { host: x } ] }, { label: f, do: [ { host: x } ] }, { label: g, do: [ { host: x } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2137", "severity": "error", "message": "a row has at most 6 actions; this table gives it 7", "path": "/panels/0/row-actions", "range": {"start": {"line": 6, "column": 94, "offset": 159}, "end": {"line": 6, "column": 333, "offset": 398}}}]}
+
+  - id: sub-on-a-kv-column
+    kind: problem
+    source: "SPEC 2.11.11 (RCH-2138)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: k, kind: kv, columns: [ { label: A, bind: "$.a", sub: "x" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2138", "severity": "error", "message": "'sub' is the second line of a table's or a ladder's cell; a 'kv' column takes none", "path": "/panels/0/columns/0/sub", "range": {"start": {"line": 6, "column": 65, "offset": 130}, "end": {"line": 6, "column": 68, "offset": 133}}}]}
+
+  - id: plural-takes-two-or-three-arguments
+    kind: problem
+    source: "SPEC 2.11.12 (RCH-2101)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: n, kind: markdown, text: "${plural(2)}" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "severity": "error", "message": "template '${plural(2)}': plural takes 2-3 argument(s), got 1 at 0", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 50, "offset": 115}}}]}
+
+  - id: a-valid-sutra-of-level-1-4
+    kind: problem
+    source: "SPEC 2.11 (no problem)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      args:
+        page: { type: integer, default: 1, min: 1 }
+      state:
+        picked: { type: text }
+      panels:
+        - { id: g, kind: group, each: $.rows, panels: [ { id: p, kind: prose, text: "**${@.a}** on page ${args.page}" } ] }
+        - { id: t, kind: table, rows: $.rows, icon: table, columns: [ { label: A, bind: "@.a", sub: "${@.b}" } ], row-actions: [ { label: Pick, icon: check, when: "@.a > 0", do: [ { set: { state: picked, to: "@.a" } } ] } ] }
+        - { id: i, kind: image, src: "$.logo", alt: Logo, link: { route: home } }
+        - { id: a, kind: alert, is: info, text: "${plural(2, 'row')}" }
+    expect: {"ok": true, "problems": []}

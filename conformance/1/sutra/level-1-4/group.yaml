@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/group
+since: "1.4"
+profile: core
+verified: false
+description: "The kind group (SPEC 2.11.3, level 1.4, contract 1.5): panels nested once, or once per element of each with @ the element; inner ids <id>/<n> (n the element's index in the data, outermost first); where, limit and more; groupTitle per element; empty when every inner panel is empty. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    desks:
+      - { name: Rates, pnl: 120, books: [ { code: R1 }, { code: R2 } ] }
+      - { name: FX, pnl: -40, books: [ { code: F1 } ] }
+      - { name: Credit, pnl: 15, books: [] }
+cases:
+
+  - id: a-group-with-each-binds-once-per-element
+    kind: sutra
+    source: "SPEC 2.11.3"
+    sutra: |
+      rachana: 1.4
+      sutra: desks
+      version: 1
+      panels:
+        - id: by-desk
+          kind: group
+          each: "$.desks"
+          groupTitle: "${@.name}"
+          layout: grid
+          panels:
+            - { id: desk-pnl, kind: metric, span: 4, value: "@.pnl", fmt: signed0 }
+            - { id: desk-books, kind: table, span: 8, rows: "@.books", columns: [ { label: Book, bind: "@.code" } ] }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/kind: group
+        /panels/0/data/layout: grid
+        /panels/0/data/more: 0
+        /panels/0/data/groups/0/title: Rates
+        /panels/0/data/groups/0/panels/0/id: desk-pnl/0
+        /panels/0/data/groups/0/panels/0/data/value/text: "+120"
+        /panels/0/data/groups/1/panels/1/id: desk-books/1
+        /panels/0/data/groups/1/panels/1/data/rows/0/cells/0/text: F1
+        /panels/0/data/groups/2/panels/1/empty: true
+
+  - id: where-and-limit-keep-elements-and-more-counts-the-rest
+    kind: sutra
+    source: "SPEC 2.11.3 (where filters the elements; limit; more)"
+    sutra: |
+      rachana: 1.4
+      sutra: desks
+      version: 1
+      panels:
+        - { id: g, kind: group, each: "$.desks", where: "@.pnl > 0", limit: 1, groupTitle: "${@.name} #${#index}",
+            panels: [ { id: m, kind: metric, value: "@.pnl" } ] }
+    expect:
+      at:
+        /panels/0/data/more: 1
+        /panels/0/data/groups/0/title: "Rates #0"
+        /panels/0/data/groups/0/panels/0/id: m/0
+
+  - id: a-group-without-each-nests-its-panels-once
+    kind: sutra
+    source: "SPEC 2.11.3 (without each it is one group)"
+    sutra: |
+      rachana: 1.4
+      sutra: desks
+      version: 1
+      panels:
+        - { id: g, kind: group, groupTitle: Summary, layout: columns,
+            panels: [ { id: first, kind: metric, value: "$.desks[0].pnl" }, { id: note, kind: markdown, text: "Desks: ${count($.desks)}" } ] }
+    expect:
+      at:
+        /panels/0/data: { layout: columns, groups: [ { title: Summary, panels: [ { id: first, kind: metric, area: main, inferred: false, data: { value: { text: "120", emphasis: true, path: "$.desks[0].pnl" }, delta: null, unit: null, caption: null }, empty: false }, { id: note, kind: markdown, area: main, inferred: false, data: { text: "Desks: 3" }, empty: false } ] } ], more: 0 }
+
+  - id: a-group-inside-a-group-suffixes-outermost-first
+    kind: sutra
+    source: "SPEC 2.11.3 (nested flows/2/0)"
+    sutra: |
+      rachana: 1.4
+      sutra: desks
+      version: 1
+      panels:
+        - id: desks
+          kind: group
+          each: "$.desks"
+          panels:
+            - { id: books, kind: group, each: "@.books", groupTitle: "${@.code} of ${^.name}", panels: [ { id: book, kind: markdown, text: "${@.code}" } ] }
+    expect:
+      at:
+        /panels/0/data/groups/0/panels/0/id: books/0
+        /panels/0/data/groups/0/panels/0/data/groups/1/title: R2 of Rates
+        /panels/0/data/groups/0/panels/0/data/groups/1/panels/0/id: book/0/1
+        /panels/0/data/groups/2/panels/0/empty: true

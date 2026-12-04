@@ -1,0 +1,106 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/pictures-states-links
+since: "1.4"
+profile: core
+verified: false
+description: "Icons (SPEC 2.11.7) on a panel, a header action and a tab; the kind image (a handle the host resolves, its words, fit, a route link); the kind alert (SPEC 2.11.6: the compiler's tone, links); route links with their arguments evaluated to text (SPEC 2.11.8). Contract 1.5. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    issuer: { name: Acme, logo: acme-logo, id: 7 }
+    legs: [ { id: L1 }, { id: L2 } ]
+  images:
+    acme-logo: { url: "/pictures/acme.png", width: 64, height: 32 }
+cases:
+
+  - id: an-image-from-a-handle-the-host-resolves
+    kind: sutra
+    source: "SPEC 2.11.7, 2.11.8"
+    sutra: |
+      rachana: 1.4
+      sutra: issuer
+      version: 1
+      panels:
+        - { id: logo, kind: image, src: "$.issuer.logo", alt: "Logo of ${$.issuer.name}", caption: "${$.issuer.name}", fit: cover,
+            link: { route: issuer.detail, args: { id: "$.issuer.id" }, target: new }, icon: building }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/icon: building
+        /panels/0/empty: false
+        /panels/0/data: { image: { url: "/pictures/acme.png", width: 64, height: 32 }, alt: Logo of Acme, caption: Acme, fit: cover, link: { route: issuer.detail, args: { id: "7" }, target: new } }
+
+  - id: a-handle-the-host-does-not-know-leaves-the-image-out
+    kind: sutra
+    source: "SPEC 2.11.7 (a handle the resolver does not know: no image, the panel is empty)"
+    sutra: |
+      rachana: 1.4
+      sutra: issuer
+      version: 1
+      panels:
+        - { id: logo, kind: image, src: "'unknown-handle'", alt: Logo }
+        - { id: line, kind: image, src: "'acme-logo'", alt: "", decorative: true }
+    expect:
+      at:
+        /panels/0/empty: true
+        /panels/0/data: { alt: Logo, fit: contain }
+        /panels/1/data/alt: ""
+
+  - id: an-alert-carries-the-compilers-tone-and-its-links
+    kind: sutra
+    source: "SPEC 2.11.6"
+    sutra: |
+      rachana: 1.4
+      sutra: denied
+      version: 1
+      panels:
+        - { id: state, kind: alert, is: denied, heading: You cannot open this share, text: "The owner of ${$.issuer.name} has not shared it.", code: DRS-4031,
+            hint: Ask the owner, icon: lock, links: [ { label: Home, link: { route: home } }, { label: Back, link: { args: { page: "1" } } } ] }
+    expect:
+      at:
+        /panels/0/kind: alert
+        /panels/0/data: { is: denied, tone: bad, heading: You cannot open this share, text: The owner of Acme has not shared it., code: DRS-4031, hint: Ask the owner, icon: lock, links: [ { label: Home, link: { route: home } }, { label: Back, link: { args: { page: "1" } } } ] }
+
+  - id: icons-on-a-header-action-and-a-tab
+    kind: sutra
+    source: "SPEC 2.11.7 (an action, a tab: tabIcon)"
+    sutra: |
+      rachana: 1.4
+      sutra: legs
+      version: 1
+      panels:
+        - { id: t, kind: tabs, each: "$.legs", tabTitle: "@.id", tabIcon: layers, body: { kind: kv, columns: [ { label: Id, bind: "@.id" } ] } }
+        - { id: m, kind: markdown, text: Notes, actions: [ { id: add, label: Add, icon: plus, do: [ { host: notes.add } ] } ] }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/tabs/1/icon: layers
+        /panels/1/actions/0: { id: add, label: Add, icon: plus, effects: [ { do: host, action: notes.add } ] }
+
+  - id: a-painter-of-contract-1-4-is-refused-an-alert
+    kind: sutra
+    source: "SPEC Contract 1.5 (a build for a painter of 1.4 refuses the four kinds)"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: denied
+      version: 1
+      panels:
+        - { id: state, kind: alert, is: info, text: Nothing yet }
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'state' is a 'alert' panel (ViewModel contract 1.5)" }
+
+  - id: a-painter-of-contract-1-4-gets-no-icons
+    kind: sutra
+    source: "SPEC Contract 1.5 (a 1.4 painter: icon, moreLabel and sub left out)"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: legs
+      version: 1
+      panels:
+        - { id: m, kind: markdown, text: Notes, icon: info, actions: [ { label: Add, icon: plus, do: [ { host: notes.add } ] } ] }
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0: { id: m, kind: markdown, area: main, inferred: false, data: { text: Notes }, empty: false, actions: [ { id: "0", label: Add, effects: [ { do: host, action: notes.add } ] } ] }

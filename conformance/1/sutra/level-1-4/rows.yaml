@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/rows
+since: "1.4"
+profile: core
+verified: false
+description: "Row actions (SPEC 2.11.10) and a cell's second line (SPEC 2.11.11), contract 1.5: each row keeps the actions whose when is true for it, its words rendered and its effects evaluated for the row; Cell.sub rendered for the row; a painter of contract 1.4 is refused row actions and gets no sub. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    users:
+      - { id: u1, name: Asha, email: asha@example.com, status: active }
+      - { id: u2, name: Ravi, email: ravi@example.com, status: disabled }
+cases:
+
+  - id: each-row-keeps-the-actions-its-when-allows
+    kind: sutra
+    source: "SPEC 2.11.10"
+    sutra: &users |
+      rachana: 1.4
+      sutra: users
+      version: 1
+      state: { picked: { type: text } }
+      panels:
+        - id: users
+          kind: table
+          rows: "$.users"
+          columns: [ { label: User, bind: "@.name", sub: "${@.email}" }, { label: Status, bind: "@.status" } ]
+          row-actions:
+            - { id: edit, label: Edit, icon: pencil, do: [ { set: { state: picked, to: "@.id" } } ] }
+            - { id: disable, label: Disable, tone: bad, confirm: "Disable ${@.name}?", when: "@.status == 'active'",
+                requires: admin.users.write, do: [ { host: users.disable, with: { id: "@.id" } } ] }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/rows/0/cells/0: { label: User, text: Asha, sub: asha@example.com }
+        /panels/0/data/rows/0/actions: [ { id: edit, label: Edit, icon: pencil, effects: [ { do: set, state: picked, value: u1 } ] }, { id: disable, label: Disable, tone: bad, confirm: "Disable Asha?", requires: admin.users.write, effects: [ { do: host, action: users.disable, with: { id: u1 } } ] } ]
+        /panels/0/data/rows/1/actions: [ { id: edit, label: Edit, icon: pencil, effects: [ { do: set, state: picked, value: u2 } ] } ]
+
+  - id: a-painter-of-contract-1-4-is-refused-row-actions
+    kind: sutra
+    source: "SPEC Contract 1.5 (Row.actions refused)"
+    given: { painter: "1.4" }
+    sutra: *users
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'users' has row actions (ViewModel contract 1.5)" }
+
+  - id: a-painter-of-contract-1-4-gets-the-cell-without-sub
+    kind: sutra
+    source: "SPEC Contract 1.5 (Cell.sub left out)"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: users
+      version: 1
+      panels:
+        - { id: users, kind: ladder, rows: "$.users", columns: [ { label: User, bind: "@.name", sub: "${@.email}" } ] }
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/data/rows/1/cells/0: { label: User, text: Ravi }
+
+  - id: plural-words-a-count
+    kind: sutra
+    source: "SPEC 2.11.12"
+    sutra: |
+      rachana: 1.4
+      sutra: users
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${count($.users)} ${plural(count($.users), 'user')}, ${count($.users[?@.status == 'active'])} ${plural(count($.users[?@.status == 'active']), 'entry', 'entries')}" }
+    expect:
+      at:
+        /panels/0/data/text: 2 users, 1 entry

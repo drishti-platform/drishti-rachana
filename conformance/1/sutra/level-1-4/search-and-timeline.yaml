@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/search-and-timeline
+since: "1.4"
+profile: core
+verified: false
+description: "SPEC 2.11.9: the table search flag the compiler writes into every table and ladder (true unless search is false; a grid's is left out when false), and a timeline of level 1.4 in the producer's order (no sort), the last events kept and Timeline.moreLabel worded. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    rows: [ { a: 1 }, { a: 2 } ]
+    events:
+      - { date: "2026-01-03", event: Third }
+      - { date: "2026-01-01", event: First }
+      - { date: "2026-01-02", event: Second }
+cases:
+
+  - id: search-is-written-into-every-table-true-or-false
+    kind: sutra
+    source: "SPEC 2.11.9 item 1"
+    sutra: |
+      rachana: 1.4
+      sutra: search
+      version: 1
+      panels:
+        - { id: searched, kind: table, rows: "$.rows", columns: [ { label: A, bind: "@.a" } ] }
+        - { id: plain, kind: table, rows: "$.rows", search: false, columns: [ { label: A, bind: "@.a" } ] }
+        - { id: lad, kind: ladder, rows: "$.rows", search: false, columns: [ { label: A, bind: "@.a" } ] }
+        - { id: g, kind: grid, rows: "$.rows" }
+        - { id: g2, kind: grid, rows: "$.rows", search: false }
+    expect:
+      at:
+        /contract: "1.1"
+        /panels/0/data/search: true
+        /panels/1/data/search: false
+        /panels/2/data/search: false
+        /panels/3/data/search: true
+        /panels/4/data: { dataset: g2 }
+
+  - id: a-timeline-at-level-1-4-keeps-the-producers-order
+    kind: sutra
+    source: "SPEC 2.11.9 item 2"
+    sutra: |
+      rachana: 1.4
+      sutra: events
+      version: 1
+      panels:
+        - { id: t, kind: timeline, rows: "$.events" }
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/data: { events: [ { date: "2026-01-03", label: Third }, { date: "2026-01-01", label: First }, { date: "2026-01-02", label: Second } ], more: 0 }
+
+  - id: a-timeline-at-level-1-3-is-sorted-as-before
+    kind: sutra
+    source: "SPEC 2.11.9 item 2 (a Sutra of level 1.0 to 1.3 keeps Translation 3.18)"
+    sutra: |
+      rachana: 1.3
+      sutra: events
+      version: 1
+      panels:
+        - { id: t, kind: timeline, rows: "$.events" }
+    expect:
+      at:
+        /panels/0/data: { events: [ { date: "2026-01-01", label: First }, { date: "2026-01-02", label: Second }, { date: "2026-01-03", label: Third } ], more: 0 }
+
+  - id: a-timeline-sorted-by-the-sutra
+    kind: sutra
+    source: "SPEC 2.11.9 item 2 (a Sutra that wants dates in order says sort())"
+    sutra: |
+      rachana: 1.4
+      sutra: events
+      version: 1
+      panels:
+        - { id: t, kind: timeline, rows: "sort($.events, lambda e: e.date)" }
+    expect:
+      at:
+        /panels/0/data/events/0/label: First

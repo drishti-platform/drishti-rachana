@@ -119,7 +119,7 @@ final class Level14Reader {
         PNode opts = d.map().get("options");
         if (opts != null) {
             if (!"text".equals(type) && !"list".equals(type)) {
-                problem("RCH-2131", "argument " + id + ": options are the values of a text or list argument, not of a " + type + " one", opts);
+                problem("RCH-2131", "argument " + id + ": options are the values of a text or list argument, not of " + ("integer".equals(type) ? "an " : "a ") + type + " one", opts);
                 return null;
             }
             if (!opts.isList() || opts.list().isEmpty() || opts.list().stream().anyMatch(o -> !o.isScalar() || o.value() == null || o.text() == null)) {
