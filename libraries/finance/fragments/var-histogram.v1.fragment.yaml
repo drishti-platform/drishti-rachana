@@ -20,7 +20,7 @@ doc:
     sample-row: { pnl: -125000 }
   example: { use: finance/var-histogram@1, with: { var: 180000, bins: 6, rows: { from: "$.scen", columns: { pnl: SCEN_PNL } } } }
   see-also: [finance/var-tiles, finance/var-path, core/distribution]
-  keywords: [var, es, histogram, scenarios, tail]
+  keywords: [var, es, histogram, scenarios, tail, loss distribution, behind the var, what the var looks like]
 params:
   rows:
     type: table
