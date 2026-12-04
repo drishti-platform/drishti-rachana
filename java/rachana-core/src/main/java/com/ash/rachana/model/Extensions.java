@@ -27,11 +27,11 @@ final class Extensions extends AbstractMap<String, Object> {
     }
 
     static Map<String, Object> of(Map<String, Object> m) {
+        if (m instanceof Extensions e) {     // first: its size counts the listed keys only, so a map holding only compiled keys would read as empty
+            return e;
+        }
         if (m == null || m.isEmpty()) {
             return EMPTY;
-        }
-        if (m instanceof Extensions e) {
-            return e;
         }
         Map<String, Object> listed = new LinkedHashMap<>();
         Map<String, Object> all = new LinkedHashMap<>(m);
