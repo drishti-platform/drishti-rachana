@@ -12,6 +12,7 @@ doc:
   tags: [tree, hierarchy, table]
   use-when:
     - A hierarchy given as parent links is shown as an expanding table with measures per node.
+    - "An organisation chart, reporting lines or any parent and child structure is walked from the top down, one level opening under another: director, managers, team leads."
   avoid-when:
     - "The hierarchy comes from level columns: use core/drill-table."
     - "The hierarchy carries a risk measure and its limits: use finance/risk-hierarchy-tree."
@@ -21,7 +22,7 @@ doc:
     sample-row: { id: T-100245, parent: DESK-RATES, name: Rates Desk }
   example: { use: core/tree-table@1, with: { title: Organisation, rows: { from: "$.units", columns: { id: UNIT, parent: PARENT_UNIT, name: UNIT_NAME } } } }
   see-also: [core/drill-table, finance/risk-hierarchy-tree, finance/netting-set-tree]
-  keywords: [tree, hierarchy, parent, nested, expand]
+  keywords: [tree, hierarchy, parent, nested, expand, org chart, organisation, reporting lines, manager]
 params:
   rows:
     type: table

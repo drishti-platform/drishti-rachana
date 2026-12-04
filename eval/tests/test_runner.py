@@ -191,3 +191,13 @@ def test_the_heldout_set_is_well_formed_and_reports_on_its_own(harness):
     rep = ev.heldout(harness)
     assert rep["questions"] == len(qs) and 0 <= rep["retrieval_at_3"] <= 1
     assert "held-out retrieval@3" in ev.render_heldout(rep)
+
+
+def test_the_rotated_heldout_questions_keep_hitting(harness):
+    import yaml
+    qs = yaml.safe_load((EVAL / "heldout" / "tuned.yaml").read_text(encoding="utf-8"))["questions"]
+    held = {q["id"] for q in yaml.safe_load((EVAL / "heldout" / "retrieval.yaml").read_text(encoding="utf-8"))["questions"]}
+    for q in qs:
+        ids = [r["id"].split("@")[0] for r in harness.tools["search_fragments"].execute({"query": q["ask"], "limit": 3})["results"]]
+        assert any(w in ids for w in q["want"]), (q["id"], ids)
+        assert not q["ask"] in held

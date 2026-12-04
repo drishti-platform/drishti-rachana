@@ -5,6 +5,8 @@
 # is new: 25 questions written from the fragments' names and one-line summaries only, in realistic user phrasings across finance, risk,
 # operations, health, retail, public sector, people and AI; text only (no table shapes). FROZEN: never use these questions to tune a doc
 # block or the ranker. When a miss is fixed by a keyword, that question moves to the tuning set and a new one replaces it.
+# Edition note (1.4.3): ho2-15 and ho2-17 were the two misses of the 1.4.2 measurement (23/25); fixed in doc blocks, moved to eval/heldout/tuned.yaml,
+# and replaced here by two fresh questions (the 1.4.2 figure stands as measured; this set's score is for the new mix).
 # `want` lists the fragments a reasonable author would accept; a hit is any of them in the top 3.
 questions:
   - { id: ho2-01, ask: "How did our equity book do against the S&P over the last year, including the worst drawdown?", want: [finance/performance-chart] }
@@ -21,9 +23,9 @@ questions:
   - { id: ho2-12, ask: "Break down support tickets by priority and team in a cross-tab", want: [core/pivot-table, core/measure-table] }
   - { id: ho2-13, ask: "A scoreboard of the key numbers for the store: sales, footfall, basket size", want: [core/kpi-strip, core/tile-grid, core/key-figure] }
   - { id: ho2-14, ask: "Give me a profile page for one customer with their details", want: [core/record-card, core/field-list] }
-  - { id: ho2-15, ask: "Which survey respondents are unusual compared with the rest?", want: [core/distribution, core/scatter-plot] }
+  - { id: ho2-15, ask: "Who edited the pricing policy last week and what did they change it from?", want: [core/audit-trail, core/version-diff] }
   - { id: ho2-16, ask: "List upcoming inspections on a calendar", want: [core/calendar-list, core/event-timeline] }
-  - { id: ho2-17, ask: "Walk the org chart from the director down to team leads", want: [core/tree-table] }
+  - { id: ho2-17, ask: "How is our website traffic split between mobile, desktop and tablet?", want: [core/donut-breakdown, core/ranked-bars] }
   - { id: ho2-18, ask: "A banner warning that the payments system is down", want: [core/alert-banner, ops/health-board] }
   - { id: ho2-19, ask: "Which pending requests are waiting for a manager to sign off?", want: [core/held-changes, ops/approval-queue] }
   - { id: ho2-20, ask: "How long did each stage of the release pipeline take?", want: [ops/run-timeline, ops/job-runs, ops/plan-gantt] }

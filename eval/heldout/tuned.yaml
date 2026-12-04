@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Retrieval questions rotated out of the held-out set after a miss was fixed (same rule as the tuning tasks): in-sample now, they must keep
+# hitting (retrieval@3). Not reported as held-out.
+questions:
+  - { id: ho2-15, ask: "Which survey respondents are unusual compared with the rest?", want: [core/distribution, core/scatter-plot], fixed: "1.4.3: distribution and scatter-plot say unusual, atypical, anomalies, outliers" }
+  - { id: ho2-17, ask: "Walk the org chart from the director down to team leads", want: [core/tree-table], fixed: "1.4.3: tree-table says org chart, organisation, reporting lines, manager" }

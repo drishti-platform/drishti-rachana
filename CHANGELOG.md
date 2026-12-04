@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.4.3 (unreleased)
+
+- **Retrieval: the two held-out misses of 1.4.2 fixed at their cause (vocabulary), no ranker change**: "which survey respondents are unusual compared with the rest" never reached `core/distribution` or `core/scatter-plot` (neither doc block said unusual, atypical or anomalous; `compared` pulled `core/compare-ab`, `core/period-compare` and `finance/curve-compare`) and "walk the org chart from the director down to team leads" never reached `core/tree-table` (its doc block spoke of hierarchy and parent links, never of an organisation chart, reporting lines or a manager). The doc blocks gained a use-when sentence and keywords in those words (`distribution`, `scatter-plot`, `tree-table`; manifest hashes updated, `exports` unchanged). The two questions moved to `eval/heldout/tuned.yaml` (in-sample now, kept at 100% by a test) and two fresh questions replaced them in the held-out set, which scores 25 of 25 on its first run with the new mix; the 1.4.2 figure (23 of 25) stands as measured. Tuning set: 64 of 64 on replay, retrieval@3 100% of 64 needs, unchanged.
+
 ## 1.4.1 (2026-12-03)
 
 - **The Drishti backend of the GenUI kit no longer lets a model choose the request path (gate finding M6)**: `table`, fragment `id` and `board` are checked against their allowed shape (names `^[A-Za-z0-9_.-]{1,128}$` without `..`, boards `^[A-Za-z0-9_-]{8,64}$`, fragment ids `[library/]name[@n]`) and percent-encoded as one segment; anything else is refused locally with `RGK-182` before any request (`..`, `/`, encoded slashes, absolute URLs, query and fragment characters). The three tool schemas carry the same patterns. The HTTP opener follows no redirect (urllib would resend `Authorization` to another host), and a non-https `drishti.url` is refused with `RGK-183` unless it is loopback. The kit already sends `note` on publish; the server side of it is Drishti's.

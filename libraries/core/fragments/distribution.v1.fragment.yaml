@@ -12,6 +12,7 @@ doc:
   tags: [histogram, distribution, spread]
   use-when:
     - "The shape of many values matters: spread, skew, outliers, where a threshold falls."
+    - "Which items are unusual, atypical or anomalous compared with the rest: see how the values are spread and where the extremes sit."
   avoid-when:
     - "The values are a few named items: use core/ranked-bars."
     - "The values are P&L scenarios with a VaR: use finance/var-histogram."
@@ -20,7 +21,7 @@ doc:
     sample-row: { values: A, title: Title }
   example: { use: core/distribution@1, with: { values: "$.orders[*].AMT", bins: 4 } }
   see-also: [finance/var-histogram, core/scatter-plot]
-  keywords: [histogram, distribution, spread, bins, frequency]
+  keywords: [histogram, distribution, spread, bins, frequency, outliers, unusual, atypical, anomalies, extremes]
 params:
   values:       { type: "list<number>", required: true, doc: The values to count into bins }
   title:        { type: text, default: Distribution, doc: The panel's title }

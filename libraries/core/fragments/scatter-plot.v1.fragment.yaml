@@ -19,7 +19,7 @@ doc:
     sample-row: { x: 1.25, "y": 0.84, label: Rates, group: Financials, size: 30 }
   example: { use: core/scatter-plot@1, with: { title: Price against units, rows: { from: "$.products", columns: { x: PRICE, "y": UNITS_SOLD, label: NAME, group: RANGE } }, x-label: Price, y-label: Units sold, x-fmt: amount0, fmt: amount0 } }
   see-also: [core/series-line, finance/correlation-matrix]
-  keywords: [scatter, points, relationship, outliers, bubble]
+  keywords: [scatter, points, relationship, outliers, bubble, unusual, anomalies]
 params:
   rows:
     type: table
