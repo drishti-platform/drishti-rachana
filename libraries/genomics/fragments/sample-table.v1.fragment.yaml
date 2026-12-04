@@ -47,7 +47,7 @@ params:
   sort-by: { type: text, default: sample, doc: "The order, one of sample (by study code) or variants (most variants first)" }
   top:     { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
 panels:
-  - id: samples
+  - id: st-samples
     kind: table
     title: arg.title
     rows: "sort(arg.rows, if(arg.sort-by == 'variants', @.variants, @.sample_id), arg.sort-by == 'variants')"

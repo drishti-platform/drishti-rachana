@@ -1,0 +1,60 @@
+{"question": "Show me the variants in BRCA1 with their consequence and frequency.", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Show me the variants in BRCA1 with their consequence and frequency.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Tell me about variant HX-004928.", "libraries": ["core", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "Tell me about variant HX-004928.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "What kinds of variants do we have: how many missense, how many stop-gained?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "What kinds of variants do we have: how many missense, how many stop-gained?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "How many pathogenic and uncertain variants are in this gene?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "How many pathogenic and uncertain variants are in this gene?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "Show the genome-wide association results for response.", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Show the genome-wide association results for response.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Give me a summary of the gene HLXK7.", "libraries": ["core", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "Give me a summary of the gene HLXK7.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "Where along the protein do the variants fall, and in which domains?", "libraries": ["core", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Where along the protein do the variants fall, and in which domains?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Give me the headline numbers for cohort ONC-1.", "libraries": ["core", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "Give me the headline numbers for cohort ONC-1.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "How is the cohort split by tumour type?", "libraries": ["core", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "How is the cohort split by tumour type?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "List the samples with stage and response.", "libraries": ["core", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "List the samples with stage and response.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "Is this call set good enough to analyse?", "libraries": ["core", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Is this call set good enough to analyse?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Where does this data come from, which reference build, and may I use it clinically?", "libraries": ["core", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Where does this data come from, which reference build, and may I use it clinically?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Which ClinVar variants in this gene are of uncertain significance?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Which ClinVar variants in this gene are of uncertain significance?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "List the high-impact variants", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "List the high-impact variants", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "What share of the variants are high impact?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "What share of the variants are high impact?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "Lollipop plot for this gene", "libraries": ["core", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Lollipop plot for this gene", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Manhattan plot for toxicity", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Manhattan plot for toxicity", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Where are the association peaks?", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Where are the association peaks?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "What does this variant change in the protein?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "What does this variant change in the protein?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "Where is this gene and how long is its protein?", "libraries": ["core", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "Where is this gene and how long is its protein?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "How many samples and variants are in this study?", "libraries": ["core", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "How many samples and variants are in this study?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "Samples by population", "libraries": ["core", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "Samples by population", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "Show the samples in cohort A", "libraries": ["core", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "Show the samples in cohort A", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "What is the Ti/Tv ratio?", "libraries": ["core", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "What is the Ti/Tv ratio?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "QC summary for this run", "libraries": ["core", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "QC summary for this run", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Which reference build is this?", "libraries": ["core", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Which reference build is this?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Classification summary for these variants", "libraries": ["core", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "Classification summary for these variants", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "What is our VaR by desk?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "What is our VaR by desk?", "libraries": ["core", "finance", "genomics"], "expected": []}
+{"question": "Which treatment should this patient get?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "Which treatment should this patient get?", "libraries": ["core", "finance", "genomics"], "expected": []}
+{"question": "How is our credit exposure by counterparty?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "How is our credit exposure by counterparty?", "libraries": ["core", "finance", "genomics"], "expected": []}

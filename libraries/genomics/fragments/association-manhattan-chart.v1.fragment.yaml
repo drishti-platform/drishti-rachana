@@ -47,14 +47,14 @@ params:
   top:         { type: integer, default: 5, min: 1, max: 50, doc: "The most hits named in the table" }
   max-points:  { type: integer, default: 5000, min: 100, max: 20000, doc: "The most points drawn, strongest first" }
 panels:
-  - id: line
+  - id: amc-line
     kind: metric
     title: "Tests past the genome-wide line"
     value: "size(arg.rows[?@.neg_log10_p >= arg.significance])"
     fmt: amount0
     tone: accent
     caption: "${size(arg.rows[?@.neg_log10_p >= arg.suggestive && @.neg_log10_p < arg.significance])} more past the suggestive line, of ${size(arg.rows)} tests for ${arg.trait}"
-  - id: manhattan
+  - id: amc-manhattan
     kind: scatter
     title: "Association with ${arg.trait}, strength against genome position"
     rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.max-points)"
@@ -67,7 +67,7 @@ panels:
     xFmt: compact
     fmt: amount2
     emits: [ { name: open, on: point-click, payload: { variant_id: "@.variant_id" } } ]
-  - id: hits
+  - id: amc-hits
     kind: table
     title: "Strongest associations with ${arg.trait}"
     rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.top)"

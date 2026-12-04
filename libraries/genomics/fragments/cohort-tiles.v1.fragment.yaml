@@ -33,10 +33,10 @@ params:
     doc: "The cohort: cohort (its code), samples, and optionally variants, genes, median_burden, high_impact_share (a fraction) and as_of (a date)"
   title: { type: text, default: Cohort, doc: "The heading over the tiles; the cohort's code follows it" }
 panels:
-  - id: head
+  - id: ct-head
     kind: markdown
     text: "### ${arg.title} ${arg.cohort.cohort}"
-  - id: samples
+  - id: ct-samples
     kind: metric
     when: "true"
     title: Samples
@@ -44,7 +44,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Samples in the cohort${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: variants
+  - id: ct-variants
     kind: metric
     when: "!is_blank(arg.cohort.variants)"
     title: Variants
@@ -52,7 +52,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Variants found${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: genes
+  - id: ct-genes
     kind: metric
     when: "!is_blank(arg.cohort.genes)"
     title: Genes with a variant
@@ -60,7 +60,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Genes carrying at least one variant${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: median-burden
+  - id: ct-median-burden
     kind: metric
     when: "!is_blank(arg.cohort.median_burden)"
     title: Median variants per sample
@@ -68,7 +68,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "Median of the per-sample variant counts, as supplied${is_blank(arg.cohort.as_of) ? '' : ', as of ' + arg.cohort.as_of}"
-  - id: high-impact-share
+  - id: ct-high-impact-share
     kind: metric
     when: "!is_blank(arg.cohort.high_impact_share)"
     title: High-impact share

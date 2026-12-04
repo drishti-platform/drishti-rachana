@@ -6,8 +6,8 @@ version: 1
 doc:
   summary: The foot of every genomics page, saying the page is for research display only and where the data comes from.
   description: >-
-    One fixed sentence that is not a parameter (research and clinical-research display, not medical advice, not for
-    diagnosis or treatment decisions), then the provenance you give: the data's source, the reference build, the release or
+    One fixed sentence that is not a parameter and cannot be edited (the page is for research and clinical-research
+    display only), then the provenance you give: the data's source, the reference build, the release or
     the retrieval date, the licence, and whether the data is synthetic. Leave out what you do not have and the line closes up.
     Nothing is computed. Close every genomics page with it; it sits well under genomics/variant-significance-tiles and every genomics page recipe.
   category: clinical-qc
@@ -23,7 +23,7 @@ doc:
     sample-row: { source: "Study ONC-1 call set", reference-build: GRCh38, retrieved: "2026-11-20", synthetic: true }
   example: { use: genomics/research-use-note@1, with: { source: "Study ONC-1 call set", synthetic: true } }
   see-also: [core/source-note, core/note, genomics/variant-significance-tiles]
-  keywords: [research use, provenance, source, reference build, licence, footer, not medical advice, synthetic]
+  keywords: [research use, provenance, source, reference build, licence, footer, synthetic]
 params:
   source:          { type: text, required: true, doc: "Where the data comes from: a study, a call set, a public database" }
   reference-build: { type: text, default: GRCh38, doc: "The reference genome build the positions use" }
@@ -32,6 +32,6 @@ params:
   licence:         { type: text, optional: true, doc: "The licence the data is published under" }
   synthetic:       { type: boolean, default: false, doc: "True when the data is invented: the line then says no real person is shown" }
 panels:
-  - id: note
+  - id: run-note
     kind: markdown
     text: "*For research and clinical-research display. Not medical advice and not for diagnosis or treatment decisions.* Source: ${arg.source}. Reference build: ${arg.reference-build}.${is_blank(arg.release) ? '' : ' Release ' + arg.release + '.'}${is_blank(arg.retrieved) ? '' : ' Retrieved ' + arg.retrieved + '.'}${is_blank(arg.licence) ? '' : ' Licence: ' + arg.licence + '.'}${arg.synthetic ? ' Synthetic data: no real person.' : ''}"

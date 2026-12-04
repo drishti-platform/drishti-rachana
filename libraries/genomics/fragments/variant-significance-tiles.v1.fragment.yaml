@@ -44,10 +44,10 @@ params:
     doc: "The classes to show, in order, written exactly as the source writes them"
   title: { type: text, default: Classifications, doc: "The heading over the tiles" }
 panels:
-  - id: head
+  - id: vst-head
     kind: markdown
     text: "### ${arg.title}"
-  - id: c0
+  - id: vst-c0
     kind: metric
     when: "size(arg.classes) > 0"
     title: "${coalesce(arg.classes[0], '')}"
@@ -55,7 +55,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: c1
+  - id: vst-c1
     kind: metric
     when: "size(arg.classes) > 1"
     title: "${coalesce(arg.classes[1], '')}"
@@ -63,7 +63,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: c2
+  - id: vst-c2
     kind: metric
     when: "size(arg.classes) > 2"
     title: "${coalesce(arg.classes[2], '')}"
@@ -71,7 +71,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: c3
+  - id: vst-c3
     kind: metric
     when: "size(arg.classes) > 3"
     title: "${coalesce(arg.classes[3], '')}"
@@ -79,7 +79,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: c4
+  - id: vst-c4
     kind: metric
     when: "size(arg.classes) > 4"
     title: "${coalesce(arg.classes[4], '')}"
@@ -87,7 +87,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: c5
+  - id: vst-c5
     kind: metric
     when: "size(arg.classes) > 5"
     title: "${coalesce(arg.classes[5], '')}"
@@ -95,7 +95,7 @@ panels:
     fmt: amount0
     tone: accent
     caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
-  - id: other
+  - id: vst-other
     kind: metric
     when: "count(arg.rows, 'significance') > size(arg.rows[?one_of(@.significance, arg.classes)])"
     title: Other

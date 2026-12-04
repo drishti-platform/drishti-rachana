@@ -40,7 +40,7 @@ params:
   top:             { type: integer, default: 12, min: 1, max: 40, doc: "The most bars drawn" }
   title:           { type: text, default: "", doc: "The panel's title; 'Samples by <attribute>' when not given" }
 panels:
-  - id: bars
+  - id: sbb-bars
     kind: hbar
     title: "${is_blank(arg.title) ? 'Samples by ' + lower(arg.attribute-label) : arg.title}"
     rows: "map(take(sort(group(arg.rows[?!is_blank(@.value)], 'value'), @.value, true, @.label, false), arg.top), {label: @.label, value: @.value})"
@@ -49,7 +49,7 @@ panels:
     fmt: "%{fmt}"
     tone: accent
     emits: [ { name: open, on: bar-click, payload: { value: "@.label" } } ]
-  - id: cross
+  - id: sbb-cross
     kind: pivot
     when: "count(arg.rows, 'split') > 0"
     title: "${arg.attribute-label} by ${lower(coalesce(arg.split-label, 'second attribute'))}"

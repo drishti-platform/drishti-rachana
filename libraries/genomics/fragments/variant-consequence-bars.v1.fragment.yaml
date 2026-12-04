@@ -37,7 +37,7 @@ params:
   title: { type: text, default: Variant consequences, doc: "The panel's title" }
   top:   { type: integer, default: 10, min: 1, max: 40, doc: "The most bars drawn" }
 panels:
-  - id: bars
+  - id: vcb-bars
     kind: hbar
     title: arg.title
     rows: "map(take(sort(group(arg.rows[?!is_blank(@.consequence)], 'consequence'), @.value, true, @.label, false), arg.top), {label: concat(upper(left(replace(@.label, '_', ' '), 1)), mid(replace(@.label, '_', ' '), 2, 60)), value: @.value, raw: @.label})"
@@ -46,7 +46,7 @@ panels:
     fmt: amount0
     tone: accent
     emits: [ { name: open, on: bar-click, payload: { consequence: "@.raw" } } ]
-  - id: high
+  - id: vcb-high
     kind: metric
     when: "count(arg.rows, 'impact') > 0"
     title: High-impact share

@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
+# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
+rachana: 1.3
+sutra: gene-overview-page
+version: 1
+libraries: [genomics@1]
+title: { id: "'Gene overview: HLXK7'" }
+data:
+  variants:
+    rows:
+      - { VARIANT_ID: HX-004928, CHROM: "7", POS: 92703082, REF: G, ALT: A, GENE: HLXK7, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0021, CARRIERS: 3, SIGNIFICANCE: Uncertain significance, FILTER: PASS }
+      - { VARIANT_ID: HX-004931, CHROM: "7", POS: 92704410, REF: C, ALT: T, GENE: HLXK7, CONSEQUENCE: stop_gained, IMPACT: HIGH, AF: 0.0004, CARRIERS: 1, SIGNIFICANCE: Likely pathogenic, FILTER: PASS }
+      - { VARIANT_ID: HX-004940, CHROM: "7", POS: 92706001, REF: A, ALT: G, GENE: HLXK7, CONSEQUENCE: synonymous_variant, IMPACT: LOW, AF: 0.0412, CARRIERS: 14, SIGNIFICANCE: Benign, FILTER: PASS }
+      - { VARIANT_ID: HX-004955, CHROM: "7", POS: 92708870, REF: T, ALT: C, GENE: HLXK7, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0009, CARRIERS: 2, SIGNIFICANCE: Conflicting classifications, FILTER: PASS }
+      - { VARIANT_ID: HX-004962, CHROM: "7", POS: 92711040, REF: G, ALT: GT, GENE: HLXK7, CONSEQUENCE: frameshift_variant, IMPACT: HIGH, AF: 0.0002, CARRIERS: 1, SIGNIFICANCE: Pathogenic, FILTER: PASS }
+      - { VARIANT_ID: HX-004970, CHROM: "7", POS: 92712500, REF: C, ALT: A, GENE: HLXK7, CONSEQUENCE: splice_region_variant, IMPACT: LOW, AF: 0.0150, CARRIERS: 6, SIGNIFICANCE: Likely benign, FILTER: PASS }
+      - { VARIANT_ID: HX-007120, CHROM: "12", POS: 5120331, REF: T, ALT: TA, GENE: HLXQW89, CONSEQUENCE: inframe_insertion, IMPACT: MODERATE, AF: 0.0301, CARRIERS: 11, SIGNIFICANCE: Uncertain significance, FILTER: PASS }
+      - { VARIANT_ID: HX-007155, CHROM: "12", POS: 5122090, REF: A, ALT: T, GENE: HLXQW89, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0007, CARRIERS: 2, SIGNIFICANCE: Uncertain significance, FILTER: LowQual }
+      - { VARIANT_ID: HX-009001, CHROM: X, POS: 31200455, REF: G, ALT: C, GENE: null, CONSEQUENCE: intergenic_variant, IMPACT: MODIFIER, AF: 0.2210, CARRIERS: 41, SIGNIFICANCE: null, FILTER: PASS }
+  pv:
+    rows:
+      - { PROTEIN_POS: 41, CARRIERS: 1, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004901, LABEL: R41C }
+      - { PROTEIN_POS: 118, CARRIERS: 2, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004915, LABEL: L118P }
+      - { PROTEIN_POS: 177, CARRIERS: 3, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004928, LABEL: H177A }
+      - { PROTEIN_POS: 179, CARRIERS: 1, CONSEQUENCE: stop_gained, VARIANT_ID: HX-004931, LABEL: Q179X }
+      - { PROTEIN_POS: 233, CARRIERS: 2, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004955, LABEL: G233S }
+      - { PROTEIN_POS: 290, CARRIERS: 1, CONSEQUENCE: frameshift_variant, VARIANT_ID: HX-004962, LABEL: K290fs }
+      - { PROTEIN_POS: 305, CARRIERS: 6, CONSEQUENCE: synonymous_variant, VARIANT_ID: HX-004970, LABEL: L305L }
+  dom:
+    rows:
+      - { NAME: Kinase domain, FROM: 100, TO: 260 }
+      - { NAME: Regulatory region, FROM: 280, TO: 330 }
+  g: { record: { GENE: HLXK7, CHROM: "7", START: 92648590, END: 92745191, STRAND: "+", ROLE: tumour suppressor, PROTEIN_LENGTH: 412, VARIANTS: 6, ALTERED_SAMPLES: 21, ALTERED_FRACTION: 0.105, DRIVER: driver } }
+panels:
+  # slot head: the gene at a glance
+  - use: genomics/gene-card@1
+    with:
+      gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START, end: $.g.END, strand: $.g.STRAND, role: $.g.ROLE, protein_length: $.g.PROTEIN_LENGTH, variants: $.g.VARIANTS, altered_samples: $.g.ALTERED_SAMPLES, altered_fraction: $.g.ALTERED_FRACTION, flag: $.g.DRIVER}"
+  # slot protein: where the variants fall along the protein
+  - use: genomics/protein-variants-chart@1
+    with:
+      protein-length: 412
+      gene: HLXK7
+      rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS, consequence: CONSEQUENCE, variant_id: VARIANT_ID, label: LABEL } }
+      domains: { from: "$.dom", columns: { name: NAME, from: FROM, to: TO } }
+  # slot mix: what kinds of change
+  - use: genomics/variant-consequence-bars@1
+    with:
+      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { consequence: CONSEQUENCE, impact: IMPACT } }
+  # slot classes: what the source calls them
+  - use: genomics/variant-significance-tiles@1
+    with:
+      source: ClinVar
+      as-of: "2026-09-14"
+      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { significance: SIGNIFICANCE } }
+  # slot list: the variants
+  - use: genomics/variant-table@1
+    with:
+      title: "Variants of HLXK7"
+      rows: { from: "$.variants[?@.GENE == 'HLXK7']", columns: { variant_id: VARIANT_ID, chrom: CHROM, pos: POS, ref: REF, alt: ALT, gene: GENE, consequence: CONSEQUENCE, impact: IMPACT, af: AF, carriers: CARRIERS, significance: SIGNIFICANCE, filter: FILTER } }
+  # slot foot: always last
+  - use: genomics/research-use-note@1
+    with: { source: "Study ONC-1 call set", synthetic: true }

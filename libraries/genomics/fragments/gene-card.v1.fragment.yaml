@@ -35,7 +35,7 @@ params:
   reference-build: { type: text, default: GRCh38, doc: "The reference genome build the positions use" }
   title:           { type: text, default: Gene, doc: "The card's title" }
 panels:
-  - id: card
+  - id: gc-card
     kind: kv
     title: "${arg.title} ${arg.gene.gene}"
     description: "${coalesce(arg.gene.role, 'Role not given')}"

@@ -52,7 +52,7 @@ params:
   top:     { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
   rarer-than:  { type: number, optional: true, doc: "Show only variants with a frequency at or below this fraction (0.01 is one per cent)" }
 panels:
-  - id: variants
+  - id: vt-variants
     kind: table
     title: arg.title
     rows: "sort(arg.rows, if(arg.sort-by == 'frequency', @.af, if(arg.sort-by == 'impact', switch(@.impact, 'HIGH', 0, 'MODERATE', 1, 'LOW', 2, 3), @.chrom)), false, @.chrom, false, @.pos, false)"

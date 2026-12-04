@@ -36,7 +36,7 @@ params:
   reference-build: { type: text, default: GRCh38, doc: "The reference genome build the position uses" }
   title:           { type: text, default: Variant, doc: "The card's title" }
 panels:
-  - id: card
+  - id: vc-card
     kind: kv
     title: "${arg.title} ${arg.variant.variant_id}"
     description: "${coalesce(arg.variant.gene, 'No gene assigned')}${is_blank(arg.variant.consequence) ? '' : ' - ' + replace(arg.variant.consequence, '_', ' ')}"
