@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{{product}} board</title>
+  <link rel="stylesheet" href="/vendor/drishti-elements/{{elements}}/drishti-elements.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/vendor/drishti-elements/{{elements}}/drishti-elements.js"></script>
+  <script type="module" src="/static/board-page.js"></script>
+</head>
+<body class="board-only">
+  <header class="bar"><h1 id="title">Board</h1><span id="meta" class="muted"></span><span id="state" class="chip" data-state="connecting">connecting</span></header>
+  <p id="problem" class="problem" hidden></p>
+  <main><rachana-view id="view" runtime="/vendor/rachana/js/bundle/rachana.runtime.js"></rachana-view></main>
+</body>
+</html>

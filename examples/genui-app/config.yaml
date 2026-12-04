@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved.
+# The application's names and defaults. Brand and product names come from here only.
+product: Risk Answers
+tagline: Ask a risk question; get a working screen
+copyright: "Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved."
+bank: Northbridge          # the fictional bank all the mock data belongs to
+host: 127.0.0.1
+port: 8765
+as_of: "2026-12-03"        # the mock business date (fixed, so every run answers the same)
+seed: 20261203

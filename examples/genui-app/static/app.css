@@ -1,0 +1,5 @@
+/* Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. */
+body { margin: 0; background: var(--d-bg); color: var(--d-ink); font-family: system-ui, sans-serif; }
+.bar { display: flex; align-items: baseline; gap: 1rem; padding: .6rem 1rem; background: var(--d-surface); border-bottom: 1px solid var(--d-border); }
+.muted { color: var(--d-muted); }
+main { padding: 1rem; }
