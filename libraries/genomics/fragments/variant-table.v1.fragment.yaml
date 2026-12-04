@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-table
+version: 1
+doc:
+  summary: Variants as a searchable table - location, change, gene, consequence, impact, frequency and the source's classification.
+  description: >-
+    One row per variant. The table writes the location as chromosome, position and change (7:92,703,082 G>A), the gene,
+    the consequence in plain words, the impact, the allele frequency as a percentage with enough digits for rare variants,
+    the number of carriers and the classification exactly as the source gives it. Choose the order with sort-by (position,
+    af or impact), keep the first rows with top, and show only the rarer variants with rarer-than. A click on a row raises
+    open with the variant id. Allele frequency and carriers are supplied figures and are never totalled. Pair it with
+    genomics/variant-card as the detail and genomics/variant-consequence-bars above it.
+  category: variants
+  tags: [variants, table, consequence, frequency, gene]
+  use-when:
+    - "A call set or the variants of one gene are listed with location, change, consequence, frequency and carriers."
+    - "Example question: Show me the variants in BRCA1 with their consequence and frequency."
+    - "Example question: Which ClinVar variants in this gene are of uncertain significance? (give the rows of that gene and class)"
+  avoid-when:
+    - "One variant is the subject: use genomics/variant-card."
+    - "Only the counts by consequence are wanted: use genomics/variant-consequence-bars."
+    - "Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per variant: its id, chromosome, position, reference and alternate allele, optionally the gene, consequence, impact, allele frequency (a fraction), carriers, classification and filter state."
+    sample-row: { variant_id: HX-004928, chrom: "7", pos: 92703082, ref: G, alt: A, gene: HLXK7, consequence: missense_variant, impact: MODERATE, af: 0.0021, carriers: 3, significance: Uncertain significance }
+  example: { use: genomics/variant-table@1, with: { rows: { from: "$.variants", columns: { variant_id: VARIANT_ID, chrom: CHROM, pos: POS, ref: REF, alt: ALT, gene: GENE, af: AF } } } }
+  see-also: [genomics/variant-card, genomics/variant-consequence-bars, genomics/variant-significance-tiles, core/data-table]
+  keywords: [variants, mutation, SNP, SNV, indel, table, gene, consequence, frequency, missense, rare, classification]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per variant"
+    columns:
+      variant_id:   { type: text, doc: "The variant's study identifier" }
+      chrom:        { type: text, doc: "The chromosome, 1 to 22, X, Y or MT" }
+      pos:          { type: number, doc: "The position on the chromosome" }
+      ref:          { type: text, doc: "The reference allele" }
+      alt:          { type: text, doc: "The alternate allele" }
+      gene:         { type: text, optional: true, doc: "The gene symbol" }
+      consequence:  { type: text, optional: true, doc: "The consequence term, such as missense_variant" }
+      impact:       { type: text, optional: true, doc: "The impact class: HIGH, MODERATE, LOW or MODIFIER" }
+      af:           { type: number, optional: true, doc: "The allele frequency, a fraction from 0 to 1" }
+      carriers:     { type: number, optional: true, doc: "The number of samples carrying the variant" }
+      significance: { type: text, optional: true, doc: "The source's classification, shown as given" }
+      filter:       { type: text, optional: true, doc: "The call filter state, such as PASS" }
+  title:   { type: text, default: Variants, doc: "The panel's title" }
+  sort-by: { type: text, default: position, doc: "The order, one of position, frequency or impact: position along the genome, allele frequency (rarest first) or impact (most damaging first)" }
+  top:     { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
+  rarer-than:  { type: number, optional: true, doc: "Show only variants with a frequency at or below this fraction (0.01 is one per cent)" }
+panels:
+  - id: vt-variants
+    kind: table
+    title: arg.title
+    rows: "sort(arg.rows, if(arg.sort-by == 'frequency', @.af, if(arg.sort-by == 'impact', switch(@.impact, 'HIGH', 0, 'MODERATE', 1, 'LOW', 2, 3), @.chrom)), false, @.chrom, false, @.pos, false)"
+    where: "is_blank(arg.rarer-than) || is_blank(@.af) || @.af <= arg.rarer-than"
+    columns:
+      - { label: Variant, bind: "@.variant_id" }
+      - { label: Location, bind: "concat(@.chrom, ':', fmt(@.pos, 'amount0'), ' ', @.ref, '>', @.alt)" }
+      - { label: Gene, bind: "@.gene" }
+      - { label: Consequence, bind: "replace(@.consequence, '_', ' ')" }
+      - { label: Impact, bind: "@.impact" }
+      - { label: Frequency, bind: "@.af", fmt: pct4 }
+      - { label: Carriers, bind: "@.carriers", fmt: amount0 }
+      - { label: Classification, bind: "@.significance" }
+      - { label: Filter, bind: "@.filter" }
+    search: true
+    limit: "arg.top"
+    emits: [ { name: open, on: row-click, payload: { variant_id: "@.variant_id" } } ]
+emits:
+  - { name: open, payload: { variant_id: text }, doc: "A variant was chosen" }

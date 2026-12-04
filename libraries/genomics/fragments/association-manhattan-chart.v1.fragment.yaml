@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: association-manhattan-chart
+version: 1
+doc:
+  summary: Association results across the genome - strength by position, grouped by chromosome, with the top hits named.
+  description: >-
+    One row per tested variant with its supplied association strength (minus log10 of the p-value) and its genome-wide
+    position x. Core has no axis that lays chromosomes end to end, so the host sends x already placed: the position plus
+    the total length of the chromosomes before it (the doc of the data names it cumulative position). Points are grouped by
+    chromosome. The chart's counts say how many tests pass the genome-wide line and the suggestive line; both lines are
+    parameters and the p-values are never computed here. Beneath, a table of the strongest hits is the text alternative.
+    Send the strongest results and a thinned sample of the rest, never the whole genome. A click on a point raises open
+    with the variant id.
+  category: variants
+  tags: [association, GWAS, manhattan, genome-wide, peaks, significance]
+  use-when:
+    - "Association results for one trait are read across the genome to see where the peaks are and which pass the significance line."
+    - "Example question: Show the genome-wide association results for response."
+    - "Example question: Draw a Manhattan plot for toxicity. Where are the association peaks?"
+  avoid-when:
+    - "Only the top hits with their effect sizes are wanted: use genomics/association-table."
+    - "Not for clinical decisions: this displays supplied association results, not a prediction for a person."
+  data:
+    table: rows
+    in-words: "One row per tested variant: its chromosome, its genome-wide position (cumulative position, the position plus the lengths of the chromosomes before it), its association strength (minus log10 of the p-value) and optionally its id and gene. Send the strongest results and a thinned sample of the rest."
+    sample-row: { chrom: "7", x: 1260000000, neg_log10_p: 8.4, variant_id: HX-004928, gene: HLXK7 }
+  example: { use: genomics/association-manhattan-chart@1, with: { trait: Response, rows: { from: "$.gwas", columns: { chrom: CHROM, x: CUM_POS, neg_log10_p: NEG_LOG10_P } } } }
+  see-also: [genomics/association-table, genomics/variant-card, genomics/gene-card, core/scatter-plot]
+  keywords: [manhattan, GWAS, association, genome-wide, significance, peaks, p-value, trait, hits, chromosome]
+params:
+  rows:
+    type: table
+    required: true
+    max-rows: 20000
+    doc: "One row per tested variant"
+    columns:
+      chrom:       { type: text, doc: "The chromosome, which groups the points" }
+      x:           { type: number, doc: "The genome-wide position: cumulative position along the chromosomes laid end to end" }
+      neg_log10_p: { type: number, doc: "The association strength, minus log10 of the p-value, as supplied" }
+      variant_id:  { type: text, optional: true, doc: "The variant's study identifier" }
+      gene:        { type: text, optional: true, doc: "The nearest or containing gene" }
+  trait:       { type: text, required: true, doc: "The trait the results are for, such as Response" }
+  significance: { type: number, default: 7.3, doc: "The genome-wide line as minus log10 of the p-value (7.3 is 5e-8)" }
+  suggestive:  { type: number, default: 5, doc: "The suggestive line as minus log10 of the p-value" }
+  top:         { type: integer, default: 5, min: 1, max: 50, doc: "The most hits named in the table" }
+  max-points:  { type: integer, default: 5000, min: 100, max: 20000, doc: "The most points drawn, strongest first" }
+panels:
+  - id: amc-line
+    kind: metric
+    title: "Tests past the genome-wide line"
+    value: "size(arg.rows[?@.neg_log10_p >= arg.significance])"
+    fmt: amount0
+    tone: accent
+    caption: "${size(arg.rows[?@.neg_log10_p >= arg.suggestive && @.neg_log10_p < arg.significance])} more past the suggestive line, of ${size(arg.rows)} tests for ${arg.trait}"
+  - id: amc-manhattan
+    kind: scatter
+    title: "Association with ${arg.trait}, strength against genome position"
+    rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.max-points)"
+    x: x
+    "y": neg_log10_p
+    label: variant_id
+    group: chrom
+    xLabel: Genome position
+    yLabel: "-log10 p"
+    xFmt: compact
+    fmt: amount2
+    emits: [ { name: open, on: point-click, payload: { variant_id: "@.variant_id" } } ]
+  - id: amc-hits
+    kind: table
+    title: "Strongest associations with ${arg.trait}"
+    rows: "take(sort(arg.rows, @.neg_log10_p, true), arg.top)"
+    columns:
+      - { label: Variant, bind: "@.variant_id" }
+      - { label: Gene, bind: "@.gene" }
+      - { label: Chromosome, bind: "@.chrom" }
+      - { label: "-log10 p", bind: "@.neg_log10_p", fmt: amount2 }
+      - { label: Against the lines, bind: "if(@.neg_log10_p >= arg.significance, 'Past the genome-wide line', if(@.neg_log10_p >= arg.suggestive, 'Past the suggestive line', 'Below the lines'))" }
+    search: false
+emits:
+  - { name: open, payload: { variant_id: text }, doc: "A variant was chosen" }

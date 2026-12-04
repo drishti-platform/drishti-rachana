@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: copy-number-chart
+version: 1
+doc:
+  summary: Copy-number segments by sample - how many gains and losses of each kind, and each segment with its call in words.
+  description: >-
+    One row per copy-number segment with its sample, chromosome, start, end, copy number and call (gain, loss,
+    amplification, deletion). Bars count the segments of each call, and a table lists the segments in genome order, the
+    call written in words and never only toned. You can restrict it to a window on one chromosome, such as the span of a
+    gene. Core's span kinds draw time, not genome positions, so this is a count chart with a segment table, not a track.
+    The copy number and the call are supplied; nothing is computed beyond counting segments.
+  category: genes
+  tags: [copy number, CNV, segments, gains, losses, gene]
+  use-when:
+    - "The copy-number gains and losses of a cohort or a sample are summarised, or those over one gene or chromosome are listed."
+    - "Example question: Are there copy-number gains or losses over this gene?"
+    - "Example question: Show the CNV segments on chromosome 7."
+  avoid-when:
+    - "Point variants along a protein are wanted: use genomics/protein-variants-chart."
+    - "Not for clinical decisions: this displays supplied copy-number calls."
+  data:
+    table: rows
+    in-words: "One row per segment: its sample, chromosome, start, end, copy number and call (gain, loss, amplification or deletion), and optionally the gene it covers."
+    sample-row: { sample_id: S0042, chrom: "7", start: 92000000, end: 93500000, copy_number: 4, call: gain, gene: HLXK7 }
+  aggregates:
+    - { function: count, of: rows.call, in-words: "the segments counted by call; copy numbers are never added up" }
+  example: { use: genomics/copy-number-chart@1, with: { rows: { from: "$.cnv", columns: { sample_id: SAMPLE_ID, chrom: CHROM, start: START, end: END, copy_number: COPY_NUMBER, call: CALL } } } }
+  see-also: [genomics/gene-card, genomics/sample-card, core/ranked-bars]
+  keywords: [copy number, CNV, gain, loss, amplification, deletion, segments, chromosome, gene]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per copy-number segment"
+    columns:
+      sample_id:   { type: text, doc: "The sample's study code" }
+      chrom:       { type: text, doc: "The chromosome" }
+      start:       { type: number, doc: "The first position of the segment" }
+      end:         { type: number, doc: "The last position of the segment" }
+      copy_number: { type: number, doc: "The copy number of the segment, as supplied" }
+      call:        { type: text, doc: "The call: gain, loss, amplification or deletion" }
+      gene:        { type: text, optional: true, doc: "The gene the segment covers" }
+  title: { type: text, default: Copy-number segments, doc: "The panel's title" }
+  top:   { type: integer, default: 100, min: 1, max: 2000, doc: "The most segments listed" }
+panels:
+  - id: cnc-calls
+    kind: hbar
+    title: "${arg.title}, segments by call"
+    rows: "map(sort(group(arg.rows[?!is_blank(@.call)], 'call'), @.value, true, @.label, false), {label: concat(upper(left(@.label, 1)), mid(@.label, 2, 40)), value: @.value})"
+    label: label
+    value: value
+    fmt: amount0
+    tone: accent
+  - id: cnc-list
+    kind: table
+    title: Segments
+    rows: "sort(arg.rows, @.chrom, false, @.start, false, @.sample_id, false)"
+    columns:
+      - { label: Sample, bind: "@.sample_id" }
+      - { label: Location, bind: "concat(@.chrom, ':', fmt(@.start, 'amount0'), '-', fmt(@.end, 'amount0'))" }
+      - { label: Gene, bind: "@.gene" }
+      - { label: Copy number, bind: "@.copy_number", fmt: amount0 }
+      - { label: Call, bind: "@.call" }
+    search: true
+    limit: arg.top

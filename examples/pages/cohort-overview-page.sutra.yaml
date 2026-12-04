@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
+# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
+rachana: 1.3
+sutra: cohort-overview-page
+version: 1
+libraries: [genomics@1]
+title: { id: "'Cohort overview: ONC-1'" }
+data:
+  samples:
+    rows:
+      - { SAMPLE_ID: S0001, COHORT: ONC-1, SEX: F, POPULATION: EUR, GROUP: Lung adenocarcinoma, STAGE: II, AGE_BAND: 50-59, OUTCOME: Responder, VARIANTS: 54, QC_STATE: Pass }
+      - { SAMPLE_ID: S0007, COHORT: ONC-1, SEX: M, POPULATION: EAS, GROUP: Lung adenocarcinoma, STAGE: III, AGE_BAND: 60-69, OUTCOME: Non-responder, VARIANTS: 71, QC_STATE: Pass }
+      - { SAMPLE_ID: S0013, COHORT: ONC-1, SEX: F, POPULATION: AFR, GROUP: Colorectal, STAGE: I, AGE_BAND: 40-49, OUTCOME: Responder, VARIANTS: 38, QC_STATE: Pass }
+      - { SAMPLE_ID: S0021, COHORT: ONC-1, SEX: M, POPULATION: EUR, GROUP: Colorectal, STAGE: III, AGE_BAND: 70-79, OUTCOME: Non-responder, VARIANTS: 96, QC_STATE: Pass }
+      - { SAMPLE_ID: S0030, COHORT: ONC-1, SEX: F, POPULATION: SAS, GROUP: Breast, STAGE: II, AGE_BAND: 50-59, OUTCOME: Responder, VARIANTS: 47, QC_STATE: Pass }
+      - { SAMPLE_ID: S0042, COHORT: ONC-1, SEX: M, POPULATION: EUR, GROUP: Lung adenocarcinoma, STAGE: III, AGE_BAND: 60-69, OUTCOME: Partial response, VARIANTS: 61, QC_STATE: Pass }
+      - { SAMPLE_ID: S0056, COHORT: ONC-1, SEX: F, POPULATION: AMR, GROUP: Breast, STAGE: IV, AGE_BAND: 40-49, OUTCOME: Non-responder, VARIANTS: 88, QC_STATE: Fail }
+      - { SAMPLE_ID: S0063, COHORT: COH-A, SEX: null, POPULATION: null, GROUP: Breast, STAGE: null, AGE_BAND: 30-39, OUTCOME: null, VARIANTS: null, QC_STATE: null }
+  c: { record: { COHORT: ONC-1, SAMPLES: 240, VARIANTS: 18420, GENES: 412, MEDIAN_BURDEN: 61, HIGH_IMPACT_SHARE: 0.04, AS_OF: "2026-11-20" } }
+panels:
+  # slot head: the cohort's headline figures
+  - use: genomics/cohort-tiles@1
+    with:
+      cohort: "{cohort: $.c.COHORT, samples: $.c.SAMPLES, variants: $.c.VARIANTS, genes: $.c.GENES, median_burden: $.c.MEDIAN_BURDEN, high_impact_share: $.c.HIGH_IMPACT_SHARE, as_of: $.c.AS_OF}"
+  # slot split: how the samples divide, crossed with response
+  - use: genomics/sample-breakdown-bars@1
+    with:
+      attribute-label: Tumour type
+      split-label: Response
+      rows: { from: "$.samples", columns: { value: GROUP, split: OUTCOME } }
+  # slot samples: the samples themselves
+  - use: genomics/sample-table@1
+    with:
+      rows: { from: "$.samples", columns: { sample_id: SAMPLE_ID, cohort: COHORT, sex: SEX, population: POPULATION, group: GROUP, stage: STAGE, age_band: AGE_BAND, outcome: OUTCOME, variants: VARIANTS, qc_state: QC_STATE } }
+  # slot foot: always last
+  - use: genomics/research-use-note@1
+    with: { source: "Study ONC-1 call set", synthetic: true }

@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# The words of the genomics domain: each term names a thing a column holds, with the other ways people say it and the column names
+# real data uses. Written as data for the ranker and the binder; the three main synonyms of each fragment are also in its keywords.
+# Research and clinical-research display only: no term names a person (no name, date of birth, address or record number).
+library: genomics
+terms:
+  - { id: variant-id, title: Variant, type: text, synonyms: [variant, mutation, SNP, SNV, indel, rsID, call, alteration, change], columns: [VARIANT_ID, ID, RSID] }
+  - { id: chromosome, title: Chromosome, type: text, synonyms: [chrom, chr, contig], columns: [CHROM, CHR] }
+  - { id: position, title: Position, type: number, synonyms: [pos, locus, coordinate, location, base pair], columns: [POS, START] }
+  - { id: ref-allele, title: Reference allele, type: text, synonyms: [reference, REF, allele], columns: [REF] }
+  - { id: alt-allele, title: Alternate allele, type: text, synonyms: [alternate, ALT, allele], columns: [ALT] }
+  - { id: gene-symbol, title: Gene, type: text, synonyms: [gene, symbol, HGNC, locus], columns: [GENE, SYMBOL] }
+  - { id: consequence, title: Consequence, type: text, synonyms: [effect, variant type, annotation, missense, nonsense, stop gained, frameshift, synonymous, splice], columns: [CONSEQUENCE, CSQ] }
+  - { id: impact, title: Impact, type: text, synonyms: [severity, HIGH, MODERATE, LOW, MODIFIER, damaging, deleterious, loss of function, LoF], columns: [IMPACT] }
+  - { id: allele-frequency, title: Allele frequency, type: number, synonyms: [AF, MAF, frequency, minor allele frequency, rare, common, prevalence], columns: [AF, MAF] }
+  - { id: carrier-count, title: Carriers, type: number, synonyms: [carriers, samples with the variant, allele count, AC], columns: [CARRIERS, AC] }
+  - { id: clinical-significance, title: Classification, type: text, synonyms: [classification, pathogenic, likely pathogenic, VUS, uncertain significance, benign, conflicting, ClinVar, ACMG], columns: [SIGNIFICANCE, CLNSIG] }
+  - { id: filter-status, title: Filter state, type: text, synonyms: [FILTER, PASS, LowQual, failed filter], columns: [FILTER] }
+  - { id: quality-score, title: Quality score, type: number, synonyms: [QUAL, quality, phred], columns: [QUAL] }
+  - { id: protein-position, title: Protein position, type: number, synonyms: [amino acid position, residue, codon, AA position], columns: [PROTEIN_POS, AAPOS] }
+  - { id: protein-domain, title: Protein domain, type: text, synonyms: [domain, region, motif], columns: [DOMAINS, NAME] }
+  - { id: genotype, title: Genotype, type: text, synonyms: [GT, zygosity, heterozygous, het, homozygous, hom, "0/1", "1/1"], columns: [GENOTYPE, GT] }
+  - { id: allele-fraction, title: Allele fraction, type: number, synonyms: [VAF, variant allele fraction, allele balance], columns: [VAF] }
+  - { id: read-depth, title: Read depth, type: number, synonyms: [depth, DP, coverage, reads, 20x, 30x], columns: [DEPTH, DP] }
+  - { id: sample-id, title: Sample, type: text, synonyms: [sample, specimen, subject, participant, individual, donor], columns: [SAMPLE_ID] }
+  - { id: cohort, title: Cohort, type: text, synonyms: [study, group, arm, population set, call set, panel], columns: [COHORT, COHORT_ID] }
+  - { id: population, title: Population, type: text, synonyms: [ancestry, AFR, AMR, EAS, EUR, SAS, super-population], columns: [POPULATION] }
+  - { id: mutation-count, title: Variants per sample, type: number, synonyms: [burden, mutation burden, variants per sample, TMB, load], columns: [MUTATION_COUNT, VARIANTS] }
+  - { id: trait, title: Trait, type: text, synonyms: [phenotype, outcome, response, toxicity, relapse, endpoint, case-control], columns: [TRAIT] }
+  - { id: p-value, title: P-value, type: number, synonyms: [p, significance, association], columns: [P] }
+  - { id: association-strength, title: Association strength, type: number, synonyms: ["-log10 p", neg log p, GWAS, manhattan, peak, hit, genome-wide significance], columns: [NEG_LOG10_P] }
+  - { id: effect-size, title: Effect size, type: number, synonyms: [beta, odds ratio, OR, log odds, effect], columns: [BETA, OR] }
+  - { id: copy-number, title: Copy number, type: number, synonyms: [CNV, copy number variant, gain, loss, amplification, deletion, segment], columns: [COPY_NUMBER, CALL] }
+  - { id: pathway, title: Pathway, type: text, synonyms: [pathway, gene set, signalling, enrichment], columns: [PATHWAY] }
+  - { id: qc-metric, title: QC metric, type: text, synonyms: [QC, quality control, call rate, Ti/Tv, transition transversion, het/hom, contamination, sex check, missingness], columns: [METRIC] }
+  - { id: reference-build, title: Reference build, type: text, synonyms: [genome build, assembly, GRCh38, hg38, GRCh37, hg19], columns: [REFERENCE] }

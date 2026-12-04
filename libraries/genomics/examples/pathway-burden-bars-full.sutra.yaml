@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: pathway-burden-bars-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Pathway burden bars, every parameter'" }
+data:
+  paths:
+    rows:
+      - { PATHWAY: Growth signalling, GENES: 48, ALTERED_GENES: 14, NEG_LOG10_P: 6.2, ALTERED_SAMPLES: 61 }
+      - { PATHWAY: DNA repair, GENES: 36, ALTERED_GENES: 7, NEG_LOG10_P: 3.1, ALTERED_SAMPLES: 33 }
+      - { PATHWAY: Cell cycle, GENES: 52, ALTERED_GENES: 9, NEG_LOG10_P: null, ALTERED_SAMPLES: null }
+      - { PATHWAY: Chromatin remodelling, GENES: 40, ALTERED_GENES: 2, NEG_LOG10_P: 0.8, ALTERED_SAMPLES: 9 }
+panels:
+  - use: genomics/pathway-burden-bars@1
+    with:
+      rows: { from: "$.paths", columns: { pathway: PATHWAY, genes: GENES, altered_genes: ALTERED_GENES, neg_log10_p: NEG_LOG10_P, altered_samples: ALTERED_SAMPLES } }
+      title: "Pathways affected in ONC-1"
+      top: 3

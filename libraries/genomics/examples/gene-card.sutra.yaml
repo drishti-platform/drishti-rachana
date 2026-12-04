@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: gene-card-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Gene card'" }
+data:
+  g: { record: { GENE: HLXK7, CHROM: "7", START: 92648590, END: 92745191, STRAND: "+", ROLE: tumour suppressor, PROTEIN_LENGTH: 412, VARIANTS: 38, ALTERED_SAMPLES: 21, ALTERED_FRACTION: 0.105, DRIVER: driver } }
+panels:
+  - use: genomics/gene-card@1
+    with:
+      gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START}"

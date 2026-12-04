@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: gene-impact-matrix-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Gene impact matrix'" }
+data:
+  variants:
+    rows:
+      - { VARIANT_ID: HX-004928, CHROM: "7", POS: 92703082, REF: G, ALT: A, GENE: HLXK7, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0021, CARRIERS: 3, SIGNIFICANCE: Uncertain significance, FILTER: PASS }
+      - { VARIANT_ID: HX-004931, CHROM: "7", POS: 92704410, REF: C, ALT: T, GENE: HLXK7, CONSEQUENCE: stop_gained, IMPACT: HIGH, AF: 0.0004, CARRIERS: 1, SIGNIFICANCE: Likely pathogenic, FILTER: PASS }
+      - { VARIANT_ID: HX-004940, CHROM: "7", POS: 92706001, REF: A, ALT: G, GENE: HLXK7, CONSEQUENCE: synonymous_variant, IMPACT: LOW, AF: 0.0412, CARRIERS: 14, SIGNIFICANCE: Benign, FILTER: PASS }
+      - { VARIANT_ID: HX-004955, CHROM: "7", POS: 92708870, REF: T, ALT: C, GENE: HLXK7, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0009, CARRIERS: 2, SIGNIFICANCE: Conflicting classifications, FILTER: PASS }
+      - { VARIANT_ID: HX-004962, CHROM: "7", POS: 92711040, REF: G, ALT: GT, GENE: HLXK7, CONSEQUENCE: frameshift_variant, IMPACT: HIGH, AF: 0.0002, CARRIERS: 1, SIGNIFICANCE: Pathogenic, FILTER: PASS }
+      - { VARIANT_ID: HX-004970, CHROM: "7", POS: 92712500, REF: C, ALT: A, GENE: HLXK7, CONSEQUENCE: splice_region_variant, IMPACT: LOW, AF: 0.0150, CARRIERS: 6, SIGNIFICANCE: Likely benign, FILTER: PASS }
+      - { VARIANT_ID: HX-007120, CHROM: "12", POS: 5120331, REF: T, ALT: TA, GENE: HLXQW89, CONSEQUENCE: inframe_insertion, IMPACT: MODERATE, AF: 0.0301, CARRIERS: 11, SIGNIFICANCE: Uncertain significance, FILTER: PASS }
+      - { VARIANT_ID: HX-007155, CHROM: "12", POS: 5122090, REF: A, ALT: T, GENE: HLXQW89, CONSEQUENCE: missense_variant, IMPACT: MODERATE, AF: 0.0007, CARRIERS: 2, SIGNIFICANCE: Uncertain significance, FILTER: LowQual }
+      - { VARIANT_ID: HX-009001, CHROM: X, POS: 31200455, REF: G, ALT: C, GENE: null, CONSEQUENCE: intergenic_variant, IMPACT: MODIFIER, AF: 0.2210, CARRIERS: 41, SIGNIFICANCE: null, FILTER: PASS }
+panels:
+  - use: genomics/gene-impact-matrix@1
+    with:
+      rows: { from: "$.variants", columns: { gene: GENE, impact: IMPACT } }

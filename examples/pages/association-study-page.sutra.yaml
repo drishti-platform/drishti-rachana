@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content. A page recipe: `kind: recipe` is not accepted at this language level, so the recipe ships as a Sutra whose
+# slots are the panels below, in order; swap a fragment for another with the same job to change the page.
+rachana: 1.3
+sutra: association-study-page
+version: 1
+libraries: [genomics@1, core@1]
+title: { id: "'Association study: response'" }
+data:
+  v: { record: { VARIANT_ID: HX-004928, CHROM: "7", POS: 92703082, REF: G, ALT: A, GENE: HLXK7, CONSEQUENCE: missense_variant, IMPACT: MODERATE, PROTEIN_POS: 177, AA_REF: H, AA_ALT: A, QUAL: 412, FILTER: PASS, AF: 0.0021, CARRIERS: 3, SIGNIFICANCE: Uncertain significance, UPDATED: "2026-09-14", SOURCE: ClinVar } }
+  gwas:
+    rows:
+      - { CHROM: "1", CUM_POS: 120000000, NEG_LOG10_P: 2.1, VARIANT_ID: HX-100211, GENE: null, P: 0.00794 }
+      - { CHROM: "1", CUM_POS: 180300000, NEG_LOG10_P: 3.4, VARIANT_ID: HX-100250, GENE: HLXA3, P: 0.000398 }
+      - { CHROM: "2", CUM_POS: 402100000, NEG_LOG10_P: 5.6, VARIANT_ID: HX-200117, GENE: HLXB12, P: 2.51e-06 }
+      - { CHROM: "5", CUM_POS: 830400000, NEG_LOG10_P: 4.2, VARIANT_ID: HX-500310, GENE: HLXC5, P: 6.31e-05 }
+      - { CHROM: "7", CUM_POS: 1262000000, NEG_LOG10_P: 8.4, VARIANT_ID: HX-004928, GENE: HLXK7, P: 3.98e-09 }
+      - { CHROM: "7", CUM_POS: 1262400000, NEG_LOG10_P: 7.9, VARIANT_ID: HX-004931, GENE: HLXK7, P: 1.26e-08 }
+      - { CHROM: "12", CUM_POS: 1650000000, NEG_LOG10_P: 5.2, VARIANT_ID: HX-007120, GENE: HLXQW89, P: 6.31e-06 }
+  samples:
+    rows:
+      - { CARRIER: Carrier, OUTCOME: Responder }
+      - { CARRIER: Carrier, OUTCOME: Responder }
+      - { CARRIER: Carrier, OUTCOME: Non-responder }
+      - { CARRIER: Non-carrier, OUTCOME: Responder }
+      - { CARRIER: Non-carrier, OUTCOME: Non-responder }
+      - { CARRIER: Non-carrier, OUTCOME: Non-responder }
+panels:
+  # slot head: the study in three figures (a core fragment, mixed in)
+  - use: core/kpi-strip@1
+    with:
+      items: "[{label: 'Tests', value: 12000000}, {label: 'Past the genome-wide line', value: 3}, {label: 'Lead variant strength', value: 8.4}]"
+      fmt: amount0
+  # slot genome: strength across the genome
+  - use: genomics/association-manhattan-chart@1
+    with:
+      trait: Response
+      rows: { from: "$.gwas", columns: { chrom: CHROM, x: CUM_POS, neg_log10_p: NEG_LOG10_P, variant_id: VARIANT_ID, gene: GENE } }
+  # slot hits: the strongest hits with their effects
+  - use: genomics/association-table@1
+    with:
+      title: "Top hits for response"
+      rows: { from: "$.gwas", columns: { variant_id: VARIANT_ID, p: P, gene: GENE } }
+  # slot lead: the lead variant
+  - use: genomics/variant-card@1
+    with:
+      variant: "{variant_id: $.v.VARIANT_ID, chrom: $.v.CHROM, pos: $.v.POS, ref: $.v.REF, alt: $.v.ALT, gene: $.v.GENE, consequence: $.v.CONSEQUENCE, impact: $.v.IMPACT, af: $.v.AF, carriers: $.v.CARRIERS, significance: $.v.SIGNIFICANCE, updated: $.v.UPDATED, source: $.v.SOURCE}"
+      title: "Lead variant"
+  # slot outcome: carriers against response
+  - use: genomics/carrier-outcome-matrix@1
+    with:
+      rows: { from: "$.samples", columns: { carrier: CARRIER, outcome: OUTCOME } }
+      carrier-label: "Carrier of HX-004928"
+      outcome-label: Response
+      p: 0.0042
+      odds-ratio: 3.4
+  # slot foot: always last
+  - use: genomics/research-use-note@1
+    with: { source: "Study ONC-1 call set", synthetic: true }

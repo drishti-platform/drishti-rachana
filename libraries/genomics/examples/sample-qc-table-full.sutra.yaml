@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: sample-qc-table-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Sample qc table, every parameter'" }
+data:
+  qc:
+    rows:
+      - { SAMPLE_ID: S0001, CALL_RATE: 0.991, MEAN_DEPTH: 34.2, HET_RATIO: 1.6, CONTAMINATION: 0.004, SEX_CHECK: Match, STATE: null }
+      - { SAMPLE_ID: S0007, CALL_RATE: 0.987, MEAN_DEPTH: 29.8, HET_RATIO: 1.5, CONTAMINATION: 0.006, SEX_CHECK: Match, STATE: null }
+      - { SAMPLE_ID: S0056, CALL_RATE: 0.912, MEAN_DEPTH: 17.4, HET_RATIO: 1.9, CONTAMINATION: 0.041, SEX_CHECK: Mismatch, STATE: null }
+      - { SAMPLE_ID: S0063, CALL_RATE: 0.962, MEAN_DEPTH: 22.0, HET_RATIO: 1.4, CONTAMINATION: 0.011, SEX_CHECK: null, STATE: null }
+      - { SAMPLE_ID: S0070, CALL_RATE: 0.998, MEAN_DEPTH: 41.0, HET_RATIO: 1.6, CONTAMINATION: 0.002, SEX_CHECK: Match, STATE: Pass }
+      - { SAMPLE_ID: S0081, CALL_RATE: null, MEAN_DEPTH: null, HET_RATIO: null, CONTAMINATION: null, SEX_CHECK: null, STATE: Fail }
+panels:
+  - use: genomics/sample-qc-table@1
+    with:
+      rows: { from: "$.qc", columns: { sample_id: SAMPLE_ID, call_rate: CALL_RATE, mean_depth: MEAN_DEPTH, het_ratio: HET_RATIO, contamination: CONTAMINATION, sex_check: SEX_CHECK, state: STATE } }
+      title: "Quality of the run's samples"
+      call-rate-floor: 0.95
+      depth-floor: 20
+      contamination-ceiling: 0.03
+      top: 10

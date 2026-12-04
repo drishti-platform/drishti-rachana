@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: variant-calls-table-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Variant calls table'" }
+data:
+  calls:
+    rows:
+      - { SAMPLE_ID: S0042, VARIANT_ID: HX-004928, GENOTYPE: 0/1, VAF: 0.47, DEPTH: 38, GENE: HLXK7 }
+      - { SAMPLE_ID: S0007, VARIANT_ID: HX-004928, GENOTYPE: 0/1, VAF: 0.52, DEPTH: 41, GENE: HLXK7 }
+      - { SAMPLE_ID: S0021, VARIANT_ID: HX-004928, GENOTYPE: 1/1, VAF: 0.98, DEPTH: 29, GENE: HLXK7 }
+      - { SAMPLE_ID: S0056, VARIANT_ID: HX-004928, GENOTYPE: 0/1, VAF: 0.38, DEPTH: 12, GENE: HLXK7 }
+      - { SAMPLE_ID: S0063, VARIANT_ID: HX-004928, GENOTYPE: null, VAF: null, DEPTH: null, GENE: HLXK7 }
+panels:
+  - use: genomics/variant-calls-table@1
+    with:
+      rows: { from: "$.calls", columns: { sample_id: SAMPLE_ID, variant_id: VARIANT_ID, genotype: GENOTYPE } }

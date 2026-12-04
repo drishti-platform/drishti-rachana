@@ -1,0 +1,114 @@
+{"question": "Show me the variants in BRCA1 with their consequence and frequency.", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Show me the variants in BRCA1 with their consequence and frequency.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Tell me about variant HX-004928.", "libraries": ["core", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "Tell me about variant HX-004928.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "What kinds of variants do we have: how many missense, how many stop-gained?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "What kinds of variants do we have: how many missense, how many stop-gained?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "How many pathogenic and uncertain variants are in this gene?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "How many pathogenic and uncertain variants are in this gene?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-significance-tiles"]}
+{"question": "How rare are the variants in this call set?", "libraries": ["core", "genomics"], "expected": ["genomics/allele-frequency-chart"]}
+{"question": "How rare are the variants in this call set?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/allele-frequency-chart"]}
+{"question": "How does this variant's frequency differ between populations?", "libraries": ["core", "genomics"], "expected": ["genomics/population-frequency-bars"]}
+{"question": "How does this variant's frequency differ between populations?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/population-frequency-bars"]}
+{"question": "Has the classification of this variant changed over time?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-classification-timeline"]}
+{"question": "Has the classification of this variant changed over time?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-classification-timeline"]}
+{"question": "Which samples carry this variant and at what allele fraction?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-calls-table"]}
+{"question": "Which samples carry this variant and at what allele fraction?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-calls-table"]}
+{"question": "Show the genome-wide association results for response.", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Show the genome-wide association results for response.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "What are the top association hits and their effect sizes?", "libraries": ["core", "genomics"], "expected": ["genomics/association-table"]}
+{"question": "What are the top association hits and their effect sizes?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-table"]}
+{"question": "Which variants have both a large effect and strong significance?", "libraries": ["core", "genomics"], "expected": ["genomics/association-table"]}
+{"question": "Which variants have both a large effect and strong significance?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-table"]}
+{"question": "Give me a summary of the gene HLXK7.", "libraries": ["core", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "Give me a summary of the gene HLXK7.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-card"]}
+{"question": "Which genes are altered in the most samples?", "libraries": ["core", "genomics"], "expected": ["genomics/gene-burden-table"]}
+{"question": "Which genes are altered in the most samples?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-burden-table"]}
+{"question": "Where along the protein do the variants fall, and in which domains?", "libraries": ["core", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Where along the protein do the variants fall, and in which domains?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Which genes carry mostly high-impact changes?", "libraries": ["core", "genomics"], "expected": ["genomics/gene-impact-matrix"]}
+{"question": "Which genes carry mostly high-impact changes?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-impact-matrix"]}
+{"question": "Which pathways are most affected in this cohort?", "libraries": ["core", "genomics"], "expected": ["genomics/pathway-burden-bars"]}
+{"question": "Which pathways are most affected in this cohort?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/pathway-burden-bars"]}
+{"question": "Are there copy-number gains or losses over this gene?", "libraries": ["core", "genomics"], "expected": ["genomics/copy-number-chart"]}
+{"question": "Are there copy-number gains or losses over this gene?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/copy-number-chart"]}
+{"question": "Give me the headline numbers for cohort ONC-1.", "libraries": ["core", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "Give me the headline numbers for cohort ONC-1.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/cohort-tiles"]}
+{"question": "How is the cohort split by tumour type?", "libraries": ["core", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "How is the cohort split by tumour type?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-breakdown-bars"]}
+{"question": "List the samples with stage and response.", "libraries": ["core", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "List the samples with stage and response.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "What do we know about sample S0042?", "libraries": ["core", "genomics"], "expected": ["genomics/sample-card"]}
+{"question": "What do we know about sample S0042?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-card"]}
+{"question": "Do the samples cluster, and do the clusters follow response?", "libraries": ["core", "genomics"], "expected": ["genomics/sample-embedding-chart"]}
+{"question": "Do the samples cluster, and do the clusters follow response?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-embedding-chart"]}
+{"question": "How many mutations do samples carry, and where does this sample sit?", "libraries": ["core", "genomics"], "expected": ["genomics/mutation-burden-chart"]}
+{"question": "How many mutations do samples carry, and where does this sample sit?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/mutation-burden-chart"]}
+{"question": "Which genes are altered more often in cohort A than in cohort B?", "libraries": ["core", "genomics"], "expected": ["genomics/cohort-compare-table"]}
+{"question": "Which genes are altered more often in cohort A than in cohort B?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/cohort-compare-table"]}
+{"question": "Do carriers of this variant respond differently from non-carriers?", "libraries": ["core", "genomics"], "expected": ["genomics/carrier-outcome-matrix"]}
+{"question": "Do carriers of this variant respond differently from non-carriers?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/carrier-outcome-matrix"]}
+{"question": "Is this call set good enough to analyse?", "libraries": ["core", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Is this call set good enough to analyse?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Which samples fail quality control and why?", "libraries": ["core", "genomics"], "expected": ["genomics/sample-qc-table"]}
+{"question": "Which samples fail quality control and why?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-qc-table"]}
+{"question": "Which genes are poorly covered?", "libraries": ["core", "genomics"], "expected": ["genomics/coverage-table"]}
+{"question": "Which genes are poorly covered?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/coverage-table"]}
+{"question": "What does the distribution of read depth look like for this sample?", "libraries": ["core", "genomics"], "expected": ["genomics/call-quality-chart"]}
+{"question": "What does the distribution of read depth look like for this sample?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/call-quality-chart"]}
+{"question": "Where does this data come from, which reference build, and may I use it clinically?", "libraries": ["core", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Where does this data come from, which reference build, and may I use it clinically?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Which ClinVar variants in this gene are of uncertain significance?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Which ClinVar variants in this gene are of uncertain significance?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "What genes are in the growth signalling pathway and what role does each play?", "libraries": ["core", "genomics"], "expected": ["core/data-table"], "known": true}
+{"question": "What genes are in the growth signalling pathway and what role does each play?", "libraries": ["core", "finance", "genomics"], "expected": ["core/data-table"], "known": true}
+{"question": "Which variants were reclassified since the last review?", "libraries": ["core", "genomics"], "expected": ["core/change-feed"], "known": true}
+{"question": "Which variants were reclassified since the last review?", "libraries": ["core", "finance", "genomics"], "expected": ["core/change-feed"], "known": true}
+{"question": "List the high-impact variants", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "List the high-impact variants", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "What share of the variants are high impact?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "What share of the variants are high impact?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-consequence-bars"]}
+{"question": "Lollipop plot for this gene", "libraries": ["core", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Lollipop plot for this gene", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/protein-variants-chart"]}
+{"question": "Manhattan plot for toxicity", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Manhattan plot for toxicity", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Where are the association peaks?", "libraries": ["core", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Where are the association peaks?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/association-manhattan-chart"]}
+{"question": "Rare variants in this gene", "libraries": ["core", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "Rare variants in this gene", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-table"]}
+{"question": "What does this variant change in the protein?", "libraries": ["core", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "What does this variant change in the protein?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/variant-card"]}
+{"question": "Compare responders and non-responders by gene.", "libraries": ["core", "genomics"], "expected": ["genomics/cohort-compare-table"]}
+{"question": "Compare responders and non-responders by gene.", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/cohort-compare-table"]}
+{"question": "Show the samples in cohort A", "libraries": ["core", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "Show the samples in cohort A", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-table"]}
+{"question": "What is the Ti/Tv ratio?", "libraries": ["core", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "What is the Ti/Tv ratio?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/callset-qc-tiles"]}
+{"question": "Samples with low call rate", "libraries": ["core", "genomics"], "expected": ["genomics/sample-qc-table"]}
+{"question": "Samples with low call rate", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-qc-table"]}
+{"question": "Coverage at 20x by gene", "libraries": ["core", "genomics"], "expected": ["genomics/coverage-table"]}
+{"question": "Coverage at 20x by gene", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/coverage-table"]}
+{"question": "Allele fraction histogram", "libraries": ["core", "genomics"], "expected": ["genomics/call-quality-chart"]}
+{"question": "Allele fraction histogram", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/call-quality-chart"]}
+{"question": "Sample map coloured by response", "libraries": ["core", "genomics"], "expected": ["genomics/sample-embedding-chart"]}
+{"question": "Sample map coloured by response", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/sample-embedding-chart"]}
+{"question": "Allele frequency spectrum", "libraries": ["core", "genomics"], "expected": ["genomics/allele-frequency-chart"]}
+{"question": "Allele frequency spectrum", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/allele-frequency-chart"]}
+{"question": "Is this variant common in any ancestry group?", "libraries": ["core", "genomics"], "expected": ["genomics/population-frequency-bars"]}
+{"question": "Is this variant common in any ancestry group?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/population-frequency-bars"]}
+{"question": "CNV segments on chromosome 7", "libraries": ["core", "genomics"], "expected": ["genomics/copy-number-chart"]}
+{"question": "CNV segments on chromosome 7", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/copy-number-chart"]}
+{"question": "Most frequently mutated genes", "libraries": ["core", "genomics"], "expected": ["genomics/gene-burden-table"]}
+{"question": "Most frequently mutated genes", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/gene-burden-table"]}
+{"question": "Which reference build is this?", "libraries": ["core", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "Which reference build is this?", "libraries": ["core", "finance", "genomics"], "expected": ["genomics/research-use-note"]}
+{"question": "What is our VaR by desk?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "What is our VaR by desk?", "libraries": ["core", "finance", "genomics"], "expected": []}
+{"question": "Which treatment should this patient get?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "Which treatment should this patient get?", "libraries": ["core", "finance", "genomics"], "expected": []}
+{"question": "How is our credit exposure by counterparty?", "libraries": ["core", "genomics"], "expected": []}
+{"question": "How is our credit exposure by counterparty?", "libraries": ["core", "finance", "genomics"], "expected": []}
+{"question": "What is the coverage ratio of our liquidity buffer?", "libraries": ["core", "genomics"], "expected": [], "known": true}
+{"question": "What is the coverage ratio of our liquidity buffer?", "libraries": ["core", "finance", "genomics"], "expected": [], "known": true}
+{"question": "Show our position by desk", "libraries": ["core", "genomics"], "expected": [], "known": true}
+{"question": "Show our position by desk", "libraries": ["core", "finance", "genomics"], "expected": [], "known": true}

@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: copy-number-chart-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Copy number chart'" }
+data:
+  cnv:
+    rows:
+      - { SAMPLE_ID: S0042, CHROM: "7", START: 92000000, END: 93500000, COPY_NUMBER: 4, CALL: gain, GENE: HLXK7 }
+      - { SAMPLE_ID: S0007, CHROM: "7", START: 91900000, END: 92800000, COPY_NUMBER: 3, CALL: gain, GENE: HLXK7 }
+      - { SAMPLE_ID: S0021, CHROM: "7", START: 92100000, END: 92300000, COPY_NUMBER: 1, CALL: loss, GENE: null }
+      - { SAMPLE_ID: S0056, CHROM: "12", START: 5000000, END: 5300000, COPY_NUMBER: 0, CALL: deletion, GENE: HLXQW89 }
+      - { SAMPLE_ID: S0001, CHROM: "7", START: 92200000, END: 92400000, COPY_NUMBER: 8, CALL: amplification, GENE: HLXK7 }
+panels:
+  - use: genomics/copy-number-chart@1
+    with:
+      rows: { from: "$.cnv", columns: { sample_id: SAMPLE_ID, chrom: CHROM, start: START, end: END, copy_number: COPY_NUMBER, call: CALL } }

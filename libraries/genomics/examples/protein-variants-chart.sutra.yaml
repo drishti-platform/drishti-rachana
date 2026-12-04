@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: protein-variants-chart-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Protein variants chart'" }
+data:
+  pv:
+    rows:
+      - { PROTEIN_POS: 41, CARRIERS: 1, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004901, LABEL: R41C }
+      - { PROTEIN_POS: 118, CARRIERS: 2, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004915, LABEL: L118P }
+      - { PROTEIN_POS: 177, CARRIERS: 3, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004928, LABEL: H177A }
+      - { PROTEIN_POS: 179, CARRIERS: 1, CONSEQUENCE: stop_gained, VARIANT_ID: HX-004931, LABEL: Q179X }
+      - { PROTEIN_POS: 233, CARRIERS: 2, CONSEQUENCE: missense_variant, VARIANT_ID: HX-004955, LABEL: G233S }
+      - { PROTEIN_POS: 290, CARRIERS: 1, CONSEQUENCE: frameshift_variant, VARIANT_ID: HX-004962, LABEL: K290fs }
+      - { PROTEIN_POS: 305, CARRIERS: 6, CONSEQUENCE: synonymous_variant, VARIANT_ID: HX-004970, LABEL: L305L }
+      - { PROTEIN_POS: 388, CARRIERS: 1, CONSEQUENCE: missense_variant, VARIANT_ID: null, LABEL: null }
+  dom:
+    rows:
+      - { NAME: Kinase domain, FROM: 100, TO: 260 }
+      - { NAME: Regulatory region, FROM: 280, TO: 330 }
+panels:
+  - use: genomics/protein-variants-chart@1
+    with:
+      protein-length: 412
+      rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS } }

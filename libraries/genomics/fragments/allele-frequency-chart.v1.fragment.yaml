@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: allele-frequency-chart
+version: 1
+doc:
+  summary: How frequent the variants are - a histogram of allele frequency with counts in the usual bands, very rare to common.
+  description: >-
+    One row per variant with its allele frequency (a fraction). The histogram counts the variants into bins, on a
+    logarithmic axis by default because most variants are rare (the axis then shows log10 of the frequency), and four
+    tiles count the variants in the bands you set: very rare, rare, low frequency and common. One variant's frequency can be
+    marked. Variants with a frequency of zero are left out of the histogram on the logarithmic axis. Counting rows is the
+    only arithmetic.
+  category: variants
+  tags: [allele frequency, histogram, rare variants, spectrum, bands]
+  use-when:
+    - "The frequency spectrum of a call set is read: how many variants are rare and how many are common."
+    - "Example question: How rare are the variants in this call set?"
+    - "Example question: Show the allele frequency spectrum."
+  avoid-when:
+    - "One variant's frequency by population is wanted: use genomics/population-frequency-bars."
+    - "The variants are listed: use genomics/variant-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per variant: its allele frequency as a fraction between 0 and 1."
+    sample-row: { af: 0.0021 }
+  example: { use: genomics/allele-frequency-chart@1, with: { rows: { from: "$.variants", columns: { af: AF } } } }
+  see-also: [genomics/variant-table, genomics/population-frequency-bars, genomics/callset-qc-tiles, core/distribution]
+  keywords: [allele frequency, spectrum, rare, common, histogram, MAF, bands, singleton, distribution]
+params:
+  rows:
+    type: table
+    required: true
+    max-rows: 100000
+    doc: "One row per variant"
+    columns:
+      af: { type: number, doc: "The allele frequency, a fraction from 0 to 1" }
+  bands:     { type: "list<number>", default: [0.001, 0.01, 0.05], min: 3, max: 3, doc: "The three band edges as fractions: below the first is very rare, then rare, then low frequency, from the last common" }
+  log-scale: { type: boolean, default: true, doc: "Whether the histogram bins the log10 of the frequency" }
+  mark:      { type: number, optional: true, doc: "One variant's frequency, marked on the histogram" }
+  bins:      { type: integer, default: 30, min: 2, max: 200, doc: "How many bins" }
+  title:     { type: text, default: Allele frequency spectrum, doc: "The panel's title" }
+panels:
+  - id: afc-histogram
+    kind: histogram
+    title: arg.title
+    rows: "map(arg.rows[?@.af > 0], if(arg.log-scale, log10(@.af), @.af))"
+    bins: arg.bins
+    markers: [ { label: This variant, value: "if(is_blank(arg.mark), null, if(arg.mark > 0 && arg.log-scale, log10(arg.mark), arg.mark))" } ]
+    fmt: amount2
+    unit: "${arg.log-scale ? 'log10 of the allele frequency' : 'allele frequency'}"
+  - id: afc-very-rare
+    kind: metric
+    title: Very rare
+    value: "size(arg.rows[?@.af < arg.bands[0]])"
+    fmt: amount0
+    tone: accent
+    caption: "frequency below ${fmt(arg.bands[0], 'pct4')}"
+  - id: afc-rare
+    kind: metric
+    title: Rare
+    value: "size(arg.rows[?@.af >= arg.bands[0] && @.af < arg.bands[1]])"
+    fmt: amount0
+    tone: accent
+    caption: "${fmt(arg.bands[0], 'pct4')} to below ${fmt(arg.bands[1], 'pct4')}"
+  - id: afc-low
+    kind: metric
+    title: Low frequency
+    value: "size(arg.rows[?@.af >= arg.bands[1] && @.af < arg.bands[2]])"
+    fmt: amount0
+    tone: accent
+    caption: "${fmt(arg.bands[1], 'pct4')} to below ${fmt(arg.bands[2], 'pct4')}"
+  - id: afc-common
+    kind: metric
+    title: Common
+    value: "size(arg.rows[?@.af >= arg.bands[2]])"
+    fmt: amount0
+    tone: accent
+    caption: "frequency of ${fmt(arg.bands[2], 'pct4')} or more"

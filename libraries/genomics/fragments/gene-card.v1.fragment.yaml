@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: gene-card
+version: 1
+doc:
+  summary: One gene at a glance - symbol, location and strand, role, protein length, variants and the share of samples altered.
+  description: >-
+    Hand over one gene as a record built from your own fields. The card writes the location with the strand and the
+    reference build (7:92,648,590-92,745,191 (+)), the protein length in residues, the number of variants found, the
+    number of samples altered and the share of samples altered as supplied. The flag is the study's own label (such as
+    driver) shown as given with no interpretation. Nothing is computed. Put genomics/protein-variants-chart under it for the
+    variants along the protein and genomics/variant-table beside it.
+  category: genes
+  tags: [gene, card, location, protein, altered]
+  use-when:
+    - "One gene is the subject of a screen and its location, size and how many samples are altered are read together."
+    - "Example question: Give me a summary of the gene HLXK7."
+    - "Example question: Where is this gene and how long is its protein?"
+  avoid-when:
+    - "Many genes are compared by how many samples are altered: use genomics/gene-burden-table."
+    - "One variant is the subject: use genomics/variant-card."
+  data:
+    table: gene
+    in-words: "One record for one gene: symbol, chromosome, start, and optionally end, strand, role, protein length, variants, altered samples, the altered fraction and the study's own flag."
+    sample-row: { gene: HLXK7, chrom: "7", start: 92648590, end: 92745191, strand: "+", role: tumour suppressor, protein_length: 412, variants: 38, altered_samples: 21, altered_fraction: 0.105, flag: driver }
+  example: { use: genomics/gene-card@1, with: { gene: "{gene: $.g.GENE, chrom: $.g.CHROM, start: $.g.START}" } }
+  see-also: [genomics/protein-variants-chart, genomics/variant-table, genomics/gene-burden-table, genomics/copy-number-chart]
+  keywords: [gene, card, locus, strand, protein length, altered samples, driver, summary, HGNC]
+params:
+  gene:
+    type: "record{gene: text, chrom: text, start: number, end: number?, strand: text?, role: text?, protein_length: number?, variants: number?, altered_samples: number?, altered_fraction: number?, flag: text?}"
+    required: true
+    doc: "The gene: gene, chrom, start, and optionally end, strand, role, protein_length, variants, altered_samples, altered_fraction (a fraction) and flag"
+  reference-build: { type: text, default: GRCh38, doc: "The reference genome build the positions use" }
+  title:           { type: text, default: Gene, doc: "The card's title" }
+panels:
+  - id: gc-card
+    kind: kv
+    title: "${arg.title} ${arg.gene.gene}"
+    description: "${coalesce(arg.gene.role, 'Role not given')}"
+    rows: arg.gene
+    columns:
+      - { label: Location, bind: "concat(@.chrom, ':', fmt(@.start, 'amount0'), if(is_blank(@.end), '', concat('-', fmt(@.end, 'amount0'))), if(is_blank(@.strand), '', concat(' (', @.strand, ')')), ' ', arg.reference-build)" }
+      - { label: Protein length, bind: "@.protein_length", fmt: amount0 }
+      - { label: Variants, bind: "@.variants", fmt: amount0 }
+      - { label: Samples altered, bind: "@.altered_samples", fmt: amount0 }
+      - { label: Share of samples altered, bind: "@.altered_fraction", fmt: pct2 }
+      - { label: Study flag, bind: "@.flag" }

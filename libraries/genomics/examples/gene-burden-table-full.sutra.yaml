@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: gene-burden-table-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Gene burden table, every parameter'" }
+data:
+  genes:
+    rows:
+      - { GENE: HLXK7, ALTERED_SAMPLES: 21, SAMPLES: 240, VARIANTS: 38, ROLE: tumour suppressor, DRIVER: driver }
+      - { GENE: HLXQW89, ALTERED_SAMPLES: 17, SAMPLES: 240, VARIANTS: 29, ROLE: oncogene, DRIVER: driver }
+      - { GENE: HLXC5, ALTERED_SAMPLES: 12, SAMPLES: null, VARIANTS: 14, ROLE: null, DRIVER: null }
+      - { GENE: HLXA3, ALTERED_SAMPLES: 9, SAMPLES: null, VARIANTS: 21, ROLE: kinase, DRIVER: null }
+      - { GENE: HLXB12, ALTERED_SAMPLES: 4, SAMPLES: null, VARIANTS: 6, ROLE: null, DRIVER: null }
+panels:
+  - use: genomics/gene-burden-table@1
+    with:
+      rows: { from: "$.genes", columns: { gene: GENE, altered_samples: ALTERED_SAMPLES, samples: SAMPLES, variants: VARIANTS, role: ROLE, flag: DRIVER } }
+      cohort-size: 240
+      title: "Genes altered in ONC-1"
+      top: 4

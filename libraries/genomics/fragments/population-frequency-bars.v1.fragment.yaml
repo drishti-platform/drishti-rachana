@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: population-frequency-bars
+version: 1
+doc:
+  summary: One variant's allele frequency in each population as bars, with allele counts where given.
+  description: >-
+    One row per population with the allele frequency of a single variant. The bars keep the order you give (so that
+    populations stay in a familiar order) and show each frequency as a percentage with enough digits for rare variants;
+    when allele counts and allele numbers are supplied, a table beneath states them. The frequencies are supplied and are
+    never added up or averaged across populations. A population with no observations is shown as given.
+  category: variants
+  tags: [population, allele frequency, ancestry, variant, bars]
+  use-when:
+    - "One variant's frequency is compared across populations or ancestry groups."
+    - "Example question: How does this variant's frequency differ between populations?"
+    - "Example question: Is this variant common in any ancestry group?"
+  avoid-when:
+    - "The frequencies of many variants are summarised: use genomics/allele-frequency-chart."
+    - "The variant's whole record is wanted: use genomics/variant-card. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per population: its name and the allele frequency (a fraction), and optionally the allele count, the allele number and the source."
+    sample-row: { population: EUR, af: 0.0031, allele_count: 62, allele_number: 20000 }
+  aggregates:
+    - { function: count, of: rows.allele_count, in-words: "the rows counted to decide whether the allele-count table is shown; frequencies are never added or averaged across populations" }
+  example: { use: genomics/population-frequency-bars@1, with: { rows: { from: "$.pop", columns: { population: POPULATION, af: AF } } } }
+  see-also: [genomics/variant-card, genomics/allele-frequency-chart, core/ranked-bars]
+  keywords: [population, ancestry, allele frequency, gnomAD, EUR, AFR, EAS, SAS, AMR, compare, common, rare]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per population"
+    columns:
+      population:    { type: text, doc: "The population or ancestry group" }
+      af:            { type: number, doc: "The allele frequency in the population, a fraction" }
+      allele_count:  { type: number, optional: true, doc: "The number of alternate alleles observed" }
+      allele_number: { type: number, optional: true, doc: "The number of alleles examined" }
+  source: { type: text, default: "", doc: "Where the frequencies come from, written under the bars" }
+  title:  { type: text, default: Frequency by population, doc: "The panel's title" }
+panels:
+  - id: pfb-bars
+    kind: hbar
+    title: arg.title
+    rows: "map(arg.rows, {label: @.population, value: @.af})"
+    label: label
+    value: value
+    fmt: pct4
+    tone: accent
+  - id: pfb-counts
+    kind: table
+    when: "count(arg.rows, 'allele_count') > 0"
+    title: Allele counts
+    rows: "arg.rows"
+    columns:
+      - { label: Population, bind: "@.population" }
+      - { label: Alternate alleles, bind: "@.allele_count", fmt: amount0 }
+      - { label: Alleles examined, bind: "@.allele_number", fmt: amount0 }
+    search: false
+  - id: pfb-source
+    kind: markdown
+    when: "!is_blank(arg.source)"
+    text: "Source: ${arg.source}"

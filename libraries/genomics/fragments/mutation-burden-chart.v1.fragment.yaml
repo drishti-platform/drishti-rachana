@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: mutation-burden-chart
+version: 1
+doc:
+  summary: The distribution of variants per sample, with the cohort median and one sample marked.
+  description: >-
+    One row per sample with its number of variants (its mutation burden, as supplied). The histogram counts the samples
+    into bins, a tile states the median burden and the number of samples, and one sample's burden can be marked so the
+    reader sees where it sits in the cohort. The counts are supplied; nothing beyond the median and the bins is computed.
+  category: cohorts
+  tags: [mutation burden, distribution, samples, median, histogram]
+  use-when:
+    - "How many variants samples carry is read as a spread, with one sample placed in it."
+    - "Example question: How many mutations do samples carry, and where does this sample sit?"
+    - "Example question: Show the mutation burden distribution for the cohort."
+  avoid-when:
+    - "The samples are counted by an attribute: use genomics/sample-breakdown-bars."
+    - "One sample's attributes are wanted: use genomics/sample-card. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per sample: its number of variants."
+    sample-row: { variants: 61 }
+  aggregates:
+    - { function: count, of: rows.variants, in-words: "the samples counted into bins and the median of the per-sample counts; counts are never added across samples" }
+  example: { use: genomics/mutation-burden-chart@1, with: { rows: { from: "$.samples", columns: { variants: VARIANTS } } } }
+  see-also: [genomics/sample-card, genomics/cohort-tiles, genomics/allele-frequency-chart, core/distribution]
+  keywords: [mutation burden, TMB, variants per sample, distribution, histogram, median, load, samples]
+params:
+  rows:
+    type: table
+    required: true
+    max-rows: 100000
+    doc: "One row per sample"
+    columns:
+      variants:  { type: number, doc: "The number of variants the sample carries" }
+  mark:  { type: number, optional: true, doc: "One sample's burden, marked on the histogram" }
+  bins:  { type: integer, default: 20, min: 2, max: 200, doc: "How many bins" }
+  title: { type: text, default: Variants per sample, doc: "The panel's title" }
+panels:
+  - id: mbc-histogram
+    kind: histogram
+    title: arg.title
+    rows: "map(arg.rows[?!is_blank(@.variants)], @.variants)"
+    bins: arg.bins
+    markers: [ { label: This sample, value: "arg.mark" } ]
+    fmt: amount0
+    unit: variants
+  - id: mbc-median
+    kind: metric
+    title: Median burden
+    value: "median(arg.rows, 'variants')"
+    fmt: amount0
+    tone: accent
+    caption: "${count(arg.rows, 'variants')} samples"

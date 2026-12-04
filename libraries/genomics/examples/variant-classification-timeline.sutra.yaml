@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: variant-classification-timeline-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Variant classification timeline'" }
+data:
+  hist:
+    rows:
+      - { DATE: 2024-02-10, SIGNIFICANCE: Uncertain significance, SOURCE: ClinVar, NOTE: null }
+      - { DATE: 2025-06-03, SIGNIFICANCE: Conflicting classifications, SOURCE: ClinVar, NOTE: Submitters disagree }
+      - { DATE: 2026-09-14, SIGNIFICANCE: Uncertain significance, SOURCE: ClinVar, NOTE: No new evidence }
+panels:
+  - use: genomics/variant-classification-timeline@1
+    with:
+      rows: { from: "$.hist", columns: { date: DATE, significance: SIGNIFICANCE } }

@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: association-manhattan-chart-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Association manhattan chart'" }
+data:
+  gwas:
+    rows:
+      - { CHROM: "1", CUM_POS: 120000000, NEG_LOG10_P: 2.1, VARIANT_ID: HX-100211, GENE: null }
+      - { CHROM: "1", CUM_POS: 180300000, NEG_LOG10_P: 3.4, VARIANT_ID: HX-100250, GENE: HLXA3 }
+      - { CHROM: "2", CUM_POS: 310500000, NEG_LOG10_P: 1.8, VARIANT_ID: null, GENE: null }
+      - { CHROM: "2", CUM_POS: 402100000, NEG_LOG10_P: 5.6, VARIANT_ID: HX-200117, GENE: HLXB12 }
+      - { CHROM: "3", CUM_POS: 560200000, NEG_LOG10_P: 2.9, VARIANT_ID: HX-300044, GENE: null }
+      - { CHROM: "5", CUM_POS: 830400000, NEG_LOG10_P: 4.2, VARIANT_ID: HX-500310, GENE: HLXC5 }
+      - { CHROM: "7", CUM_POS: 1262000000, NEG_LOG10_P: 8.4, VARIANT_ID: HX-004928, GENE: HLXK7 }
+      - { CHROM: "7", CUM_POS: 1262400000, NEG_LOG10_P: 7.9, VARIANT_ID: HX-004931, GENE: HLXK7 }
+      - { CHROM: "7", CUM_POS: 1263100000, NEG_LOG10_P: 6.1, VARIANT_ID: HX-004955, GENE: HLXK7 }
+      - { CHROM: "9", CUM_POS: 1390000000, NEG_LOG10_P: 3.3, VARIANT_ID: HX-900008, GENE: null }
+      - { CHROM: "12", CUM_POS: 1650000000, NEG_LOG10_P: 5.2, VARIANT_ID: HX-007120, GENE: HLXQW89 }
+      - { CHROM: "17", CUM_POS: 2050000000, NEG_LOG10_P: 2.6, VARIANT_ID: HX-170019, GENE: null }
+panels:
+  - use: genomics/association-manhattan-chart@1
+    with:
+      trait: Response
+      rows: { from: "$.gwas", columns: { chrom: CHROM, x: CUM_POS, neg_log10_p: NEG_LOG10_P } }
