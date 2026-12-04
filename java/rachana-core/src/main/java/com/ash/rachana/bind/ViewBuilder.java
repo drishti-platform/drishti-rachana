@@ -55,7 +55,43 @@ public final class ViewBuilder {
      * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
      */
     public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
-            Reading reading, String painter, com.ash.rachana.control.ArgValues args, String chrome, String overlay, String brand) {
+            Reading reading, String painter, com.ash.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked) {
+
+        /** A request with no entities the host fetched (Core fetches the panels' sources itself). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.rachana.control.ArgValues args, String chrome, String overlay, String brand) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, null);
+        }
+
+        /**
+         * The entities a host already resolved for this view (i9d host seam 2): its linked entities as stored (Core masks them for the
+         * viewer as it masks its own), the ones still on their way ({@code pending}: the binder says so) and the ones the viewer may not
+         * open ({@code refused}: never fetched, the panel says "no access"). Core fetches no source the host resolved and merges the rest
+         * of the panels' sources with these; the host's come first.
+         *
+         * @param entities the fetched entities by reference, in the host's order
+         * @param pending the references not answered within the host's budget
+         * @param refused the references the viewer may not open
+         */
+        public record Linked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
+
+            public Linked {
+                entities = entities == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(entities));
+                pending = pending == null ? Set.of() : java.util.Collections.unmodifiableSet(new LinkedHashSet<>(pending));
+                refused = refused == null ? Set.of() : java.util.Collections.unmodifiableSet(new LinkedHashSet<>(refused));
+            }
+
+            /** Whether the host resolved {@code ref} (fetched, pending or refused). */
+            public boolean holds(EntityRef ref) {
+                return entities.containsKey(ref) || pending.contains(ref) || refused.contains(ref);
+            }
+        }
+
+        /** The same request carrying the entities the host already resolved (see {@link Linked}); null: none. */
+        public Request withLinked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand,
+                    new Linked(entities, pending, refused));
+        }
 
         /** A request of language level 1.4, part A: the chrome the Sutra asks for, no overlay named, no brand. */
         public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
@@ -68,17 +104,17 @@ public final class ViewBuilder {
          * whatever the Sutra asks; null: the Sutra's.
          */
         public Request withChrome(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand, linked);
         }
 
         /** The same request naming an overlay (SPEC 2.11.5, {@code overlay=<id>}): its panels are bound with their data. */
         public Request withOverlay(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand, linked);
         }
 
         /** The same request with the name the host is branded with (SPEC 2.11.16), read as {@code brand.name}. */
         public Request withBrand(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next, linked);
         }
 
         /** A request that gives no page arguments (language level 1.4 adds them, SPEC 2.11.1). */
@@ -89,7 +125,7 @@ public final class ViewBuilder {
 
         /** The same request giving the page's arguments (SPEC 2.11.1: {@code args.<id>=<text>}). */
         public Request withArgs(com.ash.rachana.control.ArgValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand, linked);
         }
 
         /**
@@ -126,16 +162,16 @@ public final class ViewBuilder {
         }
 
         public Request withValues(ControlValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand, linked);
         }
 
         /** The same request with the state values the host kept for this reader. */
         public Request withState(StateValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand, linked);
         }
 
         public Request withAsOf(AsOf next) {
-            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked);
         }
 
         /**
@@ -143,7 +179,7 @@ public final class ViewBuilder {
          * date and instant, and the position) and {@code historical}.
          */
         public Request withReading(Reading next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand, linked);
         }
 
         /**
@@ -151,7 +187,7 @@ public final class ViewBuilder {
          * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
          */
         public Request forPainter(String contract) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand, linked);
         }
     }
 
@@ -164,8 +200,19 @@ public final class ViewBuilder {
     private final ControlResolver controls;
     private final MapSupport maps;
     private final ScreenWire wire;
+    private final BindRunner binds;
 
     public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget) {
+        this(el, formats, binder, tables, dates, budget, null);
+    }
+
+    /**
+     * As above, wired panels bound through the host's {@code wire} (i9d host seam 1): a {@link ScreenWire} the host made over the same
+     * binder and tables, with its augment hook (what the host adds to a panel's sourced entity, such as an engine's figures) and its
+     * {@link com.ash.rachana.wire.TableRows} (rows the host reads for a {@code source: { table }}). {@code budget} bounds the controls'
+     * reads and the panels' source fetches; the wire keeps its own. Null {@code wire}: Core's own, as the constructor above.
+     */
+    public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget, ScreenWire wire) {
         this.el = el;
         this.formats = formats;
         this.binder = binder;
@@ -174,7 +221,30 @@ public final class ViewBuilder {
         this.budget = budget == null ? Duration.ofSeconds(2) : budget;
         this.controls = new ControlResolver(el, dates, this.tables, this.budget);
         this.maps = new MapSupport(this.tables, el, formats, binder.limits());
-        this.wire = new ScreenWire(this.tables, binder, el, this.budget);
+        this.wire = wire != null ? wire : new ScreenWire(this.tables, binder, el, this.budget);
+        this.binds = BindRunner.SERIAL;
+    }
+
+    private ViewBuilder(ViewBuilder from, BindRunner binds) {
+        this.el = from.el;
+        this.formats = from.formats;
+        this.binder = from.binder;
+        this.tables = from.tables;
+        this.dates = from.dates;
+        this.budget = from.budget;
+        this.controls = from.controls;
+        this.maps = from.maps;
+        this.wire = from.wire;
+        this.binds = binds == null ? BindRunner.SERIAL : binds;
+    }
+
+    /**
+     * This pipeline binding a view's panels with {@code runner} (i9d host seam 3), such as {@link BindRunner#on(java.util.concurrent.Executor)}
+     * over the host's pool; the view is the same as a serial build's, panels in the Sutra's order. Null or {@link BindRunner#SERIAL}: in
+     * order on the calling thread (the default). Lazy panels and overlays are bound on the calling thread either way.
+     */
+    public ViewBuilder withBinds(BindRunner runner) {
+        return new ViewBuilder(this, runner);
     }
 
     /** The binder this pipeline binds with. */
@@ -217,11 +287,15 @@ public final class ViewBuilder {
                 r.asOf(), viewer::mayOpen);
         LocalDate today = r.asOf().businessDate() != null ? r.asOf().businessDate() : dates.today(r.asOf());
         EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand())).withToday(today);
+        Request.Linked given = r.linked();                               // i9d host seam 2: what the host already resolved
         Set<EntityRef> wanted = new LinkedHashSet<>();
         Set<EntityRef> denied = new LinkedHashSet<>();
         for (Panel p : s.panels()) {
             if (p.kind().readsData() && r.values().builds(p.id())) {
                 binder.chartSource(p, eval).ifPresent(src -> {
+                    if (given != null && given.holds(src)) {
+                        return;                                         // the host's answer stands: never fetched twice
+                    }
                     if (viewer.mayOpen(src.kind())) {
                         wanted.add(src);
                     } else {
@@ -230,8 +304,16 @@ public final class ViewBuilder {
                 });
             }
         }
+        if (given != null) {
+            denied.addAll(given.refused());
+        }
         denied.removeAll(wanted);
         Map<EntityRef, Entity> linked = wanted.isEmpty() ? Map.of() : tables.fetchAll(wanted, budget, at, new SourceFailures());
+        if (given != null && !given.entities().isEmpty()) {
+            Map<EntityRef, Entity> merged = new LinkedHashMap<>(given.entities());
+            merged.putAll(linked);
+            linked = merged;
+        }
         if (!linked.isEmpty()) {
             Map<EntityRef, Entity> masked = new LinkedHashMap<>();
             linked.forEach((ref, d) -> {
@@ -241,7 +323,8 @@ public final class ViewBuilder {
             linked = masked;
         }
         Map<String, MapSupport.Lookup> lookups = maps.resolve(s.panels(), r.values()::builds, at, viewer);
-        BindContext ctx = new BindContext(seen, r.layout(), eval, linked, Set.of(), denied, lookups, r.host(), null, s.level());
+        BindContext ctx = new BindContext(seen, r.layout(), eval, linked, given == null ? Set.of() : given.pending(), denied, lookups, r.host(), null,
+                s.level());
         ScreenWire.Screen screen = new ScreenWire.Screen(s, SutraWiring.nodes(s), ctx, eval.withRoot(raw), at, viewer, Map.of(), null);
         return new Prepared(state, resolved, eval, ctx, screen, args);
     }
@@ -273,16 +356,28 @@ public final class ViewBuilder {
         if (!missing.isEmpty()) {                                       // level 1.4 (SPEC 2.11.1): the page is not built without them
             return withContract13(needsArgs(s, pr, missing, r), r);
         }
-        List<PanelView> panels = new ArrayList<>();
+        List<PanelView> panels = binds == BindRunner.SERIAL ? new ArrayList<>() : null;
+        List<PanelView> slots = new ArrayList<>();                     // a host's runner: each panel's place, the binds filled in after
+        List<Integer> at = new ArrayList<>();
+        List<Supplier<PanelView>> work = new ArrayList<>();
         for (Panel p : s.panels()) {
             boolean wired = ScreenWire.wired(p);
             if (r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
                 if ("visible".equals(p.options().get("load")) && !r.values().named(p.id())) {     // contract 1.4: read when first on screen
-                    panels.add(binder.lazy(p, ctx));
+                    (panels != null ? panels : slots).add(binder.lazy(p, ctx));
                     continue;
                 }
-                panels.add(wired ? wire.bind(screen, p) : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
+                if (panels != null) {
+                    panels.add(wired ? wire.bind(screen, p) : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
+                } else {
+                    at.add(slots.size());
+                    slots.add(null);
+                    work.add(wired ? () -> wire.bind(screen, p) : () -> wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
+                }
             }
+        }
+        if (panels == null) {
+            panels = runBinds(s, work, slots, at);
         }
         List<Cell> strip = new ArrayList<>();
         for (StripItem i : s.strip()) {
@@ -319,6 +414,42 @@ public final class ViewBuilder {
             }
         }
         return withContract13(view, r);
+    }
+
+    /**
+     * The binds of {@code work} through the host's runner, each carrying what a bind reads from the building thread (the Sutra's
+     * declarations, in a scope of its own; the mask notes, handed back to this thread), placed into {@code slots} at {@code at}.
+     */
+    private List<PanelView> runBinds(Sutra s, List<Supplier<PanelView>> work, List<PanelView> slots, List<Integer> at) {
+        if (work.isEmpty()) {
+            return slots;
+        }
+        List<boolean[]> notes = new ArrayList<>(work.size());
+        List<Supplier<PanelView>> carried = new ArrayList<>(work.size());
+        for (Supplier<PanelView> w : work) {
+            boolean[] noted = new boolean[1];
+            notes.add(noted);
+            carried.add(() -> com.ash.rachana.el.Declarations.within(s.declarations(), () -> {
+                boolean[] outer = MaskUse.begin();
+                try {
+                    return w.get();
+                } finally {
+                    noted[0] = MaskUse.end(outer);
+                }
+            }));
+        }
+        List<PanelView> done = binds.run(carried);
+        if (done == null || done.size() != work.size()) {
+            throw new IllegalStateException("the bind runner answered " + (done == null ? "nothing" : done.size() + " panels") + " for " + work.size()
+                    + " binds");
+        }
+        for (int i = 0; i < done.size(); i++) {
+            slots.set(at.get(i), done.get(i));
+            if (notes.get(i)[0]) {
+                MaskUse.note();
+            }
+        }
+        return slots;
     }
 
     /**

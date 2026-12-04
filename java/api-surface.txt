@@ -307,6 +307,7 @@
 [experimental] class public abstract @interface com.ash.rachana.view.Include
 [experimental] class public abstract interface com.ash.rachana.agg.Aggregate<S>
 [experimental] class public abstract interface com.ash.rachana.api.NodeFactory
+[experimental] class public abstract interface com.ash.rachana.bind.BindRunner
 [experimental] class public abstract interface com.ash.rachana.bind.ImageResolver
 [experimental] class public abstract interface com.ash.rachana.bind.LinkResolver
 [experimental] class public abstract interface com.ash.rachana.bind.Masker
@@ -594,6 +595,7 @@
 [experimental] class public static final record com.ash.rachana.bind.PivotEngine$Field
 [experimental] class public static final record com.ash.rachana.bind.TableProvider$Freshness
 [experimental] class public static final record com.ash.rachana.bind.ViewBuilder$Request
+[experimental] class public static final record com.ash.rachana.bind.ViewBuilder$Request$Linked
 [experimental] class public static final record com.ash.rachana.bind.ViewBuilder$Request$Reading
 [experimental] class public static final record com.ash.rachana.control.ControlResolver$Resolved
 [experimental] class public static final record com.ash.rachana.control.Fire$Result
@@ -1233,6 +1235,9 @@
 [experimental] com.ash.rachana.bind.BindHooks :: public java.util.function.UnaryOperator<java.lang.String> com.ash.rachana.bind.BindHooks.labels()
 [experimental] com.ash.rachana.bind.BindHooks :: public static com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.core()
 [experimental] com.ash.rachana.bind.BindHooks :: public static java.lang.String com.ash.rachana.bind.BindHooks.plainLabel(java.lang.String)
+[experimental] com.ash.rachana.bind.BindRunner :: public abstract java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.bind.BindRunner.run(java.util.List<java.util.function.Supplier<com.ash.rachana.view.ViewModel$PanelView>>)
+[experimental] com.ash.rachana.bind.BindRunner :: public static com.ash.rachana.bind.BindRunner com.ash.rachana.bind.BindRunner.on(java.util.concurrent.Executor)
+[experimental] com.ash.rachana.bind.BindRunner :: public static final com.ash.rachana.bind.BindRunner com.ash.rachana.bind.BindRunner.SERIAL
 [experimental] com.ash.rachana.bind.Binder :: public boolean com.ash.rachana.bind.Binder.shown(com.ash.rachana.model.Panel,com.ash.rachana.el.EvalContext)
 [experimental] com.ash.rachana.bind.Binder :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.Binder.hooks()
 [experimental] com.ash.rachana.bind.Binder :: public com.ash.rachana.bind.Binder(com.ash.rachana.el.ElCompiler,com.ash.rachana.format.Formats)
@@ -1390,7 +1395,9 @@
 [experimental] com.ash.rachana.bind.TableProvider$Freshness :: public java.time.Duration com.ash.rachana.bind.TableProvider$Freshness.staleAfter()
 [experimental] com.ash.rachana.bind.TableProvider$Freshness :: public java.time.Instant com.ash.rachana.bind.TableProvider$Freshness.lastUpdate()
 [experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.bind.Binder com.ash.rachana.bind.ViewBuilder.binder()
+[experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.bind.ViewBuilder com.ash.rachana.bind.ViewBuilder.withBinds(com.ash.rachana.bind.BindRunner)
 [experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.bind.ViewBuilder(com.ash.rachana.el.ElCompiler,com.ash.rachana.format.Formats,com.ash.rachana.bind.Binder,com.ash.rachana.bind.TableProvider,com.ash.rachana.control.BusinessDays,java.time.Duration)
+[experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.bind.ViewBuilder(com.ash.rachana.el.ElCompiler,com.ash.rachana.format.Formats,com.ash.rachana.bind.Binder,com.ash.rachana.bind.TableProvider,com.ash.rachana.control.BusinessDays,java.time.Duration,com.ash.rachana.wire.ScreenWire)
 [experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.view.ViewModel com.ash.rachana.bind.ViewBuilder.build(com.ash.rachana.bind.ViewBuilder$Request)
 [experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.wire.ScreenWire com.ash.rachana.bind.ViewBuilder.wire()
 [experimental] com.ash.rachana.bind.ViewBuilder :: public com.ash.rachana.wire.ScreenWire$Screen com.ash.rachana.bind.ViewBuilder.screen(com.ash.rachana.bind.ViewBuilder$Request)
@@ -1405,16 +1412,19 @@
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withAsOf(com.ash.rachana.bind.AsOf)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withBrand(java.lang.String)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withChrome(java.lang.String)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withLinked(java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Set<com.ash.rachana.bind.EntityRef>)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withOverlay(java.lang.String)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withReading(com.ash.rachana.bind.ViewBuilder$Request$Reading)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withState(com.ash.rachana.control.StateValues)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withValues(com.ash.rachana.control.ControlValues)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request$Linked com.ash.rachana.bind.ViewBuilder$Request.linked()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request$Reading com.ash.rachana.bind.ViewBuilder$Request.reading()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String,com.ash.rachana.control.ArgValues)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String,com.ash.rachana.control.ArgValues,java.lang.String,java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String,com.ash.rachana.control.ArgValues,java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.bind.ViewBuilder$Request$Linked)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.ArgValues com.ash.rachana.bind.ViewBuilder$Request.args()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.ControlValues com.ash.rachana.bind.ViewBuilder$Request.values()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.StateValues com.ash.rachana.bind.ViewBuilder$Request.state()
@@ -1428,6 +1438,14 @@
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public java.lang.String com.ash.rachana.bind.ViewBuilder$Request.overlay()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public java.lang.String com.ash.rachana.bind.ViewBuilder$Request.painter()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public static com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.of(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public boolean com.ash.rachana.bind.ViewBuilder$Request$Linked.holds(com.ash.rachana.bind.EntityRef)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public com.ash.rachana.bind.ViewBuilder$Request$Linked(java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Set<com.ash.rachana.bind.EntityRef>)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public final boolean com.ash.rachana.bind.ViewBuilder$Request$Linked.equals(java.lang.Object)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public final int com.ash.rachana.bind.ViewBuilder$Request$Linked.hashCode()
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public final java.lang.String com.ash.rachana.bind.ViewBuilder$Request$Linked.toString()
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity> com.ash.rachana.bind.ViewBuilder$Request$Linked.entities()
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public java.util.Set<com.ash.rachana.bind.EntityRef> com.ash.rachana.bind.ViewBuilder$Request$Linked.pending()
+[experimental] com.ash.rachana.bind.ViewBuilder$Request$Linked :: public java.util.Set<com.ash.rachana.bind.EntityRef> com.ash.rachana.bind.ViewBuilder$Request$Linked.refused()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request$Reading :: public boolean com.ash.rachana.bind.ViewBuilder$Request$Reading.historical()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request$Reading :: public com.ash.rachana.bind.ViewBuilder$Request$Reading(java.lang.String,boolean)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request$Reading :: public final boolean com.ash.rachana.bind.ViewBuilder$Request$Reading.equals(java.lang.Object)
