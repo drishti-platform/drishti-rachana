@@ -111,7 +111,7 @@ public final class DataPlan {
                         local.add(local(p.id(), w, "the table has other readers"));
                     }
                 }
-                if (!sole || !plainColumns(p, columns)) {
+                if (!sole || !plainColumns(p, columns) || !new RowReads(el, columns).add(p)) {
                     allColumns = true;
                 }
             }
