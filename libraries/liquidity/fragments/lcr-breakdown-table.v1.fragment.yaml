@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: lcr-breakdown-table
+version: 1
+doc:
+  summary: What a liquidity ratio is made of - buffer and flows by section and category, with amount, weight and weighted amount.
+  description: >-
+    One row per line of the ratio: the section it belongs to (HQLA, outflows, inflows, or available and required stable
+    funding), the category, the unweighted amount, the haircut or run-off rate and the weighted amount, all supplied.
+    Rows are grouped by section and a section's weighted amounts are added up in its subtotal; caps and floors of the
+    regulation are never recomputed here, so a supplied figure is shown as it is.
+  category: ratios
+  tags: [liquidity, lcr, nsfr, breakdown]
+  use-when:
+    - "The lines behind a liquidity ratio are read: buffer by level, outflows and inflows by category, with weights."
+    - "Example question: Which outflows weigh the most in the LCR? Show the HQLA buffer by level. What makes up required stable funding?"
+  avoid-when:
+    - "The ratio itself against its floor: use liquidity/liquidity-ratio-tiles."
+    - "Where funding comes from, by provider: use liquidity/funding-sources-table."
+  data:
+    table: rows
+    in-words: "One row per line: section, category, unweighted amount, weight (a share) and the weighted amount."
+    sample-row: { section: Outflows, category: Retail deposits, amount: 400000000, weight: 0.05, weighted: 20000000 }
+  aggregates:
+    - { function: sum, of: rows.weighted, in-words: "a section's subtotal adds the weighted amounts of its lines; weights are never added" }
+    - { function: sum, of: rows.amount, in-words: "a section's subtotal adds the unweighted amounts of its lines" }
+  example: { use: liquidity/lcr-breakdown-table@1, with: { rows: { from: "$.lines", columns: { section: SECTION, category: CATEGORY, amount: AMT, weight: WEIGHT, weighted: WEIGHTED_AMT } } } }
+  see-also: [liquidity/liquidity-ratio-tiles, liquidity/funding-sources-table, finance/cashflow-ladder]
+  keywords: [lcr breakdown, hqla, outflows, inflows, run-off, haircut, available stable funding, required stable funding, weighted amount, buffer composition]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per line of the ratio
+    columns:
+      section:  { type: text,   doc: "The section: HQLA, Outflows or Inflows, or ASF or RSF" }
+      category: { type: text,   doc: "The line's category, such as Level 1 assets or Retail deposits" }
+      amount:   { type: number, doc: "The unweighted amount" }
+      weight:   { type: number, doc: "The haircut or run-off rate, as a share" }
+      weighted: { type: number, doc: "The weighted amount, as supplied" }
+  title:       { type: text,   default: Ratio breakdown, doc: The panel's title }
+  ratio-label: { type: text,   default: LCR, doc: "The ratio the lines build, written in the title" }
+  fmt:         { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: lines
+    kind: grid
+    title: "${arg.ratio-label}: ${arg.title}"
+    rows: "map(arg.rows, {section: @.section, category: @.category, amount: @.amount, weight: @.weight, weighted: @.weighted})"
+    group: [section]
+    search: false
+    sort: [weighted desc]
+    columns:
+      - { label: Section, bind: "@.section" }
+      - { label: Category, bind: "@.category" }
+      - { label: Amount, bind: "@.amount", fmt: "%{fmt}", total: true }
+      - { label: Weight, bind: "@.weight", fmt: pct0 }
+      - { label: Weighted amount, bind: "@.weighted", fmt: "%{fmt}", total: true }

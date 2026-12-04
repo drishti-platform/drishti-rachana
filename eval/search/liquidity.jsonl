@@ -1,0 +1,13 @@
+{"question": "Do we meet the LCR and NSFR, and with how much buffer?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-ratio-tiles"}
+{"question": "Do we meet the LCR?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-ratio-tiles"}
+{"question": "What is our NSFR and the buffer over 100%?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-ratio-tiles"}
+{"question": "Liquidity ratios by currency", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-ratio-tiles"}
+{"question": "What makes up the LCR: which outflows weigh the most?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/lcr-breakdown-table"}
+{"question": "Which outflows weigh the most in the LCR?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/lcr-breakdown-table"}
+{"question": "Show the HQLA buffer by level", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/lcr-breakdown-table"}
+{"question": "What makes up required stable funding?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/lcr-breakdown-table"}
+{"question": "Where are the funding gaps over the next twelve months?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-gap-ladder", "first": true}
+{"question": "Show the maturity ladder", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-gap-ladder"}
+{"question": "When does the cumulative gap turn negative?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-gap-ladder"}
+{"question": "How many days do we survive under the combined stress?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/survival-horizon-chart", "first": true}
+{"question": "Liquidity stress test by scenario", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/survival-horizon-chart"}
