@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: page-state-example
+version: 1
+libraries: [core@1]
+title: { id: "'Page state'" }
+panels:
+  - use: core/page-state@1
+    with:
+      is: denied
+      heading: You cannot open this page
+      text: The owner has not shared it with you.
+      code: E403
+      hint: Ask the owner for access.
+      links: [ { label: Home, link: { route: home } } ]

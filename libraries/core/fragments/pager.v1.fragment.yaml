@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: pager
+version: 1
+doc:
+  summary: Previous and next links for a long list, as route links that change the page argument.
+  description: >-
+    The page declares an integer argument named page (args: page: { type: integer, default: 1, min: 1 }) and reads it to cut
+    its rows; the pager shows "Page 2 of 5" with Previous and Next links to this page with the argument changed. The host
+    builds the addresses, so the page number lives in the address and a reader can share or return to it. Nothing is shown
+    when there is one page.
+  category: tables
+  tags: [paging, pages, navigation, next, previous]
+  use-when:
+    - "A long list is cut into pages that the address carries (page=2), under or over the list."
+  avoid-when:
+    - "A table that scrolls and searches by itself is enough: use core/data-table."
+    - "Choosing a section of the site: use core/nav-tiles."
+  data:
+    in-words: "The current page number and how many pages there are; no table."
+    sample-row: { page: 2, pages: 5 }
+  example: { use: core/pager@1, with: { page: 2, pages: 5 } }
+  see-also: [core/data-table, core/nav-tiles]
+  keywords: [pager, paging, pagination, next page, previous page, page number]
+params:
+  page:     { type: integer, required: true, min: 1, doc: "The current page, from 1" }
+  pages:    { type: integer, required: true, min: 0, doc: "How many pages there are" }
+  previous: { type: text, default: Previous, doc: "The words of the link to the page before" }
+  next:     { type: text, default: Next, doc: "The words of the link to the page after" }
+  label:    { type: text, default: Page, doc: "The word before the numbers: Page 2 of 5" }
+  when:     { type: boolean, optional: true, doc: "A condition: the pager is left out where it is false" }
+  id:       { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written; <as>-pager when not given" }
+panels:
+  - id: first
+    kind: alert
+    is: info
+    text: "${arg.label} ${arg.page} of ${arg.pages}"
+    when: "arg.pages > 1 && arg.page <= 1 && coalesce(arg.when, true)"
+    links:
+      - { label: "${arg.next}", link: { args: { page: "arg.page + 1" } } }
+  - id: middle
+    kind: alert
+    is: info
+    text: "${arg.label} ${arg.page} of ${arg.pages}"
+    when: "arg.page > 1 && arg.page < arg.pages && coalesce(arg.when, true)"
+    links:
+      - { label: "${arg.previous}", link: { args: { page: "arg.page - 1" } } }
+      - { label: "${arg.next}", link: { args: { page: "arg.page + 1" } } }
+  - id: last
+    kind: alert
+    is: info
+    text: "${arg.label} ${arg.page} of ${arg.pages}"
+    when: "arg.pages > 1 && arg.page >= arg.pages && coalesce(arg.when, true)"
+    links:
+      - { label: "${arg.previous}", link: { args: { page: "arg.page - 1" } } }

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: article-example
+version: 1
+libraries: [core@1]
+title: { id: "'Article'" }
+panels:
+  - use: core/article@1
+    with:
+      title: Loading a file
+      text: "# Loading a file\n\nDrop the file on **Load**. See [the formats](route:help.article?name=formats).\n\n## Formats\n\n| Format | Read |\n|---|---|\n| JSONL | yes |\n| CSV | yes |\n\n## Checking\n\nOpen the table and count the rows."

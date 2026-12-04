@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: article
+version: 1
+doc:
+  summary: A document written in Markdown, with a table of contents of its headings.
+  description: >-
+    Give the Markdown text (headings, paragraphs, lists, tables, code, links, images by handle). The server parses it into
+    blocks; no HTML is ever passed on, and a link may name a page of the host (route:name?arg=value). The contents list
+    follows the headings. Use it for help pages, guides and long notes.
+  category: records
+  tags: [document, help, article, prose, markdown]
+  use-when:
+    - "A help page, a guide, a policy text or any long note is written in Markdown and read top to bottom."
+    - "The page needs a table of contents of its headings."
+  avoid-when:
+    - "One short line beside a chart: use core/note."
+    - "The text is a condition across a screen: use core/alert-banner."
+  data:
+    in-words: "One Markdown text; no table."
+    sample-row: { text: "# Title" }
+  example: { use: core/article@1, with: { text: "# Loading a file\n\nDrop the file on **Load**.\n\n## Formats\n\n- JSONL\n- CSV" } }
+  see-also: [core/note, core/page-state, core/nav-tiles]
+  keywords: [help, guide, document, markdown, manual, documentation, text page]
+params:
+  text:  { type: text, required: true, dynamic: true, doc: "The document in Markdown" }
+  toc:   { type: boolean, default: true, doc: "Whether a table of contents of the headings is shown" }
+  level: { type: integer, default: 2, min: 1, max: 4, doc: "The heading level a single # is drawn at" }
+  title: { type: text, default: "", doc: "The panel's title" }
+  when:  { type: boolean, optional: true, doc: "A condition: the article is left out where it is false" }
+  span:  { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  id:    { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written; <as>-article when not given" }
+panels:
+  - id: article
+    kind: prose
+    text: "${arg.text}"
+    toc: arg.toc
+    level: arg.level
+    title: arg.title
+    when: arg.when
+    span: arg.span

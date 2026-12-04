@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: record-list-example
+version: 1
+libraries: [core@1]
+title: { id: "'Record list'" }
+state:
+  picked: { type: text }
+data:
+  users:
+    rows:
+      - { id: u1, name: Asha Rao, email: asha@example.org, status: active }
+      - { id: u2, name: Ben Cole, email: ben@example.org, status: disabled }
+panels:
+  - use: core/record-list@1
+    with:
+      rows: $.users
+      title: Users
+      columns:
+        - { label: User, bind: "@.name", sub: "${@.email}" }
+        - { label: Status, bind: "@.status", tone: status }
+      actions:
+        - { id: edit, label: Edit, icon: pencil, do: [ { set: { state: picked, to: "@.id" } } ] }
+        - { id: disable, label: Disable, tone: bad, confirm: "Disable ${@.name}?", when: "@.status == 'active'", do: [ { set: { state: picked, to: "@.id" } } ] }

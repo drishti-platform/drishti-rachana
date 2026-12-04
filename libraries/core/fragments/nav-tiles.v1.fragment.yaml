@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: nav-tiles
+version: 1
+doc:
+  summary: A set of link tiles, each a title, a line of words and a link to a page; for landing and hub pages.
+  description: >-
+    Give the tiles as a list of title, text and route (map(...) over your own rows). The route is a page of the host as a route
+    address: admin.users, or help.article?name=formats. One tile is made per item, in order; the host builds each address.
+    Use it where a page's job is to send the reader somewhere else.
+  category: records
+  tags: [navigation, tiles, links, landing, hub]
+  use-when:
+    - "A landing or hub page lists where to go next, each with a title and a line of words."
+    - "A help index or an admin home links to its sections."
+  avoid-when:
+    - "The tiles show figures: use core/tile-grid."
+    - "Moving between pages of one long list: use core/pager."
+  data:
+    in-words: "A list of tiles, each a title, a line of words and the route it leads to."
+    sample-row: { title: Users, text: Add and remove people, route: admin.users }
+  example: { use: core/nav-tiles@1, with: { title: Sections, tiles: "map($.sections, {title: @.title, text: @.text, route: @.route})" } }
+  see-also: [core/tile-grid, core/pager, core/article]
+  keywords: [navigation, hub, landing, menu, sections, links, home page]
+params:
+  tiles:  { type: "list<record{title: text, text: text, route: text}>", required: true, min: 1, max: 200, doc: "One tile per item, in order: { title, text, route }; route is a page of the host as a route address (admin.users, help.article?name=formats)" }
+  title:  { type: text, default: Go to, doc: The group's title }
+  layout: { type: enum, options: [stack, columns, grid], default: columns, doc: How the tiles sit }
+  limit:  { type: integer, default: 50, min: 1, max: 200, doc: The most tiles drawn }
+  open:   { type: text, default: Open, doc: The words of each tile's link }
+  when:   { type: boolean, optional: true, doc: "A condition: the tiles are left out where it is false" }
+  span:   { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  id:     { type: id, optional: true, panel-id: true, doc: "The group's own id, exactly as written; <as>-tiles when not given" }
+panels:
+  - id: tiles
+    kind: group
+    title: arg.title
+    each: arg.tiles
+    groupTitle: "${@.title}"
+    layout: "%{layout}"
+    limit: arg.limit
+    when: arg.when
+    span: arg.span
+    panels:
+      - id: tile
+        kind: prose
+        text: "${@.text}\n\n${'[' + arg.open + '](route:' + @.route + ')'}"

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: nav-tiles-example
+version: 1
+libraries: [core@1]
+title: { id: "'Nav tiles'" }
+data:
+  sections:
+    rows:
+      - { title: Users, text: Add and remove people, route: admin.users }
+      - { title: Formats, text: What can be loaded, route: "help.article?name=formats" }
+      - { title: Settings, text: How the system behaves, route: admin.settings }
+panels:
+  - use: core/nav-tiles@1
+    with:
+      tiles: "map($.sections, {title: @.title, text: @.text, route: @.route})"
+      title: Where to next

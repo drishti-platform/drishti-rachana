@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: pager-example
+version: 1
+libraries: [core@1]
+title: { id: "'Pager'" }
+args:
+  page: { type: integer, default: 2, min: 1 }
+data:
+  items:
+    rows: [ { name: a }, { name: b }, { name: c } ]
+panels:
+  - { id: items, kind: table, rows: "$.items", columns: [ { label: Name, bind: "@.name" } ] }
+  - use: core/pager@1
+    with: { page: args.page, pages: 5 }

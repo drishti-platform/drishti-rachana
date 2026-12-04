@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: record-list
+version: 1
+doc:
+  summary: A list of records with status chips, a second line under a cell and an action on each row (edit, disable, revoke).
+  description: >-
+    Give the rows and the columns. A column may carry a second, quieter line (sub: "${@.email}") and a status chip
+    (tone: status); the row actions are the buttons at the end of each row, each with a label, an icon, a tone, a question to
+    confirm and a condition per row. A click hands the row's effects to the host. For a plain list without row actions use
+    core/data-table.
+  category: records
+  tags: [records, list, row-actions, admin, status]
+  use-when:
+    - "A list of records (users, tokens, keys, jobs, shares) where each row has its own actions and a status."
+    - "A cell needs a second line (an e-mail under a name, a date under a status)."
+  avoid-when:
+    - "No row has an action: use core/data-table."
+    - "The rows form a hierarchy: use core/tree-table."
+  data:
+    table: rows
+    in-words: "Any rows; you name the columns, each a label and an expression over the row, and the actions of a row."
+    sample-row: { id: u1, name: Asha, email: asha@example.org, status: active }
+  example: { use: core/record-list@1, with: { rows: "$.users", columns: [{ label: User, bind: "@.name", sub: "${@.email}" }, { label: Status, bind: "@.status", tone: status }], actions: [{ id: edit, label: Edit, icon: pencil, do: [{ set: { state: picked, to: "@.id" } }] }] } }
+  see-also: [core/data-table, core/tree-table, core/entry-form]
+  keywords: [users, tokens, list, actions, edit, disable, revoke, chips, status, admin]
+params:
+  rows:
+    type: table
+    required: true
+    doc: The records
+    key: optional
+    columns:
+      key: { type: text, optional: true, doc: "A key column, when the rows have one" }
+  columns:     { type: columns, required: true, doc: "The columns: label, bind over a row as @.name, fmt, tone (status for a chip), link, sub (a second line, a template over the row)" }
+  actions:     { type: emits, required: true, doc: "The row actions, at most 6, as a panel writes row-actions: [{ id, label, icon, tone, confirm, requires, when, do: [effects] }]; label and confirm are templates over the row, when an expression over it" }
+  title:       { type: text, default: Records, doc: The panel's title }
+  search:      { type: boolean, default: true, doc: Whether the reader can search the rows }
+  limit:       { type: integer, default: 200, min: 1, max: 5000, doc: The most rows drawn }
+  empty:       { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+  when:        { type: boolean, optional: true, doc: "A condition: the list is left out where it is false" }
+  span:        { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  where:       { type: "fn(record{}) -> boolean", optional: true, doc: "A condition each row must meet to be shown: lambda r: r.status != 'closed'" }
+  emits:       { type: emits, optional: true, doc: "The events a click on a row raises, written as a panel writes them" }
+  phone:       { type: phone, optional: true, doc: "How the list shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort }" }
+  id:          { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written; <as>-list when not given" }
+panels:
+  - id: list
+    kind: table
+    title: arg.title
+    rows: arg.rows
+    columns: "%{columns}"
+    row-actions: "%{actions}"
+    search: arg.search
+    limit: arg.limit
+    empty: arg.empty
+    when: arg.when
+    span: arg.span
+    where: "arg.where(@)"
+    emits: "%{emits}"
+    phone: "%{phone}"

@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: page-state
+version: 1
+doc:
+  summary: "A whole page that is a state: not found, access denied, module off, needs data, needs arguments, under construction."
+  description: >-
+    One alert across the page: the state word picks the tone (the compiler decides it, no painter does), then a heading, the
+    words, a code the host owns, a hint on what to do next and up to four links. Use it as the whole body of a page that
+    cannot show its content. A panel that has no rows is not a page state: the panel has its own empty and error states.
+  category: states
+  tags: [state, page, not-found, denied, empty, error]
+  use-when:
+    - "A whole page cannot be shown: the thing asked for does not exist, the reader may not see it, a module is off, the data is not loaded yet, a needed argument is missing, or the page is not built yet."
+    - "A page needs to say what happened, what to do next and where to go instead."
+  avoid-when:
+    - "One condition across a working screen needs a line of attention: use core/alert-banner."
+    - "A single panel has no rows: the panel's own empty state says so."
+  data:
+    in-words: "A state word and the words to show; no table."
+    sample-row: { is: not-found, text: Text }
+  example: { use: core/page-state@1, with: { is: not-found, heading: Page not found, text: The page you asked for does not exist or has moved., code: E404 } }
+  see-also: [core/alert-banner, core/note]
+  keywords: [not found, denied, forbidden, module off, unavailable, needs data, under construction, empty page, error page]
+params:
+  is:      { type: enum, options: [not-found, denied, unavailable, needs-data, needs-args, not-yet, soon, error, info], required: true, doc: "Which state: not-found, denied, unavailable (module off), needs-data, needs-args, not-yet, soon (under construction), error or info; it sets the tone" }
+  text:    { type: text, required: true, doc: "The words that say what happened" }
+  heading: { type: text, default: "", dynamic: true, doc: "The heading; none when not given" }
+  code:    { type: text, optional: true, doc: "A code the host owns, shown as written (for support to quote)" }
+  hint:    { type: text, default: "", dynamic: true, doc: "What the reader can do next" }
+  links:   { type: emits, default: [], doc: "Up to four links, each { label, link: { route: home } } or { label, link: { route: x, args: { id: \"'7'\" } } } (route links, SPEC 2.11.8)" }
+  id:      { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written; <as>-state when not given" }
+panels:
+  - id: state
+    kind: alert
+    is: "%{is}"
+    heading: "${arg.heading}"
+    text: "${arg.text}"
+    code: arg.code
+    hint: "${arg.hint}"
+    links: "%{links}"

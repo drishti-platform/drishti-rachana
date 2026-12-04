@@ -1,9 +1,9 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. -->
 ---
 library: core
-version: 1.4.1
+version: 1.5.0
 summary: Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
-fragments: 41
+fragments: 46
 language: "1.3"
 licence: proprietary (see LICENSE)
 ---
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
 
-41 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+46 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Figures
 
@@ -103,6 +103,22 @@ Example: `examples/tile-grid.sutra.yaml`.
 
 ## Records
 
+### `core/article@1`
+
+A document written in Markdown, with a table of contents of its headings.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `text` | text | required. The document in Markdown |
+| `toc` | boolean | default True. Whether a table of contents of the headings is shown |
+| `level` | integer | default 2. The heading level a single # is drawn at |
+| `title` | text | default ''. The panel's title |
+| `when` | boolean | optional. A condition: the article is left out where it is false |
+| `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
+| `id` | id | optional. The panel's own id, exactly as written; <as>-article when not given |
+
+Example: `examples/article.sutra.yaml`.
+
 ### `core/field-list@1`
 
 The facts of one record as label and value.
@@ -114,6 +130,23 @@ The facts of one record as label and value.
 | `title` | text | default 'Facts'. The panel's title |
 
 Example: `examples/field-list.sutra.yaml`.
+
+### `core/nav-tiles@1`
+
+A set of link tiles, each a title, a line of words and a link to a page; for landing and hub pages.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `tiles` | list<record{title: text, text: text, route: text}> | required. One tile per item, in order: { title, text, route }; route is a page of the host as a route address (admin.users, help.article?name=formats) |
+| `title` | text | default 'Go to'. The group's title |
+| `layout` | enum | default 'columns'. How the tiles sit |
+| `limit` | integer | default 50. The most tiles drawn |
+| `open` | text | default 'Open'. The words of each tile's link |
+| `when` | boolean | optional. A condition: the tiles are left out where it is false |
+| `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
+| `id` | id | optional. The group's own id, exactly as written; <as>-tiles when not given |
+
+Example: `examples/nav-tiles.sutra.yaml`.
 
 ### `core/note@1`
 
@@ -144,6 +177,28 @@ A record as a card, with its name, a line under it, chosen facts and a status; t
 Slots: `footer`
 
 Example: `examples/record-card.sutra.yaml`.
+
+### `core/record-list@1`
+
+A list of records with status chips, a second line under a cell and an action on each row (edit, disable, revoke).
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(key) | required. The records |
+| `columns` | columns | required. The columns: label, bind over a row as @.name, fmt, tone (status for a chip), link, sub (a second line, a template over the row) |
+| `actions` | emits | required. The row actions, at most 6, as a panel writes row-actions: [{ id, label, icon, tone, confirm, requires, when, do: [effects] }]; label and confirm are templates over the row, when an expression over it |
+| `title` | text | default 'Records'. The panel's title |
+| `search` | boolean | default True. Whether the reader can search the rows |
+| `limit` | integer | default 200. The most rows drawn |
+| `empty` | text | optional. The words shown when there are no rows; the panel's own default when not given |
+| `when` | boolean | optional. A condition: the list is left out where it is false |
+| `span` | integer | optional. The width in grid columns (1 to 12) on a wide screen |
+| `where` | fn(record{}) -> boolean | optional. A condition each row must meet to be shown: lambda r: r.status != 'closed' |
+| `emits` | emits | optional. The events a click on a row raises, written as a panel writes them |
+| `phone` | phone | optional. How the list shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort } |
+| `id` | id | optional. The panel's own id, exactly as written; <as>-list when not given |
+
+Example: `examples/record-list.sutra.yaml`.
 
 ### `core/source-note@1`
 
@@ -298,6 +353,22 @@ A list as a table - a name and two measures, the first totalled, the second tone
 | `second-fmt` | format | default 'signed2'. How the second measure is written |
 
 Example: `examples/measure-table.sutra.yaml`.
+
+### `core/pager@1`
+
+Previous and next links for a long list, as route links that change the page argument.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `page` | integer | required. The current page, from 1 |
+| `pages` | integer | required. How many pages there are |
+| `previous` | text | default 'Previous'. The words of the link to the page before |
+| `next` | text | default 'Next'. The words of the link to the page after |
+| `label` | text | default 'Page'. The word before the numbers: Page 2 of 5 |
+| `when` | boolean | optional. A condition: the pager is left out where it is false |
+| `id` | id | optional. The panel's own id, exactly as written; <as>-pager when not given |
+
+Example: `examples/pager.sutra.yaml`.
 
 ### `core/pivot-table@1`
 
@@ -561,6 +632,22 @@ How old the data is, and whether it is older than it should be.
 | `label` | text | default 'As of'. What the date is called |
 
 Example: `examples/freshness-badge.sutra.yaml`.
+
+### `core/page-state@1`
+
+A whole page that is a state: not found, access denied, module off, needs data, needs arguments, under construction.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `is` | enum | required. Which state: not-found, denied, unavailable (module off), needs-data, needs-args, not-yet, soon (under construction), error or info; it sets the tone |
+| `text` | text | required. The words that say what happened |
+| `heading` | text | default ''. The heading; none when not given |
+| `code` | text | optional. A code the host owns, shown as written (for support to quote) |
+| `hint` | text | default ''. What the reader can do next |
+| `links` | emits | default []. Up to four links, each { label, link: { route: home } } or { label, link: { route: x, args: { id: "'7'" } } } (route links, SPEC 2.11.8) |
+| `id` | id | optional. The panel's own id, exactly as written; <as>-state when not given |
+
+Example: `examples/page-state.sutra.yaml`.
 
 ## History and comparison
 
