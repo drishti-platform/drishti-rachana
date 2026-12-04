@@ -147,6 +147,18 @@
           "description": "the page's arguments in declared order (SPEC 2.11.1); left out when the Sutra declares none (contract 1.5)",
           "x-since": "1.5"
         },
+        "page": {
+          "$ref": "#/$defs/PageView",
+          "x-since": "1.5"
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OverlayView"
+          },
+          "description": "the dialogs and drawers (SPEC 2.11.5), in declared order; left out of a print or historical view",
+          "x-since": "1.5"
+        },
         "pageState": {
           "$ref": "#/$defs/Alert",
           "description": "a whole-page state standing for the body (SPEC 2.11.6): the compiler's needs-args or a host's fact; panels is then [] (contract 1.5)",
@@ -1808,6 +1820,9 @@
         },
         {
           "$ref": "#/$defs/Alert"
+        },
+        {
+          "$ref": "#/$defs/HostPanel"
         }
       ]
     },
@@ -1890,7 +1905,8 @@
             "group",
             "prose",
             "image",
-            "alert"
+            "alert",
+            "host"
           ],
           "description": "panel kind: one of the grammar's kinds; decides which record data carries"
         },
@@ -2975,6 +2991,32 @@
                 "anyOf": [
                   {
                     "$ref": "#/$defs/Alert"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "host"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/HostPanel"
                   },
                   {
                     "type": "null"
@@ -5090,7 +5132,9 @@
             "toggle",
             "clear",
             "notify",
-            "host"
+            "host",
+            "open",
+            "close"
           ]
         },
         "state": {
@@ -5132,6 +5176,11 @@
           },
           "description": "host (submit, cancel): arguments filled in when the trigger fires, name to the submitted field (as event) (contract 1.2)",
           "x-since": "1.2"
+        },
+        "overlay": {
+          "type": "string",
+          "description": "open, close: the overlay (SPEC 2.11.5); close without it closes the one on top (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -5190,6 +5239,14 @@
           "description": "an icon by name from the icon set (SPEC 2.11.7); a painter without the name draws none; the label stays the action's name (contract 1.5)",
           "x-since": "1.5"
         },
+        "menu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionView"
+          },
+          "description": "a head tool that is a menu (page.tools, SPEC 2.11.2): its actions; the entry has no effects of its own (contract 1.5)",
+          "x-since": "1.5"
+        },
         "tone": {
           "enum": [
             "ok",
@@ -5217,6 +5274,11 @@
           "type": "boolean",
           "description": "true: the action acts on the panel's selection (select: multi) and its request carries the selected row keys as keys; written only when true (contract 1.4)",
           "x-since": "1.4"
+        },
+        "disabled": {
+          "type": "string",
+          "description": "the words why the reader may not use the action: the host's answer to its requires (SPEC 2.11.15); its effects are then []; left out of an action the reader may use (contract 1.5)",
+          "x-since": "1.5"
         },
         "effects": {
           "type": "array",
@@ -5500,9 +5562,20 @@
             "muted",
             "ok",
             "warn",
-            "bad"
+            "bad",
+            "accent"
           ],
-          "description": "muted (the default), ok, warn or bad"
+          "description": "muted (the default), ok, warn or bad; a page's notice also accent (contract 1.5)"
+        },
+        "icon": {
+          "type": "string",
+          "description": "a page's notice: an icon by name (SPEC 2.11.2, contract 1.5)",
+          "x-since": "1.5"
+        },
+        "dismiss": {
+          "type": "boolean",
+          "description": "a page's notice: the reader may close it; written only when true (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -6411,6 +6484,238 @@
       "required": [
         "alt",
         "fit"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "PageView": {
+      "description": "What a page asks of its host's chrome (contract 1.5, SPEC 2.11.2), every text rendered: read by the host's shell, ignored by a painter without one; never a menu, a brand, a user or a role",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "breadcrumb": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Crumb"
+          }
+        },
+        "section": {
+          "type": "string"
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Notice"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionView"
+          },
+          "description": "the head tools, each an ActionView (a menu with menu); left out of a mode other than full"
+        },
+        "chrome": {
+          "enum": [
+            "full",
+            "bare",
+            "embed",
+            "print"
+          ]
+        }
+      },
+      "required": [
+        "chrome"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "OverlayView": {
+      "description": "A dialog or a drawer (contract 1.5, SPEC 2.11.5): its panels come without data until a bind request names the overlay (overlay=<id>); whether it is open is the painter's fact",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "dialog",
+            "drawer"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "size": {
+          "enum": [
+            "s",
+            "m",
+            "l"
+          ]
+        },
+        "side": {
+          "enum": [
+            "right",
+            "left"
+          ]
+        },
+        "dismiss": {
+          "type": "boolean"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PanelView"
+          }
+        },
+        "on": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EffectView"
+              }
+            },
+            "close": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EffectView"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "description": "the effect lists of open and close, evaluated over the screen"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "dismiss",
+        "panels"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "HostPanel": {
+      "description": "data of a host kind (kind host; contract 1.5, SPEC 2.11.14): a module's own component, drawn by the painter's registered kind; a painter without it shows alt",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alt": {
+          "type": "string"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EffectView"
+            }
+          },
+          "description": "the effect lists of its events, trigger to [EffectView]; the event's values filled in when it fires"
+        }
+      },
+      "required": [
+        "kind",
+        "options",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "FormAnswer": {
+      "description": "The one answer a server gives to a sent form (contract 1.5, SPEC 2.11.13): outcome, problems and effects from Core, notice and go from the host; never a sign-in token",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "sent",
+            "refused",
+            "cancelled"
+          ]
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormProblem"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EffectView"
+          },
+          "description": "the effects run, in order, the sent values filled in"
+        },
+        "notice": {
+          "$ref": "#/$defs/Notice"
+        },
+        "go": {
+          "$ref": "#/$defs/RouteRef"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Crumb": {
+      "description": "An entry of a page's trail (contract 1.5, SPEC 2.11.2): its words, the page it opens (none: the page itself) and its icon",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "link": {
+          "$ref": "#/$defs/RouteRef"
+        },
+        "icon": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "FormProblem": {
+      "description": "One failing check of a sent form (contract 1.5, SPEC 2.11.13)",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      },
+      "required": [
+        "message",
+        "severity"
       ],
       "additionalProperties": false,
       "x-since": "1.5"

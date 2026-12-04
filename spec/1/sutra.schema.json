@@ -5635,6 +5635,14 @@
               "items" : {
                 "additionalProperties" : false,
                 "properties" : {
+                  "accept" : {
+                    "description" : "file: the media types (image/png) or endings (.csv) the host takes",
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "maxItems" : 16,
+                    "type" : "array"
+                  },
                   "bind" : {
                     "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
                     "type" : "string"
@@ -5664,11 +5672,15 @@
                   "label" : {
                     "type" : "string"
                   },
+                  "language" : {
+                    "description" : "code: the language the editor colours (yaml, json, sql, python)",
+                    "type" : "string"
+                  },
                   "max" : {
                     "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
                   },
                   "max-length" : {
-                    "maximum" : 4000,
+                    "maximum" : 100000,
                     "minimum" : 1,
                     "type" : "integer"
                   },
@@ -5704,8 +5716,8 @@
                     "type" : "string"
                   },
                   "type" : {
-                    "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search)",
-                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity" ]
+                    "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search); from 1.4 password, checklist, radio, file (a handle the host gives), code (with its language) and hidden",
+                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity", "password", "checklist", "radio", "file", "code", "hidden" ]
                   },
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
@@ -6975,7 +6987,13 @@
   }, {
     "else" : {
       "not" : {
-        "required" : [ "args" ]
+        "anyOf" : [ {
+          "required" : [ "args" ]
+        }, {
+          "required" : [ "page" ]
+        }, {
+          "required" : [ "overlays" ]
+        } ]
       },
       "properties" : {
         "panels" : {
@@ -7382,6 +7400,256 @@
     "notes" : {
       "description" : "Longer notes for authors and reviewers (plain text)",
       "type" : "string"
+    },
+    "overlays" : {
+      "additionalProperties" : {
+        "additionalProperties" : false,
+        "properties" : {
+          "dismiss" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "enum" : [ "dialog", "drawer" ]
+          },
+          "on" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "close" : {
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "open" : {
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          },
+          "panels" : {
+            "items" : {
+              "$ref" : "#/$defs/panel"
+            },
+            "type" : "array"
+          },
+          "side" : {
+            "enum" : [ "right", "left" ]
+          },
+          "size" : {
+            "enum" : [ "s", "m", "l" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "panels", "title" ],
+        "type" : "object"
+      },
+      "description" : "Dialogs and drawers (SPEC 2.11.5): id: { kind, title, panels, size?, side?, dismiss?, on? }, opened and closed by the effects open and close",
+      "maxProperties" : 12,
+      "type" : "object"
+    },
+    "page" : {
+      "additionalProperties" : false,
+      "description" : "What the page asks of its host's chrome (SPEC 2.11.2): title, breadcrumb, section, notices, head tools, chrome mode",
+      "properties" : {
+        "breadcrumb" : {
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "icon" : {
+                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
+                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "type" : "string"
+              },
+              "label" : {
+                "type" : "string"
+              },
+              "link" : {
+                "additionalProperties" : false,
+                "anyOf" : [ {
+                  "required" : [ "route" ]
+                }, {
+                  "required" : [ "args" ]
+                } ],
+                "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
+                "properties" : {
+                  "args" : {
+                    "additionalProperties" : {
+                      "type" : [ "string", "number", "boolean" ]
+                    },
+                    "type" : "object"
+                  },
+                  "route" : {
+                    "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+                    "type" : "string"
+                  },
+                  "target" : {
+                    "enum" : [ "same", "new" ]
+                  }
+                },
+                "type" : "object"
+              },
+              "when" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "label" ],
+            "type" : "object"
+          },
+          "maxItems" : 8,
+          "type" : "array"
+        },
+        "chrome" : {
+          "enum" : [ "full", "bare", "embed", "print" ]
+        },
+        "notices" : {
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "dismiss" : {
+                "type" : "boolean"
+              },
+              "icon" : {
+                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
+                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "type" : "string"
+              },
+              "id" : {
+                "type" : "string"
+              },
+              "text" : {
+                "type" : "string"
+              },
+              "tone" : {
+                "enum" : [ "muted", "ok", "warn", "bad", "accent" ]
+              },
+              "when" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "id", "text" ],
+            "type" : "object"
+          },
+          "maxItems" : 8,
+          "type" : "array"
+        },
+        "section" : {
+          "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+          "type" : "string"
+        },
+        "title" : {
+          "description" : "A template: the page's name in the chrome",
+          "type" : "string"
+        },
+        "tools" : {
+          "items" : {
+            "oneOf" : [ {
+              "additionalProperties" : false,
+              "properties" : {
+                "confirm" : {
+                  "type" : [ "string", "boolean" ]
+                },
+                "do" : {
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "icon" : {
+                  "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                  "type" : "string"
+                },
+                "id" : {
+                  "type" : "string"
+                },
+                "label" : {
+                  "type" : "string"
+                },
+                "requires" : {
+                  "type" : "string"
+                },
+                "tone" : {
+                  "type" : "string"
+                },
+                "when" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "do", "label" ],
+              "type" : "object"
+            }, {
+              "additionalProperties" : false,
+              "properties" : {
+                "icon" : {
+                  "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                  "type" : "string"
+                },
+                "id" : {
+                  "type" : "string"
+                },
+                "label" : {
+                  "type" : "string"
+                },
+                "menu" : {
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "confirm" : {
+                        "type" : [ "string", "boolean" ]
+                      },
+                      "do" : {
+                        "items" : {
+                          "type" : "object"
+                        },
+                        "type" : "array"
+                      },
+                      "icon" : {
+                        "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
+                        "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                        "type" : "string"
+                      },
+                      "id" : {
+                        "type" : "string"
+                      },
+                      "label" : {
+                        "type" : "string"
+                      },
+                      "requires" : {
+                        "type" : "string"
+                      },
+                      "tone" : {
+                        "type" : "string"
+                      },
+                      "when" : {
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "do", "label" ],
+                    "type" : "object"
+                  },
+                  "maxItems" : 12,
+                  "minItems" : 1,
+                  "type" : "array"
+                },
+                "when" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "label", "menu" ],
+              "type" : "object"
+            } ]
+          },
+          "maxItems" : 12,
+          "type" : "array"
+        }
+      },
+      "type" : "object"
     },
     "panels" : {
       "items" : {
