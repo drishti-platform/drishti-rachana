@@ -9,7 +9,9 @@ Kit codes (a host's, SPEC 6.2):
     RGK-101  the Sutra is larger than the limit              RGK-111  a table that was not offered
     RGK-102  not a YAML mapping with a sutra: name           RGK-112  a column the offered table does not have
     RGK-103  more panels than the limit                      RGK-113  a $.name that no data: entry declares
-    RGK-120  a library that is not allowed or not found
+    RGK-120  a library that is not allowed or not found      RGK-131  a page: block (the page is the host's)
+    RGK-132  a chrome (shell) mode: page.chrome              RGK-133  overlays:, or an open or close effect
+    RGK-134  a panel kind that is not Core's (a host kind)
     RGK-110  a data source an agent may not write            RGK-121  a fragment the catalogue does not have
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
@@ -150,6 +152,61 @@ def _strings(v: Any, path: str):
             yield from _strings(x, f"{path}/{i}")
 
 
+# The panel kinds of Core (spec/1/rachana.lang.json, panelKinds of profile core). `links` and `provenance` belong to a profile and a
+# dotted kind (bi.report) to a module: a generated Sutra uses none of them (RGK-134).
+CORE_KINDS = frozenset((
+    "alert area board bullet candlestick chart form gauge graph grid group hbar histogram image kv ladder line live map markdown "
+    "metric pivot prose scatter sequence spans status surface table tabs thread timeline tree treemap waterfall").split())
+
+
+def _effect_lists(node: Any, path: str):
+    """Every effect list under one panel, control, action or tool: (effects, pointer)."""
+    if not isinstance(node, dict):
+        return
+    on = node.get("on", node.get(True))        # YAML 1.1 reads a bare key on as true
+    if isinstance(on, dict):
+        for ev, lst in on.items():
+            if isinstance(lst, list):
+                yield lst, f"{path}/on/{ev}"
+    if isinstance(node.get("do"), list):
+        yield node["do"], f"{path}/do"
+    for key in ("actions", "row-actions", "tools", "menu"):
+        items = node.get(key)
+        if isinstance(items, list):
+            for i, a in enumerate(items):
+                yield from _effect_lists(a, f"{path}/{key}/{i}")
+
+
+def host_check(doc: dict, probs: "_Problems") -> None:
+    """RGK-131..134: what a generated Sutra may not write, whatever level it declares (SPEC 2.12)."""
+    page = doc.get("page")
+    if "page" in doc:
+        probs.add("RGK-131", "a generated Sutra asks for no page: the page belongs to the host that shows the answer", "/page")
+        if isinstance(page, dict) and "chrome" in page:
+            probs.add("RGK-132", "a generated Sutra asks for no chrome mode: the host decides its own chrome", "/page/chrome")
+    if "overlays" in doc:
+        probs.add("RGK-133", "a generated Sutra opens nothing over its host: overlays: and the open and close effects are the host's "
+                  "page's", "/overlays")
+    scopes: list[tuple[Any, str]] = []
+    if isinstance(page, dict):
+        scopes.append((page, "/page"))
+    controls = doc.get("controls")
+    if isinstance(controls, list):
+        scopes += [(c, f"/controls/{i}") for i, c in enumerate(controls)]
+    for p, here in _walk_panels(doc.get("panels"), "/panels"):
+        scopes.append((p, here))
+        kind = p.get("kind")
+        if "use" not in p and isinstance(kind, str) and kind not in CORE_KINDS:
+            probs.add("RGK-134", f"panel kind '{kind}' is the host's own component (a host kind): a generated Sutra uses Core's kinds",
+                      f"{here}/kind", expected=sorted(CORE_KINDS))
+    for node, here in scopes:
+        for lst, lp in _effect_lists(node, here):
+            for j, e in enumerate(lst):
+                if isinstance(e, dict) and ("open" in e or "close" in e):
+                    probs.add("RGK-133", "a generated Sutra opens nothing over its host: overlays: and the open and close effects "
+                              "are the host's page's", f"{lp}/{j}")
+
+
 def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problems) -> dict:
     """The kit's own rules; returns the plan (tables, fragments, libraries)."""
     s = settings()
@@ -171,6 +228,7 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
     for v, p in _strings(doc, ""):
         if MARKUP.search(v):
             probs.add("RGK-130", "text that looks like markup or script; a Sutra holds words and expressions only", p)
+    host_check(doc, probs)
     libs = doc.get("libraries") or []
     for i, ref in enumerate(libs if isinstance(libs, list) else []):
         name = str(ref).split("@")[0]

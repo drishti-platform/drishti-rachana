@@ -210,6 +210,9 @@ The codes the loop meets most:
 | `RGK-121` / `RGK-120` | a fragment not in the catalogue / a library not listed or not allowed | search again / add the library |
 | `RGK-110` | an address, or data rows written into the Sutra | publish the data as a table source |
 | `RGK-130` | text that looks like markup or script | remove it; a Sutra holds words and expressions |
+| `RGK-131` / `RGK-132` | a `page:` block / a chrome mode (`page.chrome`) | remove it; the host decides its page and chrome |
+| `RGK-133` | `overlays:`, or an `open` or `close` effect | remove it; a generated answer opens nothing over its host |
+| `RGK-134` | a panel kind that is not Core's (a host kind such as `bi.report`) | use one of `expected` |
 | `RGK-140` | too many attempts | simplify or ask |
 | `RCH-2114` to `RCH-2116` | unknown, missing or wrongly typed parameter | read `get_fragment` |
 | `RGK-170` / `RGK-171` / `RGK-172` | publish without a passing check / the Sutra does not fit the fetched tables / not the board's owner | check again / fix / publish a new board |

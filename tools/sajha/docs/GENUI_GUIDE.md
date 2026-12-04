@@ -82,6 +82,7 @@ is written in its own column names, you map yours onto them. The compiler rename
 ## 3. Safety rules (what the kit enforces, what the prompt should say)
 
 * **No code in Sutras.** There is nowhere to put it; text that looks like markup or script is refused (`RGK-130`) as defence in depth.
+* **A body, never a page.** A generated Sutra describes the body of an answer: a `page:` block (`RGK-131`), a chrome mode (`RGK-132`), `overlays:` and the `open` and `close` effects (`RGK-133`) and a panel kind that is not one of Core's, such as `bi.report` (`RGK-134`) are refused at any level; the host decides its own page, chrome and components.
 * **The check is mandatory.** `publish_ui` takes only a text with a valid `check_token`, and checks again against the columns the
   tables really have (`RGK-171`).
 * **Rows never through the model (GD4).** Shapes go to the model; rows go from the data tool to the kit to the page. Only constants
