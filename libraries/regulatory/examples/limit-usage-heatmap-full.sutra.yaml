@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: limit-usage-heatmap-full-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'Limit usage, full'" }
+data:
+  usage:
+    rows:
+      - { LIM_NAME: Rates desk VaR, AS_OF: "2026-11-23", USED_AMT: 1900000, LIM_AMT: 2500000 }
+      - { LIM_NAME: Rates desk VaR, AS_OF: "2026-11-24", USED_AMT: 2900000, LIM_AMT: 2500000 }
+      - { LIM_NAME: Rates desk VaR, AS_OF: "2026-11-30", USED_AMT: 2300000, LIM_AMT: 2500000 }
+      - { LIM_NAME: Credit desk VaR, AS_OF: "2026-11-23", USED_AMT: 900000, LIM_AMT: 1500000 }
+      - { LIM_NAME: Credit desk VaR, AS_OF: "2026-11-24", USED_AMT: 950000, LIM_AMT: 1500000 }
+      - { LIM_NAME: Credit desk VaR, AS_OF: "2026-11-30", USED_AMT: 1000000, LIM_AMT: 1500000 }
+      - { LIM_NAME: FX desk delta, AS_OF: "2026-11-23", USED_AMT: 700000, LIM_AMT: 1000000 }
+      - { LIM_NAME: FX desk delta, AS_OF: "2026-11-24", USED_AMT: 1150000, LIM_AMT: 1000000 }
+      - { LIM_NAME: FX desk delta, AS_OF: "2026-11-30", USED_AMT: 850000, LIM_AMT: 1000000 }
+panels:
+  - use: regulatory/limit-usage-heatmap@1
+    as: main
+    with:
+      title: Limit usage history
+      warn-at: 0.8
+      rows:
+        from: $.usage
+        columns: { name: LIM_NAME, date: AS_OF, used: USED_AMT, limit: LIM_AMT }

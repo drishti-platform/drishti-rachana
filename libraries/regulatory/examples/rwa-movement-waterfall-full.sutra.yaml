@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: rwa-movement-waterfall-full-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'RWA movement, full'" }
+data:
+  drivers:
+    rows:
+      - { DRIVER: Asset volume, AMOUNT: 12000000 }
+      - { DRIVER: Asset quality, AMOUNT: 6500000 }
+      - { DRIVER: Model updates, AMOUNT: -4000000 }
+      - { DRIVER: Methodology changes, AMOUNT: 9000000 }
+      - { DRIVER: Foreign exchange, AMOUNT: -2500000 }
+panels:
+  - use: regulatory/rwa-movement-waterfall@1
+    as: main
+    with:
+      title: Risk-weighted assets movement
+      opening: 400000000
+      closing: 423000000
+      from-label: Q2 2026
+      to-label: Q3 2026
+      fmt: amount0
+      rows:
+        from: $.drivers
+        columns: { driver: DRIVER, amount: AMOUNT }

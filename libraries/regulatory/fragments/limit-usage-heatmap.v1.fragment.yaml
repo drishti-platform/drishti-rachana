@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: limit-usage-heatmap
+version: 1
+doc:
+  summary: Limit usage by limit and by date as a shaded grid, so persistent heat and one-day spikes both show.
+  description: >-
+    One row per limit and date with the amount used and the limit. Each cell is the share of the limit used, shaded by its
+    size; give one row per week for a weekly grid. The line above the grid counts the limit-days over the limit (Breach)
+    and from the warning share (Warning), so the grid is never read by colour alone. A limit is a row of the grid and
+    a date a column, in date order.
+  category: limits
+  tags: [limits, utilisation, heat map, history]
+  use-when:
+    - "Limit usage over time is scanned across many limits for persistent heat and one-day spikes."
+    - "Example question: Which desks ran hot against limits this month? Show limit utilisation history across desks. Which limits are always near the ceiling?"
+  avoid-when:
+    - "Today's limits with headroom: use finance/limit-table."
+    - "Only the limits breached now, with owners: use regulatory/limit-breach-list."
+  data:
+    table: rows
+    in-words: "One row per limit and date: the limit's name, the date, the amount used that day and the limit."
+    sample-row: { name: Rates desk VaR, date: "2026-11-24", used: 2100000, limit: 2500000 }
+  example: { use: regulatory/limit-usage-heatmap@1, with: { rows: { from: "$.usage", columns: { name: LIM_NAME, date: AS_OF, used: USED_AMT, limit: LIM_AMT } } } }
+  see-also: [regulatory/limit-breach-list, finance/limit-table, market-risk/var-trend-chart, finance/limit-band]
+  keywords: [limit utilisation, heat map, limit history, ran hot, desks against limits, usage by day, persistent breach, spikes, utilisation trend, limit monitoring]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per limit and date
+    columns:
+      name:  { type: text,   doc: "The limit's name, such as a desk or a counterparty" }
+      date:  { type: date,   doc: "The date of the figures" }
+      used:  { type: number, doc: "The amount used" }
+      limit: { type: number, doc: "The limit on that date" }
+  warn-at: { type: number, default: 0.8, min: 0, max: 1, doc: "The share of the limit from which a day counts as Warning" }
+  title:   { type: text,   default: Limit usage over time, doc: The panel's title }
+panels:
+  - id: counts
+    kind: status
+    fields:
+      - { label: Limit-days in breach, bind: "size(arg.rows[?@.used > @.limit])", fmt: amount0 }
+      - { label: Limit-days in warning, bind: "size(arg.rows[?@.used <= @.limit && @.used >= arg.warn-at * @.limit])", fmt: amount0 }
+      - { label: Limit-days observed, bind: "size(arg.rows)", fmt: amount0 }
+  - id: grid
+    kind: pivot
+    title: "${arg.title} (share of limit used)"
+    rows: "sort(arg.rows, @.date)"
+    by: name
+    across: date
+    value: "max(@.used / @.limit)"
+    fmt: pct0
+    heat: true
+    totals: false

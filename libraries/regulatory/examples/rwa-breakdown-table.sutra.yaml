@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: rwa-breakdown-table-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'RWA breakdown'" }
+data:
+  rwa:
+    rows:
+      - { RISK_TYPE: Credit risk, RWA: 310000000, PREV: 296000000, APPROACH: Standardised, EXPOSURE: 620000000 }
+      - { RISK_TYPE: Counterparty credit risk, RWA: 24000000, PREV: 26000000, APPROACH: Standardised, EXPOSURE: 60000000 }
+      - { RISK_TYPE: Market risk, RWA: 38000000, PREV: 35000000, APPROACH: Standardised, EXPOSURE: 120000000 }
+      - { RISK_TYPE: Operational risk, RWA: 51000000, PREV: 48000000, APPROACH: Standardised, EXPOSURE: 51000000 }
+panels:
+  - use: regulatory/rwa-breakdown-table@1
+    as: main
+    with:
+      rows: { from: $.rwa, columns: { line: RISK_TYPE, rwa: RWA } }

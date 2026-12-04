@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: rwa-breakdown-table
+version: 1
+doc:
+  summary: Risk-weighted assets by risk type or portfolio with share, change on the reference and the capital requirement.
+  description: >-
+    One row per line (credit, market, operational and counterparty risk, or portfolios), with its risk-weighted assets and
+    optionally the previous figure, the approach and the exposure. Bars draw the lines, largest first, and the table, which
+    is their text, gives the share of the total, the change since the previous figure, the density (risk-weighted assets
+    over exposure) and the capital requirement at the minimum share given. Risk-weighted assets, previous figures,
+    exposure and the requirement are added in the total row; shares and densities are not.
+  category: capital
+  tags: [rwa, breakdown, density, requirement]
+  use-when:
+    - "Risk-weighted assets are read by risk type or portfolio with the share, the change and the density."
+    - "Example question: Where do our risk-weighted assets sit? RWA by risk type and the change on the quarter. What is the RWA density by portfolio?"
+  avoid-when:
+    - "Why the total moved, driver by driver: use regulatory/rwa-movement-waterfall."
+    - "PD, LGD and EAD by segment: use credit-risk/pd-lgd-ead-table."
+  data:
+    table: rows
+    in-words: "One row per line: its name and risk-weighted assets, and optionally the previous figure, the approach and the exposure."
+    sample-row: { line: Credit risk, rwa: 310000000, previous: 296000000, approach: Standardised, exposure: 620000000 }
+  aggregates:
+    - { function: sum, of: rows.rwa, in-words: "the total row adds the risk-weighted assets, the previous figures, the exposures and the requirement" }
+  example: { use: regulatory/rwa-breakdown-table@1, with: { rows: { from: "$.rwa", columns: { line: RISK_TYPE, rwa: RWA } } } }
+  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall, credit-risk/pd-lgd-ead-table, market-risk/frtb-capital-table]
+  keywords: [rwa, risk weighted assets, rwa by risk type, rwa density, credit risk, market risk, operational risk, capital requirement, approach, pillar 1]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per line
+    columns:
+      line:     { type: text,   doc: "The risk type or portfolio, such as credit risk, market risk or operational risk" }
+      rwa:      { type: number, doc: "The risk-weighted assets" }
+      previous: { type: number, optional: true, doc: "The risk-weighted assets at the reference date" }
+      approach: { type: text,   optional: true, doc: "The approach, such as standardised or internal models" }
+      exposure: { type: number, optional: true, doc: "The exposure the assets are weighted from, to give the density" }
+  requirement-share: { type: number, default: 0.08, min: 0, max: 1, doc: "The minimum capital as a share of risk-weighted assets" }
+  title:   { type: text,   default: Risk-weighted assets, doc: The panel's title }
+  fmt:     { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: bars
+    kind: hbar
+    title: "Risk-weighted assets by line"
+    rows: "map(sort(arg.rows, @.rwa, true), {label: @.line, value: @.rwa})"
+    label: label
+    value: value
+    fmt: "%{fmt}"
+    tone: accent
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, @.rwa, true), {line: @.line, approach: @.approach, exposure: @.exposure, rwa: @.rwa, share: @.rwa / sum(arg.rows, 'rwa'), previous: @.previous, change: if(is_blank(@.previous), null, @.rwa - @.previous), density: if(is_blank(@.exposure) || @.exposure == 0, null, @.rwa / @.exposure), requirement: @.rwa * arg.requirement-share})"
+    search: false
+    totalLabel: Total
+    columns:
+      - { label: Line, bind: "@.line" }
+      - { label: Approach, bind: "@.approach" }
+      - { label: Exposure, bind: "@.exposure", fmt: "%{fmt}", total: true }
+      - { label: Risk-weighted assets, bind: "@.rwa", fmt: "%{fmt}", total: true }
+      - { label: Share of total, bind: "@.share", fmt: pct2 }
+      - { label: Previous, bind: "@.previous", fmt: "%{fmt}", total: true }
+      - { label: Change, bind: "@.change", fmt: "%{fmt}", tone: sign, total: true }
+      - { label: Density, bind: "@.density", fmt: pct0 }
+      - { label: Capital requirement, bind: "@.requirement", fmt: "%{fmt}", total: true }
