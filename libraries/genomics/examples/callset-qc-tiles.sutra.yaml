@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: callset-qc-tiles-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Callset qc tiles'" }
+data:
+  qc:
+    rows:
+      - { METRIC: Variants, VALUE: 18420, LOW: 15000, HIGH: 25000, UNIT: count }
+      - { METRIC: Pass rate, VALUE: 0.962, LOW: 0.95, HIGH: 1, UNIT: fraction }
+      - { METRIC: Transition/transversion ratio, VALUE: 2.04, LOW: 1.9, HIGH: 2.3, UNIT: ratio }
+      - { METRIC: Mean read depth, VALUE: 18.4, LOW: 30, HIGH: null, UNIT: x }
+      - { METRIC: Call rate, VALUE: 0.991, LOW: 0.98, HIGH: 1, UNIT: fraction }
+      - { METRIC: Het/hom ratio, VALUE: 1.62, LOW: 1.3, HIGH: 2.0, UNIT: ratio }
+panels:
+  - use: genomics/callset-qc-tiles@1
+    with:
+      rows: { from: "$.qc", columns: { metric: METRIC, value: VALUE } }

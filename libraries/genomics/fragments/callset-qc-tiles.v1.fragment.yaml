@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: callset-qc-tiles
+version: 1
+doc:
+  summary: A call set's quality as a row of figures - pass rate, Ti/Tv, depth, call rate - each against its expected range.
+  description: >-
+    One row per quality metric with its value and, when known, the lowest and highest value expected. Each metric becomes a
+    tile showing the figure as supplied (rates, ratios and counts arrive in their own units, so the figure is written as it
+    came) with its expected range beneath; a value outside its range says "Outside range" in words on the tile, and a
+    summary line states how many metrics are outside. The ranges are supplied, never decided here; up to eight metrics are
+    shown, in the order given. No figure is recomputed or added up.
+  category: clinical-qc
+  tags: [qc, call set, quality, tiles, ti/tv, depth, call rate]
+  use-when:
+    - "A call set or run is checked for quality before it is analysed, one figure per metric against its expected range."
+    - "Example question: Is this call set good enough to analyse? What is the Ti/Tv ratio?"
+    - "Example question: Show a QC summary for this run."
+  avoid-when:
+    - "Quality is wanted per sample: use genomics/sample-qc-table."
+    - "Coverage by gene is the question: use genomics/coverage-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per metric (up to eight): its name, its value, and optionally the lowest and highest value expected and a unit."
+    sample-row: { metric: Transition/transversion ratio, value: 2.04, low: 1.9, high: 2.3, unit: ratio }
+  example: { use: genomics/callset-qc-tiles@1, with: { rows: { from: "$.qc", columns: { metric: METRIC, value: VALUE } } } }
+  see-also: [genomics/sample-qc-table, genomics/coverage-table, genomics/call-quality-chart, genomics/cohort-tiles]
+  keywords: [qc, quality control, call set, ti/tv, transition transversion, call rate, depth, pass rate, contamination]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per quality metric"
+    columns:
+      metric: { type: text, doc: "The metric's name, such as Call rate" }
+      value:  { type: number, doc: "The metric's value, in its own unit" }
+      low:    { type: number, optional: true, doc: "The lowest value expected" }
+      high:   { type: number, optional: true, doc: "The highest value expected" }
+      unit:   { type: text, optional: true, doc: "The unit, written beside the figure, such as ratio or x" }
+  title:    { type: text, default: Call-set quality, doc: "The heading over the tiles" }
+  as-of:    { type: text, optional: true, doc: "The date of the run, as you want it written" }
+  pipeline: { type: text, optional: true, doc: "The pipeline or release the figures come from, shown under the tiles" }
+panels:
+  - id: head
+    kind: markdown
+    text: "### ${arg.title}${is_blank(arg.as-of) ? '' : ' (' + arg.as-of + ')'}"
+  - id: all-within
+    kind: status
+    when: "size(arg.rows[?((!is_blank(@.low) && @.value < @.low) || (!is_blank(@.high) && @.value > @.high))]) == 0"
+    fields: [ { label: Quality, bind: "'All metrics within their expected range'", tone: ok } ]
+  - id: some-outside
+    kind: status
+    when: "size(arg.rows[?((!is_blank(@.low) && @.value < @.low) || (!is_blank(@.high) && @.value > @.high))]) > 0"
+    fields: [ { label: Quality, bind: "concat('Warn: ', size(arg.rows[?((!is_blank(@.low) && @.value < @.low) || (!is_blank(@.high) && @.value > @.high))]), ' of ', size(arg.rows), ' metrics outside their expected range')", tone: warn } ]
+  - id: m0
+    kind: metric
+    when: "size(arg.rows) > 0"
+    title: "${arg.rows[0].metric}"
+    value: "arg.rows[0].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[0].unit, '')}${is_blank(arg.rows[0].low) && is_blank(arg.rows[0].high) ? '' : ' expected ' + coalesce(text(arg.rows[0].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[0].high, '0.###'), 'any')}${(!is_blank(arg.rows[0].low) && arg.rows[0].value < arg.rows[0].low) || (!is_blank(arg.rows[0].high) && arg.rows[0].value > arg.rows[0].high) ? ' - Outside range' : ''}"
+  - id: m1
+    kind: metric
+    when: "size(arg.rows) > 1"
+    title: "${arg.rows[1].metric}"
+    value: "arg.rows[1].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[1].unit, '')}${is_blank(arg.rows[1].low) && is_blank(arg.rows[1].high) ? '' : ' expected ' + coalesce(text(arg.rows[1].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[1].high, '0.###'), 'any')}${(!is_blank(arg.rows[1].low) && arg.rows[1].value < arg.rows[1].low) || (!is_blank(arg.rows[1].high) && arg.rows[1].value > arg.rows[1].high) ? ' - Outside range' : ''}"
+  - id: m2
+    kind: metric
+    when: "size(arg.rows) > 2"
+    title: "${arg.rows[2].metric}"
+    value: "arg.rows[2].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[2].unit, '')}${is_blank(arg.rows[2].low) && is_blank(arg.rows[2].high) ? '' : ' expected ' + coalesce(text(arg.rows[2].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[2].high, '0.###'), 'any')}${(!is_blank(arg.rows[2].low) && arg.rows[2].value < arg.rows[2].low) || (!is_blank(arg.rows[2].high) && arg.rows[2].value > arg.rows[2].high) ? ' - Outside range' : ''}"
+  - id: m3
+    kind: metric
+    when: "size(arg.rows) > 3"
+    title: "${arg.rows[3].metric}"
+    value: "arg.rows[3].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[3].unit, '')}${is_blank(arg.rows[3].low) && is_blank(arg.rows[3].high) ? '' : ' expected ' + coalesce(text(arg.rows[3].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[3].high, '0.###'), 'any')}${(!is_blank(arg.rows[3].low) && arg.rows[3].value < arg.rows[3].low) || (!is_blank(arg.rows[3].high) && arg.rows[3].value > arg.rows[3].high) ? ' - Outside range' : ''}"
+  - id: m4
+    kind: metric
+    when: "size(arg.rows) > 4"
+    title: "${arg.rows[4].metric}"
+    value: "arg.rows[4].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[4].unit, '')}${is_blank(arg.rows[4].low) && is_blank(arg.rows[4].high) ? '' : ' expected ' + coalesce(text(arg.rows[4].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[4].high, '0.###'), 'any')}${(!is_blank(arg.rows[4].low) && arg.rows[4].value < arg.rows[4].low) || (!is_blank(arg.rows[4].high) && arg.rows[4].value > arg.rows[4].high) ? ' - Outside range' : ''}"
+  - id: m5
+    kind: metric
+    when: "size(arg.rows) > 5"
+    title: "${arg.rows[5].metric}"
+    value: "arg.rows[5].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[5].unit, '')}${is_blank(arg.rows[5].low) && is_blank(arg.rows[5].high) ? '' : ' expected ' + coalesce(text(arg.rows[5].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[5].high, '0.###'), 'any')}${(!is_blank(arg.rows[5].low) && arg.rows[5].value < arg.rows[5].low) || (!is_blank(arg.rows[5].high) && arg.rows[5].value > arg.rows[5].high) ? ' - Outside range' : ''}"
+  - id: m6
+    kind: metric
+    when: "size(arg.rows) > 6"
+    title: "${arg.rows[6].metric}"
+    value: "arg.rows[6].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[6].unit, '')}${is_blank(arg.rows[6].low) && is_blank(arg.rows[6].high) ? '' : ' expected ' + coalesce(text(arg.rows[6].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[6].high, '0.###'), 'any')}${(!is_blank(arg.rows[6].low) && arg.rows[6].value < arg.rows[6].low) || (!is_blank(arg.rows[6].high) && arg.rows[6].value > arg.rows[6].high) ? ' - Outside range' : ''}"
+  - id: m7
+    kind: metric
+    when: "size(arg.rows) > 7"
+    title: "${arg.rows[7].metric}"
+    value: "arg.rows[7].value"
+    fmt: text
+    tone: accent
+    caption: "${coalesce(arg.rows[7].unit, '')}${is_blank(arg.rows[7].low) && is_blank(arg.rows[7].high) ? '' : ' expected ' + coalesce(text(arg.rows[7].low, '0.###'), 'any') + ' to ' + coalesce(text(arg.rows[7].high, '0.###'), 'any')}${(!is_blank(arg.rows[7].low) && arg.rows[7].value < arg.rows[7].low) || (!is_blank(arg.rows[7].high) && arg.rows[7].value > arg.rows[7].high) ? ' - Outside range' : ''}"
+  - id: pipeline
+    kind: markdown
+    when: "!is_blank(arg.pipeline)"
+    text: "Pipeline: ${arg.pipeline}"
