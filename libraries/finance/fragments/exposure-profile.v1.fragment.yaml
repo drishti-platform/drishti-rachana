@@ -22,6 +22,13 @@ doc:
     - { function: max, of: rows.potential, in-words: "the peak exposure figure" }
   example: { use: finance/exposure-profile@1, with: { rows: { from: "$.prof", columns: { date: DT, expected: EE } } } }
   see-also: [finance/addon-breakdown, finance/netting-summary, finance/counterparty-card]
+  questions:
+    - How does exposure to this counterparty evolve over the life of the trades?
+    - When does potential future exposure peak?
+    - Does the exposure profile stay under the limit over time?
+  combines-with:
+    - { fragment: finance/counterparty-card, how: "the counterparty's card above its exposure profile" }
+    - { fragment: finance/addon-breakdown, how: "the add-ons behind the potential exposure, beside the profile" }
   keywords: [pfe, epe, exposure, profile, ccr]
 params:
   rows:

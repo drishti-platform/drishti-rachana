@@ -22,6 +22,12 @@ doc:
     sample-row: { date: "2026-11-20", used: 1850000 }
   example: { use: finance/limit-gauge@1, with: { label: VaR limit, used: "$.lim.USED_USD", limit: "$.lim.LIMIT_USD" } }
   see-also: [finance/limit-table, finance/limit-band, core/gauge-figure]
+  questions:
+    - How close is this one limit to its ceiling?
+    - How much headroom is left on this single limit?
+    - Has this limit been breached recently?
+  combines-with:
+    - { fragment: finance/limit-table, how: "the table of every limit beside the gauge of one" }
   keywords: [limit, utilisation, gauge, headroom, breach, ceiling, allowed, maximum, exposure]
 params:
   used:    { type: number, required: true, doc: The amount used }

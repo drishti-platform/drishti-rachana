@@ -21,6 +21,12 @@ doc:
     sample-row: { name: Rates Desk, limit: 2500000, used: 1850000, owner: Market Risk }
   example: { use: finance/limit-table@1, with: { rows: { from: "$.limits", columns: { name: LIM_NAME, limit: LIM_AMT, used: USED_AMT } } } }
   see-also: [finance/limit-gauge, finance/risk-hierarchy-tree]
+  questions:
+    - Show all limits with their headroom.
+    - Which limits are close to breach or already breached?
+    - How much of each desk's limit is used today?
+  combines-with:
+    - { fragment: finance/limit-gauge, how: "one gauge for the limit picked in the table" }
   keywords: [limits, utilisation, breaches, headroom, monitoring, ceiling, allowed, exposure, thresholds, controls]
 params:
   rows:
