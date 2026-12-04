@@ -766,8 +766,12 @@
                     "type" : "array"
                   },
                   "icon" : {
-                    "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                    "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                    "anyOf" : [ {
+                      "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                    }, {
+                      "pattern" : "\\$\\{"
+                    } ],
+                    "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                     "type" : "string"
                   },
                   "id" : {
@@ -947,8 +951,12 @@
               } ]
             },
             "tabIcon" : {
-              "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-              "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+              "anyOf" : [ {
+                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+              }, {
+                "pattern" : "\\$\\{"
+              } ],
+              "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
               "type" : "string"
             },
             "tabTitle" : {
@@ -1612,8 +1620,12 @@
                     "type" : "array"
                   },
                   "icon" : {
-                    "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                    "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                    "anyOf" : [ {
+                      "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                    }, {
+                      "pattern" : "\\$\\{"
+                    } ],
+                    "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                     "type" : "string"
                   },
                   "id" : {
@@ -5330,8 +5342,12 @@
                 "type" : "array"
               },
               "icon" : {
-                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "anyOf" : [ {
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                }, {
+                  "pattern" : "\\$\\{"
+                } ],
+                "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                 "type" : "string"
               },
               "id" : {
@@ -5867,8 +5883,12 @@
           "description" : "option of chart panels"
         },
         "icon" : {
-          "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-          "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+          "anyOf" : [ {
+            "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+          }, {
+            "pattern" : "\\$\\{"
+          } ],
+          "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
           "type" : "string"
         },
         "id" : {
@@ -6376,8 +6396,12 @@
                 "type" : "array"
               },
               "icon" : {
-                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "anyOf" : [ {
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                }, {
+                  "pattern" : "\\$\\{"
+                } ],
+                "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                 "type" : "string"
               },
               "id" : {
@@ -6562,8 +6586,12 @@
           "description" : "option of waterfall panels"
         },
         "tabIcon" : {
-          "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-          "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+          "anyOf" : [ {
+            "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+          }, {
+            "pattern" : "\\$\\{"
+          } ],
+          "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
           "type" : "string"
         },
         "tabTitle" : {
@@ -7461,8 +7489,12 @@
             "additionalProperties" : false,
             "properties" : {
               "icon" : {
-                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "anyOf" : [ {
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                }, {
+                  "pattern" : "\\$\\{"
+                } ],
+                "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                 "type" : "string"
               },
               "label" : {
@@ -7514,8 +7546,12 @@
                 "type" : "boolean"
               },
               "icon" : {
-                "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                "anyOf" : [ {
+                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                }, {
+                  "pattern" : "\\$\\{"
+                } ],
+                "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                 "type" : "string"
               },
               "id" : {
@@ -7560,8 +7596,12 @@
                   "type" : "array"
                 },
                 "icon" : {
-                  "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                  "anyOf" : [ {
+                    "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                  }, {
+                    "pattern" : "\\$\\{"
+                  } ],
+                  "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                   "type" : "string"
                 },
                 "id" : {
@@ -7586,8 +7626,12 @@
               "additionalProperties" : false,
               "properties" : {
                 "icon" : {
-                  "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                  "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                  "anyOf" : [ {
+                    "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                  }, {
+                    "pattern" : "\\$\\{"
+                  } ],
+                  "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                   "type" : "string"
                 },
                 "id" : {
@@ -7610,8 +7654,12 @@
                         "type" : "array"
                       },
                       "icon" : {
-                        "description" : "An icon by name (SPEC 2.11.7); whatever carries one keeps its words",
-                        "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+                        "anyOf" : [ {
+                          "enum" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ]
+                        }, {
+                          "pattern" : "\\$\\{"
+                        } ],
+                        "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
                         "type" : "string"
                       },
                       "id" : {

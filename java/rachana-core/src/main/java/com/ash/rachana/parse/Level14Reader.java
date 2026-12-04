@@ -187,6 +187,9 @@ final class Level14Reader {
     /** An icon name (SPEC 2.11.7), or null when it is not one of the set (reported, {@code RCH-2135}). */
     String icon(PNode v) {
         String name = v == null ? null : v.text();
+        if (v != null && v.isScalar() && name != null && name.contains("${")) {
+            return name;                                                  // SPEC 2.11.17 item 4: a template, rendered and checked when the panel binds
+        }
         if (v == null || !v.isScalar() || name == null || !Icons.known(name)) {
             problem("RCH-2135", "icon '" + (name == null ? "" : name) + "' is not one of the icon names (did you mean '" + Icons.nearest(name) + "'?)",
                     v == null ? null : v);

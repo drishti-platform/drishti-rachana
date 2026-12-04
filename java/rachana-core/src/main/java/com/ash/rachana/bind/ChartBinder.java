@@ -433,7 +433,9 @@ final class ChartBinder {
             events.add(new PanelData.Event(d, l, dt.isEmpty() ? null : dt, s.isEmpty() ? null : s, s.isEmpty() ? null : Tones.resolve(tone, sv),
                     ev(evs, i), pointSet(p, c, at, row, i), pointOn(p, c, at, row, i)));
         }
-        if (c.atLeast("1.4")) {                   // level 1.4 (SPEC 2.11.9 item 2): the producer's order; the last events kept, the rest worded
+        boolean producersOrder = p.options().get(com.ash.rachana.parse.SutraBlocks.PANEL_LEVEL) instanceof String own   // SPEC 2.11.17: a lower fragment's level
+                ? com.ash.rachana.parse.SutraBlocks.atLeast(own, "1.4") : c.atLeast("1.4");
+        if (producersOrder) {                     // level 1.4 (SPEC 2.11.9 item 2): the producer's order; the last events kept, the rest worded
             int more = Math.max(0, events.size() - limits.maxEvents());
             String words = more == 0 ? null : formats.format("amount0", (long) more) + " earlier " + (more == 1 ? "event" : "events") + " not shown";
             return new PanelData.Timeline(more == 0 ? events : List.copyOf(events.subList(more, events.size())), more, words);

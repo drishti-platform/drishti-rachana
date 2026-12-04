@@ -88,3 +88,26 @@ cases:
       panels:
         - { id: r, kind: bi.report, report: q3 }
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'bi.report' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 29, "offset": 94}}}]}
+
+  - id: an-actions-parameter-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.17 item 2 (the types of a fragment of 1.3)"
+    files:
+      people.v1.fragment.yaml: |
+        rachana: 1.3
+        fragment: people
+        version: 1
+        doc:
+          summary: People.
+        params:
+          acts: { type: actions, optional: true, doc: The actions of each row }
+        panels:
+          - { id: list, kind: table, rows: "$.users", columns: [ { label: Name, bind: "@.name" } ] }
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: people@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2048", "severity": "error", "message": "parameter acts of fragment people has type 'actions': a value type ([boolean, date, datetime, decimal, duration, integer, money, number, text], list<T>, record{...}, T?, fn(T, ...) -> U with one name or more), a name type ([area, columns, enum, format, icon, id, key, palette, tone, variant]) or table", "file": "people.v1.fragment.yaml", "path": "/params/acts/type", "range": {"start": {"line": 7, "column": 17, "offset": 89}, "end": {"line": 7, "column": 24, "offset": 96}}}, {"code": "RCH-2048", "severity": "error", "message": "no block people@1 (no block files are loaded)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 20, "offset": 85}}}]}

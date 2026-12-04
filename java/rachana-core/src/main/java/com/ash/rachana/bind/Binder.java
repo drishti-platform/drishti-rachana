@@ -170,7 +170,8 @@ public final class Binder {
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
         v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
         v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
-        v = p.options().get("icon") instanceof String icon && p.kind() != PanelKind.ALERT ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
+        String icon = p.kind() == PanelKind.ALERT ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
+        v = icon != null ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
         return p.options().containsKey(com.ash.rachana.model.Effects.ACTIONS) ? v.withActions(actions(p, c.eval())) : v;
     }
 
@@ -377,8 +378,8 @@ public final class Binder {
             Map<String, Object> v = new java.util.LinkedHashMap<>();
             v.put("id", a.get("id"));
             v.put("label", rendered(String.valueOf(a.get("label")), rc));
-            if (a.get("icon") != null) {                                    // contract 1.5
-                v.put("icon", a.get("icon"));
+            if (Level14Kinds.icon(a.get("icon"), rc, this) != null) {        // contract 1.5
+                v.put("icon", Level14Kinds.icon(a.get("icon"), rc, this));
             }
             if (a.get("tone") != null) {
                 v.put("tone", a.get("tone"));
@@ -856,7 +857,7 @@ public final class Binder {
                     inside.add(bind(part, c.withEval(rc)));   // a panel in a tab reads the tab's element as @
                 }
             }
-            tabs.add(new PanelData.Tab(Values.text(eval(tabTitle, rc)), fields, inside, p.option("tabIcon").orElse(null)));   // contract 1.5: a tab's icon
+            tabs.add(new PanelData.Tab(Values.text(eval(tabTitle, rc)), fields, inside, Level14Kinds.icon(p.options().get("tabIcon"), rc, this)));   // contract 1.5: a tab's icon
         }
         return new PanelData.Tabs(p.option("layout").orElse("tabs"), tabs);
     }

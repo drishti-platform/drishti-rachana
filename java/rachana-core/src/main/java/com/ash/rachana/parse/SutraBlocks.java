@@ -474,7 +474,8 @@ public final class SutraBlocks {
             }
             calls.texts.put(b.file(), b.text());
             String own = level == null ? null : b.level();
-            if (own != null && !own.equals(level)) {                    // SPEC 2.1 rule 4: one level per screen, no second meaning inside it
+            boolean lower = own != null && !own.equals(level) && atLeast(level, "1.4") && atLeast(level, own);   // SPEC 2.11.17: levels add
+            if (own != null && !own.equals(level) && !lower) {          // SPEC 2.1 rule 4: one level per screen, no second meaning inside it
                 problems.add(new SutraProblem("RCH-2008", "fragment " + b.ref() + " is written for Rachana " + own + " and the Sutra that uses it for "
                         + level + ": a Sutra uses fragments of its own level only (rachana upgrade raises the lower one, keeping its meaning)",
                         new SourceLocation(file, p.line(), p.column())));
@@ -536,8 +537,8 @@ public final class SutraBlocks {
                 wiring.remove("slots");
                 wiring.remove("as");
                 wiring.remove("on");
-                out.addAll(wired(new PNode(wiring, p.line(), p.column()), expand(phoned(brought, typedRoot), b.file(), problems, deeper, fragments, level, calls),
-                        file, problems));
+                out.addAll(leveled(wired(new PNode(wiring, p.line(), p.column()), expand(phoned(brought, typedRoot), b.file(), problems, deeper, fragments, level, calls),
+                        file, problems), lower ? own : null));
                 continue;
             }
             Map<String, String> values = new LinkedHashMap<>(b.params());
@@ -575,7 +576,7 @@ public final class SutraBlocks {
                 List<PNode> brought = phoned(root.map().get("panels").list(), root);
                 List<String> deeper = new ArrayList<>(chain);
                 deeper.add(b.name());
-                out.addAll(wired(p, expand(brought, b.file(), problems, deeper, fragments, level, calls), file, problems));   // a composite's own uses, one level down
+                out.addAll(leveled(wired(p, expand(brought, b.file(), problems, deeper, fragments, level, calls), file, problems), lower ? own : null));   // a composite's own uses, one level down
             } catch (SutraException e) {
                 problems.addAll(e.problems());
             }
@@ -701,6 +702,36 @@ public final class SutraBlocks {
             throw new SutraException(List.of(new SutraProblem("RCH-2001", "YAML syntax: " + e.getMessage(),
                     new SourceLocation(file, e.line(), e.column()))));
         }
+    }
+
+    /** The key a panel brought by a fragment of a lower level carries its level under (SPEC 2.11.17); never written by an author. */
+    public static final String PANEL_LEVEL = "$level";
+
+    /**
+     * The panels of a fragment of a lower level than the Sutra's (SPEC 2.11.17), each (and each panel inside it) marked with that level, so it
+     * keeps its level's meaning; a mark already there (a fragment it uses) stays. {@code own} null: unchanged.
+     */
+    static List<PNode> leveled(List<PNode> panels, String own) {
+        if (own == null) {
+            return panels;
+        }
+        List<PNode> out = new ArrayList<>(panels.size());
+        for (PNode p : panels) {
+            out.add(leveled(p, own));
+        }
+        return out;
+    }
+
+    private static PNode leveled(PNode p, String own) {
+        if (!p.isMap()) {
+            return p;
+        }
+        Map<String, PNode> m = new LinkedHashMap<>(p.map());
+        m.putIfAbsent(PANEL_LEVEL, new PNode(own, p.line(), p.column()));
+        if (m.get("panels") != null && m.get("panels").isList()) {
+            m.put("panels", new PNode(leveled(m.get("panels").list(), own), m.get("panels").line(), m.get("panels").column()));
+        }
+        return new PNode(m, p.line(), p.column());
     }
 
     static SutraProblem problem(String message, String file, int line, int column) {

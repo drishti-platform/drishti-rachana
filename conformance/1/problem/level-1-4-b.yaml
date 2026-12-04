@@ -407,3 +407,27 @@ cases:
       panels:
         - { use: hello@1 }
     expect: {"ok": false, "problems": [{"code": "RCH-2130", "severity": "error", "message": "'overlays' belongs to a screen: a block is part of a page and asks for no overlays", "file": "hello.v1.block.yaml", "range": {"start": {"line": 4, "column": 11}}}, {"code": "RCH-2048", "severity": "error", "message": "no block hello@1 (no block files are loaded)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 19, "offset": 84}}}]}
+
+  - id: an-actions-parameter-that-is-not-a-list-of-actions
+    kind: problem
+    source: "SPEC 2.11.17 item 2 (RCH-2116)"
+    files:
+      people.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: people
+        version: 1
+        doc:
+          summary: People.
+        params:
+          rows: { type: table, required: true, doc: The people, columns: { name: { type: text, doc: The name } } }
+          acts: { type: actions, optional: true, doc: The actions of each row }
+        panels:
+          - { id: list, kind: table, rows: arg.rows, columns: [ { label: Name, bind: "@.name" } ], row-actions: "%{acts}" }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: people@1, with: { rows: "$.users", acts: [ { label: Edit } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2116", "severity": "error", "message": "parameter acts of fragment people is a list of at most 8 actions: [{ label, do: [ effects ] }]", "path": "/panels/0/with/acts", "range": {"start": {"line": 6, "column": 53, "offset": 118}, "end": {"line": 6, "column": 68, "offset": 133}}}]}

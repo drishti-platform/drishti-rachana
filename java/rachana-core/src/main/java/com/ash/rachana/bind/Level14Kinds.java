@@ -142,7 +142,7 @@ final class Level14Kinds {
             }
         }
         return new PanelData.Alert(is, tone(is), p.option("heading").map(t -> rendered(t, c.eval())).orElse(null), rendered(p.option("text").orElse(""), c.eval()),
-                p.option("code").orElse(null), p.option("hint").map(t -> rendered(t, c.eval())).orElse(null), p.option("icon").orElse(null), links);
+                p.option("code").orElse(null), p.option("hint").map(t -> rendered(t, c.eval())).orElse(null), icon(p.options().get("icon"), c.eval(), binder), links);
     }
 
     /** A route link (SPEC 2.11.8) as the view carries it: its arguments evaluated to text over {@code ctx}; an argument that fails is left out. */
@@ -194,8 +194,8 @@ final class Level14Kinds {
             Map<String, Object> v = new LinkedHashMap<>();
             v.put("id", a.get("id"));
             v.put("label", rendered(String.valueOf(a.get("label")), rc));
-            if (a.get("icon") != null) {
-                v.put("icon", a.get("icon"));
+            if (icon(a.get("icon"), rc, binder) != null) {
+                v.put("icon", icon(a.get("icon"), rc, binder));
             }
             if (a.get("tone") != null) {
                 v.put("tone", a.get("tone"));
@@ -251,6 +251,25 @@ final class Level14Kinds {
             });
         }
         return new PanelData.HostPanel(kind.kind(), options, rendered(p.option("alt").orElse(kind.alt()), c.eval()), on.isEmpty() ? null : on);
+    }
+
+    /**
+     * An icon as the view carries it (SPEC 2.11.7, 2.11.17 item 4): a name as written, or a template rendered over {@code rc} and kept only
+     * when the words are one of the icon names; null for none.
+     */
+    static String icon(Object written, EvalContext rc, Binder binder) {
+        if (!(written instanceof String s)) {
+            return null;
+        }
+        if (!s.contains("${")) {
+            return s;
+        }
+        try {
+            String r = Values.text(binder.el().template(s).render(rc));
+            return com.ash.rachana.model.Icons.known(r) ? r : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Whether a panel of this kind is bound here. */

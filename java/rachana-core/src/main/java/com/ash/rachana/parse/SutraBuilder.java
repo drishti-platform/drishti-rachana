@@ -413,6 +413,12 @@ final class SutraBuilder {
             problem("RCH-2012", "a panel must be a mapping", n);
             return null;
         }
+        if (n.map().get(SutraBlocks.PANEL_LEVEL) != null) {                // SPEC 2.11.17: brought by a fragment of a lower level, which keeps its meaning
+            Map<String, PNode> rest = new LinkedHashMap<>(n.map());
+            String own = rest.remove(SutraBlocks.PANEL_LEVEL).text();
+            Panel p = panel(new PNode(rest, n.line(), n.column()), nested);
+            return p == null ? null : withOption(p, SutraBlocks.PANEL_LEVEL, own);
+        }
         Map<String, PNode> m = n.map();
         String kindText = requiredText(m, "kind", n);
         com.ash.rachana.model.HostKind host = hostPass ? null : grammar.hostKind(kindText);

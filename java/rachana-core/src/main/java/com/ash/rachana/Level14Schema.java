@@ -23,7 +23,8 @@ final class Level14Schema {
     static final String LEVEL = "1.4";
 
     static Map<String, Object> icon() {
-        return Ordered.map("type", "string", "enum", Icons.NAMES, "description", "An icon by name (SPEC 2.11.7); whatever carries one keeps its words");
+        return Ordered.map("type", "string", "anyOf", List.of(Map.of("enum", Icons.NAMES), Map.of("pattern", "\\$\\{")),
+                "description", "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words");
     }
 
     static Map<String, Object> link() {

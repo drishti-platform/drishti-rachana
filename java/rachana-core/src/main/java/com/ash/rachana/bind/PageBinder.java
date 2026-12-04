@@ -61,14 +61,14 @@ final class PageBinder {
         if (full) {
             for (Page.Crumb c : p.breadcrumb()) {
                 if (holds(c.when(), eval)) {
-                    crumbs.add(new ViewModel.Crumb(rendered(c.label(), eval), c.link() == null ? null : Level14Kinds.route(c.link(), eval, binder), c.icon()));
+                    crumbs.add(new ViewModel.Crumb(rendered(c.label(), eval), c.link() == null ? null : Level14Kinds.route(c.link(), eval, binder), Level14Kinds.icon(c.icon(), eval, binder)));
                 }
             }
         }
         List<ViewModel.Notice> notices = new ArrayList<>();
         for (Page.Notice n : p.notices()) {
             if (holds(n.when(), eval)) {
-                notices.add(new ViewModel.Notice(n.id(), rendered(n.text(), eval), n.tone(), n.icon(), n.dismiss()));
+                notices.add(new ViewModel.Notice(n.id(), rendered(n.text(), eval), n.tone(), Level14Kinds.icon(n.icon(), eval, binder), n.dismiss()));
             }
         }
         List<Map<String, Object>> tools = new ArrayList<>();
@@ -81,8 +81,8 @@ final class PageBinder {
                     Map<String, Object> v = new LinkedHashMap<>();
                     v.put("id", t.get("id"));
                     v.put("label", rendered(String.valueOf(t.get("label")), eval));
-                    if (t.get("icon") != null) {
-                        v.put("icon", t.get("icon"));
+                    if (Level14Kinds.icon(t.get("icon"), eval, binder) != null) {
+                        v.put("icon", Level14Kinds.icon(t.get("icon"), eval, binder));
                     }
                     List<Map<String, Object>> entries = new ArrayList<>();
                     for (Object a : menu) {
@@ -110,10 +110,11 @@ final class PageBinder {
         Map<String, Object> v = new LinkedHashMap<>();
         v.put("id", a.get("id"));
         v.put("label", rendered(String.valueOf(a.get("label")), eval));
-        for (String k : List.of("icon", "tone")) {
-            if (a.get(k) != null) {
-                v.put(k, a.get(k));
-            }
+        if (Level14Kinds.icon(a.get("icon"), eval, binder) != null) {
+            v.put("icon", Level14Kinds.icon(a.get("icon"), eval, binder));
+        }
+        if (a.get("tone") != null) {
+            v.put("tone", a.get("tone"));
         }
         if (a.get("confirm") != null) {
             v.put("confirm", a.get("confirm") instanceof String q ? rendered(q, eval) : a.get("confirm"));
