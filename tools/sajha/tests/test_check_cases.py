@@ -15,7 +15,7 @@ CASES = json.loads((KIT / "tests" / "fixtures" / "check_cases.json").read_text()
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_the_source_checks(case):
     r = checker.check(case["sutra"], case["tables"], count=False)
-    got = sorted((p["code"], p["path"]) for p in r["problems"] if p.get("severity", "error") == "error" and p["code"].startswith("RGK-11"))
+    got = sorted((p["code"], p["path"]) for p in r["problems"] if p.get("severity", "error") == "error" and (p["code"].startswith("RGK-11") or p["code"] == "RGK-135"))
     assert got == sorted((e["code"], e["path"]) for e in case["expect"]), case["description"]
     assert r["ok"] == (not case["expect"])
 
