@@ -126,6 +126,16 @@ The same five tools (`search_fragments`, `get_fragment`, `describe_data`, `check
 
 Settings for `drishti`: `drishti.url` (`RACHANA_GENUI_DRISHTI_URL`, the server's address) and the user's personal token (scope `read` + `genui:use`) in `RACHANA_GENUI_DRISHTI_TOKEN`; the token is never a setting. One token is one person: on a host shared by several users, everyone would act as the token's owner, so a shared host waits for the sign-in flow (or registers its own provider). A host with its own sign-in registers `rachana_genui.backends.drishti.set_token_provider(fn)`. No token or no `drishti.url` answers `RGK-180`, an unreachable server `RGK-181`; a table, board or fragment name that is not one plain name is refused locally with `RGK-182` before any request, a non-https `drishti.url` (loopback excepted) with `RGK-183`; Drishti's own refusals keep their codes. Drishti checks every Sutra again when it is published, so the `check_token` carries no trust there; `check_sutra` needs no `tables` (the server knows them). A board is then the user's own, opened on Drishti with sign-in.
 
+## 5b. Links to records: how a data host publishes them
+
+A trade id on a generated screen opens your trade page when the data host says so, in two places and nowhere else: the table's schema says
+which column holds ids of which kind (`ref: {kind, id?}` on the column), and `GET {base}/links` says where each kind opens (a template with
+`{base}`, `{id}` and `{kind}`). The model never writes a kind or an address, the Sutra and the fragments hold none, and the application
+configures nothing: `<rachana-view>` reads the map through the data connection it already has, builds the address (the id is URL-encoded),
+accepts it only under the map's own `base`, and draws plain text for a kind the map lacks or a reader may not open. Moving a page is a change
+of the host's map; boards already published follow it at their next paint. The map is per reader and cached by `ETag`. How a host writes it:
+[Rachana in your application, "Publishing links to your pages"](../../../docs/IN_YOUR_APP.md#5-publishing-links-to-your-pages).
+
 ## 5. The app developer: Python app and page
 
 **Inside SAJHA** nothing is to build: deploy the folder ([README](../README.md)), allow your data tools, and give the agent the four
