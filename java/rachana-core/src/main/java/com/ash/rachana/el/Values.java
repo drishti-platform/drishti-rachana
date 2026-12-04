@@ -33,6 +33,14 @@ public final class Values {
     }
 
     /**
+     * {@link #simplify}, except that a reference ({@link Reference}, a cell of a column the host marks with {@code ref}) is the link value
+     * it stands for: what the binder reads where a value is placed in a cell, a title, a chart point or a pivot head (SPEC R-LINK).
+     */
+    public static Object placed(Object v) {
+        return v instanceof Reference r ? r.link() : simplify(v);
+    }
+
+    /**
      * A host's scalar node that does not give its {@link Node#value()} (the interface's default is null): read through the accessor of
      * its kind, never taken as empty. A number that gives no number at all is a problem ({@code RCH-2102}), never a silent 0 or empty.
      */

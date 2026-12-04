@@ -1538,7 +1538,8 @@ bind: "$.mtm", fmt: signed0, tone: sign, emphasis: true, with $.mtm = 1209000
 
 **R-LINK.** A `link(id, kind?, label?)` value becomes `LinkView {kind, id, mnemonic?}` through the host's
 `LinkResolver`; without a kind the resolver may recognise the id; when it cannot, the cell has no `link`. A link the
-reader may not follow is removed by the host before the view is sent.
+reader may not follow is removed by the host before the view is sent. At level 1.4 a cell of a column the data host marks with `ref: {kind, id?}`
+(PROTOCOL 2) is such a value, and its reference travels with it through every operation that hands a value on (LEVEL-1.4 2.11.20).
 
 **R-PATH.** A cell's `path` is the first document path its expression reads (`$.legs[0].rate`), when the expression is
 rooted at `$`; table rows carry `<rows path>[<index in the data>]`. Paths are diagnostic and address live patches.
