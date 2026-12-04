@@ -116,6 +116,9 @@ public final class DataPlan {
                 }
             }
             Map<String, Object> query = new LinkedHashMap<>();
+            if (!allColumns && schema != null && sutra.level() != null && com.ash.rachana.parse.SutraBlocks.atLeast(sutra.level(), "1.4")) {
+                addReferenceIds(schema, columns);                        // level 1.4: a label column's id sibling (ref.id) is read with it, so the link is not lost
+            }
             if (!allColumns && schema != null) {
                 List<String> ordered = new ArrayList<>();
                 schema.names().forEach(n -> {
@@ -165,6 +168,16 @@ public final class DataPlan {
         out.put("tables", tables);
         out.put("problems", problems);
         return out;
+    }
+
+    /** A column with {@code ref: {kind, id: <column>}} is a link only with the column that holds the id: that column is read with it (SPEC R-LINK). */
+    private static void addReferenceIds(TableSchema schema, List<String> columns) {
+        for (String c : new ArrayList<>(columns)) {
+            TableSchema.Column col = schema.column(c);
+            if (col != null && col.ref() != null && col.ref().id() != null && schema.column(col.ref().id()) != null && !columns.contains(col.ref().id())) {
+                columns.add(col.ref().id());
+            }
+        }
     }
 
     private static void push(String where, String panel, ElCompiler el, EvalContext ctx, boolean canFilter, List<Map<String, Object>> filters,
