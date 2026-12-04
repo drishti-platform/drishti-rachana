@@ -32,7 +32,7 @@ public final class KeyTables {
         m.put("source", WiringReader.sourceKeys());
         m.put("emit", WiringReader.emitKeys());
         m.put("children", WiringReader.groupKeys());
-        m.putAll(Form.keySets());
+        m.putAll(Form.keySets(true));                                     // the keys of every level; a later one's filtered by its since
         m.put("level", PanelOptions.LEVEL_KEYS);
         m.put("marker", PanelOptions.markerKeys());
         return Collections.unmodifiableMap(m);

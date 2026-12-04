@@ -166,6 +166,39 @@ public record Sutra(
         return extension(ARGS) instanceof List<?> l ? (List<ArgEntry>) l : List.of();
     }
 
+    /** The compile result's key for {@link #page()}. */
+    public static final String PAGE = "$page";
+
+    /** What it asks of its host's chrome (language level 1.4, SPEC 2.11.2), or null when it writes no {@code page:}. */
+    public Page page() {
+        return extension(PAGE) instanceof Page p ? p : null;
+    }
+
+    /** The compile result's key for {@link #overlays()}. */
+    public static final String OVERLAYS = "$overlays";
+
+    /** Its dialogs and drawers (language level 1.4, SPEC 2.11.5) in declared order; empty when it has none. */
+    @SuppressWarnings("unchecked")
+    public List<Overlay> overlays() {
+        return extension(OVERLAYS) instanceof List<?> l ? (List<Overlay>) l : List.of();
+    }
+
+    /** The overlay {@code id}, if the Sutra holds one. */
+    public java.util.Optional<Overlay> overlay(String id) {
+        return overlays().stream().filter(o -> o.id().equals(id)).findFirst();
+    }
+
+    /**
+     * The top-level keys only a screen has (SPEC 2.11, {@code RCH-2130}): a fragment, a block or a library file is part of a page and asks
+     * for none of them.
+     */
+    public static final java.util.Set<String> SCREEN_ONLY = Ordered.set("page", "args", "overlays");
+
+    /** The words of {@code RCH-2130} for {@code key} in a {@code what} ({@code a fragment}, {@code a block}, {@code a library file}). */
+    public static String screenOnly(String key, String what) {
+        return "'" + key + "' belongs to a screen: " + what + " is part of a page and asks for no " + key;
+    }
+
     /** The compile result's key for {@link #advisories()}. */
     public static final String ADVISORIES = "$advisories";
 

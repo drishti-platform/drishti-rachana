@@ -38,6 +38,19 @@ public final class EffectsReader {
         this.problems = problems;
     }
 
+    /** Whether the effects of language level 1.4 are read ({@code open} and {@code close} an overlay, SPEC 2.11.5). */
+    private boolean level14;
+
+    /** This reader reading the effects of language level 1.4 too when {@code on} ({@code open}, {@code close}); itself. */
+    public EffectsReader level14(boolean on) {
+        this.level14 = on;
+        return this;
+    }
+
+    private List<String> built() {
+        return level14 ? Effects.BUILT_EFFECTS_14 : Effects.BUILT_EFFECTS;
+    }
+
     /** What a panel's {@code on:} says: its state effects by trigger, and the control a click sets ({@code on-select}), or null. */
     public record Read(Map<String, List<Map<String, Object>>> sets, Map<String, Object> onSelect) {}
 
@@ -142,6 +155,62 @@ public final class EffectsReader {
         return problems.size() > before ? null : out;
     }
 
+    /**
+     * An {@code on:} of level 1.4 that is not a panel's: an overlay's ({@code open}, {@code close}) or a host kind's (its manifest's events,
+     * {@code atFire}: an effect reads the event's values as {@code event}). Each trigger of {@code triggers} to its effects; null when it has a
+     * problem (reported).
+     */
+    public Map<String, List<Map<String, Object>>> lists(PNode on, List<String> triggers, boolean atFire, String who) {
+        int before = problems.size();
+        if (!on.isMap()) {
+            problem("RCH-2012", "on: maps a trigger to a list of effects (" + who + " fires " + String.join(", ", triggers) + ")", on);
+            return null;
+        }
+        Map<String, List<Map<String, Object>>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, PNode> e : on.map().entrySet()) {
+            if (!triggers.contains(e.getKey())) {
+                problem("RCH-2023", who + " fires " + (triggers.isEmpty() ? "nothing" : String.join(", ", triggers)) + ", not " + e.getKey(), e.getValue());
+                continue;
+            }
+            if (!e.getValue().isList()) {
+                problem("RCH-2012", "on." + e.getKey() + " is a list of effects, run in order", e.getValue());
+                continue;
+            }
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (PNode x : e.getValue().list()) {
+                Object one = effect(x, false, atFire);
+                if (one instanceof Map<?, ?>) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> m = (Map<String, Object>) one;
+                    list.add(m);
+                }
+            }
+            if (!list.isEmpty()) {
+                out.put(e.getKey(), list);
+            }
+        }
+        return problems.size() > before ? null : out;
+    }
+
+    /** Each state effect of {@code lists} (an overlay's, the page's head tools') names a state the Sutra holds, a {@code toggle} a boolean one. */
+    public void checkLists(String who, List<List<Map<String, Object>>> lists, List<StateEntry> state, com.ash.rachana.model.SourceLocation at) {
+        Set<String> ids = new java.util.LinkedHashSet<>();
+        state.forEach(e -> ids.add(e.id()));
+        for (List<Map<String, Object>> list : lists) {
+            for (Map<String, Object> e : list) {
+                if (!(e.get("state") instanceof String s)) {
+                    continue;
+                }
+                if (!ids.contains(s)) {
+                    problems.add(new SutraProblem("RCH-2020", who + " sets state '" + s + "', which the Sutra does not hold"
+                            + (ids.isEmpty() ? " (declare it under state:)" : " (it holds " + String.join(", ", ids) + ")"), at));
+                } else if ("toggle".equals(e.get("do")) && state.stream().anyMatch(x -> x.id().equals(s) && !"boolean".equals(x.type()))) {
+                    problems.add(new SutraProblem("RCH-2020", who + " toggles state '" + s + "', which is not a boolean", at));
+                }
+            }
+        }
+    }
+
     /** {@code set: <control>} read: the panel's on-select ({@code {by, field?}}). */
     private record OnSelect(Map<String, Object> value) {}
 
@@ -166,9 +235,9 @@ public final class EffectsReader {
             problem("RCH-2012", "an effect is a mapping with one effect word (" + String.join(", ", Effects.EFFECTS) + "), and an optional when", x);
             return null;
         }
-        if (!Effects.BUILT_EFFECTS.contains(word)) {
+        if (!built().contains(word)) {
             problem("RCH-2023", Effects.EFFECTS.contains(word)
-                    ? "the effect '" + word + "' comes with a later step of the effect list; this level has " + String.join(", ", Effects.BUILT_EFFECTS)
+                    ? "the effect '" + word + "' comes with a later step of the effect list; this level has " + String.join(", ", built())
                     : "unknown effect '" + word + "'; the effects are " + String.join(", ", Effects.EFFECTS), x);
             return null;
         }
@@ -336,6 +405,19 @@ public final class EffectsReader {
     private Map<String, Object> general(String word, PNode v, PNode at) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("do", word);
+        if ("open".equals(word) || "close".equals(word)) {                    // level 1.4 (SPEC 2.11.5): an overlay of the screen
+            if ("close".equals(word) && v != null && Boolean.TRUE.equals(v.value())) {
+                return out;                                                    // close: true closes the one on top
+            }
+            String id = v == null || v.isMap() || v.isList() ? null : v.text();
+            if (id == null || !OVERLAY.matcher(id).matches()) {
+                problem("RCH-2012", "open".equals(word) ? "open names an overlay of the screen (open: details)"
+                        : "close names an overlay of the screen (close: details), or is true (the one on top)", v == null ? at : v);
+                return null;
+            }
+            out.put("overlay", id);
+            return out;
+        }
         String text = v == null || v.isMap() || v.isList() ? null : v.text();
         if (text == null || text.isBlank()) {
             problem("RCH-2012", switch (word) {
@@ -385,6 +467,9 @@ public final class EffectsReader {
         }
         return out;
     }
+
+    /** An overlay's id: a panel id's form. */
+    static final java.util.regex.Pattern OVERLAY = java.util.regex.Pattern.compile("[A-Za-z][A-Za-z0-9_-]{0,63}");
 
     /** A host action's name: dotted words ({@code order.cancel}). */
     static final java.util.regex.Pattern ACTION = java.util.regex.Pattern.compile("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*");

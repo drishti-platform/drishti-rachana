@@ -126,7 +126,8 @@ public final class RachanaSchema {
                 later14.add(Map.of("required", List.of(com.ash.rachana.model.Effects.ROW_ACTIONS)));
                 later14.add(Map.of("required", List.of("tabIcon")));
                 rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.4"), "1.4")))),
-                        "else", Ordered.map("not", Map.of("required", List.of("args")), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
+                        "else", Ordered.map("not", Map.of("anyOf", List.of(Map.of("required", List.of("args")), Map.of("required", List.of("page")),
+                                Map.of("required", List.of("overlays")))), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
             }
             s.put("allOf", rules);
         }
@@ -179,6 +180,8 @@ public final class RachanaSchema {
         out.put("state", Ordered.map("type", "object", "description", "The screen's state: id: { type, default }, read as state.<id>, written by effects",
                 "additionalProperties", Ordered.map("type", "object", "properties", st, "required", List.of("type"), "additionalProperties", false)));
         out.put("args", Level14Schema.args());                        // level 1.4 (SPEC 2.11.1)
+        out.put("page", Level14Schema.page());                        // level 1.4 (SPEC 2.11.2)
+        out.put("overlays", Level14Schema.overlays());                // level 1.4 (SPEC 2.11.5)
         out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
                 "additionalProperties", Ordered.map("oneOf", List.of(Map.of("type", "string"), dataEntry()))));
         // the grammar's own table says which level brings which key
@@ -232,14 +235,20 @@ public final class RachanaSchema {
 
     /** {@code form:} on a panel (RACHANA_REFERENCE.md 10): typed fields, rules, hints and how it opens; checked as RCH-2058. */
     private static Map<String, Object> formSchema() {
+        return formSchema(false);
+    }
+
+    /** As {@link #formSchema()} at a level ({@code level14}: the field types and keys of 1.4, SPEC 2.11.13). */
+    private static Map<String, Object> formSchema(boolean level14) {
         Map<String, Object> roles = Ordered.map("type", "array", "items", Map.of("type", "string"), "description", "Role names");
         Map<String, Object> field = new LinkedHashMap<>();
         Map<String, Object> fp = new LinkedHashMap<>();
         fp.put("id", Ordered.map("type", "string", "pattern", "^[a-z][a-z0-9_]{0,39}$", "description", "The field's id, read by rules and hints"));
         fp.put("label", Map.of("type", "string"));
-        fp.put("type", Ordered.map("enum", com.ash.rachana.model.Form.TYPES, "description",
+        fp.put("type", Ordered.map("enum", com.ash.rachana.model.Form.types(level14), "description",
                 "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a"
-                        + " time zone) or entity (a linked record of a kind, picked by search)"));
+                        + " time zone) or entity (a linked record of a kind, picked by search)" + (level14 ? "; from 1.4 password, checklist, radio, file"
+                        + " (a handle the host gives), code (with its language) and hidden" : "")));
         fp.put("bind", Ordered.map("type", "string", "description", "The record's field it edits (COUNTERPARTY); the id when absent"));
         fp.put("required", Map.of("type", "boolean"));
         fp.put("min", Map.of("description", "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"));
@@ -248,7 +257,7 @@ public final class RachanaSchema {
         fp.put("tz", Ordered.map("type", "string", "description", "datetime: the time zone it is entered in (Europe/London; UTC when absent)"));
         fp.put("default", Map.of("description", "What a new record starts with: a value, or =<expression> over the other fields (=notional * 0.01)"));
         fp.put("pattern", Ordered.map("type", "string", "description", "A regular expression the whole text matches"));
-        fp.put("max-length", Ordered.map("type", "integer", "minimum", 1, "maximum", com.ash.rachana.model.Form.MAX_TEXT));
+        fp.put("max-length", Ordered.map("type", "integer", "minimum", 1, "maximum", level14 ? com.ash.rachana.model.Form.MAX_CODE : com.ash.rachana.model.Form.MAX_TEXT));
         fp.put("options", Map.of("description", "enum: a list of values or { value, label }; lookup: { source: { pack, kind, where }, value, label, carry };"
                 + " entity: { source: { pack, kind, where or search }, label, carry } (the entity's id is kept unless value names a field)"));
         fp.put("editable-by", roles);
@@ -258,6 +267,11 @@ public final class RachanaSchema {
         fp.put("placeholder", Map.of("type", "string"));
         fp.put("fmt", Map.of("type", "string"));
         fp.put("new", Ordered.map("type", "boolean", "description", "Whether the New drawer asks for it (default true)"));
+        if (level14) {                                                   // SPEC 2.11.13
+            fp.put("accept", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Form.MAX_ACCEPT, "items", Map.of("type", "string"),
+                    "description", "file: the media types (image/png) or endings (.csv) the host takes"));
+            fp.put("language", Ordered.map("type", "string", "description", "code: the language the editor colours (yaml, json, sql, python)"));
+        }
         field.put("type", "object");
         field.put("properties", fp);
         field.put("required", List.of("id"));
@@ -364,7 +378,7 @@ public final class RachanaSchema {
         common.put(com.ash.rachana.model.Panel.REQUIRES, Ordered.map("type", "string",
                 "pattern", "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$",
                 "description", "A permission name the host answers: a viewer without it does not get the panel (no data, no trace of it in the view)"));
-        common.put("form", formSchema());
+        common.put("form", formSchema(level14(grammar)));
         if (grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.2")) {     // the effect list (I1)
             common.put(com.ash.rachana.model.Effects.KEY, onSchema(new TreeSet<>(com.ash.rachana.model.Effects.TRIGGERS), "the panel"));
             common.put(com.ash.rachana.model.Effects.ACTIONS, Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Effects.MAX_ACTIONS,

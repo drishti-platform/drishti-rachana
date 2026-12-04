@@ -34,9 +34,12 @@ public final class ViewModelSchema {
     public static final List<String> AGGS = List.of("sum", "count", "min", "max", "avg", "first", "last", "distinct");
 
     /** Closed sets of words, by {@code Record.component}. */
-    static final Map<String, List<String>> ENUMS = Ordered.map("Patch.op", List.of("strip", "panel", "provenance", "deleted", "restored", "rows"), "KeyView.action", List.of("panel", "link", "raw", "impact", "denied"), "LinkItem.status", List.of("resolved", "pending", "missing", "denied", "inactive"), "PanelCompute.state", List.of("ready", "computing", "stale", "failed", "refused"), "Tabs.layout", List.of("tabs", "columns"), "Graph.layout", List.of("tree", "force"), "Surface.view", List.of("heatmap", "3d"), "GeoMap.mode", List.of("world", "region"), "DataField.type", List.of("string", "number", "boolean", "date", "datetime"), "PagesRef.mode", List.of("offset", "cursor"), "PagesRef.sort", List.of("client", "server"), "PagesRef.filter", List.of("client", "server"), "GridColumn.pinned", List.of("left", "right"), "GridColumn.agg", AGGS, "Measure.agg", AGGS, "Tree.mode", List.of("grid", "org", "sunburst", "icicle"), "DataChart.type", List.of("bar", "line", "area", "scatter", "pie", "donut", "heatmap", "histogram"), "DataChart.stack", List.of("sum", "percent"), "Notice.tone", List.of("muted", "ok", "warn", "bad"),
+    static final Map<String, List<String>> ENUMS = Ordered.map("Patch.op", List.of("strip", "panel", "provenance", "deleted", "restored", "rows"), "KeyView.action", List.of("panel", "link", "raw", "impact", "denied"), "LinkItem.status", List.of("resolved", "pending", "missing", "denied", "inactive"), "PanelCompute.state", List.of("ready", "computing", "stale", "failed", "refused"), "Tabs.layout", List.of("tabs", "columns"), "Graph.layout", List.of("tree", "force"), "Surface.view", List.of("heatmap", "3d"), "GeoMap.mode", List.of("world", "region"), "DataField.type", List.of("string", "number", "boolean", "date", "datetime"), "PagesRef.mode", List.of("offset", "cursor"), "PagesRef.sort", List.of("client", "server"), "PagesRef.filter", List.of("client", "server"), "GridColumn.pinned", List.of("left", "right"), "GridColumn.agg", AGGS, "Measure.agg", AGGS, "Tree.mode", List.of("grid", "org", "sunburst", "icicle"), "DataChart.type", List.of("bar", "line", "area", "scatter", "pie", "donut", "heatmap", "histogram"), "DataChart.stack", List.of("sum", "percent"), "Notice.tone", List.of("muted", "ok", "warn", "bad", "accent"),
             "Group.layout", List.of("stack", "columns", "grid"), "Block.is", List.of("heading", "para", "list", "code", "quote", "table", "rule", "image"),
             "ProseColumn.align", List.of("left", "center", "right"), "Image.fit", List.of("contain", "cover", "none"), "RouteRef.target", List.of("same", "new"),
+            "PageView.chrome", List.of("full", "bare", "embed", "print"), "OverlayView.kind", List.of("dialog", "drawer"),
+            "OverlayView.size", List.of("s", "m", "l"), "OverlayView.side", List.of("right", "left"), "FormAnswer.outcome", List.of("sent", "refused", "cancelled"),
+            "FormProblem.severity", List.of("error", "warn"),
             "Alert.is", List.of("not-found", "denied", "unavailable", "needs-data", "needs-args", "not-yet", "soon", "error", "info"));
 
     /** Components written as a tone ({@link #TONES}); a Series' tone is the author's own word and stays free text. */
@@ -49,7 +52,9 @@ public final class ViewModelSchema {
             "WordStyle", List.of("label"), "ThreadData", List.of("dataset", "id", "author", "at", "body"), "ThreadState", List.of("label"),
             "BoardData", List.of("dataset", "id", "column", "title", "columns"), "BoardColumn", List.of("value"),
             "BoardCounts", List.of("dataset", "column", "count"), "Prose", List.of("blocks"), "Block", List.of("is"), "Image", List.of("alt", "fit"),
-            "Alert", List.of("is", "tone", "text"), "Span", List.of("text"));
+            "Alert", List.of("is", "tone", "text"), "Span", List.of("text"), "PageView", List.of("chrome"), "Crumb", List.of("label"),
+            "OverlayView", List.of("id", "kind", "title", "dismiss", "panels"), "HostPanel", List.of("kind", "options", "alt"),
+            "FormAnswer", List.of("outcome"), "FormProblem", List.of("message", "severity"));
 
     /** The word of a mask reason or a notice's id (the Data Protocol's reason word): letters, digits, {@code _} and {@code -}, 1 to 64 characters. */
     static final String WORD = "^[A-Za-z0-9_-]{1,64}$";
@@ -104,6 +109,7 @@ public final class ViewModelSchema {
         m.put("prose", PanelData.Prose.class);
         m.put("image", PanelData.Image.class);
         m.put("alert", PanelData.Alert.class);
+        m.put("host", PanelData.HostPanel.class);
         return java.util.Collections.unmodifiableMap(m);
     }
 

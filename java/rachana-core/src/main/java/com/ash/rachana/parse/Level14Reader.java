@@ -187,6 +187,9 @@ final class Level14Reader {
     /** An icon name (SPEC 2.11.7), or null when it is not one of the set (reported, {@code RCH-2135}). */
     String icon(PNode v) {
         String name = v == null ? null : v.text();
+        if (v != null && v.isScalar() && name != null && name.contains("${")) {
+            return name;                                                  // SPEC 2.11.17 item 4: a template, rendered and checked when the panel binds
+        }
         if (v == null || !v.isScalar() || name == null || !Icons.known(name)) {
             problem("RCH-2135", "icon '" + (name == null ? "" : name) + "' is not one of the icon names (did you mean '" + Icons.nearest(name) + "'?)",
                     v == null ? null : v);
@@ -305,7 +308,7 @@ final class Level14Reader {
         if (problems.size() > before) {
             return null;
         }
-        List<Map<String, Object>> read = new EffectsReader(file, problems).actions(new PNode(plain, n.line(), n.column()));
+        List<Map<String, Object>> read = new EffectsReader(file, problems).level14(true).actions(new PNode(plain, n.line(), n.column()));
         if (read == null) {
             return null;
         }
@@ -326,7 +329,7 @@ final class Level14Reader {
     /** A panel's {@code actions:} at level 1.4: those of 2.8 item 6, each with an optional {@code icon} (SPEC 2.11.7). */
     List<Map<String, Object>> headerActions(PNode n) {
         if (!n.isList()) {
-            return new EffectsReader(file, problems).actions(n);
+            return new EffectsReader(file, problems).level14(true).actions(n);
         }
         int before = problems.size();
         List<PNode> plain = new ArrayList<>();
@@ -341,7 +344,7 @@ final class Level14Reader {
                 plain.add(a);
             }
         }
-        List<Map<String, Object>> read = new EffectsReader(file, problems).actions(new PNode(plain, n.line(), n.column()));
+        List<Map<String, Object>> read = new EffectsReader(file, problems).level14(true).actions(new PNode(plain, n.line(), n.column()));
         if (read == null || problems.size() > before) {
             return null;
         }

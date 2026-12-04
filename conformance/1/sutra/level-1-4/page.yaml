@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/page
+since: "1.4"
+profile: core
+verified: false
+description: "What a page asks of its host's chrome (SPEC 2.11.2, contract 1.5 PageView): the title, breadcrumb, section, notices and head tools rendered over the screen, an entry whose when is false left out, a menu of actions; the request decides the chrome mode (embed: no breadcrumb, section or tools); a Sutra with no page: and no mode asked has no page; brand.name read in a template (SPEC 2.11.16); a painter of contract 1.4 gets no page. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    users: [ { id: u1, name: Asha }, { id: u2, name: Ravi } ]
+    site: { defaultPassword: true, beta: false }
+cases:
+
+  - id: the-page-block-rendered
+    kind: sutra
+    source: "SPEC 2.11.2 (Compile result)"
+    given: { brand: Prism }
+    sutra: &users |
+      rachana: 1.4
+      sutra: users
+      version: 1
+      page:
+        title: "Users - ${count($.users)} - ${brand.name}"
+        section: admin.users
+        breadcrumb: [ { label: Admin, link: { route: admin.home }, icon: home }, { label: "Beta", when: "$.site.beta" }, { label: Users } ]
+        notices:
+          - { id: default-password, tone: warn, icon: alert-triangle, text: "The default password is still set", when: "$.site.defaultPassword", dismiss: true }
+          - { id: beta, text: "Beta", when: "$.site.beta" }
+        tools:
+          - { id: new, label: New user, icon: plus, requires: admin.users.write, do: [ { host: users.new } ] }
+          - { id: export, label: Export, icon: download, menu: [ { label: CSV, do: [ { host: export.csv } ] }, { label: "Excel", when: "$.site.beta", do: [ { host: export.xlsx } ] } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.users", columns: [ { label: User, bind: "@.name" } ] }
+    expect:
+      at:
+        /contract: "1.5"
+        /page: { title: "Users - 2 - Prism", breadcrumb: [ { label: Admin, link: { route: admin.home }, icon: home }, { label: Users } ], section: admin.users, notices: [ { id: default-password, text: "The default password is still set", tone: warn, icon: alert-triangle, dismiss: true } ], tools: [ { id: new, label: New user, icon: plus, requires: admin.users.write, effects: [ { do: host, action: users.new } ] }, { id: export, label: Export, icon: download, menu: [ { id: "0", label: CSV, effects: [ { do: host, action: export.csv } ] } ], effects: [] } ], chrome: full }
+
+  - id: the-request-decides-the-chrome
+    kind: sutra
+    source: "SPEC 2.11.2 (Chrome modes: the request decides; bare, embed and print carry no navigation, head tools or breadcrumb)"
+    given: { chrome: embed }
+    sutra: *users
+    expect:
+      at:
+        /page: { title: "Users - 2 - ", notices: [ { id: default-password, text: "The default password is still set", tone: warn, icon: alert-triangle, dismiss: true } ], chrome: embed }
+
+  - id: no-page-block-no-page
+    kind: sutra
+    source: "SPEC 2.11.2 (a painter without a shell loses nothing of the body)"
+    sutra: |
+      rachana: 1.4
+      sutra: plain
+      version: 1
+      title: { id: "'Plain'" }
+      panels:
+        - { id: n, kind: markdown, text: "Welcome to ${brand.name}" }
+    given: { brand: Prism }
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/data/text: "Welcome to Prism"
+
+  - id: a-mode-asked-without-a-page-block
+    kind: sutra
+    source: "SPEC 2.11.2 (the view carries the mode actually built; the title defaults to the Sutra's)"
+    given: { chrome: print }
+    sutra: |
+      rachana: 1.4
+      sutra: plain
+      version: 1
+      title: { id: "'Plain'" }
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect:
+      at:
+        /contract: "1.5"
+        /page: { title: Plain, chrome: print }
+
+  - id: brand-is-a-field-below-level-1-4
+    kind: sutra
+    source: "SPEC 2.11.16 (below 1.4 brand is a field as before)"
+    given: { brand: Prism, record: { brand: { name: Acme } } }
+    sutra: |
+      rachana: 1.3
+      sutra: plain
+      version: 1
+      title: { id: "'Plain'" }
+      panels:
+        - { id: n, kind: markdown, text: "${brand.name}" }
+    expect:
+      at:
+        /panels/0/data/text: Acme
+
+  - id: a-painter-of-contract-1-4-gets-no-page
+    kind: sutra
+    source: "SPEC Contract 1.5 (a 1.4 painter: page left out, the body is whole without it)"
+    given: { painter: "1.4" }
+    sutra: *users
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/id: list

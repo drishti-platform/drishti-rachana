@@ -4,7 +4,8 @@
 // RCH-004, the painter's half: the `fire` conformance cases (conformance/1/fire) replayed through the painter's own state logic, from the
 // vectors the vendored Drishti Elements pack ships (fixtures/fire_cases.json: the ViewModels the Rachana runtime built, each step's trigger,
 // and what the case expects). Every case runs on Elements' StateStore with resolveFire/resolveWire, no DOM; a vector that names a case Rachana
-// no longer has fails the run (the pin is old), and so does a conformance fire case the vectors do not carry.
+// no longer has fails the run (the pin is old), and so does a conformance fire case the vectors do not carry (a case of language level 1.4
+// waits for a pack whose painter speaks contract 1.5).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -21,8 +22,12 @@ test('the pack ships the fire vectors, and they are the cases of conformance/1/f
   assert.ok(CASES.length > 0);
   const dir = resolve(ROOT, 'conformance/1/fire');
   const ids = new Set();
+  const minor = (v) => Number(String(v).split('.')[1] || 0);
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.yaml'))) {
-    for (const m of readFileSync(resolve(dir, f), 'utf8').matchAll(/^  - id: (\S+)/gm)) ids.add('fire/' + f.replace(/\.yaml$/, '') + '/' + m[1]);
+    const text = readFileSync(resolve(dir, f), 'utf8');
+    const since = (text.match(/^since: "?([0-9.]+)"?/m) || [null, '1.0'])[1];
+    if (minor(since) >= 4 && minor(V.CONTRACT) < 5) { continue; }  // level 1.4 cases need a painter of contract 1.5: the pack's vectors come with it
+    for (const m of text.matchAll(/^  - id: (\S+)/gm)) ids.add('fire/' + f.replace(/\.yaml$/, '') + '/' + m[1]);
   }
   const have = new Set(CASES.map((c) => c.id));
   assert.deepEqual([...have].filter((i) => !ids.has(i)), [], 'a vector names a case that conformance/1/fire does not have');

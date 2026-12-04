@@ -48,3 +48,64 @@ def test_a_reference_inside_quoted_prose_names_no_data_entry():
     assert _codes(PROSE) == []
     assert _codes(PROSE.replace("rows: \"$.sales\"", "rows: \"$.nope\"")) == ["RGK-113"]        # a real reference is still refused
     assert checker.unquoted("a '$.x' b \"$.y\" $.z") == "a '' b '' $.z"
+
+
+# ---- RGK-131..134: what a generated Sutra may not write (SPEC 2.12) ----
+BASE = """rachana: %s
+sutra: gen
+version: 1
+libraries: [core@1]
+%s
+panels:
+%s
+"""
+OK_PANELS = """  - { id: t, kind: table, title: T, rows: [{a: 1}], columns: [{label: A, bind: "@.a"}] }
+  - { id: g, kind: group, panels: [ { id: m, kind: prose, text: hi } ] }"""
+
+
+def _got(extra="", panels=OK_PANELS, level="1.4"):
+    r = checker.check(BASE % (level, extra, panels), None, count=False)
+    return sorted((p["code"], p["path"]) for p in r["problems"] if p["code"].startswith("RGK-13") and p["code"] != "RGK-130")
+
+
+def test_a_clean_generated_sutra_gets_none():
+    assert _got() == []
+
+
+def test_rgk131_page_block():
+    assert _got("page: { title: x }") == [("RGK-131", "/page")]
+
+
+def test_rgk132_chrome_reports_both():
+    assert _got("page: { chrome: bare }") == [("RGK-131", "/page"), ("RGK-132", "/page/chrome")]
+
+
+def test_rgk133_overlays_and_effects():
+    panels = """  - { id: t, kind: table, title: T, rows: [{a: 1}], columns: [{label: A, bind: "@.a"}],
+      on: { row-click: [ { set: { state: p, to: "@.a" } }, { open: about } ] },
+      actions: [ { label: Go, do: [ { close: true } ] } ],
+      row-actions: [ { label: R, do: [ { open: x } ] } ] }"""
+    got = _got("overlays: [ { id: about, kind: dialog, panels: [] } ]\npage: { tools: [ { id: n, label: N, do: [ { open: x } ] } ] }",
+               panels)
+    assert ("RGK-133", "/overlays") in got
+    assert ("RGK-133", "/panels/0/on/row-click/1") in got
+    assert ("RGK-133", "/panels/0/actions/0/do/0") in got
+    assert ("RGK-133", "/panels/0/row-actions/0/do/0") in got
+    assert ("RGK-133", "/page/tools/0/do/0") in got
+
+
+def test_rgk134_host_kinds_nested_and_at_1_3():
+    panels = """  - { id: a, kind: bi.report, title: R }
+  - { id: b, kind: links }
+  - { id: g, kind: group, panels: [ { id: p, kind: provenance } ] }
+  - { id: s, kind: tabs, each: "[1]", panels: [ { id: c, kind: bi.chart } ] }"""
+    assert _got(panels=panels, level="1.3") == [("RGK-134", "/panels/0/kind"), ("RGK-134", "/panels/1/kind"),
+                                                ("RGK-134", "/panels/2/panels/0/kind"), ("RGK-134", "/panels/3/panels/0/kind")]
+
+
+def test_core_kinds_match_the_spec():
+    spec = ROOT_SPEC = KIT.parents[1] / "spec" / "1" / "rachana.lang.json"
+    if not spec.exists():
+        pytest.skip("spec not present")
+    kinds = {k["name"] for k in json.loads(spec.read_text())["panelKinds"] if k["profile"] == "core"}
+    assert kinds == set(checker.CORE_KINDS)

@@ -19,6 +19,22 @@ final class ViewRecords {
     /** The record as an object of its written fields, or null when the value is not a view record. */
     static Map<String, Object> tree(Object value) {
         return switch (value) {
+            case FormAnswer r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "outcome", r.outcome(), Rule.NON_NULL);
+                ViewJson.put(m, "problems", r.problems(), Rule.NON_EMPTY);
+                ViewJson.put(m, "effects", r.effects(), Rule.NON_EMPTY);
+                ViewJson.put(m, "notice", r.notice(), Rule.NON_NULL);
+                ViewJson.put(m, "go", r.go(), Rule.NON_NULL);
+                yield m;
+            }
+            case FormAnswer.FormProblem r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "field", r.field(), Rule.NON_NULL);
+                ViewJson.put(m, "message", r.message(), Rule.NON_NULL);
+                ViewJson.put(m, "severity", r.severity(), Rule.NON_NULL);
+                yield m;
+            }
             case Frame r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "seq", r.seq(), Rule.ALWAYS);
@@ -350,6 +366,14 @@ final class ViewRecords {
                 ViewJson.put(m, "dropped", r.dropped(), Rule.NON_NULL);
                 ViewJson.put(m, "fmt", r.fmt(), Rule.NON_NULL);
                 ViewJson.put(m, "unit", r.unit(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.HostPanel r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "kind", r.kind(), Rule.NON_NULL);
+                ViewJson.put(m, "options", r.options(), Rule.ALWAYS);
+                ViewJson.put(m, "alt", r.alt(), Rule.NON_NULL);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
             case PanelData.Image r -> {
@@ -772,6 +796,8 @@ final class ViewRecords {
                 ViewJson.put(m, "asOf", r.asOf(), Rule.NON_NULL);
                 ViewJson.put(m, "historical", r.historical(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "args", r.args(), Rule.NON_EMPTY);
+                ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
+                ViewJson.put(m, "overlays", r.overlays(), Rule.NON_EMPTY);
                 ViewJson.put(m, "pageState", r.pageState(), Rule.NON_NULL);
                 yield m;
             }
@@ -833,6 +859,13 @@ final class ViewRecords {
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
+            case ViewModel.Crumb r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
+                ViewJson.put(m, "link", r.link(), Rule.NON_NULL);
+                ViewJson.put(m, "icon", r.icon(), Rule.NON_NULL);
+                yield m;
+            }
             case ViewModel.DataField r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "name", r.name(), Rule.NON_DEFAULT);
@@ -892,12 +925,36 @@ final class ViewRecords {
                 ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
                 ViewJson.put(m, "text", r.text(), Rule.NON_NULL);
                 ViewJson.put(m, "tone", r.tone(), Rule.NON_NULL);
+                ViewJson.put(m, "icon", r.icon(), Rule.NON_NULL);
+                ViewJson.put(m, "dismiss", r.dismiss(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.Opt r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "value", r.value(), Rule.ALWAYS);
                 ViewJson.put(m, "label", r.label(), Rule.ALWAYS);
+                yield m;
+            }
+            case ViewModel.OverlayView r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "id", r.id(), Rule.NON_NULL);
+                ViewJson.put(m, "kind", r.kind(), Rule.NON_NULL);
+                ViewJson.put(m, "title", r.title(), Rule.NON_NULL);
+                ViewJson.put(m, "size", r.size(), Rule.NON_NULL);
+                ViewJson.put(m, "side", r.side(), Rule.NON_NULL);
+                ViewJson.put(m, "dismiss", r.dismiss(), Rule.NON_NULL);
+                ViewJson.put(m, "panels", r.panels(), Rule.NON_NULL);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                yield m;
+            }
+            case ViewModel.PageView r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "title", r.title(), Rule.NON_NULL);
+                ViewJson.put(m, "breadcrumb", r.breadcrumb(), Rule.NON_EMPTY);
+                ViewJson.put(m, "section", r.section(), Rule.NON_NULL);
+                ViewJson.put(m, "notices", r.notices(), Rule.NON_EMPTY);
+                ViewJson.put(m, "tools", r.tools(), Rule.NON_EMPTY);
+                ViewJson.put(m, "chrome", r.chrome(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.PagesRef r -> {

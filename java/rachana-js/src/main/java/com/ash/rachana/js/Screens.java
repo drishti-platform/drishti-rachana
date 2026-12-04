@@ -24,7 +24,7 @@ import java.util.Map;
  *       record, ctl, tables}}) → {@code {id, tables: [names], problems?}}</li>
  *   <li>{@code plan}: {@code {id, schemas: {name: schema}, ctl?, state?, args?}} → the plan document</li>
  *   <li>{@code table}: {@code {id, name, schema?, rows}} → {@code {}}</li>
- *   <li>{@code view}: {@code {id, ctl?, state?, args?}} (state: text per state id, null for a cleared one; level 1.2; args: the page's arguments, level 1.4) → {@code {viewModel}}</li>
+ *   <li>{@code view}: {@code {id, ctl?, state?, args?, overlay?, chrome?, brand?}} (state: text per state id, null for a cleared one; level 1.2; args: the page's arguments, overlay: the overlay whose panels are bound, chrome: the chrome mode, brand: the host's brand name, level 1.4) → {@code {viewModel}}</li>
  *   <li>{@code patch}: {@code {id, table, patch}} → {@code {frames}} or, when the screen's shape changed, {@code {viewModel}}</li>
  *   <li>{@code close}: {@code {id}} → {@code {}}</li>
  * </ul>
@@ -74,6 +74,15 @@ final class Screens {
                     }
                     if (r.get("args") instanceof Map<?, ?>) {           // level 1.4: the page's arguments, text per id
                         s.args(Cases.obj(r.get("args")));
+                    }
+                    if (r.containsKey("overlay")) {                     // level 1.4 (SPEC 2.11.5): the overlay the request names, or null
+                        s.overlay(r.get("overlay") == null ? null : String.valueOf(r.get("overlay")));
+                    }
+                    if (r.containsKey("chrome")) {                      // level 1.4 (SPEC 2.11.2): the chrome mode the host builds in
+                        s.chrome(r.get("chrome") == null ? null : String.valueOf(r.get("chrome")));
+                    }
+                    if (r.containsKey("brand")) {                       // level 1.4 (SPEC 2.11.16): the name the host is branded with
+                        s.brand(r.get("brand") == null ? null : String.valueOf(r.get("brand")));
                     }
                     yield "{\"viewModel\":" + ViewJson.write(s.view()) + "}";
                 }

@@ -111,6 +111,12 @@ public final class FormViews {
                 put(ent, "value", fd.lookup().value());
                 m.put("entity", ent);
             }
+            if (fd.type().equals("file") || fd.type().equals("code")) {     // level 1.4 (SPEC 2.11.13): what a painter's input needs
+                Object raw = rawField(p, fd.id()).get(fd.type().equals("file") ? "accept" : "language");
+                if (raw != null) {
+                    m.put(fd.type().equals("file") ? "accept" : "language", raw);
+                }
+            }
             if (fd.readonly()) {
                 m.put("readonly", true);
                 put(m, "reason", fd.reason());
@@ -312,5 +318,17 @@ public final class FormViews {
             m.put((String) kv[i], kv[i + 1]);
         }
         return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** The field {@code id} of the panel's form as written (empty when not found). */
+    private static Map<?, ?> rawField(com.ash.rachana.model.Panel p, String id) {
+        if (p.options().get(Form.KEY) instanceof Map<?, ?> form && form.get("fields") instanceof List<?> l) {
+            for (Object o : l) {
+                if (o instanceof Map<?, ?> f && id.equals(String.valueOf(f.get("id")))) {
+                    return f;
+                }
+            }
+        }
+        return Map.of();
     }
 }

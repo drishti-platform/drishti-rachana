@@ -1,0 +1,113 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/levels-1-4-b
+since: "1.3"
+profile: core
+verified: false
+description: "The names of level 1.4 (part B) used by a Sutra that declares 1.3 (SPEC 2.1 rule 4, 2.11): page and overlays are RCH-2008 with the Sutra's own words; the effect open keeps the words of 1.3 (RCH-2023); a field type or key of 1.4 keeps the words of 1.3 (RCH-2058); a host kind is RCH-2008."
+cases:
+
+  - id: page-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.2"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        title: Users
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'page' needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/page/title", "range": {"start": {"line": 6, "column": 3, "offset": 66}, "end": {"line": 6, "column": 15, "offset": 78}}}]}
+
+  - id: overlays-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.5"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: dialog, title: About, panels: [ { id: t, kind: markdown, text: Hi } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'overlays' needs Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/overlays/about", "range": {"start": {"line": 6, "column": 3, "offset": 70}, "end": {"line": 6, "column": 83, "offset": 150}}}]}
+
+  - id: open-is-a-later-effect-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.5 (the effect open at 1.3)"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: m, kind: markdown, text: Hi, actions: [ { label: Go, do: [ { open: about } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "the effect 'open' comes with a later step of the effect list; this level has set, toggle, clear, notify, host", "path": "/panels/0/actions/0/do/0", "range": {"start": {"line": 6, "column": 70, "offset": 135}, "end": {"line": 6, "column": 83, "offset": 148}}}]}
+
+  - id: a-password-field-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.13 (the type words of 1.3)"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: pw, label: Password, type: password } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "field pw: type is one of text, number, date, enum, bool, textarea, lookup, money, datetime, entity, not 'password'", "path": "/panels/0/form/fields", "range": {"start": {"line": 9, "column": 7, "offset": 107}, "end": {"line": 9, "column": 58, "offset": 158}}}]}
+
+  - id: accept-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.13 (the keys of 1.3)"
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: t, label: Text, accept: [ .csv ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "'accept' is not a key of field t (it takes bind, currency, default, editable-by, fmt, id, label, max, max-length, min, new, options, pattern, placeholder, readonly, reason, required, step, type, tz)", "path": "/panels/0/form/fields", "range": {"start": {"line": 9, "column": 7, "offset": 107}, "end": {"line": 9, "column": 53, "offset": 153}}}]}
+
+  - id: a-host-kind-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.14"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.report, report: q3 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'bi.report' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 29, "offset": 94}}}]}
+
+  - id: an-actions-parameter-below-level-1-4
+    kind: problem
+    source: "SPEC 2.11.17 item 2 (the types of a fragment of 1.3)"
+    files:
+      people.v1.fragment.yaml: |
+        rachana: 1.3
+        fragment: people
+        version: 1
+        doc:
+          summary: People.
+        params:
+          acts: { type: actions, optional: true, doc: The actions of each row }
+        panels:
+          - { id: list, kind: table, rows: "$.users", columns: [ { label: Name, bind: "@.name" } ] }
+    sutra: |
+      rachana: 1.3
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: people@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2048", "severity": "error", "message": "parameter acts of fragment people has type 'actions': a value type ([boolean, date, datetime, decimal, duration, integer, money, number, text], list<T>, record{...}, T?, fn(T, ...) -> U with one name or more), a name type ([area, columns, enum, format, icon, id, key, palette, tone, variant]) or table", "file": "people.v1.fragment.yaml", "path": "/params/acts/type", "range": {"start": {"line": 7, "column": 17, "offset": 89}, "end": {"line": 7, "column": 24, "offset": 96}}}, {"code": "RCH-2048", "severity": "error", "message": "no block people@1 (no block files are loaded)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 20, "offset": 85}}}]}

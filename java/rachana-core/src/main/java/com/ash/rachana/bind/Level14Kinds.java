@@ -142,7 +142,7 @@ final class Level14Kinds {
             }
         }
         return new PanelData.Alert(is, tone(is), p.option("heading").map(t -> rendered(t, c.eval())).orElse(null), rendered(p.option("text").orElse(""), c.eval()),
-                p.option("code").orElse(null), p.option("hint").map(t -> rendered(t, c.eval())).orElse(null), p.option("icon").orElse(null), links);
+                p.option("code").orElse(null), p.option("hint").map(t -> rendered(t, c.eval())).orElse(null), icon(p.options().get("icon"), c.eval(), binder), links);
     }
 
     /** A route link (SPEC 2.11.8) as the view carries it: its arguments evaluated to text over {@code ctx}; an argument that fails is left out. */
@@ -194,8 +194,8 @@ final class Level14Kinds {
             Map<String, Object> v = new LinkedHashMap<>();
             v.put("id", a.get("id"));
             v.put("label", rendered(String.valueOf(a.get("label")), rc));
-            if (a.get("icon") != null) {
-                v.put("icon", a.get("icon"));
+            if (icon(a.get("icon"), rc, binder) != null) {
+                v.put("icon", icon(a.get("icon"), rc, binder));
             }
             if (a.get("tone") != null) {
                 v.put("tone", a.get("tone"));
@@ -210,6 +210,66 @@ final class Level14Kinds {
             out.add(v);
         }
         return out.isEmpty() ? null : out;
+    }
+
+    // ---- host kinds -----------------------------------------------------------------------------------------------------------------
+
+    /**
+     * A panel of a host kind (SPEC 2.11.14): its manifest's options as written, an expression evaluated over the screen (null when it fails
+     * or is masked), a template rendered; its text alternative rendered; its events' effect lists evaluated, the event's values filled in
+     * when it fires.
+     */
+    PanelData host(Panel p, BindContext c) {
+        com.ash.rachana.model.HostKind kind = (com.ash.rachana.model.HostKind) p.options().get(com.ash.rachana.model.Effects.HOST_KIND);
+        Map<String, Object> options = new LinkedHashMap<>();
+        if (p.options().get(com.ash.rachana.model.Effects.HOST_OPTIONS) instanceof Map<?, ?> written) {
+            written.forEach((k, v) -> {
+                String type = kind.options().get(String.valueOf(k)).type();
+                Object out;
+                if ("expression".equals(type)) {
+                    Object x;
+                    try {
+                        x = Values.simplify(binder.eval(String.valueOf(v), c.eval()));
+                    } catch (RuntimeException e) {
+                        x = null;
+                    }
+                    out = x == null || Values.isNull(x) || Values.masked(x) ? null : x instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : x;
+                } else if ("template".equals(type)) {
+                    out = rendered(String.valueOf(v), c.eval());
+                } else {
+                    out = v;
+                }
+                options.put(String.valueOf(k), out);
+            });
+        }
+        Map<String, Object> on = new LinkedHashMap<>();
+        if (p.options().get(com.ash.rachana.model.Effects.HOST_ON) instanceof Map<?, ?> lists) {
+            lists.forEach((t, l) -> {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> list = (List<Map<String, Object>>) l;
+                on.put(String.valueOf(t), binder.effects(list, c.eval()));
+            });
+        }
+        return new PanelData.HostPanel(kind.kind(), options, rendered(p.option("alt").orElse(kind.alt()), c.eval()), on.isEmpty() ? null : on);
+    }
+
+    /**
+     * An icon as the view carries it (SPEC 2.11.7, 2.11.17 item 4): a name as written, or a template rendered over {@code rc} and kept only
+     * when the words are one of the icon names; null for none.
+     */
+    static String icon(Object written, EvalContext rc, Binder binder) {
+        if (!(written instanceof String s)) {
+            return null;
+        }
+        if (!s.contains("${")) {
+            return s;
+        }
+        try {
+            String r = Values.text(binder.el().template(s).render(rc));
+            return com.ash.rachana.model.Icons.known(r) ? r : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Whether a panel of this kind is bound here. */

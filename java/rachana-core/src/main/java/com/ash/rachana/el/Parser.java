@@ -620,6 +620,13 @@ final class Parser {
             }
             return at(new Expr.Arg(id.text()), s);
         }
+        if ("brand".equals(t.text()) && peek().type() == Type.DOT && tokens.get(p + 1).type() == Type.IDENT && "name".equals(tokens.get(p + 1).text())
+                && tokens.get(p + 2).type() != Type.LPAREN && tokens.get(p + 2).type() != Type.DOT && !letNames.contains(t.text())
+                && com.ash.rachana.model.PanelKind.compareLevels("1.4", level == null ? com.ash.rachana.profile.Grammar.LEVEL : level) <= 0) {
+            next();                                              // level 1.4 (SPEC 2.11.16): brand.name, the name the host is branded with
+            next();
+            return at(new Expr.Brand(), s);
+        }
         if ("lambda".equals(t.text())) {
             throw new ElException("a lambda is passed to map, sort, reduce or group, or bound by let(...); it is not a value", t.pos());
         }

@@ -91,6 +91,7 @@ the exact text (HMAC of its hash); `publish_ui` refuses any other text and check
 | Threat | Why it fails | Enforced by |
 |---|---|---|
 | The model writes code | nowhere to put it: the grammar has no script, HTML, CSS or handlers; markup-like text refused (`RGK-130`); the page paints strings as text | grammar; kit; painter |
+| The model takes over the host's page | a generated Sutra is a body: `page:` (`RGK-131`), a chrome mode (`RGK-132`), `overlays:` and `open` or `close` effects (`RGK-133`) and host panel kinds (`RGK-134`) are refused | kit |
 | An unchecked or altered Sutra is shown | publish needs a check token for the exact text; the page compiles it again | `checker.token_ok`; runtime |
 | Rows flow through the model (cost, leakage, injection) | tools take shapes; publish takes sources; inline rows only for at most 200 constants the agent wrote | `rows.py`, schemas |
 | Data the user may not see | data tools run as the user through SAJHA's inner calls (rights, policy, audit); Data Protocol hosts apply their own row rules | SAJHA; Drishti |

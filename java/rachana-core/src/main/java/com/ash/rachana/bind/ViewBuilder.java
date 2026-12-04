@@ -55,7 +55,31 @@ public final class ViewBuilder {
      * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
      */
     public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
-            Reading reading, String painter, com.ash.rachana.control.ArgValues args) {
+            Reading reading, String painter, com.ash.rachana.control.ArgValues args, String chrome, String overlay, String brand) {
+
+        /** A request of language level 1.4, part A: the chrome the Sutra asks for, no overlay named, no brand. */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.rachana.control.ArgValues args) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, null, null, null);
+        }
+
+        /**
+         * The same request built in a chrome mode the host decides (SPEC 2.11.2: {@code embed}, {@code print}; {@code full} or {@code bare}),
+         * whatever the Sutra asks; null: the Sutra's.
+         */
+        public Request withChrome(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand);
+        }
+
+        /** The same request naming an overlay (SPEC 2.11.5, {@code overlay=<id>}): its panels are bound with their data. */
+        public Request withOverlay(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand);
+        }
+
+        /** The same request with the name the host is branded with (SPEC 2.11.16), read as {@code brand.name}. */
+        public Request withBrand(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next);
+        }
 
         /** A request that gives no page arguments (language level 1.4 adds them, SPEC 2.11.1). */
         public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
@@ -65,7 +89,7 @@ public final class ViewBuilder {
 
         /** The same request giving the page's arguments (SPEC 2.11.1: {@code args.<id>=<text>}). */
         public Request withArgs(com.ash.rachana.control.ArgValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand);
         }
 
         /**
@@ -102,16 +126,16 @@ public final class ViewBuilder {
         }
 
         public Request withValues(ControlValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args);
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand);
         }
 
         /** The same request with the state values the host kept for this reader. */
         public Request withState(StateValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand);
         }
 
         public Request withAsOf(AsOf next) {
-            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args);
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand);
         }
 
         /**
@@ -119,7 +143,7 @@ public final class ViewBuilder {
          * date and instant, and the position) and {@code historical}.
          */
         public Request withReading(Reading next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand);
         }
 
         /**
@@ -127,7 +151,7 @@ public final class ViewBuilder {
          * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
          */
         public Request forPainter(String contract) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand);
         }
     }
 
@@ -189,10 +213,10 @@ public final class ViewBuilder {
         AsOf at = r.asOf().businessDate() == null ? AsOf.of(dates.today(r.asOf())) : r.asOf();
         Map<String, Object> state = ScreenState.resolve(s, r.state());   // level 1.2, S1: each state at the request's value or its default
         var args = com.ash.rachana.control.ScreenArgs.resolve(s, r.args());   // level 1.4 (SPEC 2.11.1): the page's arguments
-        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state).withArgs(args.values()), r.values(),
+        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand()), r.values(),
                 r.asOf(), viewer::mayOpen);
         LocalDate today = r.asOf().businessDate() != null ? r.asOf().businessDate() : dates.today(r.asOf());
-        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values())).withToday(today);
+        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand())).withToday(today);
         Set<EntityRef> wanted = new LinkedHashSet<>();
         Set<EntityRef> denied = new LinkedHashSet<>();
         for (Panel p : s.panels()) {
@@ -279,6 +303,21 @@ public final class ViewBuilder {
                 .withDatasets(ctx.datasets())                  // contract 1.1: only when a dataset panel was bound (the stamp follows)
                 .withState(ScreenState.views(s, state))        // contract 1.2: only when the Sutra holds state (the stamp follows)
                 .withArgs(com.ash.rachana.control.ScreenArgs.views(s, pr.args()));   // contract 1.5: only when the Sutra declares args
+        if (com.ash.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4")) {          // level 1.4, part B: page, overlays, requires answered
+            PageBinder pages = new PageBinder(binder);
+            String chrome = PageBinder.chrome(s, r.chrome());
+            view = view.withPage(pages.page(s, r.chrome(), eval, title));
+            if (!"print".equals(chrome) && (r.reading() == null || !r.reading().historical())) {
+                view = view.withOverlays(answerOverlays(pages.overlays(s, r.overlay(), ctx, r.viewer(), p -> ScreenWire.wired(p) ? wire.bind(screen, p)
+                        : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx)))), r.viewer()));
+            }
+            view = view.withPanels(PageBinder.answer(view.panels(), r.viewer()));
+            if (view.page() != null && view.page().tools() != null) {
+                var pg = view.page();
+                view = view.withPage(new ViewModel.PageView(pg.title(), pg.breadcrumb(), pg.section(), pg.notices(), PageBinder.actions(pg.tools(), r.viewer()),
+                        pg.chrome()));
+            }
+        }
         return withContract13(view, r);
     }
 
@@ -295,10 +334,20 @@ public final class ViewBuilder {
         }
         var state = new com.ash.rachana.view.PanelData.Alert("needs-args", Level14Kinds.tone("needs-args"), null, String.join("\n", lines), null, null, null,
                 null);
-        return new ViewModel(null, null, title(s, pr.eval(), r.doc() == null ? null : r.doc().ref()), List.of(), List.of(), List.of(), null, null)
+        ViewModel.TitleView title = title(s, pr.eval(), r.doc() == null ? null : r.doc().ref());
+        return new ViewModel(null, null, title, List.of(), List.of(), List.of(), null, null)
                 .withState(ScreenState.views(s, pr.state()))
                 .withArgs(com.ash.rachana.control.ScreenArgs.views(s, pr.args()))
+                .withPage(new PageBinder(binder).page(s, r.chrome(), pr.eval(), title))
                 .withPageState(state);
+    }
+
+    private static List<ViewModel.OverlayView> answerOverlays(List<ViewModel.OverlayView> overlays, Masker viewer) {
+        List<ViewModel.OverlayView> out = new ArrayList<>(overlays.size());
+        for (ViewModel.OverlayView o : overlays) {
+            out.add(new ViewModel.OverlayView(o.id(), o.kind(), o.title(), o.size(), o.side(), o.dismiss(), PageBinder.answer(o.panels(), viewer), o.on()));
+        }
+        return out;
     }
 
     /** Whether the viewer holds the permission the panel's {@code requires:} names (a panel without one is for everybody). */
@@ -313,13 +362,14 @@ public final class ViewBuilder {
      */
     private ViewModel withContract13(ViewModel view, Request r) {
         if (r.painter() != null && minor(r.painter()) < 5) {                  // contract 1.5: refused what the reader must see, cut the rest
-            String refused = view.pageState() != null ? "the view stands for a whole-page state" : com.ash.rachana.view.Contract15.refusal(view.panels());
+            String refused = view.pageState() != null ? "the view stands for a whole-page state"
+                    : view.overlays() != null ? "the view has overlays" : com.ash.rachana.view.Contract15.refusal(view.panels());
             if (refused != null) {
                 throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, refused + " (ViewModel contract 1.5), and the painter "
                         + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.5 or later");
             }
-            if (view.args() != null || com.ash.rachana.view.Contract15.uses(view.panels())) {
-                view = view.withArgs(null).withPanels(com.ash.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
+            if (view.args() != null || view.page() != null || com.ash.rachana.view.Contract15.uses(view.panels())) {
+                view = view.withArgs(null).withPage(null).withPanels(com.ash.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
             }
         }
         boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;

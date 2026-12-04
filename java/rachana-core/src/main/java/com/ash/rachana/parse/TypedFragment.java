@@ -161,13 +161,15 @@ public final class TypedFragment {
         Map<String, Param> params = new LinkedHashMap<>();
         Map<String, Slot> slots = new LinkedHashMap<>();
         root.map().forEach((k, v) -> {
-            if (!KEYS.contains(k)) {
+            if (com.ash.rachana.model.Sutra.SCREEN_ONLY.contains(k)) {      // level 1.4 (SPEC 2.11, RCH-2130)
+                out.add(problem("RCH-2130", com.ash.rachana.model.Sutra.screenOnly(k, "a fragment"), file, v));
+            } else if (!KEYS.contains(k)) {
                 out.add(problem(SutraBlocks.BLOCK, "a typed fragment takes " + new java.util.TreeSet<>(KEYS) + ", not '" + k + "' at this level", file, v));
             }
         });
         PNode ps = root.map().get("params");
         for (Map.Entry<String, PNode> e : ps == null ? List.<Map.Entry<String, PNode>>of() : ps.map().entrySet()) {
-            Param p = param(name, e.getKey(), e.getValue(), file, out);
+            Param p = param(name, e.getKey(), e.getValue(), file, out, level14(root));
             if (p != null) {
                 params.put(p.name(), p);
             }
@@ -232,7 +234,19 @@ public final class TypedFragment {
                 ? ": a text with a comma inside { ... } is cut there; quote it (doc: \"..., ...\")" : "");
     }
 
-    private static Param param(String fragment, String name, PNode d, String file, List<SutraProblem> out) {
+    /** The structure types a typed fragment of level 1.4 adds (SPEC 2.11.17): a list of actions, a list of links. */
+    static final Set<String> STRUCTURE_TYPES_14 = Ordered.set("actions", "links");
+    /** The most entries of an {@code actions} or {@code links} value. */
+    static final int MAX_STRUCTURE_ITEMS = 8;
+
+    /** Whether a fragment declares level 1.4 or later ({@code rachana: 1.4}). */
+    static boolean level14(PNode root) {
+        PNode r = root.isMap() ? root.map().get("rachana") : null;
+        String t = r == null ? null : r.text();
+        return t != null && t.matches("1\\.[0-9]+") && SutraBlocks.atLeast(t, "1.4");
+    }
+
+    private static Param param(String fragment, String name, PNode d, String file, List<SutraProblem> out, boolean level14) {
         if (!d.isMap() || !d.map().containsKey("type")) {
             out.add(problem(SutraBlocks.BLOCK, "fragment " + fragment + " mixes the typed and the text form: parameter " + name
                     + " is a mapping with a type in the typed form", file, d));
@@ -261,7 +275,8 @@ public final class TypedFragment {
             });
         }
         String type = text(m.get("type"));
-        String kind = "table".equals(type) ? "table" : NAME_TYPES.contains(type) || HANDED_TYPES.contains(type) || STRUCTURE_TYPES.contains(type) ? "name" : "value";
+        String kind = "table".equals(type) ? "table" : NAME_TYPES.contains(type) || HANDED_TYPES.contains(type) || STRUCTURE_TYPES.contains(type)
+                || level14 && STRUCTURE_TYPES_14.contains(type) ? "name" : "value";
         if ("value".equals(kind) && !valueType(type)) {
             out.add(problem(SutraBlocks.BLOCK, "parameter " + name + " of fragment " + fragment + " has type '" + type + "': a value type ("
                     + new java.util.TreeSet<>(VALUE_TYPES) + ", list<T>, record{...}, T?, fn(T, ...) -> U with one name or more), a name type (" + new java.util.TreeSet<>(NAME_TYPES)
@@ -1478,7 +1493,7 @@ public final class TypedFragment {
         if (n.isMap()) {
             Map<String, PNode> m = new LinkedHashMap<>();
             n.map().forEach((k, v) -> {
-                if (DROPPED_WHEN_UNBOUND.contains(k) && v.value() instanceof String s && unboundWhole(s, unbound)) {
+                if ((DROPPED_WHEN_UNBOUND.contains(k) || level14(root)) && v.value() instanceof String s && unboundWhole(s, unbound)) {   // 1.4: every key (SPEC 2.11.17)
                     return;
                 }
                 m.put(k, dropUnbound(v, unbound));
@@ -1788,6 +1803,15 @@ public final class TypedFragment {
             case "name" -> {
                 if ("columns".equals(base)) {
                     return v.isList() ? null : "is a list of columns";
+                }
+                if ("actions".equals(base) || "links".equals(base)) {   // level 1.4 (SPEC 2.11.17): copied whole, checked as the key it is placed in
+                    String need = "actions".equals(base) ? "do" : "link";
+                    if (!v.isList() || v.list().size() > MAX_STRUCTURE_ITEMS
+                            || v.list().stream().anyMatch(i -> !i.isMap() || i.map().get("label") == null || i.map().get(need) == null)) {
+                        return "actions".equals(base) ? "is a list of at most " + MAX_STRUCTURE_ITEMS + " actions: [{ label, do: [ effects ] }]"
+                                : "is a list of at most " + MAX_STRUCTURE_ITEMS + " links: [{ label, link: { route, args? } }]";
+                    }
+                    return null;
                 }
                 if ("emits".equals(base)) {                       // a panel's own key, copied whole: checked as any panel's emits is once expanded
                     return v.isList() ? null : "is a list of events: [{ name, on, payload }]";

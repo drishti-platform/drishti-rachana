@@ -142,7 +142,8 @@ public final class LangFiles {
     }
 
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
-    private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4");
+    private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
+            "form.field.language", "1.4");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
@@ -170,7 +171,7 @@ public final class LangFiles {
     private List<Object> panelKinds() {
         List<Object> out = new ArrayList<>();
         for (PanelKind k : PanelKind.values()) {
-            if (!k.at(level)) { continue; }
+            if (!k.at(level) || k == PanelKind.HOST) { continue; }       // a host kind is a module's, never written as "host"
             Map<String, Object> e = entry(k.id(), Grammar.PROFILE_KINDS.contains(k) ? "drishti" : "core", k.since());
             e.put("required", new TreeSet<>(k.required()));
             e.put("optional", new TreeSet<>(k.optional(level)));
@@ -183,7 +184,7 @@ public final class LangFiles {
     /** Every panel option with the kinds that accept it (where, when, on-select and source included). */
     private List<Object> panelOptions() {
         List<PanelKind> kinds = new ArrayList<>();
-        for (PanelKind k : PanelKind.values()) { if (k.at(level)) { kinds.add(k); } }
+        for (PanelKind k : PanelKind.values()) { if (k.at(level) && k != PanelKind.HOST) { kinds.add(k); } }
         TreeSet<String> names = new TreeSet<>(List.of("where", "when", "on-select", "source"));
         for (PanelKind k : kinds) {
             names.addAll(k.required());

@@ -103,6 +103,13 @@ public interface Expr {
         }
     }
 
+    /** {@code brand.name}: the name the host is branded with (SPEC 2.11.16, language level 1.4); empty when the host gives none. */
+    record Brand() implements Expr {
+        public Object eval(EvalContext c) {
+            return c == null ? null : c.brand();
+        }
+    }
+
     /**
      * {@code args.<id>}: a page argument (SPEC 2.11.1, language level 1.4), parsed only while a Sutra that declares {@code args:} is in
      * force ({@link Declarations#args()}); empty (null) when the request gives none and it has no default.

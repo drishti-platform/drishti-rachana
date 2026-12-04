@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: fire/level-1-4
+since: "1.4"
+profile: core
+verified: false
+description: "Firing at level 1.4: the form fields of 1.4 checked as a submit is sent (a checklist's choices and their count, a radio's option), a hidden value replaced by the one the form was bound with, the one answer of a sent form (FormAnswer: sent, refused, cancelled; SPEC 2.11.13); open and close handed over as they are; a form inside a dialog sent as any; a disabled action refused (SPEC 2.11.15)."
+cases:
+
+  - id: a-sent-form-and-its-answer
+    kind: fire
+    source: "SPEC 2.11.13 (the rules; the form answer)"
+    sutra: |
+      rachana: 1.4
+      sutra: prefs
+      version: 1
+      title: { id: "'Prefs'" }
+      state:
+        sent: { type: boolean, default: false }
+      panels:
+        - id: prefs
+          kind: form
+          initial: { user: "'u7'" }
+          form:
+            fields:
+              - { id: user, label: User, type: hidden }
+              - { id: notify, label: Tell me by, type: checklist, options: [ mail, chat, phone ], min: 1, max: 2 }
+              - { id: theme, label: Theme, type: radio, options: [ light, dark ], required: true }
+          on:
+            submit: [ { toggle: sent }, { host: prefs.save, with: { user: event.user, notify: event.notify } }, { close: true } ]
+            cancel: [ { notify: Nothing changed } ]
+    steps:
+      - { panel: prefs, trigger: submit, values: { user: u9, notify: [ mail, chat, phone ], theme: blue } }
+      - { panel: prefs, trigger: submit, values: { user: u9, notify: [ chat ], theme: dark } }
+      - { panel: prefs, trigger: cancel }
+    expect:
+      steps:
+        - effects: []
+          problems: [ { code: RCH-5003, message: "Tell me by: choose at most 2" }, { code: RCH-5003, message: "Theme is one of light, dark" } ]
+          answer: { outcome: refused, problems: [ { message: "Tell me by: choose at most 2", severity: error }, { message: "Theme is one of light, dark", severity: error } ] }
+        - state: { sent: true }
+          effects: [ { do: toggle, state: sent, value: true }, { do: host, action: prefs.save, with: { user: u7, notify: [ chat ] } }, { do: close } ]
+          answer: { outcome: sent, effects: [ { do: toggle, state: sent, value: true }, { do: host, action: prefs.save, with: { user: u7, notify: [ chat ] } }, { do: close } ] }
+        - effects: [ { do: notify, text: Nothing changed } ]
+          answer: { outcome: cancelled, effects: [ { do: notify, text: Nothing changed } ] }
+
+  - id: a-form-in-a-dialog-and-a-disabled-action
+    kind: fire
+    source: "SPEC 2.11.5 (a form panel inside an overlay closes it), 2.11.15 (a disabled action runs nothing)"
+    given:
+      permissions: [ ]
+      reasons: { notes.write: "Read only" }
+      overlay: note
+    sutra: |
+      rachana: 1.4
+      sutra: notes
+      version: 1
+      title: { id: "'Notes'" }
+      state:
+        text: { type: text, default: "" }
+      overlays:
+        note:
+          kind: dialog
+          title: Note
+          panels:
+            - id: editor
+              kind: form
+              form:
+                fields: [ { id: text, label: Text, type: code, language: markdown, required: true } ]
+              on: { submit: [ { set: { state: text, to: event.text } }, { close: note } ] }
+      panels:
+        - id: shown
+          kind: markdown
+          text: "${state.text}"
+          actions: [ { label: Write, requires: notes.write, do: [ { open: note } ] } ]
+    steps:
+      - { panel: shown, trigger: action, mark: 0 }
+      - { panel: editor, trigger: submit, values: { text: "# Hi" } }
+    expect:
+      steps:
+        - problems: [ { code: RCH-5001, message: "action 0 of panel 'shown' is disabled: Read only" } ]
+        - state: { text: "# Hi" }
+          effects: [ { do: set, state: text, value: "# Hi" }, { do: close, overlay: note } ]

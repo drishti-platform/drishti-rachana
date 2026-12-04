@@ -1,0 +1,433 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-4-b
+since: "1.4"
+profile: core
+verified: false
+description: "The problems of level 1.4, part B (SPEC 2.11.2, 2.11.5, 2.11.13, 2.11.14; 6.2): page: that cannot stand, an open or close that names no overlay (RCH-2132), an overlay that cannot stand, the form fields of 1.4 that cannot stand (RCH-2058), a host kind's panel that does not fit its manifest."
+cases:
+
+  - id: an-unknown-key-in-page
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2011)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        title: Users
+        menu: x
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'menu' in page; it takes title, breadcrumb, section, notices, tools, chrome", "path": "/page/menu", "range": {"start": {"line": 7, "column": 9, "offset": 87}, "end": {"line": 7, "column": 10, "offset": 88}}}]}
+
+  - id: a-section-that-is-not-a-dotted-name
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2020)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        section: Admin Users
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2020", "severity": "error", "message": "page.section is a dotted name of the host's navigation (admin.users), not 'Admin Users'", "path": "/page/section", "range": {"start": {"line": 6, "column": 12, "offset": 75}, "end": {"line": 6, "column": 23, "offset": 86}}}]}
+
+  - id: a-chrome-word-outside-its-list
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2029)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        chrome: popup
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "page.chrome is one of full, bare, embed, print, not 'popup'", "path": "/page/chrome", "range": {"start": {"line": 6, "column": 11, "offset": 74}, "end": {"line": 6, "column": 16, "offset": 79}}}]}
+
+  - id: a-notice-tone-outside-its-list
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2029)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        notices: [ { id: n1, text: Hi, tone: loud } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "a notice's tone is one of muted, ok, warn, bad, accent, not 'loud'", "path": "/page/notices/0/tone", "range": {"start": {"line": 6, "column": 40, "offset": 103}, "end": {"line": 6, "column": 44, "offset": 107}}}]}
+
+  - id: a-notice-id-written-twice
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2024)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        notices: [ { id: n1, text: Hi }, { id: n1, text: Ho } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2024", "severity": "error", "message": "two notices of this page are called 'n1'", "path": "/page/notices/1/id", "range": {"start": {"line": 6, "column": 42, "offset": 105}, "end": {"line": 6, "column": 44, "offset": 107}}}]}
+
+  - id: a-menu-inside-a-menu
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2012)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        tools: [ { label: More, menu: [ { label: Inner, menu: [ { label: X, do: [ { host: x } ] } ] } ] } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "a menu holds actions, not a menu", "path": "/page/tools/0/menu/0/menu", "range": {"start": {"line": 6, "column": 57, "offset": 120}, "end": {"line": 6, "column": 86, "offset": 149}}}]}
+
+  - id: a-tool-that-sets-a-control
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2012 set: <control>)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        tools: [ { label: Pick, do: [ { set: region } ] } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "an action's set writes a state: set: { state: <id>, to: <expression> }", "path": "/page/tools/0/do/0/set", "range": {"start": {"line": 6, "column": 40, "offset": 103}, "end": {"line": 6, "column": 46, "offset": 109}}}]}
+
+  - id: a-breadcrumb-link-of-the-wrong-shape
+    kind: problem
+    source: "SPEC 2.11.2, 2.11.8 (RCH-2136)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        breadcrumb: [ { label: Home, link: { target: new } } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2136", "severity": "error", "message": "a link names a route, or this page's arguments to change (args)", "path": "/page/breadcrumb/0/link", "range": {"start": {"line": 6, "column": 38, "offset": 101}, "end": {"line": 6, "column": 51, "offset": 114}}}]}
+
+  - id: a-tool-icon-outside-the-set
+    kind: problem
+    source: "SPEC 2.11.2, 2.11.7 (RCH-2135)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      page:
+        tools: [ { label: New, icon: unicorn, do: [ { host: x } ] } ]
+      panels:
+        - { id: n, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2135", "severity": "error", "message": "icon 'unicorn' is not one of the icon names (did you mean 'undo'?)", "path": "/page/tools/0/icon", "range": {"start": {"line": 6, "column": 32, "offset": 95}, "end": {"line": 6, "column": 39, "offset": 102}}}]}
+
+  - id: open-names-an-overlay-the-sutra-does-not-hold
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2132)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: drawer, title: About, panels: [ { id: t, kind: markdown, text: Hi } ] }
+      panels:
+        - { id: m, kind: markdown, text: Hi, actions: [ { label: Go, do: [ { open: details } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2132", "severity": "error", "message": "open names overlay 'details', which this Sutra does not hold; it holds about", "path": "/panels/0/actions/0/do/0/open", "range": {"start": {"line": 8, "column": 78, "offset": 242}, "end": {"line": 8, "column": 85, "offset": 249}}}]}
+
+  - id: an-overlay-that-opens-itself
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2132)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: dialog, title: About, panels: [ { id: t, kind: markdown, text: Hi } ], on: { open: [ { open: about } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2132", "severity": "error", "message": "overlay 'about' opens itself when it opens", "path": "/overlays/about/on/open/0/open", "range": {"start": {"line": 6, "column": 111, "offset": 178}, "end": {"line": 6, "column": 116, "offset": 183}}}]}
+
+  - id: an-overlay-without-a-title
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2022)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: dialog, panels: [ { id: t, kind: markdown, text: Hi } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "overlay about needs a title", "path": "/overlays/about", "range": {"start": {"line": 6, "column": 10, "offset": 77}, "end": {"line": 6, "column": 69, "offset": 136}}}]}
+
+  - id: an-overlay-kind-outside-its-list
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2029)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: popup, title: About, panels: [ { id: t, kind: markdown, text: Hi } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "an overlay's kind is one of dialog, drawer, not 'popup'", "path": "/overlays/about/kind", "range": {"start": {"line": 6, "column": 18, "offset": 85}, "end": {"line": 6, "column": 23, "offset": 90}}}]}
+
+  - id: an-overlay-with-a-panel-id-of-the-screen
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2024)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: dialog, title: About, panels: [ { id: n, kind: markdown, text: Hi } ] }
+      panels:
+        - { id: n, kind: markdown, text: Ho }
+    expect: {"ok": false, "problems": [{"code": "RCH-2024", "severity": "error", "message": "duplicate panel id 'n': an overlay's panel id is unique on the whole screen", "path": "/overlays/about/panels/0", "range": {"start": {"line": 6, "column": 50, "offset": 117}, "end": {"line": 6, "column": 83, "offset": 150}}}]}
+
+  - id: an-overlay-trigger-it-does-not-fire
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2023)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      overlays:
+        about: { kind: dialog, title: About, panels: [ { id: t, kind: markdown, text: Hi } ], on: { submit: [ { host: x } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "overlay 'about' fires open, close, not submit", "path": "/overlays/about/on/submit", "range": {"start": {"line": 6, "column": 103, "offset": 170}, "end": {"line": 6, "column": 114, "offset": 181}}}]}
+
+  - id: a-password-with-a-default
+    kind: problem
+    source: "SPEC 2.11.13 (RCH-2058)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      state: { s: { type: text } }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: pw, label: Password, type: password, default: secret }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "field pw: a password has no default (it is never written into a view)", "path": "/panels/0/form/fields", "range": {"start": {"line": 10, "column": 7, "offset": 136}, "end": {"line": 11, "column": 69, "offset": 212}}}]}
+
+  - id: a-set-that-reads-a-password
+    kind: problem
+    source: "SPEC 2.11.13 (RCH-2058)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      state: { s: { type: text } }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: pw, label: Password, type: password }
+          on: { submit: [ { set: { state: s, to: event.pw } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "a password is handed to the host only (host: ..., with: { secret: event.<field> }); set may not read it", "path": "/panels/0/on", "range": {"start": {"line": 12, "column": 9, "offset": 206}, "end": {"line": 12, "column": 52, "offset": 249}}}]}
+
+  - id: accept-on-a-text-field
+    kind: problem
+    source: "SPEC 2.11.13 (RCH-2058)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      state: { s: { type: text } }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: t, label: Text, accept: [ .csv ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "field t: accept applies to file fields", "path": "/panels/0/form/fields", "range": {"start": {"line": 10, "column": 7, "offset": 136}, "end": {"line": 11, "column": 47, "offset": 190}}}]}
+
+  - id: a-hidden-field-that-is-required
+    kind: problem
+    source: "SPEC 2.11.13 (RCH-2058)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      state: { s: { type: text } }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: h, label: H, type: hidden, required: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "field h: a hidden field is never shown or entered: it takes no required", "path": "/panels/0/form/fields", "range": {"start": {"line": 10, "column": 7, "offset": 136}, "end": {"line": 11, "column": 58, "offset": 201}}}]}
+
+  - id: a-host-kind-without-a-required-option
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2022)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.report, mode: view }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "'bi.report' panel 'r' needs option 'report'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 41, "offset": 106}}}]}
+
+  - id: a-host-kind-option-outside-its-values
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2029)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.report, report: q3, mode: edit }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'mode' of 'bi.report' panels must be one of view, present, not 'edit'", "path": "/panels/0/mode", "range": {"start": {"line": 6, "column": 49, "offset": 114}, "end": {"line": 6, "column": 53, "offset": 118}}}]}
+
+  - id: a-key-a-host-kind-does-not-take
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2011)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.report, report: q3, rows: "$.x" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'rows' in a 'bi.report' panel; it takes report, mode, alt, on and the keys of every panel", "path": "/panels/0/rows", "range": {"start": {"line": 6, "column": 49, "offset": 114}, "end": {"line": 6, "column": 54, "offset": 119}}}]}
+
+  - id: a-trigger-a-host-kind-does-not-fire
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2023)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.report, report: q3, on: { row-click: [ { host: x } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "a 'bi.report' panel fires page-change, not row-click", "path": "/panels/0/on/row-click", "range": {"start": {"line": 6, "column": 60, "offset": 125}, "end": {"line": 6, "column": 71, "offset": 136}}}]}
+
+  - id: a-host-kind-inside-a-tab
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2023)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: tabs, panels: [ { id: r, kind: bi.report, report: q3 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "a 'bi.report' panel is a panel of the screen, not of a tab", "path": "/panels/0/panels/0/kind", "range": {"start": {"line": 6, "column": 51, "offset": 116}, "end": {"line": 6, "column": 60, "offset": 125}}}, {"code": "RCH-2022", "severity": "error", "message": "'tabs' panel 't' needs option 'each'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 72, "offset": 137}}}]}
+
+  - id: an-unknown-kind-names-the-hosts-kinds
+    kind: problem
+    source: "SPEC 2.11.14 (RCH-2021)"
+    given:
+      hostKinds:
+        - { kind: bi.report, label: BI report, alt: A report, options: { report: { type: text, required: true }, mode: { type: text, values: [ view, present ] } }, events: [ page-change ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: r, kind: bi.reprt }
+    expect: {"ok": false, "problems": [{"code": "RCH-2021", "severity": "error", "message": "unknown panel kind 'bi.reprt'; expected one of kv, table, tabs, line, area, hbar, ladder, links, status, provenance, markdown, gauge, surface, waterfall, histogram, scatter, candlestick, graph, timeline, pivot, metric, map, grid, tree, chart, live, treemap, bullet, form, spans, sequence, thread, board, group, prose, image, alert, bi.report", "path": "/panels/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 85}, "end": {"line": 6, "column": 28, "offset": 93}}}]}
+
+  - id: page-in-a-fragment
+    kind: problem
+    source: "SPEC 2.11.2 (RCH-2130: a screen-only key in a fragment)"
+    files:
+      hello.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: hello
+        version: 1
+        page: { title: Hi }
+        panels:
+          - { id: hi, kind: markdown, text: Hi }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: hello@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2130", "severity": "error", "message": "'page' belongs to a screen: a fragment is part of a page and asks for no page", "file": "hello.v1.fragment.yaml", "range": {"start": {"line": 4, "column": 7}}}, {"code": "RCH-2048", "severity": "error", "message": "no block hello@1 (no block files are loaded)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 19, "offset": 84}}}]}
+
+  - id: overlays-in-a-block
+    kind: problem
+    source: "SPEC 2.11.5 (RCH-2130: a screen-only key in a block)"
+    files:
+      hello.v1.block.yaml: |
+        rachana: 1
+        block: hello
+        version: 1
+        overlays: { a: { kind: dialog, title: A, panels: [ { id: x, kind: markdown, text: X } ] } }
+        panels:
+          - { id: hi, kind: markdown, text: Hi }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: hello@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2130", "severity": "error", "message": "'overlays' belongs to a screen: a block is part of a page and asks for no overlays", "file": "hello.v1.block.yaml", "range": {"start": {"line": 4, "column": 11}}}, {"code": "RCH-2048", "severity": "error", "message": "no block hello@1 (no block files are loaded)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 19, "offset": 84}}}]}
+
+  - id: an-actions-parameter-that-is-not-a-list-of-actions
+    kind: problem
+    source: "SPEC 2.11.17 item 2 (RCH-2116)"
+    files:
+      people.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: people
+        version: 1
+        doc:
+          summary: People.
+        params:
+          rows: { type: table, required: true, doc: The people, columns: { name: { type: text, doc: The name } } }
+          acts: { type: actions, optional: true, doc: The actions of each row }
+        panels:
+          - { id: list, kind: table, rows: arg.rows, columns: [ { label: Name, bind: "@.name" } ], row-actions: "%{acts}" }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: people@1, with: { rows: "$.users", acts: [ { label: Edit } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2116", "severity": "error", "message": "parameter acts of fragment people is a list of at most 8 actions: [{ label, do: [ effects ] }]", "path": "/panels/0/with/acts", "range": {"start": {"line": 6, "column": 53, "offset": 118}, "end": {"line": 6, "column": 68, "offset": 133}}}]}

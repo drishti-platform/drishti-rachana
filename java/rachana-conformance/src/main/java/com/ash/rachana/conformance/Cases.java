@@ -309,6 +309,11 @@ public final class Cases {
      * its problems to {@code problems}.
      */
     static com.ash.rachana.profile.Grammar grammar(com.ash.rachana.profile.Grammar base, Map<String, Object> c, List<com.ash.rachana.SutraProblem> problems) {
+        if (obj(c.get("given")).get("hostKinds") instanceof List<?> kinds) {   // level 1.4 (SPEC 2.11.14): the host's modules' kind manifests
+            List<com.ash.rachana.model.HostKind> read = new ArrayList<>();
+            kinds.forEach(k -> read.add(com.ash.rachana.model.HostKind.of(obj(k))));
+            base = base.withHostKinds(read);
+        }
         Map<String, Object> files = obj(c.get("files"));
         if (files.isEmpty()) {
             return base;
@@ -604,6 +609,12 @@ public final class Cases {
             doc.put("state", com.ash.rachana.control.Fire.state(vm));                // the state the new view holds
             doc.put("effects", r.effects());
             doc.put("problems", r.refusals().stream().map(p -> { Map<String, Object> m = new LinkedHashMap<>(p); m.put("severity", "error"); return m; }).toList());
+            String trigger = step.get("trigger") == null ? null : text(step.get("trigger"));
+            if (com.ash.rachana.parse.SutraBlocks.atLeast(s.sutra().level(), "1.4") && com.ash.rachana.model.Effects.AT_FIRE.contains(trigger)) {
+                List<com.ash.rachana.view.FormAnswer.FormProblem> fp = new ArrayList<>();   // level 1.4 (SPEC 2.11.13): the one answer of a sent form
+                r.refusals().forEach(x -> fp.add(new com.ash.rachana.view.FormAnswer.FormProblem(null, text(x.get("message")), "error")));
+                doc.put("answer", com.ash.rachana.view.ViewJson.tree(com.ash.rachana.view.FormAnswer.of(trigger, fp, r.effects())));
+            }
             sb.append(first ? "" : ",").append(Json.write(doc));
             sb.setLength(sb.length() - 1);
             sb.append(",\"viewModel\":").append(com.ash.rachana.view.ViewJson.write(vm)).append('}');
@@ -692,6 +703,20 @@ public final class Cases {
             Map<String, Object> args = new LinkedHashMap<>();
             obj(g.get("args")).forEach((k, v) -> args.put(k, v instanceof List<?> l ? l.stream().map(Cases::text).toList() : v == null ? null : text(v)));
             s.args(args);
+        }
+        if (g.containsKey("chrome")) {                                      // level 1.4 (SPEC 2.11.2): the chrome mode the host builds the view in
+            s.chrome(text(g.get("chrome")));
+        }
+        if (g.containsKey("overlay")) {                                     // level 1.4 (SPEC 2.11.5): the overlay the bind request names
+            s.overlay(text(g.get("overlay")));
+        }
+        if (g.containsKey("brand")) {                                       // level 1.4 (SPEC 2.11.16): the name the host is branded with
+            s.brand(text(g.get("brand")));
+        }
+        if (g.containsKey("reasons")) {                                     // level 1.4 (SPEC 2.11.15): the host's words for a permission not held
+            Map<String, String> words = new LinkedHashMap<>();
+            obj(g.get("reasons")).forEach((k, v) -> words.put(k, text(v)));
+            s.reasons(words);
         }
         if (g.containsKey("images")) {                                      // level 1.4 (SPEC 2.11.7): the host's pictures, handle to { url, width?, height? }
             Map<String, com.ash.rachana.view.PanelData.ImageView> pictures = new LinkedHashMap<>();

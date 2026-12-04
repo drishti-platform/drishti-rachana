@@ -138,7 +138,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
     public EvalContext withControls(java.util.Map<String, Object> values) {
         java.util.Map<String, Object> kept = null;                    // the state values stay (withState)
         for (java.util.Map.Entry<String, Object> e : ctl.entrySet()) {
-            if (e.getKey().startsWith(STATE_KEY) || e.getKey().startsWith(ARGS_KEY)) {
+            if (e.getKey().startsWith(STATE_KEY) || e.getKey().startsWith(ARGS_KEY) || BRAND_KEY.equals(e.getKey())) {
                 kept = kept == null ? new java.util.LinkedHashMap<>(values == null ? java.util.Map.of() : values) : kept;
                 kept.put(e.getKey(), e.getValue());
             }
@@ -179,6 +179,24 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         java.util.Map<String, Object> all = new java.util.LinkedHashMap<>(ctl);
         values.forEach((k, v) -> all.put(ARGS_KEY + k, v));
         return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals);
+    }
+
+    /** The key under which the host's brand name is held among the screen's values (SPEC 2.11.16). */
+    public static final String BRAND_KEY = "brand.name";
+
+    /** The same context with the name the host is branded with (SPEC 2.11.16), read as {@code brand.name}; null or blank: none. */
+    public EvalContext withBrand(String name) {
+        if (name == null || name.isBlank()) {
+            return this;
+        }
+        java.util.Map<String, Object> all = new java.util.LinkedHashMap<>(ctl);
+        all.put(BRAND_KEY, name);
+        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals);
+    }
+
+    /** The host's brand name ({@code brand.name}), or null when the context holds none. */
+    public Object brand() {
+        return ctl.get(BRAND_KEY);
     }
 
     /** The page argument {@code id} ({@code args.<id>}), or null when the context holds none. */

@@ -46,7 +46,7 @@ MUST_REFUSE = (
     "conformance/1/problem/strict-sutra.yaml#table-limit-many",
     "conformance/1/problem/strict-sutra.yaml#table-limit-negative",
 )
-REFUSED_BUT_VALID_MAX = 217   # compiler-refused cases that validate (semantic problems); 196 = 194 + two semantic refusals the schema cannot see (nine states with url: true; requires: inside a tab) of 2.8; 217 = 196 + the twenty-one semantic refusals of level 1.4 part A (problem/level-1-4: argument bounds and names, group depth and keys, prose and image addresses, row-actions on a grid, sub on a kv column, plural arity; levels-1-4: a column sub below 1.4); otherwise only shrinks: lower it when it does
+REFUSED_BUT_VALID_MAX = 233   # compiler-refused cases that validate (semantic problems); 196 = 194 + two semantic refusals the schema cannot see (nine states with url: true; requires: inside a tab) of 2.8; 217 = 196 + the twenty-one semantic refusals of level 1.4 part A (problem/level-1-4: argument bounds and names, group depth and keys, prose and image addresses, row-actions on a grid, sub on a kv column, plural arity; levels-1-4: a column sub below 1.4); 231 = 217 + the fourteen semantic refusals of level 1.4 part B (problem/level-1-4-b: open or close naming no overlay, an overlay opening itself, an overlay panel id of the screen, a tool setting a control, a duplicate notice id, the password and hidden field rules, accept on a text field, a host kind's options, keys, triggers and place, a screen-only key in a fragment or block); 233 = 231 + two of 2.11.17 (an actions parameter that is not a list of actions; the type actions in a fragment of 1.3); otherwise only shrinks: lower it when it does
 LENIENT_MAX = 3               # only shrinks
 
 # Where the compiler is more lenient than the grammar it documents (a value it ignores or does not check): not schema gaps.
@@ -71,7 +71,7 @@ DOC_CASES = {
 def uses_profile(node):
     """True when the Sutra holds a construct of the Drishti profile (the published schema is Core's)."""
     if isinstance(node, dict):
-        if isinstance(node.get("kind"), str) and node.get("kind") in PROFILE_KINDS and "id" in node:
+        if isinstance(node.get("kind"), str) and (node.get("kind") in PROFILE_KINDS or "." in node.get("kind")) and "id" in node:   # a host kind (SPEC 2.11.14) is a module's
             return True
         if isinstance(node.get("source"), dict) and PROFILE_SOURCE & set(node["source"]):
             return True

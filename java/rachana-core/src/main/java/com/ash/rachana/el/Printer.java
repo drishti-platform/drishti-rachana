@@ -73,6 +73,7 @@ public final class Printer {
                 case Expr.Ctl c -> "ctl." + c.name();
                 case Expr.State c -> "state." + c.id();
                 case Expr.Arg c -> "args." + c.id();
+                case Expr.Brand b -> "brand.name";
                 case Expr.Event v -> "@" + v.panel();
                 case Expr.Local l -> l.name().equals(ListFunctions.ACC) ? "@acc" : l.name();
                 case Expr.RowOrRoot r -> "";

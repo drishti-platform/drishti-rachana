@@ -39,6 +39,9 @@ final class ControlsReader {
     private final String file;
     private final List<SutraProblem> problems;
 
+    /** Whether the effects of language level 1.4 are read in a control's {@code on:} ({@code open}, {@code close}). */
+    boolean level14;
+
     ControlsReader(String file, List<SutraProblem> problems) {
         this(file, problems, false);
     }
@@ -111,7 +114,7 @@ final class ControlsReader {
             return null;
         }
         if (effects && m.get(com.ash.rachana.model.Effects.KEY) != null) {          // level 1.2, I1: on: { change: [ effects ] }
-            Map<String, List<Map<String, Object>>> read = new EffectsReader(file, problems).control(id, m.get(com.ash.rachana.model.Effects.KEY));
+            Map<String, List<Map<String, Object>>> read = new EffectsReader(file, problems).level14(level14).control(id, m.get(com.ash.rachana.model.Effects.KEY));
             if (read != null && !read.isEmpty()) {
                 on.put(id, read);
                 onAt.put(id, loc(n));

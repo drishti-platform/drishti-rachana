@@ -89,7 +89,9 @@ codes:
 - {code: "RCH-2118", profile: core, since: "1.2", raisedBy: [parse.TypedFragment]}
 - {code: "RCH-2120", profile: core, since: "1.2", raisedBy: [model.Sutra, parse.SutraBlocks, parse.TypedFragment]}
 - {code: "RCH-2121", profile: core, since: "1.2", raisedBy: [el.FragmentColumns, parse.TypedFragment]}
+- {code: "RCH-2130", profile: core, since: "1.4", raisedBy: [lib.Library, parse.SutraBlocks, parse.TypedFragment]}
 - {code: "RCH-2131", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
+- {code: "RCH-2132", profile: core, since: "1.4", raisedBy: [parse.PageReader]}
 - {code: "RCH-2133", profile: core, since: "1.4", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2134", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
 - {code: "RCH-2135", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}

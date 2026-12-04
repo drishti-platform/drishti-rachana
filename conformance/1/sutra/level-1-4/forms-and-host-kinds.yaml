@@ -1,0 +1,92 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/forms-and-host-kinds
+since: "1.4"
+profile: core
+verified: false
+description: "The form fields of level 1.4 (SPEC 2.11.13): password, checklist, radio, file, code and hidden in PanelView.form, a password never in FormPanel.values, a hidden value from initial; a host kind (SPEC 2.11.14, HostPanel): the manifest's options as written, an expression evaluated, a template rendered, the text alternative, its events' effect lists; a painter of contract 1.4 is refused a host kind. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    me: { id: u7, name: Asha }
+    report: { id: q3-sales, page: 2 }
+  hostKinds:
+    - kind: bi.report
+      label: BI report
+      options:
+        report: { type: text, required: true }
+        page: { type: expression }
+        caption: { type: template }
+        mode: { type: text, values: [ view, present ] }
+        zoom: { type: integer, min: 50, max: 400 }
+      events: [ page-change ]
+      alt: "A BI report"
+cases:
+
+  - id: the-new-field-types
+    kind: sutra
+    source: "SPEC 2.11.13"
+    sutra: |
+      rachana: 1.4
+      sutra: account
+      version: 1
+      title: { id: "'Account'" }
+      panels:
+        - id: account
+          kind: form
+          initial: { user: "$.me.id" }
+          form:
+            fields:
+              - { id: user, label: User, type: hidden }
+              - { id: password, label: New password, type: password, required: true, max-length: 128 }
+              - { id: notify, label: Tell me by, type: checklist, options: [ mail, chat, phone ], min: 1 }
+              - { id: theme, label: Theme, type: radio, options: [ light, dark ], default: light }
+              - { id: avatar, label: Picture, type: file, accept: [ image/png, .jpg ] }
+              - { id: query, label: Query, type: code, language: sql }
+          on:
+            submit: [ { host: account.save, with: { user: event.user, password: event.password } } ]
+    expect:
+      at:
+        /panels/0/data/values: { user: u7, password: null, notify: null, theme: light, avatar: null, query: null }
+        /panels/0/form/fields/1: { id: password, label: New password, type: password, bind: password, required: true, maxLength: 128, editableBy: [], onNew: true }
+        /panels/0/form/fields/4/accept: [ image/png, .jpg ]
+        /panels/0/form/fields/5/language: sql
+
+  - id: a-host-kind
+    kind: sutra
+    source: "SPEC 2.11.14 (Compile result)"
+    sutra: |
+      rachana: 1.4
+      sutra: report
+      version: 1
+      title: { id: "'Report'" }
+      state: { shown: { type: number, default: 1 } }
+      panels:
+        - id: q3
+          kind: bi.report
+          title: Q3
+          report: q3-sales
+          page: "$.report.page + 1"
+          caption: "Report ${$.report.id}"
+          mode: present
+          span: 12
+          on: { page-change: [ { set: { state: shown, to: event.page } } ] }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/kind: host
+        /panels/0/title: Q3
+        /panels/0/data: { kind: bi.report, options: { report: q3-sales, page: 3, caption: "Report q3-sales", mode: present }, alt: "A BI report", on: { page-change: [ { do: set, state: shown, event: page } ] } }
+
+  - id: a-painter-of-contract-1-4-is-refused-a-host-kind
+    kind: sutra
+    source: "SPEC 2.11.14 (refused for a painter of contract 1.4)"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: report
+      version: 1
+      title: { id: "'Report'" }
+      panels:
+        - { id: q3, kind: bi.report, report: q3-sales, alt: "The Q3 report" }
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'q3' is a 'host' panel (ViewModel contract 1.5)" }

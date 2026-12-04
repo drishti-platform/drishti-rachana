@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.4 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md): part A built, part B [planned]): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.4 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -97,8 +97,8 @@ panels:
 | `keys` | | mapping `F1`..`F12` → action | `{}` | function keys (Translation 2.5) | today |
 | `refresh` | | seconds, or `{every, user-can-pause}` | none | re-read interval for top-level panels without their own | today |
 | `args` | | mapping id → `{type, default?, required?, …}` (≤ 16) | `{}` | the page's arguments (2.11.1): read as `args.<id>`, given by the request | since 1.4 |
-| `page` | | mapping | | what the page asks of the host's chrome (2.11.2): `title`, `breadcrumb`, `section`, `notices`, `tools`, `chrome` | since 1.4, planned |
-| `overlays` | | mapping id → `{kind, title, panels, …}` (≤ 12) | `{}` | dialogs and drawers (2.11.5), opened by the effect `open` | since 1.4, planned |
+| `page` | | mapping | | what the page asks of the host's chrome (2.11.2): `title`, `breadcrumb`, `section`, `notices`, `tools`, `chrome` | since 1.4 |
+| `overlays` | | mapping id → `{kind, title, panels, …}` (≤ 12) | `{}` | dialogs and drawers (2.11.5), opened by the effect `open` | since 1.4 |
 | `messages` | | | | **reserved** for message tables (2.11.9 item 3): `RCH-2011` at every level | reserved |
 
 `match` and `domain` exist today but belong to the `drishti` profile (decision D12). A Core implementation answers
@@ -450,8 +450,9 @@ number's sign, none for 0, empty or non-numbers), `status` (→ `bad` for text c
    out for that mark. A list that holds only plain state writes is carried as the mark's `set`; any other list as the
    mark's `on` (VIEWMODEL contract 1.2, `EffectView`). The other triggers of the closed list (`row-dblclick`,
    `cell-click`, `change`, `open`, `close`), a trigger the panel's kind does not fire, and the other effects (`open`,
-   `close`, `go`, `fire`, `submit`, `refresh`, `export`, `copy`) are `RCH-2023` until their step. `on:` is not offered
-   inside a tab.
+   `close`, `go`, `fire`, `submit`, `refresh`, `export`, `copy`) are `RCH-2023` until their step. From level 1.4 the
+   effects `open: <overlay>` and `close: <overlay>` (`close: true`, the one on top) are built (2.11.5), and an overlay
+   fires `open` and `close` (its own `on:`). `on:` is not offered inside a tab.
 5. **The form panel** (`kind: form`, SUTRA_EXPANSION 3.6): a standalone form, its `form:` required (`RCH-2022`) and the
    panel itself (no `edit`, `new`, `new-label` or `key`, `RCH-2058`; the fields, rules and hints of RACHANA_REFERENCE 10).
    `initial: { <field>: <expression> }` gives starting values over state and controls (a name that is not a field,
@@ -614,9 +615,11 @@ a text that reads as a number is formatted as a number, any other text is shown 
 The text of level 1.4 is in [LEVEL-1.4.md](LEVEL-1.4.md), normative as this text; each of its sections carries its own mark ([planned]
 until built, then [since 1.4]): 2.11.1 `args:`, 2.11.2 `page:`, 2.11.3 `group` with `each`, 2.11.4 `prose`, 2.11.5 `overlays:`, 2.11.6
 whole-page states, 2.11.7 icons and images, 2.11.8 route links, 2.11.9 table search, timeline order and message tables, 2.11.10
-`row-actions:`, 2.11.11 a cell's second line (`sub`), 2.11.12 `plural()`.
+`row-actions:`, 2.11.11 a cell's second line (`sub`), 2.11.12 `plural()`, 2.11.13 the form fields of level 1.4 and the form answer, 2.11.14
+host kinds (a module's kind manifest), 2.11.15 `requires` answered with a reason, 2.11.16 `brand.name`, 2.11.17 fragments at level 1.4
+(lower levels, structured parameters, optional keys, icons from values).
 
-### 2.12 Generated Sutras: what a model may write [level 1.4, planned]
+### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 In [LEVEL-1.4.md](LEVEL-1.4.md): what a generated Sutra may use, and the
 refusals `RGK-131` to `RGK-134` every host of generated Sutras gives.
@@ -690,6 +693,7 @@ boolean → `true`/`false`; link → its label, else its id; list → `[n]`; obj
 | `ctl.<id>` | the current value of control `id` | empty when not set |
 | `state.<id>` | the current value of state `id` (2.8; level 1.2, read so only in a Sutra that holds state) | empty when not set |
 | `args.<id>` | the value of page argument `id` (2.11.1; level 1.4, read so only in a Sutra that declares `args:`) | empty when not given and without a default |
+| `brand.name` | the name the host is branded with (2.11.16; level 1.4, in every Sutra of that level) | empty when the host gives none |
 | `@<panel>` | what panel `<panel>` emitted: `{event: payload}`; `@parent` the parent panel's | empty until it fires |
 | `$src` | what the panel's own `source:` names | empty |
 | `@acc` | inside `reduce`'s third argument only: the value so far | elsewhere: the events of a panel `acc` |
@@ -1302,7 +1306,7 @@ Core keeps the reference's numbers with the prefix `RCH-` (decision D8; Drishti 
 | `RCH-2070`..`2079` | data | `2070` unknown table, `2071` unknown column (`expected`), `2072` key missing for a live table, `2073` source shape, a data name that is not a field name, or a name clash, `2074` not push-down-able over a server table |
 | `RCH-2090`..`2099` | deprecation, style (warnings) | `2090` deprecated spelling, `2091` a sign before a `**` power without parentheses (level 1.1, checked mode: `-x ** n` is `-(x ** n)`; EL1-2; `-x ^ n` does not compile), `2092` a declared name a later level reserves (the local one wins; 2.7), `2093` a doc block missing or too thin (2.9; an error in a library's gate) |
 | `RCH-2110`..`2119` | libraries and typed fragments (since 1.2) | `2110` library not found, `2111` not in the lock or another major, `2112` invalid library, `2113` integrity, `2114` unknown parameter or slot, `2115` required parameter missing, `2116` wrong type or constraint, `2117` reads outside its scope, `2118` slot content; `2119` reserved (a library needs a profile or level the host lacks); `2120` advisory (warning): a column mapping the fragment never reads (L-21) |
-| `RCH-2130`..`2139` | pages, arguments, overlays, nesting, documents, pictures (since 1.4, planned; 2.11) | `2130` a screen-only key (`page`, `args`, `overlays`) in a fragment, a block or a library file, `2131` argument declaration, `2132` an overlay that `open` or `close` cannot name, `2133` group nesting, `2134` prose text written with HTML or an address it does not take, `2135` icon name or picture source, `2136` unknown route, `2137` a row action that cannot stand, `2138` a cell's second line on a column that takes none; `2139` reserved |
+| `RCH-2130`..`2139` | pages, arguments, overlays, nesting, documents, pictures (since 1.4; 2.11) | `2130` a screen-only key (`page`, `args`, `overlays`) in a fragment, a block or a library file, `2131` argument declaration, `2132` an overlay that `open` or `close` cannot name, `2133` group nesting, `2134` prose text written with HTML or an address it does not take, `2135` icon name or picture source, `2136` unknown route, `2137` a row action that cannot stand, `2138` a cell's second line on a column that takes none; `2139` reserved |
 | `RCH-2080`..`2089` | live table declarations (`<name>.live.yaml`) | `2080` `edit` needs a key and a `version` column, `2081` a column that cannot be edited (the key, the version, `changed-by`, `changed-at`) or an edit field that binds none, `2082` a heavy column where a list needs it (key, order, grouping, narrowing), `2083` retention; `2084`..`2089` reserved |
 | `RCH-2101`, `2102` | expressions | `2101` does not compile (syntax, unknown function, arity, literal check, limits); `2102` evaluation error |
 | `RCH-9127`, `9129`, `9152`, `9161` | checked mode | type or scope; not yet available; unknown name; masked field filtered |
@@ -2065,16 +2069,12 @@ named dataset except `mode`, `axis`, `markup`, `columns` (literal), `measures`' 
 A build for a painter that speaks 1.3 (`Request.forPainter("1.3")`) refuses (`RachanaException`, `RCH-5004`) a view with one of the four
 kinds or a bulk action, and leaves `load` out (a lazy panel painted eagerly is safe); `select` is left out (a single selection is safe).
 
-### Contract 1.5 [planned]
-
-**Built (part A, Rachana 1.5.0):** `args`, `pageState`, the kinds `group`, `prose`, `image` and `alert`, `RouteRef`, `icon` (a panel, an
-action, a tab), `Timeline.moreLabel`, `Row.actions` and `Cell.sub`, and the refusals and cuts for a painter of 1.4. `page`, `overlays`,
-`ActionView.menu` and the effects `open` and `close` are part B, still planned; the mark comes off this heading when they are built.
+### Contract 1.5
 
 Appended to 1.4 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry
 `x-since: "1.5"`). It carries what language level 1.4 adds (SPEC 2.11). `contract` is `"1.5"` only when the document has `args`,
 `page`, `overlays` or `pageState`, a panel of kind `group`, `prose`, `image` or `alert` (nested too), an `icon`, a `Timeline.moreLabel`,
-a `Row.actions`, a `Cell.sub` or an effect `open` or `close`; otherwise as for 1.4. A document of a Sutra below level 1.4 never has any of them.
+a `Row.actions`, a `Cell.sub`, an effect `open` or `close`, an `ActionView.disabled` or a host kind (`host`); otherwise as for 1.4. A document of a Sutra below level 1.4 never has any of them.
 
 | Addition | Where | What |
 |---|---|---|
@@ -2089,6 +2089,10 @@ a `Row.actions`, a `Cell.sub` or an effect `open` or `close`; otherwise as for 1
 | `EffectView` `open`, `close` | `do` gains two words; `overlay` after `withEvent` | open the named overlay; close it (no `overlay`: the one on top) |
 | `Row.actions` | after `on` | the actions of one row (SPEC 2.11.10): `[ActionView]`, texts and effects evaluated for the row; left out of a row that keeps none |
 | `Cell.sub` | after `masked` | a cell's second line (SPEC 2.11.11), rendered text; left out when empty |
+| `ActionView.disabled` | after `bulk` | the words why the reader may not use the action (SPEC 2.11.15): the host's answer to its `requires`; its `effects` are then `[]`; left out of an action the reader may use |
+| `form` field types | `PanelView.form` | `password`, `checklist`, `radio`, `file`, `code`, `hidden` and the keys `accept`, `language` (SPEC 2.11.13); a `password` value is never in `FormPanel.values` |
+| `FormAnswer` | new; the answer to a sent form, not part of a view | `{outcome, problems?, effects?, notice?, go?}` (SPEC 2.11.13): `outcome` `sent`, `refused` or `cancelled`; `problems` `[{field?, message, severity}]`; `effects` `[EffectView]`; `notice` `{text, tone?}` and `go` (`RouteRef`) the host's |
+| host kinds, `HostPanel` | `PanelView.kind` `host`, `PanelView.data` | `{kind, options, alt, on?}` (SPEC 2.11.14): `kind` the module's dotted name: the manifest's options evaluated, the text alternative, the effect lists of its events |
 | `Timeline.moreLabel` | after `more` | the words for the events left out, "N earlier events not shown" (SPEC 2.11.9); written when `more` is above 0 in a document of a level 1.4 Sutra |
 
 **What is not an addition.** `Table.search` and `Grid.search` are fields of 1.0 and 1.1; contract 1.5 only states the rule they
@@ -2096,7 +2100,7 @@ always followed (SPEC 2.11.9 item 1): the producer writes the answer, the painte
 A painter of any contract draws a timeline's events in the order of the document and never sorts them.
 
 A build for a painter that speaks 1.4 (`Request.forPainter("1.4")`) refuses (`RachanaException`, `RCH-5004`) a view with one of the
-four kinds, `overlays`, `pageState` or `Row.actions`, since each is something the reader must see; it leaves out `page` (the body is
+four kinds, a host kind, `overlays`, `pageState`, `Row.actions` or a disabled action, since each is something the reader must see; it leaves out `page` (the body is
 whole without it), `args` (their values are already applied), every `icon`, `moreLabel` (the painter words `more` itself) and `Cell.sub`.
 
 ### Differences found (for N3)
