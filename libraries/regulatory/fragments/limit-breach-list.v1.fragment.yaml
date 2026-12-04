@@ -10,6 +10,7 @@ doc:
     approved or cured. The amount over and the share over the limit are computed, and the days open when the as-of date
     is given. Cured breaches are left out unless asked for. The note, when there is one, is the second line of the limit's
     cell. A click on a row names the limit.
+    A breach is open until it is cured, and an approved excess is a breach the committee has accepted for a time.
   category: limits
   tags: [limits, breach, work list, owner]
   use-when:
@@ -23,7 +24,7 @@ doc:
     in-words: "One row per breach: limit name, amount used, limit, owner, the date it began and its state, and optionally the kind of limit and a note."
     sample-row: { limit_name: Rates desk VaR, used: 2900000, limit: 2500000, owner: Head of Rates, since: "2026-11-24", state: escalated, kind: market, note: "Hedge booked, review on Monday" }
   example: { use: regulatory/limit-breach-list@1, with: { rows: { from: "$.breaches", columns: { limit_name: LIM_NAME, used: USED_AMT, limit: LIM_AMT, owner: OWNER, since: SINCE, state: STATUS } } } }
-  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, market-risk/risk-measures-tiles, core/exceptions-list]
+  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, core/exceptions-list]
   keywords: [limit breach, excess, over limit, breach owner, escalated, approved excess, cured, days open, breach list, limit violation]
 params:
   rows:
@@ -33,11 +34,11 @@ params:
     doc: One row per breach
     columns:
       limit_name: { type: text,   doc: "The limit's name" }
-      used:       { type: number, doc: "The amount used" }
-      limit:      { type: number, doc: "The limit" }
+      used:       { type: number, doc: "The amount used (vocabulary term utilisation)" }
+      limit:      { type: number, doc: "The limit (vocabulary term limit-amount)" }
       owner:      { type: text,   doc: "Who owns the breach" }
       since:      { type: date,   doc: "The date the breach began" }
-      state:      { type: text,   doc: "The breach state: open, escalated, approved or cured" }
+      state:      { type: text,   doc: "The breach state: open, escalated, approved or cured (vocabulary term breach-state)" }
       kind:       { type: text,   optional: true, doc: "The kind of limit: market, credit or liquidity" }
       note:       { type: text,   optional: true, doc: "A note, written as the second line of the limit" }
   title:       { type: text,    default: Limit breaches, doc: The panel's title }

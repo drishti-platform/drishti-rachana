@@ -11,6 +11,7 @@ doc:
     Each ratio is a tile (up to four), and the table under the tiles writes the ratio, the requirement, the headroom in
     points and in amount, and the state in words: Above target, Above requirement (warning) when below the management target,
     or Below requirement (breach). The ratio and the headroom are computed from the two supplied figures.
+    CET1 is common equity tier 1 capital; the leverage ratio divides Tier 1 capital by a total exposure measure rather than by risk-weighted assets (RWA).
   category: capital
   tags: [capital, cet1, ratio, headroom]
   use-when:
@@ -34,9 +35,9 @@ params:
     required: true
     doc: One row per ratio
     columns:
-      ratio:       { type: text,   doc: "The ratio's name, such as CET1, Tier 1, Total capital or Leverage" }
-      capital:     { type: number, doc: "The capital held for the ratio, such as common equity tier 1 capital" }
-      exposure:    { type: number, doc: "The exposure measure: risk-weighted assets, or the leverage exposure for the leverage ratio" }
+      ratio:       { type: text,   doc: "The ratio's name, such as CET1, Tier 1, Total capital or Leverage (vocabulary term capital-ratio)" }
+      capital:     { type: number, doc: "The capital held for the ratio, such as common equity tier 1 capital (vocabulary term capital-amount)" }
+      exposure:    { type: number, doc: "The exposure measure: risk-weighted assets, or the leverage exposure for the leverage ratio (vocabulary term rwa)" }
       requirement: { type: number, doc: "The requirement including buffers, as a share" }
       target:      { type: number, optional: true, doc: "The management target above the requirement, as a share" }
       previous:    { type: number, optional: true, doc: "The previous ratio as a share, to give the change" }

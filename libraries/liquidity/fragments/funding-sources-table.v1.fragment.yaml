@@ -10,6 +10,7 @@ doc:
     amount, the share of the total, and optionally the average remaining term in months, the cost as a rate and whether the
     funding is stable. A source from the concentration share (10% by default) reads Concentrated (warning). Bars draw the
     sources and the table is their text. Amounts are added in the total row; terms and costs are not averaged here.
+    Stable funding is funding the bank expects to keep for a year or more under stress.
   category: funding
   tags: [funding, sources, concentration, wholesale]
   use-when:
@@ -33,7 +34,7 @@ params:
     required: true
     doc: One row per source
     columns:
-      source: { type: text,   doc: "The funding source or provider, such as retail deposits, repo or a named depositor" }
+      source: { type: text,   doc: "The funding source or provider, such as retail deposits, repo or a named depositor (vocabulary term funding-source)" }
       amount: { type: number, doc: "The amount funded" }
       term:   { type: number, optional: true, doc: "The average remaining term in months" }
       cost:   { type: number, optional: true, doc: "The cost as a rate, such as 0.039" }

@@ -11,6 +11,7 @@ doc:
     gaps bucket after bucket; a positive cumulative gap reads Asset sensitive (earnings rise with rates) and a negative one
     Liability sensitive. When total assets are given each cumulative gap is also shown as a share of them. The ladder is
     the text of the chart above it; use one currency per ladder.
+    IRRBB is interest rate risk in the banking book; the gap is rate-sensitive assets (RSA) minus rate-sensitive liabilities (RSL).
   category: rates
   tags: [repricing, gap, interest rate, irrbb]
   use-when:
@@ -35,9 +36,9 @@ params:
     required: true
     doc: One row per repricing bucket
     columns:
-      bucket:      { type: text,   doc: "The repricing bucket, such as overnight, 3M, 1Y or 5Y" }
-      assets:      { type: number, doc: "The rate-sensitive assets repricing in the bucket" }
-      liabilities: { type: number, doc: "The rate-sensitive liabilities repricing in the bucket" }
+      bucket:      { type: text,   doc: "The repricing bucket, such as overnight, 3M, 1Y or 5Y (vocabulary term time-bucket)" }
+      assets:      { type: number, doc: "The rate-sensitive assets repricing in the bucket (vocabulary term rate-sensitive-assets)" }
+      liabilities: { type: number, doc: "The rate-sensitive liabilities repricing in the bucket (vocabulary term rate-sensitive-liabilities)" }
       off_balance: { type: number, optional: true, doc: "The net off-balance-sheet position repricing in the bucket, signed" }
       order:       { type: number, optional: true, doc: "The bucket's rank in time, when the rows are not already in order" }
   title:        { type: text,   default: Repricing gap by bucket, doc: The panel's title }

@@ -10,6 +10,7 @@ doc:
     once. Bars show each change as a share of Tier 1, toned by sign, and a line names the worst scenario with its state
     against the outlier threshold (15% of Tier 1 by default): Breach when the worst loss is beyond it, Within otherwise.
     The table under the bars lists the same figures, worst first, as the text of the chart.
+    EVE is the economic value of equity, the present value of assets minus liabilities, and IRRBB is interest rate risk in the banking book.
   category: rates
   tags: [eve, outlier test, rate shock, irrbb]
   use-when:
@@ -31,8 +32,8 @@ params:
     required: true
     doc: One row per rate shock
     columns:
-      scenario:  { type: text,   doc: "The rate shock, such as parallel up, parallel down, steepener, flattener, short up or short down" }
-      delta_eve: { type: number, doc: "The change in the economic value of equity, signed" }
+      scenario:  { type: text,   doc: "The rate shock, such as parallel up, parallel down, steepener, flattener, short up or short down (vocabulary term rate-scenario)" }
+      delta_eve: { type: number, doc: "The change in the economic value of equity, signed (vocabulary term delta-eve)" }
   tier1:     { type: number, required: true, doc: "Tier 1 capital, the base of the shares" }
   threshold: { type: number, default: 0.15, min: 0, max: 1, doc: "The outlier threshold as a share of Tier 1" }
   title:     { type: text,   default: Economic value of equity by rate shock, doc: The panel's title }
@@ -40,6 +41,7 @@ params:
 panels:
   - id: worst
     kind: status
+    title: Worst scenario against the threshold
     fields:
       - { label: Worst scenario, bind: "first(sort(arg.rows, @.delta_eve)).scenario" }
       - { label: Worst change, bind: "first(sort(arg.rows, @.delta_eve)).delta_eve / arg.tier1", fmt: pct2, tone: sign }

@@ -11,6 +11,7 @@ doc:
     is their text, gives the share of the total, the change since the previous figure, the density (risk-weighted assets
     over exposure) and the capital requirement at the minimum share given. Risk-weighted assets, previous figures,
     exposure and the requirement are added in the total row; shares and densities are not.
+    RWA is risk-weighted assets, and density is the risk-weighted assets divided by the exposure they come from.
   category: capital
   tags: [rwa, breakdown, density, requirement]
   use-when:
@@ -26,7 +27,7 @@ doc:
   aggregates:
     - { function: sum, of: rows.rwa, in-words: "the total row adds the risk-weighted assets, the previous figures, the exposures and the requirement" }
   example: { use: regulatory/rwa-breakdown-table@1, with: { rows: { from: "$.rwa", columns: { line: RISK_TYPE, rwa: RWA } } } }
-  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall, credit-risk/pd-lgd-ead-table, market-risk/frtb-capital-table]
+  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall]
   keywords: [rwa, risk weighted assets, rwa by risk type, rwa density, credit risk, market risk, operational risk, capital requirement, approach, pillar 1]
 params:
   rows:
@@ -34,8 +35,8 @@ params:
     required: true
     doc: One row per line
     columns:
-      line:     { type: text,   doc: "The risk type or portfolio, such as credit risk, market risk or operational risk" }
-      rwa:      { type: number, doc: "The risk-weighted assets" }
+      line:     { type: text,   doc: "The risk type or portfolio, such as credit risk, market risk or operational risk (vocabulary term risk-type)" }
+      rwa:      { type: number, doc: "The risk-weighted assets (vocabulary term rwa)" }
       previous: { type: number, optional: true, doc: "The risk-weighted assets at the reference date" }
       approach: { type: text,   optional: true, doc: "The approach, such as standardised or internal models" }
       exposure: { type: number, optional: true, doc: "The exposure the assets are weighted from, to give the density" }

@@ -11,6 +11,7 @@ doc:
     from the supplied flows. A bucket whose cumulative gap is negative reads Gap (warning), or Covered by buffer when the supplied
     counterbalancing capacity of the bucket makes it up, and Beyond limit (breach) when a cumulative gap limit is given and passed.
     The ladder is the text of the chart above it. Use one currency and one basis (contractual or behavioural) per ladder.
+    Time buckets such as 1M mean one month and 1Y one year.
   category: gaps
   tags: [liquidity, gap, maturity, ladder]
   use-when:
@@ -35,7 +36,7 @@ params:
     required: true
     doc: One row per time bucket
     columns:
-      bucket:           { type: text,   doc: "The time bucket, such as overnight, 1M, 3M or 1Y" }
+      bucket:           { type: text,   doc: "The time bucket, such as overnight, 1M, 3M or 1Y (vocabulary term time-bucket)" }
       inflows:          { type: number, doc: "The cash inflows in the bucket, positive" }
       outflows:         { type: number, doc: "The cash outflows in the bucket, positive" }
       order:            { type: number, optional: true, doc: "The bucket's rank in time, when the rows are not already in order" }

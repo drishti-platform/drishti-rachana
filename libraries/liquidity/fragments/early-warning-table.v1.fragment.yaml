@@ -10,6 +10,7 @@ doc:
     indicator for which a lower value is worse says so in higher_is_worse. The state reads Red (breach), Amber (warning)
     or Green, in words as well as tone, and the line above the table counts the reds, ambers and greens. The change since
     the previous value is shown when it is given. Any set of indicators fits, not only liquidity ones.
+    The thresholds and the direction of worse are the host's own; nothing is assumed about the indicator.
   category: funding
   tags: [early warning, indicators, thresholds, traffic light]
   use-when:
@@ -43,6 +44,7 @@ params:
 panels:
   - id: counts
     kind: status
+    title: Indicator states
     fields:
       - { label: Red, bind: "size(arg.rows[?(if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red))])", fmt: amount0 }
       - { label: Amber, bind: "size(arg.rows[?(if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.amber, @.value <= @.amber)) && !(if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red))])", fmt: amount0 }

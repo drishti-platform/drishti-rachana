@@ -10,6 +10,7 @@ doc:
     spread is computed with the side's sign: customer rate minus transfer rate on an asset, transfer rate minus customer
     rate on a liability. The contribution is the supplied figure, or the spread times the balance when none is given.
     Largest contribution first. Balances and contributions are added in the total row; rates and spreads are not.
+    FTP is funds transfer pricing: the internal rate at which a unit's funding is priced.
   category: balance
   tags: [ftp, transfer pricing, margin, contribution]
   use-when:
@@ -38,7 +39,7 @@ params:
       side:          { type: text,   doc: "asset or liability" }
       balance:       { type: number, doc: "The average balance" }
       customer_rate: { type: number, doc: "The rate paid by or to the customer, as a share" }
-      transfer_rate: { type: number, doc: "The funds transfer price, as a share" }
+      transfer_rate: { type: number, doc: "The funds transfer price, as a share (vocabulary term ftp-rate)" }
       contribution:  { type: number, optional: true, doc: "The margin contribution, when the host has it; otherwise the spread times the balance" }
   title: { type: text,   default: Margin after transfer pricing, doc: The panel's title }
   fmt:   { type: format, default: compact, doc: How the amounts are written }

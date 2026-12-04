@@ -11,6 +11,7 @@ doc:
     the numerator, the denominator, the surplus or shortfall against the floor and the state: Met, Below trigger (warning) or Shortfall (breach). The ratio, the surplus and
     the state are computed from the two supplied figures; the figures themselves arrive as data, and nothing is converted
     between currencies.
+    LCR is the liquidity coverage ratio, NSFR the net stable funding ratio and HQLA the high-quality liquid assets.
   category: ratios
   tags: [liquidity, lcr, nsfr, ratio]
   use-when:
@@ -34,9 +35,9 @@ params:
     required: true
     doc: One row per ratio
     columns:
-      ratio:       { type: text,   doc: "The ratio's name, such as LCR or NSFR" }
-      numerator:   { type: number, doc: "The numerator: HQLA for the LCR, available stable funding for the NSFR" }
-      denominator: { type: number, doc: "The denominator: net cash outflows for the LCR, required stable funding for the NSFR" }
+      ratio:       { type: text,   doc: "The ratio's name, such as LCR or NSFR (vocabulary term liquidity-ratio)" }
+      numerator:   { type: number, doc: "The numerator: HQLA for the LCR, available stable funding for the NSFR (vocabulary term hqla)" }
+      denominator: { type: number, doc: "The denominator: net cash outflows for the LCR, required stable funding for the NSFR (vocabulary term net-outflows)" }
       floor:       { type: number, optional: true, doc: "The minimum ratio as a share; 1.0 when not given" }
       trigger:     { type: number, optional: true, doc: "An internal early level above the floor, as a share" }
       previous:    { type: number, optional: true, doc: "The previous ratio as a share, to give the change" }

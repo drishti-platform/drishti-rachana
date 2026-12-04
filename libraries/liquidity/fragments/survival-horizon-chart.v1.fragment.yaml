@@ -10,6 +10,7 @@ doc:
     the days, and the table under it, which is the chart's text, gives for each scenario the first day
     the position is below zero (or Beyond horizon when it never is) and a state against the required number of days:
     Survives, or Breach when it runs out inside the required horizon. Worst scenario first.
+    A stress scenario is typically idiosyncratic (bank-specific), market-wide or a combination of both.
   category: gaps
   tags: [liquidity, stress, survival, horizon]
   use-when:
@@ -33,9 +34,9 @@ params:
     required: true
     doc: One row per scenario and day
     columns:
-      scenario: { type: text,   doc: "The stress scenario, such as idiosyncratic, market-wide or combined" }
+      scenario: { type: text,   doc: "The stress scenario, such as idiosyncratic, market-wide or combined (vocabulary term stress-scenario)" }
       day:      { type: number, doc: "The day number, from 1" }
-      position: { type: number, doc: "The cumulative net liquidity position after that day; below zero the bank has run out" }
+      position: { type: number, doc: "The cumulative net liquidity position after that day; below zero the bank has run out (vocabulary term liquidity-position)" }
   title:         { type: text,   default: Survival under stress, doc: The panel's title }
   required-days: { type: integer, default: 30, min: 1, max: 365, doc: "The horizon the bank must survive, in days" }
   fmt:           { type: format, default: compact, doc: How the positions are written }

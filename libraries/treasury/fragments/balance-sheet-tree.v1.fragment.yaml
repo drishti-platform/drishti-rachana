@@ -10,6 +10,7 @@ doc:
     product - each with its balance and optionally its average rate (a yield on assets, a cost on liabilities), its
     duration and its previous balance. Every node's figures are supplied, so a parent is never recomputed from its children
     and rates are never averaged here. The change since the previous balance is shown when it is given.
+    A rate is a yield on assets and a cost on liabilities; a duration is in years.
   category: balance
   tags: [balance sheet, tree, yield, cost]
   use-when:
@@ -22,7 +23,6 @@ doc:
     table: rows
     in-words: "One row per node: an id, the parent's id (empty at a root), a name and the balance, and optionally the average rate, the duration and the previous balance."
     sample-row: { id: loans-mortgage, parent: loans, name: Mortgages, balance: 210000000, rate: 0.041, duration: 3.2, previous: 205000000 }
-  aggregates: []
   example: { use: treasury/balance-sheet-tree@1, with: { rows: { from: "$.balance_sheet", columns: { id: NODE, parent: PARENT, name: NAME, balance: BALANCE } } } }
   see-also: [treasury/repricing-gap-ladder, treasury/ftp-margin-table, liquidity/funding-sources-table, finance/risk-hierarchy-tree, core/tree-table]
   keywords: [balance sheet, assets and liabilities, yield, cost of funds, product mix, deposits by type, loans by product, duration, asset mix, funding mix]

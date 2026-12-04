@@ -10,6 +10,7 @@ doc:
     funding), the category, the unweighted amount, the haircut or run-off rate and the weighted amount, all supplied.
     Rows are grouped by section and a section's weighted amounts are added up in its subtotal; caps and floors of the
     regulation are never recomputed here, so a supplied figure is shown as it is.
+    LCR is the liquidity coverage ratio, NSFR the net stable funding ratio, HQLA the high-quality liquid assets, ASF and RSF the available and required stable funding.
   category: ratios
   tags: [liquidity, lcr, nsfr, breakdown]
   use-when:

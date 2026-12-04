@@ -11,6 +11,7 @@ doc:
     ratio held is given once. The line above states the requirement, the ratio held and the headroom, and the table says,
     layer by layer, whether the ratio held covers the layers up to and including it: Covered, or Breach: not covered
     where the ratio held falls inside that layer.
+    CET1 is common equity tier 1 capital, RWA risk-weighted assets, and Pillar 2 the supervisory add-on above the minimum.
   category: capital
   tags: [capital requirement, buffers, pillar 2, stack]
   use-when:
@@ -42,6 +43,7 @@ params:
 panels:
   - id: figures
     kind: status
+    title: Requirement and ratio held
     fields:
       - { label: "Requirement", bind: "sum(arg.rows, 'share')", fmt: pct2 }
       - { label: "Ratio held", bind: "arg.actual", fmt: pct2 }

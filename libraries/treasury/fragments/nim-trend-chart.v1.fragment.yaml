@@ -10,6 +10,7 @@ doc:
     all supplied as shares. Lines are drawn in date order. The figures above the chart give the latest margin, its change
     since the first period, and the lowest and highest margin of the window. Margins are never averaged or added here, and
     the figures above the chart are its text.
+    NIM is the net interest margin, net interest income over earning assets.
   category: balance
   tags: [nim, margin, trend, yield]
   use-when:
@@ -22,7 +23,9 @@ doc:
     table: rows
     in-words: "One row per period: the date and the net interest margin, and optionally the average asset yield and the average cost of funds, all as shares."
     sample-row: { date: "2026-09-30", nim: 0.0221, asset_yield: 0.0412, funding_cost: 0.0191 }
-  aggregates: []
+  aggregates:
+    - { function: min, of: rows.nim, in-words: "the lowest margin of the window, shown as a figure; margins are never added" }
+    - { function: max, of: rows.nim, in-words: "the highest margin of the window, shown as a figure" }
   example: { use: treasury/nim-trend-chart@1, with: { rows: { from: "$.margin", columns: { date: PERIOD_END, nim: NIM } } } }
   see-also: [treasury/nii-scenario-table, treasury/ftp-margin-table, treasury/balance-sheet-tree, finance/pnl-history]
   keywords: [net interest margin, nim, margin trend, asset yield, cost of funds, funding cost, margin squeeze, spread, interest margin, margin history]
@@ -33,7 +36,7 @@ params:
     doc: One row per period
     columns:
       date:         { type: date,   doc: "The period end" }
-      nim:          { type: number, doc: "The net interest margin as a share" }
+      nim:          { type: number, doc: "The net interest margin as a share (vocabulary term nim)" }
       asset_yield:  { type: number, optional: true, doc: "The average yield on assets as a share" }
       funding_cost: { type: number, optional: true, doc: "The average cost of funds as a share" }
   title: { type: text,   default: Net interest margin, doc: The panel's title }
@@ -41,6 +44,7 @@ params:
 panels:
   - id: figures
     kind: status
+    title: Margin summary
     fields:
       - { label: Latest margin, bind: "last(sort(arg.rows, @.date)).nim", fmt: "%{fmt}" }
       - { label: Change since the first period, bind: "last(sort(arg.rows, @.date)).nim - first(sort(arg.rows, @.date)).nim", fmt: "%{fmt}", tone: sign }

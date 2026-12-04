@@ -11,6 +11,7 @@ doc:
     text, gives each amount's share of the total and the running share. When a limit on the order is given, the line above
     states the amount and share due up to it, such as everything due inside a year. Amounts are added in the totals; one
     currency per chart.
+    A maturity wall is the amount of funding falling due in one period.
   category: funding
   tags: [funding, maturity, wall, wholesale]
   use-when:
@@ -34,7 +35,7 @@ params:
     required: true
     doc: One row per period and type
     columns:
-      period: { type: text,   doc: "The period the funding matures in, such as 3M, 1Y or 2028" }
+      period: { type: text,   doc: "The period the funding matures in, such as 3M, 1Y or 2028 (vocabulary term time-bucket)" }
       amount: { type: number, doc: "The amount maturing" }
       type:   { type: text,   optional: true, doc: "The instrument type, such as senior, covered, subordinated or deposits" }
       order:  { type: number, optional: true, doc: "The period's rank in time, when the rows are not already in order" }
@@ -44,10 +45,12 @@ params:
 panels:
   - id: figures
     kind: status
+    title: Funding maturing
     fields:
       - { label: Total maturing, bind: "sum(arg.rows, 'amount')", fmt: "%{fmt}" }
   - id: due
     kind: status
+    title: Funding due soon
     when: "!is_blank(arg.due-by)"
     fields:
       - { label: Due up to the chosen period, bind: "sum(arg.rows[?@.order <= arg.due-by], 'amount')", fmt: "%{fmt}" }

@@ -10,6 +10,7 @@ doc:
     size; give one row per week for a weekly grid. The line above the grid counts the limit-days over the limit (Breach)
     and from the warning share (Warning), so the grid is never read by colour alone. A limit is a row of the grid and
     a date a column, in date order.
+    A limit-day is one limit on one date.
   category: limits
   tags: [limits, utilisation, heat map, history]
   use-when:
@@ -22,8 +23,10 @@ doc:
     table: rows
     in-words: "One row per limit and date: the limit's name, the date, the amount used that day and the limit."
     sample-row: { name: Rates desk VaR, date: "2026-11-24", used: 2100000, limit: 2500000 }
+  aggregates:
+    - { function: max, of: rows.used, in-words: "a cell is the largest share of the limit used among the rows of that limit and date; shares are never added" }
   example: { use: regulatory/limit-usage-heatmap@1, with: { rows: { from: "$.usage", columns: { name: LIM_NAME, date: AS_OF, used: USED_AMT, limit: LIM_AMT } } } }
-  see-also: [regulatory/limit-breach-list, finance/limit-table, market-risk/var-trend-chart, finance/limit-band]
+  see-also: [regulatory/limit-breach-list, finance/limit-table, finance/limit-band]
   keywords: [limit utilisation, heat map, limit history, ran hot, desks against limits, usage by day, persistent breach, spikes, utilisation trend, limit monitoring]
 params:
   rows:
@@ -32,14 +35,15 @@ params:
     doc: One row per limit and date
     columns:
       name:  { type: text,   doc: "The limit's name, such as a desk or a counterparty" }
-      date:  { type: date,   doc: "The date of the figures" }
-      used:  { type: number, doc: "The amount used" }
-      limit: { type: number, doc: "The limit on that date" }
+      date:  { type: date,   doc: "The date of the figures (vocabulary term as-of-date)" }
+      used:  { type: number, doc: "The amount used (vocabulary term utilisation)" }
+      limit: { type: number, doc: "The limit on that date (vocabulary term limit-amount)" }
   warn-at: { type: number, default: 0.8, min: 0, max: 1, doc: "The share of the limit from which a day counts as Warning" }
   title:   { type: text,   default: Limit usage over time, doc: The panel's title }
 panels:
   - id: counts
     kind: status
+    title: Limit-days by state
     fields:
       - { label: Limit-days in breach, bind: "size(arg.rows[?@.used > @.limit])", fmt: amount0 }
       - { label: Limit-days in warning, bind: "size(arg.rows[?@.used <= @.limit && @.used >= arg.warn-at * @.limit])", fmt: amount0 }

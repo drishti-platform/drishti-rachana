@@ -10,6 +10,7 @@ doc:
     once. Each row's share of Tier 1 is computed and read against the limit (25% by default) and the reporting threshold
     (10% by default): Breach above the limit, Reportable from the threshold, Below otherwise. Exposures are not added
     together here; the line above the table counts the breaches and the reportable names.
+    Tier 1 is the going-concern capital of the bank; the exposure is measured after credit risk mitigation.
   category: capital
   tags: [large exposure, concentration, tier 1, limit]
   use-when:
@@ -23,7 +24,7 @@ doc:
     in-words: "One row per client or connected group: its name and the exposure after mitigation, and optionally the gross exposure, the sector and the connected group."
     sample-row: { name: Northwind Bank, exposure: 9800000, gross: 14200000, sector: Banks, connected_group: Northwind Group }
   example: { use: regulatory/large-exposure-table@1, with: { tier1: 46000000, rows: { from: "$.exposures", columns: { name: CPTY_NAME, exposure: NET_EXPOSURE } } } }
-  see-also: [regulatory/capital-ratio-tiles, credit-risk/counterparty-exposure-table, credit-risk/exposure-breakdown-bars, finance/concentration-treemap]
+  see-also: [regulatory/capital-ratio-tiles, finance/concentration-treemap]
   keywords: [large exposure, single name, concentration, tier 1, 25% limit, connected group, reporting threshold, big exposures, client group, exposure framework]
 params:
   rows:
@@ -32,8 +33,8 @@ params:
     live: ok
     doc: One row per client or connected group
     columns:
-      name:            { type: text,   doc: "The client or group's name" }
-      exposure:        { type: number, doc: "The exposure after credit risk mitigation" }
+      name:            { type: text,   doc: "The client or group's name (vocabulary term counterparty)" }
+      exposure:        { type: number, doc: "The exposure after credit risk mitigation (vocabulary term exposure-amount)" }
       gross:           { type: number, optional: true, doc: "The exposure before mitigation" }
       sector:          { type: text,   optional: true, doc: "The sector" }
       connected_group: { type: text,   optional: true, doc: "The group of connected clients the name belongs to" }
@@ -48,6 +49,7 @@ emits:
 panels:
   - id: counts
     kind: status
+    title: Large exposure counts
     fields:
       - { label: Names listed, bind: "size(take(arg.rows, arg.top))", fmt: amount0 }
       - { label: Breaches, bind: "size(arg.rows[?@.exposure / arg.tier1 > arg.limit-share])", fmt: amount0 }

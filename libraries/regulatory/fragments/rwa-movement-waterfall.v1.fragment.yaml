@@ -10,6 +10,7 @@ doc:
     closing given by the host, or the opening plus the drivers when it is not given. When a closing figure is given and
     the drivers do not reach it, the difference is drawn as an Unexplained step so the bridge always closes. A line above
     the bridge gives the opening, the closing and the change in amount and in share.
+    RWA is risk-weighted assets, and the drivers are those the host reports, such as volume, quality, model, methodology and FX (foreign exchange).
   category: capital
   tags: [rwa, bridge, movement, flow statement]
   use-when:
@@ -33,7 +34,7 @@ params:
     required: true
     doc: One row per driver, in order
     columns:
-      driver: { type: text,   doc: "The driver, such as asset volume, asset quality, model update, methodology change, acquisitions or FX" }
+      driver: { type: text,   doc: "The driver, such as asset volume, asset quality, model update, methodology change, acquisitions or FX (vocabulary term change-driver)" }
       amount: { type: number, doc: "The signed change in risk-weighted assets" }
   opening:    { type: number, required: true, doc: "The risk-weighted assets at the start" }
   closing:    { type: number, optional: true, doc: "The risk-weighted assets at the end, checked against the drivers" }
@@ -44,6 +45,7 @@ params:
 panels:
   - id: figures
     kind: status
+    title: Movement in figures
     fields:
       - { label: "Opening", bind: "arg.opening", fmt: "%{fmt}" }
       - { label: "Closing", bind: "coalesce(arg.closing, arg.opening + sum(arg.rows, 'amount'))", fmt: "%{fmt}" }

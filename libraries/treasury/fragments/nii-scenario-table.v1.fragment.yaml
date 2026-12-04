@@ -10,6 +10,7 @@ doc:
     the changes and the table, which is the text of the bars, lists them worst first with the change as a share of the
     base net interest income when it is given, and a state against the loss limit when that is given: Breach when the loss
     is beyond the limit, Within otherwise. Nothing is recomputed from rates; the figures come from the host's model.
+    NII is net interest income, and earnings at risk is its change under a rate scenario.
   category: rates
   tags: [nii, earnings at risk, rate scenario, sensitivity]
   use-when:
@@ -31,8 +32,8 @@ params:
     required: true
     doc: One row per rate scenario
     columns:
-      scenario:  { type: text,   doc: "The rate scenario, such as parallel up, parallel down, steepener or flattener" }
-      delta_nii: { type: number, doc: "The change in net interest income over the horizon, signed" }
+      scenario:  { type: text,   doc: "The rate scenario, such as parallel up, parallel down, steepener or flattener (vocabulary term rate-scenario)" }
+      delta_nii: { type: number, doc: "The change in net interest income over the horizon, signed (vocabulary term delta-nii)" }
       currency:  { type: text,   optional: true, doc: "The currency of the amount" }
       shock:     { type: text,   optional: true, doc: "The shock as written, such as +200 bp" }
   title:         { type: text,   default: Net interest income by rate scenario, doc: The panel's title }
