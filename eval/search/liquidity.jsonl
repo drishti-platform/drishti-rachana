@@ -17,3 +17,5 @@
 {"question": "Where does our funding come from?", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}
 {"question": "How concentrated is our wholesale funding?", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}
 {"question": "Top ten depositors' share", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}
+{"question": "Give me the treasurers dashboard", "libraries": ["core", "liquidity", "treasury"], "expected": ["liquidity/liquidity-overview-page", "treasury/alm-overview-page"], "top": 2}
+{"question": "Liquidity dashboard for the treasurer", "libraries": ["core", "liquidity", "treasury", "regulatory"], "expected": "liquidity/liquidity-overview-page", "first": true}

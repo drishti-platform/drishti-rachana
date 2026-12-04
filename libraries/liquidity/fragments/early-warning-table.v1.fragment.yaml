@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: early-warning-table
 version: 1
 doc:
   summary: Early-warning indicators with value, amber and red thresholds and a written state, red first.
   description: >-
     One row per indicator with its value and the amber and red thresholds. By default a higher value is worse; an
-    indicator for which a lower value is worse says so in higher_is_worse. The state reads Red (breach), Amber (warning)
+    indicator for which a lower value is worse says so in higher_is_worse. The state reads Red, Amber
     or Green, in words as well as tone, and the line above the table counts the reds, ambers and greens. The change since
     the previous value is shown when it is given. Any set of indicators fits, not only liquidity ones.
     The thresholds and the direction of worse are the host's own; nothing is assumed about the indicator.
@@ -15,7 +15,6 @@ doc:
   tags: [early warning, indicators, thresholds, traffic light]
   use-when:
     - "A set of indicators is read against amber and red thresholds, the red ones first."
-    - "Example question: Are any liquidity early-warning indicators flashing? Which risk indicators turned amber this week? Show the early warning dashboard."
   avoid-when:
     - "Exceptions that need a work list with owners: use core/exceptions-list or regulatory/limit-breach-list."
     - "One figure against one limit with its history: use finance/limit-gauge."
@@ -24,7 +23,16 @@ doc:
     in-words: "One row per indicator: its name, value, amber and red thresholds, and optionally whether higher is worse, the previous value and a unit."
     sample-row: { indicator: Wholesale funding share, value: 0.34, amber: 0.35, red: 0.45, higher_is_worse: "yes", previous: 0.31, unit: share }
   example: { use: liquidity/early-warning-table@1, with: { rows: { from: "$.indicators", columns: { indicator: INDICATOR, value: VALUE, amber: AMBER, red: RED } } } }
-  see-also: [liquidity/liquidity-ratio-tiles, liquidity/survival-horizon-chart, core/exceptions-list, regulatory/limit-breach-list]
+  questions:
+    - "Are any liquidity early-warning indicators flashing?"
+    - "Which risk indicators turned amber this week?"
+    - "Show the early warning dashboard."
+    - "Which indicators have crossed their red threshold?"
+  combines-with:
+    - { fragment: liquidity/liquidity-ratio-tiles, how: the ratios beside the indicators }
+    - { fragment: liquidity/survival-horizon-chart, how: how long the bank lasts if an indicator turns red }
+  status: stable
+  see-also: [core/exceptions-list, regulatory/limit-breach-list]
   keywords: [early warning, indicators, amber, red, traffic light, trigger, threshold, flashing, watch, liquidity indicators]
 params:
   rows:
@@ -52,7 +60,7 @@ panels:
   - id: table
     kind: table
     title: arg.title
-    rows: "map(sort(arg.rows, if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red)), 0, if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.amber, @.value <= @.amber)), 1, 2))), {indicator: @.indicator, unit: @.unit, value: @.value, change: if(is_blank(@.previous), null, @.value - @.previous), amber: @.amber, red: @.red, state: if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red)), 'Red (breach)', if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.amber, @.value <= @.amber)), 'Amber (warning)', 'Green'))})"
+    rows: "map(sort(arg.rows, if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red)), 0, if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.amber, @.value <= @.amber)), 1, 2))), {indicator: @.indicator, unit: @.unit, value: @.value, change: if(is_blank(@.previous), null, @.value - @.previous), amber: @.amber, red: @.red, state: if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.red, @.value <= @.red)), 'Red', if((if((lower(coalesce(@.higher_is_worse, 'yes')) != 'no'), @.value >= @.amber, @.value <= @.amber)), 'Amber', 'Green'))})"
     search: false
     columns:
       - { label: Indicator, bind: "@.indicator" }
@@ -61,4 +69,4 @@ panels:
       - { label: Change, bind: "@.change", fmt: "%{fmt}", tone: sign }
       - { label: Amber at, bind: "@.amber", fmt: "%{fmt}" }
       - { label: Red at, bind: "@.red", fmt: "%{fmt}" }
-      - { label: State, bind: "@.state", tone: status }
+      - { label: State, bind: "@.state", tone: "${switch(@.state, 'Red', 'bad', 'Amber', 'warn', 'Green', 'ok', '')}" }

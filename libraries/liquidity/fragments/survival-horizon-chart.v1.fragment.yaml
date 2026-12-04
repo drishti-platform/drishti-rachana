@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: survival-horizon-chart
 version: 1
 doc:
@@ -9,13 +9,12 @@ doc:
     One row per scenario and day, with the cumulative net liquidity position supplied. A line per scenario is drawn over
     the days, and the table under it, which is the chart's text, gives for each scenario the first day
     the position is below zero (or Beyond horizon when it never is) and a state against the required number of days:
-    Survives, or Breach when it runs out inside the required horizon. Worst scenario first.
+    Survives, or Runs out inside the required horizon. Worst scenario first.
     A stress scenario is typically idiosyncratic (bank-specific), market-wide or a combination of both.
   category: gaps
   tags: [liquidity, stress, survival, horizon]
   use-when:
     - "Liquidity stress scenarios are compared by how many days each lets the bank survive."
-    - "Example question: How many days do we survive under the combined stress? Liquidity stress test by scenario. When do we run out of liquidity?"
   avoid-when:
     - "Funding gaps by maturity bucket without a stress path: use liquidity/liquidity-gap-ladder."
     - "Market stress losses by scenario: use finance/stress-table."
@@ -26,7 +25,16 @@ doc:
   aggregates:
     - { function: min, of: rows.day, in-words: "the first day below zero per scenario; positions are never added across scenarios" }
   example: { use: liquidity/survival-horizon-chart@1, with: { rows: { from: "$.stress", columns: { scenario: SCENARIO, day: DAY, position: POSITION } } } }
-  see-also: [liquidity/liquidity-gap-ladder, liquidity/liquidity-ratio-tiles, finance/stress-table]
+  questions:
+    - "How many days do we survive under the combined stress?"
+    - "Liquidity stress test by scenario."
+    - "When do we run out of liquidity?"
+    - "Compare the survival period of the stress scenarios."
+  combines-with:
+    - { fragment: liquidity/liquidity-gap-ladder, how: the contractual gaps under the stress }
+    - { fragment: liquidity/early-warning-table, how: the indicators that would start the stress plan }
+  status: stable
+  see-also: [liquidity/liquidity-ratio-tiles, finance/stress-table]
   keywords: [survival horizon, stress test, liquidity stress, days to survive, combined stress, idiosyncratic, market-wide, run out, runway, counterbalancing]
 params:
   rows:
@@ -52,9 +60,9 @@ panels:
   - id: summary
     kind: table
     title: Days until the position turns negative
-    rows: "map(sort(group(arg.rows, 'scenario', min(if(@.position < 0, @.day, 1000000))), @.value), {scenario: @.label, day: if(@.value >= 1000000, null, @.value), state: if(@.value >= 1000000, 'Survives beyond the horizon shown', if(@.value <= arg.required-days, 'Breach: runs out inside the required horizon', 'Survives the required horizon'))})"
+    rows: "map(sort(group(arg.rows, 'scenario', min(if(@.position < 0, @.day, 1000000))), @.value), {scenario: @.label, day: if(@.value >= 1000000, null, @.value), state: if(@.value >= 1000000, 'Survives beyond the horizon shown', if(@.value <= arg.required-days, 'Runs out inside the required horizon', 'Survives the required horizon'))})"
     search: false
     columns:
       - { label: Scenario, bind: "@.scenario" }
       - { label: Runs out on day, bind: "coalesce(@.day, 'Beyond horizon')" }
-      - { label: State, bind: "@.state", tone: status }
+      - { label: State, bind: "@.state", tone: "${switch(@.state, 'Runs out inside the required horizon', 'bad', 'Survives the required horizon', 'ok', 'Survives beyond the horizon shown', 'ok', '')}" }

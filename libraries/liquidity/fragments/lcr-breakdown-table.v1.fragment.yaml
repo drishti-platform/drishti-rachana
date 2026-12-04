@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: lcr-breakdown-table
 version: 1
 doc:
@@ -15,7 +15,6 @@ doc:
   tags: [liquidity, lcr, nsfr, breakdown]
   use-when:
     - "The lines behind a liquidity ratio are read: buffer by level, outflows and inflows by category, with weights."
-    - "Example question: Which outflows weigh the most in the LCR? Show the HQLA buffer by level. What makes up required stable funding?"
   avoid-when:
     - "The ratio itself against its floor: use liquidity/liquidity-ratio-tiles."
     - "Where funding comes from, by provider: use liquidity/funding-sources-table."
@@ -27,7 +26,16 @@ doc:
     - { function: sum, of: rows.weighted, in-words: "a section's subtotal adds the weighted amounts of its lines; weights are never added" }
     - { function: sum, of: rows.amount, in-words: "a section's subtotal adds the unweighted amounts of its lines" }
   example: { use: liquidity/lcr-breakdown-table@1, with: { rows: { from: "$.lines", columns: { section: SECTION, category: CATEGORY, amount: AMT, weight: WEIGHT, weighted: WEIGHTED_AMT } } } }
-  see-also: [liquidity/liquidity-ratio-tiles, liquidity/funding-sources-table, finance/cashflow-ladder]
+  questions:
+    - "Which outflows weigh the most in the LCR?"
+    - "Show the HQLA buffer by level."
+    - "What makes up required stable funding?"
+    - "Show the lines behind the liquidity coverage ratio with their weights."
+  combines-with:
+    - { fragment: liquidity/liquidity-ratio-tiles, how: the ratio these lines add up to }
+    - { fragment: liquidity/funding-sources-table, how: the funding behind the outflows }
+  status: stable
+  see-also: [finance/cashflow-ladder]
   keywords: [lcr breakdown, hqla, outflows, inflows, run-off, haircut, available stable funding, required stable funding, weighted amount, buffer composition]
 params:
   rows:

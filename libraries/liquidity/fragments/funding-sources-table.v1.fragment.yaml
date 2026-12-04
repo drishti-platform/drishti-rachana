@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: funding-sources-table
 version: 1
 doc:
@@ -8,14 +8,13 @@ doc:
   description: >-
     One row per funding source or provider (a deposit type, a depositor, a market, a counterparty), largest first, with the
     amount, the share of the total, and optionally the average remaining term in months, the cost as a rate and whether the
-    funding is stable. A source from the concentration share (10% by default) reads Concentrated (warning). Bars draw the
+    funding is stable. A source from the concentration share (10% by default) reads Concentrated. Bars draw the
     sources and the table is their text. Amounts are added in the total row; terms and costs are not averaged here.
     Stable funding is funding the bank expects to keep for a year or more under stress.
   category: funding
   tags: [funding, sources, concentration, wholesale]
   use-when:
     - "Funding is read by source or provider with its share, term and cost, and the concentrated ones flagged."
-    - "Example question: Where does our funding come from? How concentrated is our wholesale funding? What share do the top ten depositors hold?"
   avoid-when:
     - "When the funding matures: use treasury/funding-maturity-bars."
     - "What builds the liquidity ratios: use liquidity/lcr-breakdown-table."
@@ -26,7 +25,16 @@ doc:
   aggregates:
     - { function: sum, of: rows.amount, in-words: "the total row adds the amounts; terms and costs are never added or averaged" }
   example: { use: liquidity/funding-sources-table@1, with: { rows: { from: "$.funding", columns: { source: SOURCE, amount: AMT } } } }
-  see-also: [treasury/funding-maturity-bars, liquidity/lcr-breakdown-table, treasury/balance-sheet-tree, finance/concentration-treemap]
+  questions:
+    - "Where does our funding come from?"
+    - "How concentrated is our wholesale funding?"
+    - "What share do the top ten depositors hold?"
+    - "What does each funding source cost and when does it mature?"
+  combines-with:
+    - { fragment: treasury/funding-maturity-bars, how: when the funding falls due }
+    - { fragment: liquidity/lcr-breakdown-table, how: the outflow weights those sources attract }
+  status: stable
+  see-also: [treasury/balance-sheet-tree, finance/concentration-treemap]
   keywords: [funding sources, funding concentration, wholesale funding, deposit base, depositor concentration, funding mix, stable funding, funding cost, provider, top depositors]
 params:
   rows:
@@ -55,7 +63,7 @@ panels:
   - id: table
     kind: table
     title: arg.title
-    rows: "map(sort(arg.rows, @.amount, true), {source: @.source, amount: @.amount, share: @.amount / sum(arg.rows, 'amount'), term: @.term, cost: @.cost, stable: @.stable, flag: if(@.amount / sum(arg.rows, 'amount') >= arg.concentration-at, 'Concentrated (warning)', 'Within appetite')})"
+    rows: "map(sort(arg.rows, @.amount, true), {source: @.source, amount: @.amount, share: @.amount / sum(arg.rows, 'amount'), term: @.term, cost: @.cost, stable: @.stable, flag: if(@.amount / sum(arg.rows, 'amount') >= arg.concentration-at, 'Concentrated', 'Within appetite')})"
     search: true
     totalLabel: Total
     columns:
@@ -65,4 +73,4 @@ panels:
       - { label: Term in months, bind: "@.term", fmt: amount2 }
       - { label: Cost, bind: "@.cost", fmt: pct2 }
       - { label: Stable, bind: "@.stable" }
-      - { label: Concentration, bind: "@.flag", tone: status }
+      - { label: Concentration, bind: "@.flag", tone: "${switch(@.flag, 'Concentrated', 'warn', 'Within appetite', 'ok', '')}" }

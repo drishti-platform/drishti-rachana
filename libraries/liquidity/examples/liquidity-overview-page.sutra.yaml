@@ -1,29 +1,10 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: one section per slot, each filled by the fragment named in its `use`.
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
 rachana: 1.4
 sutra: liquidity-overview-page
 version: 1
 libraries: [core@1, liquidity@1]
-doc:
-  summary: The treasurer's liquidity page - ratios, what builds them, gaps by bucket, stress survival and early warnings.
-  description: >-
-    Five slots from the top down. head: the liquidity ratios against their floors (liquidity/liquidity-ratio-tiles). detail:
-    the lines behind the ratio (liquidity/lcr-breakdown-table). gaps: the cumulative funding gap by bucket
-    (liquidity/liquidity-gap-ladder). stress: how long the bank survives under each stress scenario
-    (liquidity/survival-horizon-chart). warnings: the indicators past their thresholds (liquidity/early-warning-table).
-    A page-state panel replaces the page while the ratios are not loaded, and the page ends with the date of the data.
-    Replace a slot by giving its panel another fragment with the same columns.
-  category: pages
-  tags: [liquidity, dashboard, treasurer, page]
-  use-when:
-    - "One page answers whether the bank is liquid, why, and for how long."
-    - "Example question: Give me the liquidity dashboard for the treasurer. Show the liquidity overview. Build the liquidity page."
-  avoid-when:
-    - "Capital rather than liquidity: use the capital overview page, examples/capital-overview-page of the regulatory library."
-  data:
-    in-words: "Five tables: ratios, lines, buckets, stress and indicators, each with the columns of the fragment that shows it."
-  keywords: [liquidity dashboard, liquidity overview, treasurer page, liquidity page, lcr nsfr gaps stress, funding overview]
 title: { id: "'Liquidity overview'" }
 data:
   ratios:
@@ -59,26 +40,33 @@ panels:
     as: needs-data
     when: "size($.ratios) == 0"
     with: { is: needs-data, heading: Liquidity data is not loaded, text: The ratios have not arrived yet., hint: Load the liquidity ratios and reload the page. }
-  - use: liquidity/liquidity-ratio-tiles@1
-    as: head
-    with:
-      rows: { from: $.ratios, columns: { ratio: RATIO, numerator: NUM_AMT, denominator: DEN_AMT, floor: MIN_RATIO, trigger: EARLY, previous: PREV } }
-  - use: liquidity/lcr-breakdown-table@1
-    as: detail
-    with:
-      rows: { from: $.lines, columns: { section: SECTION, category: CATEGORY, amount: AMT, weight: WEIGHT, weighted: WEIGHTED_AMT } }
-  - use: liquidity/liquidity-gap-ladder@1
-    as: gaps
-    with:
-      rows: { from: $.buckets, columns: { bucket: BUCKET, inflows: INFLOWS, outflows: OUTFLOWS } }
-  - use: liquidity/survival-horizon-chart@1
-    as: stress
-    with:
-      rows: { from: $.stress, columns: { scenario: SCENARIO, day: DAY, position: POSITION } }
-  - use: liquidity/early-warning-table@1
-    as: warnings
-    with:
-      rows: { from: $.indicators, columns: { indicator: INDICATOR, value: VALUE, amber: AMBER, red: RED } }
+  - use: liquidity/liquidity-overview-page@1
+    slots:
+      head:
+        - use: liquidity/liquidity-ratio-tiles@1
+          as: head
+          with:
+            rows: { from: $.ratios, columns: { ratio: RATIO, numerator: NUM_AMT, denominator: DEN_AMT, floor: MIN_RATIO, trigger: EARLY, previous: PREV } }
+      detail:
+        - use: liquidity/lcr-breakdown-table@1
+          as: detail
+          with:
+            rows: { from: $.lines, columns: { section: SECTION, category: CATEGORY, amount: AMT, weight: WEIGHT, weighted: WEIGHTED_AMT } }
+      gaps:
+        - use: liquidity/liquidity-gap-ladder@1
+          as: gaps
+          with:
+            rows: { from: $.buckets, columns: { bucket: BUCKET, inflows: INFLOWS, outflows: OUTFLOWS } }
+      stress:
+        - use: liquidity/survival-horizon-chart@1
+          as: stress
+          with:
+            rows: { from: $.stress, columns: { scenario: SCENARIO, day: DAY, position: POSITION } }
+      warnings:
+        - use: liquidity/early-warning-table@1
+          as: warnings
+          with:
+            rows: { from: $.indicators, columns: { indicator: INDICATOR, value: VALUE, amber: AMBER, red: RED } }
   - use: core/freshness-badge@1
     as: foot
     with: { as-of: "'2026-12-03'", label: Data as of }

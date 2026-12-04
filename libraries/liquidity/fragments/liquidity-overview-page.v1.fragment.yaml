@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: liquidity-overview-page
+version: 1
+doc:
+  summary: The treasurer's liquidity page - ratios, what builds them, gaps by bucket, stress survival and early warnings.
+  description: >-
+    Five slots from the top down. The liquidity ratios against their floors, the lines behind the ratio, the cumulative
+    funding gap by bucket, how long the bank survives under each stress scenario and the indicators past their
+    thresholds. Each slot is filled with a fragment over its own table; give another fragment with the same columns to
+    change a slot. The empty state and the age of the data belong to the Sutra that holds the page.
+  kind: recipe
+  category: pages
+  tags: [liquidity, dashboard, treasurer, page]
+  use-when:
+    - "One page answers whether the bank is liquid, why, and for how long."
+  avoid-when:
+    - "Capital rather than liquidity: use regulatory/capital-overview-page."
+    - "Interest rate risk rather than liquidity: use treasury/alm-overview-page."
+  data:
+    in-words: "Five tables: ratios, lines, buckets, stress and indicators, each with the columns of the fragment that fills its slot."
+    sample-row: { head: liquidity/liquidity-ratio-tiles }
+  example: { use: liquidity/liquidity-overview-page@1, with: {}, slots: { head: [ { use: liquidity/liquidity-ratio-tiles@1 } ] } }
+  questions:
+    - "Give me the liquidity dashboard for the treasurer."
+    - "Show the liquidity overview."
+    - "Build the liquidity page."
+    - "One page on whether the bank is liquid and for how long."
+  see-also: [liquidity/liquidity-ratio-tiles, liquidity/lcr-breakdown-table, liquidity/liquidity-gap-ladder, liquidity/survival-horizon-chart, liquidity/early-warning-table]
+  status: stable
+  keywords: [liquidity dashboard, liquidity overview, treasurer page, liquidity page, lcr nsfr gaps stress, funding overview]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The liquidity ratios against their floors", see-also: [liquidity/liquidity-ratio-tiles] } }
+  detail: { accepts: panels, max: 1, doc: { summary: "The lines behind the ratio", see-also: [liquidity/lcr-breakdown-table] } }
+  gaps: { accepts: panels, max: 1, doc: { summary: "The funding gap by time bucket", see-also: [liquidity/liquidity-gap-ladder, treasury/funding-maturity-bars] } }
+  stress: { accepts: panels, max: 1, doc: { summary: "How long the bank survives under each stress", see-also: [liquidity/survival-horizon-chart] } }
+  warnings: { accepts: panels, max: 1, doc: { summary: "The indicators past their thresholds", see-also: [liquidity/early-warning-table] } }
+panels:
+  - { slot: head }
+  - { slot: detail }
+  - { slot: gaps }
+  - { slot: stress }
+  - { slot: warnings }

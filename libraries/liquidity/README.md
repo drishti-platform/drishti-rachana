@@ -3,8 +3,8 @@
 library: liquidity
 version: 1.0.0
 summary: Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data.
-fragments: 6
-language: "1.3"
+fragments: 7
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data.
 
-6 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+7 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Ratios and buffer
 
@@ -98,4 +98,18 @@ Funding by source or provider with amount, share, term and cost, and a flag on c
 | `fmt` | format | default 'compact'. How the amounts are written |
 
 Example: `examples/funding-sources-table.sutra.yaml`.
+
+## Page templates
+
+### `liquidity/liquidity-overview-page@1`
+
+The treasurer's liquidity page - ratios, what builds them, gaps by bucket, stress survival and early warnings.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `when` | boolean | optional. A condition: the whole page is left out, with no empty box, where it is false |
+
+Slots: `head`, `detail`, `gaps`, `stress`, `warnings`
+
+Example: `examples/liquidity-overview-page.sutra.yaml`.
 
