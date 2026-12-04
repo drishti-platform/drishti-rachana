@@ -105,3 +105,26 @@ examples:
       - { name: g.edges, columns: [ { name: id, type: string } ], graph: { role: hub, pair: g.nodes } }
       - { name: g.edges, columns: [ { name: id, type: string } ], graph: { role: edges } }
       - { name: g.edges, columns: [ { name: id, type: string } ], can: [ shuffle ] }
+  - name: the link map (PROTOCOL 4.1)
+    schema: data-protocol/links.json
+    valid:
+      - { links: 1, version: 9c1e5d02, base: "https://drishti.example", signIn: { how: page }, kinds: { trade: { address: "{base}/v/trade/{id}", title: Trade } } }
+      - { links: 1, version: a, base: "http://10.20.4.17:17480/app", kinds: {} }
+    invalid:
+      - { links: 2, version: a, base: "https://h", kinds: {} }
+      - { links: 1, version: a, base: "https://h/", kinds: {} }
+      - { links: 1, version: a, base: "ftp://h", kinds: {} }
+      - { links: 1, base: "https://h", kinds: {} }
+      - { links: 1, version: a, base: "https://h", kinds: { trade: { address: "/v/trade/{id}" } } }
+      - { links: 1, version: a, base: "https://h", kinds: { "a b": { address: "{base}/x" } } }
+  - name: a column that names the kind of its values; the base document names the link map (PROTOCOL 2, 4.1)
+    schema: data-protocol/schema.json
+    valid:
+      - { name: t, columns: [ { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }, { name: TRADE_ID, type: string, ref: { kind: trade } } ] }
+    invalid:
+      - { name: t, columns: [ { name: a, type: string, ref: { id: CPTY } } ] }
+      - { name: t, columns: [ { name: a, type: string, ref: { kind: "two words" } } ] }
+  - name: the base document with a link map address (PROTOCOL 4.1)
+    schema: data-protocol/schema.json#/$defs/base
+    valid: [ { protocol: rdp, v: 1, tables: /rdp/v1/tables, links: /rdp/v1/links } ]
+    invalid: [ { protocol: rdp, v: 1, tables: /rdp/v1/tables, links: 3 } ]
