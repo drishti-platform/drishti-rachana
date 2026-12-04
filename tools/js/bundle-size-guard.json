@@ -1,8 +1,14 @@
 {
   "about": "The size guard of the two JavaScript bundles (tools/js/build_js.py and tools/gate/verify_lanes.py read it). Brotli quality 11, bytes. 'max' is the measured size plus 5%. A bigger bundle is allowed when it is deliberate: change this file in the same commit and say why in 'reason'. It guards against growth nobody chose; it never asks for a smaller bundle.",
   "bundles": {
-    "rachana.runtime.js": { "measured": 512202, "max": 537812 },
-    "rachana.tools.js": { "measured": 537046, "max": 563898 }
+    "rachana.runtime.js": {
+      "measured": 549450,
+      "max": 576922
+    },
+    "rachana.tools.js": {
+      "measured": 580273,
+      "max": 609287
+    }
   },
-  "reason": "2026-11-21, G2 golden: the sizes of the bundles at the G2 base (measured by tools/js/build_js.py), plus 5%."
+  "reason": "2026-12-04, i9d lane R1: language level 1.4 part A (the server-side Markdown parser of prose, the kinds group, image and alert, args, row actions, contract 1.5 records and writers) adds about 37 KB Brotli to each bundle; deliberate. Earlier: 2026-11-21, G2 golden base plus 5%."
 }
