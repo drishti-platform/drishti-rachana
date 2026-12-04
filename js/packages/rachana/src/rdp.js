@@ -65,6 +65,9 @@ export class RdpTables {
     return this.sources.get(key);
   }
 
+  /** The base document of the data host (PROTOCOL 4): read once, by the one Data Protocol client. */
+  baseDocument() { return this.source('_').baseDocument(); }
+
   /** The schema document of a table (PROTOCOL 2). */
   schema(table) { return this.source(table).schema(); }
 

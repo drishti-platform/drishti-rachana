@@ -27,8 +27,10 @@
 // when the host has it (false refuses), and raises rachana-view:write {table, change, answer | error} after. element.write(table, change)
 // does the same for a host's own button.
 // RachanaView.registerKind(name, def) / registerKind(): a host's own panel kind for the painter (Elements' registerKind, passed through).
-// Events: rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
+// Links (PROTOCOL 4.1): the view fetches the data host's link map (the base document's `links`) once per load, revalidates it with If-None-Match (refreshLinks()) and answers the painter's links.href from it; the host's linkResolver, when set, is asked first. No address is ever written in a Sutra or a page; a kind the map lacks is plain text.
+// Events: rachana-view:links {version, kinds, signIn, error}, rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
 import { RdpTables, elementsData, liveTables } from './rdp.js';
+import { LinkMap, loadLinkMap } from './links.js';
 import { Screen, loadRuntime } from './screen.js';
 import { workerSupported, startWorker } from './worker_screen.js';
 
@@ -51,7 +53,7 @@ export function defineRachanaView(o) {
   class RachanaView extends w.HTMLElement {
     static get observedAttributes() { return ['src', 'data', 'runtime', 'formats', 'today', 'allow', 'live', 'form', 'libraries', 'as-of', 'worker']; }
 
-    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
+    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.links = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
 
     get asOf() { return this._asOf != null ? this._asOf : this.getAttribute('as-of'); }
 
@@ -143,7 +145,15 @@ export function defineRachanaView(o) {
       const vm = stampReading(await screen.view(), asOf, this.historical);
       let painter = this.painter;
       if (!painter) { painter = w.document.createElement('elements-view'); this.appendChild(painter); }
-      const resolver = this.linkResolver;
+      // links: the host's own linkResolver first, then the link map of the data host (PROTOCOL 4.1), the one source of an address; no map, no address
+      const links = client ? new LinkMap({ fetch: f, headers: client.o.headers, credentials: client.o.credentials }) : null;
+      this.links = links;
+      if (links) {
+        const got = await loadLinkMap(client, links);
+        if (gen !== this._gen) { screen.close(); return; }
+        this.emit('links', { version: got.version, kinds: links.kinds, signIn: links.signIn, error: got.error });
+      }
+      const own = this.linkResolver, resolver = own || links ? (link) => (own && own(link)) || (links ? links.href(link) : null) : null;
       // the screen's state (level 1.2): a click that writes state sends it back here; the bundle builds the view again and the painter draws the panels that read it
       const hooks = () => this.host || {};
       const host = { bind: (req) => {
@@ -156,7 +166,7 @@ export function defineRachanaView(o) {
         check: (req) => (this.screen ? this.screen.check(req.panel, req.values) : []),      // a form's rules are the runtime's, never the painter's
         confirm: hooks().confirm ? (text) => hooks().confirm(text) : undefined, allowed: hooks().allowed ? (name) => hooks().allowed(name) : undefined,
         notify: (e, where) => { if (hooks().notify) hooks().notify(e, where); }, run: (e, where) => { if (hooks().run) hooks().run(e, where); } };
-      painter.options = { complete: this.hasAttribute('complete'), host, tables: client ? liveTables(client, (e) => this.onWrite(e)) : undefined, links: { href: (link) => { const h = resolver ? resolver(link) : null; return h && ABSOLUTE.test(h) ? h : null; } } };
+      painter.options = { complete: this.hasAttribute('complete'), host, tables: client ? liveTables(client, (e) => this.onWrite(e)) : undefined, links: { href: (link) => { const h = resolver ? resolver(link) : null; return h && ABSOLUTE.test(h) ? h : null; }, signIn: links ? links.signIn : null } };
       painter.viewModel = vm;
       this.emit('ready', { viewModel: vm, worker: this.worker, historical: this.historical });
       if (this.hasAttribute('live')) {
@@ -166,6 +176,15 @@ export function defineRachanaView(o) {
           this.emit('change', change);
         }, (error) => this.fail(error));
       }
+    }
+
+    /** Revalidates the link map (If-None-Match); when it changed, the view is painted again with the new addresses. */
+    async refreshLinks() {
+      if (!this.links || !this.client) return { changed: false };
+      const got = await loadLinkMap(this.client, this.links);
+      if (got.changed && this.painter && this.painter.viewModel) { const vm = this.painter.viewModel; this.painter.viewModel = vm; }
+      this.emit('links', { version: got.version, kinds: this.links.kinds, signIn: this.links.signIn, error: got.error });
+      return got;
     }
 
     /** New control values: the tables are read again through the new plan and the view painted again. */
