@@ -20,7 +20,8 @@ from rachana_genui.settings import Settings, use  # noqa: E402
 @pytest.fixture(autouse=True)
 def kit(tmp_path):
     s = Settings.load({})
-    s.libraries = [str(ROOT / "libraries")]
+    # the cases of the kit were written for the general libraries; the domain libraries have their own evaluation (eval/search)
+    s.libraries = [str(ROOT / "libraries" / n) for n in ("core", "finance", "ops", "ai")]
     s.host, s.port, s.public_url = "127.0.0.1", 0, ""
     s.require_engine = False
     s.data_tools = ["risk_data"]

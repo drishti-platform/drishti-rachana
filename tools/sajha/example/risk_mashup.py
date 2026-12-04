@@ -102,6 +102,7 @@ def main(argv=None) -> int:
     s = Settings.load()
     s.host, s.port, s.public_url = a.host, a.port, ("" if a.port == 0 else f"http://{a.host}:{a.port}")
     s.data_tools = [DATA_TOOL]
+    s.allowed_libraries = ["core", "finance"]      # the mash-up is composed from these two (the repository holds more libraries)
     if os.environ.get("RACHANA_GENUI_REQUIRE_ENGINE") is None:
         try:
             import py_mini_racer  # noqa: F401
