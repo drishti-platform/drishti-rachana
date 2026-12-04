@@ -91,6 +91,11 @@ public final class Template {
         return new Lenient(sb.toString(), errors);
     }
 
+    /** The expressions of the {@code ${...}} parts, in order (none for text without any). */
+    public List<Expr> expressions() {
+        return parts.stream().filter(Expr.class::isInstance).map(Expr.class::cast).toList();
+    }
+
     public void paths(Consumer<String> sink) {
         parts.stream().filter(Expr.class::isInstance).map(Expr.class::cast).forEach(e -> e.paths(sink));
     }

@@ -225,6 +225,7 @@
 [stable] com.ash.rachana.el.SafeRegex$Limits :: public static final com.ash.rachana.el.SafeRegex$Limits com.ash.rachana.el.SafeRegex$Limits.DEFAULTS
 [stable] com.ash.rachana.el.Template :: public com.ash.rachana.el.Template$Lenient com.ash.rachana.el.Template.renderLenient(com.ash.rachana.el.EvalContext,java.lang.String)
 [stable] com.ash.rachana.el.Template :: public java.lang.String com.ash.rachana.el.Template.render(com.ash.rachana.el.EvalContext)
+[stable] com.ash.rachana.el.Template :: public java.util.List<com.ash.rachana.el.Expr> com.ash.rachana.el.Template.expressions()
 [stable] com.ash.rachana.el.Template :: public void com.ash.rachana.el.Template.paths(java.util.function.Consumer<java.lang.String>)
 [stable] com.ash.rachana.format.Formats :: public boolean com.ash.rachana.format.Formats.has(java.lang.String)
 [stable] com.ash.rachana.format.Formats :: public boolean com.ash.rachana.format.Formats.isLive()

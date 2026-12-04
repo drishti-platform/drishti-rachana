@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: plan/plan-sub-and-templates-1-4
+since: "1.4"
+profile: core
+verified: true
+description: >-
+  The plan's column list counts every place a table reads its row (DataPlan): a column's second line (sub), its header and tone templates,
+  and a row action's when, words and effects; a column read only there is still asked of the host. A site that reads the row in a way a
+  column list cannot name makes the panel read every column.
+given:
+  today: "2026-01-15"
+  schemas:
+    limits:
+      name: limits
+      columns:
+        - { name: name, type: string }
+        - { name: used, type: decimal }
+        - { name: owner, type: string }
+        - { name: level, type: string }
+        - { name: note, type: string }
+        - { name: unused, type: string }
+      can: [page]
+cases:
+  - id: a-column-read-only-by-sub-and-tone-is-asked-for
+    kind: plan
+    source: SPEC 2.11.11; DataPlan
+    sutra: |
+      rachana: 1.4
+      sutra: plan-sub-tone
+      version: 1
+      data:
+        limits: { table: limits }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.limits"
+          columns:
+            - { label: Limit, bind: "@.name", sub: "${coalesce(@.owner, '')}" }
+            - { label: Used, bind: "@.used", tone: "${switch(@.level, 'High', 'bad', '')}" }
+    expect:
+      at:
+        /tables/0/query/columns: [name, used, owner, level]
+
+  - id: row-action-when-and-words-are-asked-for
+    kind: plan
+    source: SPEC 2.11.10; DataPlan
+    sutra: |
+      rachana: 1.4
+      sutra: plan-row-actions
+      version: 1
+      state: { picked: { type: text } }
+      data:
+        limits: { table: limits }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.limits"
+          columns:
+            - { label: Limit, bind: "@.name" }
+          row-actions:
+            - { id: ack, label: "Acknowledge ${@.owner}", when: "@.level == 'High'", do: [ { set: { state: picked, to: "@.note" } } ] }
+    expect:
+      at:
+        /tables/0/query/columns: [name, owner, level, note]
+
+  - id: a-site-that-reads-the-row-whole-reads-every-column
+    kind: plan
+    source: DataPlan
+    sutra: |
+      rachana: 1.4
+      sutra: plan-whole-row
+      version: 1
+      data:
+        limits: { table: limits }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.limits"
+          columns:
+            - { label: Limit, bind: "@.name", sub: "${@}" }
+    expect:
+      at:
+        /tables/0/query: {}
