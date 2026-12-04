@@ -24,7 +24,7 @@ doc:
     in-words: "One row per client or connected group: its name and the exposure after mitigation, and optionally the gross exposure, the sector and the connected group."
     sample-row: { name: Northwind Bank, exposure: 9800000, gross: 14200000, sector: Banks, connected_group: Northwind Group }
   example: { use: regulatory/large-exposure-table@1, with: { tier1: 46000000, rows: { from: "$.exposures", columns: { name: CPTY_NAME, exposure: NET_EXPOSURE } } } }
-  see-also: [regulatory/capital-ratio-tiles, finance/concentration-treemap]
+  see-also: [regulatory/capital-ratio-tiles, finance/concentration-treemap, credit-risk/counterparty-exposure-table, credit-risk/exposure-breakdown-bars]
   keywords: [large exposure, single name, concentration, tier 1, 25% limit, connected group, reporting threshold, big exposures, client group, exposure framework]
 params:
   rows:

@@ -26,7 +26,7 @@ doc:
   aggregates:
     - { function: max, of: rows.used, in-words: "a cell is the largest share of the limit used among the rows of that limit and date; shares are never added" }
   example: { use: regulatory/limit-usage-heatmap@1, with: { rows: { from: "$.usage", columns: { name: LIM_NAME, date: AS_OF, used: USED_AMT, limit: LIM_AMT } } } }
-  see-also: [regulatory/limit-breach-list, finance/limit-table, finance/limit-band]
+  see-also: [regulatory/limit-breach-list, finance/limit-table, finance/limit-band, market-risk/var-trend-chart]
   keywords: [limit utilisation, heat map, limit history, ran hot, desks against limits, usage by day, persistent breach, spikes, utilisation trend, limit monitoring]
 params:
   rows:

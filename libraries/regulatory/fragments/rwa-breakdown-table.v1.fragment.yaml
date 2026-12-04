@@ -27,7 +27,7 @@ doc:
   aggregates:
     - { function: sum, of: rows.rwa, in-words: "the total row adds the risk-weighted assets, the previous figures, the exposures and the requirement" }
   example: { use: regulatory/rwa-breakdown-table@1, with: { rows: { from: "$.rwa", columns: { line: RISK_TYPE, rwa: RWA } } } }
-  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall]
+  see-also: [regulatory/capital-ratio-tiles, regulatory/rwa-movement-waterfall, credit-risk/pd-lgd-ead-table, market-risk/frtb-capital-table]
   keywords: [rwa, risk weighted assets, rwa by risk type, rwa density, credit risk, market risk, operational risk, capital requirement, approach, pillar 1]
 params:
   rows:

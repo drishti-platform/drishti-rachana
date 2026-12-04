@@ -12,7 +12,7 @@
 {"question": "How much of the loan book is in stage 2 and what is the coverage?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
 {"question": "What is the stage 3 coverage ratio?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
 {"question": "Loans by impairment stage", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
-{"question": "How does exposure to this counterparty evolve over the life of the trades?", "libraries": ["core", "finance", "credit-risk"], "expected": "finance/exposure-profile", "rank": 1, "note": "known: finance/exposure-profile ranked third before these libraries (words only: exposure, counterparty); now sixth"}
+{"question": "How does exposure to this counterparty evolve over the life of the trades?", "libraries": ["core", "finance", "credit-risk"], "known": true, "expected": "finance/exposure-profile", "rank": 1, "note": "known: finance/exposure-profile ranked third before these libraries (words only: exposure, counterparty); now sixth"}
 {"question": "Show the variant consequences for BRCA1", "libraries": ["core", "finance", "credit-risk", "market-risk"], "expected": null}
 {"question": "Why did provisions go up this quarter?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/ecl-movement-waterfall"}
 {"question": "Walk the allowance from last quarter to this one", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/ecl-movement-waterfall"}

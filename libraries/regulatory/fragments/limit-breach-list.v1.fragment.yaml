@@ -24,7 +24,7 @@ doc:
     in-words: "One row per breach: limit name, amount used, limit, owner, the date it began and its state, and optionally the kind of limit and a note."
     sample-row: { limit_name: Rates desk VaR, used: 2900000, limit: 2500000, owner: Head of Rates, since: "2026-11-24", state: escalated, kind: market, note: "Hedge booked, review on Monday" }
   example: { use: regulatory/limit-breach-list@1, with: { rows: { from: "$.breaches", columns: { limit_name: LIM_NAME, used: USED_AMT, limit: LIM_AMT, owner: OWNER, since: SINCE, state: STATUS } } } }
-  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, core/exceptions-list]
+  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, core/exceptions-list, market-risk/risk-measures-tiles]
   keywords: [limit breach, excess, over limit, breach owner, escalated, approved excess, cured, days open, breach list, limit violation]
 params:
   rows:

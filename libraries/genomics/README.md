@@ -12,10 +12,6 @@ licence: proprietary (see LICENSE)
 
 Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data.
 
-**Research and clinical-research display only.** This library shows what supplied data says. It gives no medical advice and states or implies no diagnosis, prognosis, treatment or action for a person: a classification is shown as the source's own label with the source and its date, and an association is a finding in the study sample. Every page ends with `genomics/research-use-note`, whose fixed wording is not a parameter. Sample identifiers are study codes: no fragment has a column for a name, a date of birth, an address or a record number, and none must be mapped to one (ages arrive as bands). Every figure (allele frequencies, p-values, effect sizes, QC rates, embeddings) arrives as data; a fragment only counts rows, takes a share of a supplied total or compares a value with a threshold parameter. All sample data in the examples is synthetic.
-
-**Writing a page.** Column names inside a fragment use underscores (`variant_id`, `protein_pos`) because a hyphen reads as a minus in an expression; the host maps its own names at the use (`columns: { variant_id: VARIANT_ID }`). Panel ids are prefixed by fragment so two fragments never collide; using the same fragment twice on a page needs `as:` on each use. Page recipes are in `examples/pages/` at the root of the repository (`gene-overview-page`, `variant-detail-page`, `cohort-overview-page`, `association-study-page`, `qc-report-page`, `cohort-compare-page`); each ends with the research-use note. The words genomics people use and the column names real data uses are in `vocabulary.yaml`.
-
 29 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Variants

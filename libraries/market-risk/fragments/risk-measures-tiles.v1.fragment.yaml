@@ -10,7 +10,6 @@ doc:
     previous value and the limit. Each tile shows the value, the change against the previous value and, when a limit is
     given, the share of the limit used with the word Within, Warning or Breach. The measures are shown in the order given; a
     measure beyond the eighth is left out. Nothing is added up: the measures are different things and each arrives as data.
-    Beside it, once those libraries are installed: regulatory/limit-breach-list.
   category: measures
   tags: [risk, measures, tiles, var, limits]
   use-when:
@@ -24,7 +23,7 @@ doc:
     in-words: "One row per measure: its name, its value, optionally the previous value, the limit and a unit."
     sample-row: { measure: "VaR 99% 1d", value: 18400000, previous: 17900000, limit: 25000000, unit: USD }
   example: { use: market-risk/risk-measures-tiles@1, with: { rows: { from: "$.measures", columns: { measure: MEASURE, value: VALUE } } } }
-  see-also: [finance/var-tiles, finance/limit-gauge, market-risk/var-breakdown-bars, market-risk/var-trend-chart]
+  see-also: [finance/var-tiles, finance/limit-gauge, market-risk/var-breakdown-bars, market-risk/var-trend-chart, regulatory/limit-breach-list]
   keywords: [risk measures, headline, tiles, var, stressed var, expected shortfall, es, dv01, cs01, limits, usage, risk numbers]
 params:
   rows:

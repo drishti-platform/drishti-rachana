@@ -23,7 +23,7 @@ doc:
     in-words: "One row per name on watch: name, reason, since, exposure, optionally rating, direction, next review, owner and status."
     sample-row: { name: Alder Energy, reason: Covenant headroom below 10%, since: "2026-09-14", exposure: 64000000, rating: BBB, direction: down, next_review: "2026-12-15", owner: A. Rao, status: Watch }
   example: { use: credit-risk/watchlist-table@1, with: { rows: { from: "$.watch", columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE } } } }
-  see-also: [finance/counterparty-card, credit-risk/counterparty-exposure-table, credit-risk/impairment-stage-tiles, core/exceptions-list]
+  see-also: [finance/counterparty-card, credit-risk/counterparty-exposure-table, credit-risk/impairment-stage-tiles, core/exceptions-list, liquidity/early-warning-table]
   keywords: [watch list, watchlist, special mention, review due, overdue review, early warning, under review, downgrade watch, credit review]
   aggregates:
     - { function: sum, of: rows.exposure, in-words: "The total row adds the exposure of every name on watch" }

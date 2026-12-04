@@ -11,6 +11,8 @@ Steps, for each library under libraries/ (all of them when none is named):
   2. build    rachana lib build: regenerates `exports` in the manifest and MANIFEST.sha384
   3. test     tools/libraries/LibCheck.java: every example compiles at language level 1.2 with no problem and no advisory, and its
               ViewModel equals the golden snapshot (--update-goldens rewrites the goldens, then builds again)
+             Page recipes (whole-page Sutras, `*-page.sutra.yaml`) live in the same place, libraries/<name>/examples/, so they are compiled,
+             goldened and packed with their library; there is no separate examples/pages/ folder and no hand-synced copy.
   3b gate     rachana lib gate: the quality gates LG1-LG5 and LG8 (DESIGN.md (libraries) 15.2); a failing gate stops the build
   4. sign     rachana lib sign, with the development key (results/libraries/keys/dev.key, created on first use, never committed);
               --release signs with the owner's release key instead: RACHANA_RELEASE_PUBLIC and RACHANA_RELEASE_SEED
@@ -155,6 +157,12 @@ def main():
         pub, seed = dev_key() or sys.exit(1)
     dist = ROOT / "dist" / "libraries"
     dist.mkdir(parents=True, exist_ok=True)
+    # LibCheck reads every library under libraries/, so every manifest is regenerated before the first check (the order of the
+    # libraries on the command line then makes no difference)
+    for lib in sorted(p for p in libs_root.iterdir() if p.is_dir()):
+        write_readme(lib)
+        if cli("build", str(lib)) is None:
+            return 1
     for lib in libs:
         print(f"== {lib.name}")
         write_readme(lib)

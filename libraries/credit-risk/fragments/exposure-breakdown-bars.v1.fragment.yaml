@@ -10,7 +10,6 @@ doc:
     beyond top groups the rest are folded into one Other bar. Each bar is labelled with its share of the total. Under the bars,
     words state the total, the largest group's share and how many groups are over their concentration limit. Exposure adds up, so
     the total is the sum of the groups.
-    Beside it, once those libraries are installed: regulatory/large-exposure-table.
   category: exposure
   tags: [bars, share, ranked, groups]
   use-when:
@@ -24,7 +23,7 @@ doc:
     in-words: "One row per group (sector, country, rating band): its name, its exposure and optionally its concentration limit."
     sample-row: { group: Energy, exposure: 164000000, limit: 200000000 }
   example: { use: credit-risk/exposure-breakdown-bars@1, with: { rows: { from: "$.bySector", columns: { group: SECTOR, exposure: EXPOSURE } } } }
-  see-also: [finance/concentration-treemap, credit-risk/counterparty-exposure-table, credit-risk/rating-distribution-bars]
+  see-also: [finance/concentration-treemap, credit-risk/counterparty-exposure-table, credit-risk/rating-distribution-bars, regulatory/large-exposure-table]
   keywords: [one dimension, country, industry, region, product, ranked bars, share of total, largest group, other bar]
   aggregates:
     - { function: sum, of: rows.exposure, in-words: "The total adds the exposure of every group; the Other bar adds the folded groups" }

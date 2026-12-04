@@ -11,7 +11,6 @@ doc:
     risk-weighted assets, which are amounts; PD and LGD are rates and are never added or averaged here, so the total row leaves
     them blank (ask your risk engine for the exposure-weighted figure). Each row also shows its expected loss as a share of its
     exposure. A click on a row raises open with its name.
-    Beside it, once those libraries are installed: regulatory/rwa-breakdown-table.
   category: quality
   tags: [pd, lgd, ead, expected_loss, parameters, rwa]
   use-when:
@@ -25,7 +24,7 @@ doc:
     in-words: "One row per obligor or segment: name, PD and LGD as shares, EAD, expected loss, optionally rating and RWA."
     sample-row: { name: Corporates, pd: 0.021, lgd: 0.42, ead: 310000000, expected_loss: 2730000, rating: BBB, rwa: 240000000 }
   example: { use: credit-risk/pd-lgd-ead-table@1, with: { rows: { from: "$.segments", columns: { name: SEGMENT, pd: PD, lgd: LGD, ead: EAD, expected_loss: EL } } } }
-  see-also: [credit-risk/rating-distribution-bars, credit-risk/impairment-stage-tiles, credit-risk/counterparty-exposure-table]
+  see-also: [credit-risk/rating-distribution-bars, credit-risk/impairment-stage-tiles, credit-risk/counterparty-exposure-table, regulatory/rwa-breakdown-table]
   keywords: [pd, lgd, ead, expected loss, probability of default, loss given default, exposure at default, parameters, segment, rwa]
   aggregates:
     - { function: sum, of: rows.ead, in-words: "The total row adds the exposure at default" }
