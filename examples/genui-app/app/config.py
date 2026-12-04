@@ -9,7 +9,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor"
-ELEMENTS_VERSION = "3.6.0-dev"
+_EL = sorted(d.name for d in (VENDOR / "drishti-elements").iterdir() if d.is_dir())
+ELEMENTS_VERSION = _EL[-1]       # the one folder vendor/drishti-elements/<version> (refresh.py leaves exactly one)
 
 
 def load() -> dict:
