@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: plan/plan-reference-ids-1-4
+since: "1.4"
+profile: core
+verified: true
+description: >-
+  Reference links (SPEC R-LINK): a column with ref {kind, id: <column>} is a link only with the column that holds the id, so a panel that reads
+  only the label asks the host for the id column too (DataPlan). A column whose ref names no id column adds nothing. Below level 1.4 nothing is
+  added: the plan is what it was.
+given:
+  today: "2026-01-15"
+  schemas:
+    trades:
+      name: trades
+      columns:
+        - { name: CPTY, type: string, ref: { kind: counterparty } }
+        - { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }
+        - { name: TRADE_ID, type: string, ref: { kind: trade } }
+        - { name: DESK, type: string }
+        - { name: MTM, type: number }
+      can: [page]
+cases:
+  - id: a-label-column-asks-for-its-id-column-too
+    kind: plan
+    source: SPEC R-LINK; DataPlan
+    sutra: |
+      rachana: 1.4
+      sutra: plan-ref-id
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.trades"
+          columns:
+            - { label: Counterparty, bind: "@.CPTY_NAME" }
+            - { label: MTM, bind: "@.MTM" }
+    expect:
+      at:
+        /tables/0/query/columns: [CPTY, CPTY_NAME, MTM]
+
+  - id: a-reference-column-without-an-id-sibling-adds-nothing
+    kind: plan
+    source: SPEC R-LINK; DataPlan
+    sutra: |
+      rachana: 1.4
+      sutra: plan-ref-noid
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.trades"
+          columns:
+            - { label: Trade, bind: "@.TRADE_ID" }
+            - { label: Desk, bind: "@.DESK" }
+    expect:
+      at:
+        /tables/0/query/columns: [TRADE_ID, DESK]
+
+  - id: below-level-1-4-the-plan-is-unchanged
+    kind: plan
+    source: SPEC R-LINK; DataPlan
+    sutra: |
+      rachana: 1.3
+      sutra: plan-ref-13
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: "$.trades"
+          columns:
+            - { label: Counterparty, bind: "@.CPTY_NAME" }
+            - { label: MTM, bind: "@.MTM" }
+    expect:
+      at:
+        /tables/0/query/columns: [CPTY_NAME, MTM]
