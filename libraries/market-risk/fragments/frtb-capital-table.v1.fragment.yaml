@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: frtb-capital-table
+version: 1
+doc:
+  summary: Standardised market-risk capital by risk class - delta, vega, curvature, default risk, residual add-on and the total.
+  description: >-
+    Give one row per risk class (rates, credit spread, equity, currency, commodity) with its capital charge by component and the
+    total charge, and optionally last period's total. Charges are supplied by your capital engine; nothing is computed here
+    except the change on the previous total. When the charges add across classes (additive, the default) a total row adds each
+    column; when they do not, the rows are listed without a total.
+  category: testing
+  tags: [frtb, capital, standardised-approach, sbm, drc, rrao]
+  use-when:
+    - "Market-risk capital under the standardised approach is read by risk class. Example question: What is our market risk capital by risk class under the standardised approach?"
+    - "The components of the charge are compared. Example question: What is our standardised approach charge?"
+  avoid-when:
+    - "Risk-weighted assets by risk type across all risks: use regulatory/rwa-breakdown-table."
+    - "Backtesting and attribution results: use market-risk/pnl-explain-table."
+  data:
+    table: rows
+    in-words: "One row per risk class: its name, the charge by component (delta, vega, curvature, default risk, residual) and the total charge."
+    sample-row: { risk_class: Interest rate, delta: 41000000, vega: 9000000, curvature: 6000000, charge: 56000000 }
+  example: { use: market-risk/frtb-capital-table@1, with: { rows: { from: "$.capital", columns: { risk_class: CLASS, charge: TOTAL } } } }
+  see-also: [regulatory/rwa-breakdown-table, market-risk/pnl-explain-table, finance/addon-breakdown, finance/stress-table]
+  keywords: [frtb, standardised approach, capital charge, market risk capital, sbm, drc, rrao, delta, vega, curvature, risk class]
+  aggregates:
+    - { function: sum, of: rows.charge, in-words: "The total row adds each column over the risk classes when additive is true" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per risk class
+    columns:
+      risk_class:   { type: text,   doc: The risk class }
+      delta:        { type: number, optional: true, doc: "The delta charge (term: capital-charge)" }
+      vega:         { type: number, optional: true, doc: "The vega charge (term: capital-charge)" }
+      curvature:    { type: number, optional: true, doc: "The curvature charge (term: capital-charge)" }
+      default_risk: { type: number, optional: true, doc: "The default risk charge (term: capital-charge)" }
+      residual:     { type: number, optional: true, doc: "The residual risk add-on (term: capital-charge)" }
+      charge:       { type: number, doc: "The total charge of the class (term: capital-charge)" }
+  previous-total: { type: number, optional: true, doc: "The total charge at the previous period, for the change" }
+  additive:       { type: boolean, default: true, doc: Whether the charges add across risk classes; false lists the rows without a total }
+  title:          { type: text, default: Standardised capital by risk class, doc: The panel's title }
+  fmt:            { type: format, default: compact, doc: How the charges are written }
+panels:
+  - id: added
+    kind: table
+    when: arg.additive
+    title: arg.title
+    rows: "map(sort(arg.rows, @.charge, true), {risk_class: @.risk_class, delta: @.delta, vega: @.vega, curvature: @.curvature, default_risk: @.default_risk, residual: @.residual, charge: @.charge})"
+    search: false
+    columns:
+      - { label: Risk class, bind: "@.risk_class" }
+      - { label: Delta, bind: "@.delta", fmt: "%{fmt}", total: true }
+      - { label: Vega, bind: "@.vega", fmt: "%{fmt}", total: true }
+      - { label: Curvature, bind: "@.curvature", fmt: "%{fmt}", total: true }
+      - { label: Default risk, bind: "@.default_risk", fmt: "%{fmt}", total: true }
+      - { label: Residual add-on, bind: "@.residual", fmt: "%{fmt}", total: true }
+      - { label: Total charge, bind: "@.charge", fmt: "%{fmt}", total: true }
+  - id: listed
+    kind: table
+    when: "!arg.additive"
+    title: arg.title
+    rows: "map(sort(arg.rows, @.charge, true), {risk_class: @.risk_class, delta: @.delta, vega: @.vega, curvature: @.curvature, default_risk: @.default_risk, residual: @.residual, charge: @.charge})"
+    search: false
+    columns:
+      - { label: Risk class, bind: "@.risk_class" }
+      - { label: Delta, bind: "@.delta", fmt: "%{fmt}" }
+      - { label: Vega, bind: "@.vega", fmt: "%{fmt}" }
+      - { label: Curvature, bind: "@.curvature", fmt: "%{fmt}" }
+      - { label: Default risk, bind: "@.default_risk", fmt: "%{fmt}" }
+      - { label: Residual add-on, bind: "@.residual", fmt: "%{fmt}" }
+      - { label: Total charge, bind: "@.charge", fmt: "%{fmt}" }
+  - id: change
+    kind: status
+    when: "arg.additive && !is_blank(arg.previous-total)"
+    title: Change on the previous period
+    fields:
+      - { label: Total charge, bind: "sum(arg.rows, 'charge')", fmt: "%{fmt}" }
+      - { label: Previous total, bind: "arg.previous-total", fmt: "%{fmt}" }
+      - { label: Change, bind: "sum(arg.rows, 'charge') - arg.previous-total", fmt: signed0 }

@@ -13,3 +13,14 @@
 {"question": "What does the loss distribution behind the VaR look like?", "libraries": ["core", "finance", "market-risk"], "expected": "finance/var-histogram", "rank": 1}
 {"question": "Show all limits with headroom.", "libraries": ["core", "finance", "market-risk", "credit-risk"], "expected": "finance/limit-table", "rank": 1}
 {"question": "What is the weather in Toronto?", "libraries": ["core", "finance", "market-risk", "credit-risk"], "expected": null}
+{"question": "How much of yesterday's P&L is unexplained by the risk model?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/pnl-explain-table"}
+{"question": "Which desks fail P&L attribution?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/pnl-explain-table"}
+{"question": "Show actual, hypothetical and risk-theoretical P&L by desk", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/pnl-explain-table"}
+{"question": "What were the biggest market moves today and what did they cost us?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/risk-factor-movers-table"}
+{"question": "Which risk factors moved by more than three standard deviations?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/risk-factor-movers-table"}
+{"question": "Which risk factors cost us the most?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/risk-factor-movers-table"}
+{"question": "Which days broke VaR this year and why?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/backtest-exceptions-table"}
+{"question": "List the backtesting exceptions", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/backtest-exceptions-table"}
+{"question": "What is our market risk capital by risk class under the standardised approach?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/frtb-capital-table"}
+{"question": "What is our standardised approach charge?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/frtb-capital-table"}
+{"question": "Show the P&L waterfall for yesterday", "libraries": ["core", "finance", "market-risk"], "expected": "finance/pnl-waterfall"}

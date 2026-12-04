@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: npl-trend-chart
+version: 1
+doc:
+  summary: The non-performing ratio and the coverage ratio through time, with an optional appetite line and the latest state.
+  description: >-
+    Give one row per period with the non-performing ratio and, when you have them, the coverage ratio and the risk appetite for
+    the non-performing ratio. The first chart draws the non-performing ratio and the appetite as lines, so a period above
+    appetite is where the line crosses it; a second chart draws the coverage ratio on its own scale. Words state the latest
+    ratio, its change on the previous period and whether it is Within appetite, a Warning near it or a Breach above it. The ratios
+    are supplied and never recomputed or averaged.
+  category: provisions
+  tags: [npl, non-performing, coverage, trend, appetite]
+  use-when:
+    - "The non-performing ratio is read through time. Example question: Is the non-performing ratio getting worse?"
+    - "Non-performing and coverage ratios are shown over several quarters. Example question: NPL and coverage over the last eight quarters."
+  avoid-when:
+    - "Exposure and allowance by impairment stage today: use credit-risk/impairment-stage-tiles."
+    - "Why the allowance moved: use credit-risk/ecl-movement-waterfall."
+  data:
+    table: rows
+    in-words: "One row per period: the date, the non-performing ratio and optionally the coverage ratio and the appetite."
+    sample-row: { date: "2026-09-30", npl_ratio: 0.021, coverage: 0.54, appetite: 0.025 }
+  example: { use: credit-risk/npl-trend-chart@1, with: { rows: { from: "$.trend", columns: { date: QTR_END, npl_ratio: NPL } } } }
+  see-also: [credit-risk/impairment-stage-tiles, credit-risk/ecl-movement-waterfall, credit-risk/watchlist-table, market-risk/var-trend-chart]
+  keywords: [npl, non-performing loans, non-performing ratio, coverage ratio, bad loans, asset quality, trend, appetite, quarters, getting worse]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per period
+    columns:
+      date:      { type: date,   doc: "The period end (term: as-of-date)" }
+      npl_ratio: { type: number, doc: "The non-performing ratio, a share such as 0.021 (term: npl-ratio)" }
+      coverage:  { type: number, optional: true, doc: "The coverage ratio, a share; none draws no coverage chart (term: coverage-ratio)" }
+      appetite:  { type: number, optional: true, doc: "The risk appetite for the non-performing ratio; none draws no appetite line (term: limit-amount)" }
+  title:   { type: text, default: Non-performing ratio, doc: The panel's title }
+  warn-at: { type: number, default: 0.9, min: 0, max: 1, doc: The share of appetite from which the latest ratio reads Warning }
+panels:
+  - id: npl
+    kind: chart
+    type: line
+    title: arg.title
+    rows: "map(sort(arg.rows, @.date), {date: @.date, NPL: @.npl_ratio, Appetite: @.appetite})"
+    x: date
+    y: [NPL, Appetite]
+    fmt: pct2
+  - id: coverage
+    kind: chart
+    type: line
+    when: "size(arg.rows[?!is_blank(@.coverage)]) > 0"
+    title: Coverage ratio
+    rows: "map(sort(arg.rows, @.date), {date: @.date, Coverage: @.coverage})"
+    x: date
+    y: [Coverage]
+    fmt: pct0
+  - id: latest
+    kind: status
+    title: Latest reading
+    fields:
+      - { label: Period, bind: "last(sort(arg.rows, @.date)).date" }
+      - { label: Non-performing ratio, bind: "last(sort(arg.rows, @.date)).npl_ratio", fmt: pct2 }
+      - { label: Change on the previous period, bind: "if(size(arg.rows) < 2, 'No earlier period', fmt(last(sort(arg.rows, @.date)).npl_ratio - last(take(sort(arg.rows, @.date), size(arg.rows) - 1)).npl_ratio, 'signed2'))" }
+      - { label: Coverage ratio, bind: "if(is_blank(last(sort(arg.rows, @.date)).coverage), 'Not given', fmt(last(sort(arg.rows, @.date)).coverage, 'pct0'))" }
+      - { label: State, bind: "if(is_blank(last(sort(arg.rows, @.date)).appetite) || last(sort(arg.rows, @.date)).appetite <= 0, 'No appetite given', if(last(sort(arg.rows, @.date)).npl_ratio > last(sort(arg.rows, @.date)).appetite, 'Breach of appetite', if(last(sort(arg.rows, @.date)).npl_ratio >= arg.warn-at * last(sort(arg.rows, @.date)).appetite, 'Warning: near appetite', 'Within appetite')))", tone: status }

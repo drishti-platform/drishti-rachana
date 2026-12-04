@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: rating-migration-matrix
+version: 1
+doc:
+  summary: Movement between rating grades over a period, from-grade down and to-grade across, with upgrades and downgrades counted.
+  description: >-
+    Give one row per pair of grades with the number of names (and optionally the exposure) that moved from one to the other. The
+    matrix is shaded by size, from-grade down and to-grade across in grade order, so the diagonal is the names that stayed. The
+    figures above it count the names that were upgraded, downgraded, defaulted or unchanged. The usual external scale (AAA down
+    to D) is known; an internal scale gives an order number per grade. The matrix shows counts or exposure as given and never
+    adds exposure across grades into a rate.
+  category: quality
+  tags: [rating, migration, transition, matrix, downgrade, upgrade]
+  use-when:
+    - "The reader asks how many names moved between grades. Example question: How many names were downgraded this quarter?"
+    - "A transition matrix is wanted for a period. Example question: Show the rating transition matrix."
+  avoid-when:
+    - "The spread of the book across grades today: use credit-risk/rating-distribution-bars."
+    - "Names under closer watch: use credit-risk/watchlist-table."
+  data:
+    table: rows
+    in-words: "One row per pair of grades: the grade it moved from, the grade it moved to, the number of names and optionally the exposure and order numbers for an internal scale."
+    sample-row: { from_grade: BBB, to_grade: BB+, count: 3, exposure: 41000000 }
+  example: { use: credit-risk/rating-migration-matrix@1, with: { rows: { from: "$.moves", columns: { from_grade: FROM_GRADE, to_grade: TO_GRADE, count: N } } } }
+  see-also: [credit-risk/rating-distribution-bars, credit-risk/watchlist-table, credit-risk/ecl-movement-waterfall, credit-risk/impairment-stage-tiles]
+  keywords: [rating migration, transition matrix, downgrades, upgrades, rating changes, grade movement, default, quarter, migration]
+  aggregates:
+    - { function: sum, of: rows.count, in-words: "The figures above the matrix add the names that were upgraded, downgraded, defaulted or unchanged" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per pair of grades
+    columns:
+      from_grade: { type: text,   doc: "The grade the names started the period in (term: rating)" }
+
+      to_grade:   { type: text,   doc: "The grade they ended it in (term: rating)" }
+
+      count:      { type: number, doc: The number of names that made this move }
+      exposure:   { type: number, optional: true, doc: "The exposure of those names (term: exposure-amount)" }
+
+      from_order: { type: number, optional: true, doc: "The from-grade's rank, best first, for an internal scale" }
+      to_order:   { type: number, optional: true, doc: "The to-grade's rank, best first, for an internal scale" }
+  title:        { type: text, default: Rating migration, doc: The panel's title }
+  measure:      { type: id, default: count, doc: "What each cell shows: count for the names, or exposure" }
+  period-label: { type: text, default: "", doc: "The period the moves are over, such as Q4 2026, written in the title" }
+  default-grade: { type: text, default: D, doc: The grade that means default }
+  fmt:          { type: format, default: amount0, doc: How the cells are written }
+panels:
+  - id: moves
+    kind: status
+    title: "${arg.title}${if(arg.period-label == '', '', ' - ' + arg.period-label)}"
+    fields:
+      - { label: Names unchanged, bind: "sum(arg.rows[?coalesce(@.from_order, if(find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) == coalesce(@.to_order, if(find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999))], 'count')", fmt: amount0 }
+      - { label: Names upgraded, bind: "sum(arg.rows[?coalesce(@.to_order, if(find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) < coalesce(@.from_order, if(find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999))], 'count')", fmt: amount0 }
+      - { label: Names downgraded, bind: "sum(arg.rows[?coalesce(@.to_order, if(find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) > coalesce(@.from_order, if(find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) && @.to_grade != arg.default-grade], 'count')", fmt: amount0 }
+      - { label: Names defaulted, bind: "sum(arg.rows[?@.to_grade == arg.default-grade && @.from_grade != arg.default-grade], 'count')", fmt: amount0 }
+  - id: matrix
+    kind: pivot
+    title: Migration matrix
+    rows: "map(sort(arg.rows, coalesce(@.from_order, if(find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.from_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)), false, coalesce(@.to_order, if(find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.to_grade + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)), false), {from_g: @.from_grade, to_g: @.to_grade, count: @.count, exposure: @.exposure})"
+    by: from_g
+    across: to_g
+    value: "%{measure}"
+    agg: sum
+    fmt: "%{fmt}"
+    heat: true
+    totals: false

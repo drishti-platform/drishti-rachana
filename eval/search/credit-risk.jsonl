@@ -14,3 +14,11 @@
 {"question": "Loans by impairment stage", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
 {"question": "How does exposure to this counterparty evolve over the life of the trades?", "libraries": ["core", "finance", "credit-risk"], "expected": "finance/exposure-profile", "rank": 1}
 {"question": "Show the variant consequences for BRCA1", "libraries": ["core", "finance", "credit-risk", "market-risk"], "expected": null}
+{"question": "Why did provisions go up this quarter?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/ecl-movement-waterfall"}
+{"question": "Walk the allowance from last quarter to this one", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/ecl-movement-waterfall"}
+{"question": "How many names were downgraded this quarter?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/rating-migration-matrix"}
+{"question": "Show the rating transition matrix", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/rating-migration-matrix"}
+{"question": "Which names are on the watch list and when is each reviewed?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/watchlist-table"}
+{"question": "Which credit reviews are overdue?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/watchlist-table"}
+{"question": "Is the non-performing ratio getting worse?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/npl-trend-chart"}
+{"question": "NPL and coverage over the last eight quarters", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/npl-trend-chart"}

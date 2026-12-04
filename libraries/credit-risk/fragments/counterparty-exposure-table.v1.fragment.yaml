@@ -36,12 +36,18 @@ params:
     key: optional
     doc: One row per counterparty
     columns:
-      counterparty: { type: text,   doc: The counterparty's name }
-      exposure:     { type: number, doc: The exposure to the counterparty }
-      limit:        { type: number, optional: true, doc: The credit limit; none shows no share }
-      rating:       { type: text,   optional: true, doc: The rating }
-      pfe:          { type: number, optional: true, doc: "Potential future exposure, a peak that is not added" }
-      collateral:   { type: number, optional: true, doc: Collateral held; none shows no net exposure }
+      counterparty: { type: text,   doc: "The counterparty's name (term: counterparty)" }
+
+      exposure:     { type: number, doc: "The exposure to the counterparty (term: exposure-amount)" }
+
+      limit:        { type: number, optional: true, doc: "The credit limit; none shows no share (term: limit-amount)" }
+
+      rating:       { type: text,   optional: true, doc: "The rating (term: rating)" }
+
+      pfe:          { type: number, optional: true, doc: "Potential future exposure, a peak that is not added (term: pfe)" }
+
+      collateral:   { type: number, optional: true, doc: "Collateral held; none shows no net exposure (term: collateral-value)" }
+
       sector:       { type: text,   optional: true, doc: The sector }
       country:      { type: text,   optional: true, doc: The country }
   title:   { type: text, default: Counterparty exposure, doc: The panel's title }

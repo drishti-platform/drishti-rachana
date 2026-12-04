@@ -34,10 +34,14 @@ params:
     key: optional
     doc: One row per group
     columns:
-      group:    { type: text,   doc: "The group's name, such as a desk" }
-      var:      { type: number, doc: The measure for the group }
-      limit:    { type: number, optional: true, doc: The group's limit; none shows no bar }
-      previous: { type: number, optional: true, doc: The measure at the reference date; none shows no change }
+      group:    { type: text,   doc: "The group's name, such as a desk (term: desk)" }
+
+      var:      { type: number, doc: "The measure for the group (term: var)" }
+
+      limit:    { type: number, optional: true, doc: "The group's limit; none shows no bar (term: limit-amount)" }
+
+      previous: { type: number, optional: true, doc: "The measure at the reference date; none shows no change (term: var)" }
+
   total:       { type: number, optional: true, doc: "The diversified measure of the whole, from your risk engine; none states no diversification benefit" }
   title:       { type: text, default: Risk by group, doc: The panel's title }
   group-label: { type: text, default: Desk, doc: Heading of the group column }

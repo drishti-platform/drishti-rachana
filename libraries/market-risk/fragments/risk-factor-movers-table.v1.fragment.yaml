@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: risk-factor-movers-table
+version: 1
+doc:
+  summary: The day's largest risk-factor moves with their size in standard deviations and the P&L effect.
+  description: >-
+    Give one row per risk factor with the size of its move and, when you have them, the unit, the move in standard deviations
+    and the P&L effect, and the asset class. The factors are ranked by the size of the move in standard deviations or by the size
+    of the P&L effect, whichever sort-by names, and the top ones are listed. The P&L effects are supplied and not added, since
+    the factors overlap. A click on a row raises open with the factor.
+  category: changes
+  tags: [movers, risk-factors, market-moves, sigma, pnl]
+  use-when:
+    - "The reader asks what moved in the market and what it cost. Example question: What were the biggest market moves today and what did they cost us?"
+    - "Moves are ranked by how unusual they were. Example question: Which risk factors moved by more than three standard deviations?"
+  avoid-when:
+    - "The risk factors as a heat map against tenor: use finance/sensitivity-heatmap."
+    - "Why a risk measure changed: use market-risk/var-change-waterfall."
+  data:
+    table: rows
+    in-words: "One row per risk factor: its name, the move and optionally the unit, the move in standard deviations, the P&L effect and the asset class."
+    sample-row: { factor: USD 10Y swap rate, move: 14, unit: bp, sigma: 2.6, pnl: -340000, asset_class: Rates }
+  example: { use: market-risk/risk-factor-movers-table@1, with: { rows: { from: "$.moves", columns: { factor: FACTOR, move: MOVE } } } }
+  see-also: [market-risk/var-change-waterfall, finance/sensitivity-heatmap, finance/stress-table, core/change-feed]
+  keywords: [movers, market moves, risk factors, biggest moves, standard deviations, sigma, z-score, largest moves, what moved]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per risk factor
+    columns:
+      factor:      { type: text,   doc: "The risk factor (term: risk-factor)" }
+
+      move:        { type: number, doc: The size of the move in its unit }
+      unit:        { type: text,   optional: true, doc: "The unit of the move, such as bp or %" }
+      sigma:       { type: number, optional: true, doc: The move in standard deviations }
+      pnl:         { type: number, optional: true, doc: "The P&L effect of the move; a loss is negative (term: pnl)" }
+
+      asset_class: { type: text,   optional: true, doc: The asset class }
+  title:   { type: text, default: Largest risk-factor moves, doc: The panel's title }
+  top:     { type: integer, default: 10, min: 1, max: 200, doc: The most factors listed }
+  sort-by: { type: text, default: sigma, doc: "What ranks the factors: sigma for standard deviations, or pnl for the size of the P&L effect" }
+  fmt:     { type: format, default: signed0, doc: How the P&L effect is written }
+emits:
+  - { name: open, payload: { factor: text }, doc: A factor was chosen }
+panels:
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, if(arg.sort-by == 'pnl', abs(coalesce(@.pnl, 0)), abs(coalesce(@.sigma, 0))), true), {factor: @.factor, asset_class: @.asset_class, move: @.move, unit: @.unit, sigma: @.sigma, pnl: @.pnl})"
+    limit: arg.top
+    search: true
+    columns:
+      - { label: Risk factor, bind: "@.factor" }
+      - { label: Asset class, bind: "@.asset_class" }
+      - { label: Move, bind: "@.move", fmt: signed2, tone: sign }
+      - { label: Unit, bind: "@.unit" }
+      - { label: Standard deviations, bind: "@.sigma", fmt: signed2, tone: sign }
+      - { label: P&L effect, bind: "@.pnl", fmt: "%{fmt}", tone: sign }
+    emits: [ { name: open, on: row-click, payload: { factor: "@.factor" } } ]

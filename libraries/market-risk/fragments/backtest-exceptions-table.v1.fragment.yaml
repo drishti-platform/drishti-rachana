@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: backtest-exceptions-table
+version: 1
+doc:
+  summary: The exception days of a backtest, each with VaR, P&L, the loss beyond VaR and the recorded cause, newest first.
+  description: >-
+    Give one row per exception day with the VaR and the P&L of that day (a loss is negative) and, when you have them, the kind
+    of P&L, the cause and the desk. The table lists the days newest first and works out the excess, the loss beyond the VaR.
+    Words above the table state how many exceptions there are and the largest excess. The count of exceptions against the
+    regulatory zones is the job of the traffic light; this lists the days behind it.
+  category: testing
+  tags: [backtest, exceptions, var, causes, excess]
+  use-when:
+    - "The days that broke VaR are listed with their reasons. Example question: Which days broke VaR this year and why?"
+    - "The exceptions are reviewed for the cause. Example question: List the backtesting exceptions."
+  avoid-when:
+    - "The daily P&L against VaR as a chart: use finance/backtest-chart."
+    - "Only the zone, green, amber or red: use finance/backtest-traffic-light."
+  data:
+    table: rows
+    in-words: "One row per exception day: the date, the VaR, the P&L (a loss is negative) and optionally the kind of P&L, the cause and the desk."
+    sample-row: { date: "2026-10-15", var: 8200000, pnl: -11300000, kind: Actual, cause: Rate shock after policy surprise, desk: Rates }
+  example: { use: market-risk/backtest-exceptions-table@1, with: { rows: { from: "$.exceptions", columns: { date: AS_OF, var: VAR_99, pnl: PNL } } } }
+  see-also: [finance/backtest-chart, finance/backtest-traffic-light, market-risk/pnl-explain-table, market-risk/var-trend-chart]
+  keywords: [backtest, exceptions, breaks, var breaks, excess, cause, overshoot, backtesting, loss beyond var]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    doc: One row per exception day
+    columns:
+      date:  { type: date,   doc: "The day of the exception (term: as-of-date)" }
+
+      var:   { type: number, doc: "The VaR for the day as a positive loss figure (term: var)" }
+
+      pnl:   { type: number, doc: "The day's P&L; a loss is negative (term: pnl)" }
+
+      kind:  { type: text,   optional: true, doc: "The P&L the test used, such as Actual or Hypothetical" }
+      cause: { type: text,   optional: true, doc: The recorded cause }
+      desk:  { type: text,   optional: true, doc: "The desk (term: desk)" }
+
+  title:  { type: text, default: Backtesting exceptions, doc: The panel's title }
+  window: { type: text, default: "", doc: "A caption naming the period, such as last 250 days, written after the title" }
+  fmt:    { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: summary
+    kind: status
+    title: Summary
+    fields:
+      - { label: Exceptions, bind: "size(arg.rows)" }
+      - { label: Largest excess, bind: "if(size(arg.rows) == 0, 0, max(map(arg.rows, if(-@.pnl - @.var > 0, -@.pnl - @.var, 0))))", fmt: "%{fmt}" }
+      - { label: Latest, bind: "if(size(arg.rows) == 0, 'None in the period', first(sort(arg.rows, @.date, true)).date)" }
+  - id: table
+    kind: table
+    title: "${arg.title}${if(arg.window == '', '', ' (' + arg.window + ')')}"
+    rows: "map(sort(arg.rows, @.date, true), {date: @.date, desk: @.desk, kind: @.kind, var: @.var, pnl: @.pnl, excess: if(-@.pnl - @.var > 0, -@.pnl - @.var, 0), cause: @.cause})"
+    search: true
+    columns:
+      - { label: Date, bind: "@.date", fmt: date }
+      - { label: Desk, bind: "@.desk" }
+      - { label: Kind, bind: "@.kind" }
+      - { label: VaR, bind: "@.var", fmt: "%{fmt}" }
+      - { label: P&L, bind: "@.pnl", fmt: "%{fmt}", tone: sign }
+      - { label: Excess over VaR, bind: "@.excess", fmt: "%{fmt}" }
+      - { label: Cause, bind: "@.cause" }

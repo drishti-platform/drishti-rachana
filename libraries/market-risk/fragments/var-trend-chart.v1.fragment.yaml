@@ -32,10 +32,14 @@ params:
     live: ok
     doc: One row per business date
     columns:
-      date:  { type: date,   doc: The business date }
-      var:   { type: number, doc: "The risk measure on that date, a positive loss figure" }
-      es:    { type: number, optional: true, doc: Expected shortfall on that date; none draws no line }
-      limit: { type: number, optional: true, doc: The limit on that date; none draws no limit line }
+      date:  { type: date,   doc: "The business date (term: as-of-date)" }
+
+      var:   { type: number, doc: "The risk measure on that date, a positive loss figure (term: var)" }
+
+      es:    { type: number, optional: true, doc: "Expected shortfall on that date; none draws no line (term: expected-shortfall)" }
+
+      limit: { type: number, optional: true, doc: "The limit on that date; none draws no limit line (term: limit-amount)" }
+
   title:   { type: text, default: Risk measure against its limit, doc: The panel's title }
   window:  { type: text, default: "", doc: "A caption naming the period, such as last 90 days, written after the title" }
   warn-at: { type: number, default: 0.8, min: 0, max: 1, doc: The share of the limit from which the latest value reads Warning }

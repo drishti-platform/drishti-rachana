@@ -3,7 +3,7 @@
 library: credit-risk
 version: 1.0.0
 summary: Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
-fragments: 6
+fragments: 9
 language: "1.4"
 licence: proprietary (see LICENSE)
 ---
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
 
-6 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+9 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Exposure and concentration
 
@@ -80,7 +80,40 @@ Exposure or count by rating grade in grade order, with the investment-grade shar
 
 Example: `examples/rating-distribution-bars.sutra.yaml`.
 
+### `credit-risk/rating-migration-matrix@1`
+
+Movement between rating grades over a period, from-grade down and to-grade across, with upgrades and downgrades counted.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(from_grade, to_grade, count, exposure, from_order, to_order) | required. One row per pair of grades |
+| `title` | text | default 'Rating migration'. The panel's title |
+| `measure` | id | default 'count'. What each cell shows: count for the names, or exposure |
+| `period-label` | text | default ''. The period the moves are over, such as Q4 2026, written in the title |
+| `default-grade` | text | default 'D'. The grade that means default |
+| `fmt` | format | default 'amount0'. How the cells are written |
+
+Example: `examples/rating-migration-matrix.sutra.yaml`.
+
 ## Impairment and provisions
+
+### `credit-risk/ecl-movement-waterfall@1`
+
+The loss allowance from opening to closing through originations, repayments, stage transfers, write-offs and the like.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(driver, amount, stage) | required. One row per movement, in order |
+| `opening` | number | required. The allowance at the start of the period |
+| `closing` | number | optional. The allowance at the end; a gap to the movements is shown as Unexplained |
+| `title` | text | default 'Loss allowance movement'. The panel's title |
+| `from-label` | text | default 'Opening'. What the opening figure is called |
+| `to-label` | text | default 'Closing'. What the closing figure is called |
+| `fmt` | format | default 'signed0'. How the amounts are written |
+
+Events: `step`
+
+Example: `examples/ecl-movement-waterfall.sutra.yaml`.
 
 ### `credit-risk/impairment-stage-tiles@1`
 
@@ -93,6 +126,18 @@ Exposure and loss allowance by impairment stage as tiles, with each stage's shar
 | `fmt` | format | default 'compact'. How amounts are written |
 
 Example: `examples/impairment-stage-tiles.sutra.yaml`.
+
+### `credit-risk/npl-trend-chart@1`
+
+The non-performing ratio and the coverage ratio through time, with an optional appetite line and the latest state.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(date, npl_ratio, coverage, appetite) | required. One row per period |
+| `title` | text | default 'Non-performing ratio'. The panel's title |
+| `warn-at` | number | default 0.9. The share of appetite from which the latest ratio reads Warning |
+
+Example: `examples/npl-trend-chart.sutra.yaml`.
 
 ### `credit-risk/watchlist-table@1`
 

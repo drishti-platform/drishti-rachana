@@ -35,8 +35,10 @@ params:
     doc: One row per group
     columns:
       group:    { type: text,   doc: "The group, such as a sector or a country" }
-      exposure: { type: number, doc: The exposure of the group }
-      limit:    { type: number, optional: true, doc: The concentration limit of the group }
+      exposure: { type: number, doc: "The exposure of the group (term: exposure-amount)" }
+
+      limit:    { type: number, optional: true, doc: "The concentration limit of the group (term: limit-amount)" }
+
   title:           { type: text, default: Exposure by group, doc: The panel's title }
   dimension-label: { type: text, default: Sector, doc: "What the groups are, written in the summary line" }
   top:             { type: integer, default: 12, min: 1, max: 50, doc: The most groups drawn; the rest are folded into Other }

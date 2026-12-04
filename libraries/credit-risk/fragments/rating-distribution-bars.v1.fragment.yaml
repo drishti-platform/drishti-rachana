@@ -33,8 +33,10 @@ params:
     required: true
     doc: One row per rating grade
     columns:
-      rating:   { type: text,   doc: "The grade, such as A- or an internal grade" }
-      exposure: { type: number, doc: The exposure at the grade }
+      rating:   { type: text,   doc: "The grade, such as A- or an internal grade (term: rating)" }
+
+      exposure: { type: number, doc: "The exposure at the grade (term: exposure-amount)" }
+
       count:    { type: number, optional: true, doc: The number of names at the grade }
       order:    { type: number, optional: true, doc: "The grade's rank, best first, needed only for an internal scale" }
   title:                  { type: text, default: Exposure by rating grade, doc: The panel's title }

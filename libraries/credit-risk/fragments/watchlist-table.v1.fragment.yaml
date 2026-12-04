@@ -35,15 +35,19 @@ params:
     key: optional
     doc: One row per name on the watch list
     columns:
-      name:        { type: text,   doc: The name on watch }
+      name:        { type: text,   doc: "The name on watch (term: counterparty)" }
+
       reason:      { type: text,   doc: Why it is on the list; shown as the second line }
       since:       { type: date,   doc: The day it was put on the list }
-      exposure:    { type: number, doc: The exposure to the name }
-      rating:      { type: text,   optional: true, doc: The current rating }
+      exposure:    { type: number, doc: "The exposure to the name (term: exposure-amount)" }
+
+      rating:      { type: text,   optional: true, doc: "The current rating (term: rating)" }
+
       direction:   { type: text,   optional: true, doc: "The rating direction: up, down or stable" }
       next_review: { type: date,   optional: true, doc: The date of the next review }
       owner:       { type: text,   optional: true, doc: Who owns the review }
-      status:      { type: text,   optional: true, doc: "The watch status, such as Watch or Special mention" }
+      status:      { type: text,   optional: true, doc: "The watch status, such as Watch or Special mention (term: watch-status)" }
+
   title: { type: text, default: Watch list, doc: The panel's title }
   as-of: { type: text, default: "", doc: "The date reviews are measured against, as 2026-12-03; none marks no review overdue" }
   fmt:   { type: format, default: compact, doc: How exposure is written }

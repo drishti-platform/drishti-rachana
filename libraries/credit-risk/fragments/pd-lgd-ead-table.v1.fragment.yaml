@@ -39,12 +39,18 @@ params:
     doc: One row per obligor or segment
     columns:
       name:          { type: text,   doc: The obligor or segment }
-      pd:            { type: number, doc: "The probability of default, a share such as 0.021" }
-      lgd:           { type: number, doc: "The loss given default, a share such as 0.42" }
-      ead:           { type: number, doc: The exposure at default }
-      expected_loss: { type: number, doc: "The expected loss, supplied by the risk engine" }
-      rating:        { type: text,   optional: true, doc: The rating }
-      rwa:           { type: number, optional: true, doc: The risk-weighted assets }
+      pd:            { type: number, doc: "The probability of default, a share such as 0.021 (term: pd)" }
+
+      lgd:           { type: number, doc: "The loss given default, a share such as 0.42 (term: lgd)" }
+
+      ead:           { type: number, doc: "The exposure at default (term: ead)" }
+
+      expected_loss: { type: number, doc: "The expected loss, supplied by the risk engine (term: expected-loss)" }
+
+      rating:        { type: text,   optional: true, doc: "The rating (term: rating)" }
+
+      rwa:           { type: number, optional: true, doc: "The risk-weighted assets (term: rwa)" }
+
   title:       { type: text, default: Credit risk parameters, doc: The panel's title }
   grain-label: { type: text, default: Segment, doc: Heading of the name column }
   limit:       { type: integer, default: 50, min: 1, max: 1000, doc: The most rows drawn; the totals cover all }

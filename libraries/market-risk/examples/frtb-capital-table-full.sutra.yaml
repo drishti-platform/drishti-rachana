@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: frtb-capital-table-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'Standardised capital (full)'" }
+data:
+  capital:
+    rows:
+      - { CLASS: Interest rate, DELTA: 41000000, VEGA: 9000000, CURV: 6000000, DRC: 0, RES: 0, TOTAL: 56000000 }
+      - { CLASS: Credit spread, DELTA: 19000000, VEGA: 4000000, CURV: 3000000, DRC: 5000000, RES: 0, TOTAL: 31000000 }
+      - { CLASS: Equity, DELTA: 14000000, VEGA: 4000000, CURV: 2000000, DRC: 2000000, RES: 0, TOTAL: 22000000 }
+      - { CLASS: Currency, DELTA: 9000000, VEGA: 3000000, CURV: 2000000, DRC: 0, RES: 0, TOTAL: 14000000 }
+      - { CLASS: Commodity, DELTA: 5000000, VEGA: 1500000, CURV: 500000, DRC: 0, RES: 1000000, TOTAL: 8000000 }
+panels:
+  - use: market-risk/frtb-capital-table@1
+    with:
+      rows: { from: $.capital, columns: { risk_class: CLASS, delta: DELTA, vega: VEGA, curvature: CURV, default_risk: DRC, residual: RES, charge: TOTAL } }
+      previous-total: 124000000
+      additive: true
+      title: Market risk capital, standardised approach
+      fmt: compact

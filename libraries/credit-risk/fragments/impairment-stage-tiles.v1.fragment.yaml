@@ -34,10 +34,14 @@ params:
     required: true
     doc: One row per impairment stage, in the order to show them
     columns:
-      stage:             { type: text,   doc: "The stage, such as Stage 1 or Stage 2" }
-      exposure:          { type: number, doc: The exposure in the stage }
-      allowance:         { type: number, doc: The loss allowance held for the stage }
-      previous_exposure: { type: number, optional: true, doc: "The stage's exposure at the previous period; none shows no change" }
+      stage:             { type: text,   doc: "The stage, such as Stage 1 or Stage 2 (term: impairment-stage)" }
+
+      exposure:          { type: number, doc: "The exposure in the stage (term: exposure-amount)" }
+
+      allowance:         { type: number, doc: "The loss allowance held for the stage (term: ecl)" }
+
+      previous_exposure: { type: number, optional: true, doc: "The stage's exposure at the previous period; none shows no change (term: exposure-amount)" }
+
   standard-label: { type: text, default: IFRS 9, doc: "The standard the stages follow, written in the summary; pass your own grouping for another standard" }
   fmt:            { type: format, default: compact, doc: How amounts are written }
 panels:

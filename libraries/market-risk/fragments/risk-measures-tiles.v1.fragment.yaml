@@ -31,10 +31,14 @@ params:
     required: true
     doc: One row per measure, in the order to show them
     columns:
-      measure:  { type: text,   doc: "The measure's name, such as VaR 99% 1d or DV01" }
-      value:    { type: number, doc: The measure today }
-      previous: { type: number, optional: true, doc: The measure at the reference date; none shows no change }
-      limit:    { type: number, optional: true, doc: The limit of the measure; none shows no share }
+      measure:  { type: text,   doc: "The measure's name, such as VaR 99% 1d or DV01 (term: risk-measure)" }
+
+      value:    { type: number, doc: "The measure today (term: var)" }
+
+      previous: { type: number, optional: true, doc: "The measure at the reference date; none shows no change (term: var)" }
+
+      limit:    { type: number, optional: true, doc: "The limit of the measure; none shows no share (term: limit-amount)" }
+
       unit:     { type: text,   optional: true, doc: "A short unit written in the tile's title, such as USD or bp" }
   warn-at:   { type: number, default: 0.8, min: 0, max: 1, doc: The share of the limit from which a tile reads Warning }
   as-of:     { type: text, default: "", doc: "The date or time the figures are for, written in each caption" }

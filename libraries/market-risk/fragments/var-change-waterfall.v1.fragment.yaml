@@ -31,8 +31,10 @@ params:
     required: true
     doc: One row per driver, in order
     columns:
-      driver: { type: text,   doc: "The driver, such as New trades or Market moves" }
-      amount: { type: number, doc: The driver's signed effect on the measure }
+      driver: { type: text,   doc: "The driver, such as New trades or Market moves (term: change-driver)" }
+
+      amount: { type: number, doc: "The driver's signed effect on the measure (term: change-driver)" }
+
   opening:    { type: number, required: true, doc: The measure at the start }
   closing:    { type: number, optional: true, doc: "The measure at the end; a gap to the drivers is shown as Unexplained" }
   title:      { type: text, default: Change in the risk measure, doc: The panel's title }
