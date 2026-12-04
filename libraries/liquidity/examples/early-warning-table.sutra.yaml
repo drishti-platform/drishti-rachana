@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: early-warning-table-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'Early warning'" }
+data:
+  indicators:
+    rows:
+      - { INDICATOR: Wholesale funding share, VALUE: 0.47, AMBER: 0.35, RED: 0.45, HIW: "yes", PREV: 0.41, UNIT: share }
+      - { INDICATOR: Deposit outflow 5d, VALUE: 0.031, AMBER: 0.03, RED: 0.06, HIW: "yes", PREV: 0.012, UNIT: share }
+      - { INDICATOR: Funding spread, VALUE: 82, AMBER: 90, RED: 130, HIW: "yes", PREV: 79, UNIT: bp }
+      - { INDICATOR: Unencumbered HQLA, VALUE: 0.22, AMBER: 0.15, RED: 0.1, HIW: "no", PREV: 0.23, UNIT: share }
+      - { INDICATOR: Survival horizon, VALUE: 62, AMBER: 45, RED: 30, HIW: "no", PREV: 64, UNIT: days }
+      - { INDICATOR: Intraday peak usage, VALUE: 0.52, AMBER: 0.7, RED: 0.9, HIW: "yes", PREV: 0.49, UNIT: share }
+panels:
+  - use: liquidity/early-warning-table@1
+    as: main
+    with:
+      rows: { from: $.indicators, columns: { indicator: INDICATOR, value: VALUE, amber: AMBER, red: RED } }

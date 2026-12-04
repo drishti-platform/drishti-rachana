@@ -11,3 +11,5 @@
 {"question": "When does the cumulative gap turn negative?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/liquidity-gap-ladder"}
 {"question": "How many days do we survive under the combined stress?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/survival-horizon-chart", "first": true}
 {"question": "Liquidity stress test by scenario", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/survival-horizon-chart"}
+{"question": "Are any liquidity early-warning indicators flashing?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/early-warning-table", "first": true}
+{"question": "Which risk indicators turned amber this week?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/early-warning-table"}
