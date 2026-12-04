@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: pd-lgd-ead-table
+version: 1
+doc:
+  summary: Credit risk parameters by obligor or segment - PD, LGD, EAD, expected loss and its rate, largest loss first.
+  description: >-
+    Give one row per obligor or segment with its probability of default, loss given default, exposure at default and expected
+    loss, and optionally rating and risk-weighted assets. The table adds the exposure at default, the expected loss and the
+    risk-weighted assets, which are amounts; PD and LGD are rates and are never added or averaged here, so the total row leaves
+    them blank (ask your risk engine for the exposure-weighted figure). Each row also shows its expected loss as a share of its
+    exposure. A click on a row raises open with its name.
+    Beside it, once those libraries are installed: regulatory/rwa-breakdown-table.
+  category: quality
+  tags: [pd, lgd, ead, expected_loss, parameters, rwa]
+  use-when:
+    - "The credit risk parameters of segments or obligors are read side by side. Example question: Show PD, LGD, EAD and expected loss by segment."
+    - "The reader asks where the expected loss sits. Example question: Which obligors have the highest PD?"
+  avoid-when:
+    - "Only the spread across rating grades: use credit-risk/rating-distribution-bars."
+    - "Risk-weighted assets by risk type: use regulatory/rwa-breakdown-table."
+  data:
+    table: rows
+    in-words: "One row per obligor or segment: name, PD and LGD as shares, EAD, expected loss, optionally rating and RWA."
+    sample-row: { name: Corporates, pd: 0.021, lgd: 0.42, ead: 310000000, expected_loss: 2730000, rating: BBB, rwa: 240000000 }
+  example: { use: credit-risk/pd-lgd-ead-table@1, with: { rows: { from: "$.segments", columns: { name: SEGMENT, pd: PD, lgd: LGD, ead: EAD, expected_loss: EL } } } }
+  see-also: [credit-risk/rating-distribution-bars, credit-risk/impairment-stage-tiles, credit-risk/counterparty-exposure-table]
+  keywords: [pd, lgd, ead, expected loss, probability of default, loss given default, exposure at default, parameters, segment, rwa]
+  aggregates:
+    - { function: sum, of: rows.ead, in-words: "The total row adds the exposure at default" }
+    - { function: sum, of: rows.expected_loss, in-words: "The total row adds the expected loss" }
+    - { function: sum, of: rows.rwa, in-words: "The total row adds the risk-weighted assets" }
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per obligor or segment
+    columns:
+      name:          { type: text,   doc: The obligor or segment }
+      pd:            { type: number, doc: "The probability of default, a share such as 0.021 (term: pd)" }
+
+      lgd:           { type: number, doc: "The loss given default, a share such as 0.42 (term: lgd)" }
+
+      ead:           { type: number, doc: "The exposure at default (term: ead)" }
+
+      expected_loss: { type: number, doc: "The expected loss, supplied by the risk engine (term: expected-loss)" }
+
+      rating:        { type: text,   optional: true, doc: "The rating (term: rating)" }
+
+      rwa:           { type: number, optional: true, doc: "The risk-weighted assets (term: rwa)" }
+
+  title:       { type: text, default: Credit risk parameters, doc: The panel's title }
+  grain-label: { type: text, default: Segment, doc: Heading of the name column }
+  limit:       { type: integer, default: 50, min: 1, max: 1000, doc: The most rows drawn; the totals cover all }
+  fmt:         { type: format, default: compact, doc: How amounts are written }
+emits:
+  - { name: open, payload: { name: text }, doc: A row was chosen }
+panels:
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, @.expected_loss, true), {name: @.name, rating: @.rating, pd: @.pd, lgd: @.lgd, ead: @.ead, el: @.expected_loss, rate: if(@.ead > 0, @.expected_loss / @.ead, null), rwa: @.rwa})"
+    limit: arg.limit
+    search: true
+    columns:
+      - { label: arg.grain-label, bind: "@.name" }
+      - { label: Rating, bind: "@.rating" }
+      - { label: PD, bind: "@.pd", fmt: pct2 }
+      - { label: LGD, bind: "@.lgd", fmt: pct2 }
+      - { label: EAD, bind: "@.ead", fmt: "%{fmt}", total: true }
+      - { label: Expected loss, bind: "@.el", fmt: "%{fmt}", total: true }
+      - { label: Loss rate, bind: "@.rate", fmt: pct2 }
+      - { label: RWA, bind: "@.rwa", fmt: "%{fmt}", total: true }
+    emits: [ { name: open, on: row-click, payload: { name: "@.name" } } ]

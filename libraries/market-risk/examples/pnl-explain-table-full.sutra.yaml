@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: pnl-explain-table-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'P&L explain (full)'" }
+data:
+  explain:
+    rows:
+      - { DESK: Rates, APL: 420000, HPL: 380000, RTPL: 345000, ZONE: Green }
+      - { DESK: Credit, APL: -150000, HPL: -170000, RTPL: -90000, ZONE: Amber }
+      - { DESK: FX, APL: 95000, HPL: 90000, RTPL: 88000, ZONE: Green }
+      - { DESK: Equities, APL: 210000, HPL: 190000, RTPL: 120000, ZONE: Red }
+      - { DESK: Commodities, APL: -30000, HPL: -28000, RTPL: -25000, ZONE: Green }
+panels:
+  - use: market-risk/pnl-explain-table@1
+    with:
+      rows: { from: $.explain, columns: { desk: DESK, actual: APL, hypothetical: HPL, risk_theoretical: RTPL, zone: ZONE } }
+      title: P&L explain by desk
+      tolerance: 0.25
+      fmt: signed0

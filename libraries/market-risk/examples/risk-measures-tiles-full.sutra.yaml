@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: risk-measures-tiles-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'Risk measures (full)'" }
+data:
+  measures:
+    rows:
+      - { MEASURE: "VaR 99% 1d", VALUE: 18400000, PREV: 17900000, LIM: 25000000, UNIT: USD }
+      - { MEASURE: "Stressed VaR", VALUE: 41200000, PREV: 40800000, LIM: 45000000, UNIT: USD }
+      - { MEASURE: "Expected shortfall", VALUE: 24100000, PREV: 23300000, LIM: 30000000, UNIT: USD }
+      - { MEASURE: "Incremental risk", VALUE: 9800000, PREV: 9900000, LIM: 9500000, UNIT: USD }
+      - { MEASURE: "DV01", VALUE: 410000, PREV: 395000, LIM: 600000, UNIT: USD }
+      - { MEASURE: "CS01", VALUE: 120000, PREV: 118000, UNIT: USD }
+panels:
+  - use: market-risk/risk-measures-tiles@1
+    with:
+      rows: { from: $.measures, columns: { measure: MEASURE, value: VALUE, previous: PREV, limit: LIM, unit: UNIT } }
+      warn-at: 0.85
+      as-of: "2026-12-03"
+      fmt: compact
+      delta-fmt: signed0

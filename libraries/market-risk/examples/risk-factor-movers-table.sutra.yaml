@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: risk-factor-movers-table-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'Risk-factor moves'" }
+data:
+  moves:
+    rows:
+      - { FACTOR: USD 10Y swap rate, MOVE: 14 }
+      - { FACTOR: EURUSD, MOVE: -0.9 }
+      - { FACTOR: Oil front month, MOVE: 3.4 }
+      - { FACTOR: CDX IG 5Y, MOVE: 6 }
+panels:
+  - use: market-risk/risk-factor-movers-table@1
+    with:
+      rows: { from: $.moves, columns: { factor: FACTOR, move: MOVE } }

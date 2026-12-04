@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: watchlist-table-full-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Watch list (full)'" }
+data:
+  watch:
+    rows:
+      - { NAME: Alder Energy, REASON: Covenant headroom below 10%, SINCE: "2026-09-14", EXPOSURE: 64000000, RATING: BBB, DIR: down, NEXT: "2026-12-15", OWNER: A. Rao, STATUS: Watch }
+      - { NAME: Elm Metals, REASON: Two missed payments, SINCE: "2026-10-02", EXPOSURE: 21000000, RATING: BB, DIR: down, NEXT: "2026-11-20", OWNER: B. Chen, STATUS: Special mention }
+      - { NAME: Fir Retail, REASON: Sector downturn, SINCE: "2026-11-05", EXPOSURE: 18000000, RATING: BB+, DIR: stable, NEXT: "2027-01-10", OWNER: C. Diaz, STATUS: Watch }
+      - { NAME: Gorse Shipping, REASON: Charter rates fell, SINCE: "2026-08-21", EXPOSURE: 27000000, RATING: B+, DIR: down, NEXT: "2026-11-30", OWNER: A. Rao, STATUS: Special mention }
+panels:
+  - use: credit-risk/watchlist-table@1
+    with:
+      rows: { from: $.watch, columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE, rating: RATING, direction: DIR, next_review: NEXT, owner: OWNER, status: STATUS } }
+      title: Names under closer watch
+      as-of: "2026-12-03"
+      fmt: compact

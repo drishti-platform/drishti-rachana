@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: counterparty-exposure-table-full-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Counterparty exposure (full)'" }
+data:
+  cpty:
+    rows:
+      - { CPTY_NAME: Northwind Bank, EXPOSURE: 82000000, LIM: 100000000, RATING: A, PFE: 130000000, COLL: 20000000, SECTOR: Banks, COUNTRY: Canada }
+      - { CPTY_NAME: Alder Energy, EXPOSURE: 64000000, LIM: 60000000, RATING: BBB, PFE: 95000000, COLL: 5000000, SECTOR: Energy, COUNTRY: United States }
+      - { CPTY_NAME: Birch Capital, EXPOSURE: 51000000, LIM: 80000000, RATING: AA-, PFE: 72000000, COLL: 18000000, SECTOR: Asset managers, COUNTRY: United Kingdom }
+      - { CPTY_NAME: Cedar Insurance, EXPOSURE: 37000000, LIM: 40000000, RATING: A+, PFE: 52000000, COLL: 0, SECTOR: Insurance, COUNTRY: Germany }
+      - { CPTY_NAME: Delta Utilities, EXPOSURE: 29000000, LIM: 50000000, RATING: BBB+, PFE: 41000000, COLL: 4000000, SECTOR: Utilities, COUNTRY: France }
+      - { CPTY_NAME: Elm Metals, EXPOSURE: 21000000, LIM: 30000000, RATING: BB, PFE: 33000000, COLL: 2000000, SECTOR: Materials, COUNTRY: Australia }
+panels:
+  - use: credit-risk/counterparty-exposure-table@1
+    with:
+      rows: { from: $.cpty, columns: { counterparty: CPTY_NAME, exposure: EXPOSURE, limit: LIM, rating: RATING, pfe: PFE, collateral: COLL, sector: SECTOR, country: COUNTRY } }
+      title: Top counterparties by exposure
+      top: 5
+      sort-by: used
+      warn-at: 0.85
+      fmt: compact

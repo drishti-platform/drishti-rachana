@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-breakdown-bars-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'VaR by desk'" }
+data:
+  byDesk:
+    rows:
+      - { DESK: Rates, VAR_99: 8200000 }
+      - { DESK: Credit, VAR_99: 5400000 }
+      - { DESK: FX, VAR_99: 3100000 }
+      - { DESK: Equities, VAR_99: 4600000 }
+      - { DESK: Commodities, VAR_99: 2300000 }
+panels:
+  - use: market-risk/var-breakdown-bars@1
+    with:
+      rows: { from: $.byDesk, columns: { group: DESK, var: VAR_99 } }

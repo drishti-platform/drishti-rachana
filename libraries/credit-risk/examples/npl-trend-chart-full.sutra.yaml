@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: npl-trend-chart-full-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Non-performing ratio (full)'" }
+data:
+  trend:
+    rows:
+      - { QTR_END: "2025-03-31", NPL: 0.014, COV: 0.61, APP: 0.025 }
+      - { QTR_END: "2025-06-30", NPL: 0.015, COV: 0.60, APP: 0.025 }
+      - { QTR_END: "2025-09-30", NPL: 0.015, COV: 0.60, APP: 0.025 }
+      - { QTR_END: "2025-12-31", NPL: 0.016, COV: 0.58, APP: 0.025 }
+      - { QTR_END: "2026-03-31", NPL: 0.018, COV: 0.57, APP: 0.025 }
+      - { QTR_END: "2026-06-30", NPL: 0.021, COV: 0.55, APP: 0.025 }
+      - { QTR_END: "2026-09-30", NPL: 0.0235, COV: 0.52, APP: 0.025 }
+      - { QTR_END: "2026-12-31", NPL: 0.0262, COV: 0.50, APP: 0.025 }
+panels:
+  - use: credit-risk/npl-trend-chart@1
+    with:
+      rows: { from: $.trend, columns: { date: QTR_END, npl_ratio: NPL, coverage: COV, appetite: APP } }
+      title: Non-performing ratio against appetite
+      warn-at: 0.9

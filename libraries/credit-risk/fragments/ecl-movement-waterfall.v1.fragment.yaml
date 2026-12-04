@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: ecl-movement-waterfall
+version: 1
+doc:
+  summary: The loss allowance from opening to closing through originations, repayments, stage transfers, write-offs and the like.
+  description: >-
+    Give the opening allowance, one row per movement in order (new originations, repayments, transfers between stages,
+    remeasurement, write-offs, foreign exchange) with its signed amount, and optionally the closing allowance. The chart walks
+    from the opening to the close. When the closing is given and the movements do not reach it, the gap is shown as an
+    Unexplained step, so the walk always ends on the reported closing figure. The amounts come from your provisioning system;
+    nothing is estimated here.
+    Beside it, once those libraries are installed: regulatory/rwa-movement-waterfall.
+  category: provisions
+  tags: [ecl, allowance, provisions, waterfall, movement, ifrs9]
+  use-when:
+    - "The reader asks why provisions rose or fell over the period. Example question: Why did provisions go up this quarter?"
+    - "The allowance is walked from one period end to the next. Example question: Walk the allowance from last quarter to this one."
+  avoid-when:
+    - "Risk-weighted asset drivers: use regulatory/rwa-movement-waterfall."
+    - "A risk measure such as VaR changed: use market-risk/var-change-waterfall."
+  data:
+    table: rows
+    in-words: "One row per movement in order: its name, its signed amount and optionally the stage it relates to. The opening and closing allowances are separate numbers."
+    sample-row: { driver: New originations, amount: 1800000, stage: Stage 1 }
+  example: { use: credit-risk/ecl-movement-waterfall@1, with: { opening: 30000000, rows: { from: "$.moves", columns: { driver: DRIVER, amount: AMOUNT } } } }
+  see-also: [credit-risk/impairment-stage-tiles, credit-risk/rating-migration-matrix, market-risk/var-change-waterfall]
+  keywords: [ecl, allowance, provision, impairment, movement, roll-forward, waterfall, write-off, stage transfer, why provisions rose]
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "The check adds the signed movements to the opening allowance to compare with the closing; allowances are amounts, so they add" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per movement, in order
+    columns:
+      driver: { type: text,   doc: "The movement, such as New originations or Write-offs (term: change-driver)" }
+
+      amount: { type: number, doc: "The movement's signed effect on the allowance (term: ecl)" }
+
+      stage:  { type: text,   optional: true, doc: "The stage it relates to, written after the name" }
+  opening:    { type: number, required: true, doc: The allowance at the start of the period }
+  closing:    { type: number, optional: true, doc: "The allowance at the end; a gap to the movements is shown as Unexplained" }
+  title:      { type: text, default: Loss allowance movement, doc: The panel's title }
+  from-label: { type: text, default: Opening, doc: What the opening figure is called }
+  to-label:   { type: text, default: Closing, doc: What the closing figure is called }
+  fmt:        { type: format, default: signed0, doc: How the amounts are written }
+emits:
+  - { name: step, payload: { driver: text }, doc: A movement was chosen }
+panels:
+  - id: walk
+    kind: waterfall
+    title: arg.title
+    rows: "flatten([[{label: arg.from-label, value: arg.opening, total: true}], map(arg.rows, {label: @.driver + if(is_blank(@.stage), '', ' (' + @.stage + ')'), value: @.amount, total: false}), if(is_blank(arg.closing) || round(arg.closing - arg.opening - sum(arg.rows, 'amount'), 6) == 0, [], [{label: 'Unexplained', value: arg.closing - arg.opening - sum(arg.rows, 'amount'), total: false}])])"
+    label: label
+    value: value
+    total: total
+    sum: arg.to-label
+    fmt: "%{fmt}"
+    emits: [ { name: step, on: point-click, payload: { driver: "@.label" } } ]
+  - id: check
+    kind: status
+    title: Check
+    fields:
+      - { label: Opening, bind: "arg.opening", fmt: compact }
+      - { label: Net movement, bind: "sum(arg.rows, 'amount')", fmt: "%{fmt}" }
+      - { label: Closing, bind: "if(is_blank(arg.closing), arg.opening + sum(arg.rows, 'amount'), arg.closing)", fmt: compact }
+      - { label: Unexplained, bind: "if(is_blank(arg.closing), 0, arg.closing - arg.opening - sum(arg.rows, 'amount'))", fmt: "%{fmt}" }

@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-trend-chart-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'VaR trend'" }
+data:
+  series:
+    rows:
+      - { AS_OF: "2026-11-16", VAR_99: 16800000 }
+      - { AS_OF: "2026-11-17", VAR_99: 17100000 }
+      - { AS_OF: "2026-11-18", VAR_99: 17400000 }
+      - { AS_OF: "2026-11-19", VAR_99: 17250000 }
+      - { AS_OF: "2026-11-20", VAR_99: 17900000 }
+      - { AS_OF: "2026-11-23", VAR_99: 18200000 }
+      - { AS_OF: "2026-11-24", VAR_99: 18900000 }
+      - { AS_OF: "2026-11-25", VAR_99: 19400000 }
+      - { AS_OF: "2026-11-26", VAR_99: 19100000 }
+      - { AS_OF: "2026-11-27", VAR_99: 18700000 }
+panels:
+  - use: market-risk/var-trend-chart@1
+    with:
+      rows: { from: $.series, columns: { date: AS_OF, var: VAR_99 } }

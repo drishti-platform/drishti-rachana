@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: rating-migration-matrix-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Rating migration'" }
+data:
+  moves:
+    rows:
+      - { FROM_GRADE: A, TO_GRADE: A, N: 40 }
+      - { FROM_GRADE: A, TO_GRADE: BBB, N: 4 }
+      - { FROM_GRADE: BBB, TO_GRADE: A, N: 3 }
+      - { FROM_GRADE: BBB, TO_GRADE: BBB, N: 52 }
+      - { FROM_GRADE: BBB, TO_GRADE: BB, N: 5 }
+      - { FROM_GRADE: BB, TO_GRADE: BBB, N: 2 }
+      - { FROM_GRADE: BB, TO_GRADE: BB, N: 21 }
+      - { FROM_GRADE: BB, TO_GRADE: D, N: 1 }
+panels:
+  - use: credit-risk/rating-migration-matrix@1
+    with:
+      rows: { from: $.moves, columns: { from_grade: FROM_GRADE, to_grade: TO_GRADE, count: N } }

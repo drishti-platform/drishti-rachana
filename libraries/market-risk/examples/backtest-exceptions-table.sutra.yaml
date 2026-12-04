@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: backtest-exceptions-table-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'Backtesting exceptions'" }
+data:
+  exceptions:
+    rows:
+      - { AS_OF: "2026-03-18", VAR_99: 7600000, PNL: -9100000 }
+      - { AS_OF: "2026-06-04", VAR_99: 7900000, PNL: -8400000 }
+      - { AS_OF: "2026-10-15", VAR_99: 8200000, PNL: -11300000 }
+panels:
+  - use: market-risk/backtest-exceptions-table@1
+    with:
+      rows: { from: $.exceptions, columns: { date: AS_OF, var: VAR_99, pnl: PNL } }

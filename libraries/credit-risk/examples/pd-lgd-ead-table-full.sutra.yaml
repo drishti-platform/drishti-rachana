@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: pd-lgd-ead-table-full-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Credit risk parameters (full)'" }
+data:
+  segments:
+    rows:
+      - { SEGMENT: Corporates, PD: 0.021, LGD: 0.42, EAD: 310000000, EL: 2730000, RATING: BBB, RWA: 240000000 }
+      - { SEGMENT: Retail mortgages, PD: 0.008, LGD: 0.18, EAD: 540000000, EL: 777600, RATING: A, RWA: 160000000 }
+      - { SEGMENT: SME, PD: 0.048, LGD: 0.55, EAD: 120000000, EL: 3168000, RATING: BB, RWA: 110000000 }
+      - { SEGMENT: Sovereigns, PD: 0.001, LGD: 0.35, EAD: 220000000, EL: 77000, RATING: AA, RWA: 20000000 }
+      - { SEGMENT: Commercial real estate, PD: 0.035, LGD: 0.38, EAD: 95000000, EL: 1263500, RATING: BB, RWA: 105000000 }
+panels:
+  - use: credit-risk/pd-lgd-ead-table@1
+    with:
+      rows: { from: $.segments, columns: { name: SEGMENT, pd: PD, lgd: LGD, ead: EAD, expected_loss: EL, rating: RATING, rwa: RWA } }
+      title: Parameters by segment
+      grain-label: Segment
+      limit: 4
+      fmt: compact

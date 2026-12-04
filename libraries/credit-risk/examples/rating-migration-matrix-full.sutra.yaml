@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: rating-migration-matrix-full-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Rating migration (full)'" }
+data:
+  moves:
+    rows:
+      - { FROM_GRADE: AA, TO_GRADE: AA, N: 12, EXPO: 310000000 }
+      - { FROM_GRADE: AA, TO_GRADE: A, N: 1, EXPO: 20000000 }
+      - { FROM_GRADE: A, TO_GRADE: AA, N: 2, EXPO: 35000000 }
+      - { FROM_GRADE: A, TO_GRADE: A, N: 40, EXPO: 820000000 }
+      - { FROM_GRADE: A, TO_GRADE: BBB, N: 4, EXPO: 64000000 }
+      - { FROM_GRADE: BBB, TO_GRADE: A, N: 3, EXPO: 52000000 }
+      - { FROM_GRADE: BBB, TO_GRADE: BBB, N: 52, EXPO: 910000000 }
+      - { FROM_GRADE: BBB, TO_GRADE: BB, N: 5, EXPO: 88000000 }
+      - { FROM_GRADE: BB, TO_GRADE: BBB, N: 2, EXPO: 27000000 }
+      - { FROM_GRADE: BB, TO_GRADE: BB, N: 21, EXPO: 260000000 }
+      - { FROM_GRADE: BB, TO_GRADE: B, N: 3, EXPO: 31000000 }
+      - { FROM_GRADE: BB, TO_GRADE: D, N: 1, EXPO: 9000000 }
+panels:
+  - use: credit-risk/rating-migration-matrix@1
+    with:
+      rows: { from: $.moves, columns: { from_grade: FROM_GRADE, to_grade: TO_GRADE, count: N, exposure: EXPO } }
+      title: Rating migration
+      measure: count
+      period-label: Q4 2026
+      default-grade: D
+      fmt: amount0

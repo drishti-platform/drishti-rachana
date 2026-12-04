@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: var-change-waterfall
+version: 1
+doc:
+  summary: Why a risk measure changed between two dates, from the opening figure through each driver to the close.
+  description: >-
+    Give the opening measure, one row per driver in order (new trades, matured trades, position changes, market moves, window
+    roll, model change) with its signed effect, and optionally the closing measure. The chart walks from the opening to the
+    close. When the closing is given and the drivers do not reach it, the gap is shown as an Unexplained step, so the walk always
+    ends on the real closing figure. The effects are supplied by your risk engine; nothing is attributed here.
+  category: changes
+  tags: [var, change, waterfall, drivers, explain]
+  use-when:
+    - "A risk measure moved and the reader asks why. Example question: Why did VaR jump yesterday?"
+    - "A weekly or daily change is explained by driver. Example question: Explain the change in VaR since Friday. What drove expected shortfall up this week?"
+  avoid-when:
+    - "The walk is of P&L, not of a risk measure: use finance/pnl-waterfall."
+    - "Allowance or provision drivers: use credit-risk/ecl-movement-waterfall."
+  data:
+    table: rows
+    in-words: "One row per driver in order: the driver's name and its signed effect on the measure. The opening and closing measures are separate numbers."
+    sample-row: { driver: Market moves, amount: 900000 }
+  example: { use: market-risk/var-change-waterfall@1, with: { opening: 17900000, rows: { from: "$.drivers", columns: { driver: DRIVER, amount: EFFECT } } } }
+  see-also: [finance/pnl-waterfall, market-risk/var-trend-chart, market-risk/risk-factor-movers-table, finance/var-contributors, credit-risk/ecl-movement-waterfall]
+  keywords: [var change, waterfall, bridge, walk, drivers, what drove, explain, attribution, why did var move, jump, expected shortfall change, risk change]
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "The check adds the signed driver effects to the opening measure to compare with the closing; effects are changes of one measure, so they add" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per driver, in order
+    columns:
+      driver: { type: text,   doc: "The driver, such as New trades or Market moves (term: change-driver)" }
+
+      amount: { type: number, doc: "The driver's signed effect on the measure (term: change-driver)" }
+
+  opening:    { type: number, required: true, doc: The measure at the start }
+  closing:    { type: number, optional: true, doc: "The measure at the end; a gap to the drivers is shown as Unexplained" }
+  title:      { type: text, default: Change in the risk measure, doc: The panel's title }
+  from-label: { type: text, default: Opening, doc: What the opening figure is called }
+  to-label:   { type: text, default: Closing, doc: What the closing figure is called }
+  fmt:        { type: format, default: signed0, doc: How the amounts are written }
+emits:
+  - { name: step, payload: { driver: text }, doc: A driver was chosen }
+panels:
+  - id: walk
+    kind: waterfall
+    title: arg.title
+    rows: "flatten([[{label: arg.from-label, value: arg.opening, total: true}], map(arg.rows, {label: @.driver, value: @.amount, total: false}), if(is_blank(arg.closing) || round(arg.closing - arg.opening - sum(arg.rows, 'amount'), 6) == 0, [], [{label: 'Unexplained', value: arg.closing - arg.opening - sum(arg.rows, 'amount'), total: false}])])"
+    label: label
+    value: value
+    total: total
+    sum: arg.to-label
+    fmt: "%{fmt}"
+    emits: [ { name: step, on: point-click, payload: { driver: "@.label" } } ]
+  - id: check
+    kind: status
+    title: Check
+    fields:
+      - { label: Opening, bind: "arg.opening", fmt: compact }
+      - { label: Explained by drivers, bind: "sum(arg.rows, 'amount')", fmt: "%{fmt}" }
+      - { label: Closing, bind: "if(is_blank(arg.closing), arg.opening + sum(arg.rows, 'amount'), arg.closing)", fmt: compact }
+      - { label: Unexplained, bind: "if(is_blank(arg.closing), 0, arg.closing - arg.opening - sum(arg.rows, 'amount'))", fmt: "%{fmt}" }

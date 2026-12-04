@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: pnl-explain-table
+version: 1
+doc:
+  summary: Actual, hypothetical and risk-theoretical P&L by desk with the unexplained amount and its share, largest gap first.
+  description: >-
+    Give one row per desk with its actual P&L, its hypothetical P&L and the P&L the risk model predicts (risk-theoretical).
+    The unexplained amount is the hypothetical less the risk-theoretical P&L and its share is that gap over the size of the
+    hypothetical P&L; desks are listed with the largest share first. A desk whose share is above the tolerance reads Warning.
+    The three P&L columns and the unexplained amount are added in the total row; the shares are never added.
+  category: testing
+  tags: [pnl, explain, attribution, unexplained, hypothetical, risk-theoretical]
+  use-when:
+    - "The reader asks how much of the P&L the risk model does not explain. Example question: How much of yesterday's P&L is unexplained by the risk model?"
+    - "Desks are checked for P&L attribution. Example question: Which desks fail P&L attribution?"
+  avoid-when:
+    - "A walk of the P&L by effect for one day: use finance/pnl-waterfall."
+    - "P&L attribution by source as bars: use finance/pnl-attribution-bars."
+  data:
+    table: rows
+    in-words: "One row per desk: its name, actual P&L, hypothetical P&L, risk-theoretical P&L and optionally a test zone."
+    sample-row: { desk: Rates, actual: 420000, hypothetical: 380000, risk_theoretical: 310000, zone: Green }
+  example: { use: market-risk/pnl-explain-table@1, with: { rows: { from: "$.explain", columns: { desk: DESK, actual: APL, hypothetical: HPL, risk_theoretical: RTPL } } } }
+  see-also: [finance/pnl-waterfall, finance/pnl-attribution-bars, market-risk/backtest-exceptions-table, market-risk/frtb-capital-table]
+  keywords: [pnl explain, unexplained, hypothetical, risk-theoretical, hpl, rtpl, apl, attribution test, pnl attribution, clean pnl]
+  aggregates:
+    - { function: sum, of: rows.actual, in-words: "The total row adds the actual P&L of the desks" }
+    - { function: sum, of: rows.hypothetical, in-words: "The total row adds the hypothetical P&L of the desks" }
+    - { function: sum, of: rows.risk_theoretical, in-words: "The total row adds the risk-theoretical P&L of the desks" }
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per desk
+    columns:
+      desk:             { type: text,   doc: "The desk (term: desk)" }
+
+      actual:           { type: number, doc: "The actual P&L; a loss is negative (term: pnl-actual)" }
+
+      hypothetical:     { type: number, doc: "The hypothetical P&L (term: pnl-hypothetical)" }
+
+      risk_theoretical: { type: number, doc: "The P&L the risk model predicts for the same positions (term: pnl-risk-theoretical)" }
+
+      zone:             { type: text,   optional: true, doc: "The attribution test zone: Green, Amber or Red (term: test-zone)" }
+
+  title:     { type: text, default: P&L explain, doc: The panel's title }
+  tolerance: { type: number, default: 0.2, min: 0, max: 10, doc: The share of the hypothetical P&L above which a desk reads Warning }
+  fmt:       { type: format, default: signed0, doc: How the amounts are written }
+emits:
+  - { name: open, payload: { desk: text }, doc: A desk was chosen }
+panels:
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, if(@.hypothetical != 0, abs(@.hypothetical - @.risk_theoretical) / abs(@.hypothetical), 0), true), {desk: @.desk, actual: @.actual, hypothetical: @.hypothetical, risk_theoretical: @.risk_theoretical, unexplained: @.hypothetical - @.risk_theoretical, share: if(@.hypothetical != 0, abs(@.hypothetical - @.risk_theoretical) / abs(@.hypothetical), null), zone: @.zone, state: if(@.hypothetical == 0, '', if(abs(@.hypothetical - @.risk_theoretical) / abs(@.hypothetical) > arg.tolerance, 'Warning', 'Within'))})"
+    search: false
+    columns:
+      - { label: Desk, bind: "@.desk" }
+      - { label: Actual, bind: "@.actual", fmt: "%{fmt}", total: true }
+      - { label: Hypothetical, bind: "@.hypothetical", fmt: "%{fmt}", total: true }
+      - { label: Risk-theoretical, bind: "@.risk_theoretical", fmt: "%{fmt}", total: true }
+      - { label: Unexplained, bind: "@.unexplained", fmt: "%{fmt}", total: true }
+      - { label: Share of hypothetical, bind: "@.share", fmt: pct0 }
+      - { label: State, bind: "@.state", tone: status }
+      - { label: Test zone, bind: "@.zone", tone: status }
+    emits: [ { name: open, on: row-click, payload: { desk: "@.desk" } } ]

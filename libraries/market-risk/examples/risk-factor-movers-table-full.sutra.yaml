@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: risk-factor-movers-table-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'Risk-factor moves (full)'" }
+data:
+  moves:
+    rows:
+      - { FACTOR: USD 10Y swap rate, MOVE: 14, UNIT: bp, Z: 2.6, PNL: -340000, AC: Rates }
+      - { FACTOR: EURUSD, MOVE: -0.9, UNIT: "%", Z: -1.8, PNL: 120000, AC: FX }
+      - { FACTOR: Oil front month, MOVE: 3.4, UNIT: "%", Z: 3.1, PNL: -210000, AC: Commodities }
+      - { FACTOR: CDX IG 5Y, MOVE: 6, UNIT: bp, Z: 2.2, PNL: -95000, AC: Credit }
+      - { FACTOR: S&P 500, MOVE: -1.1, UNIT: "%", Z: -1.4, PNL: -60000, AC: Equities }
+      - { FACTOR: JPY 2Y swap rate, MOVE: 2, UNIT: bp, Z: 0.5, PNL: 8000, AC: Rates }
+panels:
+  - use: market-risk/risk-factor-movers-table@1
+    with:
+      rows: { from: $.moves, columns: { factor: FACTOR, move: MOVE, unit: UNIT, sigma: Z, pnl: PNL, asset_class: AC } }
+      title: Largest moves of the day
+      top: 5
+      sort-by: pnl
+      fmt: signed0
