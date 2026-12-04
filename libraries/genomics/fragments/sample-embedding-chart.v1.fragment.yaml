@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: sample-embedding-chart
+version: 1
+doc:
+  summary: The supplied two-dimensional map of samples, grouped by cluster or by any attribute such as response.
+  description: >-
+    One row per sample with two supplied coordinates, as computed by the study (a projection of the samples). Points are
+    grouped and coloured by the group you supply (a cluster, a response, a tumour type), so you can ask whether the
+    clusters follow an attribute. The two axes have no unit and the distances carry no meaning outside the map; nothing is
+    computed here. A table of the group sizes is the text alternative. Send up to 3,000 points, never more. A click on a
+    point raises open with the sample id.
+  category: cohorts
+  tags: [samples, embedding, clusters, projection, scatter]
+  use-when:
+    - "Samples are shown on a supplied two-dimensional map, coloured by cluster or by an attribute."
+    - "Example question: Do the samples cluster, and do the clusters follow response?"
+    - "Example question: Show the sample map coloured by response."
+  avoid-when:
+    - "Only the counts per attribute are wanted: use genomics/sample-breakdown-bars."
+    - "Two measured quantities are compared: use core/scatter-plot."
+  data:
+    table: rows
+    in-words: "One row per sample: two supplied coordinates x and y, and optionally the sample's study code and the group that colours it."
+    sample-row: { x: -1.84, y: 0.62, sample_id: S0042, group: C3 }
+  example: { use: genomics/sample-embedding-chart@1, with: { rows: { from: "$.map", columns: { x: EMB_X, y: EMB_Y } } } }
+  see-also: [genomics/sample-breakdown-bars, genomics/sample-table, core/scatter-plot]
+  keywords: [embedding, clusters, UMAP, t-SNE, PCA, samples, map, projection, response]
+params:
+  rows:
+    type: table
+    required: true
+    max-rows: 3000
+    doc: "One row per sample"
+    columns:
+      x:         { type: number, doc: "The first coordinate of the map, no unit" }
+      y:         { type: number, doc: "The second coordinate of the map, no unit" }
+      sample_id: { type: text, optional: true, doc: "The sample's study code" }
+      group:     { type: text, optional: true, doc: "The group that colours the point, such as a cluster or a response" }
+  group-label: { type: text, default: Group, doc: "What the group is, such as Cluster or Response, written in the title" }
+  title:       { type: text, default: Sample map, doc: "The chart's title" }
+panels:
+  - id: sec-map
+    kind: scatter
+    title: "${arg.title}, grouped by ${lower(arg.group-label)}"
+    rows: "sort(arg.rows, @.x, false)"
+    x: x
+    "y": y
+    label: sample_id
+    group: group
+    xLabel: Dimension 1
+    yLabel: Dimension 2
+    xFmt: amount2
+    fmt: amount2
+    emits: [ { name: open, on: point-click, payload: { sample_id: "@.sample_id" } } ]
+  - id: sec-groups
+    kind: table
+    when: "count(arg.rows, 'group') > 0"
+    title: "Samples by ${lower(arg.group-label)}"
+    rows: "sort(group(arg.rows[?!is_blank(@.group)], 'group'), @.value, true, @.label, false)"
+    columns:
+      - { label: Group, bind: "@.label" }
+      - { label: Samples, bind: "@.value", fmt: amount0 }
+    search: false
+emits:
+  - { name: open, payload: { sample_id: text }, doc: "A sample was chosen" }

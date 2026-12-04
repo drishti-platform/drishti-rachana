@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-calls-table
+version: 1
+doc:
+  summary: The calls of one variant across samples, or of one sample across variants - genotype in words, allele fraction, depth.
+  description: >-
+    One row per call. Choose with by whether the rows lead with the sample (the calls of one sample across variants) or
+    with the variant (the samples carrying one variant). The genotype is written in words (Heterozygous (0/1)), the
+    allele fraction as a percentage and the read depth as a count; a call below the minimum depth you set is marked "Low
+    depth" and a blank genotype reads "No call". Figures are supplied and never totalled. A click on a row raises open
+    with the sample and the variant ids.
+  category: variants
+  tags: [calls, genotype, samples, allele fraction, depth]
+  use-when:
+    - "The samples that carry one variant are listed with their genotype, allele fraction and depth."
+    - "Example question: Which samples carry this variant and at what allele fraction?"
+    - "Example question: Show this sample's calls with depth."
+  avoid-when:
+    - "The variants themselves are wanted: use genomics/variant-table."
+    - "The distribution of depths is the question: use genomics/call-quality-chart. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per call: the sample, the variant and the genotype (such as 0/1), and optionally the allele fraction (a fraction), the read depth and the gene."
+    sample-row: { sample_id: S0042, variant_id: HX-004928, genotype: "0/1", vaf: 0.47, depth: 38, gene: HLXK7 }
+  example: { use: genomics/variant-calls-table@1, with: { rows: { from: "$.calls", columns: { sample_id: SAMPLE_ID, variant_id: VARIANT_ID, genotype: GENOTYPE } } } }
+  see-also: [genomics/variant-card, genomics/sample-card, genomics/call-quality-chart, genomics/variant-table]
+  keywords: [calls, genotype, zygosity, heterozygous, allele fraction, VAF, depth, carriers, samples]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per call"
+    columns:
+      sample_id:  { type: text, doc: "The sample's study code" }
+      variant_id: { type: text, doc: "The variant's study identifier" }
+      genotype:   { type: text, doc: "The genotype as called, such as 0/1 or 1/1; blank is no call" }
+      vaf:        { type: number, optional: true, doc: "The variant allele fraction, a fraction from 0 to 1" }
+      depth:      { type: number, optional: true, doc: "The read depth at the call" }
+      gene:       { type: text, optional: true, doc: "The gene" }
+  by:        { type: text, default: variant, doc: "Which id leads each row: variant (the samples of one variant) or sample (the variants of one sample)" }
+  depth-floor: { type: number, default: 20, doc: "The read depth below which a call is marked Low depth" }
+  title:     { type: text, default: Calls, doc: "The panel's title" }
+  top:       { type: integer, default: 200, min: 1, max: 5000, doc: "The most calls shown" }
+panels:
+  - id: vct-list
+    kind: table
+    title: arg.title
+    rows: "sort(arg.rows, if(arg.by == 'sample', @.variant_id, @.sample_id), false)"
+    columns:
+      - { label: Lead, bind: "if(arg.by == 'sample', @.sample_id, @.variant_id)" }
+      - { label: Other, bind: "if(arg.by == 'sample', @.variant_id, @.sample_id)" }
+      - { label: Gene, bind: "@.gene" }
+      - { label: Genotype, bind: "switch(@.genotype, '0/1', 'Heterozygous (0/1)', '1/1', 'Homozygous alternate (1/1)', '0/0', 'Homozygous reference (0/0)', '1/0', 'Heterozygous (1/0)', '1|1', 'Homozygous alternate (1|1)', '0|1', 'Heterozygous (0|1)', '1|0', 'Heterozygous (1|0)', if(is_blank(@.genotype), 'No call', @.genotype))" }
+      - { label: Allele fraction, bind: "@.vaf", fmt: pct2 }
+      - { label: Read depth, bind: "@.depth", fmt: amount0 }
+      - { label: State, bind: "if(!is_blank(@.depth) && @.depth < arg.depth-floor, 'Low depth', '')" }
+    search: true
+    limit: arg.top
+    emits: [ { name: open, on: row-click, payload: { sample_id: "@.sample_id", variant_id: "@.variant_id" } } ]
+emits:
+  - { name: open, payload: { sample_id: text, variant_id: text }, doc: "A call was chosen" }

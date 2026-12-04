@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: sample-card
+version: 1
+doc:
+  summary: One sample at a glance - study code, cohort, attributes, variant count and QC state.
+  description: >-
+    Hand over one sample as a record built from your own fields. The card shows the study code as its title, the cohort,
+    the group (such as tumour type), the stage, the age as a band, the sex, the population, the outcome, the cluster, the
+    number of variants and the QC state in words. Never map a name, a date of birth, an address or a record number to it:
+    the card has no field for them. Nothing is computed.
+  category: cohorts
+  tags: [sample, card, cohort, attributes, qc]
+  use-when:
+    - "One sample is the subject of a screen and its study attributes are read together."
+    - "Example question: What do we know about sample S0042?"
+    - "Example question: Show the study attributes and QC state of one sample."
+  avoid-when:
+    - "Many samples are listed: use genomics/sample-table."
+    - "Only the sample's calls are wanted: use genomics/variant-calls-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: sample
+    in-words: "One record for one sample: its study code, and optionally cohort, group, stage, age band, sex, population, outcome, cluster, variant count and QC state. Study codes only; no identity fields."
+    sample-row: { sample_id: S0042, cohort: ONC-1, group: Lung adenocarcinoma, stage: III, age_band: 60-69, outcome: Partial response, cluster: C3, variants: 61, qc_state: Pass }
+  example: { use: genomics/sample-card@1, with: { sample: "{sample_id: $.s.SAMPLE_ID, cohort: $.s.COHORT}" } }
+  see-also: [genomics/sample-table, genomics/variant-calls-table, genomics/mutation-burden-chart, genomics/copy-number-chart]
+  keywords: [sample, specimen, card, cohort, stage, outcome, cluster, qc, attributes, study code]
+params:
+  sample:
+    type: "record{sample_id: text, cohort: text?, group: text?, stage: text?, age_band: text?, sex: text?, population: text?, outcome: text?, cluster: text?, variants: number?, qc_state: text?}"
+    required: true
+    doc: "The sample: sample_id, and optionally cohort, group, stage, age_band, sex, population, outcome, cluster, variants and qc_state"
+  title: { type: text, default: Sample, doc: "The card's title; the study code follows it" }
+panels:
+  - id: sc-card
+    kind: kv
+    title: "${arg.title} ${arg.sample.sample_id}"
+    description: "${coalesce(arg.sample.cohort, 'No cohort given')}"
+    rows: arg.sample
+    columns:
+      - { label: Group, bind: "@.group" }
+      - { label: Stage, bind: "@.stage" }
+      - { label: Age band, bind: "@.age_band" }
+      - { label: Sex, bind: "@.sex" }
+      - { label: Population, bind: "@.population" }
+      - { label: Outcome, bind: "@.outcome" }
+      - { label: Cluster, bind: "@.cluster" }
+      - { label: Variants, bind: "@.variants", fmt: amount0 }
+      - { label: QC state, bind: "@.qc_state" }

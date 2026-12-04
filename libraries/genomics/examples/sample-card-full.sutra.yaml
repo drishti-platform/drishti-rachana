@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: sample-card-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Sample card, every parameter'" }
+data:
+  s: { record: { SAMPLE_ID: S0042, COHORT: ONC-1, GROUP: Lung adenocarcinoma, STAGE: III, AGE_BAND: 60-69, SEX: M, POPULATION: EUR, OUTCOME: Partial response, CLUSTER: C3, VARIANTS: 61, QC_STATE: Pass } }
+panels:
+  - use: genomics/sample-card@1
+    with:
+      sample: "{sample_id: $.s.SAMPLE_ID, cohort: $.s.COHORT, group: $.s.GROUP, stage: $.s.STAGE, age_band: $.s.AGE_BAND, sex: $.s.SEX, population: $.s.POPULATION, outcome: $.s.OUTCOME, cluster: $.s.CLUSTER, variants: $.s.VARIANTS, qc_state: $.s.QC_STATE}"
+      title: "Sample of interest"

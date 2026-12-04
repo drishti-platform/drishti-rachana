@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: population-frequency-bars-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Population frequency bars, every parameter'" }
+data:
+  pop:
+    rows:
+      - { POPULATION: AFR, AF: 0.0004, AC: 8, AN: 20000 }
+      - { POPULATION: AMR, AF: 0.0011, AC: 14, AN: 12800 }
+      - { POPULATION: EAS, AF: 0.0, AC: 0, AN: 9000 }
+      - { POPULATION: EUR, AF: 0.0031, AC: 62, AN: 20000 }
+      - { POPULATION: SAS, AF: 0.0018, AC: null, AN: null }
+panels:
+  - use: genomics/population-frequency-bars@1
+    with:
+      rows: { from: "$.pop", columns: { population: POPULATION, af: AF, allele_count: AC, allele_number: AN } }
+      source: "Synthetic reference panel"
+      title: "HX-004928 by population"
