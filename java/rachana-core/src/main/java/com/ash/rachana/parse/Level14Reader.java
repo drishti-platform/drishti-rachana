@@ -27,9 +27,11 @@ import java.util.regex.Pattern;
 final class Level14Reader {
 
     /** A route's name: a dotted name the host's route table knows ({@code admin.users}). */
+    /** A link's anchor (SPEC 2.11.8): name characters and {@code ${...}} template parts, after an optional {@code #}. */
+    static final Pattern ANCHOR = Pattern.compile("#?(?:[A-Za-z0-9_.:\\-]|\\$\\{[^}]*\\})+");
     static final Pattern ROUTE = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*");
     /** The keys of a route link. */
-    static final Set<String> LINK_KEYS = Ordered.set("route", "args", "target");
+    static final Set<String> LINK_KEYS = Ordered.set("route", "args", "target", "anchor");
     /** The most row actions a table has (SPEC 2.11.10). */
     static final int MAX_ROW_ACTIONS = 6;
     /** The words of an alert's {@code is} (SPEC 2.11.6). */
@@ -251,6 +253,15 @@ final class Level14Reader {
                 return null;
             }
             out.put("target", target.text());
+        }
+        PNode anchor = n.map().get("anchor");
+        if (anchor != null) {                                          // SPEC 2.11.8: a place in the page, a template, written with or without the #
+            if (!anchor.isScalar() || anchor.text() == null || !ANCHOR.matcher(anchor.text()).matches()) {
+                problem("RCH-2136", "a link's anchor is a name (letters, digits, - _ . :) or a template, with or without a leading #, not '"
+                        + (anchor.text() == null ? "" : anchor.text()) + "'", anchor);
+                return null;
+            }
+            out.put("anchor", anchor.text().startsWith("#") ? anchor.text().substring(1) : anchor.text());
         }
         return out;
     }

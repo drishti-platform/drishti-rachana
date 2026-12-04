@@ -103,6 +103,8 @@ public final class SutraWriter {
                 }
                 if (c.link()) {
                     y.append(", link: true");
+                } else if (c.route() != null) {
+                    y.append(", link: ").append(value(c.route()));          // level 1.4: a route link in the cell (SPEC 2.11.8)
                 }
                 opt(y, "sub", c.sub());                                    // level 1.4: the cell's second line
                 y.append(" }\n");

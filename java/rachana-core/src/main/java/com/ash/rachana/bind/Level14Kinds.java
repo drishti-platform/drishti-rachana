@@ -160,7 +160,17 @@ final class Level14Kinds {
                 }
             });
         }
-        return new PanelData.RouteRef(link.get("route") instanceof String r ? r : null, args, link.get("target") instanceof String t ? t : null);
+        String anchor = null;
+        if (link.get("anchor") instanceof String a) {                  // a template (SPEC 2.11.8): rendered over the same context; the host writes the '#'
+            try {
+                String at = Values.text(binder.el().template(a).render(ctx));
+                anchor = at.startsWith("#") ? at.substring(1) : at;
+            } catch (RuntimeException e) {
+                // an anchor that cannot be read here is left out, as an argument is
+            }
+            anchor = anchor == null || anchor.isEmpty() ? null : anchor;
+        }
+        return new PanelData.RouteRef(link.get("route") instanceof String r ? r : null, args, link.get("target") instanceof String t ? t : null, anchor);
     }
 
     private PanelData.RouteRef route(Map<?, ?> link, EvalContext ctx) {

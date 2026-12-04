@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/cell-links
+since: "1.4"
+profile: core
+verified: false
+description: "A route link in a table or ladder cell (SPEC 2.11.8): the column's link as {route, args, target, anchor}, its arguments read with the row, Cell.route as a RouteRef, left out for an empty cell; the anchor of a route link at every site (a template, a leading # dropped) and in a prose address; a painter of contract 1.4 gets the cell without a route. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    docs:
+      - { id: g1, title: Guide, section: measure }
+      - { id: g2, title: "", section: subscriptions }
+cases:
+
+  - id: a-cell-opens-a-route-with-the-rows-arguments
+    kind: sutra
+    source: "SPEC 2.11.8 (a route link in a cell)"
+    sutra: &docs |
+      rachana: 1.4
+      sutra: docs
+      version: 1
+      panels:
+        - id: docs
+          kind: table
+          rows: "$.docs"
+          columns:
+            - { label: Guide, bind: "@.title", link: { route: help.page, args: { id: "@.id" }, anchor: "#${@.section}" }, sub: "in ${@.section}" }
+            - { label: Id, bind: "@.id", link: true }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/rows/0/cells/0: { label: Guide, text: Guide, sub: in measure, route: { route: help.page, args: { id: g1 }, anchor: measure } }
+        /panels/0/data/rows/1/cells/0: { label: Guide, sub: in subscriptions }
+
+  - id: a-ladder-cell-takes-the-same-link
+    kind: sutra
+    source: "SPEC 2.11.8"
+    sutra: |
+      rachana: 1.4
+      sutra: docs
+      version: 1
+      panels:
+        - { id: docs, kind: ladder, rows: "$.docs", columns: [ { label: Guide, bind: "@.title", link: { route: help.page, target: new } } ] }
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0: { label: Guide, text: Guide, route: { route: help.page, target: new } }
+
+  - id: a-painter-of-contract-1-4-gets-the-cell-without-a-route
+    kind: sutra
+    source: "SPEC 2.11.8 (contract 1.4 painter)"
+    given: { painter: "1.4" }
+    sutra: *docs
+    expect:
+      at:
+        /contract: "1.0"
+        /panels/0/data/rows/0/cells/0: { label: Guide, text: Guide }
+
+  - id: an-anchor-on-an-alert-link-and-in-a-prose-address
+    kind: sutra
+    source: "SPEC 2.11.8 (an anchor)"
+    sutra: |
+      rachana: 1.4
+      sutra: docs
+      version: 1
+      panels:
+        - { id: a, kind: alert, is: info, text: See, links: [ { label: Alerts, link: { route: alerts, anchor: measure } } ] }
+        - { id: p, kind: prose, text: "[Reports](route:reports#subscriptions) and [Build](route:build.new?kind=a#examples)" }
+    expect:
+      at:
+        /panels/0/data/links/0: { label: Alerts, link: { route: alerts, anchor: measure } }
+        /panels/1/data/blocks/0/spans/0/route: { route: reports, anchor: subscriptions }
+        /panels/1/data/blocks/0/spans/2/route: { route: build.new, args: { kind: a }, anchor: examples }

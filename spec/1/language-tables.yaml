@@ -13,7 +13,7 @@
 #                     it) and raisedBy ("package.Class" under com.ash.rachana; the levels-1.0 entries are the reference's, as released).
 #                     The exception codes of RachanaCode (SPEC 7) are not Sutra problems and are not listed. ProblemCodesTest fails
 #                     when a code literal of the main sources is neither listed nor one of RachanaCode's.
-#   profileFunctions  the Drishti profile's functions (SPEC 5.11), which the compiler does not implement: name, family, arity, since
+#   profileFunctions  the Drishti profile's functions (SPEC 5.11), which the compiler does not implement: name, family, arity, since; coreSince, when Core defines it from a later level (string_agg, 1.4: from there its entry is Core's)
 reference: {"1.0": "Drishti 2.9.11.i7a"}
 schemaText:
   "1.0":
@@ -186,7 +186,7 @@ profileFunctions:
 - {name: slope, family: aggregates, min: 2, max: 3, since: "1.0"}
 - {name: stderr, family: aggregates, min: 1, max: 2, since: "1.0"}
 - {name: steyx, family: aggregates, min: 2, max: 3, since: "1.0"}
-- {name: string_agg, family: aggregates, min: 2, max: 4, since: "1.0"}
+- {name: string_agg, family: aggregates, min: 2, max: 4, since: "1.0", coreSince: "1.4"}
 - {name: sum_by, family: measures, min: 1, max: 1, since: "1.0"}
 - {name: sum_once, family: aggregates, min: 2, max: 3, since: "1.0"}
 - {name: sumproduct, family: aggregates, min: 2, max: 3, since: "1.0"}

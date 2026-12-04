@@ -483,10 +483,22 @@ public record ViewModel(
      * @param masked the reader may not see the value, and the host says why (contract 1.3): {@code text} holds the plain mask; none when
      *     the value is not masked or the host gave no reason
      * @param sub a second, quieter line under the text (contract 1.5, SPEC 2.11.11), or none
+     * @param route the page of the host the text opens (contract 1.5, SPEC 2.11.8, a column's route link), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
-            Map<String, Object> on, Masked masked, String sub) {
+            Map<String, Object> on, Masked masked, String sub, PanelData.RouteRef route) {
+
+        /** A cell of contract 1.5 before route links in cells: no route. */
+        public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
+                Map<String, Object> on, Masked masked, String sub) {
+            this(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, null);
+        }
+
+        /** This cell opening a page of the host (contract 1.5, SPEC 2.11.8), or none (null). */
+        public Cell withRoute(PanelData.RouteRef next) {
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, next);
+        }
 
         /** A cell of contract 1.4: no second line. */
         public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
@@ -496,7 +508,7 @@ public record ViewModel(
 
         /** This cell with a second line under its text (contract 1.5, SPEC 2.11.11), or none (null or empty). */
         public Cell withSub(String next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, next == null || next.isEmpty() ? null : next);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, next == null || next.isEmpty() ? null : next, route);
         }
 
         /** A cell of contract 1.2: no reason for a mask. */
@@ -515,12 +527,12 @@ public record ViewModel(
 
         /** This cell as a mark (contract 1.2): its place, and what a click on it writes or runs. */
         public Cell withMark(String ev, Map<String, Object> set, Map<String, Object> on) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, route);
         }
 
         /** This cell as a masked value with the host's reason (contract 1.3); the text stays the plain mask. */
         public Cell withMasked(Masked next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next, sub);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next, sub, route);
         }
     }
 

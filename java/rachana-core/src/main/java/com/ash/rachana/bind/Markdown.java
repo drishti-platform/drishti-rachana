@@ -111,6 +111,11 @@ public final class Markdown {
             return null;
         }
         String rest = address.substring("route:".length());
+        int hash = rest.indexOf('#');
+        String anchor = hash < 0 || hash == rest.length() - 1 ? null : rest.substring(hash + 1);   // route:name?a=b#place
+        if (hash >= 0) {
+            rest = rest.substring(0, hash);
+        }
         int q = rest.indexOf('?');
         String name = q < 0 ? rest : rest.substring(0, q);
         if (!dotted(name)) {
@@ -126,7 +131,7 @@ public final class Markdown {
                 args.put(eq < 0 ? pair : pair.substring(0, eq), eq < 0 ? "" : pair.substring(eq + 1));
             }
         }
-        return new PanelData.RouteRef(name, args, null);
+        return new PanelData.RouteRef(name, args, null, anchor);
     }
 
     private static boolean dotted(String name) {

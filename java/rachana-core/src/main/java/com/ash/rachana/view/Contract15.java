@@ -102,7 +102,7 @@ public final class Contract15 {
                 out.add(null);
                 continue;
             }
-            List<ViewModel.Cell> cells = r.cells() == null ? null : r.cells().stream().map(c -> c == null || c.sub() == null ? c : c.withSub(null)).toList();
+            List<ViewModel.Cell> cells = r.cells() == null ? null : r.cells().stream().map(c -> c == null || c.sub() == null && c.route() == null ? c : c.withSub(null).withRoute(null)).toList();
             out.add(new PanelData.Row(cells, r.highlight(), r.path(), r.children() == null ? null : rowsWithoutSub(r.children()), r.pick(), r.crumb(),
                     r.kidsTotal(), r.ev(), r.set(), r.on(), r.actions()));
         }
@@ -142,7 +142,7 @@ public final class Contract15 {
 
     private static boolean sub(List<PanelData.Row> rows) {
         for (PanelData.Row r : rows == null ? List.<PanelData.Row>of() : rows) {
-            if (r != null && (r.cells() != null && r.cells().stream().anyMatch(c -> c != null && c.sub() != null) || sub(r.children()))) {
+            if (r != null && (r.cells() != null && r.cells().stream().anyMatch(c -> c != null && (c.sub() != null || c.route() != null)) || sub(r.children()))) {
                 return true;
             }
         }

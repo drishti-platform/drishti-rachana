@@ -611,6 +611,15 @@
           "type": "string",
           "description": "a second, quieter line under the text (SPEC 2.11.11), rendered; never formatted or toned by a painter (contract 1.5)",
           "x-since": "1.5"
+        },
+        "route": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RouteRef"
+            }
+          ],
+          "description": "the page of the host the text opens, from a column's route link (SPEC 2.11.8); the host builds the address (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "additionalProperties": false,
@@ -6125,6 +6134,10 @@
             "same",
             "new"
           ]
+        },
+        "anchor": {
+          "type": "string",
+          "description": "the place in that page the address ends at, without a #; the host writes the fragment (SPEC 2.11.8)"
         }
       },
       "additionalProperties": false,

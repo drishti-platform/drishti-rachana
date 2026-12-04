@@ -477,9 +477,10 @@ final class SutraBuilder {
             }
             unknownKeys(c.map(), SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13, "column");
             String sub = columnSub(c.map().get("sub"), kind);
+            Map<String, Object> route = columnRoute(c.map().get("link"), kind);
             columns.add(new Column(text(c.map().get("label"), null), requiredText(c.map(), "bind", c),
                     text(c.map().get("fmt"), null), text(c.map().get("tone"), null), bool(c.map().get("total")),
-                    bool(c.map().get("link")), sub));
+                    bool(c.map().get("link")), sub, route));
         }
         Panel body = null;
         if (m.containsKey("body")) {
@@ -991,6 +992,22 @@ final class SutraBuilder {
             level14Reader = new Level14Reader(file, problems);
         }
         return level14Reader;
+    }
+
+    /**
+     * A column's {@code link} written as a route link (SPEC 2.11.8, level 1.4): {@code link: { route, args?, target?, anchor? }} on a table's or
+     * a ladder's column, the text opening that page of the host; null for none ({@code link: true} stays the entity link, and below 1.4 any
+     * other value is as it was).
+     */
+    private Map<String, Object> columnRoute(PNode link, PanelKind kind) {
+        if (link == null || !link.isMap() || !SutraBlocks.atLeast(grammar.level(), "1.4")) {
+            return null;
+        }
+        if (kind != PanelKind.TABLE && kind != PanelKind.LADDER) {
+            problem("RCH-2138", "a route link is the link of a table's or a ladder's cell; a '" + (kind == null ? "?" : kind.id()) + "' column takes none", link);
+            return null;
+        }
+        return l14().routeLink(link);
     }
 
     /** A column's {@code sub} (SPEC 2.11.11): the template of its second line, on a table's or a ladder's column; null for none. */

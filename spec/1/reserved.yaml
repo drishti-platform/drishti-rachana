@@ -33,6 +33,8 @@ defined:
   - { token: "*/", since: "1.1", as: "comments (X14); a stray one is '*/' closes no comment" }
   - { token: "_", since: "1.1", as: "digit separators, between two digits (X14)" }
   - { name: "plural", since: "1.4", as: "plural wording (X32, SPEC 2.11.12): a Core function from level 1.4, still a reserved name below it" }
+  - { name: "string", since: "1.4", as: "a value as text (SPEC 2.11.19): a Core function from level 1.4, still a reserved name below it" }
+  - { name: "join", since: "1.4", as: "a list as one text (SPEC 2.11.19): a Core function from level 1.4, still a reserved name below it" }
 
 tokens:
   - { token: "|>", for: "X11 the pipe", reason: "'|>' is reserved for a later version of Rachana: write the call, f(x, ...)" }

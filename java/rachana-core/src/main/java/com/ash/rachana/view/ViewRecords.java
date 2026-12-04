@@ -516,6 +516,7 @@ final class ViewRecords {
                 ViewJson.put(m, "route", r.route(), Rule.NON_NULL);
                 ViewJson.put(m, "args", r.args(), Rule.NON_EMPTY);
                 ViewJson.put(m, "target", r.target(), Rule.NON_NULL);
+                ViewJson.put(m, "anchor", r.anchor(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Row r -> {
@@ -835,6 +836,7 @@ final class ViewRecords {
                 ViewJson.put(m, "on", r.on(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "masked", r.masked(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "sub", r.sub(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "route", r.route(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.ControlView r -> {
