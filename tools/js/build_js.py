@@ -10,7 +10,7 @@ shipped once because nothing ran it).
 
 Usage: python3 tools/js/build_js.py [--java-home <JDK 21>] [--opt ADVANCED|SIMPLE|FULL] [--no-minify] [--bench] [--json <file>]
        python3 tools/js/build_js.py --check-only     (the check alone, on the bundles in js/packages/rachana/dist)"""
-import argparse, gzip, hashlib, json, os, shutil, subprocess, sys
+import argparse, gzip, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,6 +100,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-minify", action="store_true")
     ap.add_argument("--json", help="also write the sizes and hashes here")
     ap.add_argument("--bench", action="store_true", help="also build rachana.bench.js (the measuring entry) into java/rachana-js/target/js")
+    ap.add_argument("--maven-repo", default=os.environ.get("RACHANA_MAVEN_REPO"), help="Maven local repository (-Dmaven.repo.local); default: $RACHANA_MAVEN_REPO, else a -Dmaven.repo.local in $MAVEN_ARGS / $MAVEN_OPTS")
     ap.add_argument("--check-only", action="store_true", help="no build: run the conformance check on the bundles in js/packages/rachana/dist")
     a = ap.parse_args(argv)
     dist = ROOT / "js" / "packages" / "rachana" / "dist"
@@ -110,6 +111,15 @@ def main(argv=None) -> int:
     out = ROOT / "java" / "rachana-js" / "target" / "js"
     cmd = ["./mvnw", "-q", "-o", "-Pjs", "clean", "package", "-DskipTests", "-pl", "rachana-js", "-am",
            f"-Drachana.js.opt={a.opt}", f"-Drachana.js.minify={'false' if a.no_minify else 'true'}", f"-Drachana.js.bench={'bench' if a.bench else 'none'}"]
+    repo = a.maven_repo
+    if not repo:
+        for var in ("MAVEN_ARGS", "MAVEN_OPTS"):
+            m = re.search(r"-Dmaven\.repo\.local=(\S+)", os.environ.get(var, ""))
+            if m:
+                repo = m.group(1)
+                break
+    if repo:
+        cmd.append(f"-Dmaven.repo.local={repo}")
     subprocess.run(cmd, cwd=ROOT / "java", env=env, check=True)
     report = {}
     for dest in (ROOT / "js" / "packages" / "rachana" / "dist", ROOT / "python" / "src" / "drishti_rachana" / "bundle"):
