@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: counterparty-exposure-table-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Counterparty exposure'" }
+data:
+  cpty:
+    rows:
+      - { CPTY_NAME: Northwind Bank, EXPOSURE: 82000000 }
+      - { CPTY_NAME: Alder Energy, EXPOSURE: 64000000 }
+      - { CPTY_NAME: Birch Capital, EXPOSURE: 51000000 }
+      - { CPTY_NAME: Cedar Insurance, EXPOSURE: 37000000 }
+      - { CPTY_NAME: Delta Utilities, EXPOSURE: 29000000 }
+panels:
+  - use: credit-risk/counterparty-exposure-table@1
+    with:
+      rows: { from: $.cpty, columns: { counterparty: CPTY_NAME, exposure: EXPOSURE } }

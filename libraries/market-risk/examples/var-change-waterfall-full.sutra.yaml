@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-change-waterfall-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'VaR change (full)'" }
+data:
+  drivers:
+    rows:
+      - { DRIVER: New trades, EFFECT: 650000 }
+      - { DRIVER: Matured trades, EFFECT: -420000 }
+      - { DRIVER: Position changes, EFFECT: 310000 }
+      - { DRIVER: Market moves, EFFECT: 1350000 }
+      - { DRIVER: Window roll, EFFECT: -280000 }
+      - { DRIVER: Model change, EFFECT: 0 }
+panels:
+  - use: market-risk/var-change-waterfall@1
+    with:
+      opening: 17900000
+      closing: 19650000
+      rows: { from: $.drivers, columns: { driver: DRIVER, amount: EFFECT } }
+      title: VaR 99% 1d, Friday to Monday
+      from-label: Friday
+      to-label: Monday
+      fmt: signed0

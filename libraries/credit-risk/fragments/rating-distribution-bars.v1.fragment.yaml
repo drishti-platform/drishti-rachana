@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: rating-distribution-bars
+version: 1
+doc:
+  summary: Exposure or count by rating grade in grade order, with the investment-grade share stated.
+  description: >-
+    Give one row per rating grade with its exposure and, when you have it, a count. The grades are drawn in grade order, best
+    first, never in size order, so the shape of the book reads at a glance. The usual external scale (AAA down to D) is known;
+    an internal scale gives an order number per grade. Under the bars, words state the total, the investment-grade share and the
+    sub-investment-grade share, taking investment grade down to the grade named in investment-grade-until.
+  category: quality
+  tags: [rating, grade, distribution, investment-grade, bars]
+  use-when:
+    - "The spread of the book across rating grades is the question. Example question: How is the book spread across rating grades?"
+    - "The reader asks for the investment-grade share. Example question: What share of exposure is investment grade?"
+  avoid-when:
+    - "Movement between grades over a period: use credit-risk/rating-migration-matrix."
+    - "Exposure by sector or country, where size order is right: use credit-risk/exposure-breakdown-bars."
+  data:
+    table: rows
+    in-words: "One row per rating grade: the grade, its exposure and optionally a count and an order number for an internal scale."
+    sample-row: { rating: BBB, exposure: 140000000, count: 18 }
+  example: { use: credit-risk/rating-distribution-bars@1, with: { rows: { from: "$.byGrade", columns: { rating: GRADE, exposure: EXPOSURE } } } }
+  see-also: [credit-risk/rating-migration-matrix, credit-risk/pd-lgd-ead-table, credit-risk/exposure-breakdown-bars, credit-risk/impairment-stage-tiles]
+  keywords: [rating, grade, distribution, investment grade, sub-investment grade, high yield, credit quality, book, spread, ig]
+  aggregates:
+    - { function: sum, of: rows.exposure, in-words: "The total and the two shares add the exposure of the grades" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per rating grade
+    columns:
+      rating:   { type: text,   doc: "The grade, such as A- or an internal grade" }
+      exposure: { type: number, doc: The exposure at the grade }
+      count:    { type: number, optional: true, doc: The number of names at the grade }
+      order:    { type: number, optional: true, doc: "The grade's rank, best first, needed only for an internal scale" }
+  title:                  { type: text, default: Exposure by rating grade, doc: The panel's title }
+  measure:                { type: text, default: exposure, doc: "What the bars show: exposure, or count for the number of names" }
+  investment-grade-until: { type: text, default: BBB-, doc: The lowest grade still counted as investment grade }
+  fmt:                    { type: format, default: compact, doc: How exposure is written }
+panels:
+  - id: bars
+    kind: hbar
+    title: arg.title
+    rows: "map(sort(arg.rows, coalesce(@.order, if(find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)), false), {label: @.rating, value: if(arg.measure == 'count', @.count, @.exposure)})"
+    label: label
+    value: value
+    fmt: "%{fmt}"
+    tone: accent
+  - id: share
+    kind: status
+    title: Investment grade
+    fields:
+      - { label: Total exposure, bind: "sum(arg.rows, 'exposure')", fmt: "%{fmt}" }
+      - { label: Investment grade, bind: "if(sum(arg.rows, 'exposure') > 0, sum(arg.rows[?coalesce(@.order, if(find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) <= if(size(arg.rows[?@.rating == arg.investment-grade-until && !is_blank(@.order)]) > 0, first(arg.rows[?@.rating == arg.investment-grade-until && !is_blank(@.order)]).order, find('|' + arg.investment-grade-until + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'))], 'exposure') / sum(arg.rows, 'exposure'), null)", fmt: pct0 }
+      - { label: Below investment grade, bind: "if(sum(arg.rows, 'exposure') > 0, sum(arg.rows[?coalesce(@.order, if(find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|') > 0, find('|' + @.rating + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'), 999)) > if(size(arg.rows[?@.rating == arg.investment-grade-until && !is_blank(@.order)]) > 0, first(arg.rows[?@.rating == arg.investment-grade-until && !is_blank(@.order)]).order, find('|' + arg.investment-grade-until + '|', '|AAA|AA+|AA|AA-|A+|A|A-|BBB+|BBB|BBB-|BB+|BB|BB-|B+|B|B-|CCC+|CCC|CCC-|CC|C|D|'))], 'exposure') / sum(arg.rows, 'exposure'), null)", fmt: pct0 }

@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: exposure-breakdown-bars
+version: 1
+doc:
+  summary: Exposure by sector, country, rating band or product as ranked bars with each share of the total.
+  description: >-
+    Give one row per group with its exposure and, when you have it, a concentration limit. The groups are ranked largest first;
+    beyond top groups the rest are folded into one Other bar. Each bar is labelled with its share of the total. Under the bars,
+    words state the total, the largest group's share and how many groups are over their concentration limit. Exposure adds up, so
+    the total is the sum of the groups.
+  category: exposure
+  tags: [exposure, concentration, sector, country, bars]
+  use-when:
+    - "Credit exposure is read by one dimension to see where it is concentrated. Example question: Where is our credit exposure concentrated by sector?"
+    - "The reader asks for the largest group. Example question: Which industry is our largest exposure?"
+  avoid-when:
+    - "Two levels (sector and name) in one picture: use finance/concentration-treemap."
+    - "Single names against the large-exposure rule: use regulatory/large-exposure-table."
+  data:
+    table: rows
+    in-words: "One row per group (sector, country, rating band): its name, its exposure and optionally its concentration limit."
+    sample-row: { group: Energy, exposure: 164000000, limit: 200000000 }
+  example: { use: credit-risk/exposure-breakdown-bars@1, with: { rows: { from: "$.bySector", columns: { group: SECTOR, exposure: EXPOSURE } } } }
+  see-also: [finance/concentration-treemap, credit-risk/counterparty-exposure-table, regulatory/large-exposure-table, credit-risk/rating-distribution-bars]
+  keywords: [exposure, concentration, sector, country, industry, breakdown, share, bars, region, product]
+  aggregates:
+    - { function: sum, of: rows.exposure, in-words: "The total adds the exposure of every group; the Other bar adds the folded groups" }
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    doc: One row per group
+    columns:
+      group:    { type: text,   doc: "The group, such as a sector or a country" }
+      exposure: { type: number, doc: The exposure of the group }
+      limit:    { type: number, optional: true, doc: The concentration limit of the group }
+  title:           { type: text, default: Exposure by group, doc: The panel's title }
+  dimension-label: { type: text, default: Sector, doc: "What the groups are, written in the summary line" }
+  top:             { type: integer, default: 12, min: 1, max: 50, doc: The most groups drawn; the rest are folded into Other }
+  show-share:      { type: boolean, default: true, doc: Whether each bar's label states its share of the total }
+  fmt:             { type: format, default: compact, doc: How exposure is written }
+panels:
+  - id: bars
+    kind: hbar
+    title: arg.title
+    rows: "flatten([map(take(sort(arg.rows, @.exposure, true), arg.top), {label: @.group + if(arg.show-share && sum(arg.rows, 'exposure') > 0, ' - ' + fmt(@.exposure / sum(arg.rows, 'exposure'), 'pct0'), ''), value: @.exposure}), if(size(arg.rows) > arg.top, [{label: 'Other' + if(arg.show-share && sum(arg.rows, 'exposure') > 0, ' - ' + fmt(sum(drop(sort(arg.rows, @.exposure, true), arg.top), 'exposure') / sum(arg.rows, 'exposure'), 'pct0'), ''), value: sum(drop(sort(arg.rows, @.exposure, true), arg.top), 'exposure')}], [])])"
+    label: label
+    value: value
+    fmt: "%{fmt}"
+    tone: accent
+  - id: summary
+    kind: status
+    title: Concentration
+    fields:
+      - { label: Total exposure, bind: "sum(arg.rows, 'exposure')", fmt: "%{fmt}" }
+      - { label: Groups, bind: "size(arg.rows)" }
+      - { label: Largest group, bind: "first(sort(arg.rows, @.exposure, true)).group" }
+      - { label: Largest share, bind: "if(sum(arg.rows, 'exposure') > 0, first(sort(arg.rows, @.exposure, true)).exposure / sum(arg.rows, 'exposure'), null)", fmt: pct0 }
+      - { label: Over concentration limit, bind: "if(size(arg.rows[?!is_blank(@.limit)]) == 0, 'No limits given', size(arg.rows[?!is_blank(@.limit) && @.exposure > @.limit]))" }

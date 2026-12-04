@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: var-breakdown-bars
+version: 1
+doc:
+  summary: A risk measure by desk or book, each against its own limit, fullest first, with the diversification benefit.
+  description: >-
+    Give one row per group with its measure and, when you have it, its limit and the previous value. Groups are listed fullest
+    first by share of limit, each with a bar, the change and the word Within, Warning or Breach. The measure of a group does not
+    add up to the measure of the whole: give the diversified total as total and the fragment states the sum of the parts, the
+    total and the diversification benefit beside them, never as a total of its own.
+  category: measures
+  tags: [var, breakdown, desk, limits, diversification]
+  use-when:
+    - "A risk measure is read by desk, book or asset class against each one's limit. Example question: Which desks carry the most VaR and how close is each to its limit?"
+    - "The reader asks what diversification is worth. Example question: What is our diversification benefit?"
+  avoid-when:
+    - "More than two levels of hierarchy: use finance/risk-hierarchy-tree."
+    - "Only the top contributors to one portfolio's VaR by position: use finance/var-contributors."
+  data:
+    table: rows
+    in-words: "One row per group: its name, its measure, optionally its limit and the previous value."
+    sample-row: { group: Rates, var: 8200000, limit: 10000000, previous: 7800000 }
+  example: { use: market-risk/var-breakdown-bars@1, with: { rows: { from: "$.byDesk", columns: { group: DESK, var: VAR_99 } } } }
+  see-also: [finance/risk-hierarchy-tree, finance/var-contributors, finance/var-tiles, market-risk/var-trend-chart, market-risk/risk-measures-tiles]
+  keywords: [var, by desk, breakdown, limits, usage, diversification, desks, asset class, book, headroom]
+  aggregates: []
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per group
+    columns:
+      group:    { type: text,   doc: "The group's name, such as a desk" }
+      var:      { type: number, doc: The measure for the group }
+      limit:    { type: number, optional: true, doc: The group's limit; none shows no bar }
+      previous: { type: number, optional: true, doc: The measure at the reference date; none shows no change }
+  total:       { type: number, optional: true, doc: "The diversified measure of the whole, from your risk engine; none states no diversification benefit" }
+  title:       { type: text, default: Risk by group, doc: The panel's title }
+  group-label: { type: text, default: Desk, doc: Heading of the group column }
+  warn-at:     { type: number, default: 0.8, min: 0, max: 1, doc: The share of the limit from which a group reads Warning }
+  fmt:         { type: format, default: compact, doc: How the measure and the limit are written }
+  change-fmt:  { type: format, default: signed0, doc: How the change is written }
+panels:
+  - id: groups
+    kind: grid
+    title: arg.title
+    rows: "map(sort(arg.rows, if(@.limit > 0, @.var / @.limit, -1), true), {group: @.group, var: @.var, limit: @.limit, change: if(is_blank(@.previous), null, @.var - @.previous), share: if(@.limit > 0, @.var / @.limit, null), state: if(is_blank(@.limit) || @.limit <= 0, '', if(@.var > @.limit, 'Breach', if(@.var >= arg.warn-at * @.limit, 'Warning', 'Within')))})"
+    rowKey: group
+    search: false
+    bars: [share]
+    columns:
+      - { label: arg.group-label, bind: "@.group" }
+      - { label: Measure, bind: "@.var", fmt: "%{fmt}" }
+      - { label: Limit, bind: "@.limit", fmt: "%{fmt}" }
+      - { label: Share of limit, bind: "@.share", fmt: pct0 }
+      - { label: Change, bind: "@.change", fmt: "%{change-fmt}", tone: sign }
+      - { label: State, bind: "@.state", tone: status }
+  - id: diversification
+    kind: status
+    when: "!is_blank(arg.total) && arg.total > 0"
+    title: Diversification
+    fields:
+      - { label: Sum of the parts, bind: "sum(arg.rows, 'var')", fmt: "%{fmt}" }
+      - { label: Diversified total, bind: "arg.total", fmt: "%{fmt}" }
+      - { label: Diversification benefit, bind: "sum(arg.rows, 'var') - arg.total", fmt: "%{fmt}" }
+      - { label: Benefit as a share of the parts, bind: "if(sum(arg.rows, 'var') > 0, (sum(arg.rows, 'var') - arg.total) / sum(arg.rows, 'var'), null)", fmt: pct2 }

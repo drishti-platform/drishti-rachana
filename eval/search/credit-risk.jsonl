@@ -1,0 +1,16 @@
+{"question": "Who are our top twenty counterparties by exposure and who is near limit?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/counterparty-exposure-table"}
+{"question": "Which counterparties are near their credit limit?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/counterparty-exposure-table"}
+{"question": "Largest net exposures after collateral", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/counterparty-exposure-table"}
+{"question": "Where is our credit exposure concentrated by sector?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/exposure-breakdown-bars"}
+{"question": "Exposure by country", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/exposure-breakdown-bars"}
+{"question": "Which industry is our largest exposure?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/exposure-breakdown-bars"}
+{"question": "How is the book spread across rating grades?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/rating-distribution-bars"}
+{"question": "What share of exposure is investment grade?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/rating-distribution-bars"}
+{"question": "Show PD, LGD, EAD and expected loss by segment.", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/pd-lgd-ead-table"}
+{"question": "Which obligors have the highest PD?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/pd-lgd-ead-table"}
+{"question": "Where is the expected loss?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/pd-lgd-ead-table"}
+{"question": "How much of the loan book is in stage 2 and what is the coverage?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
+{"question": "What is the stage 3 coverage ratio?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
+{"question": "Loans by impairment stage", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/impairment-stage-tiles"}
+{"question": "How does exposure to this counterparty evolve over the life of the trades?", "libraries": ["core", "finance", "credit-risk"], "expected": "finance/exposure-profile", "rank": 1}
+{"question": "Show the variant consequences for BRCA1", "libraries": ["core", "finance", "credit-risk", "market-risk"], "expected": null}

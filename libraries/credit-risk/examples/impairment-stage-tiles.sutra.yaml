@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: impairment-stage-tiles-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Impairment stages'" }
+data:
+  stages:
+    rows:
+      - { STAGE: Stage 1, EXPOSURE: 1480000000, ECL: 4400000 }
+      - { STAGE: Stage 2, EXPOSURE: 180000000, ECL: 5400000 }
+      - { STAGE: Stage 3, EXPOSURE: 42000000, ECL: 21000000 }
+panels:
+  - use: credit-risk/impairment-stage-tiles@1
+    with:
+      rows: { from: $.stages, columns: { stage: STAGE, exposure: EXPOSURE, allowance: ECL } }

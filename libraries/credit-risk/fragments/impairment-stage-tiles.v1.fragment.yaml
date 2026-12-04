@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: impairment-stage-tiles
+version: 1
+doc:
+  summary: Exposure and loss allowance by impairment stage as tiles, with each stage's share and coverage ratio.
+  description: >-
+    Give one row per impairment stage with its exposure and its loss allowance, and optionally last period's exposure. Each stage
+    is a tile showing its exposure, the change on the period and, in words, its share of the book and its coverage (allowance as
+    a share of exposure). Under the tiles, words state the total exposure, the total allowance and the overall coverage. The
+    stages are shown in the order given, up to four. Allowance and exposure are amounts and add up; the coverage is computed here.
+  category: provisions
+  tags: [impairment, stage, ecl, ifrs9, coverage, provisions]
+  use-when:
+    - "The split of the loan book by impairment stage and the cover of each stage is the question. Example question: How much of the loan book is in stage 2 and what is the coverage?"
+    - "A stage 3 coverage ratio is wanted next to the exposure. Example question: What is the stage 3 coverage ratio?"
+  avoid-when:
+    - "Why the allowance moved over the period: use credit-risk/ecl-movement-waterfall."
+    - "The non-performing ratio through time: use credit-risk/npl-trend-chart."
+  data:
+    table: rows
+    in-words: "One row per impairment stage: the stage, its exposure, its allowance and optionally last period's exposure."
+    sample-row: { stage: Stage 2, exposure: 180000000, allowance: 5400000, previous_exposure: 150000000 }
+  example: { use: credit-risk/impairment-stage-tiles@1, with: { rows: { from: "$.stages", columns: { stage: STAGE, exposure: EXPOSURE, allowance: ECL } } } }
+  see-also: [credit-risk/ecl-movement-waterfall, credit-risk/npl-trend-chart, credit-risk/watchlist-table, credit-risk/pd-lgd-ead-table]
+  keywords: [impairment, stage 1, stage 2, stage 3, ifrs 9, ecl, allowance, provision, coverage, loan book, cecl]
+  aggregates:
+    - { function: sum, of: rows.exposure, in-words: "The total adds the exposure of every stage" }
+    - { function: sum, of: rows.allowance, in-words: "The total adds the allowance of every stage" }
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per impairment stage, in the order to show them
+    columns:
+      stage:             { type: text,   doc: "The stage, such as Stage 1 or Stage 2" }
+      exposure:          { type: number, doc: The exposure in the stage }
+      allowance:         { type: number, doc: The loss allowance held for the stage }
+      previous_exposure: { type: number, optional: true, doc: "The stage's exposure at the previous period; none shows no change" }
+  standard-label: { type: text, default: IFRS 9, doc: "The standard the stages follow, written in the summary; pass your own grouping for another standard" }
+  fmt:            { type: format, default: compact, doc: How amounts are written }
+panels:
+  - id: s0
+    kind: metric
+    when: "size(arg.rows) > 0"
+    title: "${arg.rows[0].stage}"
+    value: "arg.rows[0].exposure"
+    fmt: "%{fmt}"
+    tone: accent
+    delta: "if(is_blank(arg.rows[0].previous_exposure), null, arg.rows[0].exposure - arg.rows[0].previous_exposure)"
+    deltaFmt: signed0
+    deltaTone: accent
+    caption: "${if(sum(arg.rows, 'exposure') > 0, fmt(arg.rows[0].exposure / sum(arg.rows, 'exposure'), 'pct0'), '-')} of exposure - allowance ${fmt(arg.rows[0].allowance, 'compact')} - coverage ${if(arg.rows[0].exposure > 0, fmt(arg.rows[0].allowance / arg.rows[0].exposure, 'pct2'), '-')}"
+  - id: s1
+    kind: metric
+    when: "size(arg.rows) > 1"
+    title: "${arg.rows[1].stage}"
+    value: "arg.rows[1].exposure"
+    fmt: "%{fmt}"
+    tone: accent
+    delta: "if(is_blank(arg.rows[1].previous_exposure), null, arg.rows[1].exposure - arg.rows[1].previous_exposure)"
+    deltaFmt: signed0
+    deltaTone: accent
+    caption: "${if(sum(arg.rows, 'exposure') > 0, fmt(arg.rows[1].exposure / sum(arg.rows, 'exposure'), 'pct0'), '-')} of exposure - allowance ${fmt(arg.rows[1].allowance, 'compact')} - coverage ${if(arg.rows[1].exposure > 0, fmt(arg.rows[1].allowance / arg.rows[1].exposure, 'pct2'), '-')}"
+  - id: s2
+    kind: metric
+    when: "size(arg.rows) > 2"
+    title: "${arg.rows[2].stage}"
+    value: "arg.rows[2].exposure"
+    fmt: "%{fmt}"
+    tone: accent
+    delta: "if(is_blank(arg.rows[2].previous_exposure), null, arg.rows[2].exposure - arg.rows[2].previous_exposure)"
+    deltaFmt: signed0
+    deltaTone: accent
+    caption: "${if(sum(arg.rows, 'exposure') > 0, fmt(arg.rows[2].exposure / sum(arg.rows, 'exposure'), 'pct0'), '-')} of exposure - allowance ${fmt(arg.rows[2].allowance, 'compact')} - coverage ${if(arg.rows[2].exposure > 0, fmt(arg.rows[2].allowance / arg.rows[2].exposure, 'pct2'), '-')}"
+  - id: s3
+    kind: metric
+    when: "size(arg.rows) > 3"
+    title: "${arg.rows[3].stage}"
+    value: "arg.rows[3].exposure"
+    fmt: "%{fmt}"
+    tone: accent
+    delta: "if(is_blank(arg.rows[3].previous_exposure), null, arg.rows[3].exposure - arg.rows[3].previous_exposure)"
+    deltaFmt: signed0
+    deltaTone: accent
+    caption: "${if(sum(arg.rows, 'exposure') > 0, fmt(arg.rows[3].exposure / sum(arg.rows, 'exposure'), 'pct0'), '-')} of exposure - allowance ${fmt(arg.rows[3].allowance, 'compact')} - coverage ${if(arg.rows[3].exposure > 0, fmt(arg.rows[3].allowance / arg.rows[3].exposure, 'pct2'), '-')}"
+  - id: total
+    kind: status
+    title: "${arg.standard-label} summary"
+    fields:
+      - { label: Total exposure, bind: "sum(arg.rows, 'exposure')", fmt: "%{fmt}" }
+      - { label: Total allowance, bind: "sum(arg.rows, 'allowance')", fmt: "%{fmt}" }
+      - { label: Overall coverage, bind: "if(sum(arg.rows, 'exposure') > 0, sum(arg.rows, 'allowance') / sum(arg.rows, 'exposure'), null)", fmt: pct2 }

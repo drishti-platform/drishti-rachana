@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: exposure-breakdown-bars-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Exposure by sector'" }
+data:
+  bySector:
+    rows:
+      - { SECTOR: Banks, EXPOSURE: 182000000 }
+      - { SECTOR: Energy, EXPOSURE: 164000000 }
+      - { SECTOR: Insurance, EXPOSURE: 91000000 }
+      - { SECTOR: Utilities, EXPOSURE: 77000000 }
+      - { SECTOR: Materials, EXPOSURE: 43000000 }
+panels:
+  - use: credit-risk/exposure-breakdown-bars@1
+    with:
+      rows: { from: $.bySector, columns: { group: SECTOR, exposure: EXPOSURE } }

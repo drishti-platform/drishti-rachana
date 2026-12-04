@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-trend-chart-full-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'VaR trend (full)'" }
+data:
+  series:
+    rows:
+      - { AS_OF: "2026-11-16", VAR_99: 21800000, ES_975: 27900000, LIM: 25000000 }
+      - { AS_OF: "2026-11-17", VAR_99: 22400000, ES_975: 28600000, LIM: 25000000 }
+      - { AS_OF: "2026-11-18", VAR_99: 23100000, ES_975: 29500000, LIM: 25000000 }
+      - { AS_OF: "2026-11-19", VAR_99: 24200000, ES_975: 30900000, LIM: 25000000 }
+      - { AS_OF: "2026-11-20", VAR_99: 25600000, ES_975: 32500000, LIM: 25000000 }
+      - { AS_OF: "2026-11-23", VAR_99: 26100000, ES_975: 33100000, LIM: 25000000 }
+      - { AS_OF: "2026-11-24", VAR_99: 24800000, ES_975: 31400000, LIM: 25000000 }
+      - { AS_OF: "2026-11-25", VAR_99: 23900000, ES_975: 30300000, LIM: 25000000 }
+      - { AS_OF: "2026-11-26", VAR_99: 22700000, ES_975: 29000000, LIM: 25000000 }
+      - { AS_OF: "2026-11-27", VAR_99: 21500000, ES_975: 27600000, LIM: 25000000 }
+panels:
+  - use: market-risk/var-trend-chart@1
+    with:
+      rows: { from: $.series, columns: { date: AS_OF, var: VAR_99, es: ES_975, limit: LIM } }
+      title: Rates VaR 99% 1d against its limit
+      window: last 10 business days
+      warn-at: 0.9
+      fmt: compact

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-change-waterfall-example
+version: 1
+libraries: [market-risk@1]
+title: { id: "'VaR change'" }
+data:
+  drivers:
+    rows:
+      - { DRIVER: New trades, EFFECT: 650000 }
+      - { DRIVER: Matured trades, EFFECT: -420000 }
+      - { DRIVER: Market moves, EFFECT: 1350000 }
+panels:
+  - use: market-risk/var-change-waterfall@1
+    with:
+      opening: 17900000
+      rows: { from: $.drivers, columns: { driver: DRIVER, amount: EFFECT } }
