@@ -3,8 +3,8 @@
 library: credit-risk
 version: 1.0.0
 summary: Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
-fragments: 5
-language: "1.3"
+fragments: 6
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
 
-5 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+6 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Exposure and concentration
 
@@ -93,4 +93,19 @@ Exposure and loss allowance by impairment stage as tiles, with each stage's shar
 | `fmt` | format | default 'compact'. How amounts are written |
 
 Example: `examples/impairment-stage-tiles.sutra.yaml`.
+
+### `credit-risk/watchlist-table@1`
+
+Names under closer watch with reason, status, exposure, rating direction and next review; overdue reviews first.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `rows` | table(name, reason, since, exposure, rating, direction, next_review, owner, status) | required. One row per name on the watch list |
+| `title` | text | default 'Watch list'. The panel's title |
+| `as-of` | text | default ''. The date reviews are measured against, as 2026-12-03; none marks no review overdue |
+| `fmt` | format | default 'compact'. How exposure is written |
+
+Events: `open`
+
+Example: `examples/watchlist-table.sutra.yaml`.
 

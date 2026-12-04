@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: watchlist-table-example
+version: 1
+libraries: [credit-risk@1]
+title: { id: "'Watch list'" }
+data:
+  watch:
+    rows:
+      - { NAME: Alder Energy, REASON: Covenant headroom below 10%, SINCE: "2026-09-14", EXPOSURE: 64000000 }
+      - { NAME: Elm Metals, REASON: Two missed payments, SINCE: "2026-10-02", EXPOSURE: 21000000 }
+      - { NAME: Fir Retail, REASON: Sector downturn, SINCE: "2026-11-05", EXPOSURE: 18000000 }
+panels:
+  - use: credit-risk/watchlist-table@1
+    with:
+      rows: { from: $.watch, columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE } }

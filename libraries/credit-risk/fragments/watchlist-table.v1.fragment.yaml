@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: watchlist-table
+version: 1
+doc:
+  summary: Names under closer watch with reason, status, exposure, rating direction and next review; overdue reviews first.
+  description: >-
+    Give one row per name on the watch list with the reason it is there, since when, its exposure and, when you have them, rating
+    and its direction, the next review date, owner and status. The reason is the second line under the name and the status is a
+    chip with its words. Give as-of and every review dated before it reads Warning: overdue and is listed first; the others follow by
+    review date. Exposure is totalled; nothing else is. A click on a row raises open with the name.
+  category: provisions
+  tags: [watchlist, review, early-warning, special-mention, status]
+  use-when:
+    - "The names under watch and the date each is next reviewed are read together. Example question: Which names are on the watch list and when is each reviewed?"
+    - "Overdue credit reviews are chased. Example question: Which credit reviews are overdue?"
+  avoid-when:
+    - "All counterparties ranked by exposure: use credit-risk/counterparty-exposure-table."
+    - "Early-warning indicators with thresholds: use liquidity/early-warning-table."
+  data:
+    table: rows
+    in-words: "One row per name on watch: name, reason, since, exposure, optionally rating, direction, next review, owner and status."
+    sample-row: { name: Alder Energy, reason: Covenant headroom below 10%, since: "2026-09-14", exposure: 64000000, rating: BBB, direction: down, next_review: "2026-12-15", owner: A. Rao, status: Watch }
+  example: { use: credit-risk/watchlist-table@1, with: { rows: { from: "$.watch", columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE } } } }
+  see-also: [finance/counterparty-card, credit-risk/counterparty-exposure-table, credit-risk/impairment-stage-tiles, core/exceptions-list]
+  keywords: [watch list, watchlist, special mention, review due, overdue review, early warning, under review, downgrade watch, credit review]
+  aggregates:
+    - { function: sum, of: rows.exposure, in-words: "The total row adds the exposure of every name on watch" }
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: optional
+    doc: One row per name on the watch list
+    columns:
+      name:        { type: text,   doc: The name on watch }
+      reason:      { type: text,   doc: Why it is on the list; shown as the second line }
+      since:       { type: date,   doc: The day it was put on the list }
+      exposure:    { type: number, doc: The exposure to the name }
+      rating:      { type: text,   optional: true, doc: The current rating }
+      direction:   { type: text,   optional: true, doc: "The rating direction: up, down or stable" }
+      next_review: { type: date,   optional: true, doc: The date of the next review }
+      owner:       { type: text,   optional: true, doc: Who owns the review }
+      status:      { type: text,   optional: true, doc: "The watch status, such as Watch or Special mention" }
+  title: { type: text, default: Watch list, doc: The panel's title }
+  as-of: { type: text, default: "", doc: "The date reviews are measured against, as 2026-12-03; none marks no review overdue" }
+  fmt:   { type: format, default: compact, doc: How exposure is written }
+emits:
+  - { name: open, payload: { name: text }, doc: A name was chosen }
+panels:
+  - id: list
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, if(arg.as-of != '' && !is_blank(@.next_review) && @.next_review < arg.as-of, 0, 1), false, if(is_blank(@.next_review), '9999-12-31', @.next_review), false), {name: @.name, reason: @.reason, since: @.since, exposure: @.exposure, rating: @.rating, direction: @.direction, next_review: @.next_review, owner: @.owner, status: @.status, review: if(is_blank(@.next_review), '', if(arg.as-of != '' && @.next_review < arg.as-of, 'Warning: overdue', 'On schedule'))})"
+    search: true
+    columns:
+      - { label: Name, bind: "@.name", sub: "${@.reason}" }
+      - { label: Status, bind: "@.status", tone: status }
+      - { label: Since, bind: "@.since", fmt: date }
+      - { label: Exposure, bind: "@.exposure", fmt: "%{fmt}", total: true }
+      - { label: Rating, bind: "@.rating" }
+      - { label: Direction, bind: "@.direction" }
+      - { label: Next review, bind: "@.next_review", fmt: date }
+      - { label: Review, bind: "@.review", tone: status }
+      - { label: Owner, bind: "@.owner" }
+    emits: [ { name: open, on: row-click, payload: { name: "@.name" } } ]
