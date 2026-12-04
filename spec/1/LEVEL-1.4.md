@@ -1,0 +1,336 @@
+<!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
+# The Rachana specification, `rachana: 1`: language level 1.4
+
+**Normative.** This file is part of [the Rachana specification](SPEC.md): sections 2.11 and 2.12 of its document model, kept in a
+file of their own so that each file stays readable. Every convention, section number and code of SPEC.md holds here; a reference
+such as "2.8 item 6" or "Translation 3.18" names a section of SPEC.md, and "2.11.x" a section of this file. What each construct
+writes is ViewModel contract 1.5 ([SPEC.md, Contract 1.5](SPEC.md#contract-15-planned)).
+
+### 2.11 Level 1.4: pages, arguments, nesting, documents, overlays, pictures
+
+Level 1.4 lets a Sutra say everything a whole page says, not only its panels. Every name of this section has `since: 1.4`: in a Sutra
+that declares a lower level it is `RCH-2008` with the usual words ("'page' needs Rachana 1.4; this Sutra is written for 1.3 (declare
+rachana: 1.4 or later at its top)", 2.1 rule 4), and at a host below 1.4 it is not offered. **Nothing here changes a Sutra of level
+1.0 to 1.3**: the same text gives the same ViewModel, byte for byte (7.2 rule 2). What each construct writes is ViewModel contract 1.5
+([Contract 1.5](SPEC.md#contract-15-planned)). The codes `RCH-2130`..`2138` are new (6.2); every other code named here keeps its meaning.
+
+**The split that every item keeps.** A page's chrome (top bar, menus, rail, section tabs, footer, account) is the **host's**: the host
+builds it per reader and its shell draws it. A Sutra never describes chrome; with `page:` it only **asks**. The server computes and
+decides, the painter draws, the host owns navigation and addresses.
+
+#### 2.11.1 `args:` (page arguments) [planned]
+
+**Grammar.** A top-level mapping id → `{type, default?, required?, options?, min?, max?, label?, missing?, doc?}`, at most 16. An id is
+written as a state id is (2.8 item 1). `type` is `text`, `integer`, `number`, `boolean`, `date` or `list` (a list of text). `default`
+is a literal of the type; `required: true` says the page cannot be shown without the value (never together with `default`); `options`
+(a `text` or `list` only) is the closed list of values; `min` and `max` bound an `integer`, `number` or `date`; `label` names the
+argument to a reader (default: the id); `missing` is a template, the words shown when a required value is not given.
+
+**Reading.** In a Sutra that declares `args:`, `args.<id>` in any expression is the value (a field named `args` is then read as
+`$.args` or `@.args`, as for `state`, 2.8 item 2); a `let` may read it, a function's body and a typed fragment may not. An argument is
+given by the request and never written by the Sutra: no effect sets one. A page changes its own arguments only through a link (2.11.8).
+
+**The bind.** A request carries the values as `args.<id>=<text>` (a list's items joined by commas); the host keeps them in the address
+under names of its own choosing. A value that does not fit the type, the bounds or `options` is treated as not given. Not given: the
+`default` stands; without one the value is empty; for a `required` argument the page is not built: no `data:` entry is read, `strip`
+and `panels` are `[]`, and the view carries the whole-page state `needs-args` (2.11.6).
+
+**Compile result.** `ViewModel.args`: `[ArgView {id, value, given, reads}]` in declared order: `value` in the argument's type (`null`
+when empty), `given` `true` when the request's value was taken, `reads` as `StateView.reads`.
+
+**Errors.** `RCH-2131`: a declaration that cannot stand: an unknown `type`, a `default`, `options` entry, `min` or `max` that is not a
+literal of the type, `required` with `default`, `options` on a type that takes none, more than 16. `RCH-2024`: an id named like a
+control, a state value, a `let` or a `data:` entry. `RCH-2101`: `args.<id>` for an id the Sutra does not declare (the message names
+those it declares), or read in a function's body. `RCH-2117`: read in a typed fragment. `RCH-2130`: `args:` in a fragment, a block or
+a library file.
+
+```yaml
+rachana: 1.4
+sutra: order-search
+args:
+  q:    { type: text, doc: "the words searched" }
+  kind: { type: text, required: true, options: [buy, sell], label: Side, missing: "Choose a side to list its orders" }
+  page: { type: integer, default: 1, min: 1 }
+data:
+  orders: { table: orders, where: "@.side == args.kind" }
+panels:
+  - { id: found, kind: table, rows: "$.orders[?contains(@.name, args.q ?? '')]", columns: [ { label: Order, bind: "@.name" } ] }
+```
+
+#### 2.11.2 `page:` (what a page asks of its chrome) [planned]
+
+**Grammar.** A top-level mapping; every key is optional:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `title` | template | the page's name in the host's chrome and the browser; default: the text of the Sutra's `title` |
+| `breadcrumb` | list (≤ 8) of `{label, link?, icon?, when?}` | the trail, outermost first; `label` a template, `link` a route link (2.11.8); the last entry is the page itself |
+| `section` | dotted name (`admin.users`) | which entry of the host's navigation is current; the host owns the names |
+| `notices` | list (≤ 8) of `{id, text, tone?, icon?, when?, dismiss?}` | banners above the body: `text` a template, `tone` `muted` (default), `ok`, `warn`, `bad` or `accent`, `dismiss: true` lets the reader close it |
+| `tools` | list (≤ 12) | the head tools: each an action of 2.8 item 6 (`{id?, label, icon?, tone?, confirm?, requires?, when?, do}`), or a menu `{id?, label, icon?, when?, menu: [actions]}` (≤ 12 actions, no menu inside a menu) |
+| `chrome` | `full` (default), `bare`, `embed`, `print` | the chrome mode asked for |
+
+Templates and `when` are read over the screen (the record, controls, state, arguments, lets), with no row; an entry whose `when` is
+false, masked or failing is left out. **Chrome modes.** `full`: all of the host's chrome. `bare`: the page alone under the host's theme
+(sign-in, a state page): no navigation, no head tools, no breadcrumb. `embed`: `bare` inside another application: links and host
+actions are handed to the embedding host. `print`: `bare` laid out for paper: no controls, actions, overlays or live subscriptions, and
+folded panels are open. A Sutra asks; **the request decides**: a host that opens the view embedded or for print builds it in that mode
+whatever the Sutra asked, and the view carries the mode actually built.
+
+**Compile result.** `ViewModel.page`: `PageView {title, breadcrumb?: [Crumb {label, link?, icon?}], section?, notices?: [Notice],
+tools?: [ActionView], chrome}`, every text rendered, every action as a panel's (`ActionView`, with `icon` and `menu` added). The host's
+shell reads `page`; a painter with no shell, an embedded view, a streamed fragment and a generated answer ignore it and lose nothing
+of the body. `page` never carries a menu, a brand, a user or a role: those are the host's shell model, not this contract.
+
+**Errors.** `RCH-2130`: `page:` in a fragment, a block or a library file (a page is asked for by a screen only). `RCH-2011` an unknown
+key; `RCH-2012` more entries than allowed, a menu inside a menu, `set: <control>` in a tool; `RCH-2020` a `section` that is not a
+dotted name; `RCH-2024` a notice or tool id written twice; `RCH-2029` a `chrome` or `tone` word outside its list; `RCH-2135` an icon
+(2.11.7); `RCH-2136` a link (2.11.8).
+
+```yaml
+page:
+  title: "Users - ${count($.users)}"
+  section: admin.users
+  breadcrumb: [ { label: Admin, link: { route: admin.home } }, { label: Users } ]
+  notices: [ { id: default-password, tone: warn, text: "The default password is still set", when: "$.site.defaultPassword" } ]
+  tools:
+    - { id: new, label: New user, icon: plus, requires: admin.users.write, do: [ { open: new-user } ] }
+    - { id: export, label: Export, icon: download, menu: [ { label: CSV, do: [ { host: export.csv } ] } ] }
+```
+
+#### 2.11.3 `group` with `each` (nesting and repetition) [planned]
+
+**Grammar.** A panel kind. Requires `panels` (a list of panels and `{use: …}` entries). Accepts `each` (an expression giving a list),
+`groupTitle` (a template), `layout` (`stack`, the default; `columns`; `grid`: the inner panels' `span` over 12 columns), `limit`
+(1..200, default 50) and `empty`. Without `each` it is one group: its panels, nested. With `each` it is written once and bound **once
+per element**, in the list's order: `@` is the element, `#index` its place in the data, `^` what the element is in (in a group inside
+a group, the outer element; 4.3). The panel's `where` filters the elements (R-ROWS). An inner panel's `when` and templates read `@`.
+A group may hold groups, **four deep** at most; it may hold `tabs`; it is not written inside a tab. Inner ids are unique in the Sutra as
+every id is. Inside a group with `each`, `on:`, `emits`, `actions`, `row-actions`, `requires` and a `live` panel are `RCH-2023` at this level, as
+inside a tab; a group without `each` restricts nothing.
+
+**Compile result.** `PanelView.data`: `Group {layout, groups: [GroupItem {title?, panels: [PanelView]}], more}`. Without `each`:
+one item, the panels with their ids as written. With `each`: one item per element kept, up to `limit`; `more` counts the elements left
+out; the id of an inner panel is `<id>/<n>`, `n` the element's index in the data (`legs/2`; nested `flows/2/0`, outermost first), and
+a dataset an inner panel names takes the same suffix, so every panel and dataset of a view still has one id. An inner panel is bound
+as any panel is (3.0), its states its own (Translation 4). A view holds at most 500 panels made by groups: beyond that the outermost
+group that passes the limit is in the state `error`. `empty`: no item, or every inner panel of every item empty.
+
+**Errors.** `RCH-2022` no `panels`; `RCH-2133`: a group more than four deep (fragments expanded), or written inside a tab; `RCH-2023`
+the keys refused inside `each`; `RCH-2029` a `limit` or `layout` outside its values.
+
+```yaml
+- id: by-desk
+  kind: group
+  each: "$.desks"
+  groupTitle: "${@.name}"
+  layout: grid
+  panels:
+    - { id: desk-pnl, kind: metric, span: 4, value: "@.pnl", fmt: signed0, tone: sign }
+    - { id: desk-books, kind: table, span: 8, rows: "@.books", columns: [ { label: Book, bind: "@.code" } ] }
+```
+
+#### 2.11.4 `prose` (a document) [planned]
+
+**Grammar.** A panel kind. Requires `text` (a template whose result is Markdown). Accepts `toc` (`true`: a contents list of the
+headings) and `level` (1..4, default 2: the heading level a `#` is drawn at). `markdown` (2.3) is unchanged: plain text.
+
+**The server parses, the painter draws blocks, and no HTML ever travels.** The Markdown read is CommonMark's headings, paragraphs,
+emphasis, strong, strike-through, code spans, fenced and indented code (with its language word), block quotes, ordered and unordered
+lists (four deep), tables with column alignment, thematic breaks, hard line breaks, links and images. **Raw HTML is never passed on**:
+a tag, a comment or an entity that would make one is carried as the characters written, to be drawn as text. A link's address is
+`http:`, `https:` or `mailto:`, an anchor of the same document (`#heading`), or a route (`route:<name>?<arg>=<value>`, 2.11.8); with
+any other scheme the link is dropped and its words stay. An image's source is a handle (2.11.7), never an address; an image the host
+does not resolve becomes its alternative text.
+
+**Compile result.** `PanelView.data`: `Prose {blocks: [Block], toc?: [{level, text, anchor}], more}`. A `Block` has `is` and the
+fields of its kind: `heading {level, anchor, spans}`, `para {spans}`, `list {ordered, start?, items: [[Block]]}`, `code {lang?,
+text}`, `quote {blocks}`, `table {columns: [{spans, align?}], rows: [[[Span]]]}`, `rule {}`, `image {image: ImageView}`. A `Span` is
+`{text, em?, strong?, strike?, code?, break?, href?, route?: RouteRef, image?: ImageView}`. A heading's `anchor` is its text in lower
+case with every run of other characters than letters and digits a `-`, a repeat numbered (`-2`). At most 2,000 blocks and 200,000
+characters of text; `more` counts the blocks left out. `empty`: no block.
+
+**Errors.** `RCH-2022` no `text`. `RCH-2134`: the text **written in the Sutra** (outside `${…}`) holds raw HTML, or a link or image
+address prose does not take. Text that comes from data is never a problem: it is made safe as above when the panel binds.
+
+```yaml
+- { id: help, kind: prose, toc: true,
+    text: "# Loading a file\n\nDrop the file on **Load**. See [the formats](route:help.article?name=formats).\n\n| Format | Read |\n|---|---|\n| JSONL | yes |" }
+```
+
+#### 2.11.5 `overlays:` (dialogs and drawers) [planned]
+
+**Grammar.** A top-level mapping id → `{kind, title, panels, size?, side?, dismiss?, on?}`, at most 12; an id is written as a panel id
+and is unique among panels and overlays. `kind` is `dialog` or `drawer`; `title` a template; `panels` a list of panels and `{use: …}`
+entries (a library gives a dialog's body as a fragment; the Sutra declares the overlay); `size` `s`, `m` (default) or `l`; `side`
+(a drawer) `right` (default) or `left`; `dismiss` (default `true`) lets Escape and a click outside close it; `on: { open: […], close:
+[…] }` are effect lists over the screen. Two effects (2.8 item 4) are built at this level: **`open: <overlay>`** and **`close:
+<overlay>`** (`close: true` closes the one on top). An overlay takes no arguments: what it shows it reads from state, so a row is handed
+over by writing state first (`[ { set: { state: picked, to: "@.id" } }, { open: detail } ]`). At most two are open, the second over
+the first; opening a third closes the top one. A form panel inside an overlay closes it with `close` in its `submit` or `cancel` list.
+
+**Compile result.** `ViewModel.overlays`: `[OverlayView {id, kind, title, size?, side?, dismiss, panels: [PanelView], on?}]` in
+declared order. An overlay's panels are **not** in `ViewModel.panels` and are written **without data**: a bind request that names the
+overlay (`overlay=<id>`) fills them, as `load: visible` does a panel (2.3). The effects are `EffectView {do: open, overlay}` and
+`{do: close, overlay?}`. The painter draws the overlay, holds the focus inside it, returns the focus on close and names it by its
+title; whether it is open is the painter's fact, never in the ViewModel. A `print` or historical view carries no overlays.
+
+**Errors.** `RCH-2132`: `open` or `close` names an overlay the Sutra does not hold (the message names those it holds), or an overlay's
+own `open` list opens itself. `RCH-2022` an overlay without `title` or `panels`; `RCH-2024` an id written twice; `RCH-2029` a `kind`,
+`size` or `side` word; `RCH-2012` more than 12; `RCH-2130` `overlays:` in a fragment, a block or a library file.
+
+```yaml
+state: { picked: { type: text } }
+overlays:
+  about: { kind: drawer, title: "About ${state.picked}", panels: [ { id: about-text, kind: prose, text: "${$.about}" } ] }
+panels:
+  - { id: list, kind: table, rows: "$.items", columns: [ { label: Item, bind: "@.name" } ],
+      on: { row-click: [ { set: { state: picked, to: "@.name" } }, { open: about } ] } }
+```
+
+#### 2.11.6 Whole-page states: the kind `alert` and `core/page-state` [planned]
+
+**Grammar.** A panel kind `alert` requires `is` and `text`; accepts `heading`, `code`, `hint`, `icon` and `links` (≤ 4 of `{label,
+link}`, 2.11.8). `is` is one word of the closed list `not-found`, `denied`, `unavailable`, `needs-data`, `needs-args`, `not-yet`,
+`soon`, `error`, `info`; `heading`, `text` and `hint` are templates; `code` is the host's own code, shown as written. The core
+library's fragment **`core/page-state@1`** (parameters `is`, `text`, `heading?`, `code?`, `hint?`, `links?`) is one `alert` panel
+across the page: a Sutra that *is* a state page (not found, access denied, module off, needs data, under construction) is that use.
+
+**Compile result.** `PanelView.data`: `Alert {is, tone, heading?, text, code?, hint?, icon?, links?: [{label, link}]}`. The compiler
+writes the tone, so no painter chooses one: `denied`, `error` → `bad`; `not-found`, `unavailable`, `needs-args` → `warn`;
+`needs-data`, `info` → `accent`; `not-yet`, `soon` → `muted`. The same record is **`ViewModel.pageState`**: written by the compiler
+when a required argument is not given (`is: "needs-args"`, `text` each missing argument's `missing` words, else "`<label>` is needed
+to show this page", one per line), and by a host that has a whole-page fact and no Sutra to show for it. A view with `pageState` has
+`panels: []`; a painter draws the state in place of the body and announces it as an alert. A panel's own states (Translation 4) are
+unchanged: `alert` is content an author wrote, a panel state is what happened to a panel.
+
+**Errors.** `RCH-2022` no `is` or `text`; `RCH-2029` an `is` outside the list (`expected` names it); `RCH-2012` more than 4 links.
+
+```yaml
+panels:
+  - use: core/page-state@1
+    with: { is: denied, heading: "'You cannot open this share'", text: "'The owner has not shared it with you.'", code: "'DRS-4031'",
+            links: [ { label: Home, link: { route: home } } ] }
+```
+
+#### 2.11.7 Icons and images [planned]
+
+**Grammar.** `icon: <name>` is accepted on a panel (drawn in its header), an action, a head tool, a breadcrumb entry, a notice, an
+`alert` and a tab (`tabIcon`). A name is one of the closed set the generated `rachana.lang.json` lists under `icons` (the names of the
+painter's icon set, `[a-z][a-z0-9-]*`); a profile may add names. An icon never stands alone: whatever carries one keeps its `label`,
+which is its name for a reader who cannot see it. The kind **`image`** requires `src` and `alt`; accepts `caption` (a template), `fit`
+(`contain`, the default; `cover`; `none`) and `link`. `src` is an expression giving a **handle**: a text the host's `ImageResolver`
+turns into a picture the reader may see. A Sutra never holds a picture's address or bytes. `alt` is a template; a picture that says
+nothing is written `alt: ''` with `decorative: true`.
+
+**Compile result.** `icon` (the name) on `PanelView`, `ActionView`, `Crumb`, `Notice`, `Alert` and a tab; a painter that does not have
+the name draws no icon. `PanelView.data`: `Image {image?: ImageView {url, width?, height?}, alt, caption?, fit, link?}`; a handle the
+resolver does not know, or one the reader may not see, leaves `image` out and the panel is `empty` (the painter shows `alt`).
+
+**Errors.** `RCH-2135`: an icon name outside the set (`expected` names the nearest); an `src` or a prose image written as an address
+(a scheme, `//` or a leading `/`); `alt` empty without `decorative: true`. `RCH-2022` no `src` or `alt`.
+
+```yaml
+- { id: logo, kind: image, src: "$.issuer.logoHandle", alt: "Logo of ${$.issuer.name}", fit: contain, icon: building }
+```
+
+#### 2.11.8 Route links [planned]
+
+`link: { route: <name>, args?: { <name>: <expression> }, target?: same | new }` names a page of the host by its **route**, a dotted
+name; the host owns the route table and builds the address, so a Sutra never writes one. `link: { args: { … } }` without `route` is
+this page with those arguments changed (a pager: `{ args: { page: "args.page + 1" } }`). It is accepted where this section says a
+link is (a breadcrumb entry, an `alert` link, an `image`, a prose `route:` address). **Compile result:** `RouteRef {route?, args?,
+target?}`, the arguments evaluated to text; a painter hands it to the host, which navigates. **Errors:** `RCH-2136` a route the host's
+table does not have, where the host gave its table to the compile (`expected` names the nearest); without a table the link is checked
+when the host builds the address, and one it cannot build is dropped, its words staying.
+
+#### 2.11.9 Table search, timeline order, message tables [planned]
+
+1. **Table search is on unless the Sutra says `search: false`** (`table`, `ladder`, `grid`, `live`; every level, as the reference
+   always did). **The compiler writes the answer into the ViewModel**: `search: true` in the panel's data when it is on (`Table.search`
+   is always written; `Grid.search` is left out when `false`). A painter offers the search box exactly when the data says `true`: it
+   never decides from the kind, the row count or a default of its own.
+2. **A timeline keeps the producer's order from level 1.4.** The events are the kept rows in the order `rows` gives them: neither the
+   compiler nor a painter sorts them, and a Sutra that wants dates in order says so (`rows: "sort($.events, @.date)"`). Over the
+   maximum (500) the **last** 500 of that order are kept, `more` counts those left out and the compiler writes the words in
+   `Timeline.moreLabel`: "`N` earlier events not shown" ("1 earlier event not shown"), `N` in the `int` format. A painter shows those
+   words, or the same words made from `more` when a document has none, and no others. A Sutra of level 1.0 to 1.3 keeps the order of
+   Translation 3.18 (by `date` as text): the level decides, so no existing screen changes.
+3. **`messages` is reserved.** The top-level key `messages` is kept for a Sutra's message tables (its words in other languages). It is
+   not built: at every level it is `RCH-2011` with the words "'messages' is reserved for a later version of Rachana (message tables)",
+   and no profile may define it. A Sutra's words are written in one language at this level.
+
+#### 2.11.10 `row-actions:` (an action on each row) [planned]
+
+**Grammar.** A panel option of `table` and `ladder`: a list (≤ 6) of actions, each `{id?, label, icon?, tone?, confirm?, requires?, when?,
+do}` as a header action (2.8 item 6) but read **once per row**: `label` and `confirm` are templates over the row (`@` the row, `#index`
+its place in the data, `^` and the screen as in a column); `when` is an expression over the row, and an action whose `when` is false,
+masked or failing is left out **for that row** (a Disable button on the rows that are enabled); `do` is an effect list of 2.8 item 4
+evaluated for the row exactly as a `row-click` list is (`set: <control>` is `RCH-2012`); `id` (default: the action's place, `0`, `1`, …)
+is unique in the list. `requires` names a permission the host answers, as for a header action. A row action is one of its row: it takes
+no `bulk` and no `menu`. Every row the table makes from its data has its row actions: a tree's children and a drill table's rows (each
+node with `@` that node) too; the total row has none. Not in a tab and not inside a group with `each` (`RCH-2023`, as `actions`).
+
+**Compile result.** `Row.actions` (contract 1.5): the actions kept for the row, in written order, each an `ActionView` `{id, label,
+icon?, tone?, confirm?, requires?, effects}` with its texts rendered for the row and its effects evaluated for it (`EffectView`); left
+out of a row that keeps none. A painter draws them at the end of the row (or in a row menu where there is no room) and hands a click to
+the host with the row's effects, as for a header action. A build for a painter of contract 1.4 refuses a view with row actions
+(`RCH-5004`): an action the reader cannot see is not cut silently.
+
+**Errors.** `RCH-2137`: `row-actions` on a kind other than `table` and `ladder`, more than 6, or a row action with `bulk` or `menu`.
+`RCH-2011` an unknown key; `RCH-2022` an action without `label` or `do`; `RCH-2024` an id written twice; `RCH-2023` in a tab or
+inside a group with `each`; `RCH-2135` an icon (2.11.7).
+
+```yaml
+- id: users
+  kind: table
+  rows: "$.users"
+  columns: [ { label: User, bind: "@.name", sub: "${@.email}" }, { label: Status, bind: "@.status", tone: status } ]
+  row-actions:
+    - { id: edit, label: Edit, icon: pencil, do: [ { set: { state: picked, to: "@.id" } } ] }
+    - { id: disable, label: Disable, tone: bad, confirm: "Disable ${@.name}?", when: "@.status == 'active'",
+        requires: admin.users.write, do: [ { host: users.disable, with: { id: "@.id" } } ] }
+```
+
+#### 2.11.11 A cell's second line: `sub` [planned]
+
+**Grammar.** A column of a `table` or `ladder` takes `sub`, a template read as the column's other words are (`@` the row): a second,
+quieter line under the cell's text (an e-mail under a name, a code under a title, "since 3 May" under a status). It adds to the cell;
+`bind`, `fmt`, `tone` and `link` keep their meaning.
+
+**Compile result.** `Cell.sub` (contract 1.5, after `masked`): the rendered text, left out when it is empty. A masked value read in it
+prints `•••` as in any template (4.9); the cell's own value and its mask are unchanged. A total row's cells have none. A painter draws
+`sub` under the text, smaller and muted, and never formats or tones it. A build for a painter of contract 1.4 leaves `sub` out: the
+cell's text stands alone.
+
+**Errors.** `RCH-2138`: `sub` on a column of another kind (a `grid` or `live` column names a field, a `kv` field is one line).
+`RCH-2101` a template that does not compile.
+
+#### 2.11.12 `plural()` [planned]
+
+`plural(n, one, other?)` (Text, 5.4) gives the word that goes with a count: `one` when `n` is 1 or −1, `other` for every other number
+(0 included), and without `other` the word `one` with `s` added. It gives the word only, so a template places the number itself:
+`"${count($.orders)} ${plural(count($.orders), 'order')}"` → `3 orders`; `plural(1, 'entry', 'entries')` → `entry`; `plural(0,
+'entry', 'entries')` → `entries`. Empty `n` gives empty, a masked one masked (5.1); a value that is not a number is `RCH-2102`. Below
+level 1.4 `plural` is the reserved name it was (`RCH-2101` "'plural' is reserved for a later version of Rachana", 4.15); `reserved.yaml`
+lists it under `defined` with its level. The words of 2.11.9 item 2 ("1 earlier event not shown") follow the same rule.
+
+### 2.12 Generated Sutras: what a model may write [level 1.4, planned]
+
+A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's
+own check of a streamed answer). It is a fragment of someone else's page, so it describes a body and never a page. The accepting host
+checks these rules **before** the compiler runs and answers with the kit's codes (`RGK-…`, a host's codes, 6.2), each a problem in the
+shape of 6.1 with its JSON Pointer; every host that accepts generated Sutras gives the same codes.
+
+| A generated Sutra | Rule | Code |
+|---|---|---|
+| `args:`, `group` (with or without `each`), `prose`, `alert` and `core/page-state`, `icon:` names, the table `search` key, timelines, `row-actions:`, a cell's `sub`, `plural()` | allowed, checked by the compiler as for any Sutra | |
+| `image` | allowed with a handle the host offered to the model; any other handle resolves to nothing (2.11.7) | |
+| route links | allowed for routes the host offered to the model; any other is dropped by the host (2.11.8) | |
+| a `page:` block, with any key | refused: the page belongs to the host that shows the answer | `RGK-131` at `/page` |
+| a chrome (shell) mode: `page.chrome`, or a mode asked for with the publish request | refused: the host decides its own chrome | `RGK-132` at `/page/chrome` |
+| `overlays:`, and the effects `open` and `close` | refused: a generated answer opens nothing over its host | `RGK-133` at the key or the effect |
+| a host kind: a panel kind that a profile or a module registers (7.4, Translation 3.21), not one of Core's (2.3, 2.11) | refused: it mounts the host's own component | `RGK-134` at the panel's `kind` |
+
+The refusals do not depend on the level the generated Sutra declares, and a fragment a generated Sutra uses is checked the same way
+after expansion. `RGK-130` (text that looks like markup or script) is unchanged: Markdown in a `prose` text is not markup, raw HTML is.
