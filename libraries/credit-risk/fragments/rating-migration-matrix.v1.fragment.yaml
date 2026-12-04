@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: rating-migration-matrix
 version: 1
 doc:
@@ -14,8 +14,8 @@ doc:
   category: quality
   tags: [rating, migration, transition, matrix, downgrade, upgrade]
   use-when:
-    - "The reader asks how many names moved between grades. Example question: How many names were downgraded this quarter?"
-    - "A transition matrix is wanted for a period. Example question: Show the rating transition matrix."
+    - "The reader asks how many names moved between grades."
+    - "A transition matrix is wanted for a period."
   avoid-when:
     - "The spread of the book across grades today: use credit-risk/rating-distribution-bars."
     - "Names under closer watch: use credit-risk/watchlist-table."
@@ -24,7 +24,16 @@ doc:
     in-words: "One row per pair of grades: the grade it moved from, the grade it moved to, the number of names and optionally the exposure and order numbers for an internal scale."
     sample-row: { from_grade: BBB, to_grade: BB+, count: 3, exposure: 41000000 }
   example: { use: credit-risk/rating-migration-matrix@1, with: { rows: { from: "$.moves", columns: { from_grade: FROM_GRADE, to_grade: TO_GRADE, count: N } } } }
-  see-also: [credit-risk/rating-distribution-bars, credit-risk/watchlist-table, credit-risk/ecl-movement-waterfall, credit-risk/impairment-stage-tiles]
+  questions:
+    - "How many names were downgraded this quarter?"
+    - "Show the rating transition matrix."
+    - "What share of obligors kept the same rating over the year?"
+    - "How many names fell from investment grade to speculative grade?"
+  combines-with:
+    - { fragment: credit-risk/rating-distribution-bars, how: the book by grade at the end of the period }
+    - { fragment: credit-risk/watchlist-table, how: the downgraded names to review }
+  status: stable
+  see-also: [credit-risk/ecl-movement-waterfall, credit-risk/impairment-stage-tiles]
   keywords: [rating migration, transition matrix, downgrades, upgrades, rating changes, grade movement, default, quarter, migration]
   aggregates:
     - { function: sum, of: rows.count, in-words: "The figures above the matrix add the names that were upgraded, downgraded, defaulted or unchanged" }

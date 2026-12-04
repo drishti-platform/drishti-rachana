@@ -3,216 +3,79 @@
 # Vocabulary of the library: the terms its columns mean, their synonyms and the spellings a host table is likely to use.
 # Shared terms are written identically in every banking library. Synonyms are lower case.
 terms:
-- id: counterparty
-  title: Counterparty
-  type: text
-  synonyms:
-  - cpty
-  - client
-  - obligor
-  - borrower
-  - customer
-  - name
-  - issuer
-  - group
-  columns:
-  - CPTY
-  - CPTY_NAME
-  - OBLIGOR
-- id: exposure-amount
-  title: Exposure
-  type: number
-  synonyms:
-  - exposure
-  - ead
-  - current exposure
-  - ce
-  - mtm exposure
-  - outstanding
-  - drawn
-  columns:
-  - EXPOSURE
-  - EXP_AMT
-- id: pfe
-  title: Potential future exposure
-  type: number
-  synonyms:
-  - potential future exposure
-  - peak exposure
-  columns:
-  - PFE
-  - PFE_95
-- id: collateral-value
-  title: Collateral
-  type: number
-  synonyms:
-  - collateral
-  - margin held
-  - security
-  columns:
-  - COLLATERAL
-  - COLL_VAL
-- id: rating
-  title: Rating
-  type: text
-  synonyms:
-  - grade
-  - credit rating
-  - internal rating
-  - notch
-  - investment grade
-  - ig
-  - sub-investment grade
-  - hy
-  columns:
-  - RATING
-  - GRADE
-- id: pd
-  title: Probability of default
-  type: number
-  synonyms:
-  - probability of default
-  - pd
-  columns:
-  - PD
-- id: lgd
-  title: Loss given default
-  type: number
-  synonyms:
-  - loss given default
-  - lgd
-  columns:
-  - LGD
-- id: ead
-  title: Exposure at default
-  type: number
-  synonyms:
-  - exposure at default
-  - ead
-  columns:
-  - EAD
-- id: expected-loss
-  title: Expected loss
-  type: number
-  synonyms:
-  - expected loss
-  - el
-  columns:
-  - EL
-- id: rwa
-  title: Risk-weighted assets
-  type: number
-  synonyms:
-  - risk-weighted assets
-  - risk weighted exposure
-  - rwea
-  columns:
-  - RWA
-- id: impairment-stage
-  title: Impairment stage
-  type: text
-  synonyms:
-  - stage 1
-  - stage 2
-  - stage 3
-  - ifrs 9 stage
-  - sicr
-  - credit-impaired
-  - performing
-  - underperforming
-  columns:
-  - STAGE
-- id: ecl
-  title: Expected credit loss
-  type: number
-  synonyms:
-  - expected credit loss
-  - allowance
-  - provision
-  - impairment
-  - loss reserve
-  - cecl
-  columns:
-  - ECL
-  - ALLOWANCE
-- id: npl-ratio
-  title: Non-performing ratio
-  type: number
-  synonyms:
-  - non-performing loans
-  - npl
-  - npe
-  - bad loans
-  columns:
-  - NPL_RATIO
-- id: coverage-ratio
-  title: Coverage ratio
-  type: number
-  synonyms:
-  - coverage
-  - allowance over exposure
-  columns:
-  - COVERAGE
-- id: watch-status
-  title: Watch status
-  type: text
-  synonyms:
-  - watch list
-  - watchlist
-  - special mention
-  - early warning
-  - under review
-  columns:
-  - WATCH_STATUS
-- id: limit-amount
-  title: Limit
-  type: number
-  synonyms:
-  - limit
-  - cap
-  - ceiling
-  - threshold
-  - appetite
-  - allowed
-  columns:
-  - LIMIT
-  - LIM_AMT
-- id: utilisation
-  title: Utilisation
-  type: number
-  synonyms:
-  - usage
-  - used
-  - utilization
-  - share of limit
-  - headroom
-  columns:
-  - USED_AMT
-  - UTIL
-- id: change-driver
-  title: Change driver
-  type: text
-  synonyms:
-  - driver
-  - reason
-  - effect
-  - component
-  - explain
-  - attribution
-  - bridge
-  - walk
-  columns:
-  - DRIVER
-  - EFFECT
-- id: as-of-date
-  title: As-of date
-  type: date
-  synonyms:
-  - as of
-  - cob
-  - business date
-  - reporting date
-  - valuation date
-  columns:
-  - AS_OF
-  - COB_DATE
+  counterparty:
+    doc: Counterparty
+    synonyms: [cpty, obligor, borrower]
+    columns: [CPTY, CPTY_NAME, OBLIGOR]
+  exposure-amount:
+    doc: Exposure
+    synonyms: [exposure, ead, current exposure, ce, mtm exposure, outstanding, drawn]
+    columns: [EXPOSURE, EXP_AMT]
+  pfe:
+    doc: Potential future exposure
+    synonyms: [potential future exposure, peak exposure]
+    columns: [PFE, PFE_95]
+  collateral-value:
+    doc: Collateral
+    synonyms: [collateral, margin held, security]
+    columns: [COLLATERAL, COLL_VAL]
+  rating:
+    doc: Rating
+    synonyms: [grade, credit rating, internal rating, notch, investment grade, ig, sub-investment grade, hy]
+    columns: [RATING, GRADE]
+  pd:
+    doc: Probability of default
+    synonyms: [probability of default, pd]
+    columns: [PD]
+  lgd:
+    doc: Loss given default
+    synonyms: [loss given default, lgd]
+    columns: [LGD]
+  ead:
+    doc: Exposure at default
+    synonyms: [exposure at default, ead]
+    columns: [EAD]
+  expected-loss:
+    doc: Expected loss
+    synonyms: [expected loss, el]
+    columns: [EL]
+  rwa:
+    doc: Risk-weighted assets
+    synonyms: [risk-weighted assets, risk weighted exposure, rwea]
+    columns: [RWA]
+  impairment-stage:
+    doc: Impairment stage
+    synonyms: [stage 1, stage 2, stage 3, ifrs 9 stage, sicr, credit-impaired, performing, underperforming]
+    columns: [STAGE]
+  ecl:
+    doc: Expected credit loss
+    synonyms: [expected credit loss, allowance, provision, impairment, loss reserve, cecl]
+    columns: [ECL, ALLOWANCE]
+  npl-ratio:
+    doc: Non-performing ratio
+    synonyms: [non-performing loans, npl, npe, bad loans]
+    columns: [NPL_RATIO]
+  coverage-ratio:
+    doc: Coverage ratio
+    synonyms: [coverage, allowance over exposure]
+    columns: [COVERAGE]
+  watch-status:
+    doc: Watch status
+    synonyms: [watch list, watchlist, special mention, early warning, under review]
+    columns: [WATCH_STATUS]
+  limit-amount:
+    doc: Limit
+    synonyms: [limit, cap, ceiling, threshold, appetite, allowed]
+    columns: [LIMIT, LIM_AMT]
+  utilisation:
+    doc: Utilisation
+    synonyms: [usage, utilization, share of limit]
+    columns: [USED_AMT, UTIL]
+  change-driver:
+    doc: Change driver
+    synonyms: [driver, reason, effect, component, explain, attribution, bridge, walk]
+    columns: [DRIVER, EFFECT]
+  as-of-date:
+    doc: As-of date
+    synonyms: [as of, cob, business date, reporting date, valuation date]
+    columns: [AS_OF, COB_DATE]

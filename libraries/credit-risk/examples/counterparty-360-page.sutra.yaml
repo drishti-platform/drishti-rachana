@@ -22,18 +22,6 @@ rachana: 1.4
 sutra: counterparty-360-page
 version: 1
 libraries: [core@1, finance@1, credit-risk@1]
-doc:
-  summary: Everything about one counterparty - card, exposure profile, netting, collateral, limit, watch status and trades.
-  description: >-
-    A page of seven slots for a credit risk officer, ready to bind to one counterparty's tables. The card opens the page, followed
-    by the exposure through the life of its trades, the netting set, the collateral ledger, the credit limit with its history,
-    the watch-list entry when the name is on it and the trades behind the exposure. The counterparty is the page argument; with
-    no data the page says it needs data.
-  use-when:
-    - "Give me everything on Northwind Bank."
-    - "A credit officer prepares a review and needs exposure, collateral, limits and trades of one name in one place."
-  data:
-    in-words: "For one counterparty: the card record, its exposure profile, netting set, collateral, limit usage, watch-list entry and trades."
 args:
   counterparty: { type: text, default: Northwind Bank, label: Counterparty, doc: The counterparty the page is for }
 title: { id: "args.counterparty" }
@@ -86,49 +74,58 @@ panels:
     as: needs-data
     when: "is_blank($.cpty.NAME)"
     with: { is: needs-data, heading: "No data for this counterparty yet", text: "The counterparty has no exposure data for the date; check the feed or choose another name." }
-  - use: finance/counterparty-card@1
-    as: head
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      counterparty: "{name: $.cpty.NAME, rating: $.cpty.RATING, country: $.cpty.COUNTRY, sector: $.cpty.SECTOR, exposure: $.cpty.EXPOSURE, limit: $.cpty.LIM}"
-  - use: finance/exposure-profile@1
-    as: profile
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      rows: { from: $.profile, columns: { date: DATE, expected: EE, potential: PFE } }
-      limit: "$.cpty.LIM"
-  - use: finance/netting-summary@1
-    as: netting
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      gross-positive: "$.netting.GROSS_POS"
-      gross-negative: "$.netting.GROSS_NEG"
-      net: "$.netting.NET"
-      collateral: "$.netting.COLL"
-      trades: { from: $.tv, columns: { id: TRADE, value: TV } }
-  - use: finance/collateral-ledger@1
-    as: collateral
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      rows: { from: $.collateral, columns: { asset: ASSET, direction: DIR, nominal: NOMINAL, currency: CCY, haircut: HAIRCUT, value: VALUE } }
-  - use: finance/limit-gauge@1
-    as: limits
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      used: "$.cpty.EXPOSURE"
-      limit: "$.cpty.LIM"
-      label: Credit limit used
-      history: { from: $.usage, columns: { date: DAY, used: USED } }
-  - use: credit-risk/watchlist-table@1
-    as: watch
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      rows: { from: "$.watch[?@.NAME == args.counterparty]", columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE, next_review: NEXT } }
-      title: Watch-list entry
-      as-of: "2026-12-03"
-  - use: finance/trade-blotter@1
-    as: trades
-    when: "!is_blank($.cpty.NAME)"
-    with:
-      rows: { from: $.trades, columns: { id: TRADE_ID, product: PRODUCT, book: BOOK, notional: NOTL, currency: CCY, maturity: MAT, status: STATE } }
-      title: Trades behind the exposure
+  - use: credit-risk/counterparty-360-page@1
+    slots:
+      head:
+        - use: finance/counterparty-card@1
+          as: head
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            counterparty: "{name: $.cpty.NAME, rating: $.cpty.RATING, country: $.cpty.COUNTRY, sector: $.cpty.SECTOR, exposure: $.cpty.EXPOSURE, limit: $.cpty.LIM}"
+      profile:
+        - use: finance/exposure-profile@1
+          as: profile
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            rows: { from: $.profile, columns: { date: DATE, expected: EE, potential: PFE } }
+            limit: "$.cpty.LIM"
+      netting:
+        - use: finance/netting-summary@1
+          as: netting
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            gross-positive: "$.netting.GROSS_POS"
+            gross-negative: "$.netting.GROSS_NEG"
+            net: "$.netting.NET"
+            collateral: "$.netting.COLL"
+            trades: { from: $.tv, columns: { id: TRADE, value: TV } }
+      collateral:
+        - use: finance/collateral-ledger@1
+          as: collateral
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            rows: { from: $.collateral, columns: { asset: ASSET, direction: DIR, nominal: NOMINAL, currency: CCY, haircut: HAIRCUT, value: VALUE } }
+      limits:
+        - use: finance/limit-gauge@1
+          as: limits
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            used: "$.cpty.EXPOSURE"
+            limit: "$.cpty.LIM"
+            label: Credit limit used
+            history: { from: $.usage, columns: { date: DAY, used: USED } }
+      watch:
+        - use: credit-risk/watchlist-table@1
+          as: watch
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            rows: { from: "$.watch[?@.NAME == args.counterparty]", columns: { name: NAME, reason: REASON, since: SINCE, exposure: EXPOSURE, next_review: NEXT } }
+            title: Watch-list entry
+            as-of: "2026-12-03"
+      trades:
+        - use: finance/trade-blotter@1
+          as: trades
+          when: "!is_blank($.cpty.NAME)"
+          with:
+            rows: { from: $.trades, columns: { id: TRADE_ID, product: PRODUCT, book: BOOK, notional: NOTL, currency: CCY, maturity: MAT, status: STATE } }
+            title: Trades behind the exposure

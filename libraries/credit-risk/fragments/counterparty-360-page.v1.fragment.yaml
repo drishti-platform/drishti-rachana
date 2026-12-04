@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: counterparty-360-page
+version: 1
+doc:
+  summary: Everything about one counterparty - card, exposure profile, netting, collateral, limit, watch status and trades.
+  description: >-
+    A page of seven slots for a credit risk officer. The card opens the page, followed by the exposure through the life
+    of its trades, the netting set, the collateral ledger, the credit limit with its history, the watch-list entry when
+    the name is on it and the trades behind the exposure. Each slot is filled with a fragment over the counterparty's
+    own tables. The counterparty, the page's arguments and the empty state belong to the Sutra that holds the page.
+  kind: recipe
+  category: pages
+  tags: [credit, counterparty, "360", page, review]
+  use-when:
+    - "A credit officer prepares a review and needs exposure, collateral, limits and trades of one name in one place."
+    - "One page about a single counterparty is wanted."
+  avoid-when:
+    - "A trading desk's risk rather than one name's credit: use market-risk/desk-risk-page."
+  data:
+    in-words: "For one counterparty: the card record, its exposure profile, netting set, collateral, limit usage, watch-list entry and trades."
+    sample-row: { head: finance/counterparty-card }
+  example: { use: credit-risk/counterparty-360-page@1, with: {}, slots: { head: [ { use: finance/counterparty-card@1 } ] } }
+  questions:
+    - "Give me everything on Northwind Bank."
+    - "Build a counterparty 360 page for the credit officer."
+    - "Show the credit overview of one counterparty."
+    - "Prepare a credit review page for one name."
+  see-also: [finance/counterparty-card, finance/exposure-profile, finance/netting-summary, finance/collateral-ledger, finance/limit-gauge, credit-risk/watchlist-table, finance/trade-blotter]
+  status: stable
+  keywords: [counterparty 360, credit overview, counterparty page, credit review, name review, exposure collateral limits trades]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The counterparty's card", see-also: [finance/counterparty-card] } }
+  profile: { accepts: panels, max: 1, doc: { summary: "The exposure through the life of its trades", see-also: [finance/exposure-profile] } }
+  netting: { accepts: panels, max: 1, doc: { summary: "The netting set", see-also: [finance/netting-summary] } }
+  collateral: { accepts: panels, max: 1, doc: { summary: "The collateral held and posted", see-also: [finance/collateral-ledger] } }
+  limits: { accepts: panels, max: 1, doc: { summary: "The credit limit used with its history", see-also: [finance/limit-gauge, finance/limit-table] } }
+  watch: { accepts: panels, max: 1, doc: { summary: "The watch-list entry of the name", see-also: [credit-risk/watchlist-table] } }
+  trades: { accepts: panels, max: 1, doc: { summary: "The trades behind the exposure", see-also: [finance/trade-blotter] } }
+panels:
+  - { slot: head }
+  - { slot: profile }
+  - { slot: netting }
+  - { slot: collateral }
+  - { slot: limits }
+  - { slot: watch }
+  - { slot: trades }

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: pd-lgd-ead-table
 version: 1
 doc:
@@ -14,8 +14,8 @@ doc:
   category: quality
   tags: [pd, lgd, ead, expected_loss, parameters, rwa]
   use-when:
-    - "The credit risk parameters of segments or obligors are read side by side. Example question: Show PD, LGD, EAD and expected loss by segment."
-    - "The reader asks where the expected loss sits. Example question: Which obligors have the highest PD?"
+    - "The credit risk parameters of segments or obligors are read side by side."
+    - "The reader asks where the expected loss sits."
   avoid-when:
     - "Only the spread across rating grades: use credit-risk/rating-distribution-bars."
     - "Risk-weighted assets by risk type: use regulatory/rwa-breakdown-table."
@@ -24,7 +24,16 @@ doc:
     in-words: "One row per obligor or segment: name, PD and LGD as shares, EAD, expected loss, optionally rating and RWA."
     sample-row: { name: Corporates, pd: 0.021, lgd: 0.42, ead: 310000000, expected_loss: 2730000, rating: BBB, rwa: 240000000 }
   example: { use: credit-risk/pd-lgd-ead-table@1, with: { rows: { from: "$.segments", columns: { name: SEGMENT, pd: PD, lgd: LGD, ead: EAD, expected_loss: EL } } } }
-  see-also: [credit-risk/rating-distribution-bars, credit-risk/impairment-stage-tiles, credit-risk/counterparty-exposure-table, regulatory/rwa-breakdown-table]
+  questions:
+    - "Show PD, LGD, EAD and expected loss by segment."
+    - "Which obligors have the highest PD?"
+    - "Where does the expected loss sit in the portfolio?"
+    - "Compare the loss given default of the segments."
+  combines-with:
+    - { fragment: credit-risk/impairment-stage-tiles, how: the allowance those parameters feed }
+    - { fragment: regulatory/rwa-breakdown-table, how: the capital view of the same book }
+  status: stable
+  see-also: [credit-risk/rating-distribution-bars, credit-risk/counterparty-exposure-table]
   keywords: [pd, lgd, ead, expected loss, probability of default, loss given default, exposure at default, parameters, segment, rwa]
   aggregates:
     - { function: sum, of: rows.ead, in-words: "The total row adds the exposure at default" }

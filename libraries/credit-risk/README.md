@@ -3,7 +3,7 @@
 library: credit-risk
 version: 1.0.0
 summary: Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
-fragments: 9
+fragments: 10
 language: "1.4"
 licence: proprietary (see LICENSE)
 ---
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
 
-9 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+10 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Exposure and concentration
 
@@ -135,7 +135,7 @@ The non-performing ratio and the coverage ratio through time, with an optional a
 |---|---|---|
 | `rows` | table(date, npl_ratio, coverage, appetite) | required. One row per period |
 | `title` | text | default 'Non-performing ratio'. The panel's title |
-| `warn-at` | number | default 0.9. The share of appetite from which the latest ratio reads Warning |
+| `warn-at` | number | default 0.9. The share of appetite from which the latest ratio reads Near appetite |
 
 Example: `examples/npl-trend-chart.sutra.yaml`.
 
@@ -153,4 +153,18 @@ Names under closer watch with reason, status, exposure, rating direction and nex
 Events: `open`
 
 Example: `examples/watchlist-table.sutra.yaml`.
+
+## Pages
+
+### `credit-risk/counterparty-360-page@1`
+
+Everything about one counterparty - card, exposure profile, netting, collateral, limit, watch status and trades.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `when` | boolean | optional. A condition: the whole page is left out, with no empty box, where it is false |
+
+Slots: `head`, `profile`, `netting`, `collateral`, `limits`, `watch`, `trades`
+
+Example: `examples/counterparty-360-page.sutra.yaml`.
 

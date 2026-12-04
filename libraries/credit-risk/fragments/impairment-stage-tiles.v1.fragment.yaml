@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: impairment-stage-tiles
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: provisions
   tags: [impairment, stage, ecl, ifrs9, coverage, provisions]
   use-when:
-    - "The split of the loan book by impairment stage and the cover of each stage is the question. Example question: How much of the loan book is in stage 2 and what is the coverage?"
-    - "A stage 3 coverage ratio is wanted next to the exposure. Example question: What is the stage 3 coverage ratio?"
+    - "The split of the loan book by impairment stage and the cover of each stage is the question."
+    - "A stage 3 coverage ratio is wanted next to the exposure."
   avoid-when:
     - "Why the allowance moved over the period: use credit-risk/ecl-movement-waterfall."
     - "The non-performing ratio through time: use credit-risk/npl-trend-chart."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per impairment stage: the stage, its exposure, its allowance and optionally last period's exposure."
     sample-row: { stage: Stage 2, exposure: 180000000, allowance: 5400000, previous_exposure: 150000000 }
   example: { use: credit-risk/impairment-stage-tiles@1, with: { rows: { from: "$.stages", columns: { stage: STAGE, exposure: EXPOSURE, allowance: ECL } } } }
-  see-also: [credit-risk/ecl-movement-waterfall, credit-risk/npl-trend-chart, credit-risk/watchlist-table, credit-risk/pd-lgd-ead-table]
+  questions:
+    - "How much of the loan book is in stage 2 and what is the coverage?"
+    - "What is the stage 3 coverage ratio?"
+    - "Show the split of the loan book by impairment stage."
+    - "How much allowance do we hold against each stage?"
+  combines-with:
+    - { fragment: credit-risk/ecl-movement-waterfall, how: the allowance walked between periods }
+    - { fragment: credit-risk/npl-trend-chart, how: the non-performing ratio through time }
+  status: stable
+  see-also: [credit-risk/watchlist-table, credit-risk/pd-lgd-ead-table]
   keywords: [impairment, stage 1, stage 2, stage 3, ifrs 9, ecl, allowance, provision, coverage, loan book, cecl]
   aggregates:
     - { function: sum, of: rows.exposure, in-words: "The total adds the exposure of every stage" }

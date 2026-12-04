@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: ecl-movement-waterfall
 version: 1
 doc:
@@ -14,8 +14,8 @@ doc:
   category: provisions
   tags: [ecl, allowance, provisions, waterfall, movement, ifrs9]
   use-when:
-    - "The reader asks why provisions rose or fell over the period. Example question: Why did provisions go up this quarter?"
-    - "The allowance is walked from one period end to the next. Example question: Walk the allowance from last quarter to this one."
+    - "The reader asks why provisions rose or fell over the period."
+    - "The allowance is walked from one period end to the next."
   avoid-when:
     - "Risk-weighted asset drivers: use regulatory/rwa-movement-waterfall."
     - "A risk measure such as VaR changed: use market-risk/var-change-waterfall."
@@ -24,7 +24,16 @@ doc:
     in-words: "One row per movement in order: its name, its signed amount and optionally the stage it relates to. The opening and closing allowances are separate numbers."
     sample-row: { driver: New originations, amount: 1800000, stage: Stage 1 }
   example: { use: credit-risk/ecl-movement-waterfall@1, with: { opening: 30000000, rows: { from: "$.moves", columns: { driver: DRIVER, amount: AMOUNT } } } }
-  see-also: [credit-risk/impairment-stage-tiles, credit-risk/rating-migration-matrix, market-risk/var-change-waterfall, regulatory/rwa-movement-waterfall]
+  questions:
+    - "Why did provisions go up this quarter?"
+    - "Walk the allowance from last quarter to this one."
+    - "What drove the change in expected credit loss?"
+    - "How much of the allowance change is from new lending and how much from write-offs?"
+  combines-with:
+    - { fragment: credit-risk/impairment-stage-tiles, how: the allowance by stage at the end }
+    - { fragment: credit-risk/npl-trend-chart, how: the quality trend behind the movement }
+  status: stable
+  see-also: [credit-risk/rating-migration-matrix, market-risk/var-change-waterfall, regulatory/rwa-movement-waterfall]
   keywords: [ecl, allowance, provision, impairment, movement, roll-forward, waterfall, write-off, stage transfer, why provisions rose]
   aggregates:
     - { function: sum, of: rows.amount, in-words: "The check adds the signed movements to the opening allowance to compare with the closing; allowances are amounts, so they add" }

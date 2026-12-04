@@ -22,3 +22,4 @@
 {"question": "Which credit reviews are overdue?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/watchlist-table"}
 {"question": "Is the non-performing ratio getting worse?", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/npl-trend-chart"}
 {"question": "NPL and coverage over the last eight quarters", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/npl-trend-chart"}
+{"question": "Prepare a credit file page on one counterparty with its trades and collateral", "libraries": ["core", "finance", "credit-risk"], "expected": "credit-risk/counterparty-360-page", "first": true}

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: counterparty-exposure-table
 version: 1
 doc:
@@ -13,8 +13,8 @@ doc:
   category: exposure
   tags: [ranking, limits, collateral, table]
   use-when:
-    - "The largest counterparties are read with their limits and collateral. Example question: Who are our top twenty counterparties by exposure and who is near limit?"
-    - "The reader looks for names close to their credit limit. Example question: Which counterparties are near their credit limit?"
+    - "The largest counterparties are read with their limits and collateral."
+    - "The reader looks for names close to their credit limit."
   avoid-when:
     - "One counterparty in detail: use finance/counterparty-card."
     - "Exposure grouped by sector or country: use credit-risk/exposure-breakdown-bars."
@@ -23,7 +23,16 @@ doc:
     in-words: "One row per counterparty: its name, exposure, optionally limit, rating, PFE, collateral, sector and country."
     sample-row: { counterparty: Northwind Bank, exposure: 82000000, limit: 100000000, rating: A, pfe: 130000000, collateral: 20000000, sector: Banks, country: Canada }
   example: { use: credit-risk/counterparty-exposure-table@1, with: { rows: { from: "$.cpty", columns: { counterparty: CPTY_NAME, exposure: EXPOSURE } } } }
-  see-also: [finance/counterparty-card, credit-risk/exposure-breakdown-bars, credit-risk/watchlist-table, finance/exposure-profile, regulatory/large-exposure-table]
+  questions:
+    - "Who are our top twenty counterparties by exposure and who is near limit?"
+    - "Which counterparties are near their credit limit?"
+    - "Show the exposure, limit and collateral of each counterparty."
+    - "Which counterparty has the largest net exposure?"
+  combines-with:
+    - { fragment: credit-risk/exposure-breakdown-bars, how: the same exposure grouped by sector or country }
+    - { fragment: credit-risk/watchlist-table, how: the names that are under review }
+  status: stable
+  see-also: [finance/counterparty-card, finance/exposure-profile, regulatory/large-exposure-table]
   keywords: [top names, ranking, credit limit, utilisation, net of collateral, obligor, near limit, largest, biggest]
   aggregates:
     - { function: sum, of: rows.exposure, in-words: "The total row adds the exposure of every counterparty" }
@@ -75,5 +84,5 @@ panels:
       - { label: PFE, bind: "@.pfe", fmt: "%{fmt}" }
       - { label: Limit, bind: "@.limit", fmt: "%{fmt}" }
       - { label: Share of limit, bind: "@.used", fmt: pct0 }
-      - { label: State, bind: "@.state", tone: status }
+      - { label: State, bind: "@.state", tone: "${switch(@.state, 'Breach', 'bad', 'Warning', 'warn', 'Within', 'ok', '')}" }
     emits: [ { name: open, on: row-click, payload: { counterparty: "@.counterparty" } } ]
