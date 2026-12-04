@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-card
+version: 1
+doc:
+  summary: One variant at a glance - identity, gene, protein change, frequency, carriers and the source's classification and date.
+  description: >-
+    Hand over one variant as a record built from your own fields. The card writes the location with the reference build
+    (7:92,703,082 G>A), the consequence in plain words, the protein change as one code when the reference residue, position
+    and alternate residue are all given (H177A), the quality, the allele frequency as a percentage and the carrier count.
+    The classification is shown exactly as the source gives it, always beside the source's name and the date it was last
+    updated, and never re-labelled. Nothing is computed. Put genomics/population-frequency-bars or
+    genomics/variant-calls-table under it and close the page with genomics/research-use-note.
+  category: variants
+  tags: [variant, card, detail, classification, protein]
+  use-when:
+    - "One variant is the subject of a screen and its identity, effect, frequency and classification are read together."
+    - "Example question: Tell me about variant HX-004928."
+    - "Example question: What does this variant change in the protein, and what does the source call it?"
+  avoid-when:
+    - "Many variants are listed: use genomics/variant-table."
+    - "The gene is the subject: use genomics/gene-card. Not for clinical decisions: this displays supplied data."
+  data:
+    table: variant
+    in-words: "One record for one variant: id, chromosome, position, reference and alternate allele, and optionally gene, consequence, impact, protein position and residues, quality, filter, allele frequency, carriers, the source's classification, its update date and source name."
+    sample-row: { variant_id: HX-004928, chrom: "7", pos: 92703082, ref: G, alt: A, gene: HLXK7, consequence: missense_variant, impact: MODERATE, protein_pos: 177, aa_ref: H, aa_alt: A, af: 0.0021, carriers: 3, significance: Uncertain significance, updated: "2026-09-14", source: ClinVar }
+  example: { use: genomics/variant-card@1, with: { variant: "{variant_id: $.v.VARIANT_ID, chrom: $.v.CHROM, pos: $.v.POS, ref: $.v.REF, alt: $.v.ALT, gene: $.v.GENE}" } }
+  see-also: [genomics/variant-table, genomics/population-frequency-bars, genomics/gene-card, genomics/research-use-note]
+  keywords: [variant, card, detail, mutation, protein change, classification, frequency, gene, ClinVar]
+params:
+  variant:
+    type: "record{variant_id: text, chrom: text, pos: number, ref: text, alt: text, gene: text?, consequence: text?, impact: text?, protein_pos: number?, aa_ref: text?, aa_alt: text?, qual: number?, filter: text?, af: number?, carriers: number?, significance: text?, updated: text?, source: text?}"
+    required: true
+    doc: "The variant: variant_id, chrom, pos, ref and alt, and optionally gene, consequence, impact, protein_pos, aa_ref, aa_alt, qual, filter, af, carriers, significance, updated (a date) and source"
+  reference-build: { type: text, default: GRCh38, doc: "The reference genome build the position uses" }
+  title:           { type: text, default: Variant, doc: "The card's title" }
+panels:
+  - id: card
+    kind: kv
+    title: "${arg.title} ${arg.variant.variant_id}"
+    description: "${coalesce(arg.variant.gene, 'No gene assigned')}${is_blank(arg.variant.consequence) ? '' : ' - ' + replace(arg.variant.consequence, '_', ' ')}"
+    rows: arg.variant
+    columns:
+      - { label: Location, bind: "concat(@.chrom, ':', fmt(@.pos, 'amount0'), ' ', @.ref, '>', @.alt, ' (', arg.reference-build, ')')" }
+      - { label: Impact, bind: "@.impact" }
+      - { label: Protein change, bind: "if(is_blank(@.aa_ref) || is_blank(@.aa_alt) || is_blank(@.protein_pos), '', concat(@.aa_ref, @.protein_pos, @.aa_alt))" }
+      - { label: Quality, bind: "@.qual", fmt: amount0 }
+      - { label: Filter, bind: "@.filter" }
+      - { label: Allele frequency, bind: "@.af", fmt: pct4 }
+      - { label: Carriers, bind: "@.carriers", fmt: amount0 }
+      - { label: Classification, bind: "if(is_blank(@.significance), '', concat(@.significance, ' (', coalesce(@.source, 'source not given'), if(is_blank(@.updated), '', concat(', ', @.updated)), ')'))" }

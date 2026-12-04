@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-consequence-bars
+version: 1
+doc:
+  summary: How many variants of each consequence - missense, stop gained, frameshift - as ranked bars, with the high-impact share.
+  description: >-
+    Give one row per variant with its consequence term (missense_variant, stop_gained); the fragment counts the rows of each
+    consequence, writes the term in plain words ("Stop gained") and draws the most frequent first. When the rows also carry an
+    impact class, a figure beside the bars says what share of the variants is HIGH impact. A click on a bar raises open with
+    the consequence as given, so a variant-table can be filtered to it. Counting rows is the only arithmetic.
+  category: variants
+  tags: [variants, consequence, bars, impact, counts]
+  use-when:
+    - "The kinds of variant in a call set, a gene or a cohort are compared by how many of each there are."
+    - "Example question: What kinds of variants do we have: how many missense, how many stop-gained?"
+    - "Example question: What share of the variants are high impact?"
+  avoid-when:
+    - "The counts are by the source's classification (pathogenic, benign): use genomics/variant-significance-tiles."
+    - "The variants themselves are wanted: use genomics/variant-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per variant: its consequence term, and optionally its impact class."
+    sample-row: { consequence: missense_variant, impact: MODERATE }
+  example: { use: genomics/variant-consequence-bars@1, with: { rows: { from: "$.variants", columns: { consequence: CONSEQUENCE, impact: IMPACT } } } }
+  see-also: [genomics/variant-table, genomics/variant-significance-tiles, genomics/gene-impact-matrix, core/ranked-bars]
+  keywords: [consequence, variant types, missense, stop gained, frameshift, impact, counts, bars, annotation]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per variant"
+    columns:
+      consequence: { type: text, doc: "The consequence term, such as missense_variant" }
+      impact:      { type: text, optional: true, doc: "The impact class: HIGH, MODERATE, LOW or MODIFIER" }
+  title: { type: text, default: Variant consequences, doc: "The panel's title" }
+  top:   { type: integer, default: 10, min: 1, max: 40, doc: "The most bars drawn" }
+panels:
+  - id: bars
+    kind: hbar
+    title: arg.title
+    rows: "map(take(sort(group(arg.rows[?!is_blank(@.consequence)], 'consequence'), @.value, true, @.label, false), arg.top), {label: concat(upper(left(replace(@.label, '_', ' '), 1)), mid(replace(@.label, '_', ' '), 2, 60)), value: @.value, raw: @.label})"
+    label: label
+    value: value
+    fmt: amount0
+    tone: accent
+    emits: [ { name: open, on: bar-click, payload: { consequence: "@.raw" } } ]
+  - id: high
+    kind: metric
+    when: "count(arg.rows, 'impact') > 0"
+    title: High-impact share
+    value: "size(arg.rows[?@.impact == 'HIGH']) / size(arg.rows)"
+    fmt: pct0
+    tone: accent
+    caption: "${size(arg.rows[?@.impact == 'HIGH'])} of ${size(arg.rows)} variants"
+emits:
+  - { name: open, payload: { consequence: text }, doc: "A consequence was chosen" }

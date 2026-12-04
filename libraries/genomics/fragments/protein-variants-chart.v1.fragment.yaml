@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: protein-variants-chart
+version: 1
+doc:
+  summary: Where variants fall along a protein - position against carriers, by consequence, with domain variant counts.
+  description: >-
+    One row per variant with its position in the protein (residue number) and its carriers; each point is placed by
+    position and height, grouped by consequence (a stop gained and a missense change read differently) and named by its
+    label. Under the chart, a table lists the protein's domains (name, first and last residue) with the number of variants
+    that fall inside each, and a second table of the most carried variants is the text alternative of the chart. A click
+    on a point raises open with the variant id. Core has no lollipop or protein track, so this is a scatter with
+    a domain table; the domain count and the table carry what a track would show. Counts of rows are the only
+    arithmetic.
+  category: genes
+  tags: [gene, protein, lollipop, domains, variants, position]
+  use-when:
+    - "The variants of one gene are read along its protein, to see clusters and which domain they fall in."
+    - "Example question: Where along the protein do the variants fall, and in which domains?"
+    - "Example question: Show a lollipop plot for this gene. Which domain has the most variants?"
+  avoid-when:
+    - "The variants are listed with all their columns: use genomics/variant-table."
+    - "Copy-number gains and losses over the gene are wanted: use genomics/copy-number-chart. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per variant that changes the protein: its protein position, its carriers (send 1 when only the position is known), and optionally its consequence, id and label. The optional domains table has one row per domain: name, first and last residue."
+    sample-row: { protein_pos: 177, carriers: 3, consequence: missense_variant, variant_id: HX-004928, label: H177A }
+  example: { use: genomics/protein-variants-chart@1, with: { protein-length: 412, rows: { from: "$.pv", columns: { protein_pos: PROTEIN_POS, carriers: CARRIERS } } } }
+  see-also: [genomics/gene-card, genomics/variant-table, genomics/variant-consequence-bars, genomics/copy-number-chart]
+  keywords: [protein, lollipop, domains, variants, residue, position, hotspot, cluster, gene]
+params:
+  rows:
+    type: table
+    required: true
+    max-rows: 5000
+    doc: "One row per variant that changes the protein"
+    columns:
+      protein_pos: { type: number, doc: "The residue number the variant changes" }
+      carriers:    { type: number, doc: "How many samples carry it (send 1 when only the position is known)" }
+      consequence: { type: text, optional: true, doc: "The consequence term, which groups the points" }
+      variant_id:  { type: text, optional: true, doc: "The variant's study identifier" }
+      label:       { type: text, optional: true, doc: "The point's name, such as H177A" }
+  domains:
+    type: table
+    optional: true
+    doc: "One row per protein domain"
+    columns:
+      name: { type: text, doc: "The domain's name" }
+      from: { type: number, doc: "The first residue of the domain" }
+      to:   { type: number, doc: "The last residue of the domain" }
+  protein-length: { type: number, required: true, doc: "The protein's length in residues, written in the chart's caption" }
+  gene:           { type: text, default: "", doc: "The gene symbol, written in the title" }
+  title:          { type: text, default: Variants along the protein, doc: "The chart's title" }
+  top:            { type: integer, default: 10, min: 1, max: 50, doc: "The most variants listed in the text alternative" }
+panels:
+  - id: lollipop
+    kind: scatter
+    title: "${arg.title}${is_blank(arg.gene) ? '' : ' - ' + arg.gene} (${fmt(arg.protein-length, 'amount0')} residues)"
+    rows: "sort(arg.rows, @.protein_pos, false)"
+    x: protein_pos
+    "y": carriers
+    label: label
+    group: consequence
+    xLabel: Residue
+    yLabel: Carriers
+    xFmt: amount0
+    fmt: amount0
+    emits: [ { name: open, on: point-click, payload: { variant_id: "@.variant_id" } } ]
+  - id: domains
+    kind: table
+    when: "!is_blank(arg.domains)"
+    title: Domains
+    rows: "sort(arg.domains, @.from, false)"
+    columns:
+      - { label: Domain, bind: "@.name" }
+      - { label: From residue, bind: "@.from", fmt: amount0 }
+      - { label: To residue, bind: "@.to", fmt: amount0 }
+      - { label: Variants inside, bind: "let(lo = @.from, hi = @.to, size(arg.rows[?@.protein_pos >= lo && @.protein_pos <= hi]))", fmt: amount0 }
+    search: false
+  - id: top
+    kind: table
+    title: Most carried variants
+    rows: "sort(arg.rows, @.carriers, true, @.protein_pos, false)"
+    columns:
+      - { label: Residue, bind: "@.protein_pos", fmt: amount0 }
+      - { label: Change, bind: "@.label" }
+      - { label: Consequence, bind: "replace(@.consequence, '_', ' ')" }
+      - { label: Carriers, bind: "@.carriers", fmt: amount0 }
+    search: false
+    limit: arg.top
+emits:
+  - { name: open, payload: { variant_id: text }, doc: "A variant was chosen" }

@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: variant-significance-tiles
+version: 1
+doc:
+  summary: Counts of variants by the source's classification (pathogenic to benign), with the source and its date.
+  description: >-
+    One row per variant with the classification text exactly as the source gives it. The fragment counts the rows of each
+    class and shows one tile per class, in the order of the classes parameter, with the source's name and the as-of date
+    under every tile. A label that is not in the list is counted under "Other" and shown as given: labels are never
+    re-mapped or merged, and no tile is toned as good or bad. Counting rows is the only arithmetic. Not for clinical
+    decisions: this displays supplied labels.
+  category: variants
+  tags: [variants, classification, significance, ClinVar, counts, tiles]
+  use-when:
+    - "The variants of a gene or a call set are summarised by the source's classification, with the source and its date."
+    - "Example question: How many pathogenic and uncertain variants are in this gene?"
+    - "Example question: Give me a classification summary for these variants."
+  avoid-when:
+    - "The counts are by consequence (missense, stop gained): use genomics/variant-consequence-bars."
+    - "The variants themselves are wanted: use genomics/variant-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per variant with the source's classification text, such as Pathogenic or Uncertain significance."
+    sample-row: { significance: Uncertain significance }
+  example: { use: genomics/variant-significance-tiles@1, with: { source: ClinVar, rows: { from: "$.variants", columns: { significance: SIGNIFICANCE } } } }
+  see-also: [genomics/variant-table, genomics/variant-consequence-bars, genomics/research-use-note, genomics/variant-classification-timeline]
+  keywords: [classification, significance, pathogenic, uncertain, benign, conflicting, ClinVar, ACMG, VUS, counts]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per variant"
+    columns:
+      significance: { type: text, doc: "The source's classification, shown as given" }
+  source: { type: text, required: true, doc: "Who made the classifications, such as ClinVar" }
+  as-of:  { type: text, optional: true, doc: "The date of the classifications, as you want it written" }
+  classes:
+    type: "list<text>"
+    default: ["Pathogenic", "Likely pathogenic", "Uncertain significance", "Likely benign", "Benign", "Conflicting classifications"]
+    min: 1
+    max: 6
+    doc: "The classes to show, in order, written exactly as the source writes them"
+  title: { type: text, default: Classifications, doc: "The heading over the tiles" }
+panels:
+  - id: head
+    kind: markdown
+    text: "### ${arg.title}"
+  - id: c0
+    kind: metric
+    when: "size(arg.classes) > 0"
+    title: "${coalesce(arg.classes[0], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[0]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: c1
+    kind: metric
+    when: "size(arg.classes) > 1"
+    title: "${coalesce(arg.classes[1], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[1]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: c2
+    kind: metric
+    when: "size(arg.classes) > 2"
+    title: "${coalesce(arg.classes[2], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[2]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: c3
+    kind: metric
+    when: "size(arg.classes) > 3"
+    title: "${coalesce(arg.classes[3], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[3]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: c4
+    kind: metric
+    when: "size(arg.classes) > 4"
+    title: "${coalesce(arg.classes[4], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[4]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: c5
+    kind: metric
+    when: "size(arg.classes) > 5"
+    title: "${coalesce(arg.classes[5], '')}"
+    value: "size(arg.rows[?@.significance == arg.classes[5]])"
+    fmt: amount0
+    tone: accent
+    caption: "${arg.source}${is_blank(arg.as-of) ? '' : ', ' + arg.as-of}"
+  - id: other
+    kind: metric
+    when: "count(arg.rows, 'significance') > size(arg.rows[?one_of(@.significance, arg.classes)])"
+    title: Other
+    value: "count(arg.rows, 'significance') - size(arg.rows[?one_of(@.significance, arg.classes)])"
+    fmt: amount0
+    tone: accent
+    caption: "labels not in the list, shown as given by ${arg.source}"
