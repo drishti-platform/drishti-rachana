@@ -616,7 +616,8 @@ The text of level 1.4 is in [LEVEL-1.4.md](LEVEL-1.4.md), normative as this text
 until built, then [since 1.4]): 2.11.1 `args:`, 2.11.2 `page:`, 2.11.3 `group` with `each`, 2.11.4 `prose`, 2.11.5 `overlays:`, 2.11.6
 whole-page states, 2.11.7 icons and images, 2.11.8 route links, 2.11.9 table search, timeline order and message tables, 2.11.10
 `row-actions:`, 2.11.11 a cell's second line (`sub`), 2.11.12 `plural()`, 2.11.13 the form fields of level 1.4 and the form answer, 2.11.14
-host kinds (a module's kind manifest), 2.11.15 `requires` answered with a reason, 2.11.16 `brand.name`.
+host kinds (a module's kind manifest), 2.11.15 `requires` answered with a reason, 2.11.16 `brand.name`, 2.11.17 fragments at level 1.4
+(lower levels, structured parameters, optional keys, icons from values).
 
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 

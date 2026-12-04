@@ -444,6 +444,29 @@ name. At level 1.4 the two words `brand.name` (not followed by a call or a furth
 is a field's path as before. The host gives
 the name with the request (`Request.withBrand`); it is never in the Sutra, so one Sutra serves every brand.
 
+#### 2.11.17 Fragments at level 1.4: lower levels, structured parameters, optional keys, icons from values [planned]
+
+1. **A Sutra of level 1.4 uses fragments of any level up to its own.** Levels add; a fragment written for 1.2 or 1.3 (the core and
+   finance fragments) is used by a 1.4 Sutra beside fragments of 1.4. Its text is read at the Sutra's level, and it keeps the meaning it
+   had at its own: a `timeline` it brings keeps the order of its level (Translation 3.18 below 1.4, 2.11.9 item 2), and nothing else
+   that a lower level wrote changes meaning at 1.4 (`plural` was a reserved name, the effects `open` and `close` were refused; the one
+   exception is a field path written `brand.name`, which 1.4 reads as the host's brand, 2.11.16). A fragment of a later level than the
+   Sutra's stays `RCH-2008`, and a Sutra of level 1.2 or 1.3 keeps the rule of its level: fragments of its own level only (`RCH-2008`,
+   words unchanged).
+2. **Structured parameters.** A typed fragment of level 1.4 may declare a parameter of the type **`actions`** (a list of at most 8
+   actions of 2.8 item 6, each `{id?, label, icon?, tone?, confirm?, requires?, when?, do}`) or **`links`** (a list of at most 8
+   `{label, link, icon?}`, `link` a route link of 2.11.8). The use writes the list; the fragment places it whole as the value of a key
+   (`actions: arg.acts`, `row-actions: arg.acts`, `tools: arg.acts`, `links: arg.links`), where it is checked as that key is
+   (`RCH-2137`, `RCH-2136`, …). A value that is not a list of mappings is `RCH-2116`. Below level 1.4 the two types do not exist (the
+   words of the type list are those of the fragment's level).
+3. **An optional parameter left out leaves out its key.** In a typed fragment of level 1.4, any key of a panel (or of an entry inside
+   one) whose whole value is an optional parameter the use leaves unbound (`arg.x`, `%{x}`) is left out, not written as null: `title`,
+   `icon`, `links`, `heading`, `hint`, `row-actions` and every other key. Below 1.4 only the fixed list of keys of that level is.
+4. **An icon from a value.** Where an icon is accepted (2.11.7) it may be written as a template, `icon: "${@.icon}"`: it is rendered when
+   the panel binds (for each element of a `group` with `each`, for each row of a row action) and is the icon only when the words are
+   one of the icon names; any other words give no icon (the painter draws none, the label stays). A literal name is still checked when
+   the Sutra loads (`RCH-2135`); a fragment's `icon` parameter is a literal and is checked so after the use is expanded.
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's
