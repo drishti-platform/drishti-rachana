@@ -4,6 +4,7 @@
  */
 package com.ash.rachana.data;
 
+import com.ash.rachana.model.Ordered;
 import com.ash.rachana.parse.Json;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
@@ -92,7 +93,7 @@ public final class ProtocolHttp {
         String tag = "\"" + doc.get("version") + "\"";
         String have = x.getRequestHeaders().getFirst("If-None-Match");
         boolean same = have != null && (have.trim().equals("*") || List.of(have.split(",")).stream().anyMatch(t -> t.trim().equals(tag)));
-        json(x, same ? 304 : 200, same ? null : doc, Map.of("ETag", tag, "Cache-Control", "private, max-age=300"));
+        json(x, same ? 304 : 200, same ? null : doc, Ordered.map("ETag", tag, "Cache-Control", "private, max-age=300"));
     }
 
     /**
