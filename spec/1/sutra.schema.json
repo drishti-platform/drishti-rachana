@@ -30,9 +30,14 @@
           "type" : "string"
         },
         "tone" : {
-          "description" : "Colours the value",
-          "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-          "type" : "string"
+          "anyOf" : [ {
+            "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+            "type" : "string"
+          }, {
+            "pattern" : "\\$\\{",
+            "type" : "string"
+          } ],
+          "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
         },
         "total" : {
           "description" : "Sum it in the total row",
@@ -82,6 +87,25 @@
         "category" : {
           "description" : "The group it is listed under (a category id of its library)",
           "type" : "string"
+        },
+        "combines-with" : {
+          "description" : "Fragments that sit well beside it, each with a few words on how (see-also names alternatives; this names partners) (SPEC 2.11.18)",
+          "items" : {
+            "additionalProperties" : false,
+            "properties" : {
+              "fragment" : {
+                "pattern" : "^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$",
+                "type" : "string"
+              },
+              "how" : {
+                "minLength" : 1,
+                "type" : "string"
+              }
+            },
+            "required" : [ "fragment", "how" ],
+            "type" : "object"
+          },
+          "type" : "array"
         },
         "data" : {
           "additionalProperties" : false,
@@ -151,9 +175,28 @@
           },
           "type" : "array"
         },
+        "kind" : {
+          "description" : "fragment (the default) or recipe: a page template whose slots each name in their doc's see-also the fragments that fill them (SPEC 2.11.18)",
+          "enum" : [ "fragment", "recipe" ]
+        },
         "params" : {
           "description" : "Older docstring form (RCH-2055): each parameter's type, default and meaning",
           "type" : "object"
+        },
+        "questions" : {
+          "description" : "Questions a user would ask that it answers (up to 8): the strongest search signal, and each one a retrieval case of LG10 (SPEC 2.11.18)",
+          "items" : {
+            "minLength" : 1,
+            "pattern" : "^[^\\n]+$",
+            "type" : "string"
+          },
+          "maxItems" : 8,
+          "type" : "array"
+        },
+        "replaced-by" : {
+          "description" : "The successor of a deprecated fragment: library/name or library/name@major (SPEC 2.11.18)",
+          "pattern" : "^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$",
+          "type" : "string"
         },
         "see-also" : {
           "description" : "Related fragments: library/name or library/name@major",
@@ -166,6 +209,10 @@
         "since" : {
           "description" : "The release it arrived in",
           "type" : "string"
+        },
+        "status" : {
+          "description" : "draft, stable (the default) or deprecated: a draft or deprecated fragment is left out of search; it still resolves and compiles (SPEC 2.11.18)",
+          "enum" : [ "draft", "stable", "deprecated" ]
         },
         "summary" : {
           "description" : "One line of at most 120 characters: what it shows",
@@ -1339,9 +1386,14 @@
               } ]
             },
             "tone" : {
-              "description" : "Colours the value",
-              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-              "type" : "string"
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "value" : {
               "description" : "option of hbar panels"
@@ -2786,9 +2838,14 @@
               "description" : "option of timeline panels"
             },
             "tone" : {
-              "description" : "Colours the value",
-              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-              "type" : "string"
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -2927,9 +2984,14 @@
               } ]
             },
             "tone" : {
-              "description" : "Colours the value",
-              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-              "type" : "string"
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "totals" : {
               "description" : "false hides the row and column totals",
@@ -3056,9 +3118,14 @@
               } ]
             },
             "tone" : {
-              "description" : "Colours the value",
-              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-              "type" : "string"
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "unit" : {
               "description" : "A short unit shown small beside the figure (USD, bp)",
@@ -3926,9 +3993,14 @@
               } ]
             },
             "tone" : {
-              "description" : "Colours the value",
-              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-              "type" : "string"
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "upper" : {
               "description" : "option of bullet panels"
@@ -6620,9 +6692,14 @@
           "type" : "boolean"
         },
         "tone" : {
-          "description" : "Colours the value",
-          "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-          "type" : "string"
+          "anyOf" : [ {
+            "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+            "type" : "string"
+          }, {
+            "pattern" : "\\$\\{",
+            "type" : "string"
+          } ],
+          "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
         },
         "tones" : {
           "additionalProperties" : {
@@ -7816,9 +7893,14 @@
             "type" : "string"
           },
           "tone" : {
-            "description" : "Colours the value",
-            "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
-            "type" : "string"
+            "anyOf" : [ {
+              "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+              "type" : "string"
+            }, {
+              "pattern" : "\\$\\{",
+              "type" : "string"
+            } ],
+            "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
           }
         },
         "required" : [ "bind" ],

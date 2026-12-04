@@ -31,6 +31,7 @@ public final class SutraParser {
 
     private final PositionalYamlReader reader = new PositionalYamlReader();
     private final com.ash.rachana.profile.Grammar grammar;
+    private FormatNames.Known formats;
 
     /** A parser of Core's grammar alone ({@link com.ash.rachana.profile.Grammar#core()}). */
     public SutraParser() {
@@ -40,6 +41,15 @@ public final class SutraParser {
     /** A parser of this grammar: Core's and its profiles' ({@link com.ash.rachana.Rachana#parser()}). */
     public SutraParser(com.ash.rachana.profile.Grammar grammar) {
         this.grammar = java.util.Objects.requireNonNull(grammar, "a grammar");
+    }
+
+    /**
+     * The format names the host knows, checked in every {@code fmt:} a Sutra writes (SPEC 2.11.18 item 6); none: not checked.
+     * Returns this parser.
+     */
+    public SutraParser formats(java.util.function.Predicate<String> has, java.util.function.Supplier<java.util.Collection<String>> names) {
+        this.formats = has == null ? null : new FormatNames.Known(has, names);
+        return this;
     }
 
     /** The grammar it reads. */
@@ -126,6 +136,7 @@ public final class SutraParser {
         SutraBuilder b = new SutraBuilder(file, g);
         b.declared = declared;
         b.places = places;
+        b.formats = formats;
         Sutra s = b.build(root, domain);
         if (!issues.isEmpty() || !b.problems().isEmpty()) {
             List<SutraProblem> all = new ArrayList<>();

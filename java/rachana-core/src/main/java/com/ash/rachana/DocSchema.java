@@ -105,7 +105,32 @@ public final class DocSchema {
                 "uses", Ordered.map(
                     "type", "array",
                     "items", Ordered.map("type", "string", "minLength", 1),
-                    "description", "A composite fragment's inner fragments, pinned (RCH-2055)"))));
+                    "description", "A composite fragment's inner fragments, pinned (RCH-2055)"),
+                "questions", Ordered.map(
+                    "type", "array",
+                    "items", Ordered.map("type", "string", "minLength", 1, "pattern", "^[^\\n]+$"),
+                    "maxItems", 8,
+                    "description", "Questions a user would ask that it answers (up to 8): the strongest search signal, and each one a retrieval case of LG10 (SPEC 2.11.18)"),
+                "combines-with", Ordered.map(
+                    "type", "array",
+                    "items", Ordered.map(
+                        "type", "object",
+                        "additionalProperties", false,
+                        "required", List.of("fragment", "how"),
+                        "properties", Ordered.map(
+                            "fragment", Ordered.map("type", "string", "pattern", "^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$"),
+                            "how", Ordered.map("type", "string", "minLength", 1))),
+                    "description", "Fragments that sit well beside it, each with a few words on how (see-also names alternatives; this names partners) (SPEC 2.11.18)"),
+                "status", Ordered.map(
+                    "enum", List.of("draft", "stable", "deprecated"),
+                    "description", "draft, stable (the default) or deprecated: a draft or deprecated fragment is left out of search; it still resolves and compiles (SPEC 2.11.18)"),
+                "replaced-by", Ordered.map(
+                    "type", "string",
+                    "pattern", "^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$",
+                    "description", "The successor of a deprecated fragment: library/name or library/name@major (SPEC 2.11.18)"),
+                "kind", Ordered.map(
+                    "enum", List.of("fragment", "recipe"),
+                    "description", "fragment (the default) or recipe: a page template whose slots each name in their doc's see-also the fragments that fill them (SPEC 2.11.18)"))));
         out.put("docLoose", Ordered.map(
             "type", "object",
             "description", "The doc of a Sutra or a panel (SPEC 2.9): an object whose keys are the doc block's properties (see doc); nothing is required, other keys are allowed and there is no length limit. A thin doc is RCH-2093 (a lint), never a reason a Sutra is refused",

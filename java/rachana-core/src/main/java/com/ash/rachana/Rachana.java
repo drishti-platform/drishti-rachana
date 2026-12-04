@@ -44,6 +44,9 @@ public final class Rachana {
     private Rachana(RachanaOptions options, List<Profile> profiles, FunctionTable functions, Formats formats, com.ash.rachana.profile.Grammar grammar) {
         this.grammar = grammar;
         this.parser = new com.ash.rachana.parse.SutraParser(grammar);
+        if (formats != null) {
+            this.parser.formats(formats::has, formats::names);           // SPEC 2.11.18 item 6: the live names (a pack's added at run time too)
+        }
         this.options = options;
         this.profiles = profiles;
         this.functions = functions;

@@ -2288,6 +2288,8 @@
 [experimental] com.ash.rachana.el.FragmentColumns$Tables :: public abstract java.util.List<java.lang.String> com.ash.rachana.el.FragmentColumns$Tables.tableNames()
 [experimental] com.ash.rachana.el.FragmentColumns$Tables :: public abstract java.util.Set<java.lang.String> com.ash.rachana.el.FragmentColumns$Tables.columns(java.lang.String)
 [experimental] com.ash.rachana.el.FragmentColumns$Tables :: public abstract void com.ash.rachana.el.FragmentColumns$Tables.read(java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.el.FragmentColumns$Tables :: public default boolean com.ash.rachana.el.FragmentColumns$Tables.level14()
+[experimental] com.ash.rachana.el.FragmentColumns$Tables :: public default java.util.Set<java.lang.String> com.ash.rachana.el.FragmentColumns$Tables.paramNames()
 [experimental] com.ash.rachana.el.FunctionProvider :: public abstract java.lang.String com.ash.rachana.el.FunctionProvider.source()
 [experimental] com.ash.rachana.el.FunctionProvider :: public abstract java.util.List<com.ash.rachana.el.FunctionProvider$Provided> com.ash.rachana.el.FunctionProvider.functions()
 [experimental] com.ash.rachana.el.FunctionProvider :: public default com.ash.rachana.el.FunctionProvider$Grouping com.ash.rachana.el.FunctionProvider.grouping()
@@ -3647,6 +3649,7 @@
 [experimental] com.ash.rachana.parse.DeclarationsReader :: public static final java.lang.String com.ash.rachana.parse.DeclarationsReader.RESERVED
 [experimental] com.ash.rachana.parse.DeclarationsReader :: public static final java.util.Set<java.lang.String> com.ash.rachana.parse.DeclarationsReader.FUNCTION_KEYS
 [experimental] com.ash.rachana.parse.DeclarationsReader :: public static final java.util.regex.Pattern com.ash.rachana.parse.DeclarationsReader.NAME
+[experimental] com.ash.rachana.parse.DocBlockLint :: public static final int com.ash.rachana.parse.DocBlockLint.MAX_QUESTIONS
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final int com.ash.rachana.parse.DocBlockLint.MIN_DESCRIPTION
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final int com.ash.rachana.parse.DocBlockLint.MIN_KEYWORDS
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final int com.ash.rachana.parse.DocBlockLint.MIN_WORDS
@@ -3654,6 +3657,8 @@
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final java.lang.String com.ash.rachana.parse.DocBlockLint.CODE
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final java.util.Set<java.lang.String> com.ash.rachana.parse.DocBlockLint.DATA_KEYS
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static final java.util.Set<java.lang.String> com.ash.rachana.parse.DocBlockLint.KEYS
+[experimental] com.ash.rachana.parse.DocBlockLint :: public static final java.util.Set<java.lang.String> com.ash.rachana.parse.DocBlockLint.KINDS
+[experimental] com.ash.rachana.parse.DocBlockLint :: public static final java.util.Set<java.lang.String> com.ash.rachana.parse.DocBlockLint.STATUSES
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static java.util.List<com.ash.rachana.SutraProblem> com.ash.rachana.parse.DocBlockLint.check(com.ash.rachana.parse.PNode,com.ash.rachana.parse.DocBlockLint$Kind,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.parse.DocBlockLint :: public static java.util.List<com.ash.rachana.SutraProblem> com.ash.rachana.parse.DocBlockLint.check(java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.parse.DocBlockLint$Kind :: public static com.ash.rachana.parse.DocBlockLint$Kind com.ash.rachana.parse.DocBlockLint$Kind.valueOf(java.lang.String)
@@ -3768,6 +3773,7 @@
 [experimental] com.ash.rachana.parse.SutraDocstring :: public static java.util.List<com.ash.rachana.SutraProblem> com.ash.rachana.parse.SutraDocstring.checkUses(com.ash.rachana.parse.PNode,java.lang.String,java.util.List<java.lang.String>,java.lang.String)
 [experimental] com.ash.rachana.parse.SutraDocstring :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.parse.SutraDocstring.plain(com.ash.rachana.parse.PNode)
 [experimental] com.ash.rachana.parse.SutraParser :: public com.ash.rachana.model.Sutra com.ash.rachana.parse.SutraParser.parse(java.lang.String,java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.parse.SutraParser :: public com.ash.rachana.parse.SutraParser com.ash.rachana.parse.SutraParser.formats(java.util.function.Predicate<java.lang.String>,java.util.function.Supplier<java.util.Collection<java.lang.String>>)
 [experimental] com.ash.rachana.parse.SutraParser :: public com.ash.rachana.parse.SutraParser()
 [experimental] com.ash.rachana.parse.SutraParser :: public com.ash.rachana.parse.SutraParser(com.ash.rachana.profile.Grammar)
 [experimental] com.ash.rachana.parse.SutraParser :: public com.ash.rachana.profile.Grammar com.ash.rachana.parse.SutraParser.grammar()

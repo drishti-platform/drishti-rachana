@@ -48,7 +48,8 @@ public final class DocBlockLint {
     public static final String CODE = "RCH-2093";
     /** The keys a doc block takes: the GenUI fields, then the docstring keys that came before them ({@link SutraDocstring}). */
     public static final Set<String> KEYS = Ordered.set("summary", "description", "category", "tags", "use-when", "avoid-when", "data", "aggregates", "example",
-            "see-also", "keywords", "intents", "params", "emits", "expects", "examples", "since", "uses");
+            "see-also", "keywords", "intents", "params", "emits", "expects", "examples", "since", "uses",
+            "questions", "combines-with", "status", "replaced-by", "kind");
     /** The keys of {@code doc.data}. */
     public static final Set<String> DATA_KEYS = Ordered.set("table", "in-words", "sample-row");
     /** The values of {@code doc.aggregates[].function}. */
@@ -57,6 +58,11 @@ public final class DocBlockLint {
     public static final int MIN_WORDS = 4;
     public static final int MIN_DESCRIPTION = 40;
     public static final int MIN_KEYWORDS = 3;
+    /** The most questions a doc block lists (SPEC 2.11.18). */
+    public static final int MAX_QUESTIONS = 8;
+    /** The values of {@code doc.status} and {@code doc.kind} (SPEC 2.11.18). */
+    public static final Set<String> STATUSES = Ordered.set("draft", "stable", "deprecated");
+    public static final Set<String> KINDS = Ordered.set("fragment", "recipe");
     private static final Pattern REF = Pattern.compile("^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$");
 
     /** What a doc block belongs to. */
@@ -136,6 +142,7 @@ public final class DocBlockLint {
         data(c, doc, strict, params);
         example(c, doc, strict, name, params);
         aggregates(c, d.get("aggregates"));
+        discovery(c, doc);
         PNode see = d.get("see-also");
         if (see == null && strict) {
             c.add(doc, "/doc/see-also", "doc.see-also lists the related fragments (library/name), one or more");
@@ -204,6 +211,57 @@ public final class DocBlockLint {
             if (blank(text(a.map().get("of")))) {
                 c.add(at(a.map().get("of"), a), at + "/of", "doc.aggregates[" + i + "].of names the column or parameter that is combined");
             }
+        }
+    }
+
+    /**
+     * The discovery keys (SPEC 2.11.18), each checked when written: {@code questions} (sentences of {@value #MIN_WORDS} words or more,
+     * at most {@value #MAX_QUESTIONS}), {@code combines-with} ({@code [{fragment, how}]}), {@code status}, {@code replaced-by} (a
+     * fragment name, only with {@code status: deprecated}) and {@code kind} ({@code fragment} or {@code recipe}).
+     */
+    private static void discovery(Ctx c, PNode doc) {
+        Map<String, PNode> d = doc.map();
+        PNode q = d.get("questions");
+        if (q != null && (!q.isList() || q.list().isEmpty() || q.list().size() > MAX_QUESTIONS)) {
+            c.add(q, "/doc/questions", "doc.questions is a list of 1 to " + MAX_QUESTIONS + " questions a user would ask that it answers");
+        } else if (q != null) {
+            for (int i = 0; i < q.list().size(); i++) {
+                String s = text(q.list().get(i));
+                if (s == null || s.strip().contains("\n") || words(s) < MIN_WORDS) {
+                    c.add(q.list().get(i), "/doc/questions/" + i, "doc.questions[" + i + "] is one question of " + MIN_WORDS + " words or more");
+                }
+            }
+        }
+        PNode cw = d.get("combines-with");
+        if (cw != null && !cw.isList()) {
+            c.add(cw, "/doc/combines-with", "doc.combines-with is a list of { fragment: library/name, how: words }");
+        } else if (cw != null) {
+            for (int i = 0; i < cw.list().size(); i++) {
+                PNode e = cw.list().get(i);
+                String at = "/doc/combines-with/" + i;
+                String ref = e.isMap() ? text(e.map().get("fragment")) : null;
+                if (!e.isMap() || ref == null || !REF.matcher(ref).matches() || blank(text(e.map().get("how")))
+                        || e.map().keySet().stream().anyMatch(k -> !k.equals("fragment") && !k.equals("how"))) {
+                    c.add(e, at, "doc.combines-with[" + i + "] is { fragment: library/name, how: a few words on how they sit together }");
+                }
+            }
+        }
+        String status = text(d.get("status"));
+        if (d.get("status") != null && !STATUSES.contains(status)) {
+            c.add(d.get("status"), "/doc/status", "doc.status is one of " + String.join(", ", STATUSES) + ", not '" + status + "'");
+        }
+        PNode rb = d.get("replaced-by");
+        if (rb != null) {
+            String ref = text(rb);
+            if (ref == null || !REF.matcher(ref).matches()) {
+                c.add(rb, "/doc/replaced-by", "doc.replaced-by is a fragment name (library/name or library/name@major)");
+            } else if (!"deprecated".equals(status)) {
+                c.add(rb, "/doc/replaced-by", "doc.replaced-by names the successor of a deprecated fragment: write status: deprecated with it");
+            }
+        }
+        String kind = text(d.get("kind"));
+        if (d.get("kind") != null && !KINDS.contains(kind)) {
+            c.add(d.get("kind"), "/doc/kind", "doc.kind is one of " + String.join(", ", KINDS) + ", not '" + kind + "'");
         }
     }
 
