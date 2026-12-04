@@ -11,6 +11,7 @@ doc:
     from the opening to the close. When the closing is given and the movements do not reach it, the gap is shown as an
     Unexplained step, so the walk always ends on the reported closing figure. The amounts come from your provisioning system;
     nothing is estimated here.
+    Beside it, once those libraries are installed: regulatory/rwa-movement-waterfall.
   category: provisions
   tags: [ecl, allowance, provisions, waterfall, movement, ifrs9]
   use-when:
@@ -24,8 +25,10 @@ doc:
     in-words: "One row per movement in order: its name, its signed amount and optionally the stage it relates to. The opening and closing allowances are separate numbers."
     sample-row: { driver: New originations, amount: 1800000, stage: Stage 1 }
   example: { use: credit-risk/ecl-movement-waterfall@1, with: { opening: 30000000, rows: { from: "$.moves", columns: { driver: DRIVER, amount: AMOUNT } } } }
-  see-also: [credit-risk/impairment-stage-tiles, credit-risk/rating-migration-matrix, regulatory/rwa-movement-waterfall, market-risk/var-change-waterfall]
+  see-also: [credit-risk/impairment-stage-tiles, credit-risk/rating-migration-matrix, market-risk/var-change-waterfall]
   keywords: [ecl, allowance, provision, impairment, movement, roll-forward, waterfall, write-off, stage transfer, why provisions rose]
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "The check adds the signed movements to the opening allowance to compare with the closing; allowances are amounts, so they add" }
 params:
   rows:
     type: table

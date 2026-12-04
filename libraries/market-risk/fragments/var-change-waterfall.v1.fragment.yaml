@@ -25,6 +25,8 @@ doc:
   example: { use: market-risk/var-change-waterfall@1, with: { opening: 17900000, rows: { from: "$.drivers", columns: { driver: DRIVER, amount: EFFECT } } } }
   see-also: [finance/pnl-waterfall, market-risk/var-trend-chart, market-risk/risk-factor-movers-table, finance/var-contributors, credit-risk/ecl-movement-waterfall]
   keywords: [var change, waterfall, bridge, walk, drivers, what drove, explain, attribution, why did var move, jump, expected shortfall change, risk change]
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "The check adds the signed driver effects to the opening measure to compare with the closing; effects are changes of one measure, so they add" }
 params:
   rows:
     type: table

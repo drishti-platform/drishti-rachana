@@ -10,6 +10,7 @@ doc:
     sector and country. Rows are ranked by exposure (or by share of limit used) and each carries the share used and the word
     Within, Warning or Breach. Net exposure is the exposure less the collateral. Exposure and collateral are totalled over all
     rows; potential future exposure is a peak, never added. A click on a row raises open with the counterparty.
+    Beside it, once those libraries are installed: regulatory/large-exposure-table.
   category: exposure
   tags: [ranking, limits, collateral, table]
   use-when:
@@ -23,7 +24,7 @@ doc:
     in-words: "One row per counterparty: its name, exposure, optionally limit, rating, PFE, collateral, sector and country."
     sample-row: { counterparty: Northwind Bank, exposure: 82000000, limit: 100000000, rating: A, pfe: 130000000, collateral: 20000000, sector: Banks, country: Canada }
   example: { use: credit-risk/counterparty-exposure-table@1, with: { rows: { from: "$.cpty", columns: { counterparty: CPTY_NAME, exposure: EXPOSURE } } } }
-  see-also: [finance/counterparty-card, credit-risk/exposure-breakdown-bars, credit-risk/watchlist-table, finance/exposure-profile, regulatory/large-exposure-table]
+  see-also: [finance/counterparty-card, credit-risk/exposure-breakdown-bars, credit-risk/watchlist-table, finance/exposure-profile]
   keywords: [top names, ranking, credit limit, utilisation, net of collateral, obligor, near limit, largest, biggest]
   aggregates:
     - { function: sum, of: rows.exposure, in-words: "The total row adds the exposure of every counterparty" }

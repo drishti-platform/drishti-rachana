@@ -11,7 +11,7 @@
 {"question": "What are the headline risk numbers today?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/risk-measures-tiles"}
 {"question": "Show DV01 and CS01 tiles against their limits", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/risk-measures-tiles"}
 {"question": "What does the loss distribution behind the VaR look like?", "libraries": ["core", "finance", "market-risk"], "expected": "finance/var-histogram", "rank": 1}
-{"question": "Show all limits with headroom.", "libraries": ["core", "finance", "market-risk", "credit-risk"], "expected": "finance/limit-table", "rank": 1}
+{"question": "Show all limits with headroom.", "libraries": ["core", "finance", "market-risk", "credit-risk"], "expected": "finance/limit-table", "rank": 1, "note": "known: finance/limit-gauge also ranks first without these libraries (the ranker reads words only); finance/limit-table is second"}
 {"question": "What is the weather in Toronto?", "libraries": ["core", "finance", "market-risk", "credit-risk"], "expected": null}
 {"question": "How much of yesterday's P&L is unexplained by the risk model?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/pnl-explain-table"}
 {"question": "Which desks fail P&L attribution?", "libraries": ["core", "finance", "market-risk"], "expected": "market-risk/pnl-explain-table"}

@@ -25,6 +25,8 @@ doc:
   example: { use: market-risk/backtest-exceptions-table@1, with: { rows: { from: "$.exceptions", columns: { date: AS_OF, var: VAR_99, pnl: PNL } } } }
   see-also: [finance/backtest-chart, finance/backtest-traffic-light, market-risk/pnl-explain-table, market-risk/var-trend-chart]
   keywords: [backtest, exceptions, breaks, var breaks, excess, cause, overshoot, backtesting, loss beyond var]
+  aggregates:
+    - { function: max, of: rows.pnl, in-words: "The largest excess is the largest loss beyond VaR over the exception days; nothing is added" }
 params:
   rows:
     type: table

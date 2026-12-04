@@ -25,7 +25,8 @@ doc:
   example: { use: market-risk/var-breakdown-bars@1, with: { rows: { from: "$.byDesk", columns: { group: DESK, var: VAR_99 } } } }
   see-also: [finance/risk-hierarchy-tree, finance/var-contributors, finance/var-tiles, market-risk/var-trend-chart, market-risk/risk-measures-tiles]
   keywords: [var, by desk, breakdown, limits, usage, diversification, desks, asset class, book, headroom]
-  aggregates: []
+  aggregates:
+    - { function: sum, of: rows.var, in-words: "Only the sum of the parts is shown, beside the diversified total you supply, to state the diversification benefit; it is labelled Sum of the parts and never presented as a total of the measure" }
 params:
   rows:
     type: table
