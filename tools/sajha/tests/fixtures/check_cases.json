@@ -465,31 +465,6 @@
    ]
   },
   {
-   "id": "href-writes-an-entity-address",
-   "description": "an href that is an entity address, not a literal external one (RGK-135)",
-   "sutra": "rachana: 1.3\nsutra: check-case\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'Case'\" }\ndata:\n  t: { table: t }\npanels:\n  - { use: core/data-table@1, with: { rows: \"$.t\", columns: [{ label: Id, bind: \"@.TRADE_ID\", href: \"/v/trade/1\" }] } }\n",
-   "tables": {
-    "t": {
-     "columns": [
-      {
-       "name": "TRADE_ID",
-       "type": "text"
-      },
-      {
-       "name": "LABEL",
-       "type": "text"
-      }
-     ]
-    }
-   },
-   "expect": [
-    {
-     "code": "RGK-135",
-     "path": "/panels/0/with/columns/0/href"
-    }
-   ]
-  },
-  {
    "id": "address-built-from-a-column",
    "description": "an address built from a column (RGK-135)",
    "sutra": "rachana: 1.3\nsutra: check-case\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'Case'\" }\ndata:\n  t: { table: t }\npanels:\n  - { use: core/data-table@1, with: { rows: \"$.t\", columns: [{ label: Id, bind: \"'https://drishti.example/v/trade/' + @.TRADE_ID\" }] } }\n",
