@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: repricing-gap-ladder-full-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'Repricing gap, full'" }
+data:
+  gap:
+    rows:
+      - { BUCKET: Overnight, RSA: 30000000, RSL: 85000000, OFF_BAL: 0, SEQ: 1 }
+      - { BUCKET: 1M, RSA: 55000000, RSL: 70000000, OFF_BAL: 0, SEQ: 2 }
+      - { BUCKET: 3M, RSA: 120000000, RSL: 95000000, OFF_BAL: -5000000, SEQ: 3 }
+      - { BUCKET: 6M, RSA: 80000000, RSL: 40000000, OFF_BAL: 0, SEQ: 4 }
+      - { BUCKET: 1Y, RSA: 95000000, RSL: 60000000, OFF_BAL: 10000000, SEQ: 5 }
+      - { BUCKET: 5Y, RSA: 160000000, RSL: 110000000, OFF_BAL: 0, SEQ: 6 }
+panels:
+  - use: treasury/repricing-gap-ladder@1
+    as: main
+    with:
+      title: Repricing gap
+      assets-total: 600000000
+      currency-label: USD
+      fmt: amount0
+      rows:
+        from: $.gap
+        columns: { bucket: BUCKET, assets: RSA, liabilities: RSL, off_balance: OFF_BAL, order: SEQ }

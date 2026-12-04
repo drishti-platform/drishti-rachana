@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: nii-scenario-table-full-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'NII scenarios, full'" }
+data:
+  nii:
+    rows:
+      - { SCENARIO: Parallel up, DELTA_NII: 14200000, CCY: USD, SHOCK: "+200 bp" }
+      - { SCENARIO: Parallel down, DELTA_NII: -21500000, CCY: USD, SHOCK: "-200 bp" }
+      - { SCENARIO: Steepener, DELTA_NII: 3100000, CCY: USD, SHOCK: "short -100 bp, long +100 bp" }
+      - { SCENARIO: Flattener, DELTA_NII: -6800000, CCY: USD, SHOCK: "short +100 bp, long -100 bp" }
+      - { SCENARIO: Short rates up, DELTA_NII: 9400000, CCY: USD, SHOCK: "short +250 bp" }
+      - { SCENARIO: Short rates down, DELTA_NII: -12900000, CCY: USD, SHOCK: "short -250 bp" }
+panels:
+  - use: treasury/nii-scenario-table@1
+    as: main
+    with:
+      title: Net interest income by rate scenario
+      base-nii: 250000000
+      limit: 0.08
+      horizon-label: 12 months
+      fmt: amount0
+      rows:
+        from: $.nii
+        columns: { scenario: SCENARIO, delta_nii: DELTA_NII, currency: CCY, shock: SHOCK }

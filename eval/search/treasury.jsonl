@@ -1,0 +1,10 @@
+{"question": "What is our repricing gap by time bucket?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder", "first": true}
+{"question": "What is our repricing gap by bucket?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder"}
+{"question": "Are we asset or liability sensitive in the first year?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder"}
+{"question": "What happens to net interest income if rates rise 200 basis points?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table", "first": true}
+{"question": "What happens to NII if rates rise 200 bp?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "NII sensitivity by scenario and currency", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "What is our earnings at risk?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "Are we inside the supervisory outlier test for EVE?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars", "first": true}
+{"question": "EVE sensitivity under the six rate shocks", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars"}
+{"question": "Which rate scenario hurts most?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars"}

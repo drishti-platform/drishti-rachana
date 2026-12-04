@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: eve-scenario-bars
+version: 1
+doc:
+  summary: The change in economic value of equity under each rate shock as a share of Tier 1, against the outlier threshold.
+  description: >-
+    One row per prescribed rate shock with the supplied change in the economic value of equity, and Tier 1 capital given
+    once. Bars show each change as a share of Tier 1, toned by sign, and a line names the worst scenario with its state
+    against the outlier threshold (15% of Tier 1 by default): Breach when the worst loss is beyond it, Within otherwise.
+    The table under the bars lists the same figures, worst first, as the text of the chart.
+  category: rates
+  tags: [eve, outlier test, rate shock, irrbb]
+  use-when:
+    - "The economic value sensitivity to the prescribed rate shocks is read against the supervisory outlier threshold."
+    - "Example question: Are we inside the supervisory outlier test? EVE sensitivity under the six rate shocks. Which rate scenario hurts most?"
+  avoid-when:
+    - "The effect on net interest income over a year: use treasury/nii-scenario-table."
+    - "Capital ratios against requirements: use regulatory/capital-ratio-tiles."
+  data:
+    table: rows
+    in-words: "One row per rate shock: the scenario name and the change in the economic value of equity, signed."
+    sample-row: { scenario: Parallel up, delta_eve: -41000000 }
+  example: { use: treasury/eve-scenario-bars@1, with: { tier1: 460000000, rows: { from: "$.eve", columns: { scenario: SCENARIO, delta_eve: DELTA_EVE } } } }
+  see-also: [treasury/nii-scenario-table, treasury/repricing-gap-ladder, regulatory/capital-ratio-tiles]
+  keywords: [eve, economic value of equity, outlier test, irrbb, supervisory shock, rate shock, tier 1, interest rate risk, parallel, steepener]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per rate shock
+    columns:
+      scenario:  { type: text,   doc: "The rate shock, such as parallel up, parallel down, steepener, flattener, short up or short down" }
+      delta_eve: { type: number, doc: "The change in the economic value of equity, signed" }
+  tier1:     { type: number, required: true, doc: "Tier 1 capital, the base of the shares" }
+  threshold: { type: number, default: 0.15, min: 0, max: 1, doc: "The outlier threshold as a share of Tier 1" }
+  title:     { type: text,   default: Economic value of equity by rate shock, doc: The panel's title }
+  fmt:       { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: worst
+    kind: status
+    fields:
+      - { label: Worst scenario, bind: "first(sort(arg.rows, @.delta_eve)).scenario" }
+      - { label: Worst change, bind: "first(sort(arg.rows, @.delta_eve)).delta_eve / arg.tier1", fmt: pct2, tone: sign }
+      - { label: Outlier test, bind: "if(first(sort(arg.rows, @.delta_eve)).delta_eve < 0 - arg.threshold * arg.tier1, 'Breach: loss beyond the threshold', 'Within the threshold')", tone: status }
+  - id: bars
+    kind: hbar
+    title: "Change in economic value as a share of Tier 1"
+    rows: "map(sort(arg.rows, @.delta_eve), {label: @.scenario, value: @.delta_eve / arg.tier1})"
+    label: label
+    value: value
+    fmt: pct2
+    tone: sign
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, @.delta_eve), {scenario: @.scenario, delta: @.delta_eve, share: @.delta_eve / arg.tier1, state: if(@.delta_eve < 0 - arg.threshold * arg.tier1, 'Breach: loss beyond the threshold', if(@.delta_eve < 0, 'Loss within the threshold', 'Gain'))})"
+    search: false
+    columns:
+      - { label: Scenario, bind: "@.scenario" }
+      - { label: Change in EVE, bind: "@.delta", fmt: "%{fmt}", tone: sign }
+      - { label: Share of Tier 1, bind: "@.share", fmt: pct2, tone: sign }
+      - { label: State, bind: "@.state", tone: status }
