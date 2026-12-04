@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/links
+since: "1.5"
+profile: core
+verified: false
+description: "The link map (PROTOCOL 4.1): GET {base}/links, its name in the base document and a column's ref (PROTOCOL 2). The ETag, Cache-Control and 304 are headers; the host tests of each reference host hold them (the case body compares status and body). Run by tools/conformance/protocol_check.py."
+cases:
+  - id: the-link-map-is-published-and-named-in-the-base-document
+    kind: protocol
+    source: "PROTOCOL 4.1"
+    needs: [links]
+    fixture: &trades
+      name: rdp-trades
+      links:
+        base: "https://drishti.example"
+        signIn: { how: page }
+        kinds:
+          trade: { address: "{base}/v/trade/{id}", title: Trade }
+          counterparty: { address: "{base}/v/counterparty/{id}" }
+      schema:
+        name: rdp-trades
+        key: [TRADE_ID]
+        columns:
+          - { name: TRADE_ID, type: string, ref: { kind: trade } }
+          - { name: CPTY, type: string }
+          - { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }
+        can: [page]
+      rows:
+        - { TRADE_ID: T1, CPTY: C1, CPTY_NAME: Acme }
+    steps:
+      - request: { method: GET, path: / }
+        expect: { status: 200, body: { protocol: rdp, v: 1, links: "/rdp/v1/links" } }
+      - request: { method: GET, path: /links }
+        expect:
+          status: 200
+          body:
+            links: 1
+            base: "https://drishti.example"
+            signIn: { how: page }
+            kinds:
+              trade: { address: "{base}/v/trade/{id}", title: Trade }
+              counterparty: { address: "{base}/v/counterparty/{id}" }
+
+  - id: a-column-ref-reaches-the-reader-in-the-schema
+    kind: protocol
+    source: "PROTOCOL 2, 4.1"
+    needs: [links]
+    fixture: *trades
+    steps:
+      - request: { method: GET, path: /tables/rdp-trades }
+        expect:
+          status: 200
+          body:
+            columns:
+              - { name: TRADE_ID, type: string, ref: { kind: trade } }
+              - { name: CPTY, type: string }
+              - { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }
+
+  - id: a-host-without-a-map-answers-404-and-names-none
+    kind: protocol
+    source: "PROTOCOL 4.1"
+    needs: [links]
+    fixture:
+      name: rdp-plain
+      schema: { name: rdp-plain, key: [id], columns: [ { name: id, type: string } ], can: [page] }
+      rows: [ { id: a } ]
+    steps:
+      - request: { method: GET, path: /links }
+        expect: { status: 404, body: { error: { code: rdp.table.unknown } } }

@@ -73,6 +73,8 @@ class TestHost:
                 if rel == "/_test/fixture":
                     outer.host.tables.clear()
                     outer.host.mask_reasons = dict(doc.get("maskReasons") or {})
+                    link_doc = doc.get("links")
+                    outer.host.links = (lambda caller: dict(link_doc)) if isinstance(link_doc, dict) else None
                     outer._reset_bridge()
                     s = doc.get("schema") or {}
                     outer.host.add_table(s.get("name") or doc.get("name"), list(doc.get("rows") or []), s.get("key"), s.get("title"), schema=s, epoch="t1",

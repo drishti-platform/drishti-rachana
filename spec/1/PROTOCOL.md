@@ -583,12 +583,12 @@ What the live adapter fixes, so that a case's answers are the same on every host
   The audit log itself is the host's (LIVE_TABLES 5); these names and fields are the ones the cases read. An audit event never
   carries a value the caller may not see.
 
-A plain fixture may also give `maskReasons` (served in the base document, 3.2) and `notices` (attached to every rows and query
+A plain fixture may also give `links` (the link map, 4.1: `{ base, kinds, signIn? }`, served at `/links` with `links` and `version` added), `maskReasons` (served in the base document, 3.2) and `notices` (attached to every rows and query
 answer of its table, as the host's rights would, 11); a live fixture's reader view may give `maskReasons` (the reason word of each
 column masked for that reader) and `notices`.
 
 A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11),
-`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`) or `distinct` (6.6). The checker reports such a case `pending` for a host whose entry in
+`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`), `distinct` (6.6) or `links` (4.1). The checker reports such a case `pending` for a host whose entry in
 `tools/conformance/protocol_pending.yaml` lists that addition, and runs it for every other host; a pending case is never a pass, and
 a release has every list empty.
 
