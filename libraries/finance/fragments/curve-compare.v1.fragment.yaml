@@ -19,6 +19,8 @@ doc:
     table: rows
     in-words: "One row per curve and tenor: curve name, tenor label, years and value (long form)."
     sample-row: { curve: USD-SOFR, tenor: "2Y", years: 2.0, value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the base curve's value at the same tenor is read by a sum over the one row that matches; a base curve with two rows at a tenor would be added" }
   example: { use: finance/curve-compare@1, with: { rows: { from: "$.curves", columns: { curve: CURVE, tenor: TENOR, years: YEARS, value: RATE } } } }
   see-also: [finance/term-structure, finance/curve-overview]
   keywords: [curves, spread, compare, tenor, yield]

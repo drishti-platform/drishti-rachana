@@ -279,7 +279,7 @@ At no step did a row reach the model. The agent handled twenty-one column names 
 ### 4.2 The Sutra in full
 
 ```yaml
-rachana: 1.2
+rachana: 1.3
 sutra: risk-mashup
 version: 1
 doc:

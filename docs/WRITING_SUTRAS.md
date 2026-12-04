@@ -891,7 +891,7 @@ every fragment's parameters are in their generated pages: [core](../libraries/co
 ### 1. Using a library in a Sutra
 
 ```yaml
-rachana: 1.2
+rachana: 1.3
 sutra: orders
 version: 1
 libraries: [core@1]                 # each library and the major the Sutra is written against

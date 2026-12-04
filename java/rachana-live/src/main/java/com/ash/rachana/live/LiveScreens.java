@@ -26,10 +26,31 @@ final class LiveScreens {
 
     private LiveScreens() {}
 
+    /** The level of the fragments the screen calls: the bundled core's when the host gives its libraries, else the newest level. */
+    static String level(com.ash.rachana.lib.LibrarySet libraries) {
+        if (libraries == null) {
+            return com.ash.rachana.profile.Grammar.DEFAULT_LEVEL;
+        }
+        com.ash.rachana.lib.Library core = libraries.load("core", 1);
+        String level = null;
+        for (String fragment : List.of("live-table", "held-changes")) {
+            String own = core.fragment(fragment, 1).orElseThrow(() -> new IllegalStateException("core " + core.version() + " has no fragment " + fragment)).level();
+            if (level != null && !level.equals(own)) {
+                throw new IllegalStateException("core " + core.version() + " writes live-table and held-changes at different levels (" + level + ", " + own + ")");
+            }
+            level = own;
+        }
+        return level;
+    }
+
     static String screen(LiveTableSpec spec) {
+        return screen(spec, null);
+    }
+
+    static String screen(LiveTableSpec spec, com.ash.rachana.lib.LibrarySet libraries) {
         String title = spec.title() == null ? spec.name() : spec.title();
         StringBuilder b = new StringBuilder();
-        b.append("rachana: ").append(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL).append("\n");   // SPEC 2.1: the level its text needs (the newest level: the bundled libraries are written for it)
+        b.append("rachana: ").append(level(libraries)).append("\n");   // SPEC 2.1: a Sutra uses fragments of its own level only: the level core's fragments declare
         b.append("sutra: ").append(Json.write(sutraName(spec.name()))).append('\n');
         b.append("version: 1\n");
         b.append("libraries: [core@1]\n");

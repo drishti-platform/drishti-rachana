@@ -25,3 +25,26 @@ def test_the_catalogue_shows_the_level_of_a_fragment(tools):
     assert all(x["level"] == "1.3" for x in top)
     assert tools["get_fragment"].execute({"id": "ops/problem-list@1"})["level"] == "1.3"
     assert tools["get_fragment"].execute({"id": "core/ranked-bars@1"})["level"] == "1.3"
+
+
+PROSE = """rachana: 1.3
+sutra: prose
+version: 1
+libraries: [core@1]
+title: { id: "'Prose'" }
+data:
+  sales: { table: sales }
+panels:
+  - { use: core/data-table@1, with: { title: "'Compare to $.budget and $.sales.X'", rows: "$.sales", columns: [{ label: A, bind: "@.REGION" }] } }
+"""
+SALES = {"sales": {"columns": [{"name": "REGION", "type": "text"}]}}
+
+
+def _codes(sutra):
+    return sorted(p["code"] for p in checker.check(sutra, SALES, count=False)["problems"] if p["code"].startswith("RGK-11"))
+
+
+def test_a_reference_inside_quoted_prose_names_no_data_entry():
+    assert _codes(PROSE) == []
+    assert _codes(PROSE.replace("rows: \"$.sales\"", "rows: \"$.nope\"")) == ["RGK-113"]        # a real reference is still refused
+    assert checker.unquoted("a '$.x' b \"$.y\" $.z") == "a '' b '' $.z"

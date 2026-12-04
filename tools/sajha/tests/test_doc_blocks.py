@@ -77,3 +77,38 @@ def test_the_bundle_reports_a_thin_doc_at_its_place_and_the_shipped_libraries_ar
     assert {"/doc/summary", "/doc/description", "/doc/category", "/doc/use-when/0", "/doc/see-also/0", "/doc/surprise"} <= {p["path"] for p in got}
     assert len(FRAGMENTS) >= 90
     assert [p for f in FRAGMENTS for p in eng.doc_lint(open(f, encoding="utf-8").read(), f, "fragment", "error")] == []
+
+
+AGG_CALL = __import__("re").compile(r"\b(?:sum|avg|average|count|min|max|group)\s*\(")
+
+
+def _combines(node, path=""):
+    """What a fragment's text says it combines: a call of an aggregate function in any string, or a key `agg` / `totals` set to a value."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("agg", "totals") and v not in (None, False, "", [], {}):
+                yield f"{path}/{k}"
+            yield from _combines(v, f"{path}/{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _combines(v, f"{path}/{i}")
+    elif isinstance(node, str) and AGG_CALL.search(node):
+        yield path
+
+
+def test_a_fragment_that_combines_figures_declares_doc_aggregates():
+    """Drishti refuses a non-additive sum by this mark (a VaR added up): a fragment that sums without it would let one through (R-L1)."""
+    bad = []
+    for f in FRAGMENTS:
+        d = yaml.safe_load(open(f, encoding="utf-8").read().replace("%{", "_{"))
+        body = {k: v for k, v in d.items() if k != "doc"}
+        body["_doc_example_free"] = None
+        where = list(_combines(body))
+        if where and not (d.get("doc") or {}).get("aggregates"):
+            bad.append((f.split("libraries/")[-1], where[:3]))
+    assert bad == []
+
+
+def test_the_aggregates_guard_sees_a_sum_and_a_totals_key():
+    assert list(_combines({"panels": [{"x": "sum(@.A)"}]})) and list(_combines({"with": {"totals": True}}))
+    assert not list(_combines({"summary": "the sum of it", "agg": None}))

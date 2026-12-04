@@ -112,4 +112,17 @@ class LiveScreensTest {
             assertTrue(view.contains("\"table\":\"prices\"") && !view.contains("\"edit\""), view);
         }
     }
+
+    @Test
+    void theScreenIsWrittenAtTheLevelCoreDeclaresNotTheNewest() throws Exception {
+        Path libs = Path.of(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize().resolve("libraries");
+        LibrarySet set = LibrarySet.of(LibraryResolver.folder(libs));
+        String coreLevel = set.load("core", 1).fragment("live-table", 1).orElseThrow().level();
+        try (LiveTables t = tables()) {
+            String sutra = t.screen("trade", set);
+            assertTrue(sutra.startsWith("rachana: " + coreLevel + "\n"), sutra);
+            assertEquals(coreLevel, LiveScreens.level(set));
+            assertEquals(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL, LiveScreens.level(null));
+        }
+    }
 }

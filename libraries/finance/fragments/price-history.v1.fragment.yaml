@@ -18,6 +18,9 @@ doc:
     table: rows
     in-words: "One row per period: date and close."
     sample-row: { date: "2026-11-20", close: 101.25 }
+  aggregates:
+    - { function: max, of: rows.close, in-words: "the high is the largest close in the rows" }
+    - { function: min, of: rows.close, in-words: "the low is the smallest close in the rows" }
   example: { use: finance/price-history@1, with: { rows: { from: "$.hist", columns: { date: DAY, close: CLOSE_PX } } } }
   see-also: [finance/price-bars, finance/quote-card]
   keywords: [price, history, close, return, chart]

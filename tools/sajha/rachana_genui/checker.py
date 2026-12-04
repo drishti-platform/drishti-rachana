@@ -36,6 +36,14 @@ MAX_PROBLEMS = 25
 MARKUP = re.compile(r"(?i)<\s*(script|iframe|object|embed|style|link|meta|svg)\b|javascript:|\bon[a-z]+\s*=|data:text/html")
 TABLE_REF = re.compile(r"\$\.([A-Za-z_][A-Za-z0-9_]*)")
 ROW_REF = re.compile(r"@\.([A-Za-z_][A-Za-z0-9_]*)")
+QUOTED = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*\"""", re.S)       # a quoted literal: prose, not a reference
+
+
+def unquoted(v: str) -> str:
+    """The expression without its quoted literals: a `$.word` inside quoted prose names no data entry."""
+    return QUOTED.sub("''", v)
+
+
 FIELD_REF = re.compile(r"\$\.([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)")
 
 _attempts: dict[tuple[str, str], int] = {}
@@ -225,6 +233,7 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
                                           f"{here}/with/{pname}/from", expected=sorted(cols_of[t]))
     declared = sorted(data) if isinstance(data, dict) else []
     for v, p in _strings(doc.get("panels"), "/panels"):
+        v = unquoted(v)
         for name in sorted(set(TABLE_REF.findall(v))):
             if name not in declared:
                 probs.add("RGK-113", f"'$.{name}' names no data entry; data: declares {declared or 'nothing'}: add "

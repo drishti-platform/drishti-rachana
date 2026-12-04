@@ -44,7 +44,7 @@ $ rachana lint
 1 file(s), 0 failing problem(s)
 ```
 
-The folder holds `sutras/overview.sutra.yaml` (two figures and a note, declaring the newest level, `rachana: 1.2`), `data/sales.csv`,
+The folder holds `sutras/overview.sutra.yaml` (two figures and a note, declaring the newest level the tools read), `data/sales.csv`,
 `rachana.yaml` and a `README.md`.
 
 ### Step 2: your data
@@ -436,7 +436,7 @@ edit:
 `project/sutras/orders.sutra.yaml`: the core library's live grid and the tray of pending changes.
 
 ```yaml
-rachana: 1.2
+rachana: 1.3
 sutra: orders
 version: 1
 libraries: [core@1]

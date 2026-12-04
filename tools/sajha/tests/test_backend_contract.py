@@ -241,6 +241,28 @@ def test_plain_http_to_a_remote_host_is_refused_and_redirects_are_not_followed(k
     assert r["error"]["code"].startswith("DRS-30") and [q["path"] for q in fake.requests] == ["/api/v1/genui/tables"]
 
 
+@pytest.mark.parametrize("url,ok", [("https://d.example", True), ("http://127.0.0.1:8080", True), ("http://localhost", True), ("http://[::1]:9", True),
+                                    ("http://d.example", False), ("http://127.0.0.1.evil.example", False), ("ftp://127.0.0.1", False),
+                                    ("file:///etc/passwd", False), ("//d.example", False), ("", False)])
+def test_the_token_goes_over_https_or_loopback_only(url, ok):
+    from rachana_genui.backends import drishti
+    assert drishti._safe_url(url) is ok
+
+
+def test_the_opener_follows_no_redirect():
+    from rachana_genui.backends import drishti
+    assert any(isinstance(h, drishti._NoRedirect) for h in drishti._OPENER.handlers)
+    assert drishti._NoRedirect().redirect_request(None, None, 302, "Found", {}, "http://evil.example/") is None
+
+
+def test_a_name_search_that_fails_is_still_a_not_found_with_the_error(dr, monkeypatch):
+    tools, fake = dr
+    monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", "expired")
+    fake.plain_errors = True
+    r = tools["get_fragment"].execute({"id": "limit-table"})                # a bare name: the search answers 401
+    assert r["found"] is False and r["id"] == "limit-table" and r["nearest"] == [] and r["error"]["code"] == "DRS-401"
+
+
 def test_the_settings_name_the_backend_and_the_server():
     from rachana_genui.settings import Settings
     s = Settings.load({"RACHANA_GENUI_BACKEND": "drishti", "RACHANA_GENUI_DRISHTI_URL": "https://d.example/"})

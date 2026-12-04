@@ -19,6 +19,9 @@ doc:
     table: rows
     in-words: "One row per price level: price, size bid and size asked."
     sample-row: { price: 101.25, bid_size: 1200, ask_size: 900 }
+  aggregates:
+    - { function: max, of: rows.price, in-words: "the best bid is the highest price among rows with a bid size" }
+    - { function: min, of: rows.price, in-words: "the best ask is the lowest price among rows with an ask size, and the spread is that minus the best bid" }
   example: { use: finance/depth-ladder@1, with: { rows: { from: "$.book", columns: { price: PX, bid_size: BID_QTY, ask_size: ASK_QTY } } } }
   see-also: [finance/quote-card, finance/order-ticket]
   keywords: [order book, depth, bid, ask, ladder]

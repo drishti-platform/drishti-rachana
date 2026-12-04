@@ -328,6 +328,14 @@ public final class LiveTables implements TableProvider, AutoCloseable {
         return LiveScreens.screen(spec(name));
     }
 
+    /**
+     * The same screen at the level the given libraries' {@code core} declares for the fragments it calls (SPEC 2.1: a Sutra uses
+     * fragments of its own level only), so a later language level never makes the screen fail {@code RCH-2008}.
+     */
+    public String screen(String name, com.ash.rachana.lib.LibrarySet libraries) {
+        return LiveScreens.screen(spec(name), libraries);
+    }
+
     /** The declarations set aside, by file (sorted: the map behind it has no order), with their problems. */
     public Map<String, List<SutraProblem>> problems() {
         return Ordered.copy(new java.util.TreeMap<>(problems));

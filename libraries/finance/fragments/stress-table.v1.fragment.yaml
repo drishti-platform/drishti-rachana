@@ -17,6 +17,8 @@ doc:
     table: rows
     in-words: "One row per scenario: scenario, P&L and optionally description."
     sample-row: { scenario: "Rates +100bp", pnl: -125000, description: Parallel shift up of 100bp }
+  aggregates:
+    - { function: min, of: rows.pnl, in-words: "the row with the lowest pnl is highlighted as the worst scenario" }
   example: { use: finance/stress-table@1, with: { rows: { from: "$.stress", columns: { scenario: SCEN, pnl: TOTAL_PNL } } } }
   see-also: [finance/scenario-matrix, finance/var-tiles]
   keywords: [stress, scenarios, worst case, "p&l", shock]

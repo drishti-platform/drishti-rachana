@@ -125,7 +125,9 @@ class DrishtiBackend:
             code, found = self._call("POST", PREFIX + "/fragments/search", {"query": ref, "limit": 25})
             hits = [r for r in found.get("results", []) if r.get("name") == ref] if code == 200 else []
             if len(hits) != 1:
-                return {"found": False, "id": ref, "nearest": [r["id"] for r in found.get("results", [])][:5]} if code in (200, 404) else found
+                if code in (200, 404):
+                    return {"found": False, "id": ref, "nearest": [r["id"] for r in found.get("results", [])][:5]}
+                return {"found": False, "id": ref, "nearest": [], **found}        # any other status: the error answer, still a not-found
             lib, rest = hits[0]["library"], hits[0]["name"]
         name = rest.split("@")[0]
         try:
