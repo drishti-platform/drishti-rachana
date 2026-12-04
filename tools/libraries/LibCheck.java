@@ -24,13 +24,15 @@ import java.util.stream.Stream;
 
 /**
  * The library tests: every example Sutra of every library compiles at language level 1.2 against the library as built, with no
- * problem and no advisory, and its ViewModel equals the golden snapshot beside it.
+ * problem and no advisory, no panel of its ViewModel holds an error (other than a capability the check's host lacks, "this host has
+ * no ..."), and its ViewModel equals the golden snapshot beside it.
  *
  * <pre>
- * java -cp "results/libraries/rachana-jars/*" tools/libraries/LibCheck.java LIBRARIES-DIR [--update] [--only FRAGMENT]
+ * java -cp "results/libraries/rachana-jars/*" tools/libraries/LibCheck.java LIBRARIES-DIR [--update] [--only FRAGMENT] [--library NAME ...]
  * </pre>
  *
- * LIBRARIES-DIR holds one folder per library (already built: the hashes must match). {@code --update} writes the goldens
+ * LIBRARIES-DIR holds one folder per library (already built: the hashes must match); {@code --library} limits the run to the named
+ * ones (a build of one library checks and writes its own goldens only). {@code --update} writes the goldens
  * (the library must then be built again: tools/build.py does). Exit status 0 all pass, 1 a failure.
  */
 public final class LibCheck {
@@ -38,16 +40,18 @@ public final class LibCheck {
     public static void main(String[] args) throws Exception {
         Path root = null;
         boolean update = false;
+        java.util.Set<String> named = new java.util.LinkedHashSet<>();
         String only = null;
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "--update" -> update = true;
                 case "--only" -> only = args[++i];
+                case "--library" -> named.add(args[++i]);               // only this library (repeatable): a build of one library checks and writes only its own
                 default -> root = Path.of(args[i]);
             }
         }
         if (root == null) {
-            System.err.println("usage: LibCheck LIBRARIES-DIR [--update] [--only FRAGMENT]");
+            System.err.println("usage: LibCheck LIBRARIES-DIR [--update] [--only FRAGMENT] [--library NAME ...]");
             System.exit(2);
         }
         Rachana rachana = Rachana.core().language(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(LibraryResolver.folder(root)));
@@ -56,7 +60,7 @@ public final class LibCheck {
         Map<Path, String> writes = new java.util.TreeMap<>();
         List<Path> libs;
         try (Stream<Path> s = Files.list(root)) {
-            libs = s.filter(Files::isDirectory).sorted().toList();
+            libs = s.filter(Files::isDirectory).filter(p -> named.isEmpty() || named.contains(p.getFileName().toString())).sorted().toList();
         }
         for (Path lib : libs) {
             Path ex = lib.resolve("examples");
@@ -86,6 +90,12 @@ public final class LibCheck {
                     if (errors.isEmpty()) {
                         LiveScreen screen = new LiveScreen(rachana, sutra, LocalDate.of(2026, 1, 15), null, Map.of());
                         json = com.ash.rachana.tools.LibraryGates.canonical(ViewJson.write(screen.view())) + "\n";   // object keys sorted: see com.ash.rachana.tools.LibraryGates.canonical()
+                        java.util.regex.Matcher pe = java.util.regex.Pattern.compile("\"error\":\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
+                        while (pe.find()) {                                 // a panel that failed to bind is a failure, never a golden ...
+                            if (!pe.group(1).startsWith("this host has no ")) {   // ... but a capability this check's host lacks (a pivot engine) is the host's
+                                errors.add("a panel error in the ViewModel: " + pe.group(1));
+                            }
+                        }
                     }
                 } catch (SutraException e) {
                     e.problems().forEach(p -> errors.add("problem " + p));

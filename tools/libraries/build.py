@@ -160,7 +160,8 @@ def main():
         write_readme(lib)
         if cli("build", str(lib)) is None:
             return 1
-        check = [java(), "-cp", str(jars_dir() / "*"), str(ROOT / "tools" / "libraries" / "LibCheck.java"), str(libs_root)]
+        check = [java(), "-cp", str(jars_dir() / "*"), str(ROOT / "tools" / "libraries" / "LibCheck.java"), str(libs_root),
+                 "--library", lib.name]                    # this library only: its goldens, never another's (the order of libraries does not matter)
         if a.update_goldens:
             check.append("--update")
         r = run(check)
