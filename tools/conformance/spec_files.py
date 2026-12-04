@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see LICENSE.
 """The "spec not stale" guard (plan R0 H4): spec/1/rachana.lang.json and spec/1/sutra.schema.json are generated from the compiler's own
-tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL, 1.3) and committed.
+tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL, 1.4) and committed.
 
     python3 tools/conformance/spec_files.py            check: exit 1 when stale
     python3 tools/conformance/spec_files.py --write    regenerate both files
@@ -25,7 +25,7 @@ def main(argv=None) -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--java", default=os.environ.get("RACHANA_JAVA", "java"))
     a = ap.parse_args(argv)
-    level = "1.3"
+    level = "1.4"
     classes = [ROOT / "java" / m / "target" / "classes" for m in ("rachana-tools", "rachana-core", "rachana-api")]
     if not all(c.is_dir() for c in classes):
         sys.exit("build first: cd java && ./mvnw clean package -DskipTests")

@@ -73,7 +73,7 @@ public final class Markdown {
     /** Whether a link may go to {@code address}: {@code http:}, {@code https:}, {@code mailto:}, a {@code #anchor} or a {@code route:}. */
     public static boolean address(String address) {
         String a = address == null ? "" : address.trim();
-        String lower = a.toLowerCase(java.util.Locale.ROOT);
+        String lower = com.ash.rachana.internal.CoreText.lower(a);
         return lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("mailto:") || a.startsWith("#") && a.length() > 1
                 || route(a) != null;
     }
@@ -454,7 +454,7 @@ public final class Markdown {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < lines.size(); i++) {
             String raw = lines.get(i);
-            String l = raw.strip();
+            String l = com.ash.rachana.internal.CoreText.strip(raw);
             boolean last = i == lines.size() - 1;
             boolean hard = !last && (raw.endsWith("  ") || l.endsWith("\\") && !l.endsWith("\\\\"));
             if (hard && l.endsWith("\\")) {
@@ -729,6 +729,11 @@ public final class Markdown {
         flush(buf, marks, out);
     }
 
+    /** A space, a tab or a line break (no runtime table: the same on every runtime). */
+    private static boolean space(char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
+    }
+
     private static boolean punctuation(char c) {
         return "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".indexOf(c) >= 0;
     }
@@ -786,7 +791,7 @@ public final class Markdown {
 
     private static boolean opens(String s, int i, int n, char c) {
         int after = i + n;
-        if (after >= s.length() || Character.isWhitespace(s.charAt(after))) {
+        if (after >= s.length() || space(s.charAt(after))) {
             return false;
         }
         return c != '_' || i == 0 || !Character.isLetterOrDigit(s.charAt(i - 1));
@@ -809,7 +814,7 @@ public final class Markdown {
             if (x == c) {
                 int r = run(s, i, c);
                 boolean after = i + r >= s.length() || !Character.isLetterOrDigit(s.charAt(i + r)) || c != '_';
-                if (r >= n && i > from && !Character.isWhitespace(s.charAt(i - 1)) && after) {
+                if (r >= n && i > from && !space(s.charAt(i - 1)) && after) {
                     return r > n && n == 1 ? i + r - 1 : i;
                 }
                 i += r;
@@ -881,7 +886,7 @@ public final class Markdown {
                 if (dash && sb.length() > 0) {
                     sb.append('-');
                 }
-                sb.append(Character.toLowerCase(c));
+                sb.append((char) com.ash.rachana.internal.CoreText.lower(c));
                 dash = false;
             } else {
                 dash = true;

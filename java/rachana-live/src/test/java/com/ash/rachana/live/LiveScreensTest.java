@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** LiveTables.screen (LIVE_TABLES 2.2, LT-12): the Sutra a declaration gives compiles against the bundled core library at 1.3. */
+/** LiveTables.screen (LIVE_TABLES 2.2, LT-12): the Sutra a declaration gives compiles against the bundled core library, on a host of the newest level. */
 class LiveScreensTest {
 
     private static final String BLOTTER = """
@@ -80,9 +80,14 @@ class LiveScreensTest {
         return t;
     }
 
+    /** The repository's libraries: the screen is written at the level the bundled core declares (a later language level never moves it). */
+    private static LibrarySet libraries() {
+        return LibrarySet.of(LibraryResolver.folder(Path.of(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize().resolve("libraries")));
+    }
+
     private static String view(String sutraText) throws Exception {
         Path libs = Path.of(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize().resolve("libraries");
-        Rachana rachana = Rachana.core().language("1.3").libraries(LibrarySet.of(LibraryResolver.folder(libs)));
+        Rachana rachana = Rachana.core().language(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(LibraryResolver.folder(libs)));
         Sutra sutra = rachana.parser().parse(sutraText, "screen.sutra.yaml", "screen");
         assertEquals(java.util.List.of(), sutra.advisories(), sutraText);
         return ViewJson.write(new LiveScreen(rachana, sutra, LocalDate.of(2026, 11, 21), null, Map.of()).view());
@@ -91,7 +96,7 @@ class LiveScreensTest {
     @Test
     void aBlotterGivesTheLiveTableWithEditsAndItsTray() throws Exception {
         try (LiveTables t = tables()) {
-            String sutra = t.screen("trade");
+            String sutra = t.screen("trade", libraries());
             assertTrue(sutra.contains("use: core/live-table@1") && sutra.contains("use: core/held-changes@1"), sutra);
             assertFalse(sutra.contains("SCENARIO_PVS"), "a heavy column is never in a list page");
             String view = view(sutra);
@@ -105,7 +110,7 @@ class LiveScreensTest {
     @Test
     void aReadOnlyTableGivesTheLiveTableAlone() throws Exception {
         try (LiveTables t = tables()) {
-            String sutra = t.screen("prices");
+            String sutra = t.screen("prices", libraries());
             assertFalse(sutra.contains("held-changes") || sutra.contains("edit:"), sutra);
             assertTrue(sutra.contains("key: [\"CURVE\",\"TENOR\"]") && sutra.contains("direction: asc"), sutra);
             String view = view(sutra);

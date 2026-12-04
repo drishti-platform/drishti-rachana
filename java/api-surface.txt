@@ -164,6 +164,7 @@
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.api.Node com.ash.rachana.el.EvalContext.event(java.lang.String)
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.api.Node com.ash.rachana.el.EvalContext.root()
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.api.NodeFactory com.ash.rachana.el.EvalContext.nodes()
+[stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.el.EvalContext com.ash.rachana.el.EvalContext.withArgs(java.util.Map<java.lang.String, java.lang.Object>)
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.el.EvalContext com.ash.rachana.el.EvalContext.withControls(java.util.Map<java.lang.String, java.lang.Object>)
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.el.EvalContext com.ash.rachana.el.EvalContext.withLocal(java.lang.String,java.lang.Object)
 [stable] com.ash.rachana.el.EvalContext :: public com.ash.rachana.el.EvalContext com.ash.rachana.el.EvalContext.withRoot(com.ash.rachana.api.Node)
@@ -184,6 +185,7 @@
 [stable] com.ash.rachana.el.EvalContext :: public final int com.ash.rachana.el.EvalContext.hashCode()
 [stable] com.ash.rachana.el.EvalContext :: public final java.lang.String com.ash.rachana.el.EvalContext.toString()
 [stable] com.ash.rachana.el.EvalContext :: public int com.ash.rachana.el.EvalContext.index()
+[stable] com.ash.rachana.el.EvalContext :: public java.lang.Object com.ash.rachana.el.EvalContext.arg(java.lang.String)
 [stable] com.ash.rachana.el.EvalContext :: public java.lang.Object com.ash.rachana.el.EvalContext.local(java.lang.String)
 [stable] com.ash.rachana.el.EvalContext :: public java.lang.Object com.ash.rachana.el.EvalContext.parent(int)
 [stable] com.ash.rachana.el.EvalContext :: public java.lang.Object com.ash.rachana.el.EvalContext.row()
@@ -193,6 +195,7 @@
 [stable] com.ash.rachana.el.EvalContext :: public java.time.LocalDate com.ash.rachana.el.EvalContext.today()
 [stable] com.ash.rachana.el.EvalContext :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.el.EvalContext.ctl()
 [stable] com.ash.rachana.el.EvalContext :: public static com.ash.rachana.el.EvalContext com.ash.rachana.el.EvalContext.of(com.ash.rachana.api.Node,com.ash.rachana.format.Formats)
+[stable] com.ash.rachana.el.EvalContext :: public static final java.lang.String com.ash.rachana.el.EvalContext.ARGS_KEY
 [stable] com.ash.rachana.el.EvalContext :: public static final java.lang.String com.ash.rachana.el.EvalContext.STATE_KEY
 [stable] com.ash.rachana.el.Expr :: public abstract java.lang.Object com.ash.rachana.el.Expr.eval(com.ash.rachana.el.EvalContext)
 [stable] com.ash.rachana.el.Expr :: public default void com.ash.rachana.el.Expr.paths(java.util.function.Consumer<java.lang.String>)
@@ -300,6 +303,7 @@
 [experimental] class public abstract @interface com.ash.rachana.view.Include
 [experimental] class public abstract interface com.ash.rachana.agg.Aggregate<S>
 [experimental] class public abstract interface com.ash.rachana.api.NodeFactory
+[experimental] class public abstract interface com.ash.rachana.bind.ImageResolver
 [experimental] class public abstract interface com.ash.rachana.bind.LinkResolver
 [experimental] class public abstract interface com.ash.rachana.bind.Masker
 [experimental] class public abstract interface com.ash.rachana.bind.PanelBinder
@@ -350,6 +354,7 @@
 [experimental] class public final class com.ash.rachana.agg.MoreAggregates
 [experimental] class public final class com.ash.rachana.bind.Binder
 [experimental] class public final class com.ash.rachana.bind.MapSupport
+[experimental] class public final class com.ash.rachana.bind.Markdown
 [experimental] class public final class com.ash.rachana.bind.PivotBinder
 [experimental] class public final class com.ash.rachana.bind.SourceDeniedException
 [experimental] class public final class com.ash.rachana.bind.SourceFailures
@@ -359,6 +364,7 @@
 [experimental] class public final class com.ash.rachana.control.ControlResolver
 [experimental] class public final class com.ash.rachana.control.Fire
 [experimental] class public final class com.ash.rachana.control.RelativeDates
+[experimental] class public final class com.ash.rachana.control.ScreenArgs
 [experimental] class public final class com.ash.rachana.control.ScreenState
 [experimental] class public final class com.ash.rachana.data.ArrowRows
 [experimental] class public final class com.ash.rachana.data.DataProtocol
@@ -376,6 +382,7 @@
 [experimental] class public final class com.ash.rachana.design.ops.OpApplier
 [experimental] class public final class com.ash.rachana.design.ops.OpException
 [experimental] class public final class com.ash.rachana.design.ops.Ops
+[experimental] class public final class com.ash.rachana.el.ArgTypes
 [experimental] class public final class com.ash.rachana.el.BusinessCalendar
 [experimental] class public final class com.ash.rachana.el.Calendars
 [experimental] class public final class com.ash.rachana.el.CheckedMode
@@ -409,6 +416,7 @@
 [experimental] class public final class com.ash.rachana.model.Effects
 [experimental] class public final class com.ash.rachana.model.FlowOptions
 [experimental] class public final class com.ash.rachana.model.FormExpr
+[experimental] class public final class com.ash.rachana.model.Icons
 [experimental] class public final class com.ash.rachana.model.ModelVersion
 [experimental] class public final class com.ash.rachana.model.Ordered
 [experimental] class public final class com.ash.rachana.model.PanelOptions
@@ -444,6 +452,7 @@
 [experimental] class public final class com.ash.rachana.tools.LibraryGates
 [experimental] class public final class com.ash.rachana.tools.LibraryTool
 [experimental] class public final class com.ash.rachana.tools.Tools
+[experimental] class public final class com.ash.rachana.view.Contract15
 [experimental] class public final class com.ash.rachana.view.Emptiness
 [experimental] class public final class com.ash.rachana.view.MaskCount
 [experimental] class public final class com.ash.rachana.view.PhoneView
@@ -471,6 +480,7 @@
 [experimental] class public final record com.ash.rachana.bind.Layout
 [experimental] class public final record com.ash.rachana.bind.PanelLimits
 [experimental] class public final record com.ash.rachana.bind.PivotLimits
+[experimental] class public final record com.ash.rachana.control.ArgValues
 [experimental] class public final record com.ash.rachana.control.ControlValues
 [experimental] class public final record com.ash.rachana.control.StateValues
 [experimental] class public final record com.ash.rachana.control.ViewState
@@ -496,6 +506,7 @@
 [experimental] class public final record com.ash.rachana.lib.TrustSettings
 [experimental] class public final record com.ash.rachana.live.spi.Change
 [experimental] class public final record com.ash.rachana.live.spi.ReaderView
+[experimental] class public final record com.ash.rachana.model.ArgEntry
 [experimental] class public final record com.ash.rachana.model.Column
 [experimental] class public final record com.ash.rachana.model.Control
 [experimental] class public final record com.ash.rachana.model.DataEntry
@@ -579,6 +590,7 @@
 [experimental] class public static final record com.ash.rachana.control.ControlResolver$Resolved
 [experimental] class public static final record com.ash.rachana.control.Fire$Result
 [experimental] class public static final record com.ash.rachana.control.RelativeDates$Range
+[experimental] class public static final record com.ash.rachana.control.ScreenArgs$Resolved
 [experimental] class public static final record com.ash.rachana.data.MemoryHost$Answer
 [experimental] class public static final record com.ash.rachana.data.ProtocolHost$Answer
 [experimental] class public static final record com.ash.rachana.data.TableClient$Read
@@ -590,6 +602,7 @@
 [experimental] class public static final record com.ash.rachana.el.EvalContext$Scope
 [experimental] class public static final record com.ash.rachana.el.Expr$Absent
 [experimental] class public static final record com.ash.rachana.el.Expr$And
+[experimental] class public static final record com.ash.rachana.el.Expr$Arg
 [experimental] class public static final record com.ash.rachana.el.Expr$At
 [experimental] class public static final record com.ash.rachana.el.Expr$Binary
 [experimental] class public static final record com.ash.rachana.el.Expr$Call
@@ -703,10 +716,13 @@
 [experimental] class public static final record com.ash.rachana.tools.LibraryTool$ContractColumn
 [experimental] class public static final record com.ash.rachana.tools.LibraryTool$Fit
 [experimental] class public static final record com.ash.rachana.view.MaskCount$Result
+[experimental] class public static final record com.ash.rachana.view.PanelData$Alert
+[experimental] class public static final record com.ash.rachana.view.PanelData$AlertLink
 [experimental] class public static final record com.ash.rachana.view.PanelData$Band
 [experimental] class public static final record com.ash.rachana.view.PanelData$Bar
 [experimental] class public static final record com.ash.rachana.view.PanelData$Bars
 [experimental] class public static final record com.ash.rachana.view.PanelData$Bin
+[experimental] class public static final record com.ash.rachana.view.PanelData$Block
 [experimental] class public static final record com.ash.rachana.view.PanelData$BoardColumn
 [experimental] class public static final record com.ash.rachana.view.PanelData$BoardCounts
 [experimental] class public static final record com.ash.rachana.view.PanelData$BoardData
@@ -728,7 +744,11 @@
 [experimental] class public static final record com.ash.rachana.view.PanelData$Grid
 [experimental] class public static final record com.ash.rachana.view.PanelData$GridColumn
 [experimental] class public static final record com.ash.rachana.view.PanelData$GridPivot
+[experimental] class public static final record com.ash.rachana.view.PanelData$Group
+[experimental] class public static final record com.ash.rachana.view.PanelData$GroupItem
 [experimental] class public static final record com.ash.rachana.view.PanelData$Histogram
+[experimental] class public static final record com.ash.rachana.view.PanelData$Image
+[experimental] class public static final record com.ash.rachana.view.PanelData$ImageView
 [experimental] class public static final record com.ash.rachana.view.PanelData$Level
 [experimental] class public static final record com.ash.rachana.view.PanelData$LinkItem
 [experimental] class public static final record com.ash.rachana.view.PanelData$Links
@@ -740,12 +760,16 @@
 [experimental] class public static final record com.ash.rachana.view.PanelData$Pivot
 [experimental] class public static final record com.ash.rachana.view.PanelData$PivotRow
 [experimental] class public static final record com.ash.rachana.view.PanelData$Point
+[experimental] class public static final record com.ash.rachana.view.PanelData$Prose
+[experimental] class public static final record com.ash.rachana.view.PanelData$ProseColumn
+[experimental] class public static final record com.ash.rachana.view.PanelData$RouteRef
 [experimental] class public static final record com.ash.rachana.view.PanelData$Row
 [experimental] class public static final record com.ash.rachana.view.PanelData$Scatter
 [experimental] class public static final record com.ash.rachana.view.PanelData$SequenceData
 [experimental] class public static final record com.ash.rachana.view.PanelData$Series
 [experimental] class public static final record com.ash.rachana.view.PanelData$ShadeItem
 [experimental] class public static final record com.ash.rachana.view.PanelData$SortKey
+[experimental] class public static final record com.ash.rachana.view.PanelData$Span
 [experimental] class public static final record com.ash.rachana.view.PanelData$SpanMeasure
 [experimental] class public static final record com.ash.rachana.view.PanelData$SpansData
 [experimental] class public static final record com.ash.rachana.view.PanelData$Step
@@ -757,11 +781,13 @@
 [experimental] class public static final record com.ash.rachana.view.PanelData$ThreadData
 [experimental] class public static final record com.ash.rachana.view.PanelData$ThreadState
 [experimental] class public static final record com.ash.rachana.view.PanelData$Timeline
+[experimental] class public static final record com.ash.rachana.view.PanelData$TocEntry
 [experimental] class public static final record com.ash.rachana.view.PanelData$Tree
 [experimental] class public static final record com.ash.rachana.view.PanelData$Treemap
 [experimental] class public static final record com.ash.rachana.view.PanelData$TreemapCell
 [experimental] class public static final record com.ash.rachana.view.PanelData$Waterfall
 [experimental] class public static final record com.ash.rachana.view.PanelData$WordStyle
+[experimental] class public static final record com.ash.rachana.view.ViewModel$ArgView
 [experimental] class public static final record com.ash.rachana.view.ViewModel$ArrowRef
 [experimental] class public static final record com.ash.rachana.view.ViewModel$AsOf
 [experimental] class public static final record com.ash.rachana.view.ViewModel$Cell
@@ -1151,9 +1177,12 @@
 [experimental] com.ash.rachana.bind.AsOf :: public java.time.LocalDate com.ash.rachana.bind.AsOf.dateOr(java.time.LocalDate)
 [experimental] com.ash.rachana.bind.AsOf :: public static com.ash.rachana.bind.AsOf com.ash.rachana.bind.AsOf.of(java.time.LocalDate)
 [experimental] com.ash.rachana.bind.AsOf :: public static final com.ash.rachana.bind.AsOf com.ash.rachana.bind.AsOf.LATEST
+[experimental] com.ash.rachana.bind.BindContext :: public boolean com.ash.rachana.bind.BindContext.atLeast(java.lang.String)
+[experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.BindContext com.ash.rachana.bind.BindContext.atLevel(java.lang.String)
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.BindContext com.ash.rachana.bind.BindContext.withEval(com.ash.rachana.el.EvalContext)
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.BindContext(com.ash.rachana.bind.Entity,com.ash.rachana.bind.Layout,com.ash.rachana.el.EvalContext,java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Map<java.lang.String, com.ash.rachana.bind.MapSupport$Lookup>,java.lang.Object)
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.BindContext(com.ash.rachana.bind.Entity,com.ash.rachana.bind.Layout,com.ash.rachana.el.EvalContext,java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Map<java.lang.String, com.ash.rachana.bind.MapSupport$Lookup>,java.lang.Object,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>)
+[experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.BindContext(com.ash.rachana.bind.Entity,com.ash.rachana.bind.Layout,com.ash.rachana.el.EvalContext,java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Set<com.ash.rachana.bind.EntityRef>,java.util.Map<java.lang.String, com.ash.rachana.bind.MapSupport$Lookup>,java.lang.Object,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>,java.lang.String)
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.Entity com.ash.rachana.bind.BindContext.doc()
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.bind.Layout com.ash.rachana.bind.BindContext.layout()
 [experimental] com.ash.rachana.bind.BindContext :: public com.ash.rachana.el.EvalContext com.ash.rachana.bind.BindContext.eval()
@@ -1161,18 +1190,22 @@
 [experimental] com.ash.rachana.bind.BindContext :: public final int com.ash.rachana.bind.BindContext.hashCode()
 [experimental] com.ash.rachana.bind.BindContext :: public final java.lang.String com.ash.rachana.bind.BindContext.toString()
 [experimental] com.ash.rachana.bind.BindContext :: public java.lang.Object com.ash.rachana.bind.BindContext.host()
+[experimental] com.ash.rachana.bind.BindContext :: public java.lang.String com.ash.rachana.bind.BindContext.level()
 [experimental] com.ash.rachana.bind.BindContext :: public java.util.Map<com.ash.rachana.bind.EntityRef, com.ash.rachana.bind.Entity> com.ash.rachana.bind.BindContext.linked()
 [experimental] com.ash.rachana.bind.BindContext :: public java.util.Map<java.lang.String, com.ash.rachana.bind.MapSupport$Lookup> com.ash.rachana.bind.BindContext.maps()
 [experimental] com.ash.rachana.bind.BindContext :: public java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset> com.ash.rachana.bind.BindContext.datasets()
 [experimental] com.ash.rachana.bind.BindContext :: public java.util.Set<com.ash.rachana.bind.EntityRef> com.ash.rachana.bind.BindContext.denied()
 [experimental] com.ash.rachana.bind.BindContext :: public java.util.Set<com.ash.rachana.bind.EntityRef> com.ash.rachana.bind.BindContext.pending()
 [experimental] com.ash.rachana.bind.BindContext :: public static com.ash.rachana.bind.BindContext com.ash.rachana.bind.BindContext.of(com.ash.rachana.bind.Entity,com.ash.rachana.bind.Layout,com.ash.rachana.el.EvalContext)
+[experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withImages(com.ash.rachana.bind.ImageResolver)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withLabels(java.util.function.UnaryOperator<java.lang.String>)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withLimits(com.ash.rachana.bind.PanelLimits)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withLinks(com.ash.rachana.bind.LinkResolver)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withPanel(com.ash.rachana.model.PanelKind,com.ash.rachana.bind.PanelBinder)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks com.ash.rachana.bind.BindHooks.withPivot(com.ash.rachana.bind.PivotLimits)
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks(com.ash.rachana.bind.LinkResolver,java.util.Map<com.ash.rachana.model.PanelKind, com.ash.rachana.bind.PanelBinder>,java.util.function.UnaryOperator<java.lang.String>,com.ash.rachana.bind.PanelLimits,com.ash.rachana.bind.PivotLimits)
+[experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.BindHooks(com.ash.rachana.bind.LinkResolver,java.util.Map<com.ash.rachana.model.PanelKind, com.ash.rachana.bind.PanelBinder>,java.util.function.UnaryOperator<java.lang.String>,com.ash.rachana.bind.PanelLimits,com.ash.rachana.bind.PivotLimits,com.ash.rachana.bind.ImageResolver)
+[experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.ImageResolver com.ash.rachana.bind.BindHooks.images()
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.LinkResolver com.ash.rachana.bind.BindHooks.links()
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.PanelLimits com.ash.rachana.bind.BindHooks.limits()
 [experimental] com.ash.rachana.bind.BindHooks :: public com.ash.rachana.bind.PivotLimits com.ash.rachana.bind.BindHooks.pivot()
@@ -1233,6 +1266,8 @@
 [experimental] com.ash.rachana.bind.EntityRef :: public java.lang.String com.ash.rachana.bind.EntityRef.kind()
 [experimental] com.ash.rachana.bind.EntityRef :: public java.lang.String com.ash.rachana.bind.EntityRef.toString()
 [experimental] com.ash.rachana.bind.EntityRef :: public static com.ash.rachana.bind.EntityRef com.ash.rachana.bind.EntityRef.of(java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.bind.ImageResolver :: public abstract com.ash.rachana.view.PanelData$ImageView com.ash.rachana.bind.ImageResolver.resolve(java.lang.String,java.lang.Object)
+[experimental] com.ash.rachana.bind.ImageResolver :: public static final com.ash.rachana.bind.ImageResolver com.ash.rachana.bind.ImageResolver.NONE
 [experimental] com.ash.rachana.bind.Layout :: public boolean com.ash.rachana.bind.Layout.inferred()
 [experimental] com.ash.rachana.bind.Layout :: public com.ash.rachana.bind.Layout(java.lang.String,boolean,java.util.Map<java.lang.String, java.lang.String>)
 [experimental] com.ash.rachana.bind.Layout :: public final boolean com.ash.rachana.bind.Layout.equals(java.lang.Object)
@@ -1252,6 +1287,15 @@
 [experimental] com.ash.rachana.bind.MapSupport$Lookup :: public final boolean com.ash.rachana.bind.MapSupport$Lookup.equals(java.lang.Object)
 [experimental] com.ash.rachana.bind.MapSupport$Lookup :: public final int com.ash.rachana.bind.MapSupport$Lookup.hashCode()
 [experimental] com.ash.rachana.bind.MapSupport$Lookup :: public final java.lang.String com.ash.rachana.bind.MapSupport$Lookup.toString()
+[experimental] com.ash.rachana.bind.Markdown :: public static boolean com.ash.rachana.bind.Markdown.address(java.lang.String)
+[experimental] com.ash.rachana.bind.Markdown :: public static boolean com.ash.rachana.bind.Markdown.handle(java.lang.String)
+[experimental] com.ash.rachana.bind.Markdown :: public static boolean com.ash.rachana.bind.Markdown.looksLikeAddress(java.lang.String)
+[experimental] com.ash.rachana.bind.Markdown :: public static com.ash.rachana.view.PanelData$Prose com.ash.rachana.bind.Markdown.parse(java.lang.String,boolean,int,java.util.function.Function<java.lang.String, com.ash.rachana.view.PanelData$ImageView>)
+[experimental] com.ash.rachana.bind.Markdown :: public static com.ash.rachana.view.PanelData$RouteRef com.ash.rachana.bind.Markdown.route(java.lang.String)
+[experimental] com.ash.rachana.bind.Markdown :: public static final int com.ash.rachana.bind.Markdown.MAX_BLOCKS
+[experimental] com.ash.rachana.bind.Markdown :: public static final int com.ash.rachana.bind.Markdown.MAX_CHARS
+[experimental] com.ash.rachana.bind.Markdown :: public static final int com.ash.rachana.bind.Markdown.MAX_LIST_DEPTH
+[experimental] com.ash.rachana.bind.Markdown :: public static java.lang.String com.ash.rachana.bind.Markdown.outsideParts(java.lang.String)
 [experimental] com.ash.rachana.bind.Masker :: public default boolean com.ash.rachana.bind.Masker.mayOpen(java.lang.String)
 [experimental] com.ash.rachana.bind.Masker :: public default boolean com.ash.rachana.bind.Masker.permits(java.lang.String)
 [experimental] com.ash.rachana.bind.Masker :: public default com.ash.rachana.api.Node com.ash.rachana.bind.Masker.mask(com.ash.rachana.api.Node)
@@ -1339,6 +1383,7 @@
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.Layout com.ash.rachana.bind.ViewBuilder$Request.layout()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.Masker com.ash.rachana.bind.ViewBuilder$Request.viewer()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.forPainter(java.lang.String)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withArgs(com.ash.rachana.control.ArgValues)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withAsOf(com.ash.rachana.bind.AsOf)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withReading(com.ash.rachana.bind.ViewBuilder$Request$Reading)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request com.ash.rachana.bind.ViewBuilder$Request.withState(com.ash.rachana.control.StateValues)
@@ -1347,6 +1392,8 @@
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues)
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.bind.ViewBuilder$Request(com.ash.rachana.bind.Entity,com.ash.rachana.model.Sutra,com.ash.rachana.bind.Layout,com.ash.rachana.bind.AsOf,com.ash.rachana.bind.Masker,com.ash.rachana.control.ControlValues,java.lang.Object,com.ash.rachana.control.StateValues,com.ash.rachana.bind.ViewBuilder$Request$Reading,java.lang.String,com.ash.rachana.control.ArgValues)
+[experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.ArgValues com.ash.rachana.bind.ViewBuilder$Request.args()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.ControlValues com.ash.rachana.bind.ViewBuilder$Request.values()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.control.StateValues com.ash.rachana.bind.ViewBuilder$Request.state()
 [experimental] com.ash.rachana.bind.ViewBuilder$Request :: public com.ash.rachana.model.Sutra com.ash.rachana.bind.ViewBuilder$Request.sutra()
@@ -1364,6 +1411,16 @@
 [experimental] com.ash.rachana.bind.ViewBuilder$Request$Reading :: public java.lang.String com.ash.rachana.bind.ViewBuilder$Request$Reading.position()
 [experimental] com.ash.rachana.cli.Main :: public static int com.ash.rachana.cli.Main.run(java.lang.String[])
 [experimental] com.ash.rachana.cli.Main :: public static void com.ash.rachana.cli.Main.main(java.lang.String[])
+[experimental] com.ash.rachana.control.ArgValues :: public com.ash.rachana.control.ArgValues(java.util.Map<java.lang.String, java.lang.String>)
+[experimental] com.ash.rachana.control.ArgValues :: public final boolean com.ash.rachana.control.ArgValues.equals(java.lang.Object)
+[experimental] com.ash.rachana.control.ArgValues :: public final int com.ash.rachana.control.ArgValues.hashCode()
+[experimental] com.ash.rachana.control.ArgValues :: public final java.lang.String com.ash.rachana.control.ArgValues.toString()
+[experimental] com.ash.rachana.control.ArgValues :: public java.lang.String com.ash.rachana.control.ArgValues.get(java.lang.String)
+[experimental] com.ash.rachana.control.ArgValues :: public java.util.Map<java.lang.String, java.lang.String> com.ash.rachana.control.ArgValues.raw()
+[experimental] com.ash.rachana.control.ArgValues :: public static com.ash.rachana.control.ArgValues com.ash.rachana.control.ArgValues.of(java.util.Map<java.lang.String, java.lang.String[]>)
+[experimental] com.ash.rachana.control.ArgValues :: public static final com.ash.rachana.control.ArgValues com.ash.rachana.control.ArgValues.NONE
+[experimental] com.ash.rachana.control.ArgValues :: public static final int com.ash.rachana.control.ArgValues.MAX_VALUE
+[experimental] com.ash.rachana.control.ArgValues :: public static final java.lang.String com.ash.rachana.control.ArgValues.PREFIX
 [experimental] com.ash.rachana.control.BusinessDays :: public abstract com.ash.rachana.el.BusinessCalendar com.ash.rachana.control.BusinessDays.calendar()
 [experimental] com.ash.rachana.control.BusinessDays :: public abstract java.time.LocalDate com.ash.rachana.control.BusinessDays.today(com.ash.rachana.bind.AsOf)
 [experimental] com.ash.rachana.control.BusinessDays :: public static com.ash.rachana.control.BusinessDays com.ash.rachana.control.BusinessDays.of(java.time.LocalDate,com.ash.rachana.el.BusinessCalendar)
@@ -1420,9 +1477,20 @@
 [experimental] com.ash.rachana.control.RelativeDates$Range :: public final java.lang.String com.ash.rachana.control.RelativeDates$Range.toString()
 [experimental] com.ash.rachana.control.RelativeDates$Range :: public java.time.LocalDate com.ash.rachana.control.RelativeDates$Range.from()
 [experimental] com.ash.rachana.control.RelativeDates$Range :: public java.time.LocalDate com.ash.rachana.control.RelativeDates$Range.to()
+[experimental] com.ash.rachana.control.ScreenArgs :: public static com.ash.rachana.control.ScreenArgs$Resolved com.ash.rachana.control.ScreenArgs.resolve(com.ash.rachana.model.Sutra,com.ash.rachana.control.ArgValues)
+[experimental] com.ash.rachana.control.ScreenArgs :: public static java.util.List<com.ash.rachana.view.ViewModel$ArgView> com.ash.rachana.control.ScreenArgs.views(com.ash.rachana.model.Sutra,com.ash.rachana.control.ScreenArgs$Resolved)
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public com.ash.rachana.control.ScreenArgs$Resolved(java.util.Map<java.lang.String, java.lang.Object>,java.util.Set<java.lang.String>)
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public final boolean com.ash.rachana.control.ScreenArgs$Resolved.equals(java.lang.Object)
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public final int com.ash.rachana.control.ScreenArgs$Resolved.hashCode()
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public final java.lang.String com.ash.rachana.control.ScreenArgs$Resolved.toString()
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public java.util.List<com.ash.rachana.model.ArgEntry> com.ash.rachana.control.ScreenArgs$Resolved.missing(com.ash.rachana.model.Sutra)
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.control.ScreenArgs$Resolved.values()
+[experimental] com.ash.rachana.control.ScreenArgs$Resolved :: public java.util.Set<java.lang.String> com.ash.rachana.control.ScreenArgs$Resolved.given()
 [experimental] com.ash.rachana.control.ScreenState :: public static java.util.List<com.ash.rachana.view.ViewModel$StateView> com.ash.rachana.control.ScreenState.views(com.ash.rachana.model.Sutra,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.control.ScreenState :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.control.ScreenState.resolve(com.ash.rachana.model.Sutra,com.ash.rachana.control.StateValues)
 [experimental] com.ash.rachana.control.ScreenState :: public static java.util.Map<java.lang.String, java.util.Set<java.lang.String>> com.ash.rachana.control.ScreenState.reads(com.ash.rachana.model.Sutra)
+[experimental] com.ash.rachana.control.ScreenState :: public static java.util.Map<java.lang.String, java.util.Set<java.lang.String>> com.ash.rachana.control.ScreenState.reads(com.ash.rachana.model.Sutra,java.util.Map<java.lang.String, java.util.regex.Pattern>)
+[experimental] com.ash.rachana.control.ScreenState :: public static java.util.Map<java.lang.String, java.util.regex.Pattern> com.ash.rachana.control.ScreenState.patterns(java.util.List<java.lang.String>,java.lang.String)
 [experimental] com.ash.rachana.control.StateValues :: public com.ash.rachana.control.StateValues(java.util.Map<java.lang.String, java.lang.String>)
 [experimental] com.ash.rachana.control.StateValues :: public final boolean com.ash.rachana.control.StateValues.equals(java.lang.Object)
 [experimental] com.ash.rachana.control.StateValues :: public final int com.ash.rachana.control.StateValues.hashCode()
@@ -1760,6 +1828,9 @@
 [experimental] com.ash.rachana.design.ops.Text :: public java.lang.String com.ash.rachana.design.ops.Text.name()
 [experimental] com.ash.rachana.design.ops.Text :: public java.lang.String com.ash.rachana.design.ops.Text.yaml()
 [experimental] com.ash.rachana.design.ops.Text :: public void com.ash.rachana.design.ops.Text.applyTo(com.ash.rachana.design.ops.SutraDoc)
+[experimental] com.ash.rachana.el.ArgTypes :: public static java.lang.Object com.ash.rachana.el.ArgTypes.given(com.ash.rachana.model.ArgEntry,java.lang.String)
+[experimental] com.ash.rachana.el.ArgTypes :: public static java.lang.Object com.ash.rachana.el.ArgTypes.of(java.lang.String,java.lang.Object)
+[experimental] com.ash.rachana.el.ArgTypes :: public static void com.ash.rachana.el.ArgTypes.check(com.ash.rachana.model.ArgEntry,java.lang.Object)
 [experimental] com.ash.rachana.el.BusinessCalendar :: public boolean com.ash.rachana.el.BusinessCalendar.isBusinessDay(java.time.LocalDate)
 [experimental] com.ash.rachana.el.BusinessCalendar :: public java.lang.String com.ash.rachana.el.BusinessCalendar.name()
 [experimental] com.ash.rachana.el.BusinessCalendar :: public java.time.LocalDate com.ash.rachana.el.BusinessCalendar.next(java.time.LocalDate)
@@ -1797,9 +1868,11 @@
 [experimental] com.ash.rachana.el.Declarations :: public com.ash.rachana.el.Declarations com.ash.rachana.el.Declarations.atLevel(java.lang.String)
 [experimental] com.ash.rachana.el.Declarations :: public com.ash.rachana.el.Declarations(java.util.Map<java.lang.String, com.ash.rachana.el.Declarations$Function>,java.util.Map<java.lang.String, java.lang.String>)
 [experimental] com.ash.rachana.el.Declarations :: public com.ash.rachana.el.Declarations(java.util.Map<java.lang.String, com.ash.rachana.el.Declarations$Function>,java.util.Map<java.lang.String, java.lang.String>,java.util.Map<java.lang.String, java.lang.String>)
+[experimental] com.ash.rachana.el.Declarations :: public com.ash.rachana.el.Declarations(java.util.Map<java.lang.String, com.ash.rachana.el.Declarations$Function>,java.util.Map<java.lang.String, java.lang.String>,java.util.Map<java.lang.String, java.lang.String>,java.util.Map<java.lang.String, java.lang.String>)
 [experimental] com.ash.rachana.el.Declarations :: public java.lang.String com.ash.rachana.el.Declarations.id()
 [experimental] com.ash.rachana.el.Declarations :: public java.lang.String com.ash.rachana.el.Declarations.level()
 [experimental] com.ash.rachana.el.Declarations :: public java.util.Map<java.lang.String, com.ash.rachana.el.Declarations$Function> com.ash.rachana.el.Declarations.functions()
+[experimental] com.ash.rachana.el.Declarations :: public java.util.Map<java.lang.String, java.lang.String> com.ash.rachana.el.Declarations.args()
 [experimental] com.ash.rachana.el.Declarations :: public java.util.Map<java.lang.String, java.lang.String> com.ash.rachana.el.Declarations.lets()
 [experimental] com.ash.rachana.el.Declarations :: public java.util.Map<java.lang.String, java.lang.String> com.ash.rachana.el.Declarations.states()
 [experimental] com.ash.rachana.el.Declarations :: public java.util.Set<java.lang.String> com.ash.rachana.el.Declarations.libraries()
@@ -1847,6 +1920,12 @@
 [experimental] com.ash.rachana.el.Expr$And :: public final java.lang.String com.ash.rachana.el.Expr$And.toString()
 [experimental] com.ash.rachana.el.Expr$And :: public java.lang.Object com.ash.rachana.el.Expr$And.eval(com.ash.rachana.el.EvalContext)
 [experimental] com.ash.rachana.el.Expr$And :: public void com.ash.rachana.el.Expr$And.paths(java.util.function.Consumer<java.lang.String>)
+[experimental] com.ash.rachana.el.Expr$Arg :: public com.ash.rachana.el.Expr$Arg(java.lang.String)
+[experimental] com.ash.rachana.el.Expr$Arg :: public final boolean com.ash.rachana.el.Expr$Arg.equals(java.lang.Object)
+[experimental] com.ash.rachana.el.Expr$Arg :: public final int com.ash.rachana.el.Expr$Arg.hashCode()
+[experimental] com.ash.rachana.el.Expr$Arg :: public final java.lang.String com.ash.rachana.el.Expr$Arg.toString()
+[experimental] com.ash.rachana.el.Expr$Arg :: public java.lang.Object com.ash.rachana.el.Expr$Arg.eval(com.ash.rachana.el.EvalContext)
+[experimental] com.ash.rachana.el.Expr$Arg :: public java.lang.String com.ash.rachana.el.Expr$Arg.id()
 [experimental] com.ash.rachana.el.Expr$At :: public com.ash.rachana.el.Expr com.ash.rachana.el.Expr$At.index()
 [experimental] com.ash.rachana.el.Expr$At :: public com.ash.rachana.el.Expr com.ash.rachana.el.Expr$At.target()
 [experimental] com.ash.rachana.el.Expr$At :: public com.ash.rachana.el.Expr$At(com.ash.rachana.el.Expr,com.ash.rachana.el.Expr,java.lang.String)
@@ -2527,6 +2606,7 @@
 [experimental] com.ash.rachana.live.LiveTables :: public com.ash.rachana.live.spi.ChangeSink$Outcome com.ash.rachana.live.LiveTables.release(java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.live.LiveTables :: public com.ash.rachana.table.TableSchema com.ash.rachana.live.LiveTables.schema(java.lang.String,java.lang.Object)
 [experimental] com.ash.rachana.live.LiveTables :: public java.lang.String com.ash.rachana.live.LiveTables.screen(java.lang.String)
+[experimental] com.ash.rachana.live.LiveTables :: public java.lang.String com.ash.rachana.live.LiveTables.screen(java.lang.String,com.ash.rachana.lib.LibrarySet)
 [experimental] com.ash.rachana.live.LiveTables :: public java.util.List<com.ash.rachana.table.LiveTableSpec> com.ash.rachana.live.LiveTables.specs()
 [experimental] com.ash.rachana.live.LiveTables :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.live.LiveTables.changes(java.lang.String,java.lang.String,java.lang.Object)
 [experimental] com.ash.rachana.live.LiveTables :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.live.LiveTables.describe()
@@ -2692,15 +2772,35 @@
 [experimental] com.ash.rachana.model.Area :: public static com.ash.rachana.model.Area[] com.ash.rachana.model.Area.values()
 [experimental] com.ash.rachana.model.Area :: public static final com.ash.rachana.model.Area com.ash.rachana.model.Area.MAIN
 [experimental] com.ash.rachana.model.Area :: public static final com.ash.rachana.model.Area com.ash.rachana.model.Area.RIGHT
+[experimental] com.ash.rachana.model.ArgEntry :: public boolean com.ash.rachana.model.ArgEntry.required()
+[experimental] com.ash.rachana.model.ArgEntry :: public com.ash.rachana.model.ArgEntry(java.lang.String,java.lang.String,java.lang.Object,boolean,java.util.List<java.lang.String>,java.lang.Object,java.lang.Object,java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.model.ArgEntry :: public final boolean com.ash.rachana.model.ArgEntry.equals(java.lang.Object)
+[experimental] com.ash.rachana.model.ArgEntry :: public final int com.ash.rachana.model.ArgEntry.hashCode()
+[experimental] com.ash.rachana.model.ArgEntry :: public final java.lang.String com.ash.rachana.model.ArgEntry.toString()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.Object com.ash.rachana.model.ArgEntry.dflt()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.Object com.ash.rachana.model.ArgEntry.max()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.Object com.ash.rachana.model.ArgEntry.min()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.String com.ash.rachana.model.ArgEntry.id()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.String com.ash.rachana.model.ArgEntry.label()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.String com.ash.rachana.model.ArgEntry.missing()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.String com.ash.rachana.model.ArgEntry.name()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.lang.String com.ash.rachana.model.ArgEntry.type()
+[experimental] com.ash.rachana.model.ArgEntry :: public java.util.List<java.lang.String> com.ash.rachana.model.ArgEntry.options()
+[experimental] com.ash.rachana.model.ArgEntry :: public static final int com.ash.rachana.model.ArgEntry.MAX
+[experimental] com.ash.rachana.model.ArgEntry :: public static final java.lang.String com.ash.rachana.model.ArgEntry.PREFIX
+[experimental] com.ash.rachana.model.ArgEntry :: public static final java.util.List<java.lang.String> com.ash.rachana.model.ArgEntry.TYPES
+[experimental] com.ash.rachana.model.ArgEntry :: public static final java.util.Set<java.lang.String> com.ash.rachana.model.ArgEntry.KEYS
 [experimental] com.ash.rachana.model.Column :: public boolean com.ash.rachana.model.Column.link()
 [experimental] com.ash.rachana.model.Column :: public boolean com.ash.rachana.model.Column.total()
 [experimental] com.ash.rachana.model.Column :: public com.ash.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean)
+[experimental] com.ash.rachana.model.Column :: public com.ash.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String)
 [experimental] com.ash.rachana.model.Column :: public final boolean com.ash.rachana.model.Column.equals(java.lang.Object)
 [experimental] com.ash.rachana.model.Column :: public final int com.ash.rachana.model.Column.hashCode()
 [experimental] com.ash.rachana.model.Column :: public final java.lang.String com.ash.rachana.model.Column.toString()
 [experimental] com.ash.rachana.model.Column :: public java.lang.String com.ash.rachana.model.Column.bind()
 [experimental] com.ash.rachana.model.Column :: public java.lang.String com.ash.rachana.model.Column.fmt()
 [experimental] com.ash.rachana.model.Column :: public java.lang.String com.ash.rachana.model.Column.label()
+[experimental] com.ash.rachana.model.Column :: public java.lang.String com.ash.rachana.model.Column.sub()
 [experimental] com.ash.rachana.model.Column :: public java.lang.String com.ash.rachana.model.Column.tone()
 [experimental] com.ash.rachana.model.Control :: public boolean com.ash.rachana.model.Control.range()
 [experimental] com.ash.rachana.model.Control :: public boolean com.ash.rachana.model.Control.remember()
@@ -2800,6 +2900,7 @@
 [experimental] com.ash.rachana.model.Effects :: public static final java.lang.String com.ash.rachana.model.Effects.ACTIONS
 [experimental] com.ash.rachana.model.Effects :: public static final java.lang.String com.ash.rachana.model.Effects.CONTROLS_KEY
 [experimental] com.ash.rachana.model.Effects :: public static final java.lang.String com.ash.rachana.model.Effects.KEY
+[experimental] com.ash.rachana.model.Effects :: public static final java.lang.String com.ash.rachana.model.Effects.ROW_ACTIONS
 [experimental] com.ash.rachana.model.Effects :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Effects.AT_FIRE
 [experimental] com.ash.rachana.model.Effects :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Effects.BUILT_EFFECTS
 [experimental] com.ash.rachana.model.Effects :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Effects.CONTROL_TRIGGERS
@@ -2818,6 +2919,7 @@
 [experimental] com.ash.rachana.model.Effects :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.model.Effects.effectsOf(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.model.Effects :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.model.Effects.every(com.ash.rachana.model.Panel)
 [experimental] com.ash.rachana.model.Effects :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.model.Effects.list(com.ash.rachana.model.Panel,java.lang.String)
+[experimental] com.ash.rachana.model.Effects :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.model.Effects.rowActions(com.ash.rachana.model.Panel)
 [experimental] com.ash.rachana.model.Effects :: public static java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.util.List<java.util.Map<java.lang.String, java.lang.Object>>>> com.ash.rachana.model.Effects.controls(com.ash.rachana.model.Sutra)
 [experimental] com.ash.rachana.model.Effects$SetState :: public com.ash.rachana.model.Effects$SetState(java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.model.Effects$SetState :: public final boolean com.ash.rachana.model.Effects$SetState.equals(java.lang.Object)
@@ -2954,6 +3056,9 @@
 [experimental] com.ash.rachana.model.FormExpr :: public static com.ash.rachana.model.FormExpr com.ash.rachana.model.FormExpr.parse(java.lang.String)
 [experimental] com.ash.rachana.model.FormExpr :: public static final int com.ash.rachana.model.FormExpr.MAX_LENGTH
 [experimental] com.ash.rachana.model.FormExpr :: public static java.math.BigDecimal com.ash.rachana.model.FormExpr.number(java.lang.Object)
+[experimental] com.ash.rachana.model.Icons :: public static boolean com.ash.rachana.model.Icons.known(java.lang.String)
+[experimental] com.ash.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Icons.NAMES
+[experimental] com.ash.rachana.model.Icons :: public static java.lang.String com.ash.rachana.model.Icons.nearest(java.lang.String)
 [experimental] com.ash.rachana.model.Match :: public com.ash.rachana.model.Match(java.lang.String,java.lang.String,int)
 [experimental] com.ash.rachana.model.Match :: public final boolean com.ash.rachana.model.Match.equals(java.lang.Object)
 [experimental] com.ash.rachana.model.Match :: public final int com.ash.rachana.model.Match.hashCode()
@@ -3015,6 +3120,7 @@
 [experimental] com.ash.rachana.model.PanelKind :: public java.util.Set<java.lang.String> com.ash.rachana.model.PanelKind.required()
 [experimental] com.ash.rachana.model.PanelKind :: public static com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.valueOf(java.lang.String)
 [experimental] com.ash.rachana.model.PanelKind :: public static com.ash.rachana.model.PanelKind[] com.ash.rachana.model.PanelKind.values()
+[experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.ALERT
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.AREA
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.BOARD
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.BULLET
@@ -3024,8 +3130,10 @@
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.GAUGE
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.GRAPH
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.GRID
+[experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.GROUP
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.HBAR
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.HISTOGRAM
+[experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.IMAGE
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.KV
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.LADDER
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.LINE
@@ -3035,6 +3143,7 @@
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.MARKDOWN
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.METRIC
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.PIVOT
+[experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.PROSE
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.PROVENANCE
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.SCATTER
 [experimental] com.ash.rachana.model.PanelKind :: public static final com.ash.rachana.model.PanelKind com.ash.rachana.model.PanelKind.SEQUENCE
@@ -3244,6 +3353,7 @@
 [experimental] com.ash.rachana.model.Sutra :: public java.lang.String com.ash.rachana.model.Sutra.level()
 [experimental] com.ash.rachana.model.Sutra :: public java.lang.String com.ash.rachana.model.Sutra.name()
 [experimental] com.ash.rachana.model.Sutra :: public java.util.List<com.ash.rachana.SutraProblem> com.ash.rachana.model.Sutra.advisories()
+[experimental] com.ash.rachana.model.Sutra :: public java.util.List<com.ash.rachana.model.ArgEntry> com.ash.rachana.model.Sutra.args()
 [experimental] com.ash.rachana.model.Sutra :: public java.util.List<com.ash.rachana.model.Control> com.ash.rachana.model.Sutra.controls()
 [experimental] com.ash.rachana.model.Sutra :: public java.util.List<com.ash.rachana.model.DataEntry> com.ash.rachana.model.Sutra.data()
 [experimental] com.ash.rachana.model.Sutra :: public java.util.List<com.ash.rachana.model.Panel> com.ash.rachana.model.Sutra.panels()
@@ -3256,6 +3366,7 @@
 [experimental] com.ash.rachana.model.Sutra :: public java.util.Optional<com.ash.rachana.model.DataEntry> com.ash.rachana.model.Sutra.data(java.lang.String)
 [experimental] com.ash.rachana.model.Sutra :: public static final int com.ash.rachana.model.Sutra.MAX_STRIP
 [experimental] com.ash.rachana.model.Sutra :: public static final java.lang.String com.ash.rachana.model.Sutra.ADVISORIES
+[experimental] com.ash.rachana.model.Sutra :: public static final java.lang.String com.ash.rachana.model.Sutra.ARGS
 [experimental] com.ash.rachana.model.Sutra :: public static final java.lang.String com.ash.rachana.model.Sutra.DECLARATIONS
 [experimental] com.ash.rachana.model.Sutra :: public static final java.lang.String com.ash.rachana.model.Sutra.LEVEL
 [experimental] com.ash.rachana.model.Sutra :: public static final java.lang.String com.ash.rachana.model.Sutra.LIBRARIES
@@ -3857,6 +3968,8 @@
 [experimental] com.ash.rachana.table.KeyedRows :: public void com.ash.rachana.table.KeyedRows.reset(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.model.Sutra com.ash.rachana.table.LiveScreen.sutra()
 [experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.KeyedRows com.ash.rachana.table.LiveScreen.rows(java.lang.String)
+[experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.LiveScreen com.ash.rachana.table.LiveScreen.args(java.util.Map<java.lang.String, ?>)
+[experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.LiveScreen com.ash.rachana.table.LiveScreen.images(com.ash.rachana.bind.ImageResolver)
 [experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.LiveScreen com.ash.rachana.table.LiveScreen.maskReasons(java.util.Map<java.lang.String, java.lang.String>)
 [experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.LiveScreen com.ash.rachana.table.LiveScreen.notices(java.util.Map<java.lang.String, java.util.List<com.ash.rachana.view.ViewModel$Notice>>)
 [experimental] com.ash.rachana.table.LiveScreen :: public com.ash.rachana.table.LiveScreen com.ash.rachana.table.LiveScreen.painter(java.lang.String)
@@ -4033,6 +4146,9 @@
 [experimental] com.ash.rachana.tools.LibraryTool$Fit :: public java.lang.String com.ash.rachana.tools.LibraryTool$Fit.status()
 [experimental] com.ash.rachana.tools.LibraryTool$Fit :: public java.lang.String com.ash.rachana.tools.LibraryTool$Fit.table()
 [experimental] com.ash.rachana.tools.Tools :: public static final java.lang.String com.ash.rachana.tools.Tools.AREA
+[experimental] com.ash.rachana.view.Contract15 :: public static boolean com.ash.rachana.view.Contract15.uses(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.Contract15 :: public static java.lang.String com.ash.rachana.view.Contract15.refusal(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.Contract15 :: public static java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.view.Contract15.forPainter14(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.rachana.view.Emptiness :: public static boolean com.ash.rachana.view.Emptiness.of(com.ash.rachana.view.PanelData)
 [experimental] com.ash.rachana.view.Frame :: public com.ash.rachana.view.Frame(long,long,java.util.List<com.ash.rachana.view.Patch>,double,double)
 [experimental] com.ash.rachana.view.Frame :: public double com.ash.rachana.view.Frame.latencyMs()
@@ -4057,6 +4173,24 @@
 [experimental] com.ash.rachana.view.MaskCount$Result :: public final java.lang.String com.ash.rachana.view.MaskCount$Result.toString()
 [experimental] com.ash.rachana.view.MaskCount$Result :: public int com.ash.rachana.view.MaskCount$Result.count()
 [experimental] com.ash.rachana.view.MaskCount$Result :: public java.util.List<java.lang.String> com.ash.rachana.view.MaskCount$Result.panels()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public com.ash.rachana.view.PanelData$Alert(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$AlertLink>)
+[experimental] com.ash.rachana.view.PanelData$Alert :: public final boolean com.ash.rachana.view.PanelData$Alert.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Alert :: public final int com.ash.rachana.view.PanelData$Alert.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public final java.lang.String com.ash.rachana.view.PanelData$Alert.toString()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.code()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.heading()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.hint()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.icon()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.is()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.text()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.lang.String com.ash.rachana.view.PanelData$Alert.tone()
+[experimental] com.ash.rachana.view.PanelData$Alert :: public java.util.List<com.ash.rachana.view.PanelData$AlertLink> com.ash.rachana.view.PanelData$Alert.links()
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public com.ash.rachana.view.PanelData$AlertLink(java.lang.String,com.ash.rachana.view.PanelData$RouteRef)
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public com.ash.rachana.view.PanelData$RouteRef com.ash.rachana.view.PanelData$AlertLink.link()
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public final boolean com.ash.rachana.view.PanelData$AlertLink.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public final int com.ash.rachana.view.PanelData$AlertLink.hashCode()
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public final java.lang.String com.ash.rachana.view.PanelData$AlertLink.toString()
+[experimental] com.ash.rachana.view.PanelData$AlertLink :: public java.lang.String com.ash.rachana.view.PanelData$AlertLink.label()
 [experimental] com.ash.rachana.view.PanelData$Band :: public com.ash.rachana.view.PanelData$Band(double,double,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Band :: public double com.ash.rachana.view.PanelData$Band.from()
 [experimental] com.ash.rachana.view.PanelData$Band :: public double com.ash.rachana.view.PanelData$Band.to()
@@ -4095,6 +4229,24 @@
 [experimental] com.ash.rachana.view.PanelData$Bin :: public final java.lang.String com.ash.rachana.view.PanelData$Bin.toString()
 [experimental] com.ash.rachana.view.PanelData$Bin :: public int com.ash.rachana.view.PanelData$Bin.count()
 [experimental] com.ash.rachana.view.PanelData$Bin :: public java.lang.String com.ash.rachana.view.PanelData$Bin.label()
+[experimental] com.ash.rachana.view.PanelData$Block :: public com.ash.rachana.view.PanelData$Block(java.lang.String,java.lang.Integer,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Span>,java.lang.Boolean,java.lang.Integer,java.util.List<java.util.List<com.ash.rachana.view.PanelData$Block>>,java.lang.String,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Block>,java.util.List<com.ash.rachana.view.PanelData$ProseColumn>,java.util.List<java.util.List<java.util.List<com.ash.rachana.view.PanelData$Span>>>,com.ash.rachana.view.PanelData$ImageView)
+[experimental] com.ash.rachana.view.PanelData$Block :: public com.ash.rachana.view.PanelData$ImageView com.ash.rachana.view.PanelData$Block.image()
+[experimental] com.ash.rachana.view.PanelData$Block :: public final boolean com.ash.rachana.view.PanelData$Block.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Block :: public final int com.ash.rachana.view.PanelData$Block.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Block :: public final java.lang.String com.ash.rachana.view.PanelData$Block.toString()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.Boolean com.ash.rachana.view.PanelData$Block.ordered()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.Integer com.ash.rachana.view.PanelData$Block.level()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.Integer com.ash.rachana.view.PanelData$Block.start()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.String com.ash.rachana.view.PanelData$Block.anchor()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.String com.ash.rachana.view.PanelData$Block.is()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.String com.ash.rachana.view.PanelData$Block.lang()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.lang.String com.ash.rachana.view.PanelData$Block.text()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.util.List<com.ash.rachana.view.PanelData$Block> com.ash.rachana.view.PanelData$Block.blocks()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.util.List<com.ash.rachana.view.PanelData$ProseColumn> com.ash.rachana.view.PanelData$Block.columns()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.util.List<com.ash.rachana.view.PanelData$Span> com.ash.rachana.view.PanelData$Block.spans()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.util.List<java.util.List<com.ash.rachana.view.PanelData$Block>> com.ash.rachana.view.PanelData$Block.items()
+[experimental] com.ash.rachana.view.PanelData$Block :: public java.util.List<java.util.List<java.util.List<com.ash.rachana.view.PanelData$Span>>> com.ash.rachana.view.PanelData$Block.rows()
+[experimental] com.ash.rachana.view.PanelData$Block :: public static com.ash.rachana.view.PanelData$Block com.ash.rachana.view.PanelData$Block.of(java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$BoardColumn :: public com.ash.rachana.view.PanelData$BoardColumn(java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$BoardColumn :: public final boolean com.ash.rachana.view.PanelData$BoardColumn.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$BoardColumn :: public final int com.ash.rachana.view.PanelData$BoardColumn.hashCode()
@@ -4341,6 +4493,19 @@
 [experimental] com.ash.rachana.view.PanelData$GridPivot :: public java.util.List<com.ash.rachana.view.PanelData$Measure> com.ash.rachana.view.PanelData$GridPivot.values()
 [experimental] com.ash.rachana.view.PanelData$GridPivot :: public java.util.List<java.lang.String> com.ash.rachana.view.PanelData$GridPivot.columns()
 [experimental] com.ash.rachana.view.PanelData$GridPivot :: public java.util.List<java.lang.String> com.ash.rachana.view.PanelData$GridPivot.rows()
+[experimental] com.ash.rachana.view.PanelData$Group :: public com.ash.rachana.view.PanelData$Group(java.lang.String,java.util.List<com.ash.rachana.view.PanelData$GroupItem>,int)
+[experimental] com.ash.rachana.view.PanelData$Group :: public final boolean com.ash.rachana.view.PanelData$Group.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Group :: public final int com.ash.rachana.view.PanelData$Group.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Group :: public final java.lang.String com.ash.rachana.view.PanelData$Group.toString()
+[experimental] com.ash.rachana.view.PanelData$Group :: public int com.ash.rachana.view.PanelData$Group.more()
+[experimental] com.ash.rachana.view.PanelData$Group :: public java.lang.String com.ash.rachana.view.PanelData$Group.layout()
+[experimental] com.ash.rachana.view.PanelData$Group :: public java.util.List<com.ash.rachana.view.PanelData$GroupItem> com.ash.rachana.view.PanelData$Group.groups()
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public com.ash.rachana.view.PanelData$GroupItem(java.lang.String,java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public final boolean com.ash.rachana.view.PanelData$GroupItem.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public final int com.ash.rachana.view.PanelData$GroupItem.hashCode()
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public final java.lang.String com.ash.rachana.view.PanelData$GroupItem.toString()
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public java.lang.String com.ash.rachana.view.PanelData$GroupItem.title()
+[experimental] com.ash.rachana.view.PanelData$GroupItem :: public java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.view.PanelData$GroupItem.panels()
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public com.ash.rachana.view.PanelData$Histogram(java.util.List<com.ash.rachana.view.PanelData$Bin>,java.util.List<com.ash.rachana.view.PanelData$Marker>,int,int,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public final boolean com.ash.rachana.view.PanelData$Histogram.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public final int com.ash.rachana.view.PanelData$Histogram.hashCode()
@@ -4351,6 +4516,22 @@
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public java.lang.String com.ash.rachana.view.PanelData$Histogram.unit()
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public java.util.List<com.ash.rachana.view.PanelData$Bin> com.ash.rachana.view.PanelData$Histogram.bins()
 [experimental] com.ash.rachana.view.PanelData$Histogram :: public java.util.List<com.ash.rachana.view.PanelData$Marker> com.ash.rachana.view.PanelData$Histogram.markers()
+[experimental] com.ash.rachana.view.PanelData$Image :: public com.ash.rachana.view.PanelData$Image(com.ash.rachana.view.PanelData$ImageView,java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.view.PanelData$RouteRef)
+[experimental] com.ash.rachana.view.PanelData$Image :: public com.ash.rachana.view.PanelData$ImageView com.ash.rachana.view.PanelData$Image.image()
+[experimental] com.ash.rachana.view.PanelData$Image :: public com.ash.rachana.view.PanelData$RouteRef com.ash.rachana.view.PanelData$Image.link()
+[experimental] com.ash.rachana.view.PanelData$Image :: public final boolean com.ash.rachana.view.PanelData$Image.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Image :: public final int com.ash.rachana.view.PanelData$Image.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Image :: public final java.lang.String com.ash.rachana.view.PanelData$Image.toString()
+[experimental] com.ash.rachana.view.PanelData$Image :: public java.lang.String com.ash.rachana.view.PanelData$Image.alt()
+[experimental] com.ash.rachana.view.PanelData$Image :: public java.lang.String com.ash.rachana.view.PanelData$Image.caption()
+[experimental] com.ash.rachana.view.PanelData$Image :: public java.lang.String com.ash.rachana.view.PanelData$Image.fit()
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public com.ash.rachana.view.PanelData$ImageView(java.lang.String,java.lang.Integer,java.lang.Integer)
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public final boolean com.ash.rachana.view.PanelData$ImageView.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public final int com.ash.rachana.view.PanelData$ImageView.hashCode()
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public final java.lang.String com.ash.rachana.view.PanelData$ImageView.toString()
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public java.lang.Integer com.ash.rachana.view.PanelData$ImageView.height()
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public java.lang.Integer com.ash.rachana.view.PanelData$ImageView.width()
+[experimental] com.ash.rachana.view.PanelData$ImageView :: public java.lang.String com.ash.rachana.view.PanelData$ImageView.url()
 [experimental] com.ash.rachana.view.PanelData$Level :: public com.ash.rachana.view.PanelData$Level(java.lang.String,java.util.List<java.lang.String>,java.util.List<java.lang.Boolean>)
 [experimental] com.ash.rachana.view.PanelData$Level :: public final boolean com.ash.rachana.view.PanelData$Level.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Level :: public final int com.ash.rachana.view.PanelData$Level.hashCode()
@@ -4465,8 +4646,29 @@
 [experimental] com.ash.rachana.view.PanelData$Point :: public java.lang.String com.ash.rachana.view.PanelData$Point.yText()
 [experimental] com.ash.rachana.view.PanelData$Point :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.view.PanelData$Point.on()
 [experimental] com.ash.rachana.view.PanelData$Point :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.view.PanelData$Point.set()
+[experimental] com.ash.rachana.view.PanelData$Prose :: public com.ash.rachana.view.PanelData$Prose(java.util.List<com.ash.rachana.view.PanelData$Block>,java.util.List<com.ash.rachana.view.PanelData$TocEntry>,int)
+[experimental] com.ash.rachana.view.PanelData$Prose :: public final boolean com.ash.rachana.view.PanelData$Prose.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Prose :: public final int com.ash.rachana.view.PanelData$Prose.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Prose :: public final java.lang.String com.ash.rachana.view.PanelData$Prose.toString()
+[experimental] com.ash.rachana.view.PanelData$Prose :: public int com.ash.rachana.view.PanelData$Prose.more()
+[experimental] com.ash.rachana.view.PanelData$Prose :: public java.util.List<com.ash.rachana.view.PanelData$Block> com.ash.rachana.view.PanelData$Prose.blocks()
+[experimental] com.ash.rachana.view.PanelData$Prose :: public java.util.List<com.ash.rachana.view.PanelData$TocEntry> com.ash.rachana.view.PanelData$Prose.toc()
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public com.ash.rachana.view.PanelData$ProseColumn(java.util.List<com.ash.rachana.view.PanelData$Span>,java.lang.String)
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public final boolean com.ash.rachana.view.PanelData$ProseColumn.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public final int com.ash.rachana.view.PanelData$ProseColumn.hashCode()
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public final java.lang.String com.ash.rachana.view.PanelData$ProseColumn.toString()
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public java.lang.String com.ash.rachana.view.PanelData$ProseColumn.align()
+[experimental] com.ash.rachana.view.PanelData$ProseColumn :: public java.util.List<com.ash.rachana.view.PanelData$Span> com.ash.rachana.view.PanelData$ProseColumn.spans()
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public com.ash.rachana.view.PanelData$RouteRef(java.lang.String,java.util.Map<java.lang.String, java.lang.String>,java.lang.String)
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public final boolean com.ash.rachana.view.PanelData$RouteRef.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public final int com.ash.rachana.view.PanelData$RouteRef.hashCode()
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public final java.lang.String com.ash.rachana.view.PanelData$RouteRef.toString()
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public java.lang.String com.ash.rachana.view.PanelData$RouteRef.route()
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public java.lang.String com.ash.rachana.view.PanelData$RouteRef.target()
+[experimental] com.ash.rachana.view.PanelData$RouteRef :: public java.util.Map<java.lang.String, java.lang.String> com.ash.rachana.view.PanelData$RouteRef.args()
 [experimental] com.ash.rachana.view.PanelData$Row :: public boolean com.ash.rachana.view.PanelData$Row.highlight()
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row com.ash.rachana.view.PanelData$Row.kidsTotal()
+[experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row com.ash.rachana.view.PanelData$Row.withActions(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row com.ash.rachana.view.PanelData$Row.withSet(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Row>)
@@ -4475,6 +4677,7 @@
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Row>,java.lang.String,java.lang.String,com.ash.rachana.view.PanelData$Row,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Row>,java.lang.String,java.lang.String,com.ash.rachana.view.PanelData$Row,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Row>,java.lang.String,java.lang.String,com.ash.rachana.view.PanelData$Row,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.view.PanelData$Row :: public com.ash.rachana.view.PanelData$Row(java.util.List<com.ash.rachana.view.ViewModel$Cell>,boolean,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Row>,java.lang.String,java.lang.String,com.ash.rachana.view.PanelData$Row,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.view.PanelData$Row :: public final boolean com.ash.rachana.view.PanelData$Row.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Row :: public final int com.ash.rachana.view.PanelData$Row.hashCode()
 [experimental] com.ash.rachana.view.PanelData$Row :: public final java.lang.String com.ash.rachana.view.PanelData$Row.toString()
@@ -4484,6 +4687,7 @@
 [experimental] com.ash.rachana.view.PanelData$Row :: public java.lang.String com.ash.rachana.view.PanelData$Row.pick()
 [experimental] com.ash.rachana.view.PanelData$Row :: public java.util.List<com.ash.rachana.view.PanelData$Row> com.ash.rachana.view.PanelData$Row.children()
 [experimental] com.ash.rachana.view.PanelData$Row :: public java.util.List<com.ash.rachana.view.ViewModel$Cell> com.ash.rachana.view.PanelData$Row.cells()
+[experimental] com.ash.rachana.view.PanelData$Row :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.view.PanelData$Row.actions()
 [experimental] com.ash.rachana.view.PanelData$Row :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.view.PanelData$Row.on()
 [experimental] com.ash.rachana.view.PanelData$Row :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.view.PanelData$Row.set()
 [experimental] com.ash.rachana.view.PanelData$Scatter :: public boolean com.ash.rachana.view.PanelData$Scatter.sized()
@@ -4536,6 +4740,20 @@
 [experimental] com.ash.rachana.view.PanelData$SortKey :: public final int com.ash.rachana.view.PanelData$SortKey.hashCode()
 [experimental] com.ash.rachana.view.PanelData$SortKey :: public final java.lang.String com.ash.rachana.view.PanelData$SortKey.toString()
 [experimental] com.ash.rachana.view.PanelData$SortKey :: public java.lang.String com.ash.rachana.view.PanelData$SortKey.field()
+[experimental] com.ash.rachana.view.PanelData$Span :: public boolean com.ash.rachana.view.PanelData$Span.br()
+[experimental] com.ash.rachana.view.PanelData$Span :: public boolean com.ash.rachana.view.PanelData$Span.code()
+[experimental] com.ash.rachana.view.PanelData$Span :: public boolean com.ash.rachana.view.PanelData$Span.em()
+[experimental] com.ash.rachana.view.PanelData$Span :: public boolean com.ash.rachana.view.PanelData$Span.strike()
+[experimental] com.ash.rachana.view.PanelData$Span :: public boolean com.ash.rachana.view.PanelData$Span.strong()
+[experimental] com.ash.rachana.view.PanelData$Span :: public com.ash.rachana.view.PanelData$ImageView com.ash.rachana.view.PanelData$Span.image()
+[experimental] com.ash.rachana.view.PanelData$Span :: public com.ash.rachana.view.PanelData$RouteRef com.ash.rachana.view.PanelData$Span.route()
+[experimental] com.ash.rachana.view.PanelData$Span :: public com.ash.rachana.view.PanelData$Span(java.lang.String,boolean,boolean,boolean,boolean,boolean,java.lang.String,com.ash.rachana.view.PanelData$RouteRef,com.ash.rachana.view.PanelData$ImageView)
+[experimental] com.ash.rachana.view.PanelData$Span :: public final boolean com.ash.rachana.view.PanelData$Span.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$Span :: public final int com.ash.rachana.view.PanelData$Span.hashCode()
+[experimental] com.ash.rachana.view.PanelData$Span :: public final java.lang.String com.ash.rachana.view.PanelData$Span.toString()
+[experimental] com.ash.rachana.view.PanelData$Span :: public java.lang.String com.ash.rachana.view.PanelData$Span.href()
+[experimental] com.ash.rachana.view.PanelData$Span :: public java.lang.String com.ash.rachana.view.PanelData$Span.text()
+[experimental] com.ash.rachana.view.PanelData$Span :: public static com.ash.rachana.view.PanelData$Span com.ash.rachana.view.PanelData$Span.plain(java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$SpanMeasure :: public com.ash.rachana.view.PanelData$SpanMeasure(java.lang.String,java.lang.String,java.lang.String,java.lang.Boolean)
 [experimental] com.ash.rachana.view.PanelData$SpanMeasure :: public final boolean com.ash.rachana.view.PanelData$SpanMeasure.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$SpanMeasure :: public final int com.ash.rachana.view.PanelData$SpanMeasure.hashCode()
@@ -4595,9 +4813,11 @@
 [experimental] com.ash.rachana.view.PanelData$Surface :: public java.util.List<java.util.List<java.util.Map<java.lang.String, java.lang.Object>>> com.ash.rachana.view.PanelData$Surface.set()
 [experimental] com.ash.rachana.view.PanelData$Tab :: public com.ash.rachana.view.PanelData$Tab(java.lang.String,java.util.List<com.ash.rachana.view.ViewModel$Cell>)
 [experimental] com.ash.rachana.view.PanelData$Tab :: public com.ash.rachana.view.PanelData$Tab(java.lang.String,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.PanelData$Tab :: public com.ash.rachana.view.PanelData$Tab(java.lang.String,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Tab :: public final boolean com.ash.rachana.view.PanelData$Tab.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Tab :: public final int com.ash.rachana.view.PanelData$Tab.hashCode()
 [experimental] com.ash.rachana.view.PanelData$Tab :: public final java.lang.String com.ash.rachana.view.PanelData$Tab.toString()
+[experimental] com.ash.rachana.view.PanelData$Tab :: public java.lang.String com.ash.rachana.view.PanelData$Tab.icon()
 [experimental] com.ash.rachana.view.PanelData$Tab :: public java.lang.String com.ash.rachana.view.PanelData$Tab.title()
 [experimental] com.ash.rachana.view.PanelData$Tab :: public java.util.List<com.ash.rachana.view.ViewModel$Cell> com.ash.rachana.view.PanelData$Tab.fields()
 [experimental] com.ash.rachana.view.PanelData$Tab :: public java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.view.PanelData$Tab.panels()
@@ -4653,11 +4873,20 @@
 [experimental] com.ash.rachana.view.PanelData$ThreadState :: public java.lang.String com.ash.rachana.view.PanelData$ThreadState.label()
 [experimental] com.ash.rachana.view.PanelData$ThreadState :: public java.lang.String com.ash.rachana.view.PanelData$ThreadState.tone()
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public com.ash.rachana.view.PanelData$Timeline(java.util.List<com.ash.rachana.view.PanelData$Event>,int)
+[experimental] com.ash.rachana.view.PanelData$Timeline :: public com.ash.rachana.view.PanelData$Timeline(java.util.List<com.ash.rachana.view.PanelData$Event>,int,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public final boolean com.ash.rachana.view.PanelData$Timeline.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public final int com.ash.rachana.view.PanelData$Timeline.hashCode()
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public final java.lang.String com.ash.rachana.view.PanelData$Timeline.toString()
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public int com.ash.rachana.view.PanelData$Timeline.more()
+[experimental] com.ash.rachana.view.PanelData$Timeline :: public java.lang.String com.ash.rachana.view.PanelData$Timeline.moreLabel()
 [experimental] com.ash.rachana.view.PanelData$Timeline :: public java.util.List<com.ash.rachana.view.PanelData$Event> com.ash.rachana.view.PanelData$Timeline.events()
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public com.ash.rachana.view.PanelData$TocEntry(int,java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public final boolean com.ash.rachana.view.PanelData$TocEntry.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public final int com.ash.rachana.view.PanelData$TocEntry.hashCode()
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public final java.lang.String com.ash.rachana.view.PanelData$TocEntry.toString()
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public int com.ash.rachana.view.PanelData$TocEntry.level()
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public java.lang.String com.ash.rachana.view.PanelData$TocEntry.anchor()
+[experimental] com.ash.rachana.view.PanelData$TocEntry :: public java.lang.String com.ash.rachana.view.PanelData$TocEntry.text()
 [experimental] com.ash.rachana.view.PanelData$Tree :: public com.ash.rachana.view.PanelData$Tree(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.rachana.view.PanelData$Measure>,java.lang.String,int)
 [experimental] com.ash.rachana.view.PanelData$Tree :: public final boolean com.ash.rachana.view.PanelData$Tree.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Tree :: public final int com.ash.rachana.view.PanelData$Tree.hashCode()
@@ -4726,10 +4955,13 @@
 [experimental] com.ash.rachana.view.ViewJson :: public static java.lang.Object com.ash.rachana.view.ViewJson.tree(java.lang.Object)
 [experimental] com.ash.rachana.view.ViewJson :: public static java.lang.String com.ash.rachana.view.ViewJson.write(java.lang.Object)
 [experimental] com.ash.rachana.view.ViewModel :: public boolean com.ash.rachana.view.ViewModel.historical()
+[experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.PanelData$Alert com.ash.rachana.view.ViewModel.pageState()
+[experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withArgs(java.util.List<com.ash.rachana.view.ViewModel$ArgView>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withControls(java.util.List<com.ash.rachana.view.ViewModel$ControlView>,java.util.List<com.ash.rachana.view.ViewModel$SelectView>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withDatasets(java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withLayout(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withMaskReasons(java.util.Map<java.lang.String, java.lang.String>)
+[experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withPageState(com.ash.rachana.view.PanelData$Alert)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withPanels(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withPhone(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel com.ash.rachana.view.ViewModel.withProvenance(com.ash.rachana.view.ViewModel$Provenance)
@@ -4748,11 +4980,13 @@
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel(com.ash.rachana.view.ViewModel$Ref,java.lang.String,com.ash.rachana.view.ViewModel$TitleView,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>,java.util.List<com.ash.rachana.view.ViewModel$KeyView>,com.ash.rachana.view.ViewModel$Provenance,java.util.Map<java.lang.String, java.lang.Double>,java.util.List<com.ash.rachana.view.ViewModel$ControlView>,java.util.List<com.ash.rachana.view.ViewModel$SelectView>,java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel(com.ash.rachana.view.ViewModel$Ref,java.lang.String,com.ash.rachana.view.ViewModel$TitleView,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>,java.util.List<com.ash.rachana.view.ViewModel$KeyView>,com.ash.rachana.view.ViewModel$Provenance,java.util.Map<java.lang.String, java.lang.Double>,java.util.List<com.ash.rachana.view.ViewModel$ControlView>,java.util.List<com.ash.rachana.view.ViewModel$SelectView>,java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>,java.util.List<com.ash.rachana.view.ViewModel$StateView>)
 [experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel(com.ash.rachana.view.ViewModel$Ref,java.lang.String,com.ash.rachana.view.ViewModel$TitleView,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>,java.util.List<com.ash.rachana.view.ViewModel$KeyView>,com.ash.rachana.view.ViewModel$Provenance,java.util.Map<java.lang.String, java.lang.Double>,java.util.List<com.ash.rachana.view.ViewModel$ControlView>,java.util.List<com.ash.rachana.view.ViewModel$SelectView>,java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>,java.util.List<com.ash.rachana.view.ViewModel$StateView>,java.util.Map<java.lang.String, java.lang.String>,com.ash.rachana.view.ViewModel$AsOf,boolean)
+[experimental] com.ash.rachana.view.ViewModel :: public com.ash.rachana.view.ViewModel(com.ash.rachana.view.ViewModel$Ref,java.lang.String,com.ash.rachana.view.ViewModel$TitleView,java.util.List<com.ash.rachana.view.ViewModel$Cell>,java.util.List<com.ash.rachana.view.ViewModel$PanelView>,java.util.List<com.ash.rachana.view.ViewModel$KeyView>,com.ash.rachana.view.ViewModel$Provenance,java.util.Map<java.lang.String, java.lang.Double>,java.util.List<com.ash.rachana.view.ViewModel$ControlView>,java.util.List<com.ash.rachana.view.ViewModel$SelectView>,java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, com.ash.rachana.view.ViewModel$Dataset>,java.util.List<com.ash.rachana.view.ViewModel$StateView>,java.util.Map<java.lang.String, java.lang.String>,com.ash.rachana.view.ViewModel$AsOf,boolean,java.util.List<com.ash.rachana.view.ViewModel$ArgView>,com.ash.rachana.view.PanelData$Alert)
 [experimental] com.ash.rachana.view.ViewModel :: public final boolean com.ash.rachana.view.ViewModel.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.ViewModel :: public final int com.ash.rachana.view.ViewModel.hashCode()
 [experimental] com.ash.rachana.view.ViewModel :: public final java.lang.String com.ash.rachana.view.ViewModel.toString()
 [experimental] com.ash.rachana.view.ViewModel :: public java.lang.String com.ash.rachana.view.ViewModel.contract()
 [experimental] com.ash.rachana.view.ViewModel :: public java.lang.String com.ash.rachana.view.ViewModel.mnemonic()
+[experimental] com.ash.rachana.view.ViewModel :: public java.util.List<com.ash.rachana.view.ViewModel$ArgView> com.ash.rachana.view.ViewModel.args()
 [experimental] com.ash.rachana.view.ViewModel :: public java.util.List<com.ash.rachana.view.ViewModel$Cell> com.ash.rachana.view.ViewModel.strip()
 [experimental] com.ash.rachana.view.ViewModel :: public java.util.List<com.ash.rachana.view.ViewModel$ControlView> com.ash.rachana.view.ViewModel.controls()
 [experimental] com.ash.rachana.view.ViewModel :: public java.util.List<com.ash.rachana.view.ViewModel$KeyView> com.ash.rachana.view.ViewModel.keys()
@@ -4769,6 +5003,15 @@
 [experimental] com.ash.rachana.view.ViewModel :: public static final java.util.List<java.lang.String> com.ash.rachana.view.ViewModel.KINDS_1_1
 [experimental] com.ash.rachana.view.ViewModel :: public static final java.util.List<java.lang.String> com.ash.rachana.view.ViewModel.KINDS_1_2
 [experimental] com.ash.rachana.view.ViewModel :: public static final java.util.List<java.lang.String> com.ash.rachana.view.ViewModel.KINDS_1_4
+[experimental] com.ash.rachana.view.ViewModel :: public static final java.util.List<java.lang.String> com.ash.rachana.view.ViewModel.KINDS_1_5
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public boolean com.ash.rachana.view.ViewModel$ArgView.given()
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public com.ash.rachana.view.ViewModel$ArgView(java.lang.String,java.lang.Object,boolean,java.util.List<java.lang.String>)
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public final boolean com.ash.rachana.view.ViewModel$ArgView.equals(java.lang.Object)
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public final int com.ash.rachana.view.ViewModel$ArgView.hashCode()
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public final java.lang.String com.ash.rachana.view.ViewModel$ArgView.toString()
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public java.lang.Object com.ash.rachana.view.ViewModel$ArgView.value()
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public java.lang.String com.ash.rachana.view.ViewModel$ArgView.id()
+[experimental] com.ash.rachana.view.ViewModel$ArgView :: public java.util.List<java.lang.String> com.ash.rachana.view.ViewModel$ArgView.reads()
 [experimental] com.ash.rachana.view.ViewModel$ArrowRef :: public com.ash.rachana.view.ViewModel$ArrowRef(java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$ArrowRef :: public final boolean com.ash.rachana.view.ViewModel$ArrowRef.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.ViewModel$ArrowRef :: public final int com.ash.rachana.view.ViewModel$ArrowRef.hashCode()
@@ -4785,9 +5028,11 @@
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public boolean com.ash.rachana.view.ViewModel$Cell.emphasis()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell com.ash.rachana.view.ViewModel$Cell.withMark(java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell com.ash.rachana.view.ViewModel$Cell.withMasked(com.ash.rachana.view.ViewModel$Masked)
+[experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell com.ash.rachana.view.ViewModel$Cell.withSub(java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell(java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.view.ViewModel$LinkView,boolean,java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell(java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.view.ViewModel$LinkView,boolean,java.lang.String,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell(java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.view.ViewModel$LinkView,boolean,java.lang.String,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$Masked)
+[experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Cell(java.lang.String,java.lang.String,java.lang.String,com.ash.rachana.view.ViewModel$LinkView,boolean,java.lang.String,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$Masked,java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$LinkView com.ash.rachana.view.ViewModel$Cell.link()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public com.ash.rachana.view.ViewModel$Masked com.ash.rachana.view.ViewModel$Cell.masked()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public final boolean com.ash.rachana.view.ViewModel$Cell.equals(java.lang.Object)
@@ -4796,6 +5041,7 @@
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.ev()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.label()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.path()
+[experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.sub()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.text()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.lang.String com.ash.rachana.view.ViewModel$Cell.tone()
 [experimental] com.ash.rachana.view.ViewModel$Cell :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.view.ViewModel$Cell.on()
@@ -4937,6 +5183,8 @@
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withCompute(com.ash.rachana.view.ViewModel$PanelCompute)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withData(com.ash.rachana.view.PanelData)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withForm(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withIcon(java.lang.String)
+[experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withId(java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withLoad(java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withNotices(java.util.List<com.ash.rachana.view.ViewModel$Notice>)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView com.ash.rachana.view.ViewModel$PanelView.withProvenance(com.ash.rachana.view.ViewModel$PanelProvenance)
@@ -4954,6 +5202,7 @@
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,com.ash.rachana.view.PanelData,java.lang.String,boolean,java.lang.Integer,java.lang.Integer,java.lang.String,com.ash.rachana.view.ViewModel$Wire,com.ash.rachana.view.ViewModel$RefreshView,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$PanelProvenance,com.ash.rachana.view.ViewModel$PanelCompute,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,com.ash.rachana.view.PanelData,java.lang.String,boolean,java.lang.Integer,java.lang.Integer,java.lang.String,com.ash.rachana.view.ViewModel$Wire,com.ash.rachana.view.ViewModel$RefreshView,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$PanelProvenance,com.ash.rachana.view.ViewModel$PanelCompute,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<com.ash.rachana.view.ViewModel$Notice>)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,com.ash.rachana.view.PanelData,java.lang.String,boolean,java.lang.Integer,java.lang.Integer,java.lang.String,com.ash.rachana.view.ViewModel$Wire,com.ash.rachana.view.ViewModel$RefreshView,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$PanelProvenance,com.ash.rachana.view.ViewModel$PanelCompute,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<com.ash.rachana.view.ViewModel$Notice>,java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$PanelView(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,com.ash.rachana.view.PanelData,java.lang.String,boolean,java.lang.Integer,java.lang.Integer,java.lang.String,com.ash.rachana.view.ViewModel$Wire,com.ash.rachana.view.ViewModel$RefreshView,java.util.Map<java.lang.String, java.lang.Object>,com.ash.rachana.view.ViewModel$PanelProvenance,com.ash.rachana.view.ViewModel$PanelCompute,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<com.ash.rachana.view.ViewModel$Notice>,java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$RefreshView com.ash.rachana.view.ViewModel$PanelView.refresh()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public com.ash.rachana.view.ViewModel$Wire com.ash.rachana.view.ViewModel$PanelView.wire()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public final boolean com.ash.rachana.view.ViewModel$PanelView.equals(java.lang.Object)
@@ -4966,6 +5215,7 @@
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.denied()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.error()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.explanation()
+[experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.icon()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.id()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.key()
 [experimental] com.ash.rachana.view.ViewModel$PanelView :: public java.lang.String com.ash.rachana.view.ViewModel$PanelView.kind()

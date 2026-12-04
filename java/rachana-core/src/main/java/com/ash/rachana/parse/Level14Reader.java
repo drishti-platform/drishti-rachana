@@ -458,6 +458,4 @@ final class Level14Reader {
         problems.add(new SutraProblem(code, message, at == null ? new SourceLocation(file, 1, 1) : new SourceLocation(file, at.line(), at.column())));
     }
 
-    /** The keys of a panel that only a screen's top level takes at this level (a fragment, a block or a library file is {@code RCH-2130}). */
-    static final Set<String> SCREEN_ONLY = new LinkedHashSet<>(List.of("args"));
 }

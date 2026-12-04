@@ -113,12 +113,34 @@ public final class RachanaSchema {
             later.add(Map.of("required", List.of("select")));
             later.add(Ordered.map("required", List.of(com.ash.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.rachana.model.Effects.ACTIONS,
                     Ordered.map("contains", Ordered.map("required", List.of("bulk"))))));
-            s.put("allOf", List.of(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.3"), "1.3")))),
+            List<Object> declared13 = new ArrayList<>(List.of(new java.math.BigDecimal("1.3"), "1.3"));
+            if (level14(grammar)) {
+                declared13.addAll(List.of(new java.math.BigDecimal("1.4"), "1.4"));
+            }
+            List<Object> rules = new ArrayList<>(List.of(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", declared13))),
                     "else", Ordered.map("properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later))))))));
+            if (level14(grammar)) {                                     // SPEC 2.1 rule 4: what 1.4 brought, in a Sutra that does not declare it
+                List<Object> later14 = new ArrayList<>();
+                later14.add(Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("enum", List.of("group", "prose", "image", "alert")))));
+                later14.add(Map.of("required", List.of("icon")));
+                later14.add(Map.of("required", List.of(com.ash.rachana.model.Effects.ROW_ACTIONS)));
+                later14.add(Map.of("required", List.of("tabIcon")));
+                rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.4"), "1.4")))),
+                        "else", Ordered.map("not", Map.of("required", List.of("args")), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
+            }
+            s.put("allOf", rules);
         }
         Map<String, Object> panel = panel(formats, grammar);
         panel.put("x-rachana-use", Map.of("$ref", "#/$defs/use"));    // an item with `use:` is a shared block's use, not a panel
-        Map<String, Object> defs = new LinkedHashMap<>(Ordered.map("panel", panel, "column", column(formats), "use", use()));
+        Map<String, Object> column = column(formats);
+        if (level14(grammar)) {                                                 // level 1.4 (SPEC 2.11.11): a cell's second line
+            @SuppressWarnings("unchecked")
+            Map<String, Object> cp = new LinkedHashMap<>((Map<String, Object>) column.get("properties"));
+            cp.put("sub", text("A template: the cell's second line (table and ladder; language 1.4)"));
+            column = new LinkedHashMap<>(column);
+            column.put("properties", cp);
+        }
+        Map<String, Object> defs = new LinkedHashMap<>(Ordered.map("panel", panel, "column", column, "use", use()));
         defs.putAll(DocSchema.defs());
         s.put("$defs", defs);
         Map<String, Object> fns = new LinkedHashMap<>();
@@ -156,6 +178,7 @@ public final class RachanaSchema {
                 + com.ash.rachana.model.StateEntry.MAX_URL + ")"));
         out.put("state", Ordered.map("type", "object", "description", "The screen's state: id: { type, default }, read as state.<id>, written by effects",
                 "additionalProperties", Ordered.map("type", "object", "properties", st, "required", List.of("type"), "additionalProperties", false)));
+        out.put("args", Level14Schema.args());                        // level 1.4 (SPEC 2.11.1)
         out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
                 "additionalProperties", Ordered.map("oneOf", List.of(Map.of("type", "string"), dataEntry()))));
         // the grammar's own table says which level brings which key
@@ -350,6 +373,11 @@ public final class RachanaSchema {
                             "id", Map.of("type", "string"), "label", Map.of("type", "string"), "tone", Map.of("type", "string"), "confirm", Map.of("type", List.of("string", "boolean")),
                             "requires", Map.of("type", "string"), "bulk", Map.of("type", "boolean"), "do", Ordered.map("type", "array", "items", Map.of("type", "object"))))));
         }
+        if (level14(grammar)) {                                 // language 1.4 (SPEC 2.11.7): an icon on a panel and on an action
+            common.put("icon", Level14Schema.icon());
+            common.put(com.ash.rachana.model.Effects.ACTIONS, Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Effects.MAX_ACTIONS,
+                    "description", "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }", "items", Level14Schema.action(false)));
+        }
         boolean level13 = grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.3");
         if (level13) {                                      // language 1.3: a lazy panel and several selected rows (table, grid and live only: below)
             common.put("load", Ordered.map("const", "visible", "description", "visible: the panel's data is read when it is first on screen (language 1.3)"));
@@ -425,7 +453,9 @@ public final class RachanaSchema {
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
                         : o.equals("search") ? Ordered.map("type", "boolean", "description", "false hides the table's filter")
                         : expr.contains(o) && TEXT_ONLY_EXPRESSIONS.contains(o) ? text(EL + ", written as text (such as $.cashflows)")
-                        : expr.contains(o) ? Ordered.map("type", List.of("string", "number", "boolean"), "description", EL + "; a number or true/false is its own literal") : kindOption(k, o);
+                        : expr.contains(o) ? Ordered.map("type", List.of("string", "number", "boolean"), "description", EL + "; a number or true/false is its own literal")
+                        : k == PanelKind.GROUP && o.equals("panels") ? common.get("panels")
+                        : Level14Schema.option(k, o) != null ? Level14Schema.option(k, o) : kindOption(k, o);
                 props.put(o, forKind(k, o, schema));
                 allOptions.putIfAbsent(o, schema);
             }
@@ -627,6 +657,11 @@ public final class RachanaSchema {
                 "tone", tone(), "total", Ordered.map("type", "boolean", "description", "Sum it in the total row"),
                 "link", Ordered.map("type", "boolean", "description", "Open the entity the value names"),
                 "description", text("What the column shows")), List.of("bind"));
+    }
+
+    /** Whether the schema is of language level 1.4 or later (null: every level). */
+    private static boolean level14(com.ash.rachana.profile.Grammar grammar) {
+        return grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), Level14Schema.LEVEL);
     }
 
     /** Core's properties with each profile key's fragment placed after the key it follows (or last). */

@@ -27,7 +27,7 @@ public final class Icons {
             "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users",
             "x", "x-circle", "zap");
 
-    private static final Set<String> SET = Set.copyOf(NAMES);
+    private static final Set<String> SET = Ordered.copySet(NAMES);
 
     /** Whether {@code name} is one of Core's icons. */
     public static boolean known(String name) {

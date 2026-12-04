@@ -24,11 +24,18 @@ public final class ArgTypes {
             if (n == null) {
                 return null;
             }
-            double d = Values.number(n);
-            if (Double.isNaN(d) || d != Math.rint(d) || Math.abs(d) > 9.007199254740991E15) {
-                throw new IllegalArgumentException("'" + Values.text(n) + "' is not a whole number");
+            String t = Values.text(n);
+            java.math.BigDecimal d;
+            try {
+                d = new java.math.BigDecimal(t);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("'" + t + "' is not a whole number");
             }
-            return Exact.literal(String.valueOf((long) d), 0, String.valueOf((long) d).length());
+            if (d.signum() != 0 && d.stripTrailingZeros().scale() > 0 || d.abs().compareTo(java.math.BigDecimal.valueOf(9_007_199_254_740_991L)) > 0) {
+                throw new IllegalArgumentException("'" + t + "' is not a whole number");
+            }
+            String whole = d.toBigInteger().toString();
+            return Exact.literal(whole, 0, whole.length());
         }
         return StateTypes.of(type, v);
     }

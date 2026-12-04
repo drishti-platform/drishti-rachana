@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.3, with level 1.4 specified ahead of its build (2.11, 2.12, [planned]): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.4 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md): part A built, part B [planned]): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -96,7 +96,7 @@ panels:
 | `phone` | | mapping | | phone order, default tier, summary | today |
 | `keys` | | mapping `F1`..`F12` → action | `{}` | function keys (Translation 2.5) | today |
 | `refresh` | | seconds, or `{every, user-can-pause}` | none | re-read interval for top-level panels without their own | today |
-| `args` | | mapping id → `{type, default?, required?, …}` (≤ 16) | `{}` | the page's arguments (2.11.1): read as `args.<id>`, given by the request | since 1.4, planned |
+| `args` | | mapping id → `{type, default?, required?, …}` (≤ 16) | `{}` | the page's arguments (2.11.1): read as `args.<id>`, given by the request | since 1.4 |
 | `page` | | mapping | | what the page asks of the host's chrome (2.11.2): `title`, `breadcrumb`, `section`, `notices`, `tools`, `chrome` | since 1.4, planned |
 | `overlays` | | mapping id → `{kind, title, panels, …}` (≤ 12) | `{}` | dialogs and drawers (2.11.5), opened by the effect `open` | since 1.4, planned |
 | `messages` | | | | **reserved** for message tables (2.11.9 item 3): `RCH-2011` at every level | reserved |
@@ -226,8 +226,8 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
   `confirm` is asked once for the set). A `bulk` action on a panel without `select: multi` is `RCH-2023` with the words "a bulk action
   needs 'select: multi' on its panel". All of these are `RCH-2008` below 1.3.
 
-**Since 1.4 [planned]:** the kinds `group`, `prose`, `image` and `alert` (2.11.3, 2.11.4, 2.11.7, 2.11.6); `RCH-2008` below 1.4.
-Also since 1.4 [planned]: `row-actions` on `table` and `ladder` (2.11.10), a column's `sub` (2.11.11) and `icon` on a panel and an
+**Since 1.4:** the kinds `group`, `prose`, `image` and `alert` (2.11.3, 2.11.4, 2.11.7, 2.11.6); `RCH-2008` below 1.4.
+Also since 1.4: `row-actions` on `table` and `ladder` (2.11.10), a column's `sub` (2.11.11) and `icon` on a panel and an
 action (2.11.7).
 
 At language level 1.0 these kinds are not offered (the `expected` list of `RCH-2021` is the twenty-two of 1.0) and
@@ -1385,7 +1385,8 @@ less the profile keys. Settled additions ([planned] above: optional `version`, t
    `rachana: 1` Sutra exactly as a host of 1.0 does. At level L a name with `since` above L is not offered (problem lists, schema) and using it is `RCH-2008`
    ("'grid' panels need Rachana 1.1; this host runs 1.0 (raise the host's language level)"). A conformance case runs at
    the level of its `since`, so a case pins the bytes of the level it was written for. Levels implemented: 1.0, 1.1
-   (the dataset kinds of section 2.3), 1.2 (typed fragments, `libraries:`, library uses; section 2.5). The generated `rachana.lang.json` and `sutra.schema.json` still describe 1.0
+   (the dataset kinds of section 2.3), 1.2 (typed fragments, `libraries:`, library uses; section 2.5), 1.3 (the flow kinds, `load`, `select`, bulk actions) and 1.4 (part A of
+   [LEVEL-1.4.md](LEVEL-1.4.md)). The generated `rachana.lang.json` and `sutra.schema.json` still describe 1.0
    (they are generated from the reference's tables); the 1.1 names are listed here until the generator reads Rachana's own.
 
    **The level of a Sutra and of a host.** A Sutra's `rachana:` key names its level (2.1 rule 4): `rachana: 1` is 1.0 (until levels
@@ -1788,7 +1789,7 @@ Edges from `edges`: `{from, to, label?}` (fields lower or upper case), kept only
 For each kept row: `date` (default field `date`), `label` (default `event`), `detail` (default `description`), `status`
 (default `status`) as text, `tone` = R-TONE(`tone` (default `status`), status); a row with neither date nor label is
 skipped. Sorted by `date` as text (stable); at most 500, keeping the **latest**, with `more` the number dropped.
-**From level 1.4 [planned]** the events keep the order of `rows` and are not sorted; the last 500 are kept and `moreLabel` carries the words "N earlier events not shown" (SPEC 2.11.9 item 2). A Sutra below 1.4 keeps the rule above.
+**From level 1.4** the events keep the order of `rows` and are not sorted; the last 500 are kept and `moreLabel` carries the words "N earlier events not shown" (SPEC 2.11.9 item 2). A Sutra below 1.4 keeps the rule above.
 
 #### 3.19 `pivot` → `Pivot`
 
@@ -2065,6 +2066,10 @@ A build for a painter that speaks 1.3 (`Request.forPainter("1.3")`) refuses (`Ra
 kinds or a bulk action, and leaves `load` out (a lazy panel painted eagerly is safe); `select` is left out (a single selection is safe).
 
 ### Contract 1.5 [planned]
+
+**Built (part A, Rachana 1.5.0):** `args`, `pageState`, the kinds `group`, `prose`, `image` and `alert`, `RouteRef`, `icon` (a panel, an
+action, a tab), `Timeline.moreLabel`, `Row.actions` and `Cell.sub`, and the refusals and cuts for a painter of 1.4. `page`, `overlays`,
+`ActionView.menu` and the effects `open` and `close` are part B, still planned; the mark comes off this heading when they are built.
 
 Appended to 1.4 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry
 `x-since: "1.5"`). It carries what language level 1.4 adds (SPEC 2.11). `contract` is `"1.5"` only when the document has `args`,

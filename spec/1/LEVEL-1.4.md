@@ -18,7 +18,7 @@ rachana: 1.4 or later at its top)", 2.1 rule 4), and at a host below 1.4 it is n
 builds it per reader and its shell draws it. A Sutra never describes chrome; with `page:` it only **asks**. The server computes and
 decides, the painter draws, the host owns navigation and addresses.
 
-#### 2.11.1 `args:` (page arguments) [planned]
+#### 2.11.1 `args:` (page arguments) [since 1.4]
 
 **Grammar.** A top-level mapping id → `{type, default?, required?, options?, min?, max?, label?, missing?, doc?}`, at most 16. An id is
 written as a state id is (2.8 item 1). `type` is `text`, `integer`, `number`, `boolean`, `date` or `list` (a list of text). `default`
@@ -98,7 +98,7 @@ page:
     - { id: export, label: Export, icon: download, menu: [ { label: CSV, do: [ { host: export.csv } ] } ] }
 ```
 
-#### 2.11.3 `group` with `each` (nesting and repetition) [planned]
+#### 2.11.3 `group` with `each` (nesting and repetition) [since 1.4]
 
 **Grammar.** A panel kind. Requires `panels` (a list of panels and `{use: …}` entries). Accepts `each` (an expression giving a list),
 `groupTitle` (a template), `layout` (`stack`, the default; `columns`; `grid`: the inner panels' `span` over 12 columns), `limit`
@@ -106,15 +106,16 @@ page:
 per element**, in the list's order: `@` is the element, `#index` its place in the data, `^` what the element is in (in a group inside
 a group, the outer element; 4.3). The panel's `where` filters the elements (R-ROWS). An inner panel's `when` and templates read `@`.
 A group may hold groups, **four deep** at most; it may hold `tabs`; it is not written inside a tab. Inner ids are unique in the Sutra as
-every id is. Inside a group with `each`, `on:`, `emits`, `actions`, `row-actions`, `requires` and a `live` panel are `RCH-2023` at this level, as
-inside a tab; a group without `each` restricts nothing.
+every id is. A panel inside a group binds as a panel inside a tab does: at this level it takes no `requires`, `refresh`, `load`, `select`,
+`form`, `key`, `area`, `order`, `section`, `collapsible`, `phone` and no wiring (`source`, `emits`, `waits`, `children`), and is not `live`
+(`RCH-2023`); inside a group with `each` also no `on:`, `actions` or `row-actions` (`RCH-2023`).
 
 **Compile result.** `PanelView.data`: `Group {layout, groups: [GroupItem {title?, panels: [PanelView]}], more}`. Without `each`:
 one item, the panels with their ids as written. With `each`: one item per element kept, up to `limit`; `more` counts the elements left
 out; the id of an inner panel is `<id>/<n>`, `n` the element's index in the data (`legs/2`; nested `flows/2/0`, outermost first), and
 a dataset an inner panel names takes the same suffix, so every panel and dataset of a view still has one id. An inner panel is bound
-as any panel is (3.0), its states its own (Translation 4). A view holds at most 500 panels made by groups: beyond that the outermost
-group that passes the limit is in the state `error`. `empty`: no item, or every inner panel of every item empty.
+as any panel is (3.0), its states its own (Translation 4). An outermost group makes at most 500 panels (its own and its inner groups'):
+beyond that it is in the state `error`. `empty`: no item, or every inner panel of every item empty.
 
 **Errors.** `RCH-2022` no `panels`; `RCH-2133`: a group more than four deep (fragments expanded), or written inside a tab; `RCH-2023`
 the keys refused inside `each`; `RCH-2029` a `limit` or `layout` outside its values.
@@ -130,7 +131,7 @@ the keys refused inside `each`; `RCH-2029` a `limit` or `layout` outside its val
     - { id: desk-books, kind: table, span: 8, rows: "@.books", columns: [ { label: Book, bind: "@.code" } ] }
 ```
 
-#### 2.11.4 `prose` (a document) [planned]
+#### 2.11.4 `prose` (a document) [since 1.4]
 
 **Grammar.** A panel kind. Requires `text` (a template whose result is Markdown). Accepts `toc` (`true`: a contents list of the
 headings) and `level` (1..4, default 2: the heading level a `#` is drawn at). `markdown` (2.3) is unchanged: plain text.
@@ -146,8 +147,8 @@ does not resolve becomes its alternative text.
 **Compile result.** `PanelView.data`: `Prose {blocks: [Block], toc?: [{level, text, anchor}], more}`. A `Block` has `is` and the
 fields of its kind: `heading {level, anchor, spans}`, `para {spans}`, `list {ordered, start?, items: [[Block]]}`, `code {lang?,
 text}`, `quote {blocks}`, `table {columns: [{spans, align?}], rows: [[[Span]]]}`, `rule {}`, `image {image: ImageView}`. A `Span` is
-`{text, em?, strong?, strike?, code?, break?, href?, route?: RouteRef, image?: ImageView}`. A heading's `anchor` is its text in lower
-case with every run of other characters than letters and digits a `-`, a repeat numbered (`-2`). At most 2,000 blocks and 200,000
+`{text, em?, strong?, strike?, code?, br?, href?, route?: RouteRef, image?: ImageView}` (`br: true` a hard line break, its text empty). A heading's `anchor` is its text in lower
+case with every run of other characters than letters and digits a `-` and none at either end (`section` when nothing is left), a repeat numbered (`-2`). At most 2,000 blocks and 200,000
 characters of text; `more` counts the blocks left out. `empty`: no block.
 
 **Errors.** `RCH-2022` no `text`. `RCH-2134`: the text **written in the Sutra** (outside `${…}`) holds raw HTML, or a link or image
@@ -188,7 +189,7 @@ panels:
       on: { row-click: [ { set: { state: picked, to: "@.name" } }, { open: about } ] } }
 ```
 
-#### 2.11.6 Whole-page states: the kind `alert` and `core/page-state` [planned]
+#### 2.11.6 Whole-page states: the kind `alert` and `core/page-state` [since 1.4]
 
 **Grammar.** A panel kind `alert` requires `is` and `text`; accepts `heading`, `code`, `hint`, `icon` and `links` (≤ 4 of `{label,
 link}`, 2.11.8). `is` is one word of the closed list `not-found`, `denied`, `unavailable`, `needs-data`, `needs-args`, `not-yet`,
@@ -213,7 +214,7 @@ panels:
             links: [ { label: Home, link: { route: home } } ] }
 ```
 
-#### 2.11.7 Icons and images [planned]
+#### 2.11.7 Icons and images [since 1.4]
 
 **Grammar.** `icon: <name>` is accepted on a panel (drawn in its header), an action, a head tool, a breadcrumb entry, a notice, an
 `alert` and a tab (`tabIcon`). A name is one of the closed set the generated `rachana.lang.json` lists under `icons` (the names of the
@@ -227,24 +228,26 @@ nothing is written `alt: ''` with `decorative: true`.
 the name draws no icon. `PanelView.data`: `Image {image?: ImageView {url, width?, height?}, alt, caption?, fit, link?}`; a handle the
 resolver does not know, or one the reader may not see, leaves `image` out and the panel is `empty` (the painter shows `alt`).
 
-**Errors.** `RCH-2135`: an icon name outside the set (`expected` names the nearest); an `src` or a prose image written as an address
+**Errors.** `RCH-2135`: an icon name outside the set (the message names the nearest, until `expected` comes, 6.1); an `src` or a prose image written as an address
 (a scheme, `//` or a leading `/`); `alt` empty without `decorative: true`. `RCH-2022` no `src` or `alt`.
 
 ```yaml
 - { id: logo, kind: image, src: "$.issuer.logoHandle", alt: "Logo of ${$.issuer.name}", fit: contain, icon: building }
 ```
 
-#### 2.11.8 Route links [planned]
+#### 2.11.8 Route links [since 1.4]
 
 `link: { route: <name>, args?: { <name>: <expression> }, target?: same | new }` names a page of the host by its **route**, a dotted
 name; the host owns the route table and builds the address, so a Sutra never writes one. `link: { args: { … } }` without `route` is
 this page with those arguments changed (a pager: `{ args: { page: "args.page + 1" } }`). It is accepted where this section says a
 link is (a breadcrumb entry, an `alert` link, an `image`, a prose `route:` address). **Compile result:** `RouteRef {route?, args?,
-target?}`, the arguments evaluated to text; a painter hands it to the host, which navigates. **Errors:** `RCH-2136` a route the host's
-table does not have, where the host gave its table to the compile (`expected` names the nearest); without a table the link is checked
-when the host builds the address, and one it cannot build is dropped, its words staying.
+target?}`, the arguments evaluated to text (an argument that is masked or fails is left out); a painter hands it to the host, which
+navigates. **Errors:** `RCH-2136` a link of the wrong shape (neither `route` nor `args`, an argument that is not a name with an
+expression) or a route that is not a dotted name; a route the host's table does not have, where the host gave its table to the compile
+(`expected` names the nearest) [planned: no host hands a table to the compile yet]; without a table the link is checked when the host
+builds the address, and one it cannot build is dropped, its words staying.
 
-#### 2.11.9 Table search, timeline order, message tables [planned]
+#### 2.11.9 Table search, timeline order, message tables [since 1.4: items 1 and 2; item 3 planned]
 
 1. **Table search is on unless the Sutra says `search: false`** (`table`, `ladder`, `grid`, `live`; every level, as the reference
    always did). **The compiler writes the answer into the ViewModel**: `search: true` in the panel's data when it is on (`Table.search`
@@ -260,7 +263,7 @@ when the host builds the address, and one it cannot build is dropped, its words 
    not built: at every level it is `RCH-2011` with the words "'messages' is reserved for a later version of Rachana (message tables)",
    and no profile may define it. A Sutra's words are written in one language at this level.
 
-#### 2.11.10 `row-actions:` (an action on each row) [planned]
+#### 2.11.10 `row-actions:` (an action on each row) [since 1.4]
 
 **Grammar.** A panel option of `table` and `ladder`: a list (≤ 6) of actions, each `{id?, label, icon?, tone?, confirm?, requires?, when?,
 do}` as a header action (2.8 item 6) but read **once per row**: `label` and `confirm` are templates over the row (`@` the row, `#index`
@@ -292,7 +295,7 @@ inside a group with `each`; `RCH-2135` an icon (2.11.7).
         requires: admin.users.write, do: [ { host: users.disable, with: { id: "@.id" } } ] }
 ```
 
-#### 2.11.11 A cell's second line: `sub` [planned]
+#### 2.11.11 A cell's second line: `sub` [since 1.4]
 
 **Grammar.** A column of a `table` or `ladder` takes `sub`, a template read as the column's other words are (`@` the row): a second,
 quieter line under the cell's text (an e-mail under a name, a code under a title, "since 3 May" under a status). It adds to the cell;
@@ -306,7 +309,7 @@ cell's text stands alone.
 **Errors.** `RCH-2138`: `sub` on a column of another kind (a `grid` or `live` column names a field, a `kv` field is one line).
 `RCH-2101` a template that does not compile.
 
-#### 2.11.12 `plural()` [planned]
+#### 2.11.12 `plural()` [since 1.4]
 
 `plural(n, one, other?)` (Text, 5.4) gives the word that goes with a count: `one` when `n` is 1 or −1, `other` for every other number
 (0 included), and without `other` the word `one` with `s` added. It gives the word only, so a template places the number itself:

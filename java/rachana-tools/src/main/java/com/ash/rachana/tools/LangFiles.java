@@ -120,6 +120,9 @@ public final class LangFiles {
         List<Object> tones = new ArrayList<>();
         Tones.NAMES.forEach(t -> tones.add(entry(t, "core", "1.0")));
         lang.put("tones", tones);
+        if (atLeast(level, "1.4")) {
+            lang.put("icons", com.ash.rachana.model.Icons.NAMES);             // SPEC 2.11.7: the names an icon: takes
+        }
         lang.put("codes", codes());
         lang.put("limits", limits());
         return lang;
@@ -138,6 +141,9 @@ public final class LangFiles {
         return recorded.isEmpty() ? "Drishti Rachana language " + level : recorded;
     }
 
+    /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
+    private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4");
+
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
         Map<String, Set<String>> places = new LinkedHashMap<>();
@@ -150,7 +156,10 @@ public final class LangFiles {
             List<Object> l = new ArrayList<>();
             for (String n : new TreeSet<>(names)) {
                 boolean profile = PROFILE_KEYS.contains(place + "." + n) || place.equals("form.save");
-                String since = place.equals("sutra") && Grammar.LEVEL_KEYS.containsKey(n) ? Grammar.LEVEL_KEYS.get(n) : "1.0";
+                String since = place.equals("sutra") && Grammar.LEVEL_KEYS.containsKey(n) ? Grammar.LEVEL_KEYS.get(n) : KEY_SINCE.getOrDefault(place + "." + n, "1.0");
+                if (!atLeast(level, since)) {
+                    continue;                                                  // a later level's key is not in an earlier level's files
+                }
                 l.add(entry(n, profile ? "drishti" : "core", since));
             }
             out.put(place, l);
