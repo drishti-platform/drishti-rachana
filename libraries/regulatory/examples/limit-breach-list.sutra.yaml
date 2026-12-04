@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.4
+sutra: limit-breach-list-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'Limit breaches'" }
+data:
+  breaches:
+    rows:
+      - { LIM_NAME: Rates desk VaR, USED_AMT: 2900000, LIM_AMT: 2500000, OWNER: Head of Rates, SINCE: "2026-11-24", STATUS: escalated, KIND: market, NOTE: "Hedge booked, review on Monday" }
+      - { LIM_NAME: Northwind Bank exposure, USED_AMT: 12600000, LIM_AMT: 11500000, OWNER: Credit Risk, SINCE: "2026-12-01", STATUS: open, KIND: credit, NOTE: Collateral call sent }
+      - { LIM_NAME: FX desk delta, USED_AMT: 1150000, LIM_AMT: 1000000, OWNER: Head of FX, SINCE: "2026-11-30", STATUS: approved, KIND: market, NOTE: Approved by the committee until month end }
+      - { LIM_NAME: Funding concentration, USED_AMT: 410000000, LIM_AMT: 400000000, OWNER: Treasurer, SINCE: "2026-11-10", STATUS: cured, KIND: liquidity, NOTE: Back inside on 20 November }
+panels:
+  - use: regulatory/limit-breach-list@1
+    as: main
+    with:
+      rows: { from: $.breaches, columns: { limit_name: LIM_NAME, used: USED_AMT, limit: LIM_AMT, owner: OWNER, since: SINCE, state: STATUS } }

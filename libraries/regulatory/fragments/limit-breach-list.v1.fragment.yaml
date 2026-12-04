@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: limit-breach-list
+version: 1
+doc:
+  summary: Open limit breaches as a work list - owner, amount over, days open and state - the worst excess first.
+  description: >-
+    One row per breach with its limit, the amount used, the owner, the date it began and its state: open, escalated,
+    approved or cured. The amount over and the share over the limit are computed, and the days open when the as-of date
+    is given. Cured breaches are left out unless asked for. The note, when there is one, is the second line of the limit's
+    cell. A click on a row names the limit.
+  category: limits
+  tags: [limits, breach, work list, owner]
+  use-when:
+    - "Open limit breaches are worked as a list: who owns each, how far over, since when and what state."
+    - "Example question: Which limits are breached right now? Who owns the open breaches? How long has the Rates breach been open?"
+  avoid-when:
+    - "Every limit with its headroom, breached or not: use finance/limit-table."
+    - "One limit with its history: use finance/limit-gauge."
+  data:
+    table: rows
+    in-words: "One row per breach: limit name, amount used, limit, owner, the date it began and its state, and optionally the kind of limit and a note."
+    sample-row: { limit_name: Rates desk VaR, used: 2900000, limit: 2500000, owner: Head of Rates, since: "2026-11-24", state: escalated, kind: market, note: "Hedge booked, review on Monday" }
+  example: { use: regulatory/limit-breach-list@1, with: { rows: { from: "$.breaches", columns: { limit_name: LIM_NAME, used: USED_AMT, limit: LIM_AMT, owner: OWNER, since: SINCE, state: STATUS } } } }
+  see-also: [finance/limit-table, regulatory/limit-usage-heatmap, market-risk/risk-measures-tiles, core/exceptions-list]
+  keywords: [limit breach, excess, over limit, breach owner, escalated, approved excess, cured, days open, breach list, limit violation]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    doc: One row per breach
+    columns:
+      limit_name: { type: text,   doc: "The limit's name" }
+      used:       { type: number, doc: "The amount used" }
+      limit:      { type: number, doc: "The limit" }
+      owner:      { type: text,   doc: "Who owns the breach" }
+      since:      { type: date,   doc: "The date the breach began" }
+      state:      { type: text,   doc: "The breach state: open, escalated, approved or cured" }
+      kind:       { type: text,   optional: true, doc: "The kind of limit: market, credit or liquidity" }
+      note:       { type: text,   optional: true, doc: "A note, written as the second line of the limit" }
+  title:       { type: text,    default: Limit breaches, doc: The panel's title }
+  as-of:       { type: date,    optional: true, doc: "The date the days open are counted to" }
+  show-cured:  { type: boolean, default: false, doc: "Whether cured breaches are listed too" }
+  fmt:         { type: format,  default: compact, doc: How the amounts are written }
+emits:
+  - { name: open, payload: { limit_name: text }, doc: A breach was chosen }
+panels:
+  - id: list
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows[?arg.show-cured || lower(@.state) != 'cured'], (@.used - @.limit) / @.limit, true), {limit_name: @.limit_name, kind: @.kind, note: @.note, used: @.used, limit: @.limit, over: @.used - @.limit, share: if(@.limit > 0, (@.used - @.limit) / @.limit, null), owner: @.owner, since: @.since, days: if(is_blank(arg.as-of), null, days_between(@.since, arg.as-of)), state: switch(lower(@.state), 'open', 'Open (breach)', 'escalated', 'Escalated (breach)', 'approved', 'Approved excess (warning)', 'cured', 'Cured', @.state)})"
+    search: true
+    columns:
+      - { label: Limit, bind: "@.limit_name", sub: "${coalesce(@.note, '')}" }
+      - { label: Kind, bind: "@.kind" }
+      - { label: Used, bind: "@.used", fmt: "%{fmt}" }
+      - { label: Limit amount, bind: "@.limit", fmt: "%{fmt}" }
+      - { label: Amount over, bind: "@.over", fmt: "%{fmt}", tone: sign }
+      - { label: Share over, bind: "@.share", fmt: pct0 }
+      - { label: Owner, bind: "@.owner" }
+      - { label: Since, bind: "@.since", fmt: date }
+      - { label: Days open, bind: "@.days", fmt: amount0 }
+      - { label: State, bind: "@.state", tone: status }
+    emits: [ { name: open, on: row-click, payload: { limit_name: "@.limit_name" } } ]

@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: large-exposure-table
+version: 1
+doc:
+  summary: The largest exposures as a share of Tier 1 capital against the large-exposure limit and the reporting threshold.
+  description: >-
+    One row per client or connected group with its exposure after mitigation, the largest first. Tier 1 capital is given
+    once. Each row's share of Tier 1 is computed and read against the limit (25% by default) and the reporting threshold
+    (10% by default): Breach above the limit, Reportable from the threshold, Below otherwise. Exposures are not added
+    together here; the line above the table counts the breaches and the reportable names.
+  category: capital
+  tags: [large exposure, concentration, tier 1, limit]
+  use-when:
+    - "Single-name and group exposures are checked against a share of Tier 1 capital, with the reporting threshold."
+    - "Example question: Any exposure above 10% of Tier 1? Large exposures against the 25% limit. Top twenty single-name concentrations."
+  avoid-when:
+    - "Counterparty credit exposure with ratings and collateral: use credit-risk/counterparty-exposure-table."
+    - "Exposure by sector or country as bars: use credit-risk/exposure-breakdown-bars."
+  data:
+    table: rows
+    in-words: "One row per client or connected group: its name and the exposure after mitigation, and optionally the gross exposure, the sector and the connected group."
+    sample-row: { name: Northwind Bank, exposure: 9800000, gross: 14200000, sector: Banks, connected_group: Northwind Group }
+  example: { use: regulatory/large-exposure-table@1, with: { tier1: 46000000, rows: { from: "$.exposures", columns: { name: CPTY_NAME, exposure: NET_EXPOSURE } } } }
+  see-also: [regulatory/capital-ratio-tiles, credit-risk/counterparty-exposure-table, credit-risk/exposure-breakdown-bars, finance/concentration-treemap]
+  keywords: [large exposure, single name, concentration, tier 1, 25% limit, connected group, reporting threshold, big exposures, client group, exposure framework]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    doc: One row per client or connected group
+    columns:
+      name:            { type: text,   doc: "The client or group's name" }
+      exposure:        { type: number, doc: "The exposure after credit risk mitigation" }
+      gross:           { type: number, optional: true, doc: "The exposure before mitigation" }
+      sector:          { type: text,   optional: true, doc: "The sector" }
+      connected_group: { type: text,   optional: true, doc: "The group of connected clients the name belongs to" }
+  tier1:       { type: number, required: true, doc: "Tier 1 capital, the base of the shares" }
+  limit-share: { type: number, default: 0.25, min: 0, max: 1, doc: "The limit as a share of Tier 1" }
+  report-share: { type: number, default: 0.1, min: 0, max: 1, doc: "The reporting threshold as a share of Tier 1" }
+  top:         { type: integer, default: 20, min: 1, max: 500, doc: "The most names listed" }
+  title:       { type: text,   default: Large exposures, doc: The panel's title }
+  fmt:         { type: format, default: compact, doc: How the amounts are written }
+emits:
+  - { name: open, payload: { name: text }, doc: A name was chosen }
+panels:
+  - id: counts
+    kind: status
+    fields:
+      - { label: Names listed, bind: "size(take(arg.rows, arg.top))", fmt: amount0 }
+      - { label: Breaches, bind: "size(arg.rows[?@.exposure / arg.tier1 > arg.limit-share])", fmt: amount0 }
+      - { label: Reportable, bind: "size(arg.rows[?@.exposure / arg.tier1 >= arg.report-share && @.exposure / arg.tier1 <= arg.limit-share])", fmt: amount0 }
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(take(sort(arg.rows, @.exposure, true), arg.top), {name: @.name, sector: @.sector, group: @.connected_group, gross: @.gross, exposure: @.exposure, share: @.exposure / arg.tier1, state: if(@.exposure / arg.tier1 > arg.limit-share, 'Breach: above the limit', if(@.exposure / arg.tier1 >= arg.report-share, 'Reportable', 'Below the threshold'))})"
+    search: true
+    columns:
+      - { label: Name, bind: "@.name" }
+      - { label: Sector, bind: "@.sector" }
+      - { label: Connected group, bind: "@.group" }
+      - { label: Gross, bind: "@.gross", fmt: "%{fmt}" }
+      - { label: Exposure, bind: "@.exposure", fmt: "%{fmt}" }
+      - { label: Share of Tier 1, bind: "@.share", fmt: pct2 }
+      - { label: State, bind: "@.state", tone: status }
+    emits: [ { name: open, on: row-click, payload: { name: "@.name" } } ]
