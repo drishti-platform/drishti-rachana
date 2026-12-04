@@ -28,6 +28,9 @@ class Settings:
     #: never a setting: RACHANA_GENUI_DRISHTI_TOKEN, or the host's token provider (backends.drishti.set_token_provider)
     drishti_url: str = ""
     drishti_timeout: int = 30
+    #: Where Drishti's Data Protocol base is, as a path on drishti.url (or a full address): describe_links reads {it}/links.
+    #: Config-file key: "drishti.protocol". A setting, never a literal in code
+    drishti_protocol: str = "/rdp/v1"
     #: Library folders or .rlib files (RACHANA_LIBS, path-separated); default: the checkout's libraries/, else the wheel's search
     libraries: list[str] = field(default_factory=list)
     #: Libraries an agent may use (empty: every library found)

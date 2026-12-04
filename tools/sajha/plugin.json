@@ -1,8 +1,8 @@
 {
   "name": "rachana-genui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Ashutosh Sinha",
-  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, check_sutra and publish_ui let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
+  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, describe_links, check_sutra and publish_ui let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
   "min_sajha_version": "8.0.0",
   "dependencies": [
     "drishti-rachana[v8]>=1.1.2",
@@ -13,6 +13,7 @@
     "search_fragments",
     "get_fragment",
     "describe_data",
+    "describe_links",
     "check_sutra",
     "publish_ui"
   ],

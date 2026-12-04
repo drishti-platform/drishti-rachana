@@ -46,11 +46,20 @@
         "hint": { "type": "string" },
         "masked": { "type": "boolean", "description": "The whole column is masked for this reader." },
         "maskReason": { "$ref": "#/$defs/reasonWord", "description": "With masked: the reason of every cell of the column (section 3.2)." },
-        "heavy": { "type": "boolean", "description": "A live table (section 16): never in a list page or a patch; read by fetching one row by key." }
+        "heavy": { "type": "boolean", "description": "A live table (section 16): never in a list page or a patch; read by fetching one row by key." },
+        "ref": { "$ref": "#/$defs/ref" }
       },
       "allOf": [
         { "if": { "properties": { "type": { "const": "list" } }, "required": ["type"] }, "then": { "required": ["items"] } }
       ]
+    },
+    "ref": {
+      "description": "PROTOCOL.md 4.1: the values of this column name records of this kind; id names the sibling column that holds the id when this column is the label. Optional; a reader that does not know it ignores it.",
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 255 }
+      }
     },
     "graph": {
       "description": "PROTOCOL.md 6.5: this table is one half of a graph (<name>.nodes with key [id], <name>.edges with key [id] and the columns source and target). Optional; a reader that does not know it ignores it.",
@@ -147,6 +156,7 @@
       "properties": {
         "protocol": { "const": "rdp" }, "v": { "const": 1 },
         "tables": { "type": "string" }, "changes": { "type": "string" },
+        "links": { "type": "string" },
         "limits": { "$ref": "#/$defs/limits" },
         "maskReasons": { "$ref": "#/$defs/maskReasons" }
       }

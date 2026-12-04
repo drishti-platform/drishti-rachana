@@ -8,6 +8,7 @@
  * tables (screen.js: the bundle's screen functions) and <rachana-view> (rachana_view.js: import it in a page that loaded Drishti Elements).
  */
 export { RdpTables, elementsData, patchOf, liveTables } from './rdp.js';
+export { LinkMap, loadLinkMap, addressOf, fillTemplate, underBase, checkMap, segment } from './links.js';
 export { StaticHost, installStaticHost, parseCsv } from './static_files_host.js';
 export { Screen, loadRuntime } from './screen.js';
 export { serveScreens } from './screen_host.js';

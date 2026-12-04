@@ -37,7 +37,8 @@ separator, at most 128 characters. The schema document ([schema.json](data-proto
 
 A **column**: `name` and `type` (required); `nullable` (default true), `label`, `fmt` (a Rachana format name), `unit`, `scale`
 (decimal), `grain` (date: `day`, `month`, `quarter`, `year`), `items` (list: the element type), `hint`, `masked` (the whole
-column is masked for this reader), `maskReason` (with `masked`: the reason word of every cell of the column, section 3.2). A `list`
+column is masked for this reader), `maskReason` (with `masked`: the reason word of every cell of the column, section 3.2), `ref` (`{ kind, id? }`: the values of this
+column name records of the kind `kind`, section 4.1; with `id`, the sibling column that holds the id when this column is the label). A `list`
 column MUST give `items`.
 
 `can` values: `page` (cursor paging), `offset`, `sort`, `filter`, `group` (aggregation push-down), `count` (an exact `total` is
@@ -97,12 +98,13 @@ All under a base address `{base}` the host chooses. A host SHOULD answer with `C
 
 | Method and path | Returns |
 |---|---|
-| `GET {base}` | the base document: `{ "protocol": "rdp", "v": 1, "tables": "{base}/tables", "changes": "{base}/changes", "limits": {…}, "maskReasons"?: {…} }` (`schema.json#/$defs/base`; `maskReasons`: section 3.2) |
+| `GET {base}` | the base document: `{ "protocol": "rdp", "v": 1, "tables": "{base}/tables", "changes": "{base}/changes", "links"?: "{base}/links", "limits": {…}, "maskReasons"?: {…} }` (`schema.json#/$defs/base`; `maskReasons`: section 3.2; `links`: section 4.1) |
 | `GET {base}/tables` | `{ "tables": [ { name, title?, key?, rows?, can? } … ] }`, only the tables **this caller** may read (`schema.json#/$defs/catalogue`) |
 | `GET {base}/tables/{name}` | the schema document (section 2) |
 | `GET {base}/tables/{name}/rows` | rows (section 5); query parameters below |
 | `POST {base}/tables/{name}/query` | rows for a query document (section 6) |
 | `GET` or `POST {base}/changes` | the minimal change stream (section 8.2) |
+| `GET {base}/links` | optional: the link map of this caller (section 4.1; `links.json`) |
 
 Query parameters of `rows`: `limit`, `cursor`, `offset`, `sort` (`-revenue,region`: a `-` prefix is descending), `columns`
 (comma separated), `shape` (`columns`, the default, or `objects`), `schema` (`true`: include the schema document), `asOf` (a time
@@ -111,6 +113,41 @@ does not declare `sort` and receives `sort` MUST answer `rdp.query.unsupported` 
 The same holds for `offset`, `filter` and `group`, as a parameter of `rows` or in a query document (section 6): a host that does
 not declare the capability answers `422 rdp.query.unsupported` with `operation` naming it (`offset`, `filter`, `group`) and reads
 nothing. A request it only half understood is never answered with other rows than those asked for.
+
+### 4.1 The link map (optional)
+
+A host that can say where a record of some kind opens publishes **one** document, `GET {base}/links`, and names it in the base document
+(`"links": "{base}/links"`). It is the only place an address of a record is written: a Sutra, a ViewModel and a stored board hold a kind and an
+id, never an address, and a reader (a page, an application, a tool) builds an address from this document and from nothing else
+([links.json](data-protocol/links.json)):
+
+```json
+{ "links": 1, "version": "9c1e5d02a47b8f13", "base": "https://drishti.example",
+  "signIn": { "how": "page" },
+  "kinds": { "trade":        { "address": "{base}/v/trade/{id}", "title": "Trade" },
+             "counterparty": { "address": "{base}/v/counterparty/{id}" } } }
+```
+
+| Field | Meaning |
+|---|---|
+| `links` | the format version, `1` |
+| `version` | a hash of the content; it is also the `ETag` of the answer (quoted) |
+| `base` | the origin and path prefix every address of the map begins with, with no trailing `/` |
+| `signIn` | optional: how an unsigned reader gets in. `{ "how": "page" }`: the reader only navigates and the host sends an unsigned person to its own sign-in page and back. A reader never puts a token in an address |
+| `kinds` | each kind this reader may open: `address` (a template) and optional `title` (words for people) |
+
+**Template.** It begins with `{base}`. Only three names, each in braces: `{base}` (the map's `base`), `{id}` and `{kind}`; no expressions, and no other `{...}`. A reader
+replaces `{id}` and `{kind}` with the value percent-encoded as one path segment (so `A/1?x#y` is `A%2F1%3Fx%23y`), and accepts the filled address
+only when it is `http` or `https` and begins with `base` followed by `/`, `?` or `#` or ends there. Any other address is not an address: the
+value stays text. A kind that is not in the map has no address, and a reader never guesses one.
+
+**Per reader.** The map is the answer for the caller: a kind this caller may not open is absent (not listed as forbidden), and a column's
+`ref` (section 2) is left off for the same caller, so the two agree. Whether this caller may open one *record* is decided by the host when the
+address is opened. The answer carries `ETag: "<version>"` and `Cache-Control: private, max-age=300`; a request with a matching
+`If-None-Match` is answered `304` with no body. A host that publishes no map answers `404 rdp.table.unknown` for the path and has no `links`
+in its base document. The map belongs to its host: maps of two hosts are never merged by kind name.
+
+Additive (section 14): a reader that does not know `links` ignores it, and ignores a `ref` it does not know.
 
 ## 5. Rows
 
@@ -546,12 +583,12 @@ What the live adapter fixes, so that a case's answers are the same on every host
   The audit log itself is the host's (LIVE_TABLES 5); these names and fields are the ones the cases read. An audit event never
   carries a value the caller may not see.
 
-A plain fixture may also give `maskReasons` (served in the base document, 3.2) and `notices` (attached to every rows and query
+A plain fixture may also give `links` (the link map, 4.1: `{ base, kinds, signIn? }`, served at `/links` with `links` and `version` added), `maskReasons` (served in the base document, 3.2) and `notices` (attached to every rows and query
 answer of its table, as the host's rights would, 11); a live fixture's reader view may give `maskReasons` (the reason word of each
 column masked for that reader) and `notices`.
 
 A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11),
-`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`) or `distinct` (6.6). The checker reports such a case `pending` for a host whose entry in
+`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`), `distinct` (6.6) or `links` (4.1). The checker reports such a case `pending` for a host whose entry in
 `tools/conformance/protocol_pending.yaml` lists that addition, and runs it for every other host; a pending case is never a pass, and
 a release has every list empty.
 

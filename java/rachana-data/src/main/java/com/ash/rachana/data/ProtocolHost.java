@@ -30,6 +30,7 @@ public final class ProtocolHost {
 
     private final String base;
     private final List<TableProvider> providers = new CopyOnWriteArrayList<>();
+    private volatile java.util.function.Function<Object, Map<String, Object>> links;
 
     /**
      * @param base the base address the host's documents name ({@code /dash/data/v1}); "" for none
@@ -44,6 +45,63 @@ public final class ProtocolHost {
     public ProtocolHost add(TableProvider provider) {
         providers.add(provider);
         return this;
+    }
+
+    /**
+     * Publishes the link map (PROTOCOL 4.1; {@code GET {base}/links}). {@code source} gets the caller and returns {@code {base, kinds: {kind:
+     * {address, title?}}, signIn?}} of the kinds THIS caller may open (a kind it may not open is absent); the host adds {@code links} and
+     * {@code version}, a hash of the content that is also the ETag.
+     */
+    public ProtocolHost links(java.util.function.Function<Object, Map<String, Object>> source) {
+        this.links = source;
+        return this;
+    }
+
+    /** Whether this host publishes a link map. */
+    public boolean hasLinks() {
+        return links != null;
+    }
+
+    /** The link map document of a caller ({@code links: 1}, {@code version}, then the source's fields); {@code rdp.table.unknown} when the host has none. */
+    public Map<String, Object> linkMap(Object caller) {
+        var source = links;
+        if (source == null) {
+            throw ProtocolError.of("rdp.table.unknown", 404, "this host publishes no links");
+        }
+        Map<String, Object> raw = new LinkedHashMap<>(source.apply(caller));
+        raw.remove("links");
+        raw.remove("version");
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("links", 1L);
+        out.put("version", hash(raw));
+        out.putAll(raw);
+        return out;
+    }
+
+    /** A hash of the content: SHA-256 of the JSON with the keys of every object in order, the first 16 hex digits. */
+    static String hash(Object content) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(com.ash.rachana.parse.Json.write(canonical(content)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) {
+                sb.append(String.format("%02x", d[i]));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Object canonical(Object o) {
+        if (o instanceof Map<?, ?> m) {
+            Map<String, Object> t = new java.util.TreeMap<>();
+            m.forEach((k, v) -> t.put(String.valueOf(k), canonical(v)));
+            return t;
+        }
+        if (o instanceof List<?> l) {
+            return l.stream().map(ProtocolHost::canonical).toList();
+        }
+        return o;
     }
 
     /** Removes a provider (its tables are no longer answered here); true when it was there. */
@@ -141,6 +199,9 @@ public final class ProtocolHost {
             m.put("v", 1L);
             m.put("tables", base + "/tables");
             m.put("changes", base + "/changes");
+            if (links != null) {
+                m.put("links", base + "/links");                         // PROTOCOL 4.1
+            }
             m.put("limits", limits());
             Map<String, String> reasons = maskReasons();
             if (!reasons.isEmpty()) {
@@ -154,6 +215,9 @@ public final class ProtocolHost {
                 list.addAll(pr.tables(caller));
             }
             return Map.of("tables", list);
+        }
+        if (p.equals("/links") && links != null) {
+            return linkMap(caller);
         }
         if (p.equals("/changes")) {
             return changes(q.get("table"), q.get("after"), caller);

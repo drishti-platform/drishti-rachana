@@ -38,7 +38,7 @@
       "name": "limit_use", "title": "Limit use", "in-words": "One row per limit: what is used against what is allowed.",
       "grain": "limit", "live": false, "dated": true,
       "columns": [
-        {"name": "LIMIT_NAME", "type": "text", "in-words": "the limit's name"},
+        {"name": "LIMIT_NAME", "type": "text", "in-words": "the limit's name", "ref": {"kind": "desk"}},
         {"name": "LIMIT_USD", "type": "number", "unit": "USD", "additive": false},
         {"name": "USED_USD", "type": "number", "unit": "USD", "additive": false},
         {"name": "OWNER", "type": "text", "masked": true}

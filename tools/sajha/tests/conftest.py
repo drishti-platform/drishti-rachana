@@ -13,7 +13,7 @@ for p in (KIT, KIT / "example", ROOT / "python" / "src"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from rachana_genui import boards, checker, rows  # noqa: E402
+from rachana_genui import boards, checker, links, rows  # noqa: E402
 from rachana_genui.settings import Settings, use  # noqa: E402
 
 
@@ -30,7 +30,9 @@ def kit(tmp_path):
     checker.reset_attempts()
     import risk_data
     rows.register_tool("risk_data", risk_data.tool)
+    links.clear()
     yield s
+    links.clear()
     rows.unregister_tool("risk_data")
     boards.stop_server()
     boards.STORE.boards.clear()
@@ -46,7 +48,7 @@ def load_tool(name):
 @pytest.fixture
 def tools():
     out = {}
-    for n in ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui"):
+    for n in ("search_fragments", "get_fragment", "describe_data", "describe_links", "check_sutra", "publish_ui"):
         mod = load_tool(n)
         cls = next(v for v in vars(mod).values() if isinstance(v, type) and getattr(v, "TOOL", "") == n)
         out[n] = cls({})

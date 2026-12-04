@@ -4,6 +4,7 @@
  */
 package com.ash.rachana.data;
 
+import com.ash.rachana.model.Ordered;
 import com.ash.rachana.parse.Json;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
@@ -69,6 +70,8 @@ public final class ProtocolHttp {
             stream(x, q, body, caller);
         } else if (rel.startsWith("/changes/") && rel.endsWith("/window") && m.equals("POST")) {
             window(x, rel.substring("/changes/".length(), rel.length() - "/window".length()), body, caller);
+        } else if (rel.equals("/links") && m.equals("GET") && host.hasLinks()) {
+            links(x, caller);
         } else if (rel.startsWith("/tables/") && (rel.endsWith("/rows") || rel.endsWith("/query"))
                 && binaryAccept(x.getRequestHeaders().getFirst("Accept"))) {
             binary(x, m, rel, q, body, x.getRequestHeaders().getFirst("Accept").contains("arrow") ? "arrow" : "ndjson", caller);
@@ -76,6 +79,21 @@ public final class ProtocolHttp {
             ProtocolHost.Answer a = host.handle(caller, m, rel, q, body);
             json(x, a.status(), a.body());
         }
+    }
+
+    /** {@code GET {base}/links} (PROTOCOL 4.1): the caller's link map, its hash as the ETag, {@code private, max-age=300}; {@code 304} for a matching {@code If-None-Match}. */
+    private void links(HttpExchange x, Object caller) throws IOException {
+        Map<String, Object> doc;
+        try {
+            doc = host.linkMap(caller);
+        } catch (ProtocolError e) {
+            json(x, e.status(), e.body());
+            return;
+        }
+        String tag = "\"" + doc.get("version") + "\"";
+        String have = x.getRequestHeaders().getFirst("If-None-Match");
+        boolean same = have != null && (have.trim().equals("*") || List.of(have.split(",")).stream().anyMatch(t -> t.trim().equals(tag)));
+        json(x, same ? 304 : 200, same ? null : doc, Ordered.map("ETag", tag, "Cache-Control", "private, max-age=300"));
     }
 
     /**
@@ -234,7 +252,12 @@ public final class ProtocolHttp {
 
     /** A JSON answer ({@code Cache-Control: no-store}); a null body is an empty answer. */
     public static void json(HttpExchange x, int status, Object body) throws IOException {
-        x.getResponseHeaders().set("Cache-Control", "no-store");
+        json(x, status, body, Map.of("Cache-Control", "no-store"));
+    }
+
+    /** A JSON answer with its own response headers (the link map's ETag and {@code private} cache lifetime). */
+    private static void json(HttpExchange x, int status, Object body, Map<String, String> headers) throws IOException {
+        headers.forEach((k, v) -> x.getResponseHeaders().set(k, v));
         if (body == null) {
             x.sendResponseHeaders(status, -1);
             return;

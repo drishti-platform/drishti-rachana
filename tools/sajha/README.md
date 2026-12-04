@@ -8,6 +8,7 @@ Five MCP tools (two backends: standalone, or a Drishti server; see GENUI_GUIDE 5
 | `search_fragments` | finds fragments by what the user asked **and** by the shape of the data in hand (column names and types, never rows); answers each fragment's documented contract and a ready `use:` mapped to your columns |
 | `get_fragment` | one fragment's whole interface: doc block, parameters with their columns, slots, events, source, an example Sutra on synthetic data |
 | `describe_data` | the tables the user may read: names, columns, types, masked flags, a synthetic sample row; never data |
+| `describe_links` | where a record of each kind opens for this user (the data host's link map, as `GET {base}/links`); for hosts and debugging, not for the model |
 | `check_sutra` | the mandatory check: the kit's safety rules and the Rachana compiler; problems at exact positions with the expected names; a `check_token` when clean |
 | `publish_ui` | publishes the checked Sutra as a live **board**; the kit fetches the rows itself (as the user) from a data tool, or the page reads a Data Protocol host; rows never pass through the model |
 
@@ -24,9 +25,9 @@ The design (control path and data path, safety, audit): [docs/GENUI_KIT.md](../.
 tools/sajha/
   INSTALL.md              the short install (the first file in the plugin zip)
   package.py              builds the plugin zip, reproducibly: python3 tools/sajha/package.py
-  plugin.json             SAJHA plugin manifest (name rachana-genui, the five tools)
+  plugin.json             SAJHA plugin manifest (name rachana-genui, the six tools)
   requirements.txt        installed by SAJHA's plugin loader (pyyaml, jsonschema)
-  tools/*.py              the five tools: each file defines one BaseMCPTool subclass, as SAJHA's plugin loader expects
+  tools/*.py              the six tools: each file defines one BaseMCPTool subclass, as SAJHA's plugin loader expects
   schemas/*.json          each tool's definition in SAJHA's tool format (name, description, annotations, inputSchema,
                           outputSchema, metadata); doc.schema.json: the doc definitions of spec/1/sutra.schema.json, by $ref
   rachana_genui/          the kit: catalogue, check (the doc lint is the bundle's `docLint`), row sources, boards and the board server, settings, audit
@@ -56,7 +57,7 @@ The kit is a SAJHA **plugin** (sajhamcpserver's `config/plugins/<name>/plugin.js
    ```
 
    or point SAJHA at a folder of plugins that holds it (`config.plugins.dir` in `application.yml`). On start SAJHA loads
-   `plugin.json`, runs `pip install -r requirements.txt`, imports each `tools/*.py` and registers the five tools. An unsigned plugin
+   `plugin.json`, runs `pip install -r requirements.txt`, imports each `tools/*.py` and registers the six tools. An unsigned plugin
    loads with a notice while `plugins.allow_unsigned` is true (SAJHA's default); sign it for production (SAJHA's plugin signing).
 
 3. Set the kit's environment (SAJHA's own process environment):
@@ -81,7 +82,7 @@ The kit is a SAJHA **plugin** (sajhamcpserver's `config/plugins/<name>/plugin.js
 4. Grant the tools in SAJHA's policy like any other (roles, rate limits); the data tools keep their own grants: `publish_ui` calls
    them **as the user** through SAJHA's inner-call path, so a user can never publish data they could not read.
 
-5. Check: `tools/list` shows the five tools; run the example below against your SAJHA, or `python3 tools/sajha/example/risk_mashup.py`.
+5. Check: `tools/list` shows the six tools; run the example below against your SAJHA, or `python3 tools/sajha/example/risk_mashup.py`.
 
 Alternative layout: copy `schemas/*.json` into `config/tools/rachana_genui/` (a SAJHA tool folder) and put `tools/sajha` **and**
 `tools/sajha/tools` on SAJHA's `PYTHONPATH`; each definition's `implementation` (`search_fragments.SearchFragmentsTool`, ...) is
@@ -107,4 +108,4 @@ Without the V8 extra the check runs the kit's own rules only and says so (`engin
 | plugin loader (`sajha/core/plugins.py`) | discovery: `plugin.json`, `requirements.txt`, `tools/*.py` |
 | `sajha.tools.tools_registry.get_tools_registry().get_tool`, `sajha.core.inner_calls` (`entered`, `check`), `sajha.core.composition.execute_step` | `publish_ui` fetching rows from a data tool as the caller: rights, policy, audit, depth and cycles as SAJHA applies them |
 | `sajha.observability.caller.current()` | the user in the kit's audit events and the owner of a board |
-| SAJHA's tool-call audit and policy | every call of the five tools, as for any tool |
+| SAJHA's tool-call audit and policy | every call of the six tools, as for any tool |

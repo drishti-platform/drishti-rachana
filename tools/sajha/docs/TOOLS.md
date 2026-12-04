@@ -44,6 +44,25 @@ of its required columns; a record table's fields against its value parameters). 
 (mapped to `tables` when given), `libraries_line` (`finance@1`), `source` (the fragment file) and `example_sutra` (the library's
 example on synthetic data). Not found: `{"found": false, "nearest": [...]}`.
 
+## describe_data (read-only)
+
+`{"query": "limits"}` or `{"table": "limit_use"}` answers the tables this user may read: name, title, contract in words, columns with
+type, unit, masked and additive flags, a synthetic sample row and `source`. **Since 0.2.0** a column that holds ids of a kind carries
+`ref: {kind, id?}`, stated by the data host from the same table registry it serves rows from (standalone: `register_table(..., ref=
+{"TRADE_ID": {"kind": "trade"}})`; Drishti: the table's schema, per reader). The field is additive; a column without it is not a link.
+`id` names the sibling column that holds the id when this column is its label. The model only reads it: it writes no kind.
+
+## describe_links (read-only)
+
+No inputs. Answers the **link map** of the data host, the same document as `GET {base}/links` of the Data Protocol
+(`spec/1/data-protocol/links.json`): `{links: 1, version, base, signIn, kinds: {kind: {address, title}}}`, where `address` is a template of
+`{base}`, `{kind}` and `{id}` only. It is for hosts that reach the data only through MCP and for debugging; it is **not** part of
+`describe_data`, because the model has no use for addresses. Both backends answer it from one function: standalone from the kinds the
+application declared with `rachana_genui.links.register_link(kind, address, title)` (the base is the board server's address, or
+`links.set_base`), Drishti from the server's own map (the setting `drishti.protocol`, default `/rdp/v1`, names the Data Protocol base).
+Per reader: a kind this user may not open is absent. Errors are answers: `RGK-180` no token or URL, `RGK-181` unreachable, `RGK-182`
+a malformed `drishti.protocol`, Drishti's own `DRS-` codes.
+
 ## check_sutra (read-only; counts attempts)
 
 `{"sutra": "<YAML>", "tables": {...}}` answers `{ok, problems, summary, plan, attempt, stop?, engine, sutra_hash, check_token?}`.
@@ -58,7 +77,7 @@ example on synthetic data). Not found: `{"found": false, "nearest": [...]}`.
 
 Kit codes (a host's, SPEC 6.2): `RGK-101` too large · `RGK-102` not a Sutra · `RGK-103` too many panels · `RGK-110` a source an agent
 may not write (`url:`, a long `rows:`) · `RGK-111` table not offered · `RGK-112` column not in the table (mapped, or read inside a sort or filter source) · `RGK-113` `$.name` no data entry declares · `RGK-120` library not
-listed, allowed or installed · `RGK-121` fragment not in the catalogue · `RGK-130` markup or script text · `RGK-131` a `page:` block · `RGK-132` a chrome mode (`page.chrome`) · `RGK-133` `overlays:` or an `open` or `close` effect · `RGK-134` a panel kind that is not Core's (a host kind) · `RGK-140` too many attempts
+listed, allowed or installed · `RGK-121` fragment not in the catalogue · `RGK-130` markup or script text · `RGK-131` a `page:` block · `RGK-132` a chrome mode (`page.chrome`) · `RGK-133` `overlays:` or an `open` or `close` effect · `RGK-134` a panel kind that is not Core's (a host kind) · `RGK-135` a link, kind or address the model wrote by hand (`link(...)`, a link mapping with a `kind`, an `href` that is not a literal http(s), mailto or `#` address, an address built from a column): links come only from a column's `ref` · `RGK-140` too many attempts
 · `RGK-150` compiler unavailable. Compiler codes: SPEC 6.2 (`RCH-2071` unknown column, `RCH-2114`..`2118` fragment uses, `RCH-2101`
 expressions, ...). The board's own doc block is linted as a warning (`RCH-2093`).
 
@@ -87,4 +106,4 @@ open pages repaint.
 
 `GET /b/<id>` (the page, strict CSP) · `/b/<id>/events` (SSE: `event: board`, data `{type, id, version, title, sutra, protocol,
 libraries, tables: {name: {rows} | {table}}, updated}`) · `/b/<id>/board.json` · `/libraries/<name>.json` (the library's files as
-`<rachana-view>`'s `files` property takes them) · `/static/...` (the wheel's assets) · `/spa/app.js`, `/spa/app.css` · `/healthz`.
+`<rachana-view>`'s `files` property takes them) · `/static/...` (the wheel's assets) · `/spa/app.js`, `/spa/app.css` · `/links` and `/b/<id>/links` (the link map of the standalone backend, with `ETag` and `304`; the same document as `describe_links`) · `/healthz`.

@@ -6,6 +6,7 @@ reuse the JSON file as the shapes their controllers must serve."""
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,13 +14,31 @@ from pathlib import Path
 
 SHAPES = json.loads((Path(__file__).with_name("drishti_shapes.json")).read_text(encoding="utf-8"))
 P = "/api/v1/genui"
+R = "/rdp/v1"                      # Drishti's Data Protocol base, as the fake serves it (the link map of PROTOCOL 4.1 lives at R + "/links")
+LIMITED_TOKEN = "limited-token"    # a reader who may open trades only: every other kind is absent from its map
+LINK_KINDS = {"trade": {"address": "{base}/v/trade/{id}", "title": "Trade"},
+              "counterparty": {"address": "{base}/v/counterparty/{id}", "title": "Counterparty"},
+              "desk": {"address": "{base}/v/desk/{id}", "title": "Desk"}}
+RDP_LIMIT_USE = {"name": "limit_use", "key": ["LIMIT_NAME"], "can": ["page"], "columns": [
+    {"name": "LIMIT_NAME", "type": "string", "ref": {"kind": "desk"}}, {"name": "USED_USD", "type": "number"},
+    {"name": "TRADE_ID", "type": "string", "ref": {"kind": "trade"}}]}
+
+
+def link_map(base, token):
+    """The link map of a reader (PROTOCOL 4.1): kinds this reader may open only; version = hash of the content (also the ETag)."""
+    raw = {"base": base, "signIn": {"how": "page"},
+           "kinds": {k: v for k, v in LINK_KINDS.items() if token != LIMITED_TOKEN or k == "trade"}}
+    version = hashlib.sha256(json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
+    return {"links": 1, "version": version, **raw}
 
 
 class FakeDrishti:
     def __init__(self):
         self.requests: list[dict] = []
         self.boards: dict[str, dict] = {}
+        self.token = ""                     # the token of the request being routed (the GenUI tables are per reader too)
         self.redirect_to = ""               # answer every request with a 302 to this URL
+        self.link_pattern = ""              # set: every kind of the link map opens at this address template (a host that moved its pages)
         self.plain_errors = False           # answer refusals as {"error": "<text>"}, as a sign-in filter or a proxy does
         fake = self
 
@@ -27,10 +46,12 @@ class FakeDrishti:
             def log_message(self, *a):  # quiet
                 pass
 
-            def _send(self, code, body):
-                data = json.dumps(body).encode()
+            def _send(self, code, body, headers=None):
+                data = b"" if code == 304 else json.dumps(body).encode()
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
+                for k, v in (headers or {}).items():
+                    self.send_header(k, v)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -45,8 +66,11 @@ class FakeDrishti:
                     self.send_header("Location", fake.redirect_to)
                     self.send_header("Content-Length", "0")
                     return self.end_headers()
-                if self.headers.get("Authorization") != "Bearer " + SHAPES["token"]:
+                if self.headers.get("Authorization") not in ("Bearer " + SHAPES["token"], "Bearer " + LIMITED_TOKEN):
                     return self._send(401, {"error": "Unauthorized"} if fake.plain_errors else SHAPES["errors"]["unauthorised"])
+                if path.startswith(R):
+                    return self._send(*fake.rdp(method, path[len(R):] or "/", self.headers))
+                fake.token = (self.headers.get("Authorization") or "")[len("Bearer "):]
                 code, out = fake.route(method, path, body)
                 self._send(code, out)
 
@@ -67,6 +91,43 @@ class FakeDrishti:
         self.server.shutdown()
         self.server.server_close()
 
+    def rdp(self, method, rel, headers):
+        """Drishti's Data Protocol surface as far as the link map needs it: the base document, one table's schema (with column `ref`) and
+        GET {R}/links with ETag and If-None-Match (304); `map_version` set by a test moves the map (every kind's address changes)."""
+        base = "http://" + headers.get("Host", "")
+        token = (headers.get("Authorization") or "")[len("Bearer "):]
+        if method != "GET":
+            return 405, {"error": {"code": "rdp.query.unsupported", "message": "read only"}}, {}
+        if rel == "/":
+            return 200, {"protocol": "rdp", "v": 1, "tables": R + "/tables", "changes": R + "/changes", "links": R + "/links"}, {}
+        if rel == "/tables/limit_use":
+            doc = copy.deepcopy(RDP_LIMIT_USE)
+            if token == LIMITED_TOKEN:
+                doc["columns"][0].pop("ref")           # the schema agrees with the map: no ref for a kind this reader may not open
+            return 200, doc, {}
+        if rel == "/links":
+            doc = link_map(base, token)
+            if self.link_pattern:
+                for k in doc["kinds"]:
+                    doc["kinds"][k]["address"] = self.link_pattern.replace("{kind}", k)
+                doc["version"] = hashlib.sha256(json.dumps(doc["kinds"], sort_keys=True).encode()).hexdigest()[:16]
+            tag = '"' + doc["version"] + '"'
+            out = {"ETag": tag, "Cache-Control": "private, max-age=300"}
+            if headers.get("If-None-Match") == tag:
+                return 304, None, out
+            return 200, doc, out
+        return 404, {"error": {"code": "rdp.table.unknown", "message": "no such resource"}}, {}
+
+    def for_reader(self, doc):
+        """The tables of this reader: a `ref` of a kind this reader may not open is left off (the schema agrees with the link map)."""
+        doc = copy.deepcopy(doc)
+        if self.token == LIMITED_TOKEN:
+            for t in doc["tables"]:
+                for c in t["columns"]:
+                    if c.get("ref", {}).get("kind") != "trade":
+                        c.pop("ref", None)
+        return doc
+
     # --- the recorded behaviour
     def route(self, method, path, body):
         s = SHAPES
@@ -78,10 +139,10 @@ class FakeDrishti:
                 return 200, s["fragment"]
             return 404, {"error": {"code": "DRS-404", "message": "fragment not found"}}
         if method == "GET" and path == P + "/tables":
-            return 200, s["tables"]
+            return 200, self.for_reader({"tables": s["tables"]["tables"], "more": False})
         if method == "GET" and path.startswith(P + "/tables/"):
             name = path.rsplit("/", 1)[1]
-            hit = [t for t in s["tables"]["tables"] if t["name"] == name]
+            hit = self.for_reader({"tables": [t for t in s["tables"]["tables"] if t["name"] == name]})["tables"]
             return (200, {"tables": hit, "more": False}) if hit else (404, {"error": {"code": "DRS-404", "message": "table not found"}})
         if method == "POST" and path == P + "/check":
             return 200, copy.deepcopy(s["check_ok"] if "USED_USD" in (body or {}).get("sutra", "") else s["check_bad"])

@@ -115,6 +115,7 @@ public final class ReferenceServer implements AutoCloseable {
         }
         http.closeStreams();
         caller = null;
+        host.protocol().links(null);
         host.clear();
     }
 
@@ -166,6 +167,11 @@ public final class ReferenceServer implements AutoCloseable {
                         Map<String, String> w = new LinkedHashMap<>();
                         words.forEach((k, v) -> w.put(String.valueOf(k), String.valueOf(v)));
                         host.maskReasons(w);
+                    }
+                    if (b.get("links") instanceof Map<?, ?> map) {                    // PROTOCOL 15: the link map this fixture's host publishes (4.1)
+                        Map<String, Object> doc = new LinkedHashMap<>();
+                        map.forEach((k, v) -> doc.put(String.valueOf(k), v));
+                        host.protocol().links(c -> doc);
                     }
                     json(x, 204, null);
                 }

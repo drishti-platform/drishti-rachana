@@ -14,6 +14,7 @@ Kit codes (a host's, SPEC 6.2):
     RGK-134  a panel kind that is not Core's (a host kind)
     RGK-110  a data source an agent may not write            RGK-121  a fragment the catalogue does not have
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
+    RGK-135  a hand-written link: link(...), a link kind, an entity address (links come from `ref` columns)
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
     RGK-160..167  publish_ui: a table source that cannot be read (rachana_genui.rows)
 
@@ -207,6 +208,43 @@ def host_check(doc: dict, probs: "_Problems") -> None:
                               "are the host's page's", f"{lp}/{j}")
 
 
+_LINK_CALL = re.compile(r"(?<![A-Za-z0-9_.$@])link\(")
+_ADDRESS = re.compile(r"https?://", re.I)
+_EXPR = re.compile(r"[@$]\.|\$\{")
+_LITERAL_HREF = re.compile(r"^(?:https?://|mailto:|#)", re.I)
+
+
+def link_check(doc: Any, probs: "_Problems") -> None:
+    """RGK-135: a generated Sutra never writes where a record opens. A link to a trade, a counterparty or any entity comes from the
+    `ref` of a column (the data host's statement, shown by describe_data) and the host's link map; the model writes no kind and no
+    address. Refused: a `link(...)` call, a link written as a mapping with a `kind` (or an `href`), an `href:` that is not a literal
+    absolute http(s), mailto or #anchor address, and an address built from a column. A literal https link in prose is left alone;
+    `link: URL` (a fragment's own parameter naming a column) is not a link written by hand."""
+    fix = "links to records come from the host: use a column that has a `ref` in describe_data and write no link, kind or address"
+
+    def walk(node: Any, path: str, panel: bool = False) -> None:
+        if isinstance(node, dict):
+            if not panel and isinstance(node.get("kind"), str) and "id" in node and set(node) <= {"kind", "id", "label", "from"}:
+                probs.add("RGK-135", f"a mapping with kind and id writes a link by hand; {fix}", path or "/")
+            for k, v in node.items():
+                here = f"{path}/{k}"
+                if k == "link" and isinstance(v, dict):
+                    probs.add("RGK-135", f"'link:' as a mapping writes a link and its kind by hand; {fix}", here)
+                elif k == "href" and isinstance(v, str) and not (_LITERAL_HREF.match(v.strip()) and not _EXPR.search(v)):
+                    probs.add("RGK-135", f"'href:' writes an entity address ({v[:40]!r}); {fix}", here)
+                walk(v, here)
+        elif isinstance(node, list):
+            for i, x in enumerate(node):
+                walk(x, f"{path}/{i}", path.endswith("/panels"))
+        elif isinstance(node, str):
+            if _LINK_CALL.search(node):
+                probs.add("RGK-135", f"link(...) writes a link and its kind by hand; {fix}", path)
+            elif _ADDRESS.search(node) and _EXPR.search(node):
+                probs.add("RGK-135", f"an address built from a column; {fix}", path)
+
+    walk(doc, "")
+
+
 def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problems) -> dict:
     """The kit's own rules; returns the plan (tables, fragments, libraries)."""
     s = settings()
@@ -229,6 +267,7 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
         if MARKUP.search(v):
             probs.add("RGK-130", "text that looks like markup or script; a Sutra holds words and expressions only", p)
     host_check(doc, probs)
+    link_check(doc, probs)
     libs = doc.get("libraries") or []
     for i, ref in enumerate(libs if isinstance(libs, list) else []):
         name = str(ref).split("@")[0]
