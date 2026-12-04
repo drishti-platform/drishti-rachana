@@ -994,9 +994,16 @@ public sealed interface PanelData {
      * @param route the route's dotted name, or none (this page)
      * @param args the arguments, name to text
      * @param target {@code same} or {@code new}, or none (the host's default)
+     * @param anchor the place in that page the address ends at (SPEC 2.11.8: the host writes the fragment), without a {@code #}; or none
      */
     @Include(Include.Rule.NON_NULL)
-    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target) {}
+    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor) {
+
+        /** A link without an anchor. */
+        public RouteRef(String route, Map<String, String> args, String target) {
+            this(route, args, target, null);
+        }
+    }
 
     /**
      * {@code alert} (contract 1.5, SPEC 2.11.6), and {@code ViewModel.pageState}: a state the author or the host states in words.

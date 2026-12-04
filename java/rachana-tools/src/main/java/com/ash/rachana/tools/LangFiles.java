@@ -225,7 +225,7 @@ public final class LangFiles {
         List<Object> out = new ArrayList<>();
         for (String name : new TreeSet<>(arity.keySet())) {
             Object p = profile.get(name);
-            if (p != null) {
+            if (p != null && !(path(p, "coreSince") != null && atLeast(level, text(path(p, "coreSince"))))) {   // coreSince: Core's from that level (string_agg, 1.4)
                 if (!atLeast(level, text(path(p, "since"), "1.0"))) { continue; }
                 Map<String, Object> e = entry(name, "drishti", text(path(p, "since"), "1.0"));
                 e.put("family", path(p, "family"));

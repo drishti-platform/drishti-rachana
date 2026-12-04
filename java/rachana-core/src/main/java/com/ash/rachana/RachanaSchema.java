@@ -138,6 +138,8 @@ public final class RachanaSchema {
             @SuppressWarnings("unchecked")
             Map<String, Object> cp = new LinkedHashMap<>((Map<String, Object>) column.get("properties"));
             cp.put("sub", text("A template: the cell's second line (table and ladder; language 1.4)"));
+            cp.put("link", Ordered.map("description", "true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4)",
+                    "anyOf", List.of(Map.of("type", "boolean"), Level14Schema.link())));
             column = new LinkedHashMap<>(column);
             column.put("properties", cp);
         }

@@ -6,3 +6,4 @@ promotions:
   - { category: formats, name: "bp1", level: "1.2" }
   - { category: formats, name: "df4", level: "1.2" }
   - { category: formats, name: "price4", level: "1.2" }
+  - { category: functions, name: "string_agg", level: "1.4" }

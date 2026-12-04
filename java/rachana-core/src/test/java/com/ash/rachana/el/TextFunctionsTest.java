@@ -29,6 +29,23 @@ class TextFunctionsTest {
     }
 
     @Test
+    void stringAndJoinAtLevel14() {
+        ElCompiler l14 = new ElCompiler(16, ElLimits.DEFAULTS, FunctionTable.core(), "1.4");
+        java.util.function.Function<String, Object> at14 = src -> com.ash.rachana.el.Values.simplify(l14.compile(src).eval(Fx.ctx()));
+        assertThat(at14.apply("string(2.5)")).isEqualTo("2.5");
+        assertThat(at14.apply("string(true)")).isEqualTo("true");
+        assertThat(at14.apply("string($.NOPE)")).isNull();
+        assertThat(at14.apply("join([1, null, 'b', ''], '-')")).isEqualTo("1-b");
+        assertThat(at14.apply("join(['a', 'b'])")).isEqualTo("a, b");
+        assertThat(at14.apply("join([])")).isEqualTo("");
+        assertThat(at14.apply("join($.NOPE)")).isNull();
+        assertThat(at14.apply("join('solo', ';')")).isEqualTo("solo");
+        assertThatThrownBy(() -> at14.apply("join($.LEGS)")).hasMessageContaining("join").hasMessageContaining("is not text");
+        assertThatThrownBy(() -> at14.apply("string($.LEGS)")).hasMessageContaining("string");
+        assertThatThrownBy(() -> eval("join(['a'])")).hasMessageContaining("reserved for a later version");
+    }
+
+    @Test
     void leftRightAndMid() {
         assertThat(eval("left($.TRADE_ID, 3)")).isEqualTo("MX-");
         assertThat(eval("right($.TRADE_ID, 8)")).isEqualTo("20000001");

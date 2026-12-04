@@ -238,12 +238,27 @@ resolver does not know, or one the reader may not see, leaves `image` out and th
 
 #### 2.11.8 Route links [since 1.4]
 
-`link: { route: <name>, args?: { <name>: <expression> }, target?: same | new }` names a page of the host by its **route**, a dotted
+`link: { route: <name>, args?: { <name>: <expression> }, target?: same | new, anchor?: <template> }` names a page of the host by its **route**, a dotted
 name; the host owns the route table and builds the address, so a Sutra never writes one. `link: { args: { … } }` without `route` is
 this page with those arguments changed (a pager: `{ args: { page: "args.page + 1" } }`). It is accepted where this section says a
-link is (a breadcrumb entry, an `alert` link, an `image`, a prose `route:` address). **Compile result:** `RouteRef {route?, args?,
-target?}`, the arguments evaluated to text (an argument that is masked or fails is left out); a painter hands it to the host, which
-navigates. **Errors:** `RCH-2136` a link of the wrong shape (neither `route` nor `args`, an argument that is not a name with an
+link is (a breadcrumb entry, an `alert` link, an `image`, a prose `route:` address, a table or ladder column, below). **Compile result:**
+`RouteRef {route?, args?, target?, anchor?}`, the arguments evaluated to text (an argument that is masked or fails is left out); a painter
+hands it to the host, which navigates.
+
+**A route link in a cell.** A column of a `table` or a `ladder` takes `link` as a route link where it took `true` (the entity link, unchanged):
+`{ label: Guide, bind: "@.title", link: { route: help.page, args: { id: "@.id" } } }`. Its arguments are expressions and its `anchor` a
+template, read with `@` the row; the route link is read and checked as every other (`RCH-2136`, `RCH-2011` for a key it does not take). The
+cell keeps its text, tone and `sub`, and gains **`Cell.route`** (a `RouteRef`, contract 1.5), left out when the cell's text is empty: a
+painter draws the text as a link and hands `Cell.route` to the host's `links.route`, as for the other sites. A column has one link, so
+`link: true` and a route link are not both written; several links in one cell are several columns, or a `prose` or `group` panel. A
+`kv`, `grid` or `live` column takes no route link (`RCH-2138`). A build for a painter of contract 1.4 leaves `route` out of a cell, as it
+leaves out `sub`: the text stands alone. Below level 1.4 a column's `link` is a boolean, as it was.
+
+**An anchor.** `anchor` is the place in the page that the address ends at (`measure`, `subscriptions`, `examples`): a template, written with
+or without a leading `#` (`anchor: "measure-${@.id}"`), at every site above; in a prose address `route:name?arg=value#place`. It is a name
+(letters, digits, `- _ . :`) after the template parts are filled in; `RCH-2136` for anything else at load. **`RouteRef.anchor`** (contract
+1.5) is the text without the `#`, left out when it renders empty. The host builds the whole address, fragment included, from the route's
+own pattern; a painter and a Sutra never write a `#`. **Errors:** `RCH-2136` a link of the wrong shape (neither `route` nor `args`, an argument that is not a name with an
 expression) or a route that is not a dotted name; a route the host's table does not have, where the host gave its table to the compile
 (`expected` names the nearest) [planned: no host hands a table to the compile yet]; without a table the link is checked when the host
 builds the address, and one it cannot build is dropped, its words staying.
@@ -390,6 +405,13 @@ refused when the profile is built, as a function whose name Core holds is (7.4).
 | `alt` | template | the **text alternative**: the words a painter shows where it does not have the component, and that assistive technology reads; a panel may write its own `alt` |
 | `doc` | text | what the kind is for (an editor's help) |
 
+**How a Sutra places one.** Core declares no host kind of its own (a Core kind of the same use would be a second way to do the job, and a
+Sutra would then name a component Core cannot check): the host registers its modules' manifests, and a Sutra places a declared kind by
+writing its dotted name as the panel's `kind` with the manifest's options, as a Core kind is written. The tool surfaces of a host (a BI
+report, a designer, a pivot workbench) are placed this way once their module's manifest is registered. A kind the host has not declared is
+`RCH-2021` (the message lists the host's kinds), and a generated Sutra may not place one (`RGK-134`, 2.12). Level 1.4 needs no other syntax
+for it.
+
 **Grammar.** At level 1.4 a panel whose `kind` is a host kind of the host takes the manifest's options, the common keys of every panel
 (`id`, `title`, `icon`, `span`, `height`, `when`, `requires`, `doc`, …), `alt` and `on:` with the manifest's events. It is a panel of the
 screen: not inside a tab or a group with `each`.
@@ -530,6 +552,24 @@ Not changed, after checking: a `grid` panel fires no `row-click` (the painter, D
 `ladder` only; `RCH-2023` names them); a column bound to a field named `total` beside a column with `total: true` binds and totals as
 written.
 
+#### 2.11.19 `string()`, `join()` and `string_agg()` [since 1.4]
+
+Three text functions make a list of words one expression (Text 5.4, Aggregates 5.9; `functions.yaml` holds each with its examples):
+
+1. `string(v)` is a value as the text it prints: a number as it prints (`2`, `0.5`, no format applied), text as it is, `true` or `false`,
+   a date as its ISO text. Empty stays empty (where `concat(v)` gives empty text); a masked value stays masked; a list or object is `RCH-2102`.
+2. `join(list, sep?)` is the elements of a list as text, in the list's order, between `sep` (`", "` when it is left out). An empty element is
+   skipped, so a separator never doubles or ends the text; a list of nothing gives empty text; a value that is not a list reads as a list of
+   one; an element that is a list or an object is `RCH-2102`. `join(['a', null, 'c'], ' / ')` → `a / c`.
+3. `string_agg(list, field?, sep, distinct?)` is the aggregate over a list's rows: the values (of `field`, when given) joined by `sep` in text
+   order, each once when `distinct` is true; empty values are skipped, and a list of more than 1,000 values gives empty. It has answered
+   in Core and in a host's engine alike since 1.0; level 1.4 lists it among Core's functions (the language files name it Core from 1.4 and the
+   Drishti profile's below), with the same words and the same answers at every level.
+
+Below level 1.4 `string` and `join` are reserved names, as `plural` is (`RCH-2101` "'string' is reserved for a later version of Rachana", 4.15;
+`reserved.yaml` lists them under `defined`); an author's own `let` or function of that name wins, as for every Core name. The Java and the JavaScript
+runtimes give the same text for the same input (conformance `sutra/level-1-4/functions`).
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's
@@ -539,9 +579,9 @@ shape of 6.1 with its JSON Pointer; every host that accepts generated Sutras giv
 
 | A generated Sutra | Rule | Code |
 |---|---|---|
-| `args:`, `group` (with or without `each`), `prose`, `alert` and `core/page-state`, `icon:` names, the table `search` key, timelines, `row-actions:`, a cell's `sub`, `plural()`, the form fields of 2.11.13, `requires` (2.11.15), `brand.name` | allowed, checked by the compiler as for any Sutra | |
+| `args:`, `group` (with or without `each`), `prose`, `alert` and `core/page-state`, `icon:` names, the table `search` key, timelines, `row-actions:`, a cell's `sub`, a cell's route link and a route `anchor`, `plural()`, `string()`, `join()`, `string_agg()`, the form fields of 2.11.13, `requires` (2.11.15), `brand.name` | allowed, checked by the compiler as for any Sutra | |
 | `image` | allowed with a handle the host offered to the model; any other handle resolves to nothing (2.11.7) | |
-| route links | allowed for routes the host offered to the model; any other is dropped by the host (2.11.8) | |
+| route links (a column's too, and with an `anchor`) | allowed for routes the host offered to the model; any other is dropped by the host (2.11.8) | |
 | a `page:` block, with any key | refused: the page belongs to the host that shows the answer | `RGK-131` at `/page` |
 | a chrome (shell) mode: `page.chrome`, or a mode asked for with the publish request | refused: the host decides its own chrome | `RGK-132` at `/page/chrome` |
 | `overlays:`, and the effects `open` and `close` | refused: a generated answer opens nothing over its host | `RGK-133` at the key or the effect |

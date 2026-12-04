@@ -213,6 +213,9 @@ public final class Binder {
             String id = Values.text(v);
             cell = new Cell(cell.label(), cell.text(), cell.tone(), catalog.kindOf(id).map(k -> linkView(k, id)).orElse(null), false, path);
         }
+        if (col.route() != null && cell.text() != null && !cell.text().isEmpty()) {          // level 1.4 (SPEC 2.11.8): the text opens a page of the host
+            cell = cell.withRoute(Level14Kinds.route(col.route(), ctx, this));
+        }
         return col.sub() == null ? cell : cell.withSub(rendered(col.sub(), ctx));   // level 1.4 (SPEC 2.11.11): the cell's second line
     }
 
@@ -234,7 +237,7 @@ public final class Binder {
         }
         boolean l14 = is14(p, c);
         return cols.stream().map(x -> new Column(l14 && x.label() != null && x.label().contains("${") ? rendered(x.label(), c.eval()) : x.label(), x.bind(),
-                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub())).toList();
+                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub(), x.route())).toList();
     }
 
     /** A label or a tone of a figure or a record at level 1.4 written as a template, rendered in {@code ctx}; otherwise as written. */

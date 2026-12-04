@@ -49,7 +49,7 @@ final class ReservedNames {
      * The Core functions a later level defines, with that level (SPEC 4.15, {@code spec/1/reserved.yaml} {@code defined}): below it the name is
      * still reserved, with the same words.
      */
-    static final java.util.Map<String, String> LATER = java.util.Map.of("plural", "1.4");
+    static final java.util.Map<String, String> LATER = com.ash.rachana.model.Ordered.map("plural", "1.4", "join", "1.4", "string", "1.4");
 
     static boolean contains(String name) {
         return NAMES.contains(name);

@@ -1548,6 +1548,40 @@ core:
   - {expr: "plural(1, 'entry', 'entries')", result: "entry"}
   - {expr: "plural(0, 'entry', 'entries')", result: "entries"}
   since: "1.4"
+- name: string
+  family: text
+  signature: "string(v)"
+  eval: eager
+  params:
+  - {name: "v", type: "any"}
+  returns: "text"
+  nulls: {empty: "empty in, empty out", masked: "masked"}
+  errors:
+  - {code: "RCH-2102", when: "a list or an object"}
+  description: "A value as the text it prints (SPEC 2.11.19): a number as it prints (`2`, `0.5`, no format applied), text as it is, a boolean as `true` or `false`, a date as its ISO text. Empty stays empty (`concat(v)` would give empty text). Below level 1.4 the name is reserved."
+  examples:
+  - {expr: "string(42)", result: "42"}
+  - {expr: "string(0.5)", result: "0.5"}
+  - {expr: "string(true)", result: "true"}
+  since: "1.4"
+- name: join
+  family: text
+  signature: "join(list, sep?)"
+  eval: eager
+  params:
+  - {name: "list", type: "list"}
+  - {name: "sep", type: "text", optional: true, default: ", "}
+  returns: "text"
+  nulls: {empty: "an empty list argument gives empty; an empty element adds nothing, not even a separator", masked: "masked"}
+  errors:
+  - {code: "RCH-2102", when: "an element that is a list or an object"}
+  description: "The elements of a list as text, in the list's order, between `sep` (`, ` when it is left out); numbers add the text they print. An empty element is skipped, so no separator doubles; a list of nothing gives empty text. A value that is not a list reads as a list of one. The aggregate over a table's rows, in text order, is `string_agg`. Below level 1.4 the name is reserved."
+  examples:
+  - {expr: "join(['a', 'b', 'c'])", result: "a, b, c"}
+  - {expr: "join(['a', null, 'c'], ' / ')", result: "a / c"}
+  - {expr: "join([1, 2.5], '-')", result: "1-2.5"}
+  - {expr: "join([])", result: ""}
+  since: "1.4"
 - name: concat
   family: text
   signature: "concat(...parts)"
@@ -2377,6 +2411,25 @@ core:
   examples:
   - {expr: "distinct([1, 1.0, 2, 'a'])", result: 3}
   since: "1.0"
+- name: string_agg
+  family: aggregates
+  signature: "string_agg(list, field?, sep, distinct?)"
+  eval: eager
+  params:
+  - {name: "list", type: "list"}
+  - {name: "field", type: "text", optional: true, default: "empty", role: "column"}
+  - {name: "sep", type: "text"}
+  - {name: "distinct", type: "boolean", optional: true, default: false}
+  returns: "text"
+  nulls: {empty: "an empty list gives empty", masked: "masked"}
+  errors:
+  - {code: "RCH-2102", when: "no aggregate kernel on the host, or a field that is not in the elements"}
+  description: "The values of a list (of the field, when given) joined by `sep` in text order, so a list gives the same text in any order; with `distinct` true each value once. Empty values are skipped, and a list of more than 1,000 values gives empty. A masked element masks the result. With the field left out, `string_agg(list, sep)` reads a list of values; `join` keeps the list's own order. Core defines it from level 1.4; a host's engine has supplied it since 1.0 (the Core and the engine answer alike)."
+  examples:
+  - {expr: "string_agg(['b', 'a', 'b'], ', ')", result: "a, b, b"}
+  - {expr: "string_agg(['b', 'a', 'b'], ', ', true)", result: "a, b"}
+  - {expr: "string_agg([{'n': 'b'}, {'n': 'a'}], 'n', '/')", result: "a/b"}
+  since: "1.4"
 - name: percentile
   family: aggregates
   signature: "percentile(list, field?, p)"
@@ -4087,7 +4140,6 @@ engine_list_functions:
 - {name: "percent_rank_of", signature: "percent_rank_of(x, value, digits?)", form: "holistic", description: "rank of value as a fraction 0..1, interpolated, cut to 3 significant digits", classify: "pending (H5)"}
 - {name: "kth_largest", signature: "kth_largest(x, k)", form: "holistic", description: "the k-th largest value (Excel's LARGE)", classify: "pending (H5)"}
 - {name: "kth_smallest", signature: "kth_smallest(x, k)", form: "holistic", description: "the k-th smallest value (Excel's SMALL)", classify: "pending (H5)"}
-- {name: "string_agg", signature: "string_agg(x, sep, distinct?)", form: "holistic", description: "the texts joined in text order; at most 1,000 values", classify: "pending (H5)"}
 - {name: "cumsum", signature: "cumsum(list)", form: "list", description: "running sum over a list; a missing place stays empty", classify: "pending (H5)"}
 - {name: "cumprod", signature: "cumprod(list)", form: "list", description: "running product over a list", classify: "pending (H5)"}
 - {name: "cummax", signature: "cummax(list)", form: "list", description: "running maximum over a list", classify: "pending (H5)"}

@@ -22,8 +22,39 @@
           "type" : "string"
         },
         "link" : {
-          "description" : "Open the entity the value names",
-          "type" : "boolean"
+          "anyOf" : [ {
+            "type" : "boolean"
+          }, {
+            "additionalProperties" : false,
+            "anyOf" : [ {
+              "required" : [ "route" ]
+            }, {
+              "required" : [ "args" ]
+            } ],
+            "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
+            "properties" : {
+              "anchor" : {
+                "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
+                "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                "type" : "string"
+              },
+              "args" : {
+                "additionalProperties" : {
+                  "type" : [ "string", "number", "boolean" ]
+                },
+                "type" : "object"
+              },
+              "route" : {
+                "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+                "type" : "string"
+              },
+              "target" : {
+                "enum" : [ "same", "new" ]
+              }
+            },
+            "type" : "object"
+          } ],
+          "description" : "true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4)"
         },
         "sub" : {
           "description" : "A template: the cell's second line (table and ladder; language 1.4)",
@@ -5167,6 +5198,11 @@
               } ],
               "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
               "properties" : {
+                "anchor" : {
+                  "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
+                  "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                  "type" : "string"
+                },
                 "args" : {
                   "additionalProperties" : {
                     "type" : [ "string", "number", "boolean" ]
@@ -5303,6 +5339,11 @@
                     } ],
                     "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
                     "properties" : {
+                      "anchor" : {
+                        "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
+                        "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                        "type" : "string"
+                      },
                       "args" : {
                         "additionalProperties" : {
                           "type" : [ "string", "number", "boolean" ]
@@ -6064,6 +6105,11 @@
                 } ],
                 "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
                 "properties" : {
+                  "anchor" : {
+                    "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
+                    "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                    "type" : "string"
+                  },
                   "args" : {
                     "additionalProperties" : {
                       "type" : [ "string", "number", "boolean" ]
@@ -7586,6 +7632,11 @@
                 } ],
                 "description" : "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
                 "properties" : {
+                  "anchor" : {
+                    "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
+                    "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                    "type" : "string"
+                  },
                   "args" : {
                     "additionalProperties" : {
                       "type" : [ "string", "number", "boolean" ]
@@ -8340,6 +8391,10 @@
       "max" : 1,
       "min" : 1
     },
+    "join" : {
+      "max" : 2,
+      "min" : 1
+    },
     "last" : {
       "max" : 1,
       "min" : 1
@@ -8678,6 +8733,14 @@
     "stddev_pop" : {
       "max" : 2,
       "min" : 1
+    },
+    "string" : {
+      "max" : 1,
+      "min" : 1
+    },
+    "string_agg" : {
+      "max" : 4,
+      "min" : 2
     },
     "sum" : {
       "max" : 2,

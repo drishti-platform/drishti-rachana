@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/functions
+since: "1.4"
+profile: core
+verified: false
+description: "The Core functions string, join and string_agg at level 1.4 (SPEC 2.11.19), written in a template: a value as its text, a list's elements between a separator (an empty element skipped), the aggregate over a table's rows in text order; below 1.4 string and join are reserved names. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    users:
+      - { id: u1, name: Asha, email: asha@example.com, group: ops }
+      - { id: u2, name: Ravi, email: "", group: ops }
+      - { id: u3, name: Mei, email: mei@example.com, group: risk }
+    tags: [ alpha, null, beta, 3 ]
+    limit: 2.5
+    on: true
+cases:
+
+  - id: string-is-the-text-a-value-prints
+    kind: sutra
+    source: "SPEC 2.11.19"
+    sutra: |
+      rachana: 1.4
+      sutra: words
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${string($.limit)}|${string($.on)}|${string('as is')}|${string(count($.users))}|[${string($.missing)}]" }
+    expect:
+      at:
+        /panels/0/data/text: "2.5|true|as is|3|[]"
+
+  - id: join-puts-a-separator-between-the-elements
+    kind: sutra
+    source: "SPEC 2.11.19"
+    sutra: |
+      rachana: 1.4
+      sutra: words
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${join($.tags)}|${join($.tags, ' / ')}|${join($.users[*].email, ';')}|[${join([])}]" }
+    expect:
+      at:
+        /panels/0/data/text: "alpha, beta, 3|alpha / beta / 3|asha@example.com;mei@example.com|[]"
+
+  - id: join-refuses-an-element-that-is-a-list
+    kind: sutra
+    source: "SPEC 2.11.19 (RCH-2102)"
+    sutra: |
+      rachana: 1.4
+      sutra: words
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${join($.users)}" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2102 join: an object is not text"
+
+  - id: string-agg-joins-a-tables-rows-in-text-order
+    kind: sutra
+    source: "SPEC 2.11.19"
+    sutra: |
+      rachana: 1.4
+      sutra: words
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${string_agg($.users, 'name', ', ')}|${string_agg($.users, 'group', ', ', true)}" }
+    expect:
+      at:
+        /panels/0/data/text: "Asha, Mei, Ravi|ops, risk"
+
+  - id: string-agg-reads-a-list-of-values-and-a-list-of-records
+    kind: sutra
+    source: "SPEC 2.11.19"
+    sutra: |
+      rachana: 1.4
+      sutra: words
+      version: 1
+      panels:
+        - { id: n, kind: markdown, text: "${string_agg(['b', 'a', 'b'], ', ')}|${string_agg(['b', 'a', 'b'], ', ', true)}|${string_agg([{'n': 'b'}, {'n': 'a'}], 'n', '/')}" }
+    expect:
+      at:
+        /panels/0/data/text: "a, b, b|a, b|a/b"

@@ -31,7 +31,9 @@ final class Level14Schema {
         return Ordered.map("type", "object", "description", "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
                 "properties", Ordered.map("route", Ordered.map("type", "string", "pattern", "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"),
                         "args", Ordered.map("type", "object", "additionalProperties", Map.of("type", List.of("string", "number", "boolean"))),
-                        "target", Ordered.map("enum", List.of("same", "new"))),
+                        "target", Ordered.map("enum", List.of("same", "new")),
+                        "anchor", Ordered.map("type", "string", "pattern", "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                                "description", "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment")),
                 "anyOf", List.of(Map.of("required", List.of("route")), Map.of("required", List.of("args"))), "additionalProperties", false);
     }
 

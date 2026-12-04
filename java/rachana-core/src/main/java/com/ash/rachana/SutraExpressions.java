@@ -132,6 +132,9 @@ public final class SutraExpressions {
         for (Column c : p.columns()) {
             expr(c.bind(), p.location(), out);
             template(c.sub(), p.location(), out);                        // level 1.4: a cell's second line
+            if (c.route() != null) {
+                linkArgs(c.route(), p.location(), out);                  // level 1.4: a cell's route link, read with @ the row
+            }
         }
         for (String opt : expressionOptions(p.kind())) {
             Object v = p.options().get(opt);
@@ -236,6 +239,9 @@ public final class SutraExpressions {
     private void linkArgs(Map<?, ?> link, SourceLocation at, Run out) {
         if (link.get("args") instanceof Map<?, ?> args) {
             args.values().forEach(v -> expr(String.valueOf(v), at, out));
+        }
+        if (link.get("anchor") instanceof String a) {
+            template(a, at, out);                                    // a template (SPEC 2.11.8)
         }
     }
 

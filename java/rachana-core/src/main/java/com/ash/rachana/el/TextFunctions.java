@@ -48,6 +48,8 @@ final class TextFunctions {
         });
         t.fn("pad", 2, 4, (a, c) -> pad(a)).check("pad", TextFunctions::checkPad);
         t.fn("plural", 2, 3, (a, c) -> plural(a));                      // level 1.4 (SPEC 2.11.12): the word that goes with a count
+        t.fn("string", 1, 1, (a, c) -> Args.text("string", a.get(0)));  // level 1.4 (SPEC 2.11.19): a value as the text it prints
+        t.fn("join", 1, 2, (a, c) -> join(a));                          // level 1.4 (SPEC 2.11.19): a list's elements as one text
         t.fn("regex_extract", 2, 3, (a, c) -> regexExtract(rx, a)).check("regex_extract", args -> checkPattern(rx, args));
     }
 
@@ -60,6 +62,32 @@ final class TextFunctions {
             return null;
         }
         return n.abs().compareTo(java.math.BigDecimal.ONE) == 0 ? one : other != null ? other : one + "s";
+    }
+
+    /**
+     * {@code join(list, sep?)}: the elements of a list as text, in the list's order, between {@code sep} (", " when it is left out); an
+     * empty element adds nothing, not even a separator; empty for an empty list; a list or object inside the list is refused. A value
+     * that is not a list reads as a list of one.
+     */
+    private static Object join(List<Object> a) {
+        Object v = Values.simplify(a.get(0));
+        String sep = a.size() > 1 ? Args.text("join", a.get(1)) : ", ";
+        if (v == null) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        int n = v instanceof Node l && l.kind() == Node.Kind.ARRAY ? l.size() : 1;
+        for (int i = 0; i < n; i++) {
+            String s = Args.text("join", v instanceof Node l && l.kind() == Node.Kind.ARRAY ? l.get(i) : v);
+            if (s == null || s.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0 && sep != null) {
+                sb.append(sep);
+            }
+            sb.append(s);
+        }
+        return sb.toString();
     }
 
     private static String lower(Object v) {

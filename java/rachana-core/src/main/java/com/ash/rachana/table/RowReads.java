@@ -39,6 +39,12 @@ final class RowReads {
             template(c.label());
             template(c.tone());
             template(c.sub());
+            if (c.route() != null) {                                      // a cell's route link reads the row in its arguments and its anchor
+                if (c.route().get("args") instanceof Map<?, ?> args) {
+                    args.values().forEach(v -> expr(String.valueOf(v)));
+                }
+                template(c.route().get("anchor"));
+            }
         }
         for (String k : EXPRESSION_OPTIONS) {
             p.option(k).ifPresent(this::expr);

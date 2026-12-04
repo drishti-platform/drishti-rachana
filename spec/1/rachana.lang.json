@@ -1438,6 +1438,13 @@
     "profile" : "drishti",
     "since" : "1.0"
   }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 1,
+    "name" : "join",
+    "profile" : "core",
+    "since" : "1.4"
+  }, {
     "family" : "aggregates",
     "max" : 3,
     "min" : 2,
@@ -2365,12 +2372,19 @@
     "profile" : "drishti",
     "since" : "1.0"
   }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "string",
+    "profile" : "core",
+    "since" : "1.4"
+  }, {
     "family" : "aggregates",
     "max" : 4,
     "min" : 2,
     "name" : "string_agg",
-    "profile" : "drishti",
-    "since" : "1.0"
+    "profile" : "core",
+    "since" : "1.4"
   }, {
     "family" : "aggregates",
     "max" : 2,
