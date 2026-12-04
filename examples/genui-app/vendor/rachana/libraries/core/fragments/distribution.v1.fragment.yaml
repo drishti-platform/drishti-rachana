@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: distribution
+version: 1
+doc:
+  summary: A histogram of one numeric column, with an optional marked value.
+  description: >-
+    Give the values (pluck them from a table) and how many bins. Mark one value, such as a mean or a threshold, with
+    its label.
+  category: charts
+  tags: [histogram, distribution, spread]
+  use-when:
+    - "The shape of many values matters: spread, skew, outliers, where a threshold falls."
+    - "Which items are unusual, atypical or anomalous compared with the rest: see how the values are spread and where the extremes sit."
+  avoid-when:
+    - "The values are a few named items: use core/ranked-bars."
+    - "The values are P&L scenarios with a VaR: use finance/var-histogram."
+  data:
+    in-words: "A list of numbers (pluck one numeric column), optionally a marked value."
+    sample-row: { values: A, title: Title }
+  example: { use: core/distribution@1, with: { values: "$.orders[*].AMT", bins: 4 } }
+  see-also: [finance/var-histogram, core/scatter-plot]
+  keywords: [histogram, distribution, spread, bins, frequency, outliers, unusual, atypical, anomalies, extremes]
+params:
+  values:       { type: "list<number>", required: true, doc: The values to count into bins }
+  title:        { type: text, default: Distribution, doc: The panel's title }
+  bins:         { type: integer, default: 40, min: 2, max: 200, doc: How many bins }
+  marker:       { type: number, optional: true, doc: "A value to mark, such as a mean or a threshold" }
+  marker-label: { type: text, default: Marker, doc: What the marked value is called }
+  fmt:          { type: format, default: compact, doc: How the values are written }
+  unit:         { type: text, default: "", doc: "The unit, written beside the values" }
+panels:
+  - id: histogram
+    kind: histogram
+    title: arg.title
+    rows: arg.values
+    bins: arg.bins
+    markers: [ { label: arg.marker-label, value: arg.marker } ]
+    fmt: "%{fmt}"
+    unit: arg.unit

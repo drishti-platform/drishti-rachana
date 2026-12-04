@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: job-runs-example
+version: 1
+libraries: [ops@1]
+title: { id: "'job-runs'" }
+data:
+  items:
+    rows:
+      - { JOB: Nightly load, RUN: r-104, STATE: failed, SECONDS: 5400 }
+      - { JOB: Reconcile, RUN: r-105, STATE: ok, SECONDS: 320 }
+      - { JOB: Publish, RUN: r-106, STATE: running, SECONDS: 40 }
+panels:
+  - use: ops/job-runs@1
+    with:
+      rows: { from: $.items, columns: { job: JOB, run: RUN, state: STATE, seconds: SECONDS } }

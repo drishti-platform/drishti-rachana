@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-histogram-full-example
+version: 1
+libraries: [finance@1]
+title: { id: "'Var histogram (full)'" }
+data:
+  scen:
+    rows: [ { SCEN_PNL: -310000 }, { SCEN_PNL: -210000 }, { SCEN_PNL: -150000 }, { SCEN_PNL: -80000 }, { SCEN_PNL: -20000 }, { SCEN_PNL: 5000 }, { SCEN_PNL: 40000 }, { SCEN_PNL: 90000 }, { SCEN_PNL: 120000 }, { SCEN_PNL: 15000 }, { SCEN_PNL: -45000 }, { SCEN_PNL: 60000 } ]
+panels:
+  - use: finance/var-histogram@1
+    with:
+      title: Scenario P&L, 1 day
+      var: 180000
+      es: 260000
+      bins: 8
+      unit: USD
+      rows: { from: $.scen, columns: { pnl: SCEN_PNL } }

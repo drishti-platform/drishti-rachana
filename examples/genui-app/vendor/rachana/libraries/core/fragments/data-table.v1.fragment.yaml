@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: data-table
+version: 1
+doc:
+  summary: A sortable, searchable table of rows with the columns you give, totals and a row event.
+  description: >-
+    Use it to show any list of records with the columns you choose: it sorts, searches and can total a column, and a click on a
+    row raises an event. For a grid grouped by a hierarchy use tree-table; for a ranking of one measure use ranked-bars.
+  category: tables
+  use-when:
+    - "A list of records is shown with chosen columns, sorting, search and totals."
+    - No more specific fragment fits the rows.
+  avoid-when:
+    - "The rows form a hierarchy: use core/tree-table or core/drill-table."
+    - "One measure is ranked: use core/ranked-bars."
+  data:
+    table: rows
+    in-words: "Any rows; you name the columns to show, each a label and an expression over the row."
+    sample-row: { ORDER_ID: A1, AMT_USD: 120 }
+  example: { use: core/data-table@1, with: { rows: "$.orders", columns: [{ label: Order, bind: "@.ORDER_ID" }, { label: Amount, bind: "@.AMT_USD", fmt: amount0, total: true }] } }
+  see-also: [core/drill-table, core/tree-table, core/ranked-bars, core/live-table]
+  keywords: [table, grid, list, records, rows]
+params:
+  rows:
+    type: table
+    required: true
+    doc: The rows
+    key: optional
+    columns:
+      key: { type: text, optional: true, doc: "A key column, when the rows have one" }
+  columns:     { type: columns, required: true, doc: "The columns: label, bind over a row as @.name, fmt, total" }
+  title:       { type: text, default: Table, doc: The panel's title }
+  search:      { type: boolean, default: true, doc: Whether the reader can search the rows }
+  limit:       { type: integer, default: 200, min: 1, max: 5000, doc: The most rows drawn }
+  total-label: { type: text, default: Total, doc: The label of the totals row }
+  key:         { type: key, optional: true, doc: "A function key (F1 to F12) that scrolls to the table; none when not given" }
+  code:        { type: text, optional: true, doc: "A short tag shown at the right of the panel's header, such as a mnemonic" }
+  empty:       { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+  when:        { type: boolean, optional: true, doc: "A condition: the table is left out, with no empty box, where it is false" }
+  span:        { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  where:       { type: "fn(record{}) -> boolean", optional: true, doc: "A condition each row must meet to be shown: lambda r: r.AMT_USD > 0" }
+  more-label:  { type: text, dynamic: true, optional: true, doc: "The words that say rows were left out by the limit, words or a template of your own; the panel's own '<n> more' when not given" }
+  children:    { type: "fn(record{}) -> list<record{}>", optional: true, doc: "Nests rows: gives the child rows of a row (lambda r: r.CHILDREN); the table then expands as a tree, and a row it returns nothing for is a leaf" }
+  expand:      { type: integer, min: 0, max: 99, optional: true, doc: "With children, how many levels start open (99: every level); the panel's own default when not given" }
+  highlight:   { type: "fn(record{}) -> boolean", optional: true, doc: "A condition that marks a row as the current one: lambda r: r.LEI == $.LEI" }
+  emits:       { type: emits, optional: true, doc: "The events a click raises, written as a panel writes them: [{ name: open, on: row-click, payload: { id: { bind: \"@.ID\", type: id } } }]; a use reads them as @parent.open.id in its children" }
+  form:        { type: form, optional: true, doc: "A form the table opens for a row, written as a panel writes its form key" }
+  pivot:       { type: pivot, optional: true, doc: "A pivot over the same rows the reader can switch to, written as a panel writes its pivot key: { fields: [...], rows: [...], columns: [...], values: [{ field, agg }] }" }
+  phone:       { type: phone, optional: true, doc: "How the table shows on a phone: a tier (must, glance, more, desk) or { tier: glance, rows: 5, columns: [Name], sort: -Name }" }
+  id:          { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-table" }
+panels:
+  - id: table
+    kind: table
+    title: arg.title
+    rows: arg.rows
+    columns: "%{columns}"
+    search: arg.search
+    limit: arg.limit
+    totalLabel: arg.total-label
+    key: "%{key}"
+    code: arg.code
+    empty: arg.empty
+    when: arg.when
+    span: arg.span
+    where: "arg.where(@)"
+    moreLabel: arg.more-label
+    children: "arg.children(@)"
+    expand: arg.expand
+    highlight: "arg.highlight(@)"
+    emits: "%{emits}"
+    form: "%{form}"
+    pivot: "%{pivot}"
+    phone: "%{phone}"

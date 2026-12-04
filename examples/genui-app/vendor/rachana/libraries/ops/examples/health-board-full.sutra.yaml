@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: health-board-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'health-board (full)'" }
+data:
+  items:
+    rows:
+      - { NAME: Market data feed, STATE: warn, NOTE: 4 s behind }
+      - { NAME: Booking service, STATE: ok }
+      - { NAME: Reporting store, STATE: bad, NOTE: Disk 97% full }
+panels:
+  - use: ops/health-board@1
+    as: shown
+    with:
+      title: Platform health
+      rows: { from: $.items, columns: { component: NAME, state: STATE, detail: NOTE } }

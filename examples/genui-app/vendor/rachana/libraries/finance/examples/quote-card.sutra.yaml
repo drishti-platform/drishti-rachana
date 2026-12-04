@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: quote-card-example
+version: 1
+libraries: [finance@1]
+title: { id: "'Quote card'" }
+data:
+  q: { record: { LAST_PX: 101.4 } }
+panels:
+  - use: finance/quote-card@1
+    with: { last: "$.q.LAST_PX", title: Alder Ltd }

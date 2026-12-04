@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: pivot-table
+version: 1
+doc:
+  summary: A cross-tabulation of one measure by a row field and a column field, with totals and an optional heat scale.
+  description: >-
+    Name the three columns of your own rows - the field down the side, the field across the top and the measure - and
+    how to add the measure up. The rows may be at any grain; the pivot adds them up.
+  category: tables
+  tags: [pivot, cross-tab, heat]
+  use-when:
+    - "One measure is cross-tabulated by a field down the side and a field across the top, with totals."
+    - "The question asks for one measure as a heat map or grid across two fields, such as samples by genes."
+  avoid-when:
+    - "The grouping is a nested hierarchy: use core/drill-table."
+    - "The cells are scenario P&L: use finance/scenario-matrix."
+  data:
+    table: rows
+    in-words: "Rows at any grain with a row field, a column field and a numeric measure."
+    sample-row: { REGION: North, QUARTER: Q1, REVENUE: 100 }
+  aggregates:
+    - { function: choice, of: measure, in-words: "the parameter agg picks sum, avg, min, max or count of the measure per cell and in the totals" }
+  example: { use: core/pivot-table@1, with: { title: Revenue, rows: "$.sales", by: REGION, across: QUARTER, value: REVENUE, heat: true } }
+  see-also: [core/drill-table, finance/scenario-matrix, finance/sensitivity-heatmap]
+  keywords: [pivot, cross tab, matrix, totals, heat, heat map, heatmap, grid, by sample, by region]
+params:
+  rows:
+    type: table
+    required: true
+    doc: Rows at any grain; the three fields named below are read from them
+    columns:
+      key: { type: text, optional: true, doc: "A key column, when the rows have one" }
+  by:     { type: id, required: true, doc: The column of your rows whose values run down the side }
+  across: { type: id, required: true, doc: The column of your rows whose values run across the top }
+  value:  { type: id, required: true, doc: The numeric column that is added up }
+  agg:    { type: enum, options: [sum, avg, min, max, count], default: sum, doc: How the measure is added up }
+  fmt:    { type: format, default: amount0, doc: How the measure is written }
+  heat:   { type: boolean, default: false, doc: Whether cells are shaded by size }
+  totals: { type: boolean, default: true, doc: Whether row and column totals are shown }
+  title:  { type: text, default: Cross-tab, doc: The panel's title }
+panels:
+  - id: pivot
+    kind: pivot
+    title: arg.title
+    rows: arg.rows
+    by: "%{by}"
+    across: "%{across}"
+    value: "%{value}"
+    agg: "%{agg}"
+    fmt: "%{fmt}"
+    heat: arg.heat
+    totals: arg.totals

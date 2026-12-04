@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: health-board
+version: 1
+doc:
+  summary: The health of components at a glance - each with a state, worst first, and a line of detail.
+  description: >-
+    One row per component, sorted so that what is failing comes first. The state tones the row; a click names the
+    component. Use it as the head of an operations screen.
+  category: health
+  tags: [health, status, components]
+  use-when:
+    - "Many components are watched and the worst must show first."
+  avoid-when:
+    - "One record has a few states: use core/status-badges."
+    - "Things need a decision: use ops/problem-list."
+  data:
+    table: rows
+    in-words: "One row per component: its name, a state (ok, warn or bad) and optionally a line of detail."
+    sample-row: { component: Market data feed, state: warn, detail: 4 s behind }
+  example: { use: ops/health-board@1, with: { rows: { from: "$.parts", columns: { component: NAME, state: STATE, detail: NOTE } } } }
+  see-also: [ops/problem-list, core/status-badges]
+  keywords: [health, status, components, traffic-light]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per component
+    columns:
+      component: { type: text, doc: "The component" }
+      state: { type: text, doc: "ok, warn or bad" }
+      detail: { type: text, optional: true, doc: "A line of detail" }
+  title: { type: text, default: Health, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: open, payload: { component: text }, doc: A component was chosen }
+panels:
+  - id: board
+    kind: table
+    title: "${arg.title} (${size(arg.rows)})"
+    rows: "map(sort(arg.rows, if(@.state == 'bad', 0, if(@.state == 'warn', 1, 2))), {component: @.component, state: @.state, detail: @.detail})"
+    highlight: "@.state == 'bad'"
+    empty: arg.empty
+    columns:
+      - { label: Component, bind: "@.component" }
+      - { label: State, bind: "@.state" }
+      - { label: Detail, bind: "@.detail" }
+    emits: [ { name: open, on: row-click, payload: { component: "@.component" } } ]

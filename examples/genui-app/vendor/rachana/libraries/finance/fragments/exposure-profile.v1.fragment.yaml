@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: exposure-profile
+version: 1
+doc:
+  summary: Exposure through time - expected and potential future exposure by date, against a limit, with the peak called out.
+  description: >-
+    One row per future date with the expected exposure and, optionally, the potential future exposure. The peak is the
+    largest potential figure (or expected, when there is none). The figures arrive as data; nothing is simulated here.
+  category: counterparty
+  tags: [exposure, profile, limit]
+  use-when:
+    - Expected and potential future exposure through time is compared with a limit and its peak.
+  avoid-when:
+    - "Today's exposure build-up: use finance/addon-breakdown or finance/netting-summary."
+  data:
+    table: rows
+    in-words: "One row per future date: expected exposure and optionally potential future exposure."
+    sample-row: { date: "2026-11-20", expected: 4200000, potential: 9800000 }
+  aggregates:
+    - { function: max, of: rows.potential, in-words: "the peak exposure figure" }
+  example: { use: finance/exposure-profile@1, with: { rows: { from: "$.prof", columns: { date: DT, expected: EE } } } }
+  see-also: [finance/addon-breakdown, finance/netting-summary, finance/counterparty-card]
+  keywords: [pfe, epe, exposure, profile, ccr]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per date
+    columns:
+      date:      { type: date,   doc: The future date }
+      expected:  { type: number, doc: The expected exposure }
+      potential: { type: number, optional: true, doc: The potential future exposure }
+  limit: { type: number, optional: true, doc: A horizontal limit drawn across the profile }
+  title: { type: text, default: Exposure profile, doc: The panel's title }
+  fmt:   { type: format, default: amount0, doc: How the peak is written }
+emits:
+  - { name: point, payload: { date: date }, doc: A date of the profile was chosen }
+panels:
+  - id: peak
+    kind: metric
+    label: Peak exposure
+    value: "max(map(arg.rows, coalesce(@.potential, @.expected)))"
+    fmt: "%{fmt}"
+  - id: profile
+    kind: area
+    title: arg.title
+    rows: "map(sort(arg.rows, @.date), {date: @.date, expected: @.expected, potential: @.potential})"
+    x: date
+    series:
+      - { label: Expected, value: expected }
+      - { label: Potential, value: potential }
+    limit: arg.limit
+    limitLabel: Limit
+    emits: [ { name: point, on: point-click, payload: { date: "@.date" } } ]

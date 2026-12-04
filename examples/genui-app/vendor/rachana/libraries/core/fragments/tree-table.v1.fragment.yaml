@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: tree-table
+version: 1
+doc:
+  summary: A hierarchy given as rows with a parent column, shown as an expanding table with measures per node.
+  description: >-
+    One row per node with its id, its parent's id (empty at the root) and its name. Every other number column of the
+    rows is a measure, added up by a node no row names; shape the rows first (select the columns you want) to choose them.
+  category: tables
+  tags: [tree, hierarchy, table]
+  use-when:
+    - A hierarchy given as parent links is shown as an expanding table with measures per node.
+    - "An organisation chart, reporting lines or any parent and child structure is walked from the top down, one level opening under another: director, managers, team leads."
+  avoid-when:
+    - "The hierarchy comes from level columns: use core/drill-table."
+    - "The hierarchy carries a risk measure and its limits: use finance/risk-hierarchy-tree."
+  data:
+    table: rows
+    in-words: "One row per node: id, parent id (empty at the root), name and number columns as measures."
+    sample-row: { id: T-100245, parent: DESK-RATES, name: Rates Desk }
+  example: { use: core/tree-table@1, with: { title: Organisation, rows: { from: "$.units", columns: { id: UNIT, parent: PARENT_UNIT, name: UNIT_NAME } } } }
+  see-also: [core/drill-table, finance/risk-hierarchy-tree, finance/netting-set-tree]
+  keywords: [tree, hierarchy, parent, nested, expand, org chart, organisation, reporting lines, manager]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per node
+    columns:
+      id:     { type: text, doc: The node's id }
+      parent: { type: text, doc: The parent node's id; empty at the root }
+      name:   { type: text, doc: The node's name }
+  title:    { type: text, default: Hierarchy, doc: The panel's title }
+  open:     { type: integer, default: 1, min: 0, max: 8, doc: How many levels start open }
+  key:      { type: key, optional: true, doc: "A function key (F1 to F12) that scrolls to the tree; none when not given" }
+  code:     { type: text, optional: true, doc: "A short tag shown at the right of the panel's header, such as a mnemonic" }
+  when:     { type: boolean, optional: true, doc: "A condition: the tree is left out, with no empty box, where it is false" }
+  span:     { type: integer, min: 1, max: 12, optional: true, doc: "The width in grid columns (1 to 12) on a wide screen" }
+  phone:    { type: phone, optional: true, doc: "How the tree shows on a phone: a tier (must, glance, more, desk) or { tier, rows, columns, sort }" }
+  id:       { type: id, optional: true, panel-id: true, doc: "The panel's own id, exactly as written (not scoped to the use's as:), so function keys, events and links name it; when not given the id is <as>-tree" }
+panels:
+  - id: tree
+    kind: tree
+    title: arg.title
+    rows: arg.rows
+    node: id
+    parent: parent
+    label: name
+    mode: grid
+    open: arg.open
+    key: "%{key}"
+    code: arg.code
+    when: arg.when
+    span: arg.span
+    phone: "%{phone}"

@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: run-timeline
+version: 1
+doc:
+  summary: The steps of a run as a tree in time - each step under its parent, with its start, end and state.
+  description: >-
+    One row per step. A step names its parent; the steps are drawn as a tree, each with when it began and ended and a
+    state that tones it. Use it to see where a run spent its time and where it failed.
+  category: runs
+  tags: [run, steps, tree, time]
+  use-when:
+    - "The steps of one run are read as a tree with their times and states."
+  avoid-when:
+    - "Many runs are compared in a list: use ops/job-runs."
+    - "Steps depend on each other across time: use ops/plan-gantt."
+  data:
+    table: rows
+    in-words: "One row per step: its id, optionally its parent, a label, when it started, optionally when it ended, and a state word."
+    sample-row: { id: s2, parent: s1, label: Extract, start: "2026-01-14T22:00:00Z", end: "2026-01-14T22:40:00Z", status: ok }
+  example: { use: ops/run-timeline@1, with: { rows: { from: "$.steps", columns: { id: ID, parent: PARENT, label: NAME, start: BEGIN, end: FINISH, status: STATE } } } }
+  see-also: [ops/plan-gantt, ops/job-runs]
+  keywords: [steps, tree, spans, run, trace]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per step
+    columns:
+      id: { type: text, doc: "The step" }
+      parent: { type: text, optional: true, doc: "The step it belongs under; none for the top" }
+      label: { type: text, doc: "What it is called" }
+      start: { type: datetime, doc: "When it started (ISO 8601)" }
+      end: { type: datetime, optional: true, doc: "When it ended (ISO 8601); none while it runs" }
+      status: { type: text, optional: true, doc: "ok, running, failed or waiting" }
+  title: { type: text, default: Run, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+panels:
+  - id: steps
+    kind: spans
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, parent: @.parent, label: @.label, start: @.start, end: @.end, status: @.status})"
+    rowKey: id
+    parent: parent
+    label: label
+    start: start
+    end: end
+    status: status
+    mode: tree
+    tones: { ok: ok, running: accent, failed: bad, waiting: muted }
+    empty: arg.empty

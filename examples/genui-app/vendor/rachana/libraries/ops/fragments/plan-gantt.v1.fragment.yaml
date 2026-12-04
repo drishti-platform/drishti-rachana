@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: plan-gantt
+version: 1
+doc:
+  summary: A plan as a Gantt chart - tasks against time, each after the task it waits for.
+  description: >-
+    One row per task with its start and end and, when it has one, the task it follows. The tasks are drawn as bars against
+    time; a state tones each bar. Use it to read a schedule and its critical chain.
+  category: runs
+  tags: [plan, gantt, schedule]
+  use-when:
+    - "Tasks with start, end and dependencies are read against time."
+  avoid-when:
+    - "The steps of one run form a tree: use ops/run-timeline."
+    - "Only the list matters: use ops/job-runs."
+  data:
+    table: rows
+    in-words: "One row per task: its id, a label, start and end, optionally the task it follows and a state word."
+    sample-row: { id: t2, label: Build, start: "2026-02-02", end: "2026-02-06", after: t1, status: running }
+  example: { use: ops/plan-gantt@1, with: { rows: { from: "$.tasks", columns: { id: ID, label: NAME, start: BEGIN, end: FINISH, after: AFTER, status: STATE } } } }
+  see-also: [ops/run-timeline, ops/task-board]
+  keywords: [gantt, plan, schedule, dependency, critical]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per task
+    columns:
+      id: { type: text, doc: "The task" }
+      label: { type: text, doc: "What it is called" }
+      start: { type: datetime, doc: "When it starts (ISO 8601 date or time)" }
+      end: { type: datetime, doc: "When it ends" }
+      after: { type: text, optional: true, doc: "The task it follows" }
+      status: { type: text, optional: true, doc: "ok, running, failed or waiting" }
+  title: { type: text, default: Plan, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+panels:
+  - id: plan
+    kind: spans
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, label: @.label, start: @.start, end: @.end, after: @.after, status: @.status})"
+    rowKey: id
+    label: label
+    start: start
+    end: end
+    after: after
+    status: status
+    mode: gantt
+    tones: { ok: ok, running: accent, failed: bad, waiting: muted }
+    empty: arg.empty

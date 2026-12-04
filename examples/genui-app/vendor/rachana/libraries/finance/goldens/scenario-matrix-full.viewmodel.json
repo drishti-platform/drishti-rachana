@@ -1,0 +1,1 @@
+{"contract":"1.0","keys":[],"panels":[{"area":"main","empty":true,"error":"this host has no pivot engine for pivot panels","id":"matrix","inferred":false,"kind":"pivot","title":"Stress by desk","wire":{"emits":[{"name":"cell","on":"point-click"}]}}],"strip":[],"title":{"id":"Scenario matrix (full)","pill":null,"with":null}}

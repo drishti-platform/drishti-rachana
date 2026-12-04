@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: measure-table
+version: 1
+doc:
+  summary: A list as a table - a name and two measures, the first totalled, the second toned by sign.
+  description: >-
+    The simplest comparison table: one row per name, a measure and an optional change beside it. The second measure is
+    left out when the table has no such column.
+  category: tables
+  tags: [table, measure, change]
+  use-when:
+    - A short list of names with one measure and an optional signed change is compared.
+    - The question asks what changed since yesterday, by name.
+  avoid-when:
+    - "More than two measures are needed: use core/data-table."
+    - "The measure is ranked visually: use core/ranked-bars."
+  data:
+    table: rows
+    in-words: One row per name with a first measure and optionally a second (a change).
+    sample-row: { name: Rates Desk, first: 1250000, second: -42000 }
+  example: { use: core/measure-table@1, with: { title: By region, rows: { from: "$.by_region", columns: { name: REGION, first: REVENUE, second: GROWTH } }, name-label: Region, first-label: Revenue, second-label: Growth, second-fmt: pct2 } }
+  see-also: [core/data-table, core/ranked-bars]
+  keywords: [table, measure, change, changed, since yesterday, difference, movement, versus, comparison, simple]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per name
+    columns:
+      name:   { type: text,   doc: The row's name }
+      first:  { type: number, doc: The main measure }
+      second: { type: number, optional: true, doc: "A second measure, such as the change" }
+  title:        { type: text, default: Measures, doc: The panel's title }
+  name-label:   { type: text, default: Name, doc: Heading of the name column }
+  first-label:  { type: text, default: Value, doc: Heading of the first measure }
+  first-fmt:    { type: format, default: amount0, doc: How the first measure is written }
+  second-label: { type: text, default: Change, doc: Heading of the second measure }
+  second-fmt:   { type: format, default: signed2, doc: How the second measure is written }
+panels:
+  - id: table
+    kind: table
+    title: arg.title
+    rows: arg.rows
+    columns:
+      - { label: arg.name-label, bind: "@.name" }
+      - { label: arg.first-label, bind: "@.first", fmt: "%{first-fmt}", total: true }
+      - { label: arg.second-label, bind: "@.second", fmt: "%{second-fmt}", tone: sign }

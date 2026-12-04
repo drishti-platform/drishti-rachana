@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: version-diff
+version: 1
+doc:
+  summary: Rows added, removed and changed between two versions of a keyed table.
+  description: >-
+    Give the two versions, the key that identifies a row and the columns to show. Three tables follow: the rows only
+    in the new version, the rows only in the old one, and the rows whose key is in both but whose values differ (the
+    new values are shown).
+  category: history
+  tags: [diff, versions, compare]
+  use-when:
+    - "Two versions of a keyed table are compared: rows added, removed and changed."
+    - "A draft is compared against the approved text, line by line, when each clause or line is a row with a key."
+  avoid-when:
+    - "Two single records are compared: use core/compare-ab."
+    - "The edit history is wanted: use core/audit-trail."
+  data:
+    table: before
+    in-words: "Two tables with the same key column: the old version and the new one."
+    sample-row: { key: K-001, LIMIT_USD: 25000000, OWNER: Market Risk }
+  example: { use: core/version-diff@1, with: { title: Limits, before: { from: "$.limits_yesterday", columns: { key: LIMIT_ID } }, after: { from: "$.limits_today", columns: { key: LIMIT_ID } }, columns: [{ label: Limit, bind: "@.LIMIT_ID" }, { label: Desk, bind: "@.DESK" }, { label: Amount, bind: "@.LIMIT_USD", fmt: amount0 }] } }
+  see-also: [core/compare-ab, core/audit-trail]
+  keywords: [diff, what changed, versions, added, removed, compare text, line by line, draft, approved, policy, clauses]
+params:
+  before:
+    type: table
+    required: true
+    doc: The old version
+    max-rows: 20000
+    columns:
+      key: { type: text, doc: The column that identifies a row }
+  after:
+    type: table
+    required: true
+    doc: The new version, with the same columns
+    max-rows: 20000
+    columns:
+      key: { type: text, doc: The column that identifies a row }
+  columns: { type: columns, required: true, doc: "The columns to show: a list of { label, bind: \"@.field\", fmt }" }
+  title:   { type: text, default: Changes, doc: The title of the three tables }
+panels:
+  - id: added
+    kind: table
+    title: "${arg.title} - added"
+    rows: "arg.after[?!(@.key in arg.before[*].key)]"
+    empty: Nothing added
+    columns: "%{columns}"
+  - id: removed
+    kind: table
+    title: "${arg.title} - removed"
+    rows: "arg.before[?!(@.key in arg.after[*].key)]"
+    empty: Nothing removed
+    columns: "%{columns}"
+  - id: changed
+    kind: table
+    title: "${arg.title} - changed"
+    rows: "intersect(difference(arg.after, arg.before), arg.after[?@.key in arg.before[*].key])"
+    empty: Nothing changed
+    columns: "%{columns}"

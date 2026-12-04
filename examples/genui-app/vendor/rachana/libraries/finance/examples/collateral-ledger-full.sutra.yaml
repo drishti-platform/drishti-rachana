@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: collateral-ledger-full-example
+version: 1
+libraries: [finance@1]
+title: { id: "'Collateral ledger (full)'" }
+data:
+  coll:
+    rows:
+      - { ASSET: Government bond A, SIDE: Held, NOMINAL: 5000000, CCY: USD, HC: 0.02, VAL: 4900000 }
+      - { ASSET: Corporate bond B, SIDE: Held, NOMINAL: 2000000, CCY: USD, HC: 0.08, VAL: 1840000 }
+      - { ASSET: Cash, SIDE: Posted, NOMINAL: 1200000, CCY: USD, HC: 0.0, VAL: 1200000 }
+panels:
+  - use: finance/collateral-ledger@1
+    with:
+      title: Collateral with Birch Bank
+      rows: { from: $.coll, columns: { asset: ASSET, direction: SIDE, nominal: NOMINAL, currency: CCY, haircut: HC, value: VAL } }

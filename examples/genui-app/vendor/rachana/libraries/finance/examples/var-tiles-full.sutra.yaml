@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: var-tiles-full-example
+version: 1
+libraries: [finance@1]
+title: { id: "'Var tiles (full)'" }
+data:
+  risk: { record: { VAR_99: 1850000, ES_975: 2310000, VAR_PREV: 1790000, VAR_LIMIT: 2500000 } }
+panels:
+  - use: finance/var-tiles@1
+    with:
+      var: "$.risk.VAR_99"
+      es: "$.risk.ES_975"
+      previous-var: "$.risk.VAR_PREV"
+      limit: "$.risk.VAR_LIMIT"

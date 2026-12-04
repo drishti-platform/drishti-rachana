@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: risk-hierarchy-tree-example
+version: 1
+libraries: [finance@1]
+title: { id: "'Risk hierarchy tree'" }
+data:
+  nodes:
+    rows:
+      - { NODE: FIRM, PARENT_NODE: "", NODE_NAME: Firm, MEASURE: 3200000 }
+      - { NODE: MKT, PARENT_NODE: FIRM, NODE_NAME: Markets, MEASURE: 2400000 }
+      - { NODE: RATES, PARENT_NODE: MKT, NODE_NAME: Rates desk, MEASURE: 1500000 }
+panels:
+  - use: finance/risk-hierarchy-tree@1
+    with:
+      rows: { from: $.nodes, columns: { id: NODE, parent: PARENT_NODE, name: NODE_NAME, value: MEASURE } }

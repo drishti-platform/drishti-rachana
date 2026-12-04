@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: field-list
+version: 1
+doc:
+  summary: The facts of one record as label and value.
+  description: >-
+    The plain facts panel. Give the record and the fields to show: each is a label and the expression over the record
+    (@.name) that gives its value, with an optional format.
+  category: records
+  tags: [record, facts, kv]
+  use-when:
+    - The facts of one record are shown as label and value pairs.
+  avoid-when:
+    - "The record needs a heading card with status: use core/record-card."
+    - "Many records are listed: use core/data-table."
+  data:
+    table: record
+    in-words: "One record and the fields to show, each an expression over the record."
+    sample-row: { NAME: Northwind Bank, RATING: A, COUNTRY: GB, LIMIT_USD: 25000000 }
+  example: { use: core/field-list@1, with: { title: Customer, record: "$.customer", fields: [{ label: Name, bind: "@.NAME" }, { label: Segment, bind: "@.SEGMENT" }, { label: Limit, bind: "@.LIMIT_USD", fmt: amount0 }] } }
+  see-also: [core/record-card, core/status-badges]
+  keywords: [record, details, facts, properties, key value]
+params:
+  record: { type: "record{}", required: true, doc: The record whose facts are shown }
+  fields: { type: columns, required: true, doc: "The facts: a list of { label, bind: \"@.field\", fmt }" }
+  title:  { type: text, default: Facts, doc: The panel's title }
+panels:
+  - id: facts
+    title: arg.title
+    kind: kv
+    rows: arg.record
+    columns: "%{fields}"

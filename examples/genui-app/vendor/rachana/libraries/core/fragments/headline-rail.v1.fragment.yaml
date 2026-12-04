@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: headline-rail
+version: 1
+doc:
+  summary: "A narrow list of the latest headlines for the side of a screen: date, headline and source, no search."
+  description: >-
+    The compact form of core/headline-list for a rail: newest first, a handful of rows, the date without the clock
+    time. A click raises an event with the link, for the screen to open as it sees fit. Use core/headline-list for
+    a full panel with search.
+  category: tables
+  tags: [news, headlines, rail]
+  use-when:
+    - "A handful of the newest headlines sit in a narrow column beside the main content."
+  avoid-when:
+    - "The headlines are the main content with search and a long list: use core/headline-list."
+    - "The items are events of one subject with statuses: use core/event-timeline."
+  data:
+    table: rows
+    in-words: "One row per item: a date and time, a headline, optionally a source and a link."
+    sample-row: { date: "2026-11-20 09:30", headline: Central bank holds rates, source: Wire, link: "https://example.org/item/1" }
+  example: { use: core/headline-rail@1, with: { title: News, rows: { from: "$.news", columns: { date: AT, headline: TITLE, source: PUBLISHER, link: URL } } } }
+  see-also: [core/headline-list, core/event-timeline]
+  keywords: [news, headlines, rail, feed, announcements]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    doc: One row per item
+    columns:
+      date:     { type: datetime, doc: When the item was published }
+      headline: { type: text, doc: The headline }
+      source:   { type: text, optional: true, doc: Who published it }
+      link:     { type: text, optional: true, doc: Where it can be read }
+  title:    { type: text, default: Headlines, doc: The rail's title }
+  limit:    { type: integer, default: 8, min: 1, max: 30, doc: The most items shown }
+  date-fmt: { type: format, default: date, doc: How the date is written }
+emits:
+  - { name: open, payload: { link: text }, doc: An item was chosen }
+panels:
+  - id: rail
+    kind: table
+    title: arg.title
+    rows: "sort(arg.rows, @.date, true)"
+    limit: arg.limit
+    columns:
+      - { label: Date, bind: "@.date", fmt: "%{date-fmt}" }
+      - { label: Headline, bind: "@.headline" }
+      - { label: Source, bind: "@.source" }
+    emits: [ { name: open, on: row-click, payload: { link: "@.link" } } ]

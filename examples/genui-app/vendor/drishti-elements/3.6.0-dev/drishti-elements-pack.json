@@ -1,0 +1,1208 @@
+{
+  "elements": "3.6.0-dev",
+  "libraries": {
+    "drishti-core": "3.6.0-dev",
+    "drishti-inputs": "3.6.0-dev",
+    "drishti-chart": "3.6.0-dev",
+    "drishti-grid": "3.6.0-dev",
+    "drishti-tree": "3.6.0-dev",
+    "drishti-designer": "3.6.0-dev",
+    "drishti-data": "3.6.0-dev",
+    "drishti-graph": "3.6.0-dev",
+    "drishti-events": "3.6.0-dev",
+    "drishti-views": "3.6.0-dev"
+  },
+  "requested": [
+    "all"
+  ],
+  "theme": "all",
+  "engines": [
+    "vendor/echarts/echarts.min.js"
+  ],
+  "files": {
+    "data/formats.yaml": {
+      "bytes": 1759,
+      "integrity": "sha384-FVVMnL8eKQCBcdYL2nX1SNERkyiJA8HOOSWVwwD72iJll8TIhjihhxPsnqgSaSO3"
+    },
+    "data/world-regions.yaml": {
+      "bytes": 4304,
+      "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
+    },
+    "drishti-elements.css": {
+      "bytes": 251935,
+      "integrity": "sha384-rEzWJPIu1K3YWYR+4ktaqmSftpFqWESogjvJiLF7Li/7hW1AqKTlN2jx1LYotfuj"
+    },
+    "drishti-elements.js": {
+      "bytes": 3632113,
+      "integrity": "sha384-XjsTm+U/WSYXt/+gUpV6TIfzEjqtotR54lT3JaISx+JOvoXjYalKu8cnsytX62KL"
+    },
+    "elements/drishti-chart/drishti_chart-geohelper.js": {
+      "bytes": 13597,
+      "integrity": "sha384-lHpLrPFkNxu18QwvzGyry/hB1U6yI1IPpGd9tzb5ZHkqSzwNCabENAPKbeIoIggc"
+    },
+    "elements/drishti-chart/drishti_chart-report.js": {
+      "bytes": 66642,
+      "integrity": "sha384-0u/Tg0v+B+GC7dOsfzY7SUvIulf72FDZDbQyYcMSqhBpScs2cmzv3rnz9X8rrgL4"
+    },
+    "elements/drishti-core/drishti_core.js": {
+      "bytes": 237780,
+      "integrity": "sha384-Srbb2U+XkQK9vWiBSLcYec9gKKbooIyT7O7uILoVTFsm+38qf/lvhCQ9BGmERAQo"
+    },
+    "elements/drishti-core/src/drishti_base.js": {
+      "bytes": 4553,
+      "integrity": "sha384-ZEt6Fjzev5e7apIP6l6nOcnMk6CNIxvzBBKnftHcVSMmpWp59Y64D1N/+EGEbrvF"
+    },
+    "elements/drishti-core/src/drishti_index.js": {
+      "bytes": 5801,
+      "integrity": "sha384-FoQSuEbpIsvjlpinEanmqtXVj2XVwUd0+EUjvviU42o5d60QVEPk2hJFh+hDHy8A"
+    },
+    "elements/drishti-core/src/drishti_keys.js": {
+      "bytes": 15377,
+      "integrity": "sha384-C31rWiKk0P4Iv2rUMxwWAPjoN76vuMsiuRuo2wO8WhfYxeGz3TqKB0S9oLHT4EdJ"
+    },
+    "elements/drishti-core/src/drishti_loader.js": {
+      "bytes": 13476,
+      "integrity": "sha384-lHSTxqUUddotPYa1DCNrFVzXDstNreD675E693B6E9pAS8xEFjJRmYx7aWEYUr2W"
+    },
+    "elements/drishti-core/src/drishti_manifest.js": {
+      "bytes": 11662,
+      "integrity": "sha384-zgqAG3/cDKmPTntqKEg8VaHowqJwPxNsZJsGayhunU8l+KoVxdDywN08hPBbIPEi"
+    },
+    "elements/drishti-core/src/drishti_resize.js": {
+      "bytes": 21459,
+      "integrity": "sha384-mCig3VWgzaGv7MZKKmVKyW83iyWiDYLDcgieHD5xdLXK292OuacWWhKZR5tRM9+g"
+    },
+    "elements/drishti-core/src/drishti_util.js": {
+      "bytes": 2386,
+      "integrity": "sha384-kWfujDf56wdUzV3X3MbFuqcVAjxsh88iMdEQRwFbKV6auc5DU/7P/usM45tcPSvV"
+    },
+    "elements/drishti-data/drishti_data-worker.js": {
+      "bytes": 2625,
+      "integrity": "sha384-1TAaW8eGiswEtsAl4klQysFbisPWQaxEJwpPaxuztg1umbmyFk4hpmZLI+TjgRlt"
+    },
+    "elements/drishti-data/src/drishti_arrow.js": {
+      "bytes": 17445,
+      "integrity": "sha384-EzKicZ9p1sLtduhn7UBDgkzI50rpupD/wNkYxhANUO0CW9eCMh7YXW3QZ0iAEQG6"
+    },
+    "elements/drishti-data/src/drishti_data-compute.js": {
+      "bytes": 1814,
+      "integrity": "sha384-15wJdJuCRd1yzjfA+KIwTq9UcryxQoHAGjvHO2OIW2c+3CeI5zO0F8xCQwxyn0gD"
+    },
+    "elements/drishti-events/drishti_events-inspector.js": {
+      "bytes": 17457,
+      "integrity": "sha384-DoRimMMfiryDj9YfQo5fPrLCivK7GWvJMRDc1VLxivfG83qDrpsGUZNYhveYF6eg"
+    },
+    "elements/drishti-events/drishti_events-mock.js": {
+      "bytes": 22221,
+      "integrity": "sha384-UcKisR89aAU1ZNz4GSQYRo42URSywq2kTTzlCuaZHafsYoTueXFNHwbBZq0izy+d"
+    },
+    "elements/drishti-events/drishti_events-worker.js": {
+      "bytes": 2433,
+      "integrity": "sha384-4/cS3J28wuYeuAm36LpIPsCabtilFI7zxAjqiCVdhXdPUTZVJKkiLlRDXZSqbf1O"
+    },
+    "elements/drishti-events/drishti_events.js": {
+      "bytes": 198764,
+      "integrity": "sha384-wq5abrDaJjEss+q7Bl3IYku/52klWfy8ebU2WLDYMzNyY2UmMdBQ+SNjtvTLKDQT"
+    },
+    "elements/drishti-graph/drishti_graph-layout-worker.js": {
+      "bytes": 1322,
+      "integrity": "sha384-DzkO3OlzfvUb0wzlhKb/sY/ypUpSiEa4Epza4dvZYW4rSGVdkFvB/Ia9b9Wm+DFC"
+    },
+    "elements/drishti-graph/src/drishti_graph-algo.js": {
+      "bytes": 8825,
+      "integrity": "sha384-F8s92h4F6JKb6f1fgqrl4MBvyRZB+8BAR7vN9N7LRwe0cYgNCf5JOv8Q5A0LjF83"
+    },
+    "elements/drishti-graph/src/drishti_graph-force.js": {
+      "bytes": 9166,
+      "integrity": "sha384-y/uRjT/8aHewcFSJvWBtTyg6RyhmsMBSsgzHQbQiHeG4DP3OIec7P60aA6umefv2"
+    },
+    "elements/drishti-graph/src/drishti_graph-layout-solve.js": {
+      "bytes": 7793,
+      "integrity": "sha384-8dh5ZuT4waG+5ELb6UYyEmjL1N7Oir068aGE2/A5FvxWNNpvn1q2kMehus5LljYu"
+    },
+    "elements/drishti-graph/src/drishti_graph-layout.js": {
+      "bytes": 10866,
+      "integrity": "sha384-faiqM61DTQ4N5NY6D9maavT52k2HUK/adCbbeN9jhzxqVEmOu9D8OH+Sea8bwWHl"
+    },
+    "elements/drishti-inputs/drishti_inputs-approval.js": {
+      "bytes": 25362,
+      "integrity": "sha384-v6mvR/qbwszcUphF2nLOEH3ErFbfIGCI5Og75V0z5MdQN49vuY+YS5+E77AjNJx8"
+    },
+    "elements/drishti-tree/drishti_tree-sequence.js": {
+      "bytes": 41075,
+      "integrity": "sha384-nSyp2EDHmpYlfvs/kjf3mNWBfl360EY7SJKm+53vXfqsDi2qV4wTjCxiFaz3JMco"
+    },
+    "elements/drishti-views/drishti_views-board.js": {
+      "bytes": 26998,
+      "integrity": "sha384-vKUxaM4gmNSEanDtxRPFQBDifhrk8qik/L+G3ysC9eoJ/DosTOfGPWWzYzTnOQEg"
+    },
+    "elements/drishti-views/drishti_views-makers.js": {
+      "bytes": 57690,
+      "integrity": "sha384-sW0iHgUk1OY9e/yNDuPIcKrkXAcKRTFmurlgW0WVFzEF3djZEw95tYk4xA4YEoRi"
+    },
+    "elements/drishti-views/drishti_views-threads.js": {
+      "bytes": 29285,
+      "integrity": "sha384-1fqVNtnLAWAAvb+My+N9YppaSP2TWWC7qOO9g92CRv7sAvPayndjdP7LBFlozJ55"
+    },
+    "fixtures/fire_cases.json": {
+      "bytes": 90742,
+      "integrity": "sha384-BkPgxb3b+2nDfP2NOTpVHX4mveU3nHhLk6JPEjS/QLzy+UVet80CVJZTQlYoaKWM"
+    },
+    "vendor/apache-arrow/21.1.0/Arrow.es2015.min.js": {
+      "bytes": 178919,
+      "integrity": "sha384-/sB+7Bqllo41XprnaOUUav3D0S0nIpNlDHZPzhrgyGQYOz7LfbqdMgqRsgLwSPrb"
+    },
+    "vendor/apache-arrow/21.1.0/LICENSE": {
+      "bytes": 11358,
+      "integrity": "sha384-II9e1ieUDl5AxyiVq3/FflTua1Sr0kMJ25e6imG7rXg7SiAsA2VemsvEqVsLqM7/"
+    },
+    "vendor/apache-arrow/21.1.0/NOTICE": {
+      "bytes": 177,
+      "integrity": "sha384-RRrMx1X8P5O096UvtXwbg49XTaNhOqZetzzIeqXQmjRXHG6XkBDqaBnVg5DjYP/c"
+    },
+    "vendor/codemirror/LICENSE": {
+      "bytes": 1113,
+      "integrity": "sha384-z3Gj3i+PbcFqfwbydY1COdh4zqvLx2i/VAkUe4dXpfq5PcTWv4vQ6P22s3RpAGes"
+    },
+    "vendor/codemirror/codemirror.css": {
+      "bytes": 8720,
+      "integrity": "sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD"
+    },
+    "vendor/codemirror/codemirror.js": {
+      "bytes": 402008,
+      "integrity": "sha384-ICh4tcjRYngrTf3XWqnOncKoVxLkKTgIEh8q4FWWD4EeVI8zn3yUAZF4tVO9Jwso"
+    },
+    "vendor/codemirror/mode/python/python.js": {
+      "bytes": 14984,
+      "integrity": "sha384-HcVkwdWB4VAA451RvHXtgHgKx0HvmXKY5p1sOBHIK1IpkZJ4CnOzGULahXqEzcGX"
+    },
+    "vendor/echarts-gl/LICENSE": {
+      "bytes": 1510,
+      "integrity": "sha384-9GmrtEdzoOOL/Non6CIgKTL+kEXuXEdOHRdgyLcSSNPCFAHTwR/BcREaRW/A5hjj"
+    },
+    "vendor/echarts-gl/PATCHED.md": {
+      "bytes": 686,
+      "integrity": "sha384-vXAjv5mQjeGWYpZsmWgY2/xD4XcFrHr3MZIpsuU3aIiu+MS3rgkWgHrGdxdy3Ai/"
+    },
+    "vendor/echarts-gl/echarts-gl.min.js": {
+      "bytes": 640191,
+      "integrity": "sha384-NrvcoDCI6RdueP8vvkSqLKmsyczYlzVvUD3f1IdR3n3ZuP8/oZDQZc1TkFTPaxzf"
+    },
+    "vendor/echarts/maps/regions/ABW.json": {
+      "bytes": 669,
+      "integrity": "sha384-X3Um2fTC84wcnpGoRZvcIFP0y2lWLhd+x0bmbMkNa/gzPCHlnY/CsbV8UINWVCON"
+    },
+    "vendor/echarts/maps/regions/AFG.json": {
+      "bytes": 59589,
+      "integrity": "sha384-iR1qDuirIlqaoqeHdoK8P68Gev+3hO6LLl2xD/9FnTVEsecPu+qge8dCrGT7Z5e3"
+    },
+    "vendor/echarts/maps/regions/AGO.json": {
+      "bytes": 48575,
+      "integrity": "sha384-WWtim4muGUaP4nfDH2mmqfFteWji2urJmV+PDDuU6NI2YDhzdSAQywTGoYJGHnum"
+    },
+    "vendor/echarts/maps/regions/AIA.json": {
+      "bytes": 5095,
+      "integrity": "sha384-4usUE37RPABdnSFjEYLs/4E7NmGZyLG08Wj4wTxqFJwyxRsk0hHmPZkOg6JI4SVW"
+    },
+    "vendor/echarts/maps/regions/ALB.json": {
+      "bytes": 27805,
+      "integrity": "sha384-O5zThmgKLzLgkbDO9ApKGjicau0bHUpzX8HcJ9Pwzd9sO/EKzWBlwLqEDwfaFDqi"
+    },
+    "vendor/echarts/maps/regions/ALD.json": {
+      "bytes": 6663,
+      "integrity": "sha384-k/psIhS1LGPWFT6DH/wJQoI976AH4dyZzVQhjVBOsmHmpnHhp2HoEZqHS2BySP6J"
+    },
+    "vendor/echarts/maps/regions/AND.json": {
+      "bytes": 3758,
+      "integrity": "sha384-scBG33OjNgv9QGPk8Mb3Wd1BumMCuXhfM2MhNqHMGv0pOJETwvkuCeHjjWpEJClo"
+    },
+    "vendor/echarts/maps/regions/ARE.json": {
+      "bytes": 18308,
+      "integrity": "sha384-oUzkqaC/bl1F3jmCCEu7IQElzMuX9gyVx2dY/Ooz8mZf7wjOcigY+JR3pAnPBle1"
+    },
+    "vendor/echarts/maps/regions/ARG.json": {
+      "bytes": 49068,
+      "integrity": "sha384-sYJ9BAsI4gKWq1emkWKhKkWuSbTlrBXfBMloTIJV68kcRfSptVh/paad/qqZ/vmR"
+    },
+    "vendor/echarts/maps/regions/ARM.json": {
+      "bytes": 19698,
+      "integrity": "sha384-M6jX8RgUbG49hLeKSzMWC7Iezx03usJkxRZAH1LOqKlGZ5DodXtYvrgf+lWr7M7g"
+    },
+    "vendor/echarts/maps/regions/ASM.json": {
+      "bytes": 1898,
+      "integrity": "sha384-IfHqDIWG1ENUYNSWQG+Q+vfoe5I46H5OjMPRFYWwuR2hax/gkqUB6aptZUHNaiXb"
+    },
+    "vendor/echarts/maps/regions/ATA.json": {
+      "bytes": 23032,
+      "integrity": "sha384-VBccdIpTYmVqQBE+t0ae95JxX1qBDhVHFtfdBsPoyrBqLGZ/zAzW4SR610rf7eiW"
+    },
+    "vendor/echarts/maps/regions/ATC.json": {
+      "bytes": 348,
+      "integrity": "sha384-glkiCkyu8x3StwekPnCtv90izetWUKz+DO7QQOy82X6UX6xI6F6gp6XQABnR/ac0"
+    },
+    "vendor/echarts/maps/regions/ATF.json": {
+      "bytes": 4611,
+      "integrity": "sha384-R7S/WmTrFl3wzHawuxv/hwIYyDEbhegni/lnFPxBA5TjS0clzMsd1EXjO8joq5j6"
+    },
+    "vendor/echarts/maps/regions/ATG.json": {
+      "bytes": 4105,
+      "integrity": "sha384-ZAa1rjlt5GvSwVpW3mghDkgT5rTbhi3ZilNjwHoD3jonfqHsr8ItemlsFveH1WwZ"
+    },
+    "vendor/echarts/maps/regions/AUS.json": {
+      "bytes": 59508,
+      "integrity": "sha384-k04fiD1Gpe7sYk4ZLkXptpdk9JWOAvVXv+FfH7GCejSJCbD5xOgxiP7DBwqyXujk"
+    },
+    "vendor/echarts/maps/regions/AUT.json": {
+      "bytes": 22993,
+      "integrity": "sha384-p9OoTjbYWgXcKNVPUlpp4dJs4iDoC7f1XMgWNzH1ZAIQ3a7OxzPxY8xtZmn1hQbk"
+    },
+    "vendor/echarts/maps/regions/AZE.json": {
+      "bytes": 60493,
+      "integrity": "sha384-R5gt5FIvnIiZFcSpBP0HzRXoFbmG1a5YnR/+010yzFP/Jq0jUqCDC+Ur/g/TEFYH"
+    },
+    "vendor/echarts/maps/regions/BDI.json": {
+      "bytes": 19759,
+      "integrity": "sha384-yyv8JttAMF4a+tRIwHSHfvLzYlqrAsfg9lybOHnjjzkW1f/f3MCHv69nrYRQADdC"
+    },
+    "vendor/echarts/maps/regions/BEL.json": {
+      "bytes": 24762,
+      "integrity": "sha384-Lwl2pVk2D+1QH1VB52OeygYgOoUEE+lOHvJvFZCE2/KlHUSAJf/BnoEH78rtzrl2"
+    },
+    "vendor/echarts/maps/regions/BEN.json": {
+      "bytes": 12958,
+      "integrity": "sha384-KyZb5VGnx1touZJb5iAzB7fgXKOtbFwlrbPfaHHzvkJNVxkDuhGcAbJaKQgsGxTx"
+    },
+    "vendor/echarts/maps/regions/BFA.json": {
+      "bytes": 64372,
+      "integrity": "sha384-gNff4ynpHtqCWf232/DtioTdX8TKcyp7p9TLWDOPvt8xS1+EXN06mXZdN1H1z4VQ"
+    },
+    "vendor/echarts/maps/regions/BGD.json": {
+      "bytes": 36518,
+      "integrity": "sha384-1feQvmeQqKtFkg4wA65Ob/zQkZXKgqcxjK5BEROiZq+e/ek+U8x4wEMHbR1CKQTB"
+    },
+    "vendor/echarts/maps/regions/BGR.json": {
+      "bytes": 46750,
+      "integrity": "sha384-0SM4msuW7XfO7B+hLspj6oyclqya4Tp4cq6Xt8EPMg9switKFyVh/gmT51dgVqmQ"
+    },
+    "vendor/echarts/maps/regions/BHR.json": {
+      "bytes": 3428,
+      "integrity": "sha384-wvDk1QwUpsCmaFlrm4ILK4rUpzuvs1G8WZDDZBMNos2zcuoYoDG+wDP0wh7Frcwt"
+    },
+    "vendor/echarts/maps/regions/BHS.json": {
+      "bytes": 23370,
+      "integrity": "sha384-1Tg1mKer69ckp74+tdHlDoly/XnhGJWdhiUFsx2WLhXMwufwW3xfgFDXiOWm0ni8"
+    },
+    "vendor/echarts/maps/regions/BIH.json": {
+      "bytes": 26410,
+      "integrity": "sha384-MiEQ+Mmsj91xzhah1X1L16w1uMNWpnmsj91bQl6IcNJ+XdVn9Y5U7/uINrU/BZ1V"
+    },
+    "vendor/echarts/maps/regions/BLM.json": {
+      "bytes": 430,
+      "integrity": "sha384-xPxAWV8cfgTjG1wwJaVSaClm+tGt6RIzDSlFg8P33nbA1nE7/HCZldZs5M/Akmqe"
+    },
+    "vendor/echarts/maps/regions/BLR.json": {
+      "bytes": 34623,
+      "integrity": "sha384-TrSZ98da/VDYrc5dS+Mbw9duU28PFo9Np4SuOtdQjjlXxwEwn5gUFEWutkJ4oQy9"
+    },
+    "vendor/echarts/maps/regions/BLZ.json": {
+      "bytes": 12998,
+      "integrity": "sha384-x0ioDlzqxrRPZzu4Tm6otVGq194p7A9WyelBiFLUg1xNycnxHVFL1hY3sxcFCXLm"
+    },
+    "vendor/echarts/maps/regions/BMU.json": {
+      "bytes": 4183,
+      "integrity": "sha384-ZI/CZUIZ7Dxx/r8/aFf8DTLKD9s0XfSk3ksFATmGTBLzxvGindiqY7Ggm+/a3w8j"
+    },
+    "vendor/echarts/maps/regions/BOL.json": {
+      "bytes": 32782,
+      "integrity": "sha384-TPum584pEKJu6HgAQlrai9KdfBdJI/ogUQuVk6K+fYWExleyFanWSMOz/rWS5P9r"
+    },
+    "vendor/echarts/maps/regions/BRA.json": {
+      "bytes": 101977,
+      "integrity": "sha384-ml4PQBnKoXDKrHt75sPqk2/pJ+h2lBCzEmSceOcPvVC4gzQVpSQiSYZ/ThwS0H8e"
+    },
+    "vendor/echarts/maps/regions/BRB.json": {
+      "bytes": 5745,
+      "integrity": "sha384-BeKoSY0K4v3b4zVHqux4Yglq10dpGfJOvQq3D3UffMH4mHh44f/rwlAZl/pYI++A"
+    },
+    "vendor/echarts/maps/regions/BRN.json": {
+      "bytes": 3904,
+      "integrity": "sha384-jQBfJcVKehp+upqWBzLEXFA3RKZEv+Zhcs2X5zYq3u2rV97NgXxVkOFGq/pa3jey"
+    },
+    "vendor/echarts/maps/regions/BTN.json": {
+      "bytes": 30751,
+      "integrity": "sha384-3y9a5y14TXS1R35f4xS5LHHJyyZC2+rQZy6Cx2roc0iLeIDwLATHhxxoKKI4eepu"
+    },
+    "vendor/echarts/maps/regions/BWA.json": {
+      "bytes": 15936,
+      "integrity": "sha384-3/NweB+fND4bIIi2mgF40SgoySvbkUtK5R/ZcTFBZXJhcuFE7hwYe3bj+IV3vGH0"
+    },
+    "vendor/echarts/maps/regions/CAF.json": {
+      "bytes": 39868,
+      "integrity": "sha384-F4Si7hxdLTxPLLFrwQZhRKsN67QA2gdaLCAAv6sutpkykBzn4jycxuehOs+wBV/W"
+    },
+    "vendor/echarts/maps/regions/CAN.json": {
+      "bytes": 187044,
+      "integrity": "sha384-32zSN79mnFLrt7x/6UVBh+aTO+ANlXrYwtlxom4wTYmVJJuElMGKLAKSBQ+PJu6E"
+    },
+    "vendor/echarts/maps/regions/CHE.json": {
+      "bytes": 43561,
+      "integrity": "sha384-ANcrqhDwAkL+nwd07LzjTDxwzi8M21FVrkvpDv+kfNEQ35dg1r2ZNzTLVZnvarvj"
+    },
+    "vendor/echarts/maps/regions/CHL.json": {
+      "bytes": 86173,
+      "integrity": "sha384-ZLSW1ekopxQPTZ45xVHqUD/RQGcxEnrum+Z/M5iPppVzznJ2d797/lzs7sfOdvwG"
+    },
+    "vendor/echarts/maps/regions/CHN.json": {
+      "bytes": 124628,
+      "integrity": "sha384-+aPPFo5YZwMCZkxILC5pHx1L/Df9DoWLHB2DQtMG8iEKRqUo4RtDt3Xy5xy9ziA8"
+    },
+    "vendor/echarts/maps/regions/CIV.json": {
+      "bytes": 53986,
+      "integrity": "sha384-0nup8npAkAQi72vrnrmsJAZLod4UNxZjXw3f3gnVvZhQSA2ugzTZOV3Enzbas4Ce"
+    },
+    "vendor/echarts/maps/regions/CLP.json": {
+      "bytes": 372,
+      "integrity": "sha384-CEohAD6Wk9wG1oChaXAtA9yMndFnrUpMeHxvJkK46ye86uJDL/e9i6ynZlY2itQG"
+    },
+    "vendor/echarts/maps/regions/CMR.json": {
+      "bytes": 26896,
+      "integrity": "sha384-xVFZHSBwxihUTxXLdFQCX5VtD7JQSVaVp0Qsq8Jm7Ukfta4p3pmdSjT0tuy4ocm9"
+    },
+    "vendor/echarts/maps/regions/COD.json": {
+      "bytes": 43247,
+      "integrity": "sha384-0uHBzVg8ytkLB3lgR3IMqch6tDqqtbDDFeeu/PmbcKejkKiLcU5lPJ+Z5KzkM4Sy"
+    },
+    "vendor/echarts/maps/regions/COG.json": {
+      "bytes": 32242,
+      "integrity": "sha384-JvoDtG3KmRR8vvyeaHNIRwo9OX+tFezkXLD/mN1qdOeLyW3fjfELGuyYm7lEadqx"
+    },
+    "vendor/echarts/maps/regions/COK.json": {
+      "bytes": 1931,
+      "integrity": "sha384-pPQLbIM1c4NT+1RdR5iid8giUn+70S2pEuheB6UywNcyXGm8DRtGbgdNa6YXBb4B"
+    },
+    "vendor/echarts/maps/regions/COL.json": {
+      "bytes": 80037,
+      "integrity": "sha384-noHvVfw0sPnaO4qA9zBnJ2t+BgHIajkVirbDdI8S2Ojyo+mrLVvHtsblZwW8tKjD"
+    },
+    "vendor/echarts/maps/regions/COM.json": {
+      "bytes": 2549,
+      "integrity": "sha384-1OiJBM7rP7QibTqYVkB9JzoBFSH7qessBdXCkofWNIDnv9zcmIrGKQ22vRU8Klyw"
+    },
+    "vendor/echarts/maps/regions/CPV.json": {
+      "bytes": 12185,
+      "integrity": "sha384-fnGp7LiSJQDqETrGvaceukRIOs2bSPa5SDLA2j77TM9jSiE19TyUnYlBJ1ZSNgJG"
+    },
+    "vendor/echarts/maps/regions/CRI.json": {
+      "bytes": 21012,
+      "integrity": "sha384-6ueJM4Z1HTpaKIdKlojzg4cBoVLopegG8LpOoQpnlOvAj4yiyQoaOO53s23sy+Rk"
+    },
+    "vendor/echarts/maps/regions/CSI.json": {
+      "bytes": 271,
+      "integrity": "sha384-qmhU8dMQPEkEgfMJs8W8AkRLfetQfojPrKa+4kF3al1p7ijjwrs4GURQZ7Ht+04c"
+    },
+    "vendor/echarts/maps/regions/CUB.json": {
+      "bytes": 41605,
+      "integrity": "sha384-Ce0sFwxyNCUi9OWao8erY9d+RwYaUo2dTdHD3xtNzPNlVR7i2EJ30ZZKqVTGGf4K"
+    },
+    "vendor/echarts/maps/regions/CUW.json": {
+      "bytes": 973,
+      "integrity": "sha384-g+NvI2/ILENCwsrhme6hvI1QWOU7bV9MEAFm6IfGitZoxkuAMG1xmOJPh9kGuGO9"
+    },
+    "vendor/echarts/maps/regions/CYM.json": {
+      "bytes": 1516,
+      "integrity": "sha384-olctzrm3eqMIctMK3icbqDVS0zLF/93ENd1Ajw8w1DABAChm92YqynseoWai2D6m"
+    },
+    "vendor/echarts/maps/regions/CYN.json": {
+      "bytes": 3119,
+      "integrity": "sha384-+i89HAjgSK1l3ljKuZO0Yrs5KaMW+5OiPfDHOtd6zBf8JAkBfvdGEUGGEGj1SNtk"
+    },
+    "vendor/echarts/maps/regions/CYP.json": {
+      "bytes": 10400,
+      "integrity": "sha384-ODiyZWpju2DptjjjlQPQ+yxy5HCokJ/RfPe+C/7DtRHeK6rcd3xKj5o22P45vT4g"
+    },
+    "vendor/echarts/maps/regions/CZE.json": {
+      "bytes": 32360,
+      "integrity": "sha384-USQU858JZZxCYokoc8lrUBWfYscprWEjxUFrMQ6jFmm7IpbgoO1RwcxRQab3yRhG"
+    },
+    "vendor/echarts/maps/regions/DEU.json": {
+      "bytes": 79109,
+      "integrity": "sha384-zP7bT2rc4FEn3+QsUo0SIJTliPfcnIiOg0pxslaS18dUxqjdi/Oz8H4fP/ZOklv5"
+    },
+    "vendor/echarts/maps/regions/DJI.json": {
+      "bytes": 5455,
+      "integrity": "sha384-ZrW98bDusPrIKvJ1OzEayLl+/pjJQmjtoQSj1F7mv5SczO6RVCULJUgjXOb93w7A"
+    },
+    "vendor/echarts/maps/regions/DMA.json": {
+      "bytes": 5827,
+      "integrity": "sha384-H/i85wnxOF0eB8yp+JHqj9cJIEvl8TnufCqEB1HOx2fU4KofQSKsO7/5ZEhDAF7E"
+    },
+    "vendor/echarts/maps/regions/DNK.json": {
+      "bytes": 26379,
+      "integrity": "sha384-DrNzciWb7ky2vmRAa6OG26HkTJxVsj8eZcH/3PvuzZ1fHp8k/TW8p55jQwoxqhHd"
+    },
+    "vendor/echarts/maps/regions/DOM.json": {
+      "bytes": 31921,
+      "integrity": "sha384-iwCB23ut2e4c8TAKvp8fO6faVU4H7zJvQ6avunae7pPCJiW3mGTamx14B45i0rhZ"
+    },
+    "vendor/echarts/maps/regions/DZA.json": {
+      "bytes": 44343,
+      "integrity": "sha384-qIrCkciQ/QspkSdqVp6UgPcNsllUwHjaBOo7m5OuTg52/CsTevGlVo4j+W4gjj1w"
+    },
+    "vendor/echarts/maps/regions/ECU.json": {
+      "bytes": 36323,
+      "integrity": "sha384-GyykET/SYmriAyq7s5FR8ykiNzYDYXgFgFoBJshK+AaY8AEX1xtE3jc21oQkbMFO"
+    },
+    "vendor/echarts/maps/regions/EGY.json": {
+      "bytes": 36490,
+      "integrity": "sha384-EuzIjspyjjPaOjUmYkaEVCCF7MheUiy3kB16514uveeH4QpHfDCeqHyFzLNNgpYE"
+    },
+    "vendor/echarts/maps/regions/ERI.json": {
+      "bytes": 15314,
+      "integrity": "sha384-laWmza/iTT+y7CtUO47ykZK5IzJRjvVrwnZ57Ze9QTJGWZf5jKIxMDeBeU2NZzpw"
+    },
+    "vendor/echarts/maps/regions/ESB.json": {
+      "bytes": 1888,
+      "integrity": "sha384-GhSZaBRdKYc/1Hc5MpyD7DiLiMLEDPwn+TKmbIhsPkqpkx31kVje6sEzU/1eEeN0"
+    },
+    "vendor/echarts/maps/regions/ESP.json": {
+      "bytes": 79435,
+      "integrity": "sha384-/PUuae0KrYLRR04+NO3S2losO1MHSJxuwao0d9Cyqzi7PA/DNEBAyC0o3DpFoL6Z"
+    },
+    "vendor/echarts/maps/regions/EST.json": {
+      "bytes": 29003,
+      "integrity": "sha384-6Ect4pWEtGJea7Rn4CeTgHeQueCMzuUNyE3l1DofdWPkQNFROEqif4gL7eA9fJKk"
+    },
+    "vendor/echarts/maps/regions/ETH.json": {
+      "bytes": 35902,
+      "integrity": "sha384-BhsItp490hJ3CoQ5ujuVJiZ8xpr3SVhXIj7bc4OfdF7WV7BrCJaQDmwFGWTItEY6"
+    },
+    "vendor/echarts/maps/regions/FIN.json": {
+      "bytes": 68599,
+      "integrity": "sha384-54Iyfr7PUXuLFhhjYV5ko43XBBkqQCgwbhXCQxjGIIBPBD+ER25qWpd7yvx39WYR"
+    },
+    "vendor/echarts/maps/regions/FJI.json": {
+      "bytes": 17702,
+      "integrity": "sha384-84mZ5wmlOtQr/OAt0gOQhGZBrxK1aGJ4Or8gS2jP+apK8i5l5I3aQaR2u29GyXan"
+    },
+    "vendor/echarts/maps/regions/FLK.json": {
+      "bytes": 20678,
+      "integrity": "sha384-AgtBq8U27Ph/4uDmLYTy8aNg2M006/hhoUgTNZ4pDyTE9esxQnSJH6wIUlrWcYUb"
+    },
+    "vendor/echarts/maps/regions/FRA.json": {
+      "bytes": 29568,
+      "integrity": "sha384-W2k3iWBmAFYo7zq0OsF3tbfP0LznSHyR6VBODb1U3P2ICQAvHKQ0Rakf2fmv+bmU"
+    },
+    "vendor/echarts/maps/regions/FRO.json": {
+      "bytes": 7667,
+      "integrity": "sha384-wQ9ytbIGMiGy9/sdpEUNd0AIus2XjiC7Fb1TdsCu2gLv5KrkrzE6mpNhq3KQv1KC"
+    },
+    "vendor/echarts/maps/regions/FSM.json": {
+      "bytes": 1557,
+      "integrity": "sha384-fCtU8oJfQYbRCWkBF+m6YnNLFHy6h/3APAc1XdQCsGlq0aoxVfL+qNIhvd5FAWYB"
+    },
+    "vendor/echarts/maps/regions/GAB.json": {
+      "bytes": 27591,
+      "integrity": "sha384-vBvsR+D/OdkWiWlGqkAwJkCmRA4xyeOLXoFWbCLk0lrdHdPpMIQySBJGA2GERvLA"
+    },
+    "vendor/echarts/maps/regions/GBR.json": {
+      "bytes": 173757,
+      "integrity": "sha384-ii3UTFdLleF3Np28bR/T8ukz29nSoWfrio89rcZkSqCwPbyMuxSYjM2BBdDsd5Vc"
+    },
+    "vendor/echarts/maps/regions/GEO.json": {
+      "bytes": 18381,
+      "integrity": "sha384-e9AMA5Cf0DVhOUl6em/HhPGvKm961apRjThjEmEmLZ7kIiV76Xdxs1PeTp2/6NS0"
+    },
+    "vendor/echarts/maps/regions/GGY.json": {
+      "bytes": 1049,
+      "integrity": "sha384-M5iehLkWsShjYaa/HQqefWQoP7EPMauHLLkjzxqBRW8CpGWSABddIc7D09jryc1C"
+    },
+    "vendor/echarts/maps/regions/GHA.json": {
+      "bytes": 32474,
+      "integrity": "sha384-nlP8j3oEfcKLtDIZAGSrEcLlj9fLaJJ/hRArmiidgx8ZpjKbc3p3f5CVS4xYO+H1"
+    },
+    "vendor/echarts/maps/regions/GIB.json": {
+      "bytes": 345,
+      "integrity": "sha384-Y7Cnbiz4e4e+LsvqaYscKfsY01SZ+K+F5eqXLjG3drWtxQBBSnKWvG7gfxDIek3F"
+    },
+    "vendor/echarts/maps/regions/GIN.json": {
+      "bytes": 45993,
+      "integrity": "sha384-RtXig7ZhgoOTVIhw1Rppvu++d50sn2vxoyvul2LdhYVjUK+z8v/CQDau3IC4Gxk3"
+    },
+    "vendor/echarts/maps/regions/GMB.json": {
+      "bytes": 7842,
+      "integrity": "sha384-py180ElJSCDiwValjQxNIydAkA/jrfdXzOjZc9m02tF5skO6/6WtYHw79fWn9hlP"
+    },
+    "vendor/echarts/maps/regions/GNB.json": {
+      "bytes": 28718,
+      "integrity": "sha384-oIa8ddX5q7kcyYx0GmJwOtygHvtFT0YdxuB7fqh3vOS9J/dM5Srq8Qa4jfC/2cgM"
+    },
+    "vendor/echarts/maps/regions/GNQ.json": {
+      "bytes": 7266,
+      "integrity": "sha384-LISj4V9m07FUfNdw9LItiTrtqkykrxCV1JvTOXKZ67Q4SU4FVl8+W3aMdAsXb0DO"
+    },
+    "vendor/echarts/maps/regions/GRC.json": {
+      "bytes": 70311,
+      "integrity": "sha384-PVEfXNtzo2RmBTu2YLfIDjYnoGdWdvWGy+QtSY8v7GNpxQ3rQJ6ZzN5tCNNMM7PS"
+    },
+    "vendor/echarts/maps/regions/GRD.json": {
+      "bytes": 3003,
+      "integrity": "sha384-5BH18aeB9MIoOiiSK7Qqzlzqm6KW66Ex1NfpJJWZ24a+ezVBh7vOKeA7tAx8viSh"
+    },
+    "vendor/echarts/maps/regions/GRL.json": {
+      "bytes": 77425,
+      "integrity": "sha384-QnxX/vZEOQ/dNZ8W+DKhEGKm+OF9nyPwpHLdQZEif0ODvIw++jYw59LWfeEppcrA"
+    },
+    "vendor/echarts/maps/regions/GTM.json": {
+      "bytes": 37301,
+      "integrity": "sha384-W2E/JeRY3A5W5GvSMqFoUKglCgGmNaxiQCkKCBBdo/wPQI3BwTjeUhSgG8WES1O1"
+    },
+    "vendor/echarts/maps/regions/GUM.json": {
+      "bytes": 1024,
+      "integrity": "sha384-OuxZ/cPRzRxquJ19+eWOD4WPDNGdYO34TLX/4u865FGTADpg6S3EcYn4Vi7jveaj"
+    },
+    "vendor/echarts/maps/regions/GUY.json": {
+      "bytes": 23047,
+      "integrity": "sha384-naZIqSlTaXfaAU/Ajx1DxuIBcv/kJR7HWh0+kMHHio++od7Qwja3USTEbCP0gk9p"
+    },
+    "vendor/echarts/maps/regions/HKG.json": {
+      "bytes": 12276,
+      "integrity": "sha384-JoSSO1+H02+ZJeINRYD7QNpAviGIcKY+Dcvwx8Yhz4qHwZzgP4GvcH7/BnPXZnJq"
+    },
+    "vendor/echarts/maps/regions/HMD.json": {
+      "bytes": 1153,
+      "integrity": "sha384-2ZcJoxcjEq5FzkuzNNMtAnabWItCx80047a2F26BO5Nj0UJ8feN4Om4btLKc3m4B"
+    },
+    "vendor/echarts/maps/regions/HND.json": {
+      "bytes": 38792,
+      "integrity": "sha384-QziYwDpIIRTS4Wzjtn4ggoQOh34KgQVcMwe/jTQ8Chu5weDR4+E1avEoXPxLYS4O"
+    },
+    "vendor/echarts/maps/regions/HRV.json": {
+      "bytes": 50030,
+      "integrity": "sha384-YJJ+yVE8dZ0aregGfi9WUeD138Ibgn+9+TbO118hVWUreP5ey2sfPdmya1lVY1Xg"
+    },
+    "vendor/echarts/maps/regions/HTI.json": {
+      "bytes": 17870,
+      "integrity": "sha384-bFgoSX6wWVY+qNNH8lMyTDzy/XHmuULJVV6HLUONjw963pBbKphLc4mt3RJl6JEj"
+    },
+    "vendor/echarts/maps/regions/HUN.json": {
+      "bytes": 47769,
+      "integrity": "sha384-EUywhPEfezNH3ykEuEGbfiLiUNfUFNjFiGZRqL9H7bJUicQvcC3tzjcFcpLIoxvL"
+    },
+    "vendor/echarts/maps/regions/IDN.json": {
+      "bytes": 90267,
+      "integrity": "sha384-3nLwEtF57VSH4ilfDDKa94CMUTOhz28c77f51IN/MYmh0iaPIEc2ZOmZDSdoMC29"
+    },
+    "vendor/echarts/maps/regions/IMN.json": {
+      "bytes": 1519,
+      "integrity": "sha384-UBrY1T8A2BMeZtJlPf1cXjKbRUGHs9MRG6bQlh/ORHFUvDXKnYwrbNoQd5IIa5hL"
+    },
+    "vendor/echarts/maps/regions/IND.json": {
+      "bytes": 124797,
+      "integrity": "sha384-E66P9VQQ0JRcWqj63fhca3jMGDt6ytUnJdzsjllIlcNL01sLGulbjW2PC/9rAvrU"
+    },
+    "vendor/echarts/maps/regions/IOA.json": {
+      "bytes": 678,
+      "integrity": "sha384-maBJBV3V+EMxQVZa4nVWMIuP5RFoG2mGWc5jHswv+sTCl5ZqF7T88v6nbMn3k4dS"
+    },
+    "vendor/echarts/maps/regions/IOT.json": {
+      "bytes": 1636,
+      "integrity": "sha384-hsCa+Wjw8t+1WymiJeSXTXNjFixeCqa+wXAxYQd1uEIv8I5BTWQeKNADy1LHGKZg"
+    },
+    "vendor/echarts/maps/regions/IRL.json": {
+      "bytes": 74292,
+      "integrity": "sha384-vevzxpE7GNX58VnH73cGYx2R+FT09R35/buUa2nzE4hpHTWYDqYXX0EfEZKF7IDN"
+    },
+    "vendor/echarts/maps/regions/IRN.json": {
+      "bytes": 57670,
+      "integrity": "sha384-KnPS3fIxr1gPezh1omd8rHppy+Hfq0GxC/xftOI6rsStqBIM85SBDR4cVGSa27hp"
+    },
+    "vendor/echarts/maps/regions/IRQ.json": {
+      "bytes": 35015,
+      "integrity": "sha384-HsSHtGlnl5kzh95wu/cmKE64ppt1jMxwsjWJ1yTIrFvqILjSXsv8Aqd5BfLNjv9Z"
+    },
+    "vendor/echarts/maps/regions/ISL.json": {
+      "bytes": 36837,
+      "integrity": "sha384-x8EPY5FThz/jG43t5MVQ9pHpu5NnUWZXidzRcHnwVeB7bDYyF7vDJGi/nFH8Lkvn"
+    },
+    "vendor/echarts/maps/regions/ISR.json": {
+      "bytes": 10407,
+      "integrity": "sha384-fDrTqFqL/Fq2gWQ4yua+1RVkwm8vEdjfS/oWOLaP/A0yxxZ89ZfME1KWaoTWu+jW"
+    },
+    "vendor/echarts/maps/regions/ITA.json": {
+      "bytes": 136846,
+      "integrity": "sha384-JWqe0HZlYcbSS3pWR4KWHu/R8luI+CS5WZS3Z9Kz1oZcz91uRFsgIEaMIhYj6/tR"
+    },
+    "vendor/echarts/maps/regions/JAM.json": {
+      "bytes": 12694,
+      "integrity": "sha384-Mu0lxDktB/VthyiSQjI2e9fSiemzxulZXTZBSSjtlJSG2mNudqVe9tKn+kfLrB4B"
+    },
+    "vendor/echarts/maps/regions/JEY.json": {
+      "bytes": 969,
+      "integrity": "sha384-Ad995bodAWeS/AklxPZPgygUdPnOCR7XJtrRHski5kbDSa+RZhGqTtlK3UglerMe"
+    },
+    "vendor/echarts/maps/regions/JOR.json": {
+      "bytes": 13697,
+      "integrity": "sha384-+khjei9n2R0PJVjOVQmKl6jiqOKUv30HXw8IR6sHKnBn9205ytCSKCqDjHg1qITR"
+    },
+    "vendor/echarts/maps/regions/JPN.json": {
+      "bytes": 63646,
+      "integrity": "sha384-8mOScrNAqdGZkW9IF/UXDoArrzW3hdWuC3JkElFmVPI7MmsGP/VP4AYynhjO5IVN"
+    },
+    "vendor/echarts/maps/regions/KAB.json": {
+      "bytes": 1278,
+      "integrity": "sha384-C4pM0n3hRQ6b/OQ9woCd0QbsriqvdpDyiUJu4OrupwJ0DzYrHa4ZoOfF5gQyQqQ9"
+    },
+    "vendor/echarts/maps/regions/KAS.json": {
+      "bytes": 766,
+      "integrity": "sha384-FyaWc0i4fCDcsgjmbyfQjrGMZXXOuuD63nLhxbsqc5oY4hMfyX3pmTwgBJJjjbk8"
+    },
+    "vendor/echarts/maps/regions/KAZ.json": {
+      "bytes": 40196,
+      "integrity": "sha384-7VGjsV0kjc9Gc6WNY9TVu7uEEYBN0MOagLT5uq6ef2mttvxUGJROlw3/HYRDir+x"
+    },
+    "vendor/echarts/maps/regions/KEN.json": {
+      "bytes": 26160,
+      "integrity": "sha384-Exu9Q7fj1SdPz8YlaDa+xYmLH+SrtpLL/dYZUHLnxEMiMDRAfPgiejQkwy/lpA1W"
+    },
+    "vendor/echarts/maps/regions/KGZ.json": {
+      "bytes": 25118,
+      "integrity": "sha384-hjPpE8lDUinc3IX/3z0I35t4fqHds3TKJ5juykI82bKXhN4j5iV3IBpJS1JDD9BZ"
+    },
+    "vendor/echarts/maps/regions/KHM.json": {
+      "bytes": 46392,
+      "integrity": "sha384-OOsFFUrSD8xdICMYqpq+2mj8QSrA0a2iQpjDRSodotwwkPBj6aZP5jQfmArJ7lo6"
+    },
+    "vendor/echarts/maps/regions/KIR.json": {
+      "bytes": 2124,
+      "integrity": "sha384-xCcOQxhfXR+TJu/QRo9Q/sKbYa/PTOhP2MI37C4S5+WWGXKQaP5PraT2lPVDo90G"
+    },
+    "vendor/echarts/maps/regions/KNA.json": {
+      "bytes": 5096,
+      "integrity": "sha384-2LngHnZ6cDtcTdN2e64+bvoKd+QMqCakryt8G37sim4wTIXdwH1RIyVH4kiEdHsE"
+    },
+    "vendor/echarts/maps/regions/KOR.json": {
+      "bytes": 55598,
+      "integrity": "sha384-39mfOcFN09HtIkayZSLSUsupCKSGtJNqff2Em8iviG6UePfADLiUQEO9bijfPn4x"
+    },
+    "vendor/echarts/maps/regions/KOS.json": {
+      "bytes": 21602,
+      "integrity": "sha384-7BlCp4zu8zqrUYtCs+RE/jxlx7qKqWHygpR1z0H4DigRlvxrhf7SN9ytGXVuzjdQ"
+    },
+    "vendor/echarts/maps/regions/KWT.json": {
+      "bytes": 5057,
+      "integrity": "sha384-px1VM+lmlQBhkqKX/z7s4rgt5JfRa1suLJgJH0Uwvn/ibiTwPS45mWVx4fQuJA8h"
+    },
+    "vendor/echarts/maps/regions/LAO.json": {
+      "bytes": 41851,
+      "integrity": "sha384-VqifNc32ysAe2fUfdZyXmrU6N6fKR7pSN1s6Bq67OH0U93lskNYfv12TTaKCf9Px"
+    },
+    "vendor/echarts/maps/regions/LBN.json": {
+      "bytes": 12888,
+      "integrity": "sha384-c8F3R1JO93i/qR3B1O6sIgjwST9F4AzoDxQMJ9C1uLmmzrtpkWaWCHYW7nlZdDbc"
+    },
+    "vendor/echarts/maps/regions/LBR.json": {
+      "bytes": 29099,
+      "integrity": "sha384-1yA+6imu5NpyWvnYxaEmLPlv8xzOSS2lFe95N4PZJ6r6CWqAHb5ekn4gGB6ixGdg"
+    },
+    "vendor/echarts/maps/regions/LBY.json": {
+      "bytes": 20678,
+      "integrity": "sha384-LzKVMpAbFuQORyEm8kCH8xfTYcHjthsNb0W674uzukz3o0lLXsPbimX7gl2Mzs6J"
+    },
+    "vendor/echarts/maps/regions/LCA.json": {
+      "bytes": 4549,
+      "integrity": "sha384-ZZtWEWNOrHJkEQcXlxfO2wo8n7VyFDTCB+PjBS/6KPX5Ijt44TrEy1D2GtN6TLAC"
+    },
+    "vendor/echarts/maps/regions/LIE.json": {
+      "bytes": 4845,
+      "integrity": "sha384-rqxU3KKxR4JchmXapVLsXTT8mQzGXZZyQbnEd6lJeY7W+aKJboxiOspCBPl3qDkz"
+    },
+    "vendor/echarts/maps/regions/LKA.json": {
+      "bytes": 38843,
+      "integrity": "sha384-Np70MMpWVCY8RtBHTk4mwDJsYjkSUeDpTFQsl3WsC/B5IMRJXKR5Ti8LtCGwpi8c"
+    },
+    "vendor/echarts/maps/regions/LSO.json": {
+      "bytes": 25258,
+      "integrity": "sha384-it29m60Xsx30z2RPcHfRvvd8yNS6Tt2npHAk07RXwwrep9A107Jllj6ssptnp5Cx"
+    },
+    "vendor/echarts/maps/regions/LTU.json": {
+      "bytes": 30140,
+      "integrity": "sha384-91iBgYTt73JtfMUsOMCXo0jFW2IP6qbH5J7AsRFjpucSt2yli+C6zR1D37Aru7OU"
+    },
+    "vendor/echarts/maps/regions/LUX.json": {
+      "bytes": 5330,
+      "integrity": "sha384-cLSfexXOoU783O6NSuqtf8d/up5NbvNVy88YR2uHFI2nTTJgXac+0rs4I9mAQfXO"
+    },
+    "vendor/echarts/maps/regions/LVA.json": {
+      "bytes": 87570,
+      "integrity": "sha384-cRgy6o7/8AXp+ugKtB+QbUdSEHaUcpHeRdI3Lk6pytMGhGcW25l5j4OpStCPsCpi"
+    },
+    "vendor/echarts/maps/regions/MAC.json": {
+      "bytes": 1691,
+      "integrity": "sha384-WauTfKc+DPce87LWLY3B8OtzsdsX+fT/sqQ94pQMZ6CShySRoA7EJ6kQZpHDToVH"
+    },
+    "vendor/echarts/maps/regions/MAF.json": {
+      "bytes": 594,
+      "integrity": "sha384-zA8/HeKeYeZo6aWx6xx+xT7nTMssTyEB2fIEi0hZIuoqKre9CTl6jSpdx3BYjxNN"
+    },
+    "vendor/echarts/maps/regions/MAR.json": {
+      "bytes": 26399,
+      "integrity": "sha384-jJ5lwOYdoa9/KTR317L2csNItJWal5yVOo3+8ZIaGxuFiGoNP8alvyJLasWEhF86"
+    },
+    "vendor/echarts/maps/regions/MCO.json": {
+      "bytes": 410,
+      "integrity": "sha384-1TIcts6bE2dj0mQfGWeOT+z/pqtD2YTS39lQi0u9PTIhDd5cxNhABn5aOCPbhgVq"
+    },
+    "vendor/echarts/maps/regions/MDA.json": {
+      "bytes": 41465,
+      "integrity": "sha384-GqpH/5gFfICu2McQjLqGPSy/aOkp5qGYdqR2Urg2zsfeh8DnGVEDq37FSO7QIRA3"
+    },
+    "vendor/echarts/maps/regions/MDG.json": {
+      "bytes": 42704,
+      "integrity": "sha384-OPtuAjhjcQnTUbsqk+n+PaMaJtxbLeWD+pwDLggfS5TR477buTl5KkXvtdUBCCMk"
+    },
+    "vendor/echarts/maps/regions/MDV.json": {
+      "bytes": 5580,
+      "integrity": "sha384-lwobf47D2d2IAWOzefXnZPRVXdWrwBhYyFDNV7BUC3Aa3ULoCnIwLEvHCncpVMv1"
+    },
+    "vendor/echarts/maps/regions/MEX.json": {
+      "bytes": 80404,
+      "integrity": "sha384-61utv7Q8veQn3eRIdI1FYmXITnJnpVciDxOz3YI7K7G5h9CqHhtDmT5wTPH2fYRF"
+    },
+    "vendor/echarts/maps/regions/MHL.json": {
+      "bytes": 2162,
+      "integrity": "sha384-iG4+cbL4iXhjxMkhqIHEG6ntOMo/o7t75BFcqUc5qUAvzlOtcVXWMKGhdzyMEHNn"
+    },
+    "vendor/echarts/maps/regions/MKD.json": {
+      "bytes": 83986,
+      "integrity": "sha384-Co7GQ2+jgdYuIpAc5NZhh1AEdZ9TZb3I/IyH9OqWIsQnW3QNoTRSBNJQ2I4ZpLec"
+    },
+    "vendor/echarts/maps/regions/MLI.json": {
+      "bytes": 21217,
+      "integrity": "sha384-MVCUSLWbUMgHILS2EYRZg3CFOEks5cSctYRIdmjhu4RsFx3kUh7dE7moBoYIA6R1"
+    },
+    "vendor/echarts/maps/regions/MLT.json": {
+      "bytes": 27198,
+      "integrity": "sha384-6pRhMaGlTs/k/wl9b89zkcwImBDLCwFVjfifGYSjF5o/Q89M9dmr6VM+7odYVnjF"
+    },
+    "vendor/echarts/maps/regions/MMR.json": {
+      "bytes": 53069,
+      "integrity": "sha384-sHWHDqKTBnA+ez5PwwjRwWNE4+L98DFSkwsvORoFIE1+phe4eamex15tY2KPKshB"
+    },
+    "vendor/echarts/maps/regions/MNE.json": {
+      "bytes": 17137,
+      "integrity": "sha384-pWfu1p2MMtmFzUq0h5PN8kFyieFCUyXqY9qYh5klV9pkMRsKeSN1gSeTRkTSPyn8"
+    },
+    "vendor/echarts/maps/regions/MNG.json": {
+      "bytes": 33255,
+      "integrity": "sha384-ATApsov0ADcryyOfvgd2GzPKr86cqFnXF3JQHmJA1eS1+x2qFhbIiRIf5ifH70p+"
+    },
+    "vendor/echarts/maps/regions/MNP.json": {
+      "bytes": 3058,
+      "integrity": "sha384-qARuqxZEK7EEk67yWgqTUB0Alh4p7u5qkndENLaID/sQEL5x9yf0VIekSUok5QIl"
+    },
+    "vendor/echarts/maps/regions/MOZ.json": {
+      "bytes": 33735,
+      "integrity": "sha384-Xl2T4KhYWlRGL+krLLPWyA+LqZi3K0mSm5F0CoGuhwVhTVQEOz52d5Ru97SHxnnJ"
+    },
+    "vendor/echarts/maps/regions/MRT.json": {
+      "bytes": 16752,
+      "integrity": "sha384-SFP+8Y6mV71aUel2LnXBpApWEF65PL7URlpKxVqgx/6ft59FEffMfsL2UgcpVALg"
+    },
+    "vendor/echarts/maps/regions/MSR.json": {
+      "bytes": 1206,
+      "integrity": "sha384-cUjnFP3HA2rei9PFK/tYfQFo5IltSewsNwxnMU0KIbNR4T2rMz4rjxy4Wh53zO7X"
+    },
+    "vendor/echarts/maps/regions/MUS.json": {
+      "bytes": 5291,
+      "integrity": "sha384-45WX5x4GsZBOigzPZgzqvJ1zkNzVWbQqBxvqg6vwVhn2ahG+UNvuJ9iwd6NuZQiY"
+    },
+    "vendor/echarts/maps/regions/MWI.json": {
+      "bytes": 29514,
+      "integrity": "sha384-dUMVsArciytj5uBG9LXEt9c+csUwKykMjMsXAPOzqCdmZN48QiDNr2zyQjIdo/gL"
+    },
+    "vendor/echarts/maps/regions/MYS.json": {
+      "bytes": 27233,
+      "integrity": "sha384-0AoCMnIEAmCJf9R1CuyIEOSfNj/2TqJdmSos0mjsIqRxcdmO87kyR0cLgwzr4D52"
+    },
+    "vendor/echarts/maps/regions/NAM.json": {
+      "bytes": 27588,
+      "integrity": "sha384-tZwwLZxk2aPWDbMFgu0afj7UoVTFkqIib3rj84wG93HKAr9lAs/5KO0wVFc5wKgp"
+    },
+    "vendor/echarts/maps/regions/NCL.json": {
+      "bytes": 15716,
+      "integrity": "sha384-wPzKF8W0AOw86LXLqPScHGlGzwly0Lyodj7vqdfJz47SASO3bY144J/G7JX0y8uo"
+    },
+    "vendor/echarts/maps/regions/NER.json": {
+      "bytes": 11145,
+      "integrity": "sha384-iMCirmzLDDtUKgDwVfREe5QVWRhTdYmr9BcsyhFkjuq/xFqHL3zMtee9f/ajol12"
+    },
+    "vendor/echarts/maps/regions/NFK.json": {
+      "bytes": 706,
+      "integrity": "sha384-zr1p30Lsa1M6JYaUxeUpoVKlWuWEOxGskdnr2qXctPIOumIEGDVIzLTouRb+POAM"
+    },
+    "vendor/echarts/maps/regions/NGA.json": {
+      "bytes": 65741,
+      "integrity": "sha384-gsxUj3eAFIpjPXkxnuh35CW6fnpBral+tSSWlJKBKJ4U1xAe4cXeZq3n1vEwxgw6"
+    },
+    "vendor/echarts/maps/regions/NIC.json": {
+      "bytes": 32644,
+      "integrity": "sha384-N1h6SK7SrBuhGxFte+FzQZnZ2F/lGHo3hebqqtUhzvbCU4ygxbk7Gf0uwjt3H8ps"
+    },
+    "vendor/echarts/maps/regions/NIU.json": {
+      "bytes": 896,
+      "integrity": "sha384-68iJLJMO2CmyQyPjs4pVM8XajZT14PSPzGBfMbdSNaMqmjyECA4yUrZfvRZkDdNi"
+    },
+    "vendor/echarts/maps/regions/NLD.json": {
+      "bytes": 6380,
+      "integrity": "sha384-aoDSS9qdjCcq9ULc9hylRd7LkSWbZHPPfwHiF2qtI0Cvwsqjoo3+9Q0/GgI7nKui"
+    },
+    "vendor/echarts/maps/regions/NOR.json": {
+      "bytes": 33628,
+      "integrity": "sha384-ZdZV7py/V/a2n8hdECF7n7Qq3L9Y7c2KcuillGn59//HPrNjx54+Tk4s1r6ifbO+"
+    },
+    "vendor/echarts/maps/regions/NPL.json": {
+      "bytes": 29882,
+      "integrity": "sha384-YQy+/GyNV4zyZPpDqA/OKTXcsXT8mJhVMa2tVRdQqzzGAbHFeYhhsA/Yv7GaCxkP"
+    },
+    "vendor/echarts/maps/regions/NRU.json": {
+      "bytes": 3349,
+      "integrity": "sha384-ZxAi/mKNdfDUwkr9gcZFzC3X67cHBW3Tr54eBTc6jrhP68iUNF7BObLzhdH3MQXH"
+    },
+    "vendor/echarts/maps/regions/NZL.json": {
+      "bytes": 30089,
+      "integrity": "sha384-22Q1AiOQ4hXUwoLxhMB+6iw8hfmkV8iyXygzv+Exa1aKxtq6HRYiJ/9JWSENGQHB"
+    },
+    "vendor/echarts/maps/regions/OMN.json": {
+      "bytes": 12387,
+      "integrity": "sha384-TbXh0EXm7hAsKRdLRGAfHEbCKZKwbods7UW5Z15gizPaUn/Sa3p7teW+cRr65+W0"
+    },
+    "vendor/echarts/maps/regions/PAK.json": {
+      "bytes": 33486,
+      "integrity": "sha384-/2McD1U3bBvi2s0RF/XPgoINDB2SXKRL4TCITd+yhCeyjAQSKnMFT/8lSLU/RlnF"
+    },
+    "vendor/echarts/maps/regions/PAN.json": {
+      "bytes": 39651,
+      "integrity": "sha384-P17QwzQfDHO6OTr5kS2Fw97B2QGaIAx4LxkF3HNcez9T+Ymv5sSUxVGgyy0gZa+K"
+    },
+    "vendor/echarts/maps/regions/PCN.json": {
+      "bytes": 635,
+      "integrity": "sha384-5fczjEf1KvLdtBeHqtUnUa2bl9HAMDai5ybXrArDM4ziSb1WqwteZvOsd0X4zvux"
+    },
+    "vendor/echarts/maps/regions/PER.json": {
+      "bytes": 56866,
+      "integrity": "sha384-x1a1PQjGd78awIqlYxitW5ZZsmc3D4OON4nWBk8meLl7uxuoWM0fUGaZZiEcsOId"
+    },
+    "vendor/echarts/maps/regions/PGA.json": {
+      "bytes": 1720,
+      "integrity": "sha384-/VjM24aym9tYFFIOfCsJRIj2Gslb0JHU04H6CI3c+9j9hK/tIldvKydjbA8Ea/n0"
+    },
+    "vendor/echarts/maps/regions/PHL.json": {
+      "bytes": 96512,
+      "integrity": "sha384-bbfZVQX0n8AwRSz9t8D9S5fTp6fFzb/+ZWMT2ornOeSrAZlgei13JewQXtB0MPNn"
+    },
+    "vendor/echarts/maps/regions/PLW.json": {
+      "bytes": 4647,
+      "integrity": "sha384-5w9LCWRi29hUfsFCNbww88QtbfUGYBnqygzidakGxlxfVATs6+8kSG9QpVBt/4Bt"
+    },
+    "vendor/echarts/maps/regions/PNG.json": {
+      "bytes": 48345,
+      "integrity": "sha384-OCFSl/kkJrfp1jXqN1w7/HSRVWOnzOTVI2rDAeTZrGlN/iBz1UqYoi4ACMLtrBZe"
+    },
+    "vendor/echarts/maps/regions/POL.json": {
+      "bytes": 39385,
+      "integrity": "sha384-By9zA3Zvk27tcNN2pqVp00KI3RhCLsMXDO0KQ4CRRY91hFX0QkHdoFdKYTZf7QcK"
+    },
+    "vendor/echarts/maps/regions/PRI.json": {
+      "bytes": 4737,
+      "integrity": "sha384-Rkrt68NP8SnGA5X9jbNjh/t7h6dlG0rf6cJnog6fsivR9uVZXpqo3PLC/Gp9T0nu"
+    },
+    "vendor/echarts/maps/regions/PRK.json": {
+      "bytes": 41691,
+      "integrity": "sha384-vH0ZuxaDkTrx2ZYTbDiBoYK3KL/HiSuVcNetmSfK6AhWX0G3/baLJ7pPptLEuNoT"
+    },
+    "vendor/echarts/maps/regions/PRT.json": {
+      "bytes": 21539,
+      "integrity": "sha384-6OZcUe2vn2qs5cuBrVDG1gdOf/Phy1B1f3X4s/EIc0lNNWgOBckmPxCuH9gM9FdI"
+    },
+    "vendor/echarts/maps/regions/PRY.json": {
+      "bytes": 38680,
+      "integrity": "sha384-UDKCuKcHqzMs84egF47Okpg0bIFZefqVq4I7pf08THQdAso9f4RmKDR//RdRD3q2"
+    },
+    "vendor/echarts/maps/regions/PSX.json": {
+      "bytes": 3811,
+      "integrity": "sha384-h8gGj2v77B9AzArGEXkcMvvqqIlb4Mo+SwPZP5BmJwJ0duaxQ5sSAffbe1m8tt/2"
+    },
+    "vendor/echarts/maps/regions/PYF.json": {
+      "bytes": 8752,
+      "integrity": "sha384-sjl84G6CICoj1UCq0Bcu9LpjZqYrlJaXXSPawGwH8SMyBaQnJoM8eQMbpOR5xfTn"
+    },
+    "vendor/echarts/maps/regions/QAT.json": {
+      "bytes": 6397,
+      "integrity": "sha384-79X1AywFWT+Utpkp42j5hQktXR8JX91rfR3tGOMKsfqSfaBg0vGAlMhUKcsXVTb/"
+    },
+    "vendor/echarts/maps/regions/README.md": {
+      "bytes": 1821,
+      "integrity": "sha384-avCLfQhPhN4ifAS1Hsf/gNVRRqG1/CplOIek2HX/NThIJb1UrxoC5bEZcGJN0Yv4"
+    },
+    "vendor/echarts/maps/regions/ROU.json": {
+      "bytes": 64911,
+      "integrity": "sha384-uBtmqyg8+wqOmC2gy4PQz5rJgB+ttNqOx9RpNTP3mw54QMIZQe6G/CBKpIx69P4O"
+    },
+    "vendor/echarts/maps/regions/RUS.json": {
+      "bytes": 145456,
+      "integrity": "sha384-MLOYr9+NZSx2+czpzIB9SsQyu6HkO39wh2hxqwMR5CmPkoQBSifw+r7fP0JpH2tB"
+    },
+    "vendor/echarts/maps/regions/RWA.json": {
+      "bytes": 11799,
+      "integrity": "sha384-LTPgI6QIyDPQgh0GubS0vKZVmyysmm+RJWwBNhwdQAA5twfrQozZILaDoLl70EQg"
+    },
+    "vendor/echarts/maps/regions/SAH.json": {
+      "bytes": 2321,
+      "integrity": "sha384-svoWLb/Nuk3Vh6TXsIIwMnOVSXP07IWVHDYA/9b8ugRI2Ekx37TjYPP6nF+uRYaI"
+    },
+    "vendor/echarts/maps/regions/SAU.json": {
+      "bytes": 32130,
+      "integrity": "sha384-S5kxWj2eU5mVd2ApJ/kcy1XXmZJaaw+Khv1bWMfMzChz3Ye6fC++eQz8tZGoIEUI"
+    },
+    "vendor/echarts/maps/regions/SDN.json": {
+      "bytes": 22652,
+      "integrity": "sha384-WZdaOg1UxO4UzwJjHv0wHIiWj2luPeLHw4703bBTpQwBwiNeTcr14ziZ++Dn+Bov"
+    },
+    "vendor/echarts/maps/regions/SDS.json": {
+      "bytes": 19397,
+      "integrity": "sha384-oEjJCGy+SFjP7ikdBo4zYsliwE42hiVKo95FX9R1Ffy6L9HMOcrITVlnMrKG1dpS"
+    },
+    "vendor/echarts/maps/regions/SEN.json": {
+      "bytes": 34236,
+      "integrity": "sha384-6+b3Rstdt0FtFwEwXLSgelt+Gm4odGoqAgHTUH4CmqAsNQfDhBH+S7VtEIsQ5rkB"
+    },
+    "vendor/echarts/maps/regions/SGP.json": {
+      "bytes": 3381,
+      "integrity": "sha384-PT2yeNUEWIPSBp05JqkM+7XoIq3NLBa6u4ancFRfT34Qquos6DQx+8m48WP9ywRf"
+    },
+    "vendor/echarts/maps/regions/SGS.json": {
+      "bytes": 5825,
+      "integrity": "sha384-0ffVSsbhSY3TCInXpNzmUOId2fR8TublAm5+engUg3Qbt5L+ewgfcmt74LcjcI9N"
+    },
+    "vendor/echarts/maps/regions/SHN.json": {
+      "bytes": 789,
+      "integrity": "sha384-3PAHZM8Rxo92gkaM9tAad7y8pZ0WiP3KM57jd33wMIiBY9DScMmk9N28J3rXpDDU"
+    },
+    "vendor/echarts/maps/regions/SLB.json": {
+      "bytes": 19394,
+      "integrity": "sha384-FR2IQbnnXYuOQYIZqLL0KaFh9woNJ/i50ij+p39r+yJEFjh4b0ocQvbPGUsHbaJg"
+    },
+    "vendor/echarts/maps/regions/SLE.json": {
+      "bytes": 16999,
+      "integrity": "sha384-kmS0PmyDWfOjj77UTVkEUtfsQE4HzkSmXxZiQjNybJUDCXrNbxQx5fqCE0B5co3U"
+    },
+    "vendor/echarts/maps/regions/SLV.json": {
+      "bytes": 24737,
+      "integrity": "sha384-7FPax8S92v24ssMlH1sXHagtsayWJBlNhY80aYEng2wp7IrEC3+7UAQsXR+tc2D1"
+    },
+    "vendor/echarts/maps/regions/SMR.json": {
+      "bytes": 3741,
+      "integrity": "sha384-nIzDAmy85dQaZIT4F6TiWPtcXg+dS3T/BOfWcKBDw0gtp9lcZJrilNIMsLqjES+6"
+    },
+    "vendor/echarts/maps/regions/SOL.json": {
+      "bytes": 3129,
+      "integrity": "sha384-KjLRI/KnUoD8xszT8SKoDN0m9is3SovXFJrDnBNZGmTZ9CE+GBGwPuXxSZgdhptm"
+    },
+    "vendor/echarts/maps/regions/SOM.json": {
+      "bytes": 8416,
+      "integrity": "sha384-8orYBelev3nDrjMZXIIvjKN46tSZVKHaUs+AkvUrTNCxtkEnWFPb/3MaHCioWTfE"
+    },
+    "vendor/echarts/maps/regions/SPM.json": {
+      "bytes": 1717,
+      "integrity": "sha384-sMTyduqpyFHwNJ0HWA9RcYaDja4nF0EgH/6vH37qXqyleUjV5iIgHpZEtE0uBNuo"
+    },
+    "vendor/echarts/maps/regions/SRB.json": {
+      "bytes": 69526,
+      "integrity": "sha384-EwuU7gs1o6BchaHQYQ7/7yqRQ++uZjLLUB9Qu628snyFlzWLGLgbZmlgLsme2kGY"
+    },
+    "vendor/echarts/maps/regions/STP.json": {
+      "bytes": 1582,
+      "integrity": "sha384-pILlgD4OKI7SingEKrSg4RvsK+vaFmlPWwbHeqG9vTGHuXjWlg8XDXvjU5cOi5Qj"
+    },
+    "vendor/echarts/maps/regions/SUR.json": {
+      "bytes": 19361,
+      "integrity": "sha384-7VyL2Eg50cr4rea9GBevxo80N5gnHVKS9MYSKLyratc5RAKz2QMNReunzUKBOpoK"
+    },
+    "vendor/echarts/maps/regions/SVK.json": {
+      "bytes": 23370,
+      "integrity": "sha384-6T5sNppa2xyEboJSFCBRCSDIbzvumC9Mi3jmnNvwhrkTcAfaxhu+6t65SnLT0n9Q"
+    },
+    "vendor/echarts/maps/regions/SVN.json": {
+      "bytes": 104730,
+      "integrity": "sha384-RbsJieF8qWWHiY45RPpYLOjhOsH86ABnBl2Z+vFxYHRqm1+6cOdJQ9JgMTYXTXIh"
+    },
+    "vendor/echarts/maps/regions/SWE.json": {
+      "bytes": 62362,
+      "integrity": "sha384-5Aq2TxIjpKkfL+il1afKb9Zt9m8bjOkNe/fZCSbvKhZWxGTCTusgkVRKC1luQRby"
+    },
+    "vendor/echarts/maps/regions/SWZ.json": {
+      "bytes": 8827,
+      "integrity": "sha384-xtbDPOtR7dRU2fAouyzssh8Zhl1fg+Cj3xJ0an3B40e7GdjamJAnKraAKHjQr14G"
+    },
+    "vendor/echarts/maps/regions/SXM.json": {
+      "bytes": 393,
+      "integrity": "sha384-Eh2niD04fh0k+P1SxwkM7jn5dhibRpbk4RPJhY/Rk3ohtdh16kvvQ+zmn7HkNnca"
+    },
+    "vendor/echarts/maps/regions/SYC.json": {
+      "bytes": 5425,
+      "integrity": "sha384-WKy31ZCo81BbwQWj7KZw2pA10jE2mUi4/stOBkfSKzqQv9j0KLD4HX20Xn5IDSyq"
+    },
+    "vendor/echarts/maps/regions/SYR.json": {
+      "bytes": 23923,
+      "integrity": "sha384-tP8Zm0EhC4xuVyVaU+iX7jbZx/cxWNDKhQofZ6GXPsKx2xrbiUZCHM7dK8qNaD41"
+    },
+    "vendor/echarts/maps/regions/TCA.json": {
+      "bytes": 4346,
+      "integrity": "sha384-26o/1DWS5W3XGH/FpB4WWuO9iG7P0H+OhTHxQ8hlDIK+p+ZXX0bqf4InollR8A1i"
+    },
+    "vendor/echarts/maps/regions/TCD.json": {
+      "bytes": 27462,
+      "integrity": "sha384-j8Gugh2Wuq635EW7YbLNWeN6DMFtS7a4++xn0g80yx8w/rReJJFJS3Zf5vOjd6wb"
+    },
+    "vendor/echarts/maps/regions/TGO.json": {
+      "bytes": 9487,
+      "integrity": "sha384-di0TMvJO8mFl7q7K+emqVq2bqu6Da+H3JQ76mAdZJ+D8VL/wO7Hq1k2dsQ1Daskt"
+    },
+    "vendor/echarts/maps/regions/THA.json": {
+      "bytes": 109192,
+      "integrity": "sha384-FE38A//QeZI24zk5I/4z/OT4gvcd72iUF1uPx2Ly8xxi65CrkVaDG0r+dCVf/gwu"
+    },
+    "vendor/echarts/maps/regions/TJK.json": {
+      "bytes": 21270,
+      "integrity": "sha384-196TFaYVRy7Pv5MpdqoynhcM6PHXPLo3n8D9U5v4UGLCcXqvp6RUUp3s6ZIKLYmP"
+    },
+    "vendor/echarts/maps/regions/TKM.json": {
+      "bytes": 18093,
+      "integrity": "sha384-sWNtYJzhl+jKTKRJE7+3LV7EXhaePIu7qo+9JYFYvlJmvAJRo2BeaLhIvGUuWMQR"
+    },
+    "vendor/echarts/maps/regions/TLS.json": {
+      "bytes": 12119,
+      "integrity": "sha384-+N3RewrW+e6kJiw33Pi460W3oeZkpzHGLjQoAytl+Evm5hOCPnwnZP2Yjz/PYgtr"
+    },
+    "vendor/echarts/maps/regions/TON.json": {
+      "bytes": 3742,
+      "integrity": "sha384-R/QG5e62TCVe+vJylDroQ+A16arVNUKBA7TZ9gZmBuqsq4mjs+Sv3Xjw/FzIoxMc"
+    },
+    "vendor/echarts/maps/regions/TTO.json": {
+      "bytes": 10982,
+      "integrity": "sha384-usCI5hup9jOoPHyR30J/YRhlGgVwMJIkVMFqo4lzFSa4PGX3eoS9GV1AFUWJdiHO"
+    },
+    "vendor/echarts/maps/regions/TUN.json": {
+      "bytes": 29557,
+      "integrity": "sha384-8yyRkAinp+0+l6i/FG3I1Nx7v2UcyC5YSFq4sX8aJa/v8InpxsjTST6xbnfzUE46"
+    },
+    "vendor/echarts/maps/regions/TUR.json": {
+      "bytes": 91243,
+      "integrity": "sha384-M1IUYJmqteci277Y165uD9jv9pypil/jBm1MKzX5qnADtJagfuJuyeV13fmxZqcU"
+    },
+    "vendor/echarts/maps/regions/TUV.json": {
+      "bytes": 1075,
+      "integrity": "sha384-LXfTM4UCWxjFIHGiT4IzAVM5d8LyX6gXCEJ5q7w+i6qR3kyJgIbJpxC/AiovamjW"
+    },
+    "vendor/echarts/maps/regions/TWN.json": {
+      "bytes": 28451,
+      "integrity": "sha384-bquZWxk7ot4h/VX6WZ2i4ZiwyX1XxMD1o9nIUsyweKwnrg5oonmCz3o9f0hVxWbu"
+    },
+    "vendor/echarts/maps/regions/TZA.json": {
+      "bytes": 59991,
+      "integrity": "sha384-8eNPOzOOSqj/5E2GLCQS9XfC//zm7wLkfkDHrRXfpy/L7Inz1y4QNqGhVEv0t9tj"
+    },
+    "vendor/echarts/maps/regions/UGA.json": {
+      "bytes": 77448,
+      "integrity": "sha384-btxcLbk5lY7VC3HLJ+LOX9620G/VlAEjxw6O/9t6Q+psTzBMyulzBARPXL+rTyxn"
+    },
+    "vendor/echarts/maps/regions/UKR.json": {
+      "bytes": 76278,
+      "integrity": "sha384-hW46whuGEB5alS+68N8Hx9jtsvGYJK0lXSgqmez+YQ8TgJ/deGNsS//qRFNGMKPP"
+    },
+    "vendor/echarts/maps/regions/UMI.json": {
+      "bytes": 1377,
+      "integrity": "sha384-S4JJ6UmTBWNdTy3JRYs1iL8z01zokZ4BqBGYkiyBEaCskFnPTI5D4YwxL9PuztDi"
+    },
+    "vendor/echarts/maps/regions/URY.json": {
+      "bytes": 43285,
+      "integrity": "sha384-N8i5saRDbYBBRQJNPNM0oWdXh853kMOluLI82gGTYauCyC2ujRKTFquksDDRiqpm"
+    },
+    "vendor/echarts/maps/regions/USA.json": {
+      "bytes": 81151,
+      "integrity": "sha384-CFicfCYBsZEmLgGlRrJY4cng1nzAQ4Dw41KEVQsxU1tKIs+s2ViVUO26RcRN0vbe"
+    },
+    "vendor/echarts/maps/regions/USG.json": {
+      "bytes": 997,
+      "integrity": "sha384-0f9VFmcA79LU5PcAfDfys0+9GsONJNJ1ddJKbsuhHreIQK0fdtujRE8JKpeD3ss4"
+    },
+    "vendor/echarts/maps/regions/UZB.json": {
+      "bytes": 23620,
+      "integrity": "sha384-R+hheRUl7ucbUkZyV1RNpRxCL5l73zFxSGyxbhxnLH9xnTLKRDiVytxz/WilHYFr"
+    },
+    "vendor/echarts/maps/regions/VAT.json": {
+      "bytes": 314,
+      "integrity": "sha384-696BBRLuUmK/aWSsUA5hR4QKdXEY/TOFCcluWcAW/uyssfheUVocxNK9Lb557rst"
+    },
+    "vendor/echarts/maps/regions/VCT.json": {
+      "bytes": 3454,
+      "integrity": "sha384-lOIn+oLCel6jarhyLYkcQJSwa8GXSJbUlD8TvymoMVbyrPe4vhJ5LeW4gg2SShP8"
+    },
+    "vendor/echarts/maps/regions/VEN.json": {
+      "bytes": 61615,
+      "integrity": "sha384-2ODErJqlzlYLklDIyfGIEGECTJF9cLNWPIg+djAVoV/DHA/9YFit3ACnL6qB+vwS"
+    },
+    "vendor/echarts/maps/regions/VGB.json": {
+      "bytes": 1807,
+      "integrity": "sha384-ZnpsKN9kZAF/27zzRRnEjgyKSqo1we8UHjLXUz4dXCtRpcZ2i9s8wWCNs2sUcHL6"
+    },
+    "vendor/echarts/maps/regions/VIR.json": {
+      "bytes": 1690,
+      "integrity": "sha384-nEXlvy8AmJqB2WRyTQzg9g2JMX7rW8X8RgAJKIbS8fBzQHU5cU7HupABP2t81xQc"
+    },
+    "vendor/echarts/maps/regions/VNM.json": {
+      "bytes": 74846,
+      "integrity": "sha384-vtyULt0SrvoBw5tqUm3/F3hnlW9p6pYLuHvb8ao8k21mTQMOGnqhPSQBZulfzdR4"
+    },
+    "vendor/echarts/maps/regions/VUT.json": {
+      "bytes": 12910,
+      "integrity": "sha384-MAQqV50ei+cGPxUNZZtPKcKl1hiiKtQNwHn0DY9lcpWye/BbzxZkMh5Gu1IcFVVE"
+    },
+    "vendor/echarts/maps/regions/WLF.json": {
+      "bytes": 1662,
+      "integrity": "sha384-cp1SrO1nJ42JrD+Wl6kWbTncFbnKBoA4ELsmyh+EKV0hl66EdLNzeXJPFVYGdOy4"
+    },
+    "vendor/echarts/maps/regions/WSB.json": {
+      "bytes": 956,
+      "integrity": "sha384-P3F7cv91HHbThbB5ZTOw45MemXJZzOH3RwmumJFfu12OERZyAdiItckGAn+B+Lig"
+    },
+    "vendor/echarts/maps/regions/WSM.json": {
+      "bytes": 5979,
+      "integrity": "sha384-5OYuFNwSdjk/T0DLi+Hvmj4HClM7E66md873gTGnvllCi8fPBXzOvbd3RTPqoq4L"
+    },
+    "vendor/echarts/maps/regions/YEM.json": {
+      "bytes": 30222,
+      "integrity": "sha384-/ilVzsrfX4tarPgvGflG/+dXagdupHxqc1/SlOA0v9J/C1GQ68pN70j3LdqNhcky"
+    },
+    "vendor/echarts/maps/regions/ZAF.json": {
+      "bytes": 38366,
+      "integrity": "sha384-2edrxrsSb/oprWATAGenNjJy/FzbyviTxUjA1u5Z6/D9U4J9WmEaXU1NNj5rlfuC"
+    },
+    "vendor/echarts/maps/regions/ZMB.json": {
+      "bytes": 37811,
+      "integrity": "sha384-Cg/it01oH29Qa1YjzbtTp2v8onykswD2hvvSARTO3HA9u6DxBoKefxeSgjZMBWd9"
+    },
+    "vendor/echarts/maps/regions/ZWE.json": {
+      "bytes": 38289,
+      "integrity": "sha384-dPT6VhUMzHIGUiWFxve5jXMfW1GecN6N509XoOHmdLsY9hD1M1BARBL82S/Ip6Ir"
+    },
+    "vendor/echarts/maps/world-countries.json": {
+      "bytes": 176138,
+      "integrity": "sha384-nToBtOHASwr9TAU4cglTtL1JVE6RTfe4luQaVBvsAJWNcK0Gwu9uYY9AP+8HBx71"
+    },
+    "vendor/echarts/maps/world-points.json": {
+      "bytes": 5993,
+      "integrity": "sha384-6WsaBcfWZhKwuYqSw+z1vK3KvyUuTYpIKyIrYCSm0JMmWSu11JAF0RaTjNhUvFxY"
+    }
+  }
+}

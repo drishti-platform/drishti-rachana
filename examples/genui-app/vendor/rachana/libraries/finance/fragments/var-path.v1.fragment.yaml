@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: var-path
+version: 1
+doc:
+  summary: Scenario P&L against the scenario's date, with the worst days listed - when in history the losses come from.
+  description: >-
+    One row per scenario, dated by the historical day it replays. The line shows the P&L in date order; the table lists
+    the worst scenarios first. A click on a worst scenario raises an event with its date and P&L. The VaR, when given,
+    is shown as a figure.
+  category: market-risk
+  tags: [var, scenarios, history]
+  use-when:
+    - "Scenario P&L is read against the historical day each scenario replays, with the worst days."
+  avoid-when:
+    - "The shape of the distribution: use finance/var-histogram."
+  data:
+    table: rows
+    in-words: "One row per scenario: date and P&L."
+    sample-row: { date: "2026-11-20", pnl: -125000 }
+  example: { use: finance/var-path@1, with: { rows: { from: "$.scen", columns: { date: HIST_DATE, pnl: SCEN_PNL } } } }
+  see-also: [finance/var-histogram, finance/backtest-chart]
+  keywords: [var, scenarios, history, worst days, path]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per scenario
+    columns:
+      date: { type: date,   doc: The historical day the scenario replays }
+      pnl:  { type: number, doc: The scenario's P&L }
+  var:   { type: number, optional: true, doc: "The value-at-risk, as a positive loss" }
+  worst: { type: integer, default: 5, min: 1, max: 100, doc: How many worst scenarios are listed }
+  title: { type: text, default: Scenario P&L by date, doc: The panel's title }
+  fmt:   { type: format, default: signed0, doc: How the P&L is written }
+emits:
+  - { name: scenario, payload: { date: date, pnl: number }, doc: A worst scenario was chosen }
+panels:
+  - id: var
+    kind: metric
+    when: "!is_blank(arg.var)"
+    label: VaR
+    value: arg.var
+    fmt: amount0
+  - id: line
+    kind: line
+    title: arg.title
+    rows: "map(sort(arg.rows, @.date), {date: @.date, pnl: @.pnl})"
+    x: date
+    y: pnl
+    fmt: "%{fmt}"
+  - id: worst
+    kind: table
+    title: Worst scenarios
+    rows: "map(take(sort(arg.rows, @.pnl), arg.worst), {date: @.date, pnl: @.pnl})"
+    search: false
+    columns:
+      - { label: Date, bind: "@.date", fmt: date }
+      - { label: P&L, bind: "@.pnl", fmt: "%{fmt}", tone: sign }
+    emits: [ { name: scenario, on: row-click, payload: { date: "@.date", pnl: "@.pnl" } } ]

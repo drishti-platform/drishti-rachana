@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: netting-set-tree
+version: 1
+doc:
+  summary: Group, counterparty, netting set and trade as a tree, with gross value, net value and collateral at each node.
+  description: >-
+    One row per node with its id, its parent's id (empty at the root), its name and its level. The figures of every
+    node are supplied by you; nothing is netted here. Use it to find where a counterparty's exposure comes from.
+  category: counterparty
+  tags: [netting, hierarchy, collateral]
+  use-when:
+    - "A counterparty's exposure is traced through group, counterparty, netting set and trade."
+  avoid-when:
+    - "A risk measure down an organisation: use finance/risk-hierarchy-tree."
+  data:
+    table: rows
+    in-words: "One row per node: id, parent id, name, level, optionally gross, net and collateral."
+    sample-row: { id: T-100245, parent: DESK-RATES, name: Rates Desk, level: Netting set, gross: 12400000, net: 5100000, collateral: 3000000 }
+  example: { use: finance/netting-set-tree@1, with: { rows: { from: "$.nodes", columns: { id: NODE, parent: PARENT_NODE, name: NODE_NAME, level: NODE_LEVEL } } } }
+  see-also: [finance/netting-summary, core/tree-table]
+  keywords: [netting set, tree, exposure, counterparty, hierarchy]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per node
+    columns:
+      id:         { type: text,   doc: The node's id }
+      parent:     { type: text,   doc: The parent node's id; empty at the root }
+      name:       { type: text,   doc: The node's name }
+      level:      { type: text,   doc: "The node's level, such as group, counterparty, netting set or trade" }
+      gross:      { type: number, optional: true, doc: The gross value }
+      net:        { type: number, optional: true, doc: The net value }
+      collateral: { type: number, optional: true, doc: The collateral held against the node }
+  title: { type: text, default: Netting sets, doc: The panel's title }
+  fmt:   { type: format, default: amount0, doc: How the figures are written }
+  open:  { type: integer, default: 2, min: 0, max: 8, doc: How many levels start open }
+panels:
+  - id: tree
+    kind: tree
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, parent: @.parent, name: @.name, level: @.level, gross: @.gross, net: @.net, collateral: @.collateral})"
+    node: id
+    parent: parent
+    label: name
+    mode: grid
+    fmt: "%{fmt}"
+    open: arg.open

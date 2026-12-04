@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: correlation-matrix
+version: 1
+doc:
+  summary: Correlations between named factors as a shaded square.
+  description: >-
+    One row per ordered pair of factors, with its correlation. The square is shaded by size so the strong pairs stand
+    out. Use it for any symmetric pair measure; give both orders of each pair, or the square will be half empty.
+  category: market-data
+  tags: [correlation, matrix, heat]
+  use-when:
+    - Pairwise correlations (or any symmetric pair measure) between factors are shaded in a square.
+  avoid-when:
+    - "The relation of two measures across items: use core/scatter-plot."
+  data:
+    table: rows
+    in-words: "One row per ordered pair: factor a, factor b and the value (both orders given)."
+    sample-row: { a: USD-SOFR, b: EUR-ESTR, value: 1250000 }
+  aggregates:
+    - { function: average, of: rows.value, in-words: "each cell where several rows share a pair" }
+  example: { use: finance/correlation-matrix@1, with: { rows: { from: "$.corr", columns: { a: F1, b: F2, value: RHO } } } }
+  see-also: [core/scatter-plot, finance/sensitivity-heatmap]
+  keywords: [correlation, matrix, factors, pairs, heat map]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per ordered pair
+    columns:
+      a:     { type: text,   doc: The first factor }
+      b:     { type: text,   doc: The second factor }
+      value: { type: number, doc: The correlation }
+  title: { type: text, default: Correlations, doc: The panel's title }
+  fmt:   { type: format, default: signed2, doc: How the correlations are written }
+emits:
+  - { name: cell, payload: { a: text, b: text }, doc: A cell was chosen }
+panels:
+  - id: square
+    kind: pivot
+    title: arg.title
+    rows: arg.rows
+    by: a
+    across: b
+    value: value
+    agg: avg
+    fmt: "%{fmt}"
+    heat: true
+    totals: false
+    emits: [ { name: cell, on: point-click, payload: { a: "@.row", b: "@.column" } } ]

@@ -1,0 +1,4298 @@
+{
+  "$comment" : "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Generated from the compiler's own tables by rachana-tools LangFiles (plan R0 H4, decision D9). Do not edit: tools/regime/levels.py writes it with each language level. Every entry has its profile and since.",
+  "codes" : [ {
+    "code" : "RCH-2001",
+    "profile" : "core",
+    "raisedBy" : [ "SutraRegistry", "parse.SutraBlocks", "parse.SutraParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2004",
+    "profile" : "drishti",
+    "raisedBy" : [ "SutraRegistry" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2008",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2009",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2010",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder", "parse.WiringReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2011",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader", "parse.SutraBuilder", "parse.WiringReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2012",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader", "parse.SutraBuilder", "parse.WiringReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2020",
+    "profile" : "core",
+    "raisedBy" : [ "SutraRegistry", "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2021",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2022",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2023",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2024",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2025",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2026",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2027",
+    "profile" : "core",
+    "raisedBy" : [ "parse.LayoutReader", "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2028",
+    "profile" : "drishti",
+    "raisedBy" : [ "SutraRegistry" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2029",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2030",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2031",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2032",
+    "profile" : "drishti",
+    "raisedBy" : [ "SutraRegistry" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2033",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2034",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2035",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2036",
+    "profile" : "core",
+    "raisedBy" : [ "SutraExpressions" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2037",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2038",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2039",
+    "profile" : "core",
+    "raisedBy" : [ "parse.ControlsReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2040",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.AboutCatalog", "about.AboutParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2041",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.AboutParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2042",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.AboutParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2043",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.AboutCatalog", "about.AboutParser", "about.DesignAbout" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2044",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.AboutParser" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2045",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.HelpLint" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2046",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.HelpLint" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2047",
+    "profile" : "drishti",
+    "raisedBy" : [ "about.HelpLint" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2048",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBlocks" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2055",
+    "profile" : "core",
+    "raisedBy" : [ "RachanaSchema", "parse.SutraDocstring" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2056",
+    "profile" : "core",
+    "raisedBy" : [ "SutraWiring", "parse.WiringReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2057",
+    "profile" : "core",
+    "raisedBy" : [ "SutraWiring", "parse.SutraBuilder", "parse.WiringReader" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2058",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2059",
+    "profile" : "core",
+    "raisedBy" : [ "parse.LayoutReader", "parse.PhoneReader", "parse.SutraBuilder" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2060",
+    "profile" : "core",
+    "raisedBy" : [ "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2070",
+    "profile" : "core",
+    "raisedBy" : [ "data.TableClient", "table.DataPlan" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2071",
+    "profile" : "core",
+    "raisedBy" : [ "table.DataPlan", "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2072",
+    "profile" : "core",
+    "raisedBy" : [ "parse.DataReader", "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2073",
+    "profile" : "core",
+    "raisedBy" : [ "parse.DataReader" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2074",
+    "profile" : "core",
+    "raisedBy" : [ "live.LiveTable" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2080",
+    "profile" : "core",
+    "raisedBy" : [ "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2081",
+    "profile" : "core",
+    "raisedBy" : [ "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2082",
+    "profile" : "core",
+    "raisedBy" : [ "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2083",
+    "profile" : "core",
+    "raisedBy" : [ "table.LiveTableSpec" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2091",
+    "profile" : "core",
+    "raisedBy" : [ "el.check.Problem" ],
+    "since" : "1.1"
+  }, {
+    "code" : "RCH-2092",
+    "profile" : "core",
+    "raisedBy" : [ "parse.DeclarationsReader" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2093",
+    "profile" : "core",
+    "raisedBy" : [ "parse.DocBlockLint" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2101",
+    "profile" : "core",
+    "raisedBy" : [ "SutraExpressions" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-2110",
+    "profile" : "core",
+    "raisedBy" : [ "lib.Library", "lib.LibrarySet" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2111",
+    "profile" : "core",
+    "raisedBy" : [ "lib.Library", "lib.LibraryLock" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2112",
+    "profile" : "core",
+    "raisedBy" : [ "lib.Library" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2113",
+    "profile" : "core",
+    "raisedBy" : [ "lib.Library" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2114",
+    "profile" : "core",
+    "raisedBy" : [ "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2115",
+    "profile" : "core",
+    "raisedBy" : [ "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2116",
+    "profile" : "core",
+    "raisedBy" : [ "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2117",
+    "profile" : "core",
+    "raisedBy" : [ "parse.NestedUses", "parse.SutraBlocks", "parse.SutraBuilder", "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2118",
+    "profile" : "core",
+    "raisedBy" : [ "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2120",
+    "profile" : "core",
+    "raisedBy" : [ "model.Sutra", "parse.SutraBlocks", "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2121",
+    "profile" : "core",
+    "raisedBy" : [ "el.FragmentColumns", "parse.TypedFragment" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-2131",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Level14Reader" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2133",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2134",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Level14Reader" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2135",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Level14Reader" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2136",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Level14Reader" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2137",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Level14Reader" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-2138",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.4"
+  }, {
+    "code" : "RCH-5003",
+    "profile" : "core",
+    "raisedBy" : [ "control.Fire" ],
+    "since" : "1.2"
+  }, {
+    "code" : "RCH-5020",
+    "profile" : "core",
+    "raisedBy" : [ "design.ops.AddPanel", "design.ops.Bind", "design.ops.Move", "design.ops.OpChecks", "design.ops.OpException", "design.ops.SetControls", "design.ops.SetKeys", "design.ops.SetMatch", "design.ops.SetStrip", "design.ops.SetTitle", "design.ops.Text" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-5021",
+    "profile" : "core",
+    "raisedBy" : [ "design.ops.AddPanel", "design.ops.OpException", "design.ops.SutraDoc" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-5022",
+    "profile" : "core",
+    "raisedBy" : [ "design.ops.Bind", "design.ops.OpChecks", "design.ops.OpException" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-5023",
+    "profile" : "core",
+    "raisedBy" : [ "design.ops.AddPanel", "design.ops.Move", "design.ops.OpChecks", "design.ops.OpException", "design.ops.SetBlock" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-5024",
+    "profile" : "core",
+    "raisedBy" : [ "design.ops.Move", "design.ops.OpApplier", "design.ops.OpException", "design.ops.SutraDoc" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-9127",
+    "profile" : "core",
+    "raisedBy" : [ "el.CheckedMode", "el.check.Checker", "el.check.Problem" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-9129",
+    "profile" : "core",
+    "raisedBy" : [ "el.CheckedMode", "el.check.Checker", "el.check.Problem" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-9152",
+    "profile" : "core",
+    "raisedBy" : [ "el.CheckedMode", "el.check.Checker", "el.check.Problem" ],
+    "since" : "1.0"
+  }, {
+    "code" : "RCH-9161",
+    "profile" : "core",
+    "raisedBy" : [ "el.CheckedMode", "el.check.Checker", "el.check.Problem" ],
+    "since" : "1.0"
+  } ],
+  "controlKinds" : [ {
+    "name" : "cascading",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "date-range",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "dropdown",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "multi-select",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "number-range",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "search",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "segmented",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "slider",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "toggle",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "top-n",
+    "profile" : "core",
+    "since" : "1.0"
+  } ],
+  "formats" : [ {
+    "name" : "amount0",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "amount2",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "bp1",
+    "profile" : "core",
+    "since" : "1.2"
+  }, {
+    "name" : "compact",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "df4",
+    "profile" : "core",
+    "since" : "1.2"
+  }, {
+    "name" : "dmy",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "pct0",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "pct2",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "pct4",
+    "profile" : "core",
+    "since" : "1.2"
+  }, {
+    "name" : "price2",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "price4",
+    "profile" : "core",
+    "since" : "1.2"
+  }, {
+    "name" : "signed0",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "signed2",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "text",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "pips1",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "name" : "rate5",
+    "profile" : "drishti",
+    "since" : "1.0"
+  } ],
+  "functions" : [ {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "abs",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "accrued",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "acos",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "all_of",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "any_of",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "as_of",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "asin",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 0,
+    "min" : 0,
+    "name" : "asof",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "atan",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "atan2",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "avedev",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "avg",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "avg_by",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "avg_once",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "avg_over",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 3,
+    "min" : 2,
+    "name" : "base",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 6,
+    "min" : 3,
+    "name" : "beta_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 5,
+    "min" : 3,
+    "name" : "beta_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "binom_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "binom_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "bounds",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "business_days_between",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "calc",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "ceiling",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 33,
+    "min" : 1,
+    "name" : "cell",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "char",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 2,
+    "name" : "chisq_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 2,
+    "min" : 2,
+    "name" : "chisq_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 64,
+    "min" : 2,
+    "name" : "choose",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 3,
+    "min" : 3,
+    "name" : "clamp",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "clean",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "closing",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 8,
+    "min" : 1,
+    "name" : "coalesce",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "code",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "combin",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 64,
+    "min" : 1,
+    "name" : "concat",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "confidence_norm",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "confidence_t",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "contains",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "convert",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "convexity",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "corr",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cos",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cosh",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 0,
+    "name" : "count",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "count_once",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "covar",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "covar_pop",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 6,
+    "min" : 6,
+    "name" : "cumipmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cummax",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cummin",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 6,
+    "min" : 6,
+    "name" : "cumprinc",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cumprod",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "cumsum",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 1,
+    "name" : "cumtrapz",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "cv",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 3,
+    "min" : 1,
+    "name" : "date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 3,
+    "min" : 3,
+    "name" : "datedif",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "day",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 2,
+    "name" : "days",
+    "oldSpellingOf" : "days_between",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "days360",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 2,
+    "name" : "days_between",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "decimal",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "degrees",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "dense_rank",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "devsq",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "difference",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "distinct",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "dollarde",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "dollarfr",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "drop",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "earliest",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 2,
+    "name" : "edate",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "effect",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "ends_with",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "eomonth",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "erf",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "erfc",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "even",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "exact",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "exp",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 2,
+    "name" : "expon_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "f_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "f_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "fact",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 2,
+    "name" : "fillmissing",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "find",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "first",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "fiscal_ytd",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "fisher",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "fisher_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "flatten",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "floor",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "fmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "fv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "fvschedule",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 64,
+    "min" : 0,
+    "name" : "fx",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "gamma",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "gamma_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "gamma_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "gamma_ln",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 64,
+    "min" : 1,
+    "name" : "gcd",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "geomean",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 64,
+    "min" : 1,
+    "name" : "greatest",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 4,
+    "min" : 2,
+    "name" : "group",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "harmean",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "has",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "hour",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 5,
+    "min" : 4,
+    "name" : "hypgeom_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 3,
+    "min" : 2,
+    "name" : "if",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "iferror",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 64,
+    "min" : 2,
+    "name" : "ifs",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 4,
+    "min" : 3,
+    "name" : "intck",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "intercept",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 4,
+    "min" : 3,
+    "name" : "interp1",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "intersect",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 6,
+    "min" : 4,
+    "name" : "ipmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "iqr",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 1,
+    "name" : "irr",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_blank",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_boolean",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "is_business_day",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_error",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "is_member",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_number",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "is_text",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 1,
+    "name" : "isoutlier",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "kth_largest",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "kth_smallest",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "kurtosis",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "lag",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "last",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "latest",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 64,
+    "min" : 1,
+    "name" : "lcm",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "lead",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 64,
+    "min" : 1,
+    "name" : "least",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "left",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "len",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 64,
+    "min" : 2,
+    "name" : "let",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 3,
+    "min" : 1,
+    "name" : "link",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "ln",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "log",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "log10",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "lognorm_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "lognorm_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "lower",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "macaulay_duration",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "map",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "matches",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "matchesCase",
+    "oldSpellingOf" : "matches_case",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "matches_case",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 8,
+    "min" : 1,
+    "name" : "max",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "max_by",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "maxk",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 1,
+    "name" : "measure",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "median",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 3,
+    "name" : "mid",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 8,
+    "min" : 1,
+    "name" : "min",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "min_by",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "mink",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "minute",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 3,
+    "min" : 3,
+    "name" : "mirr",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "mod",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "mode",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "mode_multi",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "modified_duration",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "month",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "moving_avg",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "moving_max",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "moving_min",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 3,
+    "min" : 3,
+    "name" : "moving_sum",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 2,
+    "name" : "movmean",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 2,
+    "name" : "movmedian",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 2,
+    "name" : "movstd",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 2,
+    "name" : "movsum",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "mround",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "mtd",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "negbinom_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "nmiss",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "nominal",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 8,
+    "min" : 1,
+    "name" : "nonblank",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "norm_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "norm_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 2,
+    "min" : 1,
+    "name" : "norm_s_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 1,
+    "min" : 1,
+    "name" : "norm_s_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "nper",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 2,
+    "min" : 2,
+    "name" : "npv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "odd",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "oneOf",
+    "oldSpellingOf" : "one_of",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "one_of",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "opening",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 4,
+    "min" : 2,
+    "name" : "pad",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "parent_of",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 3,
+    "min" : 3,
+    "name" : "pduration",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "percent_rank",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 4,
+    "min" : 2,
+    "name" : "percent_rank_of",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "percentile",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "percentile_exc",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "permut",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 0,
+    "min" : 0,
+    "name" : "pi",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "plural",
+    "profile" : "core",
+    "since" : "1.4"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "pmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 2,
+    "name" : "poisson_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 3,
+    "name" : "polyfit",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "polyval",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "power",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 6,
+    "min" : 4,
+    "name" : "ppmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "prior_period",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "product",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "proper",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 5,
+    "min" : 3,
+    "name" : "pv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "qtd",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "quarter",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "radians",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "range",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "rank",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 4,
+    "min" : 2,
+    "name" : "rank_avg",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 6,
+    "min" : 3,
+    "name" : "rate",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "ratio",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 3,
+    "name" : "reduce",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "regex_extract",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 3,
+    "name" : "regex_replace",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 64,
+    "min" : 0,
+    "name" : "related",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 64,
+    "min" : 0,
+    "name" : "related_rows",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 3,
+    "name" : "replace",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "rept",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 1,
+    "name" : "rescale",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "reverse",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "right",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "round",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "round_down",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 2,
+    "name" : "round_sig",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 2,
+    "min" : 1,
+    "name" : "round_up",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 3,
+    "min" : 3,
+    "name" : "rri",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "rsq",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "running",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "same_period_last_year",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "search",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "second",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 3,
+    "min" : 1,
+    "name" : "sequence",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "share_of",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 4,
+    "min" : 2,
+    "name" : "shift_date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "sign",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "sin",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "sinh",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "size",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "skewness",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "skewness_pop",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "slope",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 17,
+    "min" : 1,
+    "name" : "sort",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "split",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "sqrt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 3,
+    "name" : "standardize",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "startsWith",
+    "oldSpellingOf" : "starts_with",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "starts_with",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "stddev",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "stddev_pop",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "stderr",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "steyx",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 4,
+    "min" : 2,
+    "name" : "string_agg",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "sum",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 1,
+    "min" : 1,
+    "name" : "sum_by",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "sum_once",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "sumproduct",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "sumsq",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 64,
+    "min" : 3,
+    "name" : "switch",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 3,
+    "min" : 2,
+    "name" : "t_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 2,
+    "min" : 2,
+    "name" : "t_inv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "take",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "tan",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "math",
+    "max" : 1,
+    "min" : 1,
+    "name" : "tanh",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 2,
+    "min" : 2,
+    "name" : "text",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "text_after",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 2,
+    "name" : "text_before",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "timestamp",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 0,
+    "min" : 0,
+    "name" : "today",
+    "oldSpellingOf" : "asof",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 1,
+    "name" : "trapz",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "trim",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "trimmean",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 1,
+    "min" : 1,
+    "name" : "type_of",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 2,
+    "min" : 2,
+    "name" : "union",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "unique",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 1,
+    "min" : 1,
+    "name" : "upper",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "text",
+    "max" : 3,
+    "min" : 1,
+    "name" : "value",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "variance",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "variance_pop",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "aggregates",
+    "max" : 3,
+    "min" : 2,
+    "name" : "wavg",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "week",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 2,
+    "min" : 1,
+    "name" : "weekday",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "statistics",
+    "max" : 4,
+    "min" : 3,
+    "name" : "weibull_dist",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "logic",
+    "max" : 2,
+    "min" : 2,
+    "name" : "within",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 3,
+    "min" : 2,
+    "name" : "xirr",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "finance",
+    "max" : 3,
+    "min" : 3,
+    "name" : "xnpv",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 1,
+    "min" : 1,
+    "name" : "year",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "dates",
+    "max" : 3,
+    "min" : 3,
+    "name" : "yearfrac",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "family" : "measures",
+    "max" : 2,
+    "min" : 2,
+    "name" : "ytd",
+    "profile" : "drishti",
+    "since" : "1.0"
+  }, {
+    "family" : "lists",
+    "max" : 1,
+    "min" : 1,
+    "name" : "zscore",
+    "profile" : "drishti",
+    "since" : "1.0"
+  } ],
+  "icons" : [ "activity", "alert-circle", "alert-triangle", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "bell", "book", "bookmark", "briefcase", "building", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "clock", "cloud", "code", "copy", "database", "download", "edit", "external-link", "eye", "eye-off", "file", "file-text", "filter", "flag", "folder", "globe", "grid", "help-circle", "home", "image", "inbox", "info", "key", "layers", "link", "list", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "more-horizontal", "more-vertical", "pause", "pencil", "pin", "play", "plus", "power", "printer", "redo", "refresh", "save", "search", "send", "server", "settings", "share", "shield", "star", "stop", "table", "tag", "terminal", "trash", "undo", "unlock", "upload", "user", "users", "x", "x-circle", "zap" ],
+  "keys" : {
+    "children" : [ {
+      "name" : "panels",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "place",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "show",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "source",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "waits",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "column" : [ {
+      "name" : "bind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "fmt",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "link",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "sub",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
+      "name" : "tone",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "total",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "control" : [ {
+      "name" : "default",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "id",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "kind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "max",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "min",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "options",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "panel",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "parent",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "placement",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "range",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "remember",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "required",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "step",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "emit" : [ {
+      "name" : "name",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "on",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "payload",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form" : [ {
+      "name" : "edit",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "fields",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "hints",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "key",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "new",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "new-label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "roles",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "rules",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "save",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "steps",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "title",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.field" : [ {
+      "name" : "bind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "currency",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "default",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "editable-by",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "fmt",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "id",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "max",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "max-length",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "min",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "new",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "options",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "pattern",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "placeholder",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "readonly",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "reason",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "required",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "step",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "type",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tz",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.hint" : [ {
+      "name" : "fmt",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "of",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "step",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "value",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.lookup" : [ {
+      "name" : "carry",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "source",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "value",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.lookup.source" : [ {
+      "name" : "kind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "limit",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "pack",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "search",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "where",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.rule" : [ {
+      "name" : "fields",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "message",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "rule",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "severity",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "form.save" : [ {
+      "name" : "approval",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "command",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "connector",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "create",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "kind",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "reason",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "target",
+      "profile" : "drishti",
+      "since" : "1.0"
+    } ],
+    "layout" : [ {
+      "name" : "areas",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "columns",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "phone",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "sections",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "split",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "sticky",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tablet",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tabs",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "user-can-arrange",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "level" : [ {
+      "name" : "columns",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "crumb",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "rows",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "title",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "marker" : [ {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tone",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "value",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "panel" : [ {
+      "name" : "area",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "body",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "code",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "collapsible",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "columns",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "description",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "doc",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "form",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "height",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "icon",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
+      "name" : "id",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "infer",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "key",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "kind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "load",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "order",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "panels",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "phone",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "refresh",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "requires",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "section",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "select",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "span",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "title",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "panel.phone" : [ {
+      "name" : "columns",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "figures",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "from",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "rows",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "series",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "sort",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tab",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tier",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "phone" : [ {
+      "name" : "default",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "order",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "summary",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "source" : [ {
+      "name" : "as-of",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "id",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "kind",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "limit",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "model",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "pack",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "params",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "search",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "table",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "where",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "strip" : [ {
+      "name" : "bind",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "emphasis",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "fmt",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "label",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "tone",
+      "profile" : "core",
+      "since" : "1.0"
+    } ],
+    "sutra" : [ {
+      "name" : "args",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
+      "name" : "controls",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "data",
+      "profile" : "core",
+      "since" : "1.1"
+    }, {
+      "name" : "description",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "doc",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "domain",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "functions",
+      "profile" : "core",
+      "since" : "1.2"
+    }, {
+      "name" : "keys",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "layout",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "let",
+      "profile" : "core",
+      "since" : "1.2"
+    }, {
+      "name" : "libraries",
+      "profile" : "core",
+      "since" : "1.2"
+    }, {
+      "name" : "match",
+      "profile" : "drishti",
+      "since" : "1.0"
+    }, {
+      "name" : "notes",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "panels",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "phone",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "rachana",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "refresh",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "state",
+      "profile" : "core",
+      "since" : "1.2"
+    }, {
+      "name" : "strip",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "sutra",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "title",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "version",
+      "profile" : "core",
+      "since" : "1.0"
+    } ]
+  },
+  "language" : "1.4",
+  "limits" : {
+    "controls" : 12,
+    "expressionDepth" : 200,
+    "expressionLength" : 10000,
+    "panelHeight" : 24,
+    "panelSpan" : 12,
+    "refreshSeconds" : 86400,
+    "sourceLimit" : 200
+  },
+  "panelKinds" : [ {
+    "name" : "alert",
+    "optional" : [ "code", "heading", "hint", "links" ],
+    "profile" : "core",
+    "required" : [ "is", "text" ],
+    "since" : "1.4"
+  }, {
+    "name" : "area",
+    "optional" : [ "limit", "limitLabel", "series", "unit", "x" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "board",
+    "optional" : [ "chips", "counts", "dataset", "empty", "fmt", "lane", "limit", "measure", "where" ],
+    "profile" : "core",
+    "required" : [ "card", "column", "rowKey", "rows", "stages" ],
+    "since" : "1.3"
+  }, {
+    "name" : "bullet",
+    "optional" : [ "caption", "fmt", "label", "limit", "lower", "min", "tone", "upper", "warnAt" ],
+    "profile" : "core",
+    "required" : [ "value" ],
+    "since" : "1.2"
+  }, {
+    "name" : "candlestick",
+    "optional" : [ "close", "fmt", "high", "low", "open", "unit", "volume", "x" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "chart",
+    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "horizontal", "limit", "rowKey", "stack", "top", "type", "xLabel", "yLabel" ],
+    "profile" : "core",
+    "required" : [ "rows", "x", "y" ],
+    "since" : "1.1"
+  }, {
+    "name" : "form",
+    "optional" : [ "cancelLabel", "initial", "submitLabel" ],
+    "profile" : "core",
+    "required" : [ ],
+    "since" : "1.2"
+  }, {
+    "name" : "gauge",
+    "optional" : [ "fmt", "label", "max" ],
+    "profile" : "core",
+    "required" : [ "value" ],
+    "since" : "1.0"
+  }, {
+    "name" : "graph",
+    "optional" : [ "edges", "group", "label", "layout" ],
+    "profile" : "core",
+    "required" : [ "nodes" ],
+    "since" : "1.0"
+  }, {
+    "name" : "grid",
+    "optional" : [ "bars", "dataset", "empty", "group", "limit", "rowKey", "search", "sort" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.1"
+  }, {
+    "name" : "group",
+    "optional" : [ "each", "empty", "groupTitle", "layout", "limit" ],
+    "profile" : "core",
+    "required" : [ "panels" ],
+    "since" : "1.4"
+  }, {
+    "name" : "hbar",
+    "optional" : [ "fmt", "label", "shape", "tone", "value" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "histogram",
+    "optional" : [ "bins", "fmt", "markers", "unit", "value" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "image",
+    "optional" : [ "caption", "decorative", "fit", "link" ],
+    "profile" : "core",
+    "required" : [ "alt", "src" ],
+    "since" : "1.4"
+  }, {
+    "name" : "kv",
+    "optional" : [ "columns", "fields", "rows" ],
+    "profile" : "core",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "ladder",
+    "optional" : [ "children", "crumb", "empty", "expand", "highlight", "levels", "pivot", "root", "row-actions", "search", "totalLabel" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "line",
+    "optional" : [ "by", "fmt", "footer", "labels", "layers", "mark", "rows", "source", "step", "unit", "values", "x", "y" ],
+    "profile" : "core",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "links",
+    "optional" : [ ],
+    "profile" : "drishti",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "live",
+    "optional" : [ "bars", "dataset", "edit", "empty", "group", "rowKey", "search", "sort", "top", "window" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.2"
+  }, {
+    "name" : "map",
+    "optional" : [ "fmt", "highlight", "link", "region", "shade", "unit" ],
+    "profile" : "core",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "markdown",
+    "optional" : [ ],
+    "profile" : "core",
+    "required" : [ "text" ],
+    "since" : "1.0"
+  }, {
+    "name" : "metric",
+    "optional" : [ "caption", "delta", "deltaFmt", "deltaTone", "fmt", "label", "tone", "unit" ],
+    "profile" : "core",
+    "required" : [ "value" ],
+    "since" : "1.0"
+  }, {
+    "name" : "pivot",
+    "optional" : [ "agg", "expand", "fmt", "heat", "tone", "totals", "value" ],
+    "profile" : "core",
+    "required" : [ "across", "by", "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "prose",
+    "optional" : [ "level", "toc" ],
+    "profile" : "core",
+    "required" : [ "text" ],
+    "since" : "1.4"
+  }, {
+    "name" : "provenance",
+    "optional" : [ ],
+    "profile" : "drishti",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "scatter",
+    "optional" : [ "fmt", "group", "label", "size", "xFmt", "xLabel", "yLabel" ],
+    "profile" : "core",
+    "required" : [ "rows", "x", "y" ],
+    "since" : "1.0"
+  }, {
+    "name" : "sequence",
+    "optional" : [ "axis", "category", "critical", "dataset", "empty", "limit", "participants", "status", "statuses", "to", "where" ],
+    "profile" : "core",
+    "required" : [ "at", "from", "label", "rowKey", "rows" ],
+    "since" : "1.3"
+  }, {
+    "name" : "spans",
+    "optional" : [ "after", "category", "dataset", "empty", "end", "limit", "measures", "mode", "parent", "status", "tones", "where" ],
+    "profile" : "core",
+    "required" : [ "label", "rowKey", "rows", "start" ],
+    "since" : "1.3"
+  }, {
+    "name" : "status",
+    "optional" : [ "fields" ],
+    "profile" : "core",
+    "required" : [ ],
+    "since" : "1.0"
+  }, {
+    "name" : "surface",
+    "optional" : [ "fmt", "unit", "view" ],
+    "profile" : "core",
+    "required" : [ "rows", "y" ],
+    "since" : "1.0"
+  }, {
+    "name" : "table",
+    "optional" : [ "children", "crumb", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "pivot", "root", "row-actions", "search", "totalLabel" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "tabs",
+    "optional" : [ "layout", "tabIcon", "tabTitle" ],
+    "profile" : "core",
+    "required" : [ "each" ],
+    "since" : "1.0"
+  }, {
+    "name" : "thread",
+    "optional" : [ "dataset", "empty", "labels", "limit", "markup", "role", "state", "states", "thread", "where" ],
+    "profile" : "core",
+    "required" : [ "at", "author", "message", "rowKey", "rows" ],
+    "since" : "1.3"
+  }, {
+    "name" : "timeline",
+    "optional" : [ "date", "detail", "label", "status", "tone" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  }, {
+    "name" : "tree",
+    "optional" : [ "dataset", "fmt", "label", "limit", "mode", "open", "parent", "path", "rowKey" ],
+    "profile" : "core",
+    "required" : [ "node", "rows" ],
+    "since" : "1.1"
+  }, {
+    "name" : "treemap",
+    "optional" : [ "color", "fmt", "group", "label", "value" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.2"
+  }, {
+    "name" : "waterfall",
+    "optional" : [ "colors", "fmt", "label", "sum", "total", "unit", "value" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.0"
+  } ],
+  "panelOptions" : [ {
+    "kinds" : [ "pivot" ],
+    "name" : "across",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "after",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "pivot" ],
+    "name" : "agg",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "image" ],
+    "name" : "alt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "thread" ],
+    "name" : "at",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "author",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "axis",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "bars",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "histogram" ],
+    "name" : "bins",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "line", "pivot" ],
+    "name" : "by",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "form" ],
+    "name" : "cancelLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet", "image", "metric" ],
+    "name" : "caption",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "card",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "spans" ],
+    "name" : "category",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "children",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "chips",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "candlestick" ],
+    "name" : "close",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert" ],
+    "name" : "code",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "treemap" ],
+    "name" : "color",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "waterfall" ],
+    "name" : "colors",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "column",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "kv" ],
+    "name" : "columns",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "counts",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "critical",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "crumb",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board", "chart", "grid", "live", "sequence", "spans", "thread", "tree" ],
+    "name" : "dataset",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "timeline" ],
+    "name" : "date",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "image" ],
+    "name" : "decorative",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "delta",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "deltaFmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "deltaTone",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "timeline" ],
+    "name" : "detail",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "group", "tabs" ],
+    "name" : "each",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "graph" ],
+    "name" : "edges",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "live" ],
+    "name" : "edit",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board", "grid", "group", "ladder", "live", "sequence", "spans", "table", "thread" ],
+    "name" : "empty",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "end",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "pivot", "table" ],
+    "name" : "expand",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "kv", "status" ],
+    "name" : "fields",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "image" ],
+    "name" : "fit",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board", "bullet", "candlestick", "chart", "gauge", "hbar", "histogram", "line", "map", "metric", "pivot", "scatter", "surface", "tree", "treemap", "waterfall" ],
+    "name" : "fmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line" ],
+    "name" : "footer",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "from",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "graph", "grid", "live", "scatter", "treemap" ],
+    "name" : "group",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "group" ],
+    "name" : "groupTitle",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert" ],
+    "name" : "heading",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "pivot" ],
+    "name" : "heat",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "candlestick" ],
+    "name" : "high",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "map", "table" ],
+    "name" : "highlight",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert" ],
+    "name" : "hint",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "horizontal",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "form" ],
+    "name" : "initial",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert" ],
+    "name" : "is",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet", "gauge", "graph", "hbar", "metric", "scatter", "sequence", "spans", "timeline", "tree", "treemap", "waterfall" ],
+    "name" : "label",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line", "thread" ],
+    "name" : "labels",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "lane",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line" ],
+    "name" : "layers",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "graph", "group", "tabs" ],
+    "name" : "layout",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "prose" ],
+    "name" : "level",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "levels",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area", "board", "bullet", "chart", "grid", "group", "sequence", "spans", "table", "thread", "tree" ],
+    "name" : "limit",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area" ],
+    "name" : "limitLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "image", "map", "table" ],
+    "name" : "link",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert" ],
+    "name" : "links",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "candlestick" ],
+    "name" : "low",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet" ],
+    "name" : "lower",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line" ],
+    "name" : "mark",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "histogram" ],
+    "name" : "markers",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "markup",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "gauge" ],
+    "name" : "max",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "measure",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "measures",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "message",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet" ],
+    "name" : "min",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans", "tree" ],
+    "name" : "mode",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "table" ],
+    "name" : "moreLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "tree" ],
+    "name" : "node",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "graph" ],
+    "name" : "nodes",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "hbar", "ladder", "table" ],
+    "name" : "on-select",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "candlestick", "tree" ],
+    "name" : "open",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "group" ],
+    "name" : "panels",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans", "tree" ],
+    "name" : "parent",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "participants",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "tree" ],
+    "name" : "path",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "pivot",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "map" ],
+    "name" : "region",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "role",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "root",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "row-actions",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board", "chart", "grid", "live", "sequence", "spans", "thread", "tree" ],
+    "name" : "rowKey",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "name" : "rows",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "ladder", "live", "table" ],
+    "name" : "search",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area" ],
+    "name" : "series",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "map" ],
+    "name" : "shade",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "hbar" ],
+    "name" : "shape",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "scatter" ],
+    "name" : "size",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "sort",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "prose", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "name" : "source",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "image" ],
+    "name" : "src",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "stack",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "board" ],
+    "name" : "stages",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "start",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "state",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "states",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence", "spans", "timeline" ],
+    "name" : "status",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "statuses",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line" ],
+    "name" : "step",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "form" ],
+    "name" : "submitLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "waterfall" ],
+    "name" : "sum",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "tabs" ],
+    "name" : "tabIcon",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "tabs" ],
+    "name" : "tabTitle",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert", "markdown", "prose" ],
+    "name" : "text",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "thread" ],
+    "name" : "thread",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "sequence" ],
+    "name" : "to",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "prose" ],
+    "name" : "toc",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet", "hbar", "metric", "pivot", "timeline" ],
+    "name" : "tone",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "spans" ],
+    "name" : "tones",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "live" ],
+    "name" : "top",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "waterfall" ],
+    "name" : "total",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "ladder", "table" ],
+    "name" : "totalLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "pivot" ],
+    "name" : "totals",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "type",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area", "candlestick", "histogram", "line", "map", "metric", "surface", "waterfall" ],
+    "name" : "unit",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet" ],
+    "name" : "upper",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet", "gauge", "hbar", "histogram", "metric", "pivot", "treemap", "waterfall" ],
+    "name" : "value",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "line" ],
+    "name" : "values",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "surface" ],
+    "name" : "view",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "candlestick" ],
+    "name" : "volume",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "bullet" ],
+    "name" : "warnAt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "prose", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "name" : "when",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "group", "hbar", "histogram", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "name" : "where",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "live" ],
+    "name" : "window",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "area", "candlestick", "chart", "line", "scatter" ],
+    "name" : "x",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "scatter" ],
+    "name" : "xFmt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "scatter" ],
+    "name" : "xLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "line", "scatter", "surface" ],
+    "name" : "y",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart", "scatter" ],
+    "name" : "yLabel",
+    "profile" : "core",
+    "since" : "1.0"
+  } ],
+  "rachana" : "1",
+  "reference" : "Drishti Rachana language 1.4",
+  "tones" : [ {
+    "name" : "sign",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "status",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "pos",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "neg",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "link",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "accent",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "ok",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "warn",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "name" : "bad",
+    "profile" : "core",
+    "since" : "1.0"
+  } ]
+}

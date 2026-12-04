@@ -1,0 +1,191 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: kpi-strip
+version: 1
+doc:
+  summary: A row of up to eight headline figures, each with its change against a reference and an optional sparkline.
+  description: >-
+    The figures a reader looks at first, in a row: label, value, change against a reference (day before, last close)
+    and, when a history table is given, a small line of recent values beside each figure. Give the items in the order
+    to show them; a figure beyond the eighth is left out. Use
+    core/tile-grid for tiles with no history, core/key-figure for one figure.
+  category: figures
+  tags: [kpi, strip, figures, sparkline]
+  use-when:
+    - "A row of up to eight headline figures is read first, each with its change and, optionally, a small line of recent values."
+  avoid-when:
+    - "The figures have no history and no click: use core/tile-grid."
+    - "One figure stands alone: use core/key-figure."
+  data:
+    table: history
+    in-words: "The figures are given as a list (label, value, optionally a change, a caption and a command); the optional history table has one row per figure and day."
+    sample-row: { label: Revenue, date: "2026-11-20", value: 17900000 }
+  example: { use: core/kpi-strip@1, with: { items: "[{label: 'Revenue', value: 18400000, delta: 1100000}, {label: 'Costs', value: 9200000, delta: -150000}]" } }
+  see-also: [core/tile-grid, core/key-figure, core/period-compare]
+  keywords: [kpi, strip, figures, sparkline, headline]
+params:
+  items:
+    type: "list<record{label: text, value: number, delta: number?, caption: text?, open: text?}>"
+    required: true
+    min: 1
+    max: 8
+    doc: "The figures in order: { label, value, delta, caption, open }; open is the command a click on the figure raises (open0 ... open7), empty: the figure is not clickable"
+  history:
+    type: table
+    optional: true
+    live: ok
+    doc: One row per figure and day, for the sparklines
+    columns:
+      label: { type: text,   doc: "The figure's label, as in items" }
+      date:  { type: date,   doc: The day }
+      value: { type: number, doc: The figure on that day }
+  fmt:       { type: format, default: amount0, doc: How the figures are written }
+  delta-fmt: { type: format, default: signed0, doc: How the changes are written }
+  tone:      { type: enum, options: [sign, accent, ok, warn, bad, pos, neg], default: accent, doc: How the figures are toned }
+emits:
+  - { name: open0, payload: { command: text }, doc: "Figure 1 was clicked: the command that opens its detail" }
+  - { name: open1, payload: { command: text }, doc: "Figure 2 was clicked: the command that opens its detail" }
+  - { name: open2, payload: { command: text }, doc: "Figure 3 was clicked: the command that opens its detail" }
+  - { name: open3, payload: { command: text }, doc: "Figure 4 was clicked: the command that opens its detail" }
+  - { name: open4, payload: { command: text }, doc: "Figure 5 was clicked: the command that opens its detail" }
+  - { name: open5, payload: { command: text }, doc: "Figure 6 was clicked: the command that opens its detail" }
+  - { name: open6, payload: { command: text }, doc: "Figure 7 was clicked: the command that opens its detail" }
+  - { name: open7, payload: { command: text }, doc: "Figure 8 was clicked: the command that opens its detail" }
+panels:
+  - id: k0
+    kind: metric
+    when: "size(arg.items) > 0"
+    title: "${coalesce(arg.items[0].label, '')}"
+    value: "arg.items[0].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[0].caption, '')}"
+    delta: "arg.items[0].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open0, on: point-click, payload: { command: "coalesce(arg.items[0].open, '')" } } ]
+  - id: s0
+    kind: line
+    when: "size(arg.items) > 0 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[0].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[0].label]"
+    x: date
+    y: value
+  - id: k1
+    kind: metric
+    when: "size(arg.items) > 1"
+    title: "${coalesce(arg.items[1].label, '')}"
+    value: "arg.items[1].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[1].caption, '')}"
+    delta: "arg.items[1].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open1, on: point-click, payload: { command: "coalesce(arg.items[1].open, '')" } } ]
+  - id: s1
+    kind: line
+    when: "size(arg.items) > 1 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[1].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[1].label]"
+    x: date
+    y: value
+  - id: k2
+    kind: metric
+    when: "size(arg.items) > 2"
+    title: "${coalesce(arg.items[2].label, '')}"
+    value: "arg.items[2].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[2].caption, '')}"
+    delta: "arg.items[2].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open2, on: point-click, payload: { command: "coalesce(arg.items[2].open, '')" } } ]
+  - id: s2
+    kind: line
+    when: "size(arg.items) > 2 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[2].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[2].label]"
+    x: date
+    y: value
+  - id: k3
+    kind: metric
+    when: "size(arg.items) > 3"
+    title: "${coalesce(arg.items[3].label, '')}"
+    value: "arg.items[3].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[3].caption, '')}"
+    delta: "arg.items[3].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open3, on: point-click, payload: { command: "coalesce(arg.items[3].open, '')" } } ]
+  - id: s3
+    kind: line
+    when: "size(arg.items) > 3 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[3].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[3].label]"
+    x: date
+    y: value
+  - id: k4
+    kind: metric
+    when: "size(arg.items) > 4"
+    title: "${coalesce(arg.items[4].label, '')}"
+    value: "arg.items[4].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[4].caption, '')}"
+    delta: "arg.items[4].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open4, on: point-click, payload: { command: "coalesce(arg.items[4].open, '')" } } ]
+  - id: s4
+    kind: line
+    when: "size(arg.items) > 4 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[4].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[4].label]"
+    x: date
+    y: value
+  - id: k5
+    kind: metric
+    when: "size(arg.items) > 5"
+    title: "${coalesce(arg.items[5].label, '')}"
+    value: "arg.items[5].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[5].caption, '')}"
+    delta: "arg.items[5].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open5, on: point-click, payload: { command: "coalesce(arg.items[5].open, '')" } } ]
+  - id: s5
+    kind: line
+    when: "size(arg.items) > 5 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[5].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[5].label]"
+    x: date
+    y: value
+  - id: k6
+    kind: metric
+    when: "size(arg.items) > 6"
+    title: "${coalesce(arg.items[6].label, '')}"
+    value: "arg.items[6].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[6].caption, '')}"
+    delta: "arg.items[6].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open6, on: point-click, payload: { command: "coalesce(arg.items[6].open, '')" } } ]
+  - id: s6
+    kind: line
+    when: "size(arg.items) > 6 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[6].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[6].label]"
+    x: date
+    y: value
+  - id: k7
+    kind: metric
+    when: "size(arg.items) > 7"
+    title: "${coalesce(arg.items[7].label, '')}"
+    value: "arg.items[7].value"
+    fmt: "%{fmt}"
+    tone: "%{tone}"
+    caption: "${coalesce(arg.items[7].caption, '')}"
+    delta: "arg.items[7].delta"
+    deltaFmt: "%{delta-fmt}"
+    emits: [ { name: open7, on: point-click, payload: { command: "coalesce(arg.items[7].open, '')" } } ]
+  - id: s7
+    kind: line
+    when: "size(arg.items) > 7 && !is_blank(arg.history) && size(arg.history[?@.label == arg.items[7].label]) > 0"
+    rows: "arg.history[?@.label == arg.items[7].label]"
+    x: date
+    y: value

@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: position-table
+version: 1
+doc:
+  summary: Positions by instrument - quantity, price, market value, P&L and the share of the total.
+  description: >-
+    One row per instrument. The share is the row's value over the total of the values you give. The price and the P&L
+    are optional. A click on a row names the instrument.
+  category: trading
+  tags: [positions, holdings, value]
+  use-when:
+    - "Positions are listed by instrument with quantity, value, P&L and share of the total."
+  avoid-when:
+    - "Fund holdings with weights: use finance/holdings-table."
+    - "Individual trades: use finance/trade-blotter."
+  data:
+    table: rows
+    in-words: "One row per instrument: instrument, quantity and value, optionally price and P&L."
+    sample-row: { instrument: SOFR swap, quantity: 5000, value: 1250000, price: 101.25, pnl: -125000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "the share of the total and the totals row" }
+    - { function: sum, of: rows.pnl, in-words: "the totals row" }
+  example: { use: finance/position-table@1, with: { rows: { from: "$.pos", columns: { instrument: SYM, quantity: QTY, value: MKT_VAL } } } }
+  see-also: [finance/holdings-table, finance/trade-blotter]
+  keywords: [positions, inventory, market value, "p&l", book]
+params:
+  rows:
+    type: table
+    required: true
+    live: ok
+    key: required
+    doc: One row per instrument
+    columns:
+      instrument: { type: text,   doc: The instrument }
+      quantity:   { type: number, doc: The quantity held }
+      value:      { type: number, doc: The market value }
+      price:      { type: number, optional: true, doc: The price }
+      pnl:        { type: number, optional: true, doc: The P&L }
+  title:     { type: text, default: Positions, doc: The panel's title }
+  value-fmt: { type: format, default: amount0, doc: How values are written }
+  pnl-fmt:   { type: format, default: signed0, doc: How P&L is written }
+emits:
+  - { name: open, payload: { instrument: text }, doc: An instrument was chosen }
+panels:
+  - id: positions
+    kind: table
+    title: arg.title
+    rows: "map(arg.rows, {instrument: @.instrument, quantity: @.quantity, price: @.price, value: @.value, pnl: @.pnl, share: @.value / sum(arg.rows, 'value')})"
+    search: true
+    columns:
+      - { label: Instrument, bind: "@.instrument" }
+      - { label: Quantity, bind: "@.quantity", fmt: amount0 }
+      - { label: Price, bind: "@.price", fmt: price2 }
+      - { label: Value, bind: "@.value", fmt: "%{value-fmt}", total: true }
+      - { label: P&L, bind: "@.pnl", fmt: "%{pnl-fmt}", tone: sign, total: true }
+      - { label: Share, bind: "@.share", fmt: pct2 }
+    emits: [ { name: open, on: row-click, payload: { instrument: "@.instrument" } } ]

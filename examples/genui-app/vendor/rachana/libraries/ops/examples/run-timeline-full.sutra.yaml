@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: run-timeline-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'run-timeline (full)'" }
+data:
+  items:
+    rows:
+      - { ID: j1, PARENT: "", NAME: Nightly load, BEGIN: "2026-01-14T22:00:00Z", FINISH: "2026-01-14T23:30:00Z", STATE: failed }
+      - { ID: j2, PARENT: j1, NAME: Extract, BEGIN: "2026-01-14T22:00:00Z", FINISH: "2026-01-14T22:40:00Z", STATE: ok }
+      - { ID: j3, PARENT: j1, NAME: Transform, BEGIN: "2026-01-14T22:40:00Z", FINISH: "2026-01-14T23:30:00Z", STATE: failed }
+panels:
+  - use: ops/run-timeline@1
+    as: shown
+    with:
+      title: Nightly load
+      rows: { from: $.items, columns: { id: ID, parent: PARENT, label: NAME, start: BEGIN, end: FINISH, status: STATE } }

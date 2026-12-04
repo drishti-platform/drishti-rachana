@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: sensitivity-heatmap
+version: 1
+doc:
+  summary: One sensitivity across two axes - risk factor by tenor, currency by tenor - as a shaded grid with totals.
+  description: >-
+    One row per factor and bucket. Rows with the same pair are added. Cells are shaded by size, with row and column
+    totals. Use it for DV01, vega or any additive sensitivity.
+  category: market-risk
+  tags: [sensitivities, heatmap, grid]
+  use-when:
+    - "One additive sensitivity (DV01, vega) is read across two axes with totals."
+  avoid-when:
+    - "Several greeks by one bucket: use finance/greeks-ladder."
+  data:
+    table: rows
+    in-words: "One row per factor and bucket: factor, bucket and value."
+    sample-row: { factor: USD-SOFR, bucket: "5Y", value: 1250000 }
+  aggregates:
+    - { function: sum, of: rows.value, in-words: "each cell and the totals: an additive sensitivity only" }
+  example: { use: finance/sensitivity-heatmap@1, with: { rows: { from: "$.dv01", columns: { factor: CCY, bucket: TENOR, value: DV01_USD } } } }
+  see-also: [finance/greeks-ladder, core/pivot-table]
+  keywords: [sensitivity, dv01, heat map, tenor, factor]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per factor and bucket
+    columns:
+      factor: { type: text,   doc: "The risk factor, such as a currency" }
+      bucket: { type: text,   doc: The tenor or strike bucket }
+      value:  { type: number, doc: The sensitivity }
+  title: { type: text, default: Sensitivity grid, doc: The panel's title }
+  fmt:   { type: format, default: signed0, doc: How the figures are written }
+emits:
+  - { name: cell, payload: { factor: text, bucket: text }, doc: A cell was chosen }
+panels:
+  - id: grid
+    kind: pivot
+    title: arg.title
+    rows: arg.rows
+    by: factor
+    across: bucket
+    value: value
+    agg: sum
+    fmt: "%{fmt}"
+    heat: true
+    totals: true
+    emits: [ { name: cell, on: point-click, payload: { factor: "@.row", bucket: "@.column" } } ]
