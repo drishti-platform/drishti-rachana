@@ -4,7 +4,7 @@
 **Normative.** This file is part of [the Rachana specification](SPEC.md): sections 2.11 and 2.12 of its document model, kept in a
 file of their own so that each file stays readable. Every convention, section number and code of SPEC.md holds here; a reference
 such as "2.8 item 6" or "Translation 3.18" names a section of SPEC.md, and "2.11.x" a section of this file. What each construct
-writes is ViewModel contract 1.5 ([SPEC.md, Contract 1.5](SPEC.md#contract-15-planned)).
+writes is ViewModel contract 1.5 ([SPEC.md, Contract 1.5](SPEC.md#contract-15)).
 
 ### 2.11 Level 1.4: pages, arguments, nesting, documents, overlays, pictures
 
@@ -12,7 +12,7 @@ Level 1.4 lets a Sutra say everything a whole page says, not only its panels. Ev
 that declares a lower level it is `RCH-2008` with the usual words ("'page' needs Rachana 1.4; this Sutra is written for 1.3 (declare
 rachana: 1.4 or later at its top)", 2.1 rule 4), and at a host below 1.4 it is not offered. **Nothing here changes a Sutra of level
 1.0 to 1.3**: the same text gives the same ViewModel, byte for byte (7.2 rule 2). What each construct writes is ViewModel contract 1.5
-([Contract 1.5](SPEC.md#contract-15-planned)). The codes `RCH-2130`..`2138` are new (6.2); every other code named here keeps its meaning.
+([Contract 1.5](SPEC.md#contract-15)). The codes `RCH-2130`..`2138` are new (6.2), `2139` reserved; every other code named here keeps its meaning.
 
 **The split that every item keeps.** A page's chrome (top bar, menus, rail, section tabs, footer, account) is the **host's**: the host
 builds it per reader and its shell draws it. A Sutra never describes chrome; with `page:` it only **asks**. The server computes and
@@ -57,7 +57,7 @@ panels:
   - { id: found, kind: table, rows: "$.orders[?contains(@.name, args.q ?? '')]", columns: [ { label: Order, bind: "@.name" } ] }
 ```
 
-#### 2.11.2 `page:` (what a page asks of its chrome) [planned]
+#### 2.11.2 `page:` (what a page asks of its chrome) [since 1.4]
 
 **Grammar.** A top-level mapping; every key is optional:
 
@@ -159,7 +159,7 @@ address prose does not take. Text that comes from data is never a problem: it is
     text: "# Loading a file\n\nDrop the file on **Load**. See [the formats](route:help.article?name=formats).\n\n| Format | Read |\n|---|---|\n| JSONL | yes |" }
 ```
 
-#### 2.11.5 `overlays:` (dialogs and drawers) [planned]
+#### 2.11.5 `overlays:` (dialogs and drawers) [since 1.4]
 
 **Grammar.** A top-level mapping id → `{kind, title, panels, size?, side?, dismiss?, on?}`, at most 12; an id is written as a panel id
 and is unique among panels and overlays. `kind` is `dialog` or `drawer`; `title` a template; `panels` a list of panels and `{use: …}`
@@ -318,7 +318,7 @@ cell's text stands alone.
 level 1.4 `plural` is the reserved name it was (`RCH-2101` "'plural' is reserved for a later version of Rachana", 4.15); `reserved.yaml`
 lists it under `defined` with its level. The words of 2.11.9 item 2 ("1 earlier event not shown") follow the same rule.
 
-#### 2.11.13 Form fields of level 1.4 and the form answer [planned]
+#### 2.11.13 Form fields of level 1.4 and the form answer [since 1.4]
 
 **Grammar.** A form's field (a `form` panel's and a table's `form:`, 2.8 item 5) takes six more `type` words at this level, beside
 `text`, `number`, `date`, `enum`, `bool`, `textarea` (a text of several lines), `lookup`, `money`, `datetime` and `entity`:
@@ -370,7 +370,7 @@ option on a type that takes none, a `password` with a `default` or an `initial`,
     submit: [ { host: account.save, with: { user: event.user, password: event.password, theme: event.theme } } ]
 ```
 
-#### 2.11.14 Host kinds: a module's own panel kind [planned]
+#### 2.11.14 Host kinds: a module's own panel kind [since 1.4]
 
 A **host kind** is a panel kind a module of the host brings: a tool surface its own component draws (a pivot workbench, a report viewer, a
 designer, an upload). Core does not draw it and does not bind its data: it checks the panel against the module's **kind manifest**,
@@ -393,10 +393,11 @@ refused when the profile is built, as a function whose name Core holds is (7.4).
 (`id`, `title`, `icon`, `span`, `height`, `when`, `requires`, `doc`, …), `alt` and `on:` with the manifest's events. It is a panel of the
 screen: not inside a tab or a group with `each`.
 
-**Compile result.** `PanelView.kind` is the host kind's name; `PanelView.data`: `HostPanel {options, alt, on?}`: `options` name to value in
-written order (a literal as written, an `expression` evaluated, `null` when it fails or is masked, a `template` rendered), `alt` the text
+**Compile result.** `PanelView.kind` is `host` (one kind of the contract for every module's kind, so a painter dispatches on the data);
+`PanelView.data`: `HostPanel {kind, options, alt, on?}`: `kind` the host kind's name (`bi.report`), `options` name to value in written order (a literal as written, an `expression` evaluated, `null` when it fails or is masked, a `template` rendered), `alt` the text
 alternative rendered, `on` trigger to `[EffectView]` (the event's values filled in when it fires). A painter that has the kind draws its
-component with `options`, `on` and the panel's id; one that has not draws `alt` as muted words. A build for a painter of contract 1.4
+component registered under `HostPanel.kind` (`registerKind`) with `options`, `on` and the panel's id; one that has not draws `alt` as muted
+words. The word `host` is never written as a Sutra's `kind` (`RCH-2021`). A build for a painter of contract 1.4
 refuses a view with a host kind (`RCH-5004`).
 
 **Errors.** `RCH-2021` a kind that neither Core nor the host has (the message names the host's kinds too); `RCH-2008` a host kind in a
@@ -420,7 +421,7 @@ alt: "A BI report"
     on: { page-change: [ { set: { state: shown, to: event.page } } ] } }
 ```
 
-#### 2.11.15 `requires` answered with a reason [planned]
+#### 2.11.15 `requires` answered with a reason [since 1.4]
 
 An action (a header action, a row action, a head tool or a menu entry of `page.tools`) that names a permission with `requires` is, at
 level 1.4, **answered by the host when the view is built**, not left for the painter to ask. The host's answer (`Masker.denied`) is one of
@@ -434,15 +435,16 @@ asks the host.
 **Compile result.** `ActionView.disabled` (contract 1.5, after `bulk`): the words why the reader may not use it; left out of an action the
 reader may use.
 
-#### 2.11.16 `brand.name` [planned]
+#### 2.11.16 `brand.name` [since 1.4]
 
 `brand.name` in an expression or a template is the **name the host is branded with** (a white-label product name, from the host's
 configuration), text; empty when the host gives none. It is how a page says "Welcome to ${brand.name}" without writing a product's
-name. At level 1.4 `brand` is a name of the context, as `ctl` is (4.3): `brand` alone, or `brand.<other>`, is `RCH-2101` ("brand has
-one field: name"), and a field named `brand` is read as `$.brand` or `@.brand`. Below 1.4 `brand` is a field as before. The host gives
+name. At level 1.4 the two words `brand.name` (not followed by a call or a further path) are this name in every Sutra; any other use of
+`brand` reads a field as before, and a field `brand` holding a `name` is read as `$.brand.name` or `@.brand.name`. Below 1.4 `brand.name`
+is a field's path as before. The host gives
 the name with the request (`Request.withBrand`); it is never in the Sutra, so one Sutra serves every brand.
 
-### 2.12 Generated Sutras: what a model may write [level 1.4, planned]
+### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's
 own check of a streamed answer). It is a fragment of someone else's page, so it describes a body and never a page. The accepting host
