@@ -107,6 +107,11 @@ public final class Effects {
     /** The keys of one action: {@code label} and {@code do} (its effects) required. */
     public static final java.util.Set<String> ACTION_KEYS = Ordered.set("id", "label", "tone", "confirm", "requires", "bulk", "do");
 
+    /** The options a panel of a host kind keeps (language level 1.4, SPEC 2.11.14): its manifest, its options as written, its effect lists. */
+    public static final String HOST_KIND = "$hostKind";
+    public static final String HOST_OPTIONS = "$hostOptions";
+    public static final String HOST_ON = "$hostOn";
+
     /** The panel option of the actions read once per row of a table or a ladder (language level 1.4, SPEC 2.11.10). */
     public static final String ROW_ACTIONS = "row-actions";
 
@@ -139,7 +144,19 @@ public final class Effects {
         BUILT.keySet().stream().sorted().forEach(t -> out.addAll(list(p, t)));
         actions(p).forEach(a -> out.addAll(effectsOf(a)));
         rowActions(p).forEach(a -> out.addAll(effectsOf(a)));          // level 1.4: each evaluated for its row
+        if (p.options().get(HOST_ON) instanceof Map<?, ?> on) {            // level 1.4: a host kind's events
+            on.values().forEach(l -> {
+                if (l instanceof List<?> list) {
+                    list.forEach(e -> out.add(cast(e)));
+                }
+            });
+        }
         return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cast(Object o) {
+        return (Map<String, Object>) o;
     }
 
     /** The row actions of {@code p} (language level 1.4, SPEC 2.11.10) as the panel keeps them, in order (empty when it has none). */
@@ -180,6 +197,9 @@ public final class Effects {
      * hands over and never runs: the host decides.
      */
     public static final List<String> BUILT_EFFECTS = List.of("set", "toggle", "clear", "notify", "host");
+
+    /** The effects built at language level 1.4: {@code open} and {@code close} an overlay (SPEC 2.11.5) added. */
+    public static final List<String> BUILT_EFFECTS_14 = List.of("set", "toggle", "clear", "notify", "host", "open", "close");
 
     /** The keys an effect takes beside its word and {@code when}, by word. */
     public static final Map<String, java.util.Set<String>> EXTRAS_OF = Ordered.map("set", java.util.Set.of("field"), "host", java.util.Set.of("with"),

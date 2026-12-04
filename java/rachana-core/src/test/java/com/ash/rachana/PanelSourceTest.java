@@ -15,7 +15,7 @@ class PanelSourceTest {
     @Test
     void everyKindThatReadsDataTakesASource() {
         for (PanelKind k : PanelKind.values()) {
-            boolean describesTheView = k == PanelKind.LINKS || k == PanelKind.PROVENANCE;
+            boolean describesTheView = k == PanelKind.LINKS || k == PanelKind.PROVENANCE || k == PanelKind.HOST;   // a host kind's data is its module's
             assertThat(k.accepts("source")).as(k.id()).isEqualTo(!describesTheView);
             assertThat(SutraExpressions.expressionOptions(k).contains("source")).as(k.id()).isEqualTo(!describesTheView);
         }

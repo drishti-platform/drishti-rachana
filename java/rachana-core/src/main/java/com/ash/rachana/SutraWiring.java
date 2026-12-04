@@ -37,6 +37,11 @@ public final class SutraWiring {
         for (Panel p : s.panels()) {
             walk(p, null, null, 1, out);
         }
+        for (com.ash.rachana.model.Overlay o : s.overlays()) {           // level 1.4: an overlay's panels (a form in a dialog is sent as any)
+            for (Panel p : o.panels()) {
+                walk(p, null, null, 1, out);
+            }
+        }
         return out;
     }
 

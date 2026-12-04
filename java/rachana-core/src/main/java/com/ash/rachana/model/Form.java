@@ -66,6 +66,27 @@ public record Form(String title, String key, String edit, String create, String 
     public static final String KEY = "form";
     public static final List<String> TYPES = List.of("text", "number", "date", "enum", "bool", "textarea", "lookup", "money",
             "datetime", "entity");
+    /**
+     * The types language level 1.4 adds (SPEC 2.11.13): {@code password} (a secret, never written into a view), {@code checklist} (any
+     * number of the options), {@code radio} (one of the options, all shown), {@code file} (a handle the host gives for a file it keeps),
+     * {@code code} (text in an editor for a {@code language}) and {@code hidden} (carried, never shown; the server's value is kept).
+     */
+    public static final List<String> TYPES_14 = List.of("password", "checklist", "radio", "file", "code", "hidden");
+    /** The longest {@code code} value. */
+    public static final int MAX_CODE = 100_000;
+    /** The most entries of a file field's {@code accept}. */
+    public static final int MAX_ACCEPT = 16;
+
+    /** The types a field may have at a level ({@code level14}: those of 1.4 added). */
+    public static List<String> types(boolean level14) {
+        if (!level14) {
+            return TYPES;
+        }
+        List<String> out = new ArrayList<>(TYPES);
+        out.addAll(TYPES_14);
+        return List.copyOf(out);
+    }
+
     /** The types whose {@code options} read a source. */
     public static final List<String> SOURCED = List.of("lookup", "entity");
     public static final List<String> EDIT_MODES = List.of("beside", "cells");
@@ -86,6 +107,11 @@ public record Form(String title, String key, String edit, String create, String 
     private static final Pattern NAME = Pattern.compile("^[a-z0-9][a-z0-9-]{0,63}$");
     private static final Set<String> FIELD = Ordered.set("id", "label", "type", "bind", "required", "min", "max", "pattern", "max-length",
             "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default");
+    /** A field's keys at level 1.4: {@code accept} (a file's) and {@code language} (code's) added. */
+    private static final Set<String> FIELD_14 = Ordered.set("id", "label", "type", "bind", "required", "min", "max", "pattern", "max-length",
+            "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default", "accept", "language");
+    private static final Pattern ACCEPT = Pattern.compile("^([a-z]+/[a-z0-9.+*-]+|\\.[A-Za-z0-9]{1,10})$");
+    private static final Pattern LANGUAGE = Pattern.compile("^[a-z][a-z0-9+#-]{0,31}$");
     private static final Pattern CURRENCY = Pattern.compile("^[A-Z]{3}$");
     private static final Pattern AMOUNT = Pattern.compile("^\\s*(-?[0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(k|m|mm|bn|b)?\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Set<String> LOOKUP = Ordered.set("source", "value", "label", "carry");
@@ -95,10 +121,15 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** The keys a form is read with, by place ({@code form}, {@code form.save}, {@code form.field}, ...): the parser's own sets, for the generated language files. */
     public static Map<String, Set<String>> keySets() {
+        return keySets(false);
+    }
+
+    /** As {@link #keySets()} at a level ({@code level14}: a field's keys of 1.4 added). */
+    public static Map<String, Set<String>> keySets(boolean level14) {
         Map<String, Set<String>> m = new java.util.LinkedHashMap<>();
         m.put("form", TOP);
         m.put("form.save", SAVE);
-        m.put("form.field", FIELD);
+        m.put("form.field", level14 ? FIELD_14 : FIELD);
         m.put("form.lookup", LOOKUP);
         m.put("form.lookup.source", SOURCE);
         m.put("form.rule", RULE);
@@ -175,7 +206,7 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** As {@link #fromOption(Object)}; {@code standalone} for a form panel's form (level 1.2), which opens as the panel itself. */
     public static Optional<Form> fromOption(Object raw, boolean standalone) {
-        if (!(raw instanceof Map<?, ?>) || !problems(raw, standalone).isEmpty()) {
+        if (!(raw instanceof Map<?, ?>) || !problems(raw, standalone, true).isEmpty()) {   // read at its level when the Sutra was
             return Optional.empty();
         }
         return Optional.of(read((Map<?, ?>) raw));
@@ -191,6 +222,11 @@ public record Form(String title, String key, String edit, String create, String 
      * {@code edit} or {@code new} (the panel says so when it does).
      */
     public static List<String> problems(Object raw, boolean standalone) {
+        return problems(raw, standalone, false);
+    }
+
+    /** As {@link #problems(Object, boolean)} at a language level ({@code level14}: the field types and keys of 1.4, SPEC 2.11.13). */
+    public static List<String> problems(Object raw, boolean standalone, boolean level14) {
         List<String> out = new ArrayList<>();
         if (!(raw instanceof Map<?, ?> m)) {
             out.add("'form' is a mapping: { fields: [...], rules: [...], edit: beside|cells, new: drawer }");
@@ -230,7 +266,7 @@ public record Form(String title, String key, String edit, String create, String 
             out.add("a form has at most " + MAX_FIELDS + " fields");
         } else {
             for (Object f : fl) {
-                field(f, steps, types, out);
+                field(f, steps, types, out, level14);
             }
             for (Object f : fl) {                               // what reads other fields: known once every field is
                 if (!(f instanceof Map<?, ?> fm)) {
@@ -318,15 +354,18 @@ public record Form(String title, String key, String edit, String create, String 
         };
     }
 
-    private static void field(Object f, Set<String> steps, Map<String, String> types, List<String> out) {
+    private static void field(Object f, Set<String> steps, Map<String, String> types, List<String> out, boolean level14) {
         if (!(f instanceof Map<?, ?> m) || !(m.get("id") instanceof String id) || !ID.matcher(id).matches()) {
             out.add("a field is { id: <lower_snake>, label, type }: the id is lower case, letters, digits and _");
             return;
         }
-        unknown(m, FIELD, "field " + id, out);
+        unknown(m, level14 ? FIELD_14 : FIELD, "field " + id, out);
         String type = m.get("type") == null ? "text" : m.get("type").toString();
-        if (!TYPES.contains(type)) {
-            out.add("field " + id + ": type is one of " + String.join(", ", TYPES) + ", not '" + type + "'");
+        if (!types(level14).contains(type)) {
+            out.add("field " + id + ": type is one of " + String.join(", ", types(level14)) + ", not '" + type + "'");
+        }
+        if (level14) {
+            fields14(id, type, m, out);
         }
         if (types.put(id, type) != null) {
             out.add("field '" + id + "' is named twice");
@@ -345,7 +384,11 @@ public record Form(String title, String key, String edit, String create, String 
             if (v == null) {
                 continue;
             }
-            if (numeric && !(v instanceof Number)) {
+            if (type.equals("checklist")) {
+                if (!(v instanceof Long || v instanceof Integer) || ((Number) v).longValue() < 0) {
+                    out.add("field " + id + ": " + lim + " is how many choices, a whole number");
+                }
+            } else if (numeric && !(v instanceof Number)) {
                 out.add("field " + id + ": " + lim + " is a number");
             } else if (type.equals("date") && !(v.toString().equals("today") || isDate(v.toString()))) {
                 out.add("field " + id + ": " + lim + " is a date (2026-12-31) or today");
@@ -378,17 +421,18 @@ public record Form(String title, String key, String edit, String create, String 
                 out.add("field " + id + ": pattern is not a regular expression (" + e.words() + ")");
             }
         }
-        if (m.get("max-length") != null && !(m.get("max-length") instanceof Number n && n.intValue() >= 1 && n.intValue() <= MAX_TEXT)) {
-            out.add("field " + id + ": max-length is a whole number, 1 to " + MAX_TEXT);
+        int longest = type.equals("code") ? MAX_CODE : MAX_TEXT;
+        if (m.get("max-length") != null && !(m.get("max-length") instanceof Number n && n.intValue() >= 1 && n.intValue() <= longest)) {
+            out.add("field " + id + ": max-length is a whole number, 1 to " + longest);
         }
         roles(m.get("editable-by"), "field " + id + ": editable-by", out);
         if (m.get("step") != null && !steps.contains(m.get("step").toString())) {
             out.add("field " + id + ": step names one of form.steps, not '" + m.get("step") + "'");
         }
         Object opts = m.get("options");
-        if (type.equals("enum")) {
+        if (type.equals("enum") || type.equals("radio") || type.equals("checklist")) {
             if (!(opts instanceof List<?> l) || l.isEmpty()) {
-                out.add("field " + id + ": an enum lists its options: [Pending, Validated] or [{ value, label }]");
+                out.add("field " + id + ": " + (type.equals("enum") ? "an enum" : "a " + type) + " lists its options: [Pending, Validated] or [{ value, label }]");
             } else {
                 for (Object o : l) {
                     if (!(o instanceof String || o instanceof Number || o instanceof Boolean || o instanceof Map<?, ?> om && om.get("value") != null)) {
@@ -421,7 +465,38 @@ public record Form(String title, String key, String edit, String create, String 
                 }
             }
         } else if (opts != null) {
-            out.add("field " + id + ": options apply to enum, lookup and entity fields");
+            out.add("field " + id + ": options apply to " + (level14 ? "enum, radio, checklist" : "enum") + ", lookup and entity fields");
+        }
+    }
+
+    /** The rules of the field types of level 1.4 (SPEC 2.11.13). */
+    private static void fields14(String id, String type, Map<?, ?> m, List<String> out) {
+        if (type.equals("password") && m.get("default") != null) {
+            out.add("field " + id + ": a password has no default (it is never written into a view)");
+        }
+        if (type.equals("hidden")) {
+            for (String k : List.of("required", "readonly", "placeholder", "editable-by")) {
+                if (m.containsKey(k)) {
+                    out.add("field " + id + ": a hidden field is never shown or entered: it takes no " + k);
+                }
+            }
+        }
+        Object accept = m.get("accept");
+        if (accept != null) {
+            if (!type.equals("file")) {
+                out.add("field " + id + ": accept applies to file fields");
+            } else if (!(accept instanceof List<?> l) || l.isEmpty() || l.size() > MAX_ACCEPT
+                    || l.stream().anyMatch(a -> !(a instanceof String s) || !ACCEPT.matcher(s).matches())) {
+                out.add("field " + id + ": accept lists 1 to " + MAX_ACCEPT + " media types (image/png) or endings (.csv)");
+            }
+        }
+        Object language = m.get("language");
+        if (language != null) {
+            if (!type.equals("code")) {
+                out.add("field " + id + ": language applies to code fields");
+            } else if (!(language instanceof String s) || !LANGUAGE.matcher(s).matches()) {
+                out.add("field " + id + ": language is a lower-case name (yaml, json, sql, python), not '" + language + "'");
+            }
         }
     }
 
@@ -550,7 +625,7 @@ public record Form(String title, String key, String edit, String create, String 
             String type = f.get("type") == null ? "text" : f.get("type").toString();
             List<Option> options = new ArrayList<>();
             Lookup lookup = null;
-            if (type.equals("enum")) {
+            if (type.equals("enum") || type.equals("radio") || type.equals("checklist")) {
                 for (Object op : (List<?>) f.get("options")) {
                     options.add(op instanceof Map<?, ?> om ? new Option(str(om.get("value")), om.get("label") == null ? str(om.get("value")) : str(om.get("label")))
                             : new Option(str(op), str(op)));
@@ -666,7 +741,7 @@ public record Form(String title, String key, String edit, String create, String 
         Map<String, Object> typed = new LinkedHashMap<>();
         for (Field f : fields) {
             Object v = values.get(f.id());
-            boolean blank = v == null || v.toString().isBlank();
+            boolean blank = v == null || v.toString().isBlank() || v instanceof List<?> l && l.isEmpty();
             if (!checked.contains(f.id())) {
                 typed.put(f.id(), blank ? null : typed(f, v));
                 continue;
@@ -696,6 +771,7 @@ public record Form(String title, String key, String edit, String create, String 
         return switch (f.type()) {
             case "number", "money" -> amount(v);
             case "bool" -> v instanceof Boolean b ? b : Boolean.valueOf("true".equalsIgnoreCase(v.toString()));
+            case "checklist" -> v instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of(v.toString());
             default -> v.toString();
         };
     }
@@ -748,14 +824,31 @@ public record Form(String title, String key, String edit, String create, String 
                     return f.label() + " is yes or no";
                 }
             }
-            case "enum" -> {
+            case "checklist" -> {
+                List<?> chosen = t instanceof List<?> l ? l : List.of();
+                for (Object c : chosen) {
+                    if (f.options().stream().noneMatch(o -> o.value().equals(String.valueOf(c)))) {
+                        return f.label() + " are some of " + String.join(", ", f.options().stream().map(Option::label).toList());
+                    }
+                }
+                BigDecimal min = FormExpr.number(f.min());
+                BigDecimal max = FormExpr.number(f.max());
+                if (min != null && chosen.size() < min.intValue()) {
+                    return f.label() + ": choose at least " + plain(min);
+                }
+                if (max != null && chosen.size() > max.intValue()) {
+                    return f.label() + ": choose at most " + plain(max);
+                }
+                return null;
+            }
+            case "enum", "radio" -> {
                 if (f.options().stream().noneMatch(o -> o.value().equals(s))) {
                     return f.label() + " is one of " + String.join(", ", f.options().stream().map(Option::label).toList());
                 }
             }
             default -> { }
         }
-        int max = f.maxLength() != null ? f.maxLength() : MAX_TEXT;
+        int max = f.maxLength() != null ? f.maxLength() : "code".equals(f.type()) ? MAX_CODE : MAX_TEXT;
         if (s.length() > max) {
             return f.label() + " is at most " + max + " characters";
         }

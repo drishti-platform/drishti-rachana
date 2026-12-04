@@ -327,6 +327,17 @@ public final class ScreenWire {
         public boolean refused() {
             return problems.stream().anyMatch(com.ash.rachana.model.Form.Issue::error);
         }
+
+        /**
+         * The one answer the server gives to the sent form (contract 1.5, SPEC 2.11.13): {@code sent}, {@code refused} or {@code cancelled}
+         * ({@code trigger} {@code cancel}), the problems and the effects run; the host adds its own words and the page it opens next
+         * ({@link com.ash.rachana.view.FormAnswer#withHost}).
+         */
+        public com.ash.rachana.view.FormAnswer answer(String trigger) {
+            List<com.ash.rachana.view.FormAnswer.FormProblem> out = new ArrayList<>();
+            problems.forEach(i -> out.add(new com.ash.rachana.view.FormAnswer.FormProblem(i.field(), i.message(), i.error() ? "error" : "warn")));
+            return com.ash.rachana.view.FormAnswer.of(trigger, out, effects);
+        }
     }
 
     /**
@@ -355,6 +366,12 @@ public final class ScreenWire {
         }
         Map<String, Object> given = values == null ? Map.of() : values;
         com.ash.rachana.model.Form f = p.form().get();
+        if (f.fields().stream().anyMatch(x -> "hidden".equals(x.type()))                // level 1.4: a hidden value is the server's, never the sender's
+                && v.data() instanceof com.ash.rachana.view.PanelData.FormPanel bound) {
+            Map<String, Object> kept = new LinkedHashMap<>(given);
+            f.fields().stream().filter(x -> "hidden".equals(x.type())).forEach(x -> kept.put(x.id(), bound.values().get(x.id())));
+            given = kept;
+        }
         List<com.ash.rachana.model.Form.Issue> problems = new ArrayList<>();
         if ("submit".equals(trigger)) {
             given.keySet().stream().filter(k -> f.field(k).isEmpty())

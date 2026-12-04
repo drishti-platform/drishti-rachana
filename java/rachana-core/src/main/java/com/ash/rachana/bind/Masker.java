@@ -46,4 +46,13 @@ public interface Masker {
     default boolean permits(String permission) {
         return true;
     }
+
+    /**
+     * The host's answer to an action's {@code requires} (language level 1.4, SPEC 2.11.15): null when this viewer holds the permission; the
+     * words why it does not (shown on the action, written disabled); or {@code ""} (no words: the action is left out). By default the
+     * answer of {@link #permits} without words.
+     */
+    default String denied(String permission) {
+        return permits(permission) ? null : "";
+    }
 }

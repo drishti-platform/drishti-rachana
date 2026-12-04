@@ -1017,4 +1017,17 @@ public sealed interface PanelData {
 
     /** A link of an alert: its words and the page it opens. */
     record AlertLink(String label, RouteRef link) {}
+
+    /**
+     * A panel of a host kind (contract 1.5, SPEC 2.11.14): a module's own component, drawn by the painter's registered kind
+     * ({@code registerKind}); a painter without it shows {@code alt}.
+     *
+     * @param kind the host kind's name ({@code bi.report})
+     * @param options its manifest's options in written order, evaluated over the screen (an expression's value, a template's text)
+     * @param alt the text alternative
+     * @param on the effect lists of its events, trigger to {@code [EffectView]}, the event's values filled in when it fires
+     */
+    @Include(Include.Rule.NON_NULL)
+    record HostPanel(String kind, @Include(Include.Rule.ALWAYS) Map<String, Object> options, String alt,
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
 }

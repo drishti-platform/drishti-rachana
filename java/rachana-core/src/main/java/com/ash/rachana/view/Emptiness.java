@@ -55,6 +55,7 @@ public final class Emptiness {
             case PanelData.Prose pr -> pr.blocks() == null || pr.blocks().isEmpty();
             case PanelData.Image im -> im.image() == null;  // a handle the host does not resolve: the painter shows the words
             case PanelData.Alert a -> false;               // an alert is its words
+            case PanelData.HostPanel h -> false;           // a host kind: its component says what it shows
         };
     }
 

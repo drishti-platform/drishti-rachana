@@ -139,7 +139,9 @@ public final class Library {
         }
         Map<String, PNode> m = root.map();
         m.forEach((k, v) -> {
-            if (!KEYS.contains(k)) {
+            if (com.ash.rachana.model.Sutra.SCREEN_ONLY.contains(k)) {      // level 1.4 (SPEC 2.11, RCH-2130)
+                out.add(problem("RCH-2130", com.ash.rachana.model.Sutra.screenOnly(k, "a library file"), mfile, v.line()));
+            } else if (!KEYS.contains(k)) {
                 out.add(problem(INVALID, "unknown key '" + k + "' in the manifest", mfile, v.line()));
             }
         });

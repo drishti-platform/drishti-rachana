@@ -156,6 +156,7 @@ public final class ViewCodeGenerator {
         Map<String, Object> defs = new LinkedHashMap<>();
         record(ViewModel.class, defs);
         record(Frame.class, defs);
+        record(FormAnswer.class, defs);                  // contract 1.5: the answer to a sent form (SPEC 2.11.13)
         for (Class<?> c : PanelData.class.getPermittedSubclasses()) {
             record(c, defs);
         }
@@ -236,7 +237,7 @@ public final class ViewCodeGenerator {
      * they name. The test {@code ViewModelSchemaMatchesSpecTest} then holds the generated schema equal to the specification.
      */
     static final List<String> FROM_SPEC = List.of("PanelView.actions", "Bar.on", "Candle.on", "Chart.on", "ControlView.on", "Event.on", "Fields.on",
-            "FormPanel.on", "FormPanel.values", "Gauge.on", "Metric.on", "Point.on", "Row.on", "Row.actions", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
+            "FormPanel.on", "FormPanel.values", "Gauge.on", "PageView.tools", "OverlayView.on", "HostPanel.on", "FormAnswer.effects", "Metric.on", "Point.on", "Row.on", "Row.actions", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
 
     private static Map<String, Object> specDefs;
 

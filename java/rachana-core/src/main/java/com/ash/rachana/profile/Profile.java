@@ -34,7 +34,7 @@ import com.ash.rachana.model.Ordered;
 public final class Profile {
 
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]*");
-    private static final Profile CORE = new Profile("core", List.of(), List.of(), null, List.of(), Set.of(), Set.of(), false, null);
+    private static final Profile CORE = new Profile("core", List.of(), List.of(), null, List.of(), Set.of(), Set.of(), false, null, List.of());
 
     private final String name;
     private final List<FunctionProvider> functions;
@@ -45,9 +45,11 @@ public final class Profile {
     private final Set<String> sourceForms;
     private final boolean formSave;
     private final FragmentResolver fragments;
+    private final List<com.ash.rachana.model.HostKind> hostKinds;
 
     private Profile(String name, List<FunctionProvider> functions, List<String> formatFiles, Calendars.Resolver calendars, List<SutraKey> keys,
-            Set<PanelKind> panelKinds, Set<String> sourceForms, boolean formSave, FragmentResolver fragments) {
+            Set<PanelKind> panelKinds, Set<String> sourceForms, boolean formSave, FragmentResolver fragments, List<com.ash.rachana.model.HostKind> hostKinds) {
+        this.hostKinds = List.copyOf(hostKinds);
         this.name = name;
         this.functions = List.copyOf(functions);
         this.formatFiles = List.copyOf(formatFiles);
@@ -121,6 +123,11 @@ public final class Profile {
         return formSave;
     }
 
+    /** The host kinds it brings (language level 1.4, SPEC 2.11.14): its modules' kind manifests, in order. */
+    public List<com.ash.rachana.model.HostKind> hostKinds() {
+        return hostKinds;
+    }
+
     /** Its fragment resolver, or null when it brings none. */
     public FragmentResolver fragments() {
         return fragments;
@@ -142,6 +149,7 @@ public final class Profile {
         private final Set<String> sourceForms = new LinkedHashSet<>();
         private boolean formSave;
         private FragmentResolver fragments;
+        private final List<com.ash.rachana.model.HostKind> hostKinds = new ArrayList<>();
 
         private Builder(String name) {
             this.name = name;
@@ -188,6 +196,12 @@ public final class Profile {
             return this;
         }
 
+        /** Brings a module's host kind (SPEC 2.11.14): its kind manifest, read with {@link com.ash.rachana.model.HostKind#of}. */
+        public Builder hostKind(com.ash.rachana.model.HostKind kind) {
+            hostKinds.add(Objects.requireNonNull(kind, "a kind manifest"));
+            return this;
+        }
+
         /** Brings source forms ({@link Grammar#SOURCE_FORMS}: {@code kind}). */
         public Builder sourceForms(String... forms) {
             for (String f : forms) {
@@ -212,7 +226,7 @@ public final class Profile {
         }
 
         public Profile build() {
-            return new Profile(name, functions, formatFiles, calendars, keys, panelKinds, sourceForms, formSave, fragments);
+            return new Profile(name, functions, formatFiles, calendars, keys, panelKinds, sourceForms, formSave, fragments, hostKinds);
         }
     }
 }

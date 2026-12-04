@@ -21,7 +21,8 @@ public final class Contract15 {
     /** Whether a panel of {@code panels}, or a panel nested in one, uses what contract 1.5 adds. */
     public static boolean uses(List<ViewModel.PanelView> panels) {
         for (ViewModel.PanelView p : panels == null ? List.<ViewModel.PanelView>of() : panels) {
-            if (p != null && (ViewModel.KINDS_1_5.contains(p.kind()) || p.icon() != null || iconAction(p.actions()) || data(p.data()))) {
+            if (p != null && (ViewModel.KINDS_1_5.contains(p.kind()) || p.icon() != null || iconAction(p.actions()) || disabled(p.actions())
+                    || data(p.data()))) {
                 return true;
             }
         }
@@ -39,6 +40,9 @@ public final class Contract15 {
             }
             if (p.data() instanceof PanelData.Table t && rowActions(t.rows())) {
                 return "panel '" + p.id() + "' has row actions";
+            }
+            if (disabled(p.actions())) {
+                return "panel '" + p.id() + "' has a disabled action";
             }
             if (p.data() instanceof PanelData.Tabs t && t.tabs() != null) {
                 for (PanelData.Tab tab : t.tabs()) {
@@ -117,6 +121,10 @@ public final class Contract15 {
             }
         }
         return out;
+    }
+
+    private static boolean disabled(List<Map<String, Object>> actions) {
+        return actions != null && actions.stream().anyMatch(a -> a != null && a.get("disabled") != null);
     }
 
     private static boolean iconAction(List<Map<String, Object>> actions) {

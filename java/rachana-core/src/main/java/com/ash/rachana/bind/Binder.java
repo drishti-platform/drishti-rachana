@@ -163,6 +163,7 @@ public final class Binder {
             case PROSE -> level14.prose(p, c);
             case IMAGE -> level14.image(p, c);
             case ALERT -> level14.alert(p, c);
+            case HOST -> level14.host(p, c);                               // a module's own kind (SPEC 2.11.14)
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.rachana.view.Emptiness.of(data);
         PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer() || explanation != null,
@@ -448,6 +449,11 @@ public final class Binder {
                     }
                 }
                 case "toggle", "clear" -> v.put("state", e.get("state"));
+                case "open", "close" -> {                                    // level 1.4 (SPEC 2.11.5): an overlay of the screen
+                    if (e.get("overlay") != null) {
+                        v.put("overlay", e.get("overlay"));
+                    }
+                }
                 case "notify" -> {
                     Object t;
                     try {
@@ -1134,7 +1140,7 @@ public final class Binder {
         f.fields().forEach(x -> fill.add(x.id()));
         Map<String, Object> start = f.withDefaults(values, fill, c.eval().today() == null ? java.time.LocalDate.now(java.time.ZoneOffset.UTC) : c.eval().today());
         Map<String, Object> ordered = new java.util.LinkedHashMap<>();
-        f.fields().forEach(x -> ordered.put(x.id(), start.get(x.id())));
+        f.fields().forEach(x -> ordered.put(x.id(), "password".equals(x.type()) ? null : start.get(x.id())));   // a secret is never written into a view
         Map<String, Object> on = new java.util.LinkedHashMap<>();
         for (String t : com.ash.rachana.model.Effects.AT_FIRE) {
             Map<String, Object> one = on(p, t, c.eval());

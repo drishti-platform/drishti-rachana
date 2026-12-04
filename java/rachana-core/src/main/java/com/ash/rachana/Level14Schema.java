@@ -44,6 +44,46 @@ final class Level14Schema {
                 "additionalProperties", Ordered.map("type", "object", "properties", a, "required", List.of("type"), "additionalProperties", false));
     }
 
+    /** {@code page:} (SPEC 2.11.2): what a page asks of its host's chrome. */
+    static Map<String, Object> page() {
+        Map<String, Object> crumb = Ordered.map("type", "object", "required", List.of("label"), "additionalProperties", false, "properties",
+                Ordered.map("label", Map.of("type", "string"), "link", link(), "icon", icon(), "when", Map.of("type", "string")));
+        Map<String, Object> notice = Ordered.map("type", "object", "required", List.of("id", "text"), "additionalProperties", false, "properties",
+                Ordered.map("id", Map.of("type", "string"), "text", Map.of("type", "string"), "tone", Ordered.map("enum", com.ash.rachana.model.Page.TONES),
+                        "icon", icon(), "when", Map.of("type", "string"), "dismiss", Map.of("type", "boolean")));
+        Map<String, Object> tool = new java.util.LinkedHashMap<>(action(false));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> tp = new java.util.LinkedHashMap<>((Map<String, Object>) tool.get("properties"));
+        tp.remove("bulk");
+        tp.put("when", Map.of("type", "string"));
+        tool.put("properties", tp);
+        Map<String, Object> menu = Ordered.map("type", "object", "required", List.of("label", "menu"), "additionalProperties", false, "properties",
+                Ordered.map("id", Map.of("type", "string"), "label", Map.of("type", "string"), "icon", icon(), "when", Map.of("type", "string"),
+                        "menu", Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.rachana.model.Page.MAX_TOOLS, "items", tool)));
+        return Ordered.map("type", "object", "additionalProperties", false,
+                "description", "What the page asks of its host's chrome (SPEC 2.11.2): title, breadcrumb, section, notices, head tools, chrome mode",
+                "properties", Ordered.map("title", Ordered.map("type", "string", "description", "A template: the page's name in the chrome"),
+                        "breadcrumb", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Page.MAX_CRUMBS, "items", crumb),
+                        "section", Ordered.map("type", "string", "pattern", "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"),
+                        "notices", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Page.MAX_NOTICES, "items", notice),
+                        "tools", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Page.MAX_TOOLS, "items", Map.of("oneOf", List.of(tool, menu))),
+                        "chrome", Ordered.map("enum", com.ash.rachana.model.Page.CHROMES)));
+    }
+
+    /** {@code overlays:} (SPEC 2.11.5): dialogs and drawers by id. */
+    static Map<String, Object> overlays() {
+        Map<String, Object> list = Ordered.map("type", "array", "items", Map.of("type", "object"));
+        Map<String, Object> o = Ordered.map("type", "object", "required", List.of("kind", "title", "panels"), "additionalProperties", false, "properties",
+                Ordered.map("kind", Ordered.map("enum", com.ash.rachana.model.Overlay.KINDS), "title", Map.of("type", "string"),
+                        "panels", Ordered.map("type", "array", "items", Map.of("$ref", "#/$defs/panel")),
+                        "size", Ordered.map("enum", com.ash.rachana.model.Overlay.SIZES), "side", Ordered.map("enum", com.ash.rachana.model.Overlay.SIDES),
+                        "dismiss", Map.of("type", "boolean"),
+                        "on", Ordered.map("type", "object", "additionalProperties", false, "properties", Ordered.map("open", list, "close", list))));
+        return Ordered.map("type", "object", "maxProperties", com.ash.rachana.model.Overlay.MAX,
+                "description", "Dialogs and drawers (SPEC 2.11.5): id: { kind, title, panels, size?, side?, dismiss?, on? }, opened and closed by the effects open and close",
+                "additionalProperties", o);
+    }
+
     /** An action's properties at level 1.4: those of 2.8 item 6 and an icon; a row action takes when and no bulk. */
     static Map<String, Object> action(boolean row) {
         Map<String, Object> p = new java.util.LinkedHashMap<>(Ordered.map("id", Map.of("type", "string"), "label", Map.of("type", "string"), "icon", icon(), "tone", Map.of("type", "string"),

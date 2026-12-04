@@ -305,7 +305,7 @@ final class Level14Reader {
         if (problems.size() > before) {
             return null;
         }
-        List<Map<String, Object>> read = new EffectsReader(file, problems).actions(new PNode(plain, n.line(), n.column()));
+        List<Map<String, Object>> read = new EffectsReader(file, problems).level14(true).actions(new PNode(plain, n.line(), n.column()));
         if (read == null) {
             return null;
         }
@@ -326,7 +326,7 @@ final class Level14Reader {
     /** A panel's {@code actions:} at level 1.4: those of 2.8 item 6, each with an optional {@code icon} (SPEC 2.11.7). */
     List<Map<String, Object>> headerActions(PNode n) {
         if (!n.isList()) {
-            return new EffectsReader(file, problems).actions(n);
+            return new EffectsReader(file, problems).level14(true).actions(n);
         }
         int before = problems.size();
         List<PNode> plain = new ArrayList<>();
@@ -341,7 +341,7 @@ final class Level14Reader {
                 plain.add(a);
             }
         }
-        List<Map<String, Object>> read = new EffectsReader(file, problems).actions(new PNode(plain, n.line(), n.column()));
+        List<Map<String, Object>> read = new EffectsReader(file, problems).level14(true).actions(new PNode(plain, n.line(), n.column()));
         if (read == null || problems.size() > before) {
             return null;
         }

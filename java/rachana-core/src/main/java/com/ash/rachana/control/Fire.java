@@ -56,6 +56,11 @@ public final class Fire {
         Map<String, Object> tree = map(ViewJson.tree(vm));
         Map<String, Object> state = state(tree);
         Map<String, Object> p = find(tree.get("panels"), panel);
+        if (p == null && tree.get("overlays") instanceof List<?> overlays) {    // level 1.4: a panel of a dialog or a drawer
+            for (Object o : overlays) {
+                p = p != null ? p : find(map(o).get("panels"), panel);
+            }
+        }
         if (p == null) {
             return refused(state, "no panel '" + panel + "' on the screen");
         }
@@ -65,6 +70,9 @@ public final class Fire {
             if (mark < 0 || mark >= actions.size()) {
                 return refused(state, "panel '" + panel + "' has no action " + mark + " (it has " + actions.size() + ")");
             }
+            if (map(actions.get(mark)).get("disabled") instanceof String why) {     // level 1.4: the host answered its requires with words
+                return refused(state, "action " + mark + " of panel '" + panel + "' is disabled: " + why);
+            }
             return new Result(state, run(map(actions.get(mark)).get("effects"), state, Map.of()), List.of());
         }
         if (com.ash.rachana.model.Effects.AT_FIRE.contains(trigger)) {           // a standalone form: submit, cancel
@@ -72,6 +80,13 @@ public final class Fire {
                 return refused(state, "panel '" + panel + "' (" + p.get("kind") + ") does not fire " + trigger + (mark != 0 ? " on mark " + mark : ""));
             }
             Map<String, Object> event = values == null ? Map.of() : values;
+            com.ash.rachana.model.Form form = sutra == null ? null : formOf(sutra, panel);
+            if (form != null && form.fields().stream().anyMatch(f -> "hidden".equals(f.type()))) {   // level 1.4: a hidden value is the server's
+                Map<String, Object> kept = new LinkedHashMap<>(event);
+                Map<String, Object> bound = map(data.get("values"));
+                form.fields().stream().filter(f -> "hidden".equals(f.type())).forEach(f -> kept.put(f.id(), bound.get(f.id())));
+                event = kept;
+            }
             if ("submit".equals(trigger)) {
                 List<Map<String, Object>> problems = formProblems(sutra, panel, event, today);
                 if (!problems.isEmpty()) {
@@ -187,7 +202,7 @@ public final class Fire {
     /** The refusals of a submitted form ({@link #FORM_REFUSED}, one per failing check), or none. */
     private static List<Map<String, Object>> formProblems(com.ash.rachana.model.Sutra sutra, String panel, Map<String, Object> values,
             java.time.LocalDate today) {
-        com.ash.rachana.model.Form f = sutra == null ? null : formOf(sutra.panels(), panel);
+        com.ash.rachana.model.Form f = sutra == null ? null : formOf(sutra, panel);
         List<Map<String, Object>> out = new ArrayList<>();
         if (f == null) {
             return out;
@@ -212,6 +227,15 @@ public final class Fire {
             out.add(r);
         }
         return out;
+    }
+
+    /** The form of panel {@code id} of {@code sutra}: its screen's panels, then its overlays' (level 1.4); or null. */
+    public static com.ash.rachana.model.Form formOf(com.ash.rachana.model.Sutra sutra, String id) {
+        com.ash.rachana.model.Form f = formOf(sutra.panels(), id);
+        for (com.ash.rachana.model.Overlay o : sutra.overlays()) {
+            f = f != null ? f : formOf(o.panels(), id);
+        }
+        return f;
     }
 
     /** The form of panel {@code id} among {@code panels} (children and tab parts included), or null. */
@@ -345,6 +369,14 @@ public final class Fire {
                     return p;
                 }
                 Map<String, Object> data = map(p.get("data"));
+                if (data.get("groups") instanceof List<?> items) {            // level 1.4: a group's panels
+                    for (Object i : items) {
+                        Map<String, Object> in = find(map(i).get("panels"), id);
+                        if (in != null) {
+                            return in;
+                        }
+                    }
+                }
                 if (data.get("tabs") instanceof List<?> tabs) {
                     for (Object t : tabs) {
                         Map<String, Object> in = find(map(t).get("panels"), id);

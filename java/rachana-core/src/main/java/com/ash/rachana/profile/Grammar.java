@@ -31,10 +31,10 @@ public final class Grammar {
      * The top-level keys a later language level brings, with that level: below it they are not offered and using one is
      * {@code RCH-2008}. {@code data} (SPEC 2.4, decision D10, level 1.1); {@code libraries} (the libraries a Sutra uses, each with its
      * major, {@code libraries: [finance@1]}, DESIGN.md (libraries) 7.1, level 1.2); {@code let}, {@code functions} (X41, S2) and {@code state}
-     * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), level 1.4.
+     * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), {@code page} (2.11.2) and {@code overlays} (2.11.5), level 1.4.
      */
     public static final Map<String, String> LEVEL_KEYS = Ordered.map(com.ash.rachana.model.DataEntry.KEY, "1.1", "libraries", "1.2",
-            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4");
+            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4");
 
     /** The panel kinds of the grammar that a profile brings (the rest are Core's). */
     public static final Set<PanelKind> PROFILE_KINDS = Collections.unmodifiableSet(EnumSet.of(PanelKind.LINKS, PanelKind.PROVENANCE));
@@ -61,7 +61,7 @@ public final class Grammar {
     public static final Set<String> SOURCE_FORMS = Set.of("kind");
 
     private static final Grammar CORE = new Grammar(Map.of(), EnumSet.noneOf(PanelKind.class), Set.of(), false, FragmentResolver.none(), LEVEL,
-            com.ash.rachana.lib.LibrarySet.none());
+            com.ash.rachana.lib.LibrarySet.none(), Map.of());
 
     private final Map<String, SutraKey> keys;
     private final Set<PanelKind> profileKinds;
@@ -70,12 +70,15 @@ public final class Grammar {
     private final FragmentResolver fragments;
     private final String level;
     private final com.ash.rachana.lib.LibrarySet libraries;
+    /** The host kinds its profiles bring (language level 1.4, SPEC 2.11.14), by name. */
+    private final Map<String, com.ash.rachana.model.HostKind> hostKinds;
     /** True when the level is the one a Sutra declares ({@code rachana: 1.N}) below its host's: refusals then name the Sutra's level. */
     private boolean declared;
 
     private Grammar(Map<String, SutraKey> keys, Set<PanelKind> profileKinds, Set<String> sourceForms, boolean formSave, FragmentResolver fragments,
-            String level, com.ash.rachana.lib.LibrarySet libraries) {
+            String level, com.ash.rachana.lib.LibrarySet libraries, Map<String, com.ash.rachana.model.HostKind> hostKinds) {
         this.level = level;
+        this.hostKinds = Collections.unmodifiableMap(new LinkedHashMap<>(hostKinds));
         this.libraries = libraries;
         this.keys = Collections.unmodifiableMap(new LinkedHashMap<>(keys));
         this.profileKinds = profileKinds.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(profileKinds));
@@ -98,6 +101,7 @@ public final class Grammar {
     public static Grammar of(List<Profile> profiles) {
         Map<String, SutraKey> keys = new LinkedHashMap<>();
         Set<PanelKind> kinds = EnumSet.noneOf(PanelKind.class);
+        Map<String, com.ash.rachana.model.HostKind> hosts = new LinkedHashMap<>();
         Set<String> forms = new LinkedHashSet<>();
         boolean save = false;
         FragmentResolver fragments = null;
@@ -112,6 +116,11 @@ public final class Grammar {
                 }
             }
             kinds.addAll(p.panelKinds());
+            for (com.ash.rachana.model.HostKind h : p.hostKinds()) {
+                if (hosts.putIfAbsent(h.kind(), h) != null) {
+                    throw new IllegalArgumentException("the host kind '" + h.kind() + "' is brought twice (profile '" + p.name() + "')");
+                }
+            }
             forms.addAll(p.sourceForms());
             save |= p.formSave();
             if (p.fragments() != null) {
@@ -122,11 +131,11 @@ public final class Grammar {
                 fragmentsFrom = p.name();
             }
         }
-        if (keys.isEmpty() && kinds.isEmpty() && forms.isEmpty() && !save && fragments == null) {
+        if (keys.isEmpty() && kinds.isEmpty() && forms.isEmpty() && !save && fragments == null && hosts.isEmpty()) {
             return CORE;
         }
         return new Grammar(keys, kinds, forms, save, fragments == null ? FragmentResolver.none() : fragments, LEVEL,
-                com.ash.rachana.lib.LibrarySet.none());
+                com.ash.rachana.lib.LibrarySet.none(), hosts);
     }
 
     /**
@@ -139,7 +148,7 @@ public final class Grammar {
         if (!LEVELS.contains(next)) {
             throw new IllegalArgumentException("language level '" + next + "' is not one of " + String.join(", ", LEVELS));
         }
-        return next.equals(level) ? this : new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries);
+        return next.equals(level) ? this : new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries, hostKinds);
     }
 
     /**
@@ -154,7 +163,7 @@ public final class Grammar {
             return this;
         }
         Grammar g = atLevel(fileLevel);
-        Grammar out = new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries);
+        Grammar out = new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries, g.hostKinds);
         out.declared = true;
         return out;
     }
@@ -175,7 +184,7 @@ public final class Grammar {
 
     /** This grammar with another fragment resolver in place of its profile's (a test, a tool reading a folder of fragments). */
     public Grammar withFragments(FragmentResolver resolver) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries);
+        return new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries, hostKinds);
     }
 
     /**
@@ -183,7 +192,7 @@ public final class Grammar {
      * find their library, the lock that pins it and the signatures it trusts. Read from level 1.2.
      */
     public Grammar withLibraries(com.ash.rachana.lib.LibrarySet set) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.rachana.lib.LibrarySet.none() : set);
+        return new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.rachana.lib.LibrarySet.none() : set, hostKinds);
     }
 
     /** The libraries it reads from ({@link com.ash.rachana.lib.LibrarySet#none()} unless a host gives some). */
@@ -203,7 +212,26 @@ public final class Grammar {
 
     /** Whether the kind exists in Core or a profile, at any level (a later level's kind at a lower one is {@code RCH-2008}). */
     public boolean known(PanelKind kind) {
-        return !PROFILE_KINDS.contains(kind) || profileKinds.contains(kind);
+        return kind != PanelKind.HOST && (!PROFILE_KINDS.contains(kind) || profileKinds.contains(kind));
+    }
+
+    /** The host kind named {@code name} its profiles bring (SPEC 2.11.14), or null. */
+    public com.ash.rachana.model.HostKind hostKind(String name) {
+        return name == null ? null : hostKinds.get(name);
+    }
+
+    /** The host kinds its profiles bring, by name, in the order brought. */
+    public Map<String, com.ash.rachana.model.HostKind> hostKinds() {
+        return hostKinds;
+    }
+
+    /** This grammar with these host kinds added (a test, a conformance case; a host brings them through its profile). */
+    public Grammar withHostKinds(java.util.Collection<com.ash.rachana.model.HostKind> add) {
+        Map<String, com.ash.rachana.model.HostKind> next = new LinkedHashMap<>(hostKinds);
+        add.forEach(h -> next.put(h.kind(), h));
+        Grammar out = new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, next);
+        out.declared = declared;
+        return out;
     }
 
     /** The top-level keys the profiles add, in the order added. */

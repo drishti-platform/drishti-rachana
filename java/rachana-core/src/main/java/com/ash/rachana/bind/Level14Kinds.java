@@ -212,6 +212,47 @@ final class Level14Kinds {
         return out.isEmpty() ? null : out;
     }
 
+    // ---- host kinds -----------------------------------------------------------------------------------------------------------------
+
+    /**
+     * A panel of a host kind (SPEC 2.11.14): its manifest's options as written, an expression evaluated over the screen (null when it fails
+     * or is masked), a template rendered; its text alternative rendered; its events' effect lists evaluated, the event's values filled in
+     * when it fires.
+     */
+    PanelData host(Panel p, BindContext c) {
+        com.ash.rachana.model.HostKind kind = (com.ash.rachana.model.HostKind) p.options().get(com.ash.rachana.model.Effects.HOST_KIND);
+        Map<String, Object> options = new LinkedHashMap<>();
+        if (p.options().get(com.ash.rachana.model.Effects.HOST_OPTIONS) instanceof Map<?, ?> written) {
+            written.forEach((k, v) -> {
+                String type = kind.options().get(String.valueOf(k)).type();
+                Object out;
+                if ("expression".equals(type)) {
+                    Object x;
+                    try {
+                        x = Values.simplify(binder.eval(String.valueOf(v), c.eval()));
+                    } catch (RuntimeException e) {
+                        x = null;
+                    }
+                    out = x == null || Values.isNull(x) || Values.masked(x) ? null : x instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : x;
+                } else if ("template".equals(type)) {
+                    out = rendered(String.valueOf(v), c.eval());
+                } else {
+                    out = v;
+                }
+                options.put(String.valueOf(k), out);
+            });
+        }
+        Map<String, Object> on = new LinkedHashMap<>();
+        if (p.options().get(com.ash.rachana.model.Effects.HOST_ON) instanceof Map<?, ?> lists) {
+            lists.forEach((t, l) -> {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> list = (List<Map<String, Object>>) l;
+                on.put(String.valueOf(t), binder.effects(list, c.eval()));
+            });
+        }
+        return new PanelData.HostPanel(kind.kind(), options, rendered(p.option("alt").orElse(kind.alt()), c.eval()), on.isEmpty() ? null : on);
+    }
+
     /** Whether a panel of this kind is bound here. */
     static boolean binds(PanelKind k) {
         return k == PanelKind.GROUP || k == PanelKind.PROSE || k == PanelKind.IMAGE || k == PanelKind.ALERT;

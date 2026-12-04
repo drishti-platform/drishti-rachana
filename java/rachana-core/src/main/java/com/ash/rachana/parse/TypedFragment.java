@@ -161,7 +161,9 @@ public final class TypedFragment {
         Map<String, Param> params = new LinkedHashMap<>();
         Map<String, Slot> slots = new LinkedHashMap<>();
         root.map().forEach((k, v) -> {
-            if (!KEYS.contains(k)) {
+            if (com.ash.rachana.model.Sutra.SCREEN_ONLY.contains(k)) {      // level 1.4 (SPEC 2.11, RCH-2130)
+                out.add(problem("RCH-2130", com.ash.rachana.model.Sutra.screenOnly(k, "a fragment"), file, v));
+            } else if (!KEYS.contains(k)) {
                 out.add(problem(SutraBlocks.BLOCK, "a typed fragment takes " + new java.util.TreeSet<>(KEYS) + ", not '" + k + "' at this level", file, v));
             }
         });

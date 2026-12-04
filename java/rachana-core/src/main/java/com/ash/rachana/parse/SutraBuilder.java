@@ -185,6 +185,7 @@ final class SutraBuilder {
         ScreenPhone phone = phoneReader.screen(m.get(ScreenPhone.KEY));
         phoneReader.check(phone, panels, m.getOrDefault(ScreenPhone.KEY, root));
         ControlsReader controlsReader = new ControlsReader(file, problems, SutraBlocks.atLeast(grammar.level(), "1.2"));
+        controlsReader.level14 = l14on();
         List<com.ash.rachana.model.Control> controls = controlsReader.read(m.get("controls"), ids);
         controlsReader.checkSelects(panels, controls);
         Map<String, String> keyMap = new LinkedHashMap<>();
@@ -225,7 +226,7 @@ final class SutraBuilder {
             }
         }
         List<com.ash.rachana.model.StateEntry> state = new ArrayList<>();   // level 1.2: S1, the screen's own state, then its fragments' private state
-        EffectsReader effects = new EffectsReader(file, problems);
+        EffectsReader effects = new EffectsReader(file, problems).level14(l14on());
         if (m.containsKey("state") && grammar.hasKey("state")) {
             Set<String> names = new LinkedHashSet<>(taken);
             names.addAll(lets.keySet());
@@ -259,6 +260,7 @@ final class SutraBuilder {
         }
         Map<String, String> argTypes = new LinkedHashMap<>();
         args.forEach(a -> argTypes.put(a.id(), a.type()));
+        pageAndOverlays(m, root, own, ids, state, effects, extensions);         // level 1.4 (SPEC 2.11.2, 2.11.5)
         calls.states = stateTypes;
         calls.checkNested(problems);
         com.ash.rachana.el.Declarations declarations = !fns.isEmpty() || !lets.isEmpty() || !stateTypes.isEmpty() || !argTypes.isEmpty()
@@ -413,7 +415,12 @@ final class SutraBuilder {
         }
         Map<String, PNode> m = n.map();
         String kindText = requiredText(m, "kind", n);
-        PanelKind kind = kindText == null ? null : PanelKind.parse(kindText).filter(grammar::accepts).orElse(null);
+        com.ash.rachana.model.HostKind host = hostPass ? null : grammar.hostKind(kindText);
+        if (host != null) {                                         // level 1.4 (SPEC 2.11.14): a module's own kind
+            return hostPanel(n, host, nested);
+        }
+        PanelKind kind = kindText == null ? null : hostPass && "host".equals(kindText) ? PanelKind.HOST
+                : PanelKind.parse(kindText).filter(grammar::accepts).orElse(null);
         PanelKind later = kindText == null || kind != null ? null : PanelKind.parse(kindText).filter(grammar::known).orElse(null);
         if (later != null) {                                        // SUTRA_EXPANSION 6.2: a later level's name, used below it
             problem("RCH-2008", "'" + later.id() + "' panels need Rachana " + later.since() + "; " + grammar.levelWords(later.since()),
@@ -523,7 +530,7 @@ final class SutraBuilder {
             List<String> why = nested ? List.of("a form edits a whole panel's records: put it on the tabs panel")
                     : !grammar.formSave() && raw instanceof Map<?, ?> fm && fm.containsKey("save")
                     ? List.of("'form.save' (where a submitted form goes) comes with a profile that brings it; this grammar has none")
-                    : com.ash.rachana.model.Form.problems(raw, kind == PanelKind.FORM);
+                    : com.ash.rachana.model.Form.problems(raw, kind == PanelKind.FORM, l14on());
             why.forEach(w -> problem("RCH-2058", w, form));
             if (why.isEmpty()) {
                 options.put(com.ash.rachana.model.Form.KEY, raw);
@@ -534,7 +541,7 @@ final class SutraBuilder {
             if (nested) {
                 problem("RCH-2012", "a panel inside a tab cannot have on: of its own", m.get(com.ash.rachana.model.Effects.KEY));
             } else {
-                EffectsReader.Read r = new EffectsReader(file, problems).panel(kind.id(), m.get(com.ash.rachana.model.Effects.KEY));
+                EffectsReader.Read r = new EffectsReader(file, problems).level14(l14on()).panel(kind.id(), m.get(com.ash.rachana.model.Effects.KEY));
                 if (r != null && !r.sets().isEmpty()) {
                     options.put(com.ash.rachana.model.Effects.KEY, r.sets());
                 }
@@ -696,7 +703,34 @@ final class SutraBuilder {
                 }
             });
         }
+        Set<String> secrets = new LinkedHashSet<>();                      // level 1.4 (SPEC 2.11.13): a password goes to the host only
+        if (f.get("fields") instanceof List<?> l) {
+            l.forEach(x -> {
+                if (x instanceof Map<?, ?> fm && "password".equals(fm.get("type")) && fm.get("id") != null) {
+                    secrets.add(String.valueOf(fm.get("id")));
+                }
+            });
+        }
+        if (!secrets.isEmpty() && options.get(com.ash.rachana.model.Effects.KEY) instanceof Map<?, ?> on) {
+            on.values().forEach(list -> {
+                if (list instanceof List<?> effects) {
+                    for (Object e : effects) {
+                        if (e instanceof Map<?, ?> em && !"host".equals(em.get("do")) && reads(em, secrets)) {
+                            problem("RCH-2058", "a password is handed to the host only (host: ..., with: { secret: event.<field> }); "
+                                    + (em.get("do") == null ? "set" : em.get("do")) + " may not read it", m.get(com.ash.rachana.model.Effects.KEY));
+                        }
+                    }
+                }
+            });
+        }
         PNode initial = m.get("initial");
+        if (initial != null && initial.isMap()) {
+            for (String sec : secrets) {
+                if (initial.map().containsKey(sec)) {
+                    problem("RCH-2058", "field " + sec + " is a password: it has no initial value (it is never written into a view)", initial.map().get(sec));
+                }
+            }
+        }
         if (initial != null) {
             if (!initial.isMap()) {
                 problem("RCH-2029", "initial maps a field of the form to the expression of its starting value ({ qty: state.qty })", initial);
@@ -723,6 +757,210 @@ final class SutraBuilder {
         }
     }
 
+
+    // ---- language level 1.4 (SPEC 2.11, part B): page:, overlays:, host kinds ----------------------------------------------------
+
+    /** Whether an effect reads one of {@code fields} of the event ({@code event.<field>} or the whole {@code event}). */
+    private static boolean reads(Map<?, ?> effect, Set<String> fields) {
+        for (Object v : effect.values()) {
+            String path = com.ash.rachana.model.Effects.eventPath(v);
+            if (path != null && (path.isEmpty() || fields.contains(path.split("\\.")[0]))) {
+                return true;
+            }
+            if (v instanceof String t && fields.stream().anyMatch(x -> t.contains("event." + x))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean l14on() {
+        return SutraBlocks.atLeast(grammar.level(), "1.4");
+    }
+
+    private PageReader pageReader;
+
+    private PageReader pages() {
+        if (pageReader == null) {
+            pageReader = new PageReader(file, problems, l14());
+        }
+        return pageReader;
+    }
+
+    /**
+     * The {@code page:} block and the {@code overlays:} of a Sutra of level 1.4 (kept under {@link Sutra#PAGE}, {@link Sutra#OVERLAYS}): the
+     * overlays' panels read as the screen's (ids unique among them all), their effects and the head tools' checked against the state, and
+     * every {@code open} and {@code close} checked against the overlays ({@code RCH-2132}).
+     */
+    private void pageAndOverlays(Map<String, PNode> m, PNode root, List<PNode> own, Set<String> ids, List<com.ash.rachana.model.StateEntry> state,
+            EffectsReader effects, Map<String, Object> extensions) {
+        if (!l14on()) {
+            return;
+        }
+        com.ash.rachana.model.Page page = m.containsKey("page") ? pages().page(m.get("page")) : null;
+        if (page != null) {
+            List<List<Map<String, Object>>> lists = new ArrayList<>();
+            for (Map<String, Object> t : page.tools()) {
+                if (t.get("menu") instanceof List<?> menu) {
+                    menu.forEach(a -> lists.add(com.ash.rachana.model.Effects.effectsOf(cast(a))));
+                } else {
+                    lists.add(com.ash.rachana.model.Effects.effectsOf(t));
+                }
+            }
+            effects.checkLists("a head tool of the page", lists, state, loc(m.get("page")));
+            extensions.put(Sutra.PAGE, page);
+        }
+        List<com.ash.rachana.model.Overlay> overlays = List.of();
+        if (m.containsKey("overlays")) {
+            overlays = pages().overlays(m.get("overlays"), list -> {
+                List<Panel> out = new ArrayList<>();
+                for (PNode n : listOf(list, "panels")) {
+                    Panel p = panel(n, false);
+                    if (p != null) {
+                        out.add(p);
+                    }
+                }
+                return out;
+            }, ids, (id, on) -> new EffectsReader(file, problems).level14(true).lists(on, com.ash.rachana.model.Overlay.TRIGGERS, false, "overlay '" + id + "'"));
+            for (com.ash.rachana.model.Overlay o : overlays) {
+                effects.check(o.panels(), state);
+                effects.checkLists("overlay '" + o.id() + "'", new ArrayList<>(o.on().values()), state, loc(m.get("overlays").map().get(o.id())));
+            }
+            if (!overlays.isEmpty()) {
+                extensions.put(Sutra.OVERLAYS, List.copyOf(overlays));
+            }
+        }
+        Set<String> names = new LinkedHashSet<>();
+        if (m.get("overlays") != null && m.get("overlays").isMap()) {
+            names.addAll(m.get("overlays").map().keySet());
+        }
+        List<PNode> roots = new ArrayList<>(own);
+        for (String k : List.of("controls", "page")) {
+            if (m.get(k) != null) {
+                roots.add(m.get(k));
+            }
+        }
+        pages().checkOpens(List.of(new PNode(roots, root.line(), root.column())), names, m.get("overlays"));
+    }
+
+    /** True while the common keys of a host kind's panel are read as a panel of kind {@code host}. */
+    private boolean hostPass;
+
+    /**
+     * A panel of a host kind (SPEC 2.11.14): its manifest's options checked and kept as written ({@link com.ash.rachana.model.Effects#HOST_OPTIONS}),
+     * its {@code alt} and its {@code on:} (the manifest's events), and the common keys of a panel read as for any panel.
+     */
+    private Panel hostPanel(PNode n, com.ash.rachana.model.HostKind host, boolean nested) {
+        Map<String, PNode> m = n.map();
+        if (!l14on()) {
+            problem("RCH-2008", "'" + host.kind() + "' panels need Rachana 1.4; " + grammar.levelWords("1.4"), m.get("kind"));
+            return null;
+        }
+        if (nested || inEach) {
+            problem("RCH-2023", "a '" + host.kind() + "' panel is a panel of the screen, not of a " + (nested ? "tab" : "group with each"), m.get("kind"));
+            return null;
+        }
+        int before = problems.size();
+        Map<String, PNode> rest = new LinkedHashMap<>();
+        Map<String, Object> written = new LinkedHashMap<>();
+        for (Map.Entry<String, PNode> e : m.entrySet()) {
+            String k = e.getKey();
+            PNode v = e.getValue();
+            com.ash.rachana.model.HostKind.Option o = host.options().get(k);
+            if (o != null) {
+                Object value = hostValue(host, k, o, v);
+                if (value != null) {
+                    written.put(k, value);
+                }
+            } else if ("kind".equals(k)) {
+                rest.put(k, new PNode("host", v.line(), v.column()));
+            } else if (!"alt".equals(k) && !com.ash.rachana.model.Effects.KEY.equals(k)) {
+                if (!PANEL.contains(k) && !Panel.WHEN.equals(k)) {
+                    problem("RCH-2011", "unknown key '" + k + "' in a '" + host.kind() + "' panel; it takes " + String.join(", ", host.options().keySet())
+                            + (host.options().isEmpty() ? "" : ", ") + "alt, on and the keys of every panel", v);
+                } else {
+                    rest.put(k, v);
+                }
+            }
+        }
+        host.options().forEach((k, o) -> {
+            if (o.required() && !m.containsKey(k)) {
+                problem("RCH-2022", "'" + host.kind() + "' panel '" + (m.get("id") == null ? "" : m.get("id").text()) + "' needs option '" + k + "'", n);
+            }
+        });
+        PNode alt = m.get("alt");
+        if (alt != null && (!alt.isScalar() || alt.text() == null)) {
+            problem("RCH-2012", "alt is a template: the words shown where the component is not drawn", alt);
+        }
+        Map<String, List<Map<String, Object>>> on = null;
+        if (m.get(com.ash.rachana.model.Effects.KEY) != null) {
+            on = new EffectsReader(file, problems).level14(true).lists(m.get(com.ash.rachana.model.Effects.KEY), host.events(), true, "a '" + host.kind() + "' panel");
+        }
+        hostPass = true;
+        Panel base;
+        try {
+            base = panel(new PNode(rest, n.line(), n.column()), false);
+        } finally {
+            hostPass = false;
+        }
+        if (base == null || problems.size() > before) {
+            return null;
+        }
+        Map<String, Object> o = new LinkedHashMap<>(base.options());
+        o.put(com.ash.rachana.model.Effects.HOST_KIND, host);
+        o.put(com.ash.rachana.model.Effects.HOST_OPTIONS, java.util.Collections.unmodifiableMap(written));
+        o.put("alt", alt != null ? alt.text() : host.alt());
+        if (on != null && !on.isEmpty()) {
+            o.put(com.ash.rachana.model.Effects.HOST_ON, Ordered.copy(on));
+        }
+        return new Panel(base.id(), base.kind(), base.title(), base.key(), base.code(), base.area(), base.infer(), base.columns(), base.body(), o, base.location(),
+                base.parts(), base.wiring());
+    }
+
+    /** A host kind's option as written, checked against its type ({@code RCH-2029}); null when it has a problem (reported). */
+    private Object hostValue(com.ash.rachana.model.HostKind host, String name, com.ash.rachana.model.HostKind.Option o, PNode v) {
+        String where = "option '" + name + "' of '" + host.kind() + "' panels";
+        Object out = switch (o.type()) {
+            case "text" -> v.isScalar() && v.text() != null && !(v.value() instanceof Boolean) ? v.text() : null;
+            case "integer" -> v.value() instanceof Long l ? l : null;
+            case "number" -> v.value() instanceof Number x && !(v.value() instanceof Boolean) ? x : null;
+            case "boolean" -> v.value() instanceof Boolean b ? b : null;
+            case "list" -> v.isList() && v.list().stream().allMatch(x -> x.isScalar() && x.text() != null)
+                    ? List.copyOf(v.list().stream().map(PNode::text).toList()) : null;
+            case "expression" -> EffectsReader.expression(v);
+            default -> v.isScalar() && v.text() != null ? v.text() : null;          // template
+        };
+        if (out == null) {
+            problem("RCH-2029", where + " is " + switch (o.type()) {
+                case "integer" -> "a whole number";
+                case "expression" -> "an expression";
+                case "template" -> "a template";
+                case "list" -> "a list of text";
+                default -> "a " + o.type();
+            }, v);
+            return null;
+        }
+        if (out instanceof String t && "text".equals(o.type()) && !o.values().isEmpty() && !o.values().contains(t)) {
+            problem("RCH-2029", where + " must be one of " + String.join(", ", o.values()) + ", not '" + t + "'", v);
+            return null;
+        }
+        java.math.BigDecimal bx = out instanceof Number n ? new java.math.BigDecimal(n.toString()) : null;
+        if (bx != null && (o.min() != null && bx.compareTo(o.min()) < 0 || o.max() != null && bx.compareTo(o.max()) > 0)) {
+            problem("RCH-2029", where + " is from " + (o.min() == null ? "any" : num(o.min()))
+                    + " to " + (o.max() == null ? "any" : num(o.max())) + ", not " + v.text(), v);
+            return null;
+        }
+        return out;
+    }
+
+    private static String num(java.math.BigDecimal d) {
+        return d.stripTrailingZeros().toPlainString();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cast(Object o) {
+        return (Map<String, Object>) o;
+    }
 
     // ---- language level 1.4 (SPEC 2.11, part A) ---------------------------------------------------------------------------------
 
@@ -1176,6 +1414,9 @@ final class SutraBuilder {
         StringBuilder sb = new StringBuilder();
         for (PanelKind k : grammar.panelKinds()) {
             sb.append(sb.isEmpty() ? "" : ", ").append(k.id());
+        }
+        if (l14on()) {
+            grammar.hostKinds().keySet().forEach(h -> sb.append(", ").append(h));   // the host's own kinds (SPEC 2.11.14)
         }
         return sb.toString();
     }

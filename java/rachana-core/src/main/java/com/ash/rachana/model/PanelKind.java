@@ -119,13 +119,18 @@ public enum PanelKind {
     /** Language 1.4 (SPEC 2.11.7): a picture from a handle the host resolves ({@code src}), with its words ({@code alt}). */
     IMAGE(Ordered.set("src", "alt"), Ordered.set("caption", "fit", "link", "decorative")),
     /** Language 1.4 (SPEC 2.11.6): a state in words: {@code is} one word of a closed list, {@code text}; a heading, a code, a hint, links. */
-    ALERT(Ordered.set("is", "text"), Ordered.set("heading", "code", "hint", "links"));
+    ALERT(Ordered.set("is", "text"), Ordered.set("heading", "code", "hint", "links")),
+    /**
+     * Language 1.4 (SPEC 2.11.14): a host kind, a module's own panel kind drawn by its own component. Never written as {@code host}: a panel
+     * names the kind of the module's manifest ({@link HostKind}), whose options it takes; the view writes {@code kind: host}.
+     */
+    HOST(Set.of(), Set.of("alt"));
 
 
 
     /** The language level that brought each kind not of level 1.0 (SUTRA_EXPANSION 6.2). */
     private static final java.util.Map<PanelKind, String> SINCE = Ordered.map(GRID, "1.1", TREE, "1.1", CHART, "1.1", LIVE, "1.2", TREEMAP, "1.2",
-            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3", GROUP, "1.4", PROSE, "1.4", IMAGE, "1.4", ALERT, "1.4");
+            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3", GROUP, "1.4", PROSE, "1.4", IMAGE, "1.4", ALERT, "1.4", HOST, "1.4");
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
@@ -201,7 +206,7 @@ public enum PanelKind {
      * the {@code ${...}} parts of its text, so it may name a source too.
      */
     public boolean readsData() {
-        return this != LINKS && this != PROVENANCE;
+        return this != LINKS && this != PROVENANCE && this != HOST;
     }
 
     public String id() {

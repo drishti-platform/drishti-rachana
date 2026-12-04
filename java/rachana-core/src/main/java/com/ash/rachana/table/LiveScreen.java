@@ -161,6 +161,36 @@ public final class LiveScreen {
         return this;
     }
 
+    private String chrome;
+    private String overlay;
+    private String brand;
+    private final Map<String, String> reasons = new LinkedHashMap<>();
+
+    /** The chrome mode the host builds the view in (language level 1.4, SPEC 2.11.2); null: the Sutra's. */
+    public LiveScreen chrome(String mode) {
+        chrome = mode;
+        return this;
+    }
+
+    /** The overlay the request names (SPEC 2.11.5): its panels are bound with their data; null: none. */
+    public LiveScreen overlay(String id) {
+        overlay = id;
+        return this;
+    }
+
+    /** The name the host is branded with (SPEC 2.11.16), read as {@code brand.name}; null: none. */
+    public LiveScreen brand(String name) {
+        brand = name;
+        return this;
+    }
+
+    /** The host's words for a permission this reader does not hold (SPEC 2.11.15): an action that requires it is written disabled with them. */
+    public LiveScreen reasons(Map<String, String> words) {
+        reasons.clear();
+        reasons.putAll(words);
+        return this;
+    }
+
     /** The contract the painter speaks ({@code "1.2"}); a view that carries notices is then refused. Null: the newest. */
     public LiveScreen painter(String contract) {
         painter = contract;
@@ -220,7 +250,7 @@ public final class LiveScreen {
                     p.explanation(), null, error, true, p.span(), p.height()));
         }
         return new ViewModel(v.ref(), v.mnemonic(), v.title(), v.strip(), panels, v.keys(), v.provenance(), v.timings(), v.controls(),
-                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state(), v.maskReasons(), v.asOf(), v.historical(), v.args(), v.pageState());
+                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state(), v.maskReasons(), v.asOf(), v.historical(), v.args(), v.page(), v.overlays(), v.pageState());
     }
 
     private ViewModel built() {
@@ -236,6 +266,11 @@ public final class LiveScreen {
             }
 
             @Override
+            public String denied(String permission) {
+                return permits(permission) ? null : reasons.getOrDefault(permission, "");
+            }
+
+            @Override
             public Map<String, String> maskReasons() {
                 return maskReasons;
             }
@@ -247,7 +282,7 @@ public final class LiveScreen {
         };
         return views.build(new ViewBuilder.Request(doc, sutra, null, AsOf.of(today), viewer, new ControlValues(texts, java.util.Set.of()), null,
                 state.isEmpty() ? null : new com.ash.rachana.control.StateValues(state), reading, painter,
-                args.isEmpty() ? null : new com.ash.rachana.control.ArgValues(args)));
+                args.isEmpty() ? null : new com.ash.rachana.control.ArgValues(args)).withChrome(chrome).withOverlay(overlay).withBrand(brand));
     }
 
     /**
@@ -298,6 +333,6 @@ public final class LiveScreen {
         ctl.forEach((k, v) -> values.put(k, v instanceof List<?> ? Node.of(v) : v));
         return EvalContext.of(root, rachana.formats()).withToday(today).withControls(values)
                 .withState(com.ash.rachana.control.ScreenState.resolve(sutra, new com.ash.rachana.control.StateValues(state)))
-                .withArgs(com.ash.rachana.control.ScreenArgs.resolve(sutra, new com.ash.rachana.control.ArgValues(args)).values());
+                .withArgs(com.ash.rachana.control.ScreenArgs.resolve(sutra, new com.ash.rachana.control.ArgValues(args)).values()).withBrand(brand);
     }
 }

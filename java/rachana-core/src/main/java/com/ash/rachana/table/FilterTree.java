@@ -228,6 +228,7 @@ public final class FilterTree {
             case Expr.Ctl c -> false;
             case Expr.State c -> false;
             case Expr.Arg c -> false;
+            case Expr.Brand c -> false;
             case Expr.Absent a -> false;
             case Expr.Not n -> readsRow(n.e());
             case Expr.Neg n -> readsRow(n.e());
@@ -259,6 +260,7 @@ public final class FilterTree {
             case Expr.Ctl c -> { }
             case Expr.State c -> { }
             case Expr.Arg c -> { }
+            case Expr.Brand c -> { }
             case Expr.Not n -> collect(n.e(), out);
             case Expr.Neg n -> collect(n.e(), out);
             case Expr.And a -> { collect(a.l(), out); collect(a.r(), out); }

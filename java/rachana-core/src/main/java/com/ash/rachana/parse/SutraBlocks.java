@@ -160,6 +160,12 @@ public final class SutraBlocks {
         Matcher fm = FILE.matcher(file);
         boolean fragment = file.endsWith(".fragment.yaml") || m.containsKey("fragment");
         String head = fragment ? "fragment" : "block";
+        for (String k : com.ash.rachana.model.Sutra.SCREEN_ONLY) {              // level 1.4 (SPEC 2.11, RCH-2130): a screen's keys
+            if (m.containsKey(k)) {
+                throw new SutraException(List.of(new SutraProblem("RCH-2130", com.ash.rachana.model.Sutra.screenOnly(k, "a " + head),
+                        new SourceLocation(file, m.get(k).line(), m.get(k).column()))));
+            }
+        }
         String name = m.get(head) == null ? null : m.get(head).text();
         if (name == null || !name.matches("[a-z][a-z0-9-]{1,63}")) {
             throw new SutraException(List.of(problem("a " + head + " file names its " + head + ": " + head + ": <lower-case-kebab name>", file, 1, 1)));
