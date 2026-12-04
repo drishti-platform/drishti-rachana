@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: sample-qc-table
+version: 1
+doc:
+  summary: Per-sample quality - call rate, depth, het ratio, contamination, sex check - with a state and the failing metric named.
+  description: >-
+    One row per sample, identified by its study code only. Each sample gets a state, Pass or Fail, and the metrics that
+    caused a failure are named in words beside it, so a state is never a colour alone. A state you supply is shown as
+    given; when none is supplied it is derived by comparing each supplied metric with the thresholds in the parameters
+    (call rate below its floor, depth below its floor, contamination above its ceiling, a sex check that does not read
+    Match). A metric you leave out is not judged. Failing samples are listed first. No figure is totalled. A click on a row
+    raises open with the sample id.
+  category: clinical-qc
+  tags: [qc, samples, call rate, depth, contamination, sex check]
+  use-when:
+    - "The samples of a run are checked one by one before analysis, and the reason for each failure must be readable."
+    - "Example question: Which samples fail quality control and why?"
+    - "Example question: Show the samples with a low call rate."
+  avoid-when:
+    - "The call set as a whole is the question: use genomics/callset-qc-tiles."
+    - "Gene coverage is the question: use genomics/coverage-table."
+  data:
+    table: rows
+    in-words: "One row per sample: its study code, and optionally call rate (a fraction), mean depth, het ratio, contamination estimate (a fraction), sex check result and a supplied state."
+    sample-row: { sample_id: S0056, call_rate: 0.91, mean_depth: 27.4, het_ratio: 1.55, contamination: 0.012, sex_check: Match }
+  example: { use: genomics/sample-qc-table@1, with: { rows: { from: "$.qc", columns: { sample_id: SAMPLE_ID, call_rate: CALL_RATE } } } }
+  see-also: [genomics/callset-qc-tiles, genomics/sample-table, genomics/coverage-table, genomics/call-quality-chart]
+  keywords: [qc, quality control, samples, call rate, contamination, sex check, depth, fail, missingness]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per sample"
+    columns:
+      sample_id:     { type: text, doc: "The sample's study code" }
+      call_rate:     { type: number, optional: true, doc: "The call rate, a fraction from 0 to 1" }
+      mean_depth:    { type: number, optional: true, doc: "The mean read depth" }
+      het_ratio:     { type: number, optional: true, doc: "The heterozygous to homozygous ratio" }
+      contamination: { type: number, optional: true, doc: "The contamination estimate, a fraction" }
+      sex_check:     { type: text, optional: true, doc: "The sex-check result; Match is a pass, anything else is a failure" }
+      state:         { type: text, optional: true, doc: "A state supplied by the pipeline, shown as given" }
+  title:                 { type: text, default: Sample quality, doc: "The panel's title" }
+  call-rate-floor:       { type: number, default: 0.95, doc: "The lowest call rate that passes" }
+  depth-floor:           { type: number, default: 20, doc: "The lowest mean depth that passes" }
+  contamination-ceiling: { type: number, default: 0.03, doc: "The highest contamination estimate that passes" }
+  top:                   { type: integer, default: 200, min: 1, max: 5000, doc: "The most rows shown" }
+panels:
+  - id: sqt-list
+    kind: table
+    title: arg.title
+    rows: "sort(arg.rows, if(is_blank(@.state), if((!is_blank(@.call_rate) && @.call_rate < arg.call-rate-floor) || (!is_blank(@.mean_depth) && @.mean_depth < arg.depth-floor) || (!is_blank(@.contamination) && @.contamination > arg.contamination-ceiling) || (!is_blank(@.sex_check) && @.sex_check != 'Match'), 0, 1), if(contains(lower(@.state), 'fail'), 0, 1)), false, @.sample_id, false)"
+    columns:
+      - { label: Sample, bind: "@.sample_id" }
+      - { label: State, bind: "if(is_blank(@.state), if((!is_blank(@.call_rate) && @.call_rate < arg.call-rate-floor) || (!is_blank(@.mean_depth) && @.mean_depth < arg.depth-floor) || (!is_blank(@.contamination) && @.contamination > arg.contamination-ceiling) || (!is_blank(@.sex_check) && @.sex_check != 'Match'), 'Fail', 'Pass'), @.state)", tone: status }
+      - { label: Failing metrics, bind: "mid(concat(if(!is_blank(@.call_rate) && @.call_rate < arg.call-rate-floor, ', call rate', ''), if(!is_blank(@.mean_depth) && @.mean_depth < arg.depth-floor, ', depth', ''), if(!is_blank(@.contamination) && @.contamination > arg.contamination-ceiling, ', contamination', ''), if(!is_blank(@.sex_check) && @.sex_check != 'Match', ', sex check', '')), 3, 200)" }
+      - { label: Call rate, bind: "@.call_rate", fmt: pct2 }
+      - { label: Mean depth, bind: "@.mean_depth", fmt: amount2 }
+      - { label: Het ratio, bind: "@.het_ratio", fmt: amount2 }
+      - { label: Contamination, bind: "@.contamination", fmt: pct2 }
+      - { label: Sex check, bind: "@.sex_check" }
+    search: true
+    limit: arg.top
+    emits: [ { name: open, on: row-click, payload: { sample_id: "@.sample_id" } } ]
+emits:
+  - { name: open, payload: { sample_id: text }, doc: "A sample was chosen" }

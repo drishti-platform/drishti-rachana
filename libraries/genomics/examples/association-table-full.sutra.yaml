@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: association-table-full-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Association table, every parameter'" }
+data:
+  assoc:
+    rows:
+      - { VARIANT_ID: HX-004928, TRAIT: Response, P: 4.1e-09, BETA: 0.42, SE: 0.07, ODDS_RATIO: 1.52, GENE: HLXK7, CHROM: "7", POS: 92703082, R2_LEAD: 1.0 }
+      - { VARIANT_ID: HX-004931, TRAIT: Response, P: 2.2e-08, BETA: 0.38, SE: 0.07, ODDS_RATIO: 1.46, GENE: HLXK7, CHROM: "7", POS: 92704410, R2_LEAD: 0.91 }
+      - { VARIANT_ID: HX-007120, TRAIT: Response, P: 3e-06, BETA: -0.21, SE: 0.05, ODDS_RATIO: 0.81, GENE: HLXQW89, CHROM: "12", POS: 5120331, R2_LEAD: 1.0 }
+      - { VARIANT_ID: HX-500310, TRAIT: Response, P: 6.3e-05, BETA: 0.15, SE: 0.04, ODDS_RATIO: 1.16, GENE: HLXC5, CHROM: "5", POS: 15003100, R2_LEAD: 0.4 }
+      - { VARIANT_ID: HX-900008, TRAIT: Response, P: 0.0012, BETA: null, SE: null, ODDS_RATIO: null, GENE: null, CHROM: null, POS: null, R2_LEAD: null }
+panels:
+  - use: genomics/association-table@1
+    with:
+      rows: { from: "$.assoc", columns: { variant_id: VARIANT_ID, p: P, trait: TRAIT, beta: BETA, se: SE, odds_ratio: ODDS_RATIO, gene: GENE, chrom: CHROM, pos: POS, r2_lead: R2_LEAD } }
+      title: "Top hits for response"
+      top: 4
+      significance: 0.00000005

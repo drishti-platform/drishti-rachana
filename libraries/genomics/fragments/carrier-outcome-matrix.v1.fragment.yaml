@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: carrier-outcome-matrix
+version: 1
+doc:
+  summary: Carriers and non-carriers of a variant against an outcome group, as counts, with the supplied test result beneath.
+  description: >-
+    One row per sample with whether it carries the variant or gene change (Carrier and Non-carrier, or a genotype) and its outcome
+    group. A cross-table counts the samples in each cell, with totals. Beneath it, the test result you supply (a p-value
+    and an odds ratio) is shown as given with the words "association in this cohort; not a prediction for a person".
+    Nothing is tested here and no shares are inferred from the counts.
+  category: cohorts
+  tags: [carriers, outcome, genotype, matrix, association]
+  use-when:
+    - "Carriers of one variant or gene change are set against an outcome group in a cohort, with the supplied test result."
+    - "Example question: Do carriers of this variant respond differently from non-carriers?"
+    - "Example question: Show the outcome by genotype."
+  avoid-when:
+    - "Many genes are compared between two groups: use genomics/cohort-compare-table."
+    - "Not for clinical decisions: this displays supplied results, not a prediction for a person."
+  data:
+    table: rows
+    in-words: "One row per sample: whether it carries the change (Carrier or Non-carrier, or a genotype) and its outcome group."
+    sample-row: { carrier: Carrier, outcome: Responder }
+  example: { use: genomics/carrier-outcome-matrix@1, with: { rows: { from: "$.samples", columns: { carrier: CARRIER, outcome: OUTCOME } } } }
+  see-also: [genomics/association-table, genomics/cohort-compare-table, genomics/sample-breakdown-bars, genomics/research-use-note]
+  keywords: [carriers, non-carriers, outcome, genotype, response, cross-table, association, odds ratio, 2x2]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per sample"
+    columns:
+      carrier: { type: text, doc: "Whether the sample carries the change: Carrier or Non-carrier, or a genotype" }
+      outcome: { type: text, doc: "The sample's outcome group, such as Responder" }
+  carrier-label: { type: text, default: Carrier, doc: "What the carrier column is, such as Carrier of HX-004928" }
+  outcome-label: { type: text, default: Outcome, doc: "What the outcome is, such as Response" }
+  p:             { type: number, optional: true, doc: "The p-value of the test, as supplied" }
+  odds-ratio:    { type: number, optional: true, doc: "The odds ratio, as supplied" }
+  title:         { type: text, default: Carriers against outcome, doc: "The panel's title" }
+panels:
+  - id: com-matrix
+    kind: pivot
+    title: "${arg.title}: ${lower(arg.carrier-label)} by ${lower(arg.outcome-label)}"
+    rows: "arg.rows[?!is_blank(@.carrier) && !is_blank(@.outcome)]"
+    by: carrier
+    across: outcome
+    value: carrier
+    agg: count
+    fmt: amount0
+    heat: false
+    totals: true
+  - id: com-test
+    kind: status
+    when: "!is_blank(arg.p) || !is_blank(arg.odds-ratio)"
+    fields:
+      - { label: P-value (supplied), bind: "if(is_blank(arg.p), 'not given', text(arg.p, '0.00E+00'))" }
+      - { label: Odds ratio (supplied), bind: "if(is_blank(arg.odds-ratio), 'not given', text(arg.odds-ratio, '0.00'))" }
+  - id: com-note
+    kind: markdown
+    text: "*Association in this cohort; not a prediction for a person.*"

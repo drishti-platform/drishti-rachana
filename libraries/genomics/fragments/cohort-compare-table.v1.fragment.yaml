@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: cohort-compare-table
+version: 1
+doc:
+  summary: Two groups side by side per gene or variant - carriers and share in each, the difference and a supplied p-value.
+  description: >-
+    One row per gene or variant with the number of carriers in group A and in group B. Give the size of each group; the
+    table writes, under each group's name, the carriers, the group's size and the share of carriers (carriers over the size), the difference between the two shares in
+    percentage points, and the p-value you supply in scientific notation. Order by the size of the difference or by the
+    p-value. The test result is supplied, never computed here; a difference is a finding between these two groups and not a
+    prediction for a person. Nothing is totalled, since one sample can carry several of the listed genes.
+  category: cohorts
+  tags: [cohort, compare, groups, carriers, difference]
+  use-when:
+    - "Two cohorts or outcome groups are compared gene by gene or variant by variant, by the share of carriers in each."
+    - "Example question: Which genes are altered more often in cohort A than in cohort B?"
+    - "Example question: Compare responders and non-responders by gene."
+  avoid-when:
+    - "One variant against one outcome is the question: use genomics/carrier-outcome-matrix."
+    - "The genes of one cohort are ranked: use genomics/gene-burden-table. Not for clinical decisions: this displays supplied data."
+  data:
+    table: rows
+    in-words: "One row per gene or variant: its name, the carriers in group A, the carriers in group B, and optionally a supplied p-value."
+    sample-row: { name: HLXK7, carriers_a: 21, carriers_b: 6, p: 0.0031 }
+  example: { use: genomics/cohort-compare-table@1, with: { size-a: 120, size-b: 120, rows: { from: "$.cmp", columns: { name: GENE, carriers_a: CARRIERS_A, carriers_b: CARRIERS_B } } } }
+  see-also: [genomics/gene-burden-table, genomics/carrier-outcome-matrix, genomics/sample-breakdown-bars]
+  keywords: [compare, cohorts, groups, responders, carriers, difference, altered more often, genes, outcome]
+params:
+  rows:
+    type: table
+    required: true
+    doc: "One row per gene or variant"
+    columns:
+      name:      { type: text, doc: "The gene or variant" }
+      carriers_a: { type: number, doc: "Carriers in group A" }
+      carriers_b: { type: number, doc: "Carriers in group B" }
+      p:         { type: number, optional: true, doc: "The p-value of the comparison, as supplied" }
+  size-a:  { type: number, required: true, doc: "The number of samples in group A, the denominator of its share" }
+  size-b:  { type: number, required: true, doc: "The number of samples in group B, the denominator of its share" }
+  label-a: { type: text, default: Group A, doc: "What group A is called" }
+  label-b: { type: text, default: Group B, doc: "What group B is called" }
+  title:   { type: text, default: Carriers by group, doc: "The panel's title" }
+  top:     { type: integer, default: 25, min: 1, max: 500, doc: "The most rows shown" }
+  sort-by: { type: text, default: difference, doc: "The order, one of difference (largest gap first) or significance (smallest p-value first)" }
+panels:
+  - id: cct-list
+    kind: table
+    title: arg.title
+    rows: "take(sort(arg.rows, if(arg.sort-by == 'significance', @.p, -abs(@.carriers_a / arg.size-a - @.carriers_b / arg.size-b)), false, @.name, false), arg.top)"
+    columns:
+      - { label: Name, bind: "@.name" }
+      - { label: arg.label-a, bind: "concat(@.carriers_a, ' of ', arg.size-a, ' (', text(@.carriers_a / arg.size-a, '0.0%'), ')')" }
+      - { label: arg.label-b, bind: "concat(@.carriers_b, ' of ', arg.size-b, ' (', text(@.carriers_b / arg.size-b, '0.0%'), ')')" }
+      - { label: Difference in points, bind: "(@.carriers_a / arg.size-a - @.carriers_b / arg.size-b) * 100", fmt: signed2 }
+      - { label: P-value, bind: "if(is_blank(@.p), '', text(@.p, '0.00E+00'))" }
+    search: false

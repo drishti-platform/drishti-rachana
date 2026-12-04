@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: coverage-table-example
+version: 1
+libraries: [genomics@1]
+title: { id: "'Coverage table'" }
+data:
+  cov:
+    rows:
+      - { REGION: HLXK7, MEAN_DEPTH: 41.2, COVERED_SHARE: 0.992, LENGTH: 96601 }
+      - { REGION: HLXQW89, MEAN_DEPTH: 33.5, COVERED_SHARE: 0.968, LENGTH: 48210 }
+      - { REGION: HLXC5, MEAN_DEPTH: 14.8, COVERED_SHARE: 0.71, LENGTH: 22400 }
+      - { REGION: HLXA3, MEAN_DEPTH: 27.1, COVERED_SHARE: 0.941, LENGTH: null }
+      - { REGION: "chr7:92,100,000-92,150,000", MEAN_DEPTH: 38.0, COVERED_SHARE: 0.987, LENGTH: 50000 }
+panels:
+  - use: genomics/coverage-table@1
+    with:
+      rows: { from: "$.cov", columns: { region: REGION, mean_depth: MEAN_DEPTH, covered_share: COVERED_SHARE } }
