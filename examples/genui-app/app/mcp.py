@@ -25,7 +25,7 @@ from rachana_genui.base import definition  # noqa: E402
 from rachana_genui.settings import Settings, use as use_settings  # noqa: E402
 
 from . import views  # noqa: E402
-from .node_engine import install as install_engine  # noqa: E402
+from . import compiler  # noqa: E402
 
 TOOLS = ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui")
 PROTOCOL_VERSION = "2025-06-18"
@@ -51,8 +51,10 @@ def setup(port: Optional[int] = None) -> None:
     s.data_origins = [public_url()]
     s.host, s.port, s.public_url = CONFIG["host"], int(CONFIG["port"]), public_url()
     s.max_attempts = 6
-    ENGINE = install_engine()
-    s.require_engine = ENGINE
+    compiler.configure(CONFIG["compiler"]["server"])
+    checker.engine = compiler.current_engine          # the kit's one engine slot, answered by the setting (v8, or the page)
+    s.require_engine = False
+    ENGINE = compiler.effective() == "v8"
     use_settings(s)
     boards.ensure_server = lambda loader: public_url()           # boards are served by this FastAPI app, not the kit's stdlib server
     standalone.boards = boards
@@ -114,7 +116,10 @@ def call_tool(name: str, args: dict) -> dict:
     if name == "describe_data":
         return b.describe(args)
     if name == "check_sutra":
-        return b.check(args)
+        out = b.check(args)
+        if out.get("engine") == "v8":
+            out["engine"] = compiler.label()
+        return out
     if name == "publish_ui":
         return b.publish(args)
     raise KeyError(name)

@@ -1,9 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved.
-"""The compiler for the server-side check_sutra: the vendored Rachana tools bundle (JavaScript) in a long-lived Node process.
-
-The kit's checker asks for an engine with ``check`` and ``doc_lint`` (in the kit, drishti_rachana.engine on V8 through mini-racer). This
-class has the same two methods over Node, which most machines have and which needs no extra Python package. Without Node the engine is
-unavailable: check_sutra then reports RGK-150 as a warning and the browser's own compile (the same bundle) is the check."""
+"""TEST AID: the vendored Rachana tools bundle (JavaScript) in a Node process, with the two methods the kit's checker asks of an engine
+(``check``, ``doc_lint``). The tests use it to stand in for the browser in compiler mode ``browser`` and to compile every example
+without mini-racer. The application itself never uses Node."""
 from __future__ import annotations
 
 import json
@@ -13,7 +11,7 @@ import threading
 from pathlib import Path
 from typing import Any, Optional
 
-from .config import VENDOR
+from app.config import VENDOR
 
 BUNDLE = VENDOR / "rachana" / "js" / "bundle" / "rachana.tools.js"
 HOST = Path(__file__).with_name("node_host.mjs")
@@ -58,13 +56,3 @@ class NodeEngine:
             self._p.wait(timeout=5)
         except Exception:  # noqa: BLE001
             self._p.kill()
-
-
-def install() -> bool:
-    """Make the kit's checker use this engine; False when Node is missing."""
-    from rachana_genui import checker
-    try:
-        checker._engine = NodeEngine()           # noqa: SLF001 - the kit's one engine slot
-        return True
-    except Exception:  # noqa: BLE001
-        return False

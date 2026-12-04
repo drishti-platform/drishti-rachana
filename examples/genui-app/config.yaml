@@ -8,3 +8,5 @@ host: 127.0.0.1
 port: 8765
 as_of: "2026-12-03"        # the mock business date (fixed, so every run answers the same)
 seed: 20261203
+compiler:
+  server: v8             # v8 | browser | auto: where check_sutra (the mock MCP) compiles a Sutra; the browser always compiles what it paints

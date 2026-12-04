@@ -13,7 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import mcp
+from . import compiler, mcp
 from .config import CONFIG, ELEMENTS_VERSION, ROOT, VENDOR
 
 mcp.setup()
@@ -74,13 +74,54 @@ async def index() -> HTMLResponse:
 
 @app.get("/healthz")
 async def healthz() -> dict:
-    return {"ok": True, "engine": mcp.ENGINE}
+    return {"ok": True, "compiler": compiler.status()}
 
 
 @app.get("/api/config")
 async def api_config() -> dict:
     return {"product": CONFIG["product"], "tagline": CONFIG["tagline"], "bank": CONFIG["bank"], "as_of": CONFIG["as_of"],
-            "elements": ELEMENTS_VERSION, "engine": mcp.ENGINE}
+            "elements": ELEMENTS_VERSION, "compiler": compiler.status()}
+
+
+@app.get("/api/compiler")
+async def api_compiler() -> dict:
+    return compiler.status()
+
+
+@app.post("/api/compiler")
+async def api_compiler_set(request: Request) -> JSONResponse:
+    """The settings panel: switch where check_sutra compiles (v8, browser or auto) at run time."""
+    body = await request.json()
+    try:
+        return JSONResponse(await asyncio.to_thread(compiler.configure, str(body.get("server", ""))))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
+@app.get("/api/compiler/requests")
+async def api_compiler_requests(request: Request) -> Response:
+    """Server-Sent Events: compile requests for the page (compiler.server = browser); the page answers at POST /api/compiler/result."""
+    q = compiler.BROKER.subscribe()
+
+    async def frames():
+        loop = asyncio.get_running_loop()
+        try:
+            yield ": ready\n\n"
+            while not await request.is_disconnected():
+                try:
+                    msg = await loop.run_in_executor(None, lambda: q.get(timeout=5))
+                    yield f"event: compile\ndata: {json.dumps(msg)}\n\n"
+                except queue.Empty:
+                    yield ": keep-alive\n\n"
+        finally:
+            compiler.BROKER.unsubscribe(q)
+    return StreamingResponse(frames(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/compiler/result")
+async def api_compiler_result(request: Request) -> dict:
+    body = await request.json()
+    return {"accepted": compiler.BROKER.post(str(body.get("id", "")), body.get("result"))}
 
 
 @app.get("/api/examples")
@@ -95,7 +136,8 @@ async def mcp_endpoint(request: Request) -> Response:
     except ValueError:
         return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
     if isinstance(msg, list):
-        out = [r for r in (await asyncio.to_thread(mcp.handle_rpc, m) for m in msg) if r is not None]
+        results = [await asyncio.to_thread(mcp.handle_rpc, m) for m in msg]
+        out = [r for r in results if r is not None]
         return JSONResponse(out) if out else Response(status_code=202)
     res = await asyncio.to_thread(mcp.handle_rpc, msg)
     return JSONResponse(res) if res is not None else Response(status_code=202)

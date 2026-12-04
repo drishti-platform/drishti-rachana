@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved.
+# What the application needs. Nothing else is imported; the Rachana and Drishti Elements code is vendored under vendor/.
+fastapi
+uvicorn
+pyyaml
+jsonschema
+# Optional: compile on the server (compiler.server: v8). Without it the page compiles (compiler.server: browser).
+# mini-racer
+# Tests only: pytest, playwright (with a browser installed), httpx

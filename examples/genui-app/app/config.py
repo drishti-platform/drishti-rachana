@@ -16,8 +16,10 @@ def load() -> dict:
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8")) or {}
     for k in list(cfg):
         v = os.environ.get("GENUI_APP_" + k.upper())
-        if v is not None:
+        if v is not None and not isinstance(cfg[k], dict):
             cfg[k] = type(cfg[k])(v) if not isinstance(cfg[k], str) else v
+    comp = cfg.get("compiler") or {}
+    cfg["compiler"] = {"server": os.environ.get("GENUI_APP_COMPILER_SERVER", comp.get("server", "v8"))}
     return cfg
 
 

@@ -132,10 +132,11 @@ def r_desk_pnl(b) -> Draft:
     d.entry("kpi", "firm_kpi", w, record=True)
     d.entry("pnl", "pnl_by_desk", w)
     d.entry("movers", "top_movers", w)
-    tiles = b.frag("day month and year to date P&L figures", "finance/pnl-tiles@1", "firm_kpi", entry="kpi")
     bars = b.frag("P&L by desk as bars", "finance/pnl-attribution-bars@1", "pnl_by_desk", entry="pnl")
     tbl = b.frag("table of trades with search and sort", "core/data-table@1", "top_movers", entry="movers")
-    d.use(tiles, day="$.kpi.pnl_day", mtd="$.kpi.pnl_mtd", ytd="$.kpi.pnl_ytd", currency="USD", span=12)
+    b.say("finance/pnl-tiles draws the three figures but stacks them full width; I write three metric panels to keep them in one row.")
+    for pid, label, col in (("m-day", "P&L today", "pnl_day"), ("m-mtd", "P&L month to date", "pnl_mtd"), ("m-ytd", "P&L year to date", "pnl_ytd")):
+        d.panel(id=pid, kind="metric", label=label, value=f"$.kpi.{col}", fmt="signed0", tone="sign", unit="USD", span=4)
     d.use(bars, rows={"from": "$.pnl", "columns": {"label": "desk", "pnl": "pnl"}}, title="P&L by desk today", span=5)
     cols = [{"label": "Trade", "bind": "@.trade_id", }, {"label": "Desk", "bind": "@.desk"}, {"label": "Product", "bind": "@.product"},
             {"label": "Counterparty", "bind": "@.counterparty"}, {"label": "P&L day", "bind": "@.pnl_day", "fmt": "signed0", "tone": "sign"}]
@@ -155,11 +156,14 @@ def r_var_dashboard(b) -> Draft:
     d.entry("desks", "var_by_desk", w)
     d.entry("trend", "var_trend", d.where(skip=("date",)))
     d.entry("limits", "limit_use", w)
-    tiles = b.frag("value at risk and expected shortfall tiles", "finance/var-tiles@1", "firm_kpi", entry="kpi")
     ubt = b.frag("rows with a measure against its limit and the share used", "core/use-bar-table@1", "var_by_desk", entry="desks")
     lim = b.frag("many limits utilisation breaches first", "finance/limit-table@1", "limit_use", entry="limits")
-    b.get("finance/var-tiles@1")
-    d.use(tiles, var="$.kpi.var99", es="$.kpi.es975", **{"previous-var": "$.kpi.var_prev"}, limit="$.kpi.var_limit", span=12)
+    b.frag("value at risk and expected shortfall tiles", "finance/var-tiles@1", "firm_kpi", entry="kpi")
+    b.say("finance/var-tiles stacks its tiles full width; I write the same figures as metric panels so they sit in one row.")
+    d.panel(id="m-var", kind="metric", label="VaR 99% 1d", value="$.kpi.var99", fmt="compact", delta="$.kpi.var_change", deltaFmt="signed0", span=3)
+    d.panel(id="m-es", kind="metric", label="ES 97.5% 1d", value="$.kpi.es975", fmt="compact", span=3)
+    d.panel(id="m-pnl", kind="metric", label="P&L today", value="$.kpi.pnl_day", fmt="signed0", tone="sign", span=3)
+    d.panel(id="m-util", kind="gauge", label="Limit used", value="$.kpi.util_pct", max=100, span=3)
     d.panel(id="trend-chart", kind="chart", type="line", title="VaR, ES and limit over time", rows="$.trend", x="date",
             y=["var99", "es975", "limit"], span=7)
     d.use(ubt, rows={"from": "$.desks", "columns": {"name": "desk", "value": "var99", "limit": "limit", "change": "var_change"}},
@@ -188,6 +192,7 @@ def r_exposure(b) -> Draft:
     d.entry("heat", "cpty_heat", d.where())
     d.entry("top", "cpty_top", d.where())
     b.frag("ranked bars of a measure by group", "core/ranked-bars@1", "cpty_by_rating", entry="byrating")
+    b.say("core/ranked-bars would draw these bars, but a click on a bar must set a dropdown, which needs the hbar panel's on: bar-click; I write hbar panels.")
     for pid, label, val, fmt, span in (("m-exp", "Current exposure", "exposure", "compact", 3), ("m-pfe", "Potential future exposure", "pfe", "compact", 3),
                                        ("m-coll", "Collateral held", "collateral", "compact", 3), ("m-top5", "Top 5 share", "top5_share", "pct0", 3)):
         d.panel(id=pid, kind="metric", label=label, value=f"$.kpi.{val}", fmt=fmt, span=span)
@@ -225,7 +230,7 @@ def r_breaches(b) -> Draft:
     d.panel(id="note-tone-breach", kind="alert", is_="error", when="$.note.status == 'Breach'", heading="${$.note.heading}", text="${$.note.text}", icon="shield")
     d.panel(id="note-tone-warn", kind="alert", is_="unavailable", when="$.note.status == 'Warning'", heading="${$.note.heading}", text="${$.note.text}", icon="bell")
     d.panel(id="note-tone-ok", kind="alert", is_="info", when="$.note.status == 'OK'", heading="${$.note.heading}", text="${$.note.text}", icon="check")
-    d.panel(id="desk-tabs", kind="tabs", title="Desks", each="$.desks", tabTitle="${@.desk}", layout="tabs", span=12,
+    d.panel(id="desk-tabs", kind="tabs", title="Desks", each="$.desks", tabTitle="@.desk", layout="tabs", span=12,
             panels=[{"id": "tab-kv", "kind": "kv", "title": "${@.desk}", "columns": [
                 {"label": "VaR 99% 1d", "bind": "@.var99", "fmt": "amount0"}, {"label": "Limit", "bind": "@.limit", "fmt": "amount0"},
                 {"label": "Limit used", "bind": "@.util", "fmt": "pct0"}, {"label": "Status", "bind": "@.status", "tone": "status"},
@@ -359,8 +364,7 @@ def r_cpty360(b) -> Draft:
     lim = b.frag("many limits utilisation breaches first", "finance/limit-table@1", "cpty_limits", entry="lim")
     tl = b.frag("dated events with a label a detail and a status", "core/event-timeline@1", "rating_history", entry="ratings")
     nw = b.frag("dated headlines with a source", "core/headline-list@1", "cpty_news", entry="news")
-    d.use(card, counterparty={"name": "$.card.name", "rating": "$.card.rating", "country": "$.card.country", "sector": "$.card.sector",
-                              "exposure": "$.card.exposure", "limit": "$.card.limit"}, span=12)
+    d.use(card, counterparty="$.card")
     for pid, label, val, fmt, tone in (("m-exp", "Current exposure", "exposure", "compact", None), ("m-pfe", "Peak PFE", "pfe", "compact", None),
                                        ("m-net", "Net of collateral", "net_exposure", "compact", None), ("m-used", "PFE limit used", "util", "pct0", None)):
         d.panel(id=pid, kind="metric", label=label, value=f"$.card.{val}", fmt=fmt, span=3)

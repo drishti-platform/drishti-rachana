@@ -62,10 +62,11 @@ class Ctx:
     def __init__(self, flt: Optional[dict]):
         self.flt = flt
 
-    def ok(self, row: dict, on: Optional[str] = None) -> bool:
+    def ok(self, row: dict) -> bool:
+        """The dimension filter over a row, its date taken as the selected one (the date dropdown picks a day, not a row's day)."""
         if self.flt is None:
             return True
-        return bool(_eval(self.flt, row if on is None else {**row, "date": on}))
+        return bool(_eval(self.flt, {**row, "date": self.date}))
 
     @property
     def date(self) -> str:
@@ -79,12 +80,12 @@ class Ctx:
 
     def facts(self, on: Optional[str] = None) -> list[dict]:
         d = on or self.date
-        return [r for r in md.var_facts() if r["date"] == d and self.ok(r, d)]
+        return [r for r in md.var_facts() if r["date"] == d and self.ok(r)]
 
     def history(self) -> list[dict]:
         """Every date up to the selected one, same dimension filter."""
         sel = self.date
-        return [r for r in md.var_facts() if r["date"] <= sel and self.ok(r, r["date"])]
+        return [r for r in md.var_facts() if r["date"] <= sel and self.ok(r)]
 
     def positions(self) -> list[dict]:
         return [r for r in md.positions() if self.ok(r)]
@@ -145,7 +146,7 @@ def firm_kpi(c: Ctx) -> list[dict]:
     vp = agg_var([r["var99"] for r in prev]) if prev else 0
     lim = agg_var([r["limit"] for r in cur]) if cur else 0
     d = c.date
-    hist = [r for r in md.var_facts() if c.ok(r, r["date"])]
+    hist = [r for r in md.var_facts() if c.ok(r)]
     mtd = sum(r["pnl"] for r in hist if r["date"][:7] == d[:7] and r["date"] <= d)
     ytd = sum(r["pnl"] for r in hist if r["date"][:4] == d[:4] and r["date"] <= d)
     return [{"date": d, "var99": round(v), "es975": round(sum(r["es975"] for r in cur) * v / max(1, sum(r["var99"] for r in cur))),
@@ -209,7 +210,7 @@ def limit_use(c: Ctx) -> list[dict]:
 @view("pnl_by_desk", "P&L by desk", [("desk", S), ("pnl", N), ("pnl_mtd", N)], FACT_DIMS)
 def pnl_by_desk(c: Ctx) -> list[dict]:
     d = c.date
-    hist = [r for r in md.var_facts() if r["date"] <= d and c.ok(r, r["date"])]
+    hist = [r for r in md.var_facts() if r["date"] <= d and c.ok(r)]
     out = []
     for desk, rs in _group([r for r in hist if r["date"] == d], "desk").items():
         out.append({"desk": desk, "pnl": sum(r["pnl"] for r in rs),
@@ -508,7 +509,7 @@ def cpty_limits(c: Ctx) -> list[dict]:
 # ---- backtesting and stress --------------------------------------------------------------------------------------
 @view("backtest", "Backtest: P&L against VaR", [("date", D), ("pnl", N), ("var", N)], FACT_DIMS)
 def backtest(c: Ctx) -> list[dict]:
-    return [{"date": r["date"], "pnl": r["pnl"], "var": -r["var99"]} for r in var_trend(c)[-250:]]
+    return [{"date": r["date"], "pnl": r["pnl"], "var": r["var99"]} for r in var_trend(c)[-250:]]
 
 
 @view("stress_results", "Stress scenarios", [("scenario", S), ("pnl", N), ("description", S)], FACT_DIMS)

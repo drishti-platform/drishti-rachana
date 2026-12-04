@@ -24,13 +24,15 @@ class Draft:
         self.data: dict = {}
         self.panels: list[dict] = []
         self.dims: dict[str, str] = {}          # control id -> the column it filters
+        self.defaults: dict[str, str] = {}      # control id -> its starting value (a first read happens before the page has set any control)
 
     # ---- controls ------------------------------------------------------------------------------------------
     def control(self, cid: str, label: str, options: list[str], default: Optional[str] = None, column: Optional[str] = None,
                 with_all: bool = True) -> str:
         opts = ([ALL] if with_all else []) + list(options)
-        self.controls.append({"id": cid, "kind": "dropdown", "label": label, "options": opts,
-                              "default": default if default in opts else opts[0]})
+        dflt = default if default in opts else opts[0]
+        self.controls.append({"id": cid, "kind": "dropdown", "label": label, "options": opts, "default": dflt})
+        self.defaults[cid] = dflt
         self.dims[cid] = column or cid
         return cid
 
@@ -40,10 +42,11 @@ class Draft:
         for cid, col in self.dims.items():
             if cid in skip:
                 continue
+            v = f"(ctl.{cid} ?? '{self.defaults[cid]}')"
             if col == "date":
-                parts.append(f"@.date == (ctl.{cid} ?? '{md.dates()[-1]}')")
+                parts.append(f"@.date == {v}")
             else:
-                parts.append(f"((ctl.{cid} ?? '{ALL}') == '{ALL}' || @.{col} == ctl.{cid})")
+                parts.append(f"({v} == '{ALL}' || @.{col} == {v})")
         for col, val in (fixed or {}).items():
             parts.append(f"@.{col} == '{val}'")
         return " && ".join(parts) or None
@@ -74,6 +77,8 @@ class Draft:
 
     def use(self, use: dict, **extra: Any) -> dict:
         """A fragment use as search_fragments answered it (``use`` and a ``with`` mapped to the columns) with the agent's own settings."""
+        if "span" in extra and not _has_param(use["use"], "span"):
+            extra.pop("span")                     # this fragment has no span: it takes the full width (the agent read its interface)
         item = {"use": use["use"], "with": {**use.get("with", {}), **extra}}
         self.panels.append(item)
         lib = use["use"].split("/")[0] + "@1"
@@ -98,7 +103,7 @@ class Draft:
         return d
 
     def text(self) -> str:
-        return yaml.safe_dump(_keys(self.to_dict()), sort_keys=False, default_flow_style=None, width=140, allow_unicode=True)
+        return yaml.safe_dump(_titled(_keys(self.to_dict())), sort_keys=False, default_flow_style=None, width=140, allow_unicode=True)
 
 
 def _keys(v: Any) -> Any:
@@ -108,3 +113,21 @@ def _keys(v: Any) -> Any:
     if isinstance(v, list):
         return [_keys(x) for x in v]
     return v
+
+
+def _has_param(fragment: str, name: str) -> bool:
+    from . import mcp
+    info = mcp.call_tool("get_fragment", {"id": fragment, "include_source": False, "include_example": False})
+    return name in (info.get("params") or {})
+
+
+def _titled(doc: dict) -> dict:
+    """A panel with no title would show its id in the frame: give the headerless ones a blank title."""
+    def walk(panels: Any) -> None:
+        for p in panels if isinstance(panels, list) else []:
+            if isinstance(p, dict) and "kind" in p and "title" not in p and p["kind"] not in ("alert",):
+                p["title"] = " "
+            if isinstance(p, dict):
+                walk(p.get("panels"))
+    walk(doc.get("panels"))
+    return doc

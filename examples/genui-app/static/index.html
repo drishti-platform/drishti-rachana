@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{{product}}</title>
+  <link rel="icon" href="/vendor/drishti-elements/{{elements}}/brand/drishti_elements-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/drishti-elements/{{elements}}/drishti-elements.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/vendor/drishti-elements/{{elements}}/drishti-elements.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><h1 id="product">{{product}}</h1><span class="muted" id="tagline">{{tagline}}</span></div>
+    <div class="top-r">
+      <span class="chip" id="asof" title="The mock business date"></span>
+      <button type="button" class="chip chip-btn" id="compiler-chip" title="Where check_sutra compiles: open the settings"></button>
+      <button type="button" class="btn" id="settings-btn" aria-haspopup="dialog">Settings</button>
+    </div>
+  </header>
+
+  <section class="ask" aria-label="Ask a question">
+    <form id="ask-form" autocomplete="off">
+      <label class="sr" for="q">Your question</label>
+      <input id="q" type="text" maxlength="400" placeholder="Ask a risk question, e.g. Why did the Rates desk VaR jump yesterday?">
+      <button type="submit" class="btn btn-primary" id="ask-btn">Ask</button>
+    </form>
+    <div class="chips" id="suggest" aria-label="Suggested questions"></div>
+  </section>
+
+  <main>
+    <section id="start" aria-label="Examples from simple to complex">
+      <h2>From one number to a full page</h2>
+      <p class="muted lead">Ten levels of the same idea: a question becomes a Sutra, assembled by a mock agent from five MCP tools, checked, then painted by Drishti Elements. Pick a card or type your own question.</p>
+      <ol class="ladder" id="ladder"></ol>
+    </section>
+
+    <section id="result" hidden>
+      <div class="result-head">
+        <div><h2 id="r-title"></h2><p class="muted" id="r-summary"></p></div>
+        <div class="r-meta"><span class="chip" id="r-level"></span><span class="chip" id="r-state"></span><a class="btn" id="r-open" target="_blank" rel="noopener">Open board</a><button type="button" class="btn" id="back">All examples</button></div>
+      </div>
+      <div class="chips" id="refine" aria-label="Refine this screen"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="answer" id="tab-answer">Answer</button>
+        <button role="tab" aria-selected="false" data-tab="sutra" id="tab-sutra">Sutra</button>
+        <button role="tab" aria-selected="false" data-tab="trace" id="tab-trace">Agent trace <span class="count" id="trace-count"></span></button>
+      </div>
+      <div id="pane-answer" class="pane"><p id="problem" class="problem" hidden></p><rachana-view id="view" runtime="/vendor/rachana/js/bundle/rachana.runtime.js"></rachana-view></div>
+      <div id="pane-sutra" class="pane" hidden>
+        <div class="pane-bar"><span class="muted" id="sutra-meta"></span><button type="button" class="btn" id="copy">Copy</button></div>
+        <pre id="sutra-src" class="src"></pre>
+      </div>
+      <div id="pane-trace" class="pane" hidden><ol id="trace" class="trace"></ol></div>
+    </section>
+  </main>
+
+  <div id="busy" class="busy" hidden role="status">The agent is working...</div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <dialog id="settings" aria-labelledby="settings-h">
+    <form method="dialog" class="settings">
+      <h2 id="settings-h">Settings</h2>
+      <fieldset>
+        <legend>Compiler for check_sutra</legend>
+        <p class="muted">The browser always compiles what it paints with the vendored Rachana bundle. This is where the mock MCP's <code>check_sutra</code> compiles.</p>
+        <label><input type="radio" name="cs" value="v8"> <b>v8</b>: the bundle on V8 through mini-racer, on the server</label>
+        <label><input type="radio" name="cs" value="browser"> <b>browser</b>: the server runs the RGK safety rules; the page compiles and posts the verdict back</label>
+        <label><input type="radio" name="cs" value="auto"> <b>auto</b>: v8 when mini-racer is installed, else browser</label>
+        <p id="cs-status" class="muted"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Theme</legend>
+        <select id="theme" aria-label="Theme"><option value="">Follow the system</option><option value="light">Light</option><option value="terminal">Dark</option><option value="blue">Blue</option><option value="wallstreet">Wall Street</option></select>
+      </fieldset>
+      <fieldset>
+        <legend>Host actions received</legend>
+        <ul id="actions" class="actions"><li class="muted">none yet</li></ul>
+      </fieldset>
+      <menu><button value="close" class="btn">Close</button></menu>
+    </form>
+  </dialog>
+  <footer class="foot muted">{{copyright}} Synthetic data only.</footer>
+</body>
+</html>

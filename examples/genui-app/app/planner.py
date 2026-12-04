@@ -18,7 +18,7 @@ from typing import Any, Optional
 
 import yaml
 
-from . import mcp, mockdata as md, recipes
+from . import compiler, mcp, mockdata as md, recipes
 from .recipes import BY_ID, EXAMPLES, Params
 from .sutra import Draft
 
@@ -63,8 +63,12 @@ class Tools:
         out = (res or {}).get("result", {}).get("structuredContent")
         if out is None:
             out = {"error": json.loads(json.dumps((res or {}).get("result") or (res or {}).get("error")))}
+        events = compiler.drain_events()
         self.trace.append({"n": len(self.trace) + 1, "kind": "tool", "tool": name, "why": why, "request": req, "response": out, "ms": ms,
                            "summary": summarize(name, out)})
+        for ev in events:                              # the page compiled for check_sutra (compiler.server = browser): in the trace
+            self.trace.append({"n": len(self.trace) + 1, "kind": "compile", "where": ev["where"], "fn": ev["fn"], "ms": ev["ms"],
+                               "text": f"the page compiled on the vendored Rachana bundle ({ev['fn']}, {ev['ms']} ms) and posted the verdict back"})
         return out
 
     def shape(self, view: str) -> dict:
@@ -226,7 +230,7 @@ def _build(tools: Tools, ex, params: Params, sess: dict, question: str, refined:
     # 2. find fragments, read them, assemble
     tools.say("Now I search the fragment catalogue for each part of the screen, with the shape of the table it would show.")
     b = type("Build", (), {})()
-    b.p, b.frag, b.get = p, tools.frag, tools.get
+    b.p, b.frag, b.get, b.say = p, tools.frag, tools.get, tools.say
     draft: Draft = ex.build(b)
     text = draft.text()
     tools.say(f"I assemble a Sutra (Rachana {draft.level}): {len(draft.panels)} panels, {len(draft.controls)} dropdown controls, {len(draft.data)} data entries.")
