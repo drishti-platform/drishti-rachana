@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Terms the fragments of this library bind to: an AI or a host maps its own column names to a term, then to the column.
+vocabulary: 1
+library: liquidity
+terms:
+- id: funding-source
+  title: Funding source
+  type: text
+  synonyms:
+  - funding
+  - deposits
+  - wholesale
+  - secured
+  - repo
+  - depositor
+  - provider
+  columns:
+  - SOURCE
+  - FUNDING_TYPE
+- id: hqla
+  title: High-quality liquid assets
+  type: number
+  synonyms:
+  - high-quality liquid assets
+  - liquidity buffer
+  - liquid assets
+  - level 1
+  columns:
+  - HQLA
+- id: liquidity-position
+  title: Liquidity position
+  type: number
+  synonyms:
+  - cumulative gap
+  - net position
+  - counterbalancing capacity
+  - survival
+  columns:
+  - POSITION
+  - CUM_GAP
+- id: liquidity-ratio
+  title: Liquidity ratio
+  type: text
+  synonyms:
+  - LCR
+  - liquidity coverage ratio
+  - NSFR
+  - net stable funding ratio
+  columns:
+  - RATIO
+- id: net-outflows
+  title: Net cash outflows
+  type: number
+  synonyms:
+  - net cash outflows
+  - 30-day outflows
+  - run-off
+  columns:
+  - NET_OUTFLOWS
+- id: stress-scenario
+  title: Stress scenario
+  type: text
+  synonyms:
+  - scenario
+  - idiosyncratic
+  - market-wide
+  - combined
+  - stress test
+  columns:
+  - SCENARIO
+- id: time-bucket
+  title: Time bucket
+  type: text
+  synonyms:
+  - bucket
+  - tenor band
+  - maturity band
+  - ladder
+  - overnight
+  - 1M
+  - 3M
+  - 1Y
+  columns:
+  - BUCKET
+  - TENOR_BUCKET

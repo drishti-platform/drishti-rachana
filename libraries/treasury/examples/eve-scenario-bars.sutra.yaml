@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: eve-scenario-bars-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'EVE scenarios'" }
+data:
+  eve:
+    rows:
+      - { SCENARIO: Parallel up, DELTA_EVE: -41000000 }
+      - { SCENARIO: Parallel down, DELTA_EVE: 18000000 }
+      - { SCENARIO: Steepener, DELTA_EVE: -12000000 }
+      - { SCENARIO: Flattener, DELTA_EVE: -27000000 }
+      - { SCENARIO: Short rates up, DELTA_EVE: -73000000 }
+      - { SCENARIO: Short rates down, DELTA_EVE: 9000000 }
+panels:
+  - use: treasury/eve-scenario-bars@1
+    as: main
+    with:
+      tier1: 460000000
+      rows: { from: $.eve, columns: { scenario: SCENARIO, delta_eve: DELTA_EVE } }

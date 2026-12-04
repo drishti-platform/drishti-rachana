@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: liquidity-gap-ladder-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'Liquidity gap'" }
+data:
+  buckets:
+    rows:
+      - { BUCKET: Overnight, INFLOWS: 12000000, OUTFLOWS: 30000000 }
+      - { BUCKET: 1W, INFLOWS: 25000000, OUTFLOWS: 32000000 }
+      - { BUCKET: 1M, INFLOWS: 42000000, OUTFLOWS: 55000000 }
+      - { BUCKET: 3M, INFLOWS: 70000000, OUTFLOWS: 52000000 }
+      - { BUCKET: 6M, INFLOWS: 64000000, OUTFLOWS: 60000000 }
+      - { BUCKET: 1Y, INFLOWS: 90000000, OUTFLOWS: 71000000 }
+panels:
+  - use: liquidity/liquidity-gap-ladder@1
+    as: main
+    with:
+      rows: { from: $.buckets, columns: { bucket: BUCKET, inflows: INFLOWS, outflows: OUTFLOWS } }

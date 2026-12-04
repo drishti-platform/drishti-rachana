@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: liquidity-gap-ladder
+version: 1
+doc:
+  summary: Cash inflows and outflows by time bucket with the net and cumulative gap, negative buckets toned and written.
+  description: >-
+    One row per time bucket, in the order of the optional order column (the producer's order when it is not given).
+    The net gap is inflows minus outflows and the cumulative gap adds the nets bucket after bucket; both are computed here
+    from the supplied flows. A bucket whose cumulative gap is negative reads Gap (warning), or Covered by buffer when the supplied
+    counterbalancing capacity of the bucket makes it up, and Beyond limit (breach) when a cumulative gap limit is given and passed.
+    The ladder is the text of the chart above it. Use one currency and one basis (contractual or behavioural) per ladder.
+    Time buckets such as 1M mean one month and 1Y one year.
+  category: gaps
+  tags: [liquidity, gap, maturity, ladder]
+  use-when:
+    - "Funding gaps are read by time bucket from overnight to a year or more, net and cumulative."
+    - "Example question: Where are the funding gaps over the next twelve months? Show the maturity ladder. When does the cumulative gap turn negative?"
+  avoid-when:
+    - "Dated single cash flows with a running net: use finance/cashflow-ladder."
+    - "Interest rate repricing buckets: use treasury/repricing-gap-ladder."
+  data:
+    table: rows
+    in-words: "One row per time bucket: its name, inflows and outflows (both positive), and optionally a sort order and the counterbalancing capacity usable in the bucket."
+    sample-row: { bucket: 1M, inflows: 42000000, outflows: 55000000, order: 3, counterbalancing: 20000000 }
+  aggregates:
+    - { function: sum, of: rows.inflows, in-words: "the cumulative gap adds the net of each bucket in bucket order" }
+    - { function: sum, of: rows.outflows, in-words: "the cumulative gap adds the net of each bucket in bucket order" }
+  example: { use: liquidity/liquidity-gap-ladder@1, with: { rows: { from: "$.buckets", columns: { bucket: BUCKET, inflows: INFLOWS, outflows: OUTFLOWS } } } }
+  see-also: [liquidity/survival-horizon-chart, treasury/funding-maturity-bars, liquidity/liquidity-ratio-tiles, finance/cashflow-ladder, treasury/repricing-gap-ladder]
+  keywords: [liquidity gap, maturity ladder, funding gap, time bucket, cumulative gap, net funding, contractual, behavioural, counterbalancing, maturity mismatch]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per time bucket
+    columns:
+      bucket:           { type: text,   doc: "The time bucket, such as overnight, 1M, 3M or 1Y (vocabulary term time-bucket)" }
+      inflows:          { type: number, doc: "The cash inflows in the bucket, positive" }
+      outflows:         { type: number, doc: "The cash outflows in the bucket, positive" }
+      order:            { type: number, optional: true, doc: "The bucket's rank in time, when the rows are not already in order" }
+      counterbalancing: { type: number, optional: true, doc: "The buffer usable in the bucket" }
+  title:       { type: text,   default: Liquidity gap by bucket, doc: The panel's title }
+  basis-label: { type: text,   default: Contractual, doc: "The basis, written in the chart's title: Contractual or Behavioural" }
+  limit:       { type: number, optional: true, doc: "The cumulative gap limit, a positive amount: the gap may not go below minus this" }
+  fmt:         { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: chart
+    kind: line
+    when: "!is_blank(arg.limit)"
+    title: "${arg.basis-label} cumulative gap"
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {bucket: @.bucket, net: @.inflows - @.outflows, cumulative: (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')), floor: if(is_blank(arg.limit), null, 0 - arg.limit)})"
+    x: bucket
+    fmt: "%{fmt}"
+    layers:
+      - { y: net, label: Net gap, mark: bar, tone: accent }
+      - { y: cumulative, label: Cumulative gap, tone: warn }
+      - { y: floor, label: Gap limit, tone: bad }
+  - id: chart-plain
+    kind: line
+    when: "is_blank(arg.limit)"
+    title: "${arg.basis-label} cumulative gap"
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {bucket: @.bucket, net: @.inflows - @.outflows, cumulative: (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows'))})"
+    x: bucket
+    fmt: "%{fmt}"
+    layers:
+      - { y: net, label: Net gap, mark: bar, tone: accent }
+      - { y: cumulative, label: Cumulative gap, tone: warn }
+  - id: ladder
+    kind: ladder
+    title: arg.title
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {bucket: @.bucket, inflows: @.inflows, outflows: @.outflows, net: @.inflows - @.outflows, cumulative: (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')), buffer: @.counterbalancing, state: if((sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')) >= 0, 'Surplus', if(!is_blank(arg.limit) && (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')) < 0 - arg.limit, 'Beyond limit (breach)', if(!is_blank(@.counterbalancing) && (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')) + @.counterbalancing >= 0, 'Covered by buffer', 'Gap (warning)')))})"
+    columns:
+      - { label: Bucket, bind: "@.bucket" }
+      - { label: Inflows, bind: "@.inflows", fmt: "%{fmt}" }
+      - { label: Outflows, bind: "@.outflows", fmt: "%{fmt}" }
+      - { label: Net gap, bind: "@.net", fmt: "%{fmt}", tone: sign }
+      - { label: Cumulative gap, bind: "@.cumulative", fmt: "%{fmt}", tone: sign }
+      - { label: Buffer, bind: "@.buffer", fmt: "%{fmt}" }
+      - { label: State, bind: "@.state", tone: status }

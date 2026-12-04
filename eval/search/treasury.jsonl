@@ -1,0 +1,19 @@
+{"question": "What is our repricing gap by time bucket?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder", "first": true}
+{"question": "What is our repricing gap by bucket?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder"}
+{"question": "Are we asset or liability sensitive in the first year?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/repricing-gap-ladder"}
+{"question": "What happens to net interest income if rates rise 200 basis points?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table", "first": true}
+{"question": "What happens to NII if rates rise 200 bp?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "NII sensitivity by scenario and currency", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "What is our earnings at risk?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nii-scenario-table"}
+{"question": "Are we inside the supervisory outlier test for EVE?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars", "first": true}
+{"question": "EVE sensitivity under the six rate shocks", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars"}
+{"question": "Which rate scenario hurts most?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/eve-scenario-bars"}
+{"question": "How much wholesale funding matures next year?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/funding-maturity-bars", "first": true}
+{"question": "Show the debt maturity profile", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/funding-maturity-bars"}
+{"question": "What does the balance sheet look like by product, with yields?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/balance-sheet-tree", "first": true}
+{"question": "Balance sheet by product with yields", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/balance-sheet-tree"}
+{"question": "What do we pay on deposits by type?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/balance-sheet-tree"}
+{"question": "How has the net interest margin moved this year?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nim-trend-chart", "first": true}
+{"question": "Asset yield against cost of funds", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nim-trend-chart"}
+{"question": "Which business units earn the most margin after transfer pricing?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/ftp-margin-table", "first": true}
+{"question": "Deposit spreads by product", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/ftp-margin-table"}

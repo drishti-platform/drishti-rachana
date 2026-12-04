@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: capital-requirement-waterfall-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'Capital requirement'" }
+data:
+  layers:
+    rows:
+      - { LAYER: Minimum requirement, SHARE: 0.045 }
+      - { LAYER: Pillar 2 add-on, SHARE: 0.02 }
+      - { LAYER: Capital conservation buffer, SHARE: 0.025 }
+      - { LAYER: Countercyclical buffer, SHARE: 0.01 }
+      - { LAYER: Systemic buffer, SHARE: 0.02 }
+panels:
+  - use: regulatory/capital-requirement-waterfall@1
+    as: main
+    with:
+      actual: 0.115
+      rows: { from: $.layers, columns: { layer: LAYER, share: SHARE } }

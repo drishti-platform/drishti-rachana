@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: funding-maturity-bars-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'Funding maturities'" }
+data:
+  maturities:
+    rows:
+      - { BUCKET: 3M, AMT: 28000000, TYPE: Senior, SEQ: 1 }
+      - { BUCKET: 3M, AMT: 12000000, TYPE: Covered, SEQ: 1 }
+      - { BUCKET: 6M, AMT: 45000000, TYPE: Senior, SEQ: 2 }
+      - { BUCKET: 1Y, AMT: 38000000, TYPE: Covered, SEQ: 3 }
+      - { BUCKET: 1Y, AMT: 20000000, TYPE: Senior, SEQ: 3 }
+      - { BUCKET: 2Y, AMT: 60000000, TYPE: Senior, SEQ: 4 }
+      - { BUCKET: 5Y, AMT: 35000000, TYPE: Subordinated, SEQ: 5 }
+panels:
+  - use: treasury/funding-maturity-bars@1
+    as: main
+    with:
+      rows: { from: $.maturities, columns: { period: BUCKET, amount: AMT } }

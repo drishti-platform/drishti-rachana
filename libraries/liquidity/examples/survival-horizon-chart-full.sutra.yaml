@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: survival-horizon-chart-full-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'Survival horizon, full'" }
+data:
+  stress:
+    rows:
+      - { SCENARIO: Idiosyncratic, DAY: 1, POSITION: 90000000 }
+      - { SCENARIO: Idiosyncratic, DAY: 10, POSITION: 52000000 }
+      - { SCENARIO: Idiosyncratic, DAY: 20, POSITION: 21000000 }
+      - { SCENARIO: Idiosyncratic, DAY: 30, POSITION: 6000000 }
+      - { SCENARIO: Market-wide, DAY: 1, POSITION: 95000000 }
+      - { SCENARIO: Market-wide, DAY: 10, POSITION: 70000000 }
+      - { SCENARIO: Market-wide, DAY: 20, POSITION: 48000000 }
+      - { SCENARIO: Market-wide, DAY: 30, POSITION: 31000000 }
+      - { SCENARIO: Combined, DAY: 1, POSITION: 80000000 }
+      - { SCENARIO: Combined, DAY: 10, POSITION: 35000000 }
+      - { SCENARIO: Combined, DAY: 20, POSITION: -9000000 }
+      - { SCENARIO: Combined, DAY: 30, POSITION: -41000000 }
+panels:
+  - use: liquidity/survival-horizon-chart@1
+    as: main
+    with:
+      title: Liquidity survival under stress
+      required-days: 30
+      fmt: amount0
+      rows:
+        from: $.stress
+        columns: { scenario: SCENARIO, day: DAY, position: POSITION }

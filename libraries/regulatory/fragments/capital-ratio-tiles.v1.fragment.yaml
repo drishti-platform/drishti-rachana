@@ -1,0 +1,195 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: capital-ratio-tiles
+version: 1
+doc:
+  summary: Capital ratios such as CET1 and leverage as tiles, each against its requirement, with the headroom.
+  description: >-
+    One row per ratio: the capital, the exposure measure it is divided by (risk-weighted assets, or the leverage exposure
+    for the leverage ratio), the requirement including buffers and optionally a management target and the previous ratio.
+    Each ratio is a tile (up to four), and the table under the tiles writes the ratio, the requirement, the headroom in
+    points and in amount, and the state in words: Above target, Above requirement (warning) when below the management target,
+    or Below requirement (breach). The ratio and the headroom are computed from the two supplied figures.
+    CET1 is common equity tier 1 capital; the leverage ratio divides Tier 1 capital by a total exposure measure rather than by risk-weighted assets (RWA).
+  category: capital
+  tags: [capital, cet1, ratio, headroom]
+  use-when:
+    - "Capital ratios are read against their requirements, with the headroom in points and in amount."
+    - "Example question: What is our CET1 ratio and headroom? Are we above all capital requirements? Leverage ratio against the minimum."
+  avoid-when:
+    - "What builds up the requirement, buffer by buffer: use regulatory/capital-requirement-waterfall."
+    - "Liquidity ratios such as LCR and NSFR: use liquidity/liquidity-ratio-tiles."
+  data:
+    table: rows
+    in-words: "One row per ratio: its name, the capital, the exposure measure (RWA or leverage exposure), the requirement as a share, and optionally the management target and the previous ratio."
+    sample-row: { ratio: CET1, capital: 46000000, exposure: 400000000, requirement: 0.095, target: 0.11, previous: 0.114 }
+  aggregates:
+    - { function: sum, of: rows.capital, in-words: "nothing is added across ratios; each ratio is its own capital over its own exposure" }
+  example: { use: regulatory/capital-ratio-tiles@1, with: { rows: { from: "$.ratios", columns: { ratio: RATIO, capital: CAPITAL, exposure: EXPOSURE, requirement: REQ } } } }
+  see-also: [regulatory/capital-requirement-waterfall, regulatory/rwa-breakdown-table, regulatory/large-exposure-table, liquidity/liquidity-ratio-tiles]
+  keywords: [cet1, tier 1, total capital, leverage ratio, capital adequacy, headroom, capital requirement, buffer, own funds, minimum]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per ratio
+    columns:
+      ratio:       { type: text,   doc: "The ratio's name, such as CET1, Tier 1, Total capital or Leverage (vocabulary term capital-ratio)" }
+      capital:     { type: number, doc: "The capital held for the ratio, such as common equity tier 1 capital (vocabulary term capital-amount)" }
+      exposure:    { type: number, doc: "The exposure measure: risk-weighted assets, or the leverage exposure for the leverage ratio (vocabulary term rwa)" }
+      requirement: { type: number, doc: "The requirement including buffers, as a share" }
+      target:      { type: number, optional: true, doc: "The management target above the requirement, as a share" }
+      previous:    { type: number, optional: true, doc: "The previous ratio as a share, to give the change" }
+  title:     { type: text,   default: Capital ratios, doc: The panel's title }
+  as-of:     { type: date,   optional: true, doc: "The date of the figures, written in the title" }
+  fmt:       { type: format, default: compact, doc: How the amounts are written }
+  ratio-fmt: { type: format, default: pct2, doc: How the ratios are written }
+panels:
+  - id: r0-bad
+    kind: metric
+    when: "size(arg.rows) > 0 && (arg.rows[0].capital / arg.rows[0].exposure < arg.rows[0].requirement)"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].capital / arg.rows[0].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below requirement; headroom ${round((arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].requirement) * 10000)} bp, requirement ${round(arg.rows[0].requirement * 10000) / 100}%"
+  - id: r0-warn
+    kind: metric
+    when: "size(arg.rows) > 0 && (!is_blank(arg.rows[0].target) && arg.rows[0].capital / arg.rows[0].exposure < arg.rows[0].target && arg.rows[0].capital / arg.rows[0].exposure >= arg.rows[0].requirement)"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].capital / arg.rows[0].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above requirement, below target; headroom ${round((arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].requirement) * 10000)} bp, requirement ${round(arg.rows[0].requirement * 10000) / 100}%"
+  - id: r0-ok
+    kind: metric
+    when: "size(arg.rows) > 0 && (!(arg.rows[0].capital / arg.rows[0].exposure < arg.rows[0].requirement) && !(!is_blank(arg.rows[0].target) && arg.rows[0].capital / arg.rows[0].exposure < arg.rows[0].target && arg.rows[0].capital / arg.rows[0].exposure >= arg.rows[0].requirement))"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].capital / arg.rows[0].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above target; headroom ${round((arg.rows[0].capital / arg.rows[0].exposure - arg.rows[0].requirement) * 10000)} bp, requirement ${round(arg.rows[0].requirement * 10000) / 100}%"
+  - id: r1-bad
+    kind: metric
+    when: "size(arg.rows) > 1 && (arg.rows[1].capital / arg.rows[1].exposure < arg.rows[1].requirement)"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].capital / arg.rows[1].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below requirement; headroom ${round((arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].requirement) * 10000)} bp, requirement ${round(arg.rows[1].requirement * 10000) / 100}%"
+  - id: r1-warn
+    kind: metric
+    when: "size(arg.rows) > 1 && (!is_blank(arg.rows[1].target) && arg.rows[1].capital / arg.rows[1].exposure < arg.rows[1].target && arg.rows[1].capital / arg.rows[1].exposure >= arg.rows[1].requirement)"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].capital / arg.rows[1].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above requirement, below target; headroom ${round((arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].requirement) * 10000)} bp, requirement ${round(arg.rows[1].requirement * 10000) / 100}%"
+  - id: r1-ok
+    kind: metric
+    when: "size(arg.rows) > 1 && (!(arg.rows[1].capital / arg.rows[1].exposure < arg.rows[1].requirement) && !(!is_blank(arg.rows[1].target) && arg.rows[1].capital / arg.rows[1].exposure < arg.rows[1].target && arg.rows[1].capital / arg.rows[1].exposure >= arg.rows[1].requirement))"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].capital / arg.rows[1].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above target; headroom ${round((arg.rows[1].capital / arg.rows[1].exposure - arg.rows[1].requirement) * 10000)} bp, requirement ${round(arg.rows[1].requirement * 10000) / 100}%"
+  - id: r2-bad
+    kind: metric
+    when: "size(arg.rows) > 2 && (arg.rows[2].capital / arg.rows[2].exposure < arg.rows[2].requirement)"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].capital / arg.rows[2].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below requirement; headroom ${round((arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].requirement) * 10000)} bp, requirement ${round(arg.rows[2].requirement * 10000) / 100}%"
+  - id: r2-warn
+    kind: metric
+    when: "size(arg.rows) > 2 && (!is_blank(arg.rows[2].target) && arg.rows[2].capital / arg.rows[2].exposure < arg.rows[2].target && arg.rows[2].capital / arg.rows[2].exposure >= arg.rows[2].requirement)"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].capital / arg.rows[2].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above requirement, below target; headroom ${round((arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].requirement) * 10000)} bp, requirement ${round(arg.rows[2].requirement * 10000) / 100}%"
+  - id: r2-ok
+    kind: metric
+    when: "size(arg.rows) > 2 && (!(arg.rows[2].capital / arg.rows[2].exposure < arg.rows[2].requirement) && !(!is_blank(arg.rows[2].target) && arg.rows[2].capital / arg.rows[2].exposure < arg.rows[2].target && arg.rows[2].capital / arg.rows[2].exposure >= arg.rows[2].requirement))"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].capital / arg.rows[2].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above target; headroom ${round((arg.rows[2].capital / arg.rows[2].exposure - arg.rows[2].requirement) * 10000)} bp, requirement ${round(arg.rows[2].requirement * 10000) / 100}%"
+  - id: r3-bad
+    kind: metric
+    when: "size(arg.rows) > 3 && (arg.rows[3].capital / arg.rows[3].exposure < arg.rows[3].requirement)"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].capital / arg.rows[3].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below requirement; headroom ${round((arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].requirement) * 10000)} bp, requirement ${round(arg.rows[3].requirement * 10000) / 100}%"
+  - id: r3-warn
+    kind: metric
+    when: "size(arg.rows) > 3 && (!is_blank(arg.rows[3].target) && arg.rows[3].capital / arg.rows[3].exposure < arg.rows[3].target && arg.rows[3].capital / arg.rows[3].exposure >= arg.rows[3].requirement)"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].capital / arg.rows[3].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above requirement, below target; headroom ${round((arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].requirement) * 10000)} bp, requirement ${round(arg.rows[3].requirement * 10000) / 100}%"
+  - id: r3-ok
+    kind: metric
+    when: "size(arg.rows) > 3 && (!(arg.rows[3].capital / arg.rows[3].exposure < arg.rows[3].requirement) && !(!is_blank(arg.rows[3].target) && arg.rows[3].capital / arg.rows[3].exposure < arg.rows[3].target && arg.rows[3].capital / arg.rows[3].exposure >= arg.rows[3].requirement))"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].capital / arg.rows[3].exposure"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Above target; headroom ${round((arg.rows[3].capital / arg.rows[3].exposure - arg.rows[3].requirement) * 10000)} bp, requirement ${round(arg.rows[3].requirement * 10000) / 100}%"
+  - id: detail
+    kind: table
+    title: "${arg.title}${if(is_blank(arg.as-of), '', ' at ' + arg.as-of)}"
+    rows: "map(arg.rows, {ratio: @.ratio, capital: @.capital, exposure: @.exposure, value: @.capital / @.exposure, requirement: @.requirement, target: @.target, points: @.capital / @.exposure - @.requirement, headroom: @.capital - @.requirement * @.exposure, state: if(@.capital / @.exposure < @.requirement, 'Below requirement (breach)', if(!is_blank(@.target) && @.capital / @.exposure < @.target, 'Above requirement (warning: below target)', 'Above target'))})"
+    search: false
+    columns:
+      - { label: Ratio, bind: "@.ratio" }
+      - { label: Capital, bind: "@.capital", fmt: "%{fmt}" }
+      - { label: Exposure, bind: "@.exposure", fmt: "%{fmt}" }
+      - { label: Ratio value, bind: "@.value", fmt: "%{ratio-fmt}" }
+      - { label: Requirement, bind: "@.requirement", fmt: "%{ratio-fmt}" }
+      - { label: Target, bind: "@.target", fmt: "%{ratio-fmt}" }
+      - { label: Headroom in points, bind: "@.points", fmt: "%{ratio-fmt}", tone: sign }
+      - { label: Headroom in amount, bind: "@.headroom", fmt: "%{fmt}", tone: sign }
+      - { label: State, bind: "@.state", tone: status }

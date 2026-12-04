@@ -1,0 +1,12 @@
+{"question": "Where are the funding gaps over the next twelve months?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "liquidity/liquidity-gap-ladder", "first": true}
+{"question": "What is our repricing gap by time bucket?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "treasury/repricing-gap-ladder", "first": true}
+{"question": "What makes up the capital requirement, buffer by buffer?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "regulatory/capital-requirement-waterfall", "first": true}
+{"question": "Why did RWA rise since last quarter?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "regulatory/rwa-movement-waterfall", "first": true}
+{"question": "Which limits are breached right now and who owns each breach?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "regulatory/limit-breach-list", "first": true}
+{"question": "Do we meet the LCR and NSFR, and with how much buffer?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "liquidity/liquidity-ratio-tiles", "first": true}
+{"question": "What is our CET1 ratio and the headroom over requirements?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "regulatory/capital-ratio-tiles", "first": true}
+{"question": "What does the loss distribution behind the VaR look like?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "finance/var-histogram", "first": true}
+{"question": "How does exposure to this counterparty evolve over the life of the trades?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "finance/exposure-profile", "top": 4, "note": "rank 4 with core and finance alone too: finance fragments outrank it; not changed here"}
+{"question": "Show cash flows by date with the running net", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "finance/cashflow-ladder", "first": true}
+{"question": "What is the weather in Toronto?", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "", "none-of": ["liquidity", "regulatory", "treasury"]}
+{"question": "Show the variant consequences for BRCA1", "libraries": ["core", "finance", "liquidity", "regulatory", "treasury"], "expected": "", "none-of": ["liquidity", "regulatory", "treasury"]}

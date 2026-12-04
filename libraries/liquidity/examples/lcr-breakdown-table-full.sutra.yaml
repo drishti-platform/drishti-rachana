@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: lcr-breakdown-table-full-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'LCR breakdown, full'" }
+data:
+  lines:
+    rows:
+      - { SECTION: HQLA, CATEGORY: Level 1 assets, AMT: 95000000, WEIGHT: 1.0, WEIGHTED_AMT: 95000000 }
+      - { SECTION: HQLA, CATEGORY: Level 2A assets, AMT: 30000000, WEIGHT: 0.85, WEIGHTED_AMT: 25500000 }
+      - { SECTION: HQLA, CATEGORY: Level 2B assets, AMT: 6000000, WEIGHT: 0.5, WEIGHTED_AMT: 3000000 }
+      - { SECTION: Outflows, CATEGORY: Retail deposits, AMT: 400000000, WEIGHT: 0.05, WEIGHTED_AMT: 20000000 }
+      - { SECTION: Outflows, CATEGORY: Wholesale unsecured funding, AMT: 120000000, WEIGHT: 0.4, WEIGHTED_AMT: 48000000 }
+      - { SECTION: Outflows, CATEGORY: Secured funding, AMT: 60000000, WEIGHT: 0.25, WEIGHTED_AMT: 15000000 }
+      - { SECTION: Outflows, CATEGORY: Committed facilities, AMT: 80000000, WEIGHT: 0.1, WEIGHTED_AMT: 8000000 }
+      - { SECTION: Inflows, CATEGORY: Performing loans, AMT: 30000000, WEIGHT: 0.5, WEIGHTED_AMT: 15000000 }
+      - { SECTION: Inflows, CATEGORY: Interbank placements, AMT: 10000000, WEIGHT: 1.0, WEIGHTED_AMT: 10000000 }
+panels:
+  - use: liquidity/lcr-breakdown-table@1
+    as: main
+    with:
+      title: Liquidity coverage ratio lines
+      ratio-label: LCR
+      fmt: amount0
+      rows:
+        from: $.lines
+        columns: { section: SECTION, category: CATEGORY, amount: AMT, weight: WEIGHT, weighted: WEIGHTED_AMT }

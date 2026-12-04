@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: nii-scenario-table
+version: 1
+doc:
+  summary: The change in net interest income under each rate scenario over a horizon, against the base and a limit.
+  description: >-
+    One row per rate scenario with the supplied change in net interest income over the horizon. Bars toned by sign draw
+    the changes and the table, which is the text of the bars, lists them worst first with the change as a share of the
+    base net interest income when it is given, and a state against the loss limit when that is given: Breach when the loss
+    is beyond the limit, Within otherwise. Nothing is recomputed from rates; the figures come from the host's model.
+    NII is net interest income, and earnings at risk is its change under a rate scenario.
+  category: rates
+  tags: [nii, earnings at risk, rate scenario, sensitivity]
+  use-when:
+    - "The earnings effect of rate scenarios is read: parallel shifts, steepeners and flatteners, against a limit."
+    - "Example question: What happens to NII if rates rise 200 bp? NII sensitivity by scenario and currency. What is our earnings at risk?"
+  avoid-when:
+    - "The effect on the economic value of equity: use treasury/eve-scenario-bars."
+    - "The repricing gap behind the sensitivity: use treasury/repricing-gap-ladder."
+  data:
+    table: rows
+    in-words: "One row per rate scenario: its name and the change in net interest income, and optionally a currency and the shock as written, such as +200 bp."
+    sample-row: { scenario: Parallel up, delta_nii: 14200000, currency: USD, shock: "+200 bp" }
+  example: { use: treasury/nii-scenario-table@1, with: { rows: { from: "$.nii", columns: { scenario: SCENARIO, delta_nii: DELTA_NII } } } }
+  see-also: [treasury/eve-scenario-bars, treasury/repricing-gap-ladder, treasury/nim-trend-chart, finance/stress-table]
+  keywords: [nii, net interest income, earnings at risk, ear, rate shock, parallel up, parallel down, steepener, flattener, interest rate sensitivity]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per rate scenario
+    columns:
+      scenario:  { type: text,   doc: "The rate scenario, such as parallel up, parallel down, steepener or flattener (vocabulary term rate-scenario)" }
+      delta_nii: { type: number, doc: "The change in net interest income over the horizon, signed (vocabulary term delta-nii)" }
+      currency:  { type: text,   optional: true, doc: "The currency of the amount" }
+      shock:     { type: text,   optional: true, doc: "The shock as written, such as +200 bp" }
+  title:         { type: text,   default: Net interest income by rate scenario, doc: The panel's title }
+  base-nii:      { type: number, optional: true, doc: "The base net interest income over the horizon, to give each change as a share" }
+  limit:         { type: number, optional: true, doc: "The largest tolerated loss as a share of the base, such as 0.05" }
+  horizon-label: { type: text,   default: 12 months, doc: "The horizon, written in the chart's title" }
+  fmt:           { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: bars
+    kind: hbar
+    title: "Change in net interest income over ${arg.horizon-label}"
+    rows: "map(sort(arg.rows, @.delta_nii), {label: @.scenario, value: @.delta_nii})"
+    label: label
+    value: value
+    fmt: "%{fmt}"
+    tone: sign
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, @.delta_nii), {scenario: @.scenario, shock: @.shock, currency: @.currency, delta: @.delta_nii, share: if(is_blank(arg.base-nii), null, @.delta_nii / arg.base-nii), state: if(is_blank(arg.limit) || is_blank(arg.base-nii), if(@.delta_nii < 0, 'Loss', 'Gain'), if(@.delta_nii < 0 - arg.limit * arg.base-nii, 'Breach: loss beyond the limit', if(@.delta_nii < 0, 'Loss within the limit', 'Gain')))})"
+    search: false
+    columns:
+      - { label: Scenario, bind: "@.scenario" }
+      - { label: Shock, bind: "@.shock" }
+      - { label: Currency, bind: "@.currency" }
+      - { label: Change in NII, bind: "@.delta", fmt: "%{fmt}", tone: sign }
+      - { label: Share of base, bind: "@.share", fmt: pct2, tone: sign }
+      - { label: State, bind: "@.state", tone: status }

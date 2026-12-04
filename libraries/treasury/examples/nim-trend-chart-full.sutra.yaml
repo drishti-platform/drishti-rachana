@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: nim-trend-chart-full-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'Net interest margin, full'" }
+data:
+  margin:
+    rows:
+      - { PERIOD_END: "2025-12-31", NIM: 0.0238, YIELD: 0.0391, FUND: 0.0153 }
+      - { PERIOD_END: "2026-03-31", NIM: 0.0234, YIELD: 0.0396, FUND: 0.0162 }
+      - { PERIOD_END: "2026-06-30", NIM: 0.0227, YIELD: 0.0405, FUND: 0.0178 }
+      - { PERIOD_END: "2026-09-30", NIM: 0.0221, YIELD: 0.0412, FUND: 0.0191 }
+panels:
+  - use: treasury/nim-trend-chart@1
+    as: main
+    with:
+      title: Net interest margin and its drivers
+      fmt: pct2
+      rows:
+        from: $.margin
+        columns: { date: PERIOD_END, nim: NIM, asset_yield: YIELD, funding_cost: FUND }

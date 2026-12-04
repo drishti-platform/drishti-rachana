@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: rwa-movement-waterfall
+version: 1
+doc:
+  summary: Risk-weighted assets from the opening to the closing figure through drivers - volume, quality, model, method, FX.
+  description: >-
+    The opening figure and one row per driver in order, each with its signed amount. The closing figure is drawn last: the
+    closing given by the host, or the opening plus the drivers when it is not given. When a closing figure is given and
+    the drivers do not reach it, the difference is drawn as an Unexplained step so the bridge always closes. A line above
+    the bridge gives the opening, the closing and the change in amount and in share.
+    RWA is risk-weighted assets, and the drivers are those the host reports, such as volume, quality, model, methodology and FX (foreign exchange).
+  category: capital
+  tags: [rwa, bridge, movement, flow statement]
+  use-when:
+    - "The movement in risk-weighted assets between two dates is explained driver by driver."
+    - "Example question: Why did RWA rise since last quarter? Show the RWA flow statement. What drove the change in risk-weighted assets?"
+  avoid-when:
+    - "Where the risk-weighted assets sit by risk type: use regulatory/rwa-breakdown-table."
+    - "P&L explained by risk factor: use finance/pnl-waterfall."
+  data:
+    table: rows
+    in-words: "One row per driver in order: its name and the signed change in risk-weighted assets it caused."
+    sample-row: { driver: Asset volume, amount: 12000000 }
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "the closing figure is the opening plus the drivers when no closing is given; the Unexplained step is the gap to a given closing" }
+  example: { use: regulatory/rwa-movement-waterfall@1, with: { opening: 400000000, rows: { from: "$.drivers", columns: { driver: DRIVER, amount: AMOUNT } } } }
+  see-also: [regulatory/rwa-breakdown-table, regulatory/capital-ratio-tiles, regulatory/capital-requirement-waterfall, finance/pnl-waterfall]
+  keywords: [rwa movement, rwa bridge, risk weighted assets change, flow statement, volume, asset quality, model update, methodology, fx, walk]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per driver, in order
+    columns:
+      driver: { type: text,   doc: "The driver, such as asset volume, asset quality, model update, methodology change, acquisitions or FX (vocabulary term change-driver)" }
+      amount: { type: number, doc: "The signed change in risk-weighted assets" }
+  opening:    { type: number, required: true, doc: "The risk-weighted assets at the start" }
+  closing:    { type: number, optional: true, doc: "The risk-weighted assets at the end, checked against the drivers" }
+  from-label: { type: text,   default: Opening, doc: "What the opening figure is called, such as Q2 2026" }
+  to-label:   { type: text,   default: Closing, doc: "What the closing figure is called, such as Q3 2026" }
+  title:      { type: text,   default: Risk-weighted assets movement, doc: The panel's title }
+  fmt:        { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: figures
+    kind: status
+    title: Movement in figures
+    fields:
+      - { label: "Opening", bind: "arg.opening", fmt: "%{fmt}" }
+      - { label: "Closing", bind: "coalesce(arg.closing, arg.opening + sum(arg.rows, 'amount'))", fmt: "%{fmt}" }
+      - { label: "Change", bind: "coalesce(arg.closing, arg.opening + sum(arg.rows, 'amount')) - arg.opening", fmt: "%{fmt}", tone: sign }
+      - { label: "Change in share", bind: "(coalesce(arg.closing, arg.opening + sum(arg.rows, 'amount')) - arg.opening) / arg.opening", fmt: pct2, tone: sign }
+  - id: bridge
+    kind: waterfall
+    title: "${arg.title}: ${arg.from-label} to ${arg.to-label}"
+    rows: "flatten([[{label: arg.from-label, value: arg.opening, total: true}], map(arg.rows, {label: @.driver, value: @.amount, total: false}), if(!is_blank(arg.closing) && arg.closing != arg.opening + sum(arg.rows, 'amount'), [{label: 'Unexplained', value: arg.closing - arg.opening - sum(arg.rows, 'amount'), total: false}], [])])"
+    label: label
+    value: value
+    total: total
+    sum: arg.to-label
+    fmt: "%{fmt}"

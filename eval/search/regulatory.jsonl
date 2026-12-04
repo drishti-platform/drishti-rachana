@@ -1,0 +1,23 @@
+{"question": "What is our CET1 ratio and the headroom over requirements?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-ratio-tiles", "first": true}
+{"question": "What is our CET1 ratio and headroom?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-ratio-tiles"}
+{"question": "Are we above all capital requirements?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-ratio-tiles"}
+{"question": "Leverage ratio against the minimum", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-ratio-tiles"}
+{"question": "Do we have any exposure above 10% of Tier 1 capital?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/large-exposure-table", "first": true}
+{"question": "Any exposure above 10% of Tier 1?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/large-exposure-table"}
+{"question": "Large exposures against the 25% limit", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/large-exposure-table"}
+{"question": "Top twenty single-name concentrations", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/large-exposure-table"}
+{"question": "Which limits are breached right now and who owns each breach?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-breach-list", "first": true}
+{"question": "Which limits are breached right now?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-breach-list"}
+{"question": "Who owns the open breaches?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-breach-list"}
+{"question": "How long has the Rates breach been open?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-breach-list"}
+{"question": "Show all limits with headroom.", "libraries": ["core", "finance", "regulatory"], "expected": "finance/limit-table", "top": 2, "note": "finance/limit-gauge ranks first already without the new libraries; not changed here"}
+{"question": "What makes up the capital requirement, buffer by buffer?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-requirement-waterfall", "first": true}
+{"question": "What makes up our capital requirement?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-requirement-waterfall"}
+{"question": "How far are we above the buffers?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/capital-requirement-waterfall"}
+{"question": "Where do our risk-weighted assets sit by risk type?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-breakdown-table", "first": true}
+{"question": "RWA by risk type and the change on the quarter", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-breakdown-table"}
+{"question": "RWA density by portfolio", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-breakdown-table"}
+{"question": "Why did RWA rise since last quarter?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-movement-waterfall", "first": true}
+{"question": "RWA flow statement", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/rwa-movement-waterfall"}
+{"question": "Which desks ran hot against their limits this month?", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-usage-heatmap", "first": true}
+{"question": "Limit utilisation history across desks", "libraries": ["core", "finance", "regulatory"], "expected": "regulatory/limit-usage-heatmap"}

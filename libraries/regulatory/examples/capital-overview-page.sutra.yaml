@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content. A page recipe: one section per slot, each filled by the fragment named in its `use`.
+rachana: 1.4
+sutra: capital-overview-page
+version: 1
+libraries: [core@1, regulatory@1]
+doc:
+  summary: The capital page - ratios, the requirement stack, risk-weighted assets, their movement and large exposures.
+  description: >-
+    Five slots from the top down. head: the capital ratios with their headroom (regulatory/capital-ratio-tiles). stack: what
+    the requirement is made of (regulatory/capital-requirement-waterfall). rwa: where the risk-weighted assets sit
+    (regulatory/rwa-breakdown-table). change: why they moved (regulatory/rwa-movement-waterfall). concentration: the
+    exposures above the reporting threshold of Tier 1 (regulatory/large-exposure-table). A page-state panel replaces the
+    page while the ratios are not loaded, and the page ends with the date of the data. Replace a slot by giving its panel
+    another fragment with the same columns.
+  category: pages
+  tags: [capital, regulatory, dashboard, page]
+  use-when:
+    - "One page answers whether the bank is above its capital requirements, why, and where the risk sits."
+    - "Example question: Give me the capital overview for the risk committee. Show the capital page. Build a capital and RWA dashboard."
+  avoid-when:
+    - "Liquidity rather than capital: use the liquidity overview page, examples/liquidity-overview-page of the liquidity library."
+  data:
+    in-words: "Five tables: ratios, layers, rwa, drivers and exposures, each with the columns of the fragment that shows it."
+  keywords: [capital overview, capital dashboard, rwa page, capital adequacy page, risk committee capital, regulatory capital page]
+title: { id: "'Capital overview'" }
+data:
+  ratios:
+    rows:
+      - { RATIO: CET1, CAPITAL: 46000000, EXPOSURE: 400000000, REQ: 0.095, TGT: 0.11, PREV: 0.114 }
+      - { RATIO: Tier 1, CAPITAL: 52000000, EXPOSURE: 400000000, REQ: 0.115, TGT: 0.125, PREV: 0.129 }
+      - { RATIO: Total capital, CAPITAL: 58000000, EXPOSURE: 400000000, REQ: 0.14, TGT: 0.15, PREV: 0.141 }
+      - { RATIO: Leverage, CAPITAL: 52000000, EXPOSURE: 1100000000, REQ: 0.04, TGT: 0.045, PREV: 0.046 }
+  layers:
+    rows:
+      - { LAYER: Minimum requirement, SHARE: 0.045 }
+      - { LAYER: Pillar 2 add-on, SHARE: 0.02 }
+      - { LAYER: Capital conservation buffer, SHARE: 0.025 }
+      - { LAYER: Systemic buffer, SHARE: 0.005 }
+  rwa:
+    rows:
+      - { RISK_TYPE: Credit risk, RWA: 310000000, PREV: 296000000 }
+      - { RISK_TYPE: Market risk, RWA: 38000000, PREV: 35000000 }
+      - { RISK_TYPE: Operational risk, RWA: 51000000, PREV: 48000000 }
+  drivers:
+    rows:
+      - { DRIVER: Asset volume, AMOUNT: 12000000 }
+      - { DRIVER: Asset quality, AMOUNT: 6500000 }
+      - { DRIVER: Model updates, AMOUNT: -4000000 }
+      - { DRIVER: Foreign exchange, AMOUNT: -2500000 }
+  exposures:
+    rows:
+      - { CPTY_NAME: Northwind Bank, NET_EXPOSURE: 12600000 }
+      - { CPTY_NAME: Alder Energy, NET_EXPOSURE: 6200000 }
+      - { CPTY_NAME: Birch Holdings, NET_EXPOSURE: 3100000 }
+panels:
+  - use: core/page-state@1
+    as: needs-data
+    when: "size($.ratios) == 0"
+    with: { is: needs-data, heading: Capital data is not loaded, text: The capital ratios have not arrived yet., hint: Load the capital figures and reload the page. }
+  - use: regulatory/capital-ratio-tiles@1
+    as: head
+    with:
+      rows: { from: $.ratios, columns: { ratio: RATIO, capital: CAPITAL, exposure: EXPOSURE, requirement: REQ, target: TGT, previous: PREV } }
+  - use: regulatory/capital-requirement-waterfall@1
+    as: stack
+    with:
+      actual: 0.115
+      rows: { from: $.layers, columns: { layer: LAYER, share: SHARE } }
+  - use: regulatory/rwa-breakdown-table@1
+    as: rwa
+    with:
+      rows: { from: $.rwa, columns: { line: RISK_TYPE, rwa: RWA, previous: PREV } }
+  - use: regulatory/rwa-movement-waterfall@1
+    as: change
+    with:
+      opening: 379000000
+      closing: 399000000
+      rows: { from: $.drivers, columns: { driver: DRIVER, amount: AMOUNT } }
+  - use: regulatory/large-exposure-table@1
+    as: concentration
+    with:
+      tier1: 46000000
+      rows: { from: $.exposures, columns: { name: CPTY_NAME, exposure: NET_EXPOSURE } }
+  - use: core/freshness-badge@1
+    as: foot
+    with: { as-of: "'2026-09-30'", label: Data as of }

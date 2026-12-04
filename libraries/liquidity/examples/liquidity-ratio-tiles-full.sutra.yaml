@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: liquidity-ratio-tiles-full-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'Liquidity ratios, full'" }
+data:
+  ratios:
+    rows:
+      - { RATIO: LCR, NUM_AMT: 118000000, DEN_AMT: 100000000, MIN_RATIO: 1.0, EARLY: 1.1, PREV: 1.15, CCY: USD }
+      - { RATIO: NSFR, NUM_AMT: 96000000, DEN_AMT: 100000000, MIN_RATIO: 1.0, EARLY: 1.05, PREV: 1.02, CCY: USD }
+      - { RATIO: LCR EUR, NUM_AMT: 104000000, DEN_AMT: 98000000, MIN_RATIO: 1.0, EARLY: 1.1, PREV: 1.12, CCY: EUR }
+      - { RATIO: LCR GBP, NUM_AMT: 21000000, DEN_AMT: 20000000, MIN_RATIO: 1.0, PREV: 1.04, CCY: GBP }
+panels:
+  - use: liquidity/liquidity-ratio-tiles@1
+    as: ratios
+    with:
+      title: Liquidity ratios by currency
+      fmt: amount0
+      ratio-fmt: pct2
+      rows:
+        from: $.ratios
+        columns: { ratio: RATIO, numerator: NUM_AMT, denominator: DEN_AMT, floor: MIN_RATIO, trigger: EARLY, previous: PREV, currency: CCY }

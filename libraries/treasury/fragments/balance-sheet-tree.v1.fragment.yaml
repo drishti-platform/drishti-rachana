@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: balance-sheet-tree
+version: 1
+doc:
+  summary: The balance sheet by side, class and product as a tree with balance, rate and duration at every node.
+  description: >-
+    One row per node of the balance sheet - the side (assets, liabilities), the class (loans, securities, deposits) and the
+    product - each with its balance and optionally its average rate (a yield on assets, a cost on liabilities), its
+    duration and its previous balance. Every node's figures are supplied, so a parent is never recomputed from its children
+    and rates are never averaged here. The change since the previous balance is shown when it is given.
+    A rate is a yield on assets and a cost on liabilities; a duration is in years.
+  category: balance
+  tags: [balance sheet, tree, yield, cost]
+  use-when:
+    - "The balance sheet is read as a hierarchy with yields and costs at each level."
+    - "Example question: Show the balance sheet by product with yields. What do we pay on deposits by type? What is our asset mix?"
+  avoid-when:
+    - "Reported financial statements with periods across: use finance/financials-table."
+    - "Repricing by time bucket: use treasury/repricing-gap-ladder."
+  data:
+    table: rows
+    in-words: "One row per node: an id, the parent's id (empty at a root), a name and the balance, and optionally the average rate, the duration and the previous balance."
+    sample-row: { id: loans-mortgage, parent: loans, name: Mortgages, balance: 210000000, rate: 0.041, duration: 3.2, previous: 205000000 }
+  example: { use: treasury/balance-sheet-tree@1, with: { rows: { from: "$.balance_sheet", columns: { id: NODE, parent: PARENT, name: NAME, balance: BALANCE } } } }
+  see-also: [treasury/repricing-gap-ladder, treasury/ftp-margin-table, liquidity/funding-sources-table, finance/risk-hierarchy-tree, core/tree-table]
+  keywords: [balance sheet, assets and liabilities, yield, cost of funds, product mix, deposits by type, loans by product, duration, asset mix, funding mix]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per node
+    columns:
+      id:       { type: text,   doc: "The node's id" }
+      parent:   { type: text,   doc: "The parent node's id; empty at a root such as assets" }
+      name:     { type: text,   doc: "The node's name" }
+      balance:  { type: number, doc: "The node's balance" }
+      rate:     { type: number, optional: true, doc: "The average rate: a yield on assets, a cost on liabilities, as a share" }
+      duration: { type: number, optional: true, doc: "The duration in years" }
+      previous: { type: number, optional: true, doc: "The previous balance, to give the change" }
+  title: { type: text,   default: Balance sheet, doc: The panel's title }
+  fmt:   { type: format, default: compact, doc: How the balances are written }
+  open:  { type: integer, default: 2, min: 0, max: 8, doc: How many levels start open }
+panels:
+  - id: tree
+    kind: tree
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, parent: @.parent, name: @.name, balance: @.balance, rate: @.rate, duration: @.duration, previous: @.previous, change: if(is_blank(@.previous), null, @.balance - @.previous)})"
+    node: id
+    parent: parent
+    label: name
+    mode: grid
+    fmt: "%{fmt}"
+    open: arg.open
+    columns:
+      - { label: Id, bind: "@.id" }
+      - { label: Parent, bind: "@.parent" }
+      - { label: Name, bind: "@.name" }
+      - { label: Balance, bind: "@.balance" }
+      - { label: Rate, bind: "@.rate", fmt: pct2 }
+      - { label: Duration, bind: "@.duration", fmt: amount2 }
+      - { label: Change, bind: "@.change", fmt: signed0, tone: sign }

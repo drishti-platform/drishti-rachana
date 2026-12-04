@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: funding-maturity-bars
+version: 1
+doc:
+  summary: Funding maturing by period and instrument type - the maturity wall - with the share due inside a chosen period.
+  description: >-
+    One row per period and instrument type (senior, covered, subordinated, deposits), in the order of the optional order
+    column (the producer's order when it is not given). Bars draw the amounts in that order and the table, which is their
+    text, gives each amount's share of the total and the running share. When a limit on the order is given, the line above
+    states the amount and share due up to it, such as everything due inside a year. Amounts are added in the totals; one
+    currency per chart.
+    A maturity wall is the amount of funding falling due in one period.
+  category: funding
+  tags: [funding, maturity, wall, wholesale]
+  use-when:
+    - "Funding maturities are read period by period to see the wall and how much falls due soon."
+    - "Example question: How much wholesale funding matures next year? Show the debt maturity profile. When is our funding wall?"
+  avoid-when:
+    - "Funding by source and its concentration: use liquidity/funding-sources-table."
+    - "Net cash gaps with inflows and outflows by bucket: use liquidity/liquidity-gap-ladder."
+  data:
+    table: rows
+    in-words: "One row per period and type: the period, the amount maturing, and optionally the instrument type and the period's rank in time."
+    sample-row: { period: 6M, amount: 45000000, type: Senior, order: 4 }
+  aggregates:
+    - { function: sum, of: rows.amount, in-words: "the totals add the maturing amounts; the share due is the amount up to the chosen order over the total" }
+  example: { use: treasury/funding-maturity-bars@1, with: { rows: { from: "$.maturities", columns: { period: BUCKET, amount: AMT } } } }
+  see-also: [liquidity/liquidity-gap-ladder, liquidity/funding-sources-table, treasury/balance-sheet-tree]
+  keywords: [funding maturity, maturity wall, debt maturity profile, wholesale funding, refinancing, senior, covered bonds, subordinated, rollover, term funding]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per period and type
+    columns:
+      period: { type: text,   doc: "The period the funding matures in, such as 3M, 1Y or 2028 (vocabulary term time-bucket)" }
+      amount: { type: number, doc: "The amount maturing" }
+      type:   { type: text,   optional: true, doc: "The instrument type, such as senior, covered, subordinated or deposits" }
+      order:  { type: number, optional: true, doc: "The period's rank in time, when the rows are not already in order" }
+  due-by:    { type: number, optional: true, doc: "The order up to which funding counts as due soon, such as the order of 1Y" }
+  title:     { type: text,   default: Funding maturity profile, doc: The panel's title }
+  fmt:       { type: format, default: compact, doc: How the amounts are written }
+panels:
+  - id: figures
+    kind: status
+    title: Funding maturing
+    fields:
+      - { label: Total maturing, bind: "sum(arg.rows, 'amount')", fmt: "%{fmt}" }
+  - id: due
+    kind: status
+    title: Funding due soon
+    when: "!is_blank(arg.due-by)"
+    fields:
+      - { label: Due up to the chosen period, bind: "sum(arg.rows[?@.order <= arg.due-by], 'amount')", fmt: "%{fmt}" }
+      - { label: Share due up to the chosen period, bind: "sum(arg.rows[?@.order <= arg.due-by], 'amount') / sum(arg.rows, 'amount')", fmt: pct0 }
+  - id: bars
+    kind: hbar
+    title: "Funding maturing by period"
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {label: @.period + if(is_blank(@.type), '', ' - ' + @.type), value: @.amount})"
+    label: label
+    value: value
+    fmt: "%{fmt}"
+    tone: accent
+  - id: table
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {period: @.period, type: @.type, amount: @.amount, share: @.amount / sum(arg.rows, 'amount'), running: sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'amount') / sum(arg.rows, 'amount')})"
+    search: false
+    totalLabel: Total
+    columns:
+      - { label: Period, bind: "@.period" }
+      - { label: Type, bind: "@.type" }
+      - { label: Amount, bind: "@.amount", fmt: "%{fmt}", total: true }
+      - { label: Share of total, bind: "@.share", fmt: pct0 }
+      - { label: Running share, bind: "@.running", fmt: pct0 }

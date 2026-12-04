@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: large-exposure-table-example
+version: 1
+libraries: [regulatory@1]
+title: { id: "'Large exposures'" }
+data:
+  exposures:
+    rows:
+      - { CPTY_NAME: Northwind Bank, NET_EXPOSURE: 12600000, GROSS: 15100000, SECTOR: Banks, GRP: Northwind Group }
+      - { CPTY_NAME: Alder Energy, NET_EXPOSURE: 6200000, GROSS: 7400000, SECTOR: Energy, GRP: Alder Group }
+      - { CPTY_NAME: Birch Holdings, NET_EXPOSURE: 5100000, GROSS: 6000000, SECTOR: Real estate, GRP: Birch Group }
+      - { CPTY_NAME: Cedar Utilities, NET_EXPOSURE: 4300000, GROSS: 4300000, SECTOR: Utilities, GRP: Cedar Group }
+      - { CPTY_NAME: Delta Retail, NET_EXPOSURE: 2900000, GROSS: 3500000, SECTOR: Retail, GRP: Delta Group }
+      - { CPTY_NAME: Elm Insurance, NET_EXPOSURE: 2100000, GROSS: 2100000, SECTOR: Insurance, GRP: Elm Group }
+panels:
+  - use: regulatory/large-exposure-table@1
+    as: main
+    with:
+      tier1: 46000000
+      rows: { from: $.exposures, columns: { name: CPTY_NAME, exposure: NET_EXPOSURE } }

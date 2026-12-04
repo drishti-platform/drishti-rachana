@@ -1,0 +1,194 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.3
+fragment: liquidity-ratio-tiles
+version: 1
+doc:
+  summary: Liquidity ratios such as LCR and NSFR as tiles, each with its buffer over the floor and a written state.
+  description: >-
+    One row per ratio: the numerator, the denominator and optionally the floor (100% when not given), an internal early
+    trigger and the previous ratio. Each ratio is a tile (up to four) and the table under the tiles states, in words,
+    the numerator, the denominator, the surplus or shortfall against the floor and the state: Met, Below trigger (warning) or Shortfall (breach). The ratio, the surplus and
+    the state are computed from the two supplied figures; the figures themselves arrive as data, and nothing is converted
+    between currencies.
+    LCR is the liquidity coverage ratio, NSFR the net stable funding ratio and HQLA the high-quality liquid assets.
+  category: ratios
+  tags: [liquidity, lcr, nsfr, ratio]
+  use-when:
+    - "Regulatory liquidity ratios are read against their floor, with the buffer in amount and a written state."
+    - "Example question: Do we meet the LCR? What is our NSFR and the buffer over 100%? Show liquidity ratios by currency."
+  avoid-when:
+    - "What builds up one ratio, line by line: use liquidity/lcr-breakdown-table."
+    - "Capital ratios such as CET1 against requirements: use regulatory/capital-ratio-tiles."
+  data:
+    table: rows
+    in-words: "One row per ratio: its name, numerator (HQLA or available stable funding), denominator (net outflows or required stable funding) and optionally floor, trigger, previous ratio and currency."
+    sample-row: { ratio: LCR, numerator: 118000000, denominator: 100000000, floor: 1.0, trigger: 1.1, previous: 1.15, currency: USD }
+  aggregates:
+    - { function: sum, of: rows.numerator, in-words: "nothing is added across ratios; each ratio is its own numerator over its own denominator" }
+  example: { use: liquidity/liquidity-ratio-tiles@1, with: { rows: { from: "$.ratios", columns: { ratio: RATIO, numerator: NUM_AMT, denominator: DEN_AMT } } } }
+  see-also: [liquidity/lcr-breakdown-table, liquidity/survival-horizon-chart, liquidity/early-warning-table, regulatory/capital-ratio-tiles]
+  keywords: [lcr, nsfr, liquidity coverage ratio, net stable funding ratio, hqla, liquidity buffer, surplus, shortfall, liquidity ratio, floor, funding ratio]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per ratio
+    columns:
+      ratio:       { type: text,   doc: "The ratio's name, such as LCR or NSFR (vocabulary term liquidity-ratio)" }
+      numerator:   { type: number, doc: "The numerator: HQLA for the LCR, available stable funding for the NSFR (vocabulary term hqla)" }
+      denominator: { type: number, doc: "The denominator: net cash outflows for the LCR, required stable funding for the NSFR (vocabulary term net-outflows)" }
+      floor:       { type: number, optional: true, doc: "The minimum ratio as a share; 1.0 when not given" }
+      trigger:     { type: number, optional: true, doc: "An internal early level above the floor, as a share" }
+      previous:    { type: number, optional: true, doc: "The previous ratio as a share, to give the change" }
+      currency:    { type: text,   optional: true, doc: "The currency the amounts are in, shown and not converted" }
+  title:     { type: text,   default: Liquidity ratios, doc: The panel's title }
+  fmt:       { type: format, default: compact, doc: How the amounts are written }
+  ratio-fmt: { type: format, default: pct0, doc: How the ratios are written }
+panels:
+  - id: r0-bad
+    kind: metric
+    when: "size(arg.rows) > 0 && (arg.rows[0].numerator / arg.rows[0].denominator < coalesce(arg.rows[0].floor, 1))"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].numerator / arg.rows[0].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].numerator / arg.rows[0].denominator - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Shortfall against ${coalesce(arg.rows[0].floor, 1) * 100}%"
+  - id: r0-warn
+    kind: metric
+    when: "size(arg.rows) > 0 && (!is_blank(arg.rows[0].trigger) && arg.rows[0].numerator / arg.rows[0].denominator < arg.rows[0].trigger && arg.rows[0].numerator / arg.rows[0].denominator >= coalesce(arg.rows[0].floor, 1))"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].numerator / arg.rows[0].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].numerator / arg.rows[0].denominator - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below trigger against ${coalesce(arg.rows[0].floor, 1) * 100}%"
+  - id: r0-ok
+    kind: metric
+    when: "size(arg.rows) > 0 && (!(arg.rows[0].numerator / arg.rows[0].denominator < coalesce(arg.rows[0].floor, 1)) && !(!is_blank(arg.rows[0].trigger) && arg.rows[0].numerator / arg.rows[0].denominator < arg.rows[0].trigger && arg.rows[0].numerator / arg.rows[0].denominator >= coalesce(arg.rows[0].floor, 1)))"
+    title: "${arg.rows[0].ratio}"
+    value: "arg.rows[0].numerator / arg.rows[0].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[0].previous), null, arg.rows[0].numerator / arg.rows[0].denominator - arg.rows[0].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Met against ${coalesce(arg.rows[0].floor, 1) * 100}%"
+  - id: r1-bad
+    kind: metric
+    when: "size(arg.rows) > 1 && (arg.rows[1].numerator / arg.rows[1].denominator < coalesce(arg.rows[1].floor, 1))"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].numerator / arg.rows[1].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].numerator / arg.rows[1].denominator - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Shortfall against ${coalesce(arg.rows[1].floor, 1) * 100}%"
+  - id: r1-warn
+    kind: metric
+    when: "size(arg.rows) > 1 && (!is_blank(arg.rows[1].trigger) && arg.rows[1].numerator / arg.rows[1].denominator < arg.rows[1].trigger && arg.rows[1].numerator / arg.rows[1].denominator >= coalesce(arg.rows[1].floor, 1))"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].numerator / arg.rows[1].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].numerator / arg.rows[1].denominator - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below trigger against ${coalesce(arg.rows[1].floor, 1) * 100}%"
+  - id: r1-ok
+    kind: metric
+    when: "size(arg.rows) > 1 && (!(arg.rows[1].numerator / arg.rows[1].denominator < coalesce(arg.rows[1].floor, 1)) && !(!is_blank(arg.rows[1].trigger) && arg.rows[1].numerator / arg.rows[1].denominator < arg.rows[1].trigger && arg.rows[1].numerator / arg.rows[1].denominator >= coalesce(arg.rows[1].floor, 1)))"
+    title: "${arg.rows[1].ratio}"
+    value: "arg.rows[1].numerator / arg.rows[1].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[1].previous), null, arg.rows[1].numerator / arg.rows[1].denominator - arg.rows[1].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Met against ${coalesce(arg.rows[1].floor, 1) * 100}%"
+  - id: r2-bad
+    kind: metric
+    when: "size(arg.rows) > 2 && (arg.rows[2].numerator / arg.rows[2].denominator < coalesce(arg.rows[2].floor, 1))"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].numerator / arg.rows[2].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].numerator / arg.rows[2].denominator - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Shortfall against ${coalesce(arg.rows[2].floor, 1) * 100}%"
+  - id: r2-warn
+    kind: metric
+    when: "size(arg.rows) > 2 && (!is_blank(arg.rows[2].trigger) && arg.rows[2].numerator / arg.rows[2].denominator < arg.rows[2].trigger && arg.rows[2].numerator / arg.rows[2].denominator >= coalesce(arg.rows[2].floor, 1))"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].numerator / arg.rows[2].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].numerator / arg.rows[2].denominator - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below trigger against ${coalesce(arg.rows[2].floor, 1) * 100}%"
+  - id: r2-ok
+    kind: metric
+    when: "size(arg.rows) > 2 && (!(arg.rows[2].numerator / arg.rows[2].denominator < coalesce(arg.rows[2].floor, 1)) && !(!is_blank(arg.rows[2].trigger) && arg.rows[2].numerator / arg.rows[2].denominator < arg.rows[2].trigger && arg.rows[2].numerator / arg.rows[2].denominator >= coalesce(arg.rows[2].floor, 1)))"
+    title: "${arg.rows[2].ratio}"
+    value: "arg.rows[2].numerator / arg.rows[2].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[2].previous), null, arg.rows[2].numerator / arg.rows[2].denominator - arg.rows[2].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Met against ${coalesce(arg.rows[2].floor, 1) * 100}%"
+  - id: r3-bad
+    kind: metric
+    when: "size(arg.rows) > 3 && (arg.rows[3].numerator / arg.rows[3].denominator < coalesce(arg.rows[3].floor, 1))"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].numerator / arg.rows[3].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: bad
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].numerator / arg.rows[3].denominator - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Shortfall against ${coalesce(arg.rows[3].floor, 1) * 100}%"
+  - id: r3-warn
+    kind: metric
+    when: "size(arg.rows) > 3 && (!is_blank(arg.rows[3].trigger) && arg.rows[3].numerator / arg.rows[3].denominator < arg.rows[3].trigger && arg.rows[3].numerator / arg.rows[3].denominator >= coalesce(arg.rows[3].floor, 1))"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].numerator / arg.rows[3].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: warn
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].numerator / arg.rows[3].denominator - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Below trigger against ${coalesce(arg.rows[3].floor, 1) * 100}%"
+  - id: r3-ok
+    kind: metric
+    when: "size(arg.rows) > 3 && (!(arg.rows[3].numerator / arg.rows[3].denominator < coalesce(arg.rows[3].floor, 1)) && !(!is_blank(arg.rows[3].trigger) && arg.rows[3].numerator / arg.rows[3].denominator < arg.rows[3].trigger && arg.rows[3].numerator / arg.rows[3].denominator >= coalesce(arg.rows[3].floor, 1)))"
+    title: "${arg.rows[3].ratio}"
+    value: "arg.rows[3].numerator / arg.rows[3].denominator"
+    fmt: "%{ratio-fmt}"
+    tone: ok
+    delta: "if(is_blank(arg.rows[3].previous), null, arg.rows[3].numerator / arg.rows[3].denominator - arg.rows[3].previous)"
+    deltaFmt: pct2
+    deltaTone: accent
+    caption: "Met against ${coalesce(arg.rows[3].floor, 1) * 100}%"
+  - id: detail
+    kind: table
+    title: arg.title
+    rows: "map(arg.rows, {ratio: @.ratio, numerator: @.numerator, denominator: @.denominator, value: @.numerator / @.denominator, floor: coalesce(@.floor, 1), surplus: @.numerator - coalesce(@.floor, 1) * @.denominator, currency: @.currency, state: if(@.numerator / @.denominator < coalesce(@.floor, 1), 'Shortfall (breach)', if(!is_blank(@.trigger) && @.numerator / @.denominator < @.trigger, 'Below trigger (warning)', 'Met'))})"
+    search: false
+    columns:
+      - { label: Ratio, bind: "@.ratio" }
+      - { label: Numerator, bind: "@.numerator", fmt: "%{fmt}" }
+      - { label: Denominator, bind: "@.denominator", fmt: "%{fmt}" }
+      - { label: Ratio value, bind: "@.value", fmt: "%{ratio-fmt}" }
+      - { label: Floor, bind: "@.floor", fmt: pct0 }
+      - { label: Surplus or shortfall, bind: "@.surplus", fmt: "%{fmt}", tone: sign }
+      - { label: Currency, bind: "@.currency" }
+      - { label: State, bind: "@.state", tone: status }
