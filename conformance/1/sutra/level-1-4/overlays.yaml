@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/overlays
+since: "1.4"
+profile: core
+verified: false
+description: "Dialogs and drawers (SPEC 2.11.5, contract 1.5 OverlayView): written in declared order, their panels without data until a bind request names the overlay, their open and close lists evaluated; the effects open and close (EffectView do open, close, overlay); a print view and a historical view carry no overlays; a painter of contract 1.4 is refused overlays. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    items: [ { id: i1, name: Alpha, about: "First" }, { id: i2, name: Beta, about: "Second" } ]
+cases:
+
+  - id: overlays-without-data-and-the-effects
+    kind: sutra
+    source: "SPEC 2.11.5 (Compile result)"
+    sutra: &items |
+      rachana: 1.4
+      sutra: items
+      version: 1
+      state: { picked: { type: text, default: i1 } }
+      overlays:
+        about:
+          kind: drawer
+          title: "About ${state.picked}"
+          panels:
+            - { id: about-text, kind: markdown, text: "${$.items[?@.id == state.picked][0].about}" }
+          on: { close: [ { clear: picked } ] }
+        confirm: { kind: dialog, size: s, dismiss: false, title: "Sure?", panels: [ { id: sure, kind: markdown, text: "Delete?" } ] }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.items"
+          columns: [ { label: Item, bind: "@.name" } ]
+          on: { row-click: [ { set: { state: picked, to: "@.id" } }, { open: about } ] }
+          actions: [ { label: Close all, do: [ { close: true } ] }, { label: Ask, do: [ { open: confirm } ] } ]
+    expect:
+      at:
+        /contract: "1.5"
+        /overlays: [ { id: about, kind: drawer, title: "About i1", size: m, side: right, dismiss: true, panels: [ { id: about-text, kind: markdown, area: main, inferred: false, empty: false } ], on: { close: [ { do: clear, state: picked } ] } }, { id: confirm, kind: dialog, title: "Sure?", size: s, dismiss: false, panels: [ { id: sure, kind: markdown, area: main, inferred: false, empty: false } ] } ]
+        /panels/0/data/rows/1/on: { row-click: [ { do: set, state: picked, value: i2 }, { do: open, overlay: about } ] }
+        /panels/0/actions: [ { id: "0", label: Close all, effects: [ { do: close } ] }, { id: "1", label: Ask, effects: [ { do: open, overlay: confirm } ] } ]
+
+  - id: a-request-naming-the-overlay-binds-its-panels
+    kind: sutra
+    source: "SPEC 2.11.5 (a bind request that names the overlay, overlay=<id>, fills them)"
+    given: { overlay: about, state: { picked: i2 } }
+    sutra: *items
+    expect:
+      at:
+        /overlays/0/title: "About i2"
+        /overlays/0/panels/0/data/text: Second
+        /overlays/1/panels/0/empty: false
+
+  - id: a-print-view-has-no-overlays
+    kind: sutra
+    source: "SPEC 2.11.5 (a print or historical view carries no overlays)"
+    given: { chrome: print }
+    sutra: *items
+    expect:
+      at:
+        /page/chrome: print
+
+  - id: a-painter-of-contract-1-4-is-refused-overlays
+    kind: sutra
+    source: "SPEC Contract 1.5 (overlays refused)"
+    given: { painter: "1.4" }
+    sutra: *items
+    expect:
+      error: { code: RCH-5004, messageStart: "the view has overlays (ViewModel contract 1.5)" }
