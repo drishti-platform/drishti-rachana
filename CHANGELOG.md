@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.5.0 (unreleased)
+
+- **Language level 1.4 and ViewModel contract 1.5 specified ahead of the build (i9d lane L0; text only, nothing compiles it yet)**: `spec/1/SPEC.md` 2.11 defines `args:`, the `page:` block (title, breadcrumb, section, notices, head tools, chrome mode), `group` with `each`, `prose` (Markdown parsed by the server to blocks, never HTML), `overlays:` with the effects `open` and `close`, the kind `alert` and `core/page-state`, `icon:` and the kind `image`, route links, the table search rule (on unless `search: false`; the compiler writes it), the timeline's producer order with "N earlier events not shown", and the reserved key `messages`; 2.12 says what a generated Sutra may use (`RGK-131` page, `RGK-132` chrome mode, `RGK-133` overlays, `RGK-134` host kind). New compiler codes `RCH-2130`..`2136`. Additive: no Sutra of level 1.0 to 1.3 changes meaning.
+
 ## 1.4.3 (unreleased)
 
 - **Retrieval: the two held-out misses of 1.4.2 fixed at their cause (vocabulary), no ranker change**: "which survey respondents are unusual compared with the rest" never reached `core/distribution` or `core/scatter-plot` (neither doc block said unusual, atypical or anomalous; `compared` pulled `core/compare-ab`, `core/period-compare` and `finance/curve-compare`) and "walk the org chart from the director down to team leads" never reached `core/tree-table` (its doc block spoke of hierarchy and parent links, never of an organisation chart, reporting lines or a manager). The doc blocks gained a use-when sentence and keywords in those words (`distribution`, `scatter-plot`, `tree-table`; manifest hashes updated, `exports` unchanged). The two questions moved to `eval/heldout/tuned.yaml` (in-sample now, kept at 100% by a test) and two fresh questions replaced them in the held-out set, which scores 25 of 25 on its first run with the new mix; the 1.4.2 figure (23 of 25) stands as measured. Tuning set: 64 of 64 on replay, retrieval@3 100% of 64 needs, unchanged.
