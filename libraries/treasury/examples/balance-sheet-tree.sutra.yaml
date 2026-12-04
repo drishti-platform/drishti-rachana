@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: balance-sheet-tree-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'Balance sheet'" }
+data:
+  balance_sheet:
+    rows:
+      - { NODE: assets, PARENT: "", NAME: Assets, BALANCE: 900000000, RATE: 0.041, DURATION: 2.4, PREV: 880000000 }
+      - { NODE: loans, PARENT: assets, NAME: Loans, BALANCE: 620000000, RATE: 0.049, DURATION: 3.1, PREV: 600000000 }
+      - { NODE: mortgages, PARENT: loans, NAME: Mortgages, BALANCE: 330000000, RATE: 0.043, DURATION: 3.8, PREV: 322000000 }
+      - { NODE: corporate, PARENT: loans, NAME: Corporate loans, BALANCE: 290000000, RATE: 0.056, DURATION: 2.2, PREV: 278000000 }
+      - { NODE: securities, PARENT: assets, NAME: Securities, BALANCE: 220000000, RATE: 0.027, DURATION: 2.9, PREV: 225000000 }
+      - { NODE: cash, PARENT: assets, NAME: Cash and central bank, BALANCE: 60000000, RATE: 0.031, DURATION: 0.0, PREV: 55000000 }
+      - { NODE: liabilities, PARENT: "", NAME: Liabilities, BALANCE: 840000000, RATE: 0.018, DURATION: 1.1, PREV: 822000000 }
+      - { NODE: deposits, PARENT: liabilities, NAME: Deposits, BALANCE: 610000000, RATE: 0.011, DURATION: 0.6, PREV: 600000000 }
+      - { NODE: term, PARENT: deposits, NAME: Term deposits, BALANCE: 240000000, RATE: 0.029, DURATION: 1.2, PREV: 230000000 }
+      - { NODE: demand, PARENT: deposits, NAME: Demand deposits, BALANCE: 370000000, RATE: 0.002, DURATION: 0.2, PREV: 370000000 }
+      - { NODE: wholesale, PARENT: liabilities, NAME: Wholesale funding, BALANCE: 230000000, RATE: 0.039, DURATION: 2.4, PREV: 222000000 }
+panels:
+  - use: treasury/balance-sheet-tree@1
+    as: main
+    with:
+      rows: { from: $.balance_sheet, columns: { id: NODE, parent: PARENT, name: NAME, balance: BALANCE } }

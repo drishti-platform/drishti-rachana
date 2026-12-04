@@ -47,6 +47,7 @@ params:
 panels:
   - id: chart
     kind: line
+    when: "!is_blank(arg.limit)"
     title: "${arg.basis-label} cumulative gap"
     rows: "map(sort(arg.rows, coalesce(@.order, 0)), {bucket: @.bucket, net: @.inflows - @.outflows, cumulative: (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows')), floor: if(is_blank(arg.limit), null, 0 - arg.limit)})"
     x: bucket
@@ -55,6 +56,16 @@ panels:
       - { y: net, label: Net gap, mark: bar, tone: accent }
       - { y: cumulative, label: Cumulative gap, tone: warn }
       - { y: floor, label: Gap limit, tone: bad }
+  - id: chart-plain
+    kind: line
+    when: "is_blank(arg.limit)"
+    title: "${arg.basis-label} cumulative gap"
+    rows: "map(sort(arg.rows, coalesce(@.order, 0)), {bucket: @.bucket, net: @.inflows - @.outflows, cumulative: (sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'inflows') - sum(take(sort(arg.rows, coalesce(@.order, 0)), #index + 1), 'outflows'))})"
+    x: bucket
+    fmt: "%{fmt}"
+    layers:
+      - { y: net, label: Net gap, mark: bar, tone: accent }
+      - { y: cumulative, label: Cumulative gap, tone: warn }
   - id: ladder
     kind: ladder
     title: arg.title

@@ -13,3 +13,7 @@
 {"question": "Liquidity stress test by scenario", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/survival-horizon-chart"}
 {"question": "Are any liquidity early-warning indicators flashing?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/early-warning-table", "first": true}
 {"question": "Which risk indicators turned amber this week?", "libraries": ["core", "finance", "liquidity"], "expected": "liquidity/early-warning-table"}
+{"question": "Where does our funding come from and how concentrated is it?", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table", "first": true}
+{"question": "Where does our funding come from?", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}
+{"question": "How concentrated is our wholesale funding?", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}
+{"question": "Top ten depositors' share", "libraries": ["core", "finance", "liquidity", "treasury"], "expected": "liquidity/funding-sources-table"}

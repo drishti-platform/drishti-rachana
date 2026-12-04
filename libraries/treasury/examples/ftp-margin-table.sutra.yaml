@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: ftp-margin-table-example
+version: 1
+libraries: [treasury@1]
+title: { id: "'Margin after transfer pricing'" }
+data:
+  ftp:
+    rows:
+      - { UNIT: Mortgages, SIDE: asset, BALANCE: 330000000, CUST_RATE: 0.043, FTP_RATE: 0.032, CONTRIB: 3630000 }
+      - { UNIT: Corporate loans, SIDE: asset, BALANCE: 290000000, CUST_RATE: 0.056, FTP_RATE: 0.036, CONTRIB: 5800000 }
+      - { UNIT: Demand deposits, SIDE: liability, BALANCE: 370000000, CUST_RATE: 0.002, FTP_RATE: 0.028, CONTRIB: 9620000 }
+      - { UNIT: Term deposits, SIDE: liability, BALANCE: 240000000, CUST_RATE: 0.029, FTP_RATE: 0.033, CONTRIB: 960000 }
+      - { UNIT: Credit cards, SIDE: asset, BALANCE: 40000000, CUST_RATE: 0.168, FTP_RATE: 0.034, CONTRIB: 5360000 }
+      - { UNIT: Commercial overdrafts, SIDE: asset, BALANCE: 25000000, CUST_RATE: 0.031, FTP_RATE: 0.035, CONTRIB: -100000 }
+panels:
+  - use: treasury/ftp-margin-table@1
+    as: main
+    with:
+      rows: { from: $.ftp, columns: { unit: UNIT, side: SIDE, balance: BALANCE, customer_rate: CUST_RATE, transfer_rate: FTP_RATE } }

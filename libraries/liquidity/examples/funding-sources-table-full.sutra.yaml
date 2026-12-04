@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.3
+sutra: funding-sources-table-full-example
+version: 1
+libraries: [liquidity@1]
+title: { id: "'Funding sources, full'" }
+data:
+  funding:
+    rows:
+      - { SOURCE: Retail deposits, AMT: 410000000, TERM: 9.0, COST: 0.008, STABLE: "yes" }
+      - { SOURCE: Corporate deposits, AMT: 190000000, TERM: 3.5, COST: 0.021, STABLE: "no" }
+      - { SOURCE: Wholesale unsecured, AMT: 120000000, TERM: 7.5, COST: 0.039, STABLE: "no" }
+      - { SOURCE: Covered bonds, AMT: 70000000, TERM: 38.0, COST: 0.031, STABLE: "yes" }
+      - { SOURCE: Repo, AMT: 45000000, TERM: 1.2, COST: 0.044, STABLE: "no" }
+      - { SOURCE: Subordinated debt, AMT: 15000000, TERM: 61.0, COST: 0.058, STABLE: "yes" }
+panels:
+  - use: liquidity/funding-sources-table@1
+    as: main
+    with:
+      title: Funding by source
+      concentration-at: 0.15
+      grain-label: Provider
+      fmt: amount0
+      rows:
+        from: $.funding
+        columns: { source: SOURCE, amount: AMT, term: TERM, cost: COST, stable: STABLE }
