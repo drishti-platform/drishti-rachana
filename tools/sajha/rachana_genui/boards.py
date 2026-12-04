@@ -11,6 +11,7 @@ Routes (standard library HTTP server, one daemon thread, started on the first pu
     GET /spa/<file>             the SPA's own script and style
     GET /static/<path>          the assets of <rachana-view> from the drishti-rachana wheel (drishti_rachana.assets): no CDN
     GET /libraries/<name>.json  the files of one library, as <rachana-view>'s ``files`` property takes them
+    GET /links                  the link map (PROTOCOL 4.1) for the boards of inline rows; also GET /b/<id>/links (the same document)
     GET /healthz
 
 Nothing is served from a path the caller builds: every file is looked up in a fixed table or through the wheel's asset table.
@@ -28,7 +29,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlparse
 
-from . import audit
+from . import audit, links
 from .settings import settings
 
 SPA = Path(__file__).resolve().parents[1] / "spa"
@@ -123,7 +124,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "no-store")
+        if "Cache-Control" not in (extra or {}):
+            self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -136,6 +138,8 @@ class _Handler(BaseHTTPRequestHandler):
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         if parts == ["healthz"]:
             return self._json(200, {"ok": True})
+        if parts == ["links"] or (len(parts) == 3 and parts[0] == "b" and parts[2] == "links"):
+            return self._links()
         if len(parts) == 2 and parts[0] == "spa" and parts[1] in SPA_FILES:
             return self._send(200, (SPA / parts[1]).read_bytes(), SPA_FILES[parts[1]])
         if parts and parts[0] == "static":
@@ -160,6 +164,15 @@ class _Handler(BaseHTTPRequestHandler):
             if parts[2:] == ["events"]:
                 return self._events(b)
         return self._json(404, {"error": "not found"})
+
+    def _links(self) -> None:
+        """GET /links: the one link-map document (links.document, as describe_links), with ETag and 304 (PROTOCOL 4.1)."""
+        doc = links.document(settings().public_url)
+        tag = '"' + doc["version"] + '"'
+        extra = {"ETag": tag, "Cache-Control": "private, max-age=300"}
+        if self.headers.get("If-None-Match") == tag:
+            return self._send(304, b"", "application/json", extra)
+        self._send(200, json.dumps(doc).encode(), "application/json", extra)
 
     def _events(self, b: Board) -> None:
         q: queue.Queue = queue.Queue()

@@ -73,6 +73,7 @@ is written in its own column names, you map yours onto them. The compiler rename
 | `RGK-111` | a table that was not offered | use one of `expected`, or offer the table |
 | `RGK-121` | a fragment the catalogue does not have | search again; `expected` lists near names |
 | `RGK-120` | a library not in `libraries:` (or not allowed) | add `<library>@<major>` |
+| `RGK-135` | a link, kind or address you wrote (`link(...)`, `link: {kind: ...}`, an `href` built from a column) | write none: a column with a `ref` in `describe_data` links by itself |
 | `RGK-110` | a `url:` source, or more than 200 rows written in the Sutra | publish the data as a table source |
 | `RCH-2114` / `RCH-2115` / `RCH-2116` | unknown parameter / required parameter missing / wrong type | read `get_fragment` |
 | `RCH-2071` | unknown column (compiler) | use one of `expected` |
@@ -114,7 +115,7 @@ at most 200) count as pushed.
 
 ## 5a. Two backends: standalone or Drishti
 
-The same five tools (`search_fragments`, `get_fragment`, `describe_data`, `check_sutra`, `publish_ui`) answer the same shapes from either backend; the setting `backend` chooses (`RACHANA_GENUI_BACKEND`, or `"backend"` in the `RACHANA_GENUI_CONFIG` file).
+The same six tools (`search_fragments`, `get_fragment`, `describe_data`, `describe_links`, `check_sutra`, `publish_ui`) answer the same shapes from either backend; the setting `backend` chooses (`RACHANA_GENUI_BACKEND`, or `"backend"` in the `RACHANA_GENUI_CONFIG` file).
 
 | | `standalone` (default) | `drishti` |
 |---|---|---|
@@ -133,7 +134,9 @@ which column holds ids of which kind (`ref: {kind, id?}` on the column), and `GE
 `{base}`, `{id}` and `{kind}`). The model never writes a kind or an address, the Sutra and the fragments hold none, and the application
 configures nothing: `<rachana-view>` reads the map through the data connection it already has, builds the address (the id is URL-encoded),
 accepts it only under the map's own `base`, and draws plain text for a kind the map lacks or a reader may not open. Moving a page is a change
-of the host's map; boards already published follow it at their next paint. The map is per reader and cached by `ETag`. How a host writes it:
+of the host's map; boards already published follow it at their next paint. The map is per reader and cached by `ETag`.
+
+In the kit: `describe_data` (0.2.0) shows each column's `ref` so the model can choose the id columns, and `check_sutra` refuses a link, kind or address the model writes (`RGK-135`). The new tool `describe_links` returns the host's map itself (the same document as `GET {base}/links`, per reader) for hosts and debugging; it is not part of `describe_data`. A standalone application declares its side with `register_table(..., ref={"TRADE_ID": {"kind": "trade"}})` and `rachana_genui.links.register_link("trade", "{base}/e/{kind}/{id}")`; the board server then serves the map at `/links`. Over Drishti the kit reads the server's own map (setting `drishti.protocol`, default `/rdp/v1`). How a host writes it:
 [Rachana in your application, "Publishing links to your pages"](../../../docs/IN_YOUR_APP.md#5-publishing-links-to-your-pages).
 
 ## 5. The app developer: Python app and page

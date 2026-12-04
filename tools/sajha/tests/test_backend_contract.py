@@ -13,13 +13,13 @@ from conftest import KIT
 sys.path.insert(0, str(KIT / "tests" / "fixtures"))
 import fake_drishti  # noqa: E402
 import risk_data  # noqa: E402
-from rachana_genui import backends  # noqa: E402
+from rachana_genui import backends, links  # noqa: E402
 from rachana_genui.backends import standalone  # noqa: E402
 from rachana_genui.base import definition  # noqa: E402
 from test_tools import SUTRA, LIMITS  # noqa: E402
 
 TOKEN = fake_drishti.SHAPES["token"]
-TOOLS5 = ("search_fragments", "get_fragment", "describe_data", "check_sutra", "publish_ui")
+TOOLS5 = ("search_fragments", "get_fragment", "describe_data", "describe_links", "check_sutra", "publish_ui")
 
 
 @pytest.fixture
@@ -35,7 +35,9 @@ def case(request, kit, tools, fake, monkeypatch):
     kit.backend = request.param
     kit.drishti_url = fake.url
     monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", TOKEN)
-    standalone.register_table("limit_use", risk_data.SCHEMAS["limit_use"]["columns"], "One row per limit.")
+    standalone.register_table("limit_use", risk_data.SCHEMAS["limit_use"]["columns"], "One row per limit.",
+                              ref={"LIMIT_NAME": {"kind": "desk"}})
+    links.register_link("desk", "{base}/e/{kind}/{id}", "Desk")
     yield request.param, tools, (
         {"limit_use": {"tool": "risk_data", "arguments": {"view": "limit_use"}, "path": "rows"}} if request.param == "standalone" else None)
     standalone.unregister_table("limit_use")
@@ -45,7 +47,7 @@ def valid(tool, answer):
     jsonschema.validate(answer, definition(tool)["outputSchema"])
 
 
-def test_the_tool_set_is_the_four_and_describe_data(tools):
+def test_the_tool_set_is_the_six(tools):
     assert set(tools) == set(TOOLS5)
 
 

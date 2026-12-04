@@ -167,6 +167,17 @@ class DrishtiBackend:
         audit.event("describe", backend="drishti", query=a.get("query", ""), table=table, status=code)
         return out if code == 200 else {"tables": [], "more": False, **out}
 
+    def links(self, a=None):
+        """The link map of this token's user: Drishti's own GET {drishti.protocol}/links (per reader: only kinds this user may open),
+        returned as served: the document describe_links shares with the standalone backend's GET /links."""
+        proto = settings().drishti_protocol.strip()
+        if not proto or ".." in proto.split("/") or "?" in proto or "#" in proto:
+            return _err("RGK-182", "drishti.protocol is a path (or address) of the Data Protocol base, without ? or #")
+        path = (proto if proto.startswith("/") else "/" + urllib.parse.urlsplit(proto).path.lstrip("/")).rstrip("/") + "/links"
+        code, out = self._call("GET", path)
+        audit.event("links", backend="drishti", status=code)
+        return out if code == 200 else out if "error" in out else _err(f"DRS-{code}", "no link map")
+
     def check(self, a):
         code, out = self._call("POST", PREFIX + "/check", {"sutra": a["sutra"]})      # the tables are the server's: not sent
         if code != 200:

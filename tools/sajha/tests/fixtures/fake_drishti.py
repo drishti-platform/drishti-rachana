@@ -36,6 +36,7 @@ class FakeDrishti:
     def __init__(self):
         self.requests: list[dict] = []
         self.boards: dict[str, dict] = {}
+        self.token = ""                     # the token of the request being routed (the GenUI tables are per reader too)
         self.redirect_to = ""               # answer every request with a 302 to this URL
         self.link_pattern = ""              # set: every kind of the link map opens at this address template (a host that moved its pages)
         self.plain_errors = False           # answer refusals as {"error": "<text>"}, as a sign-in filter or a proxy does
@@ -69,6 +70,7 @@ class FakeDrishti:
                     return self._send(401, {"error": "Unauthorized"} if fake.plain_errors else SHAPES["errors"]["unauthorised"])
                 if path.startswith(R):
                     return self._send(*fake.rdp(method, path[len(R):] or "/", self.headers))
+                fake.token = (self.headers.get("Authorization") or "")[len("Bearer "):]
                 code, out = fake.route(method, path, body)
                 self._send(code, out)
 
@@ -116,6 +118,16 @@ class FakeDrishti:
             return 200, doc, out
         return 404, {"error": {"code": "rdp.table.unknown", "message": "no such resource"}}, {}
 
+    def for_reader(self, doc):
+        """The tables of this reader: a `ref` of a kind this reader may not open is left off (the schema agrees with the link map)."""
+        doc = copy.deepcopy(doc)
+        if self.token == LIMITED_TOKEN:
+            for t in doc["tables"]:
+                for c in t["columns"]:
+                    if c.get("ref", {}).get("kind") != "trade":
+                        c.pop("ref", None)
+        return doc
+
     # --- the recorded behaviour
     def route(self, method, path, body):
         s = SHAPES
@@ -127,10 +139,10 @@ class FakeDrishti:
                 return 200, s["fragment"]
             return 404, {"error": {"code": "DRS-404", "message": "fragment not found"}}
         if method == "GET" and path == P + "/tables":
-            return 200, s["tables"]
+            return 200, self.for_reader({"tables": s["tables"]["tables"], "more": False})
         if method == "GET" and path.startswith(P + "/tables/"):
             name = path.rsplit("/", 1)[1]
-            hit = [t for t in s["tables"]["tables"] if t["name"] == name]
+            hit = self.for_reader({"tables": [t for t in s["tables"]["tables"] if t["name"] == name]})["tables"]
             return (200, {"tables": hit, "more": False}) if hit else (404, {"error": {"code": "DRS-404", "message": "table not found"}})
         if method == "POST" and path == P + "/check":
             return 200, copy.deepcopy(s["check_ok"] if "USED_USD" in (body or {}).get("sutra", "") else s["check_bad"])

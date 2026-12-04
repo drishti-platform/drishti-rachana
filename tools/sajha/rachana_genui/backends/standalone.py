@@ -7,15 +7,26 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from .. import audit, boards, catalogue, checker, rows
+from .. import audit, boards, catalogue, checker, links, rows
 from ..settings import settings
 
 _TABLES: Dict[str, Dict[str, Any]] = {}
 
 
-def register_table(name: str, columns: list, in_words: str = "", title: str = "", source: Any = None) -> None:
-    """Declare a table's shape for describe_data: columns are {name, type, ...} dicts (names and types, never rows)."""
-    _TABLES[name] = {"name": name, "title": title or name, "in-words": in_words, "columns": [dict(c) for c in columns],
+def register_table(name: str, columns: list, in_words: str = "", title: str = "", source: Any = None, ref: Any = None) -> None:
+    """Declare a table's shape for describe_data: columns are {name, type, ...} dicts (names and types, never rows). A column that
+    holds ids of a kind carries ``ref: {kind, id?}`` (in its dict, or ``ref={"COLUMN": {kind, id?}}`` here): the one fact the data
+    host states and describe_data repeats; the kind is the host's, never the model's. Which kinds open where: links.register_link."""
+    cols = [dict(c) for c in columns]
+    for c in cols:
+        if c.get("ref") is not None:
+            c["ref"] = links.check_ref(c["ref"], cols)
+    for cname, r in (ref or {}).items():
+        col = next((c for c in cols if c["name"] == cname), None)
+        if col is None:
+            raise ValueError(f"table '{name}' has no column '{cname}' for a ref")
+        col["ref"] = links.check_ref(r, cols)
+    _TABLES[name] = {"name": name, "title": title or name, "in-words": in_words, "columns": cols,
                      "source": source if source is not None else {"table": name}}
 
 
@@ -70,6 +81,12 @@ class StandaloneBackend:
             out.append(dict(t))
         audit.event("describe", query=arguments.get("query", ""), table=table, tables=[t["name"] for t in out[:limit]])
         return {"tables": out[:limit], "more": len(out) > limit}
+
+    def links(self, arguments=None):
+        """The link map, the same document the board server serves at GET /links (one function: links.document)."""
+        doc = links.document(settings().public_url)
+        audit.event("links", kinds=sorted(doc["kinds"]))
+        return doc
 
     def check(self, arguments):
         return checker.check(arguments["sutra"], arguments.get("tables") or None)

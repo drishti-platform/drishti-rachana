@@ -1,0 +1,87 @@
+{
+  "name": "describe_links",
+  "implementation": "describe_links.DescribeLinksTool",
+  "description": "Where a record of each kind opens for this user: the link map of the data host (the same document as GET {base}/links of the Data Protocol: `links`, `version`, `base`, `signIn`, `kinds` with an address template and a title each). For HOSTS and debugging, not for composing a Sutra: a generated screen links through the `ref` of a column (describe_data), and the model never writes a kind or an address (check_sutra refuses it, RGK-135). Only kinds this user may open are listed (absent, not forbidden).\nNo inputs.\nExample: {}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {},
+    "examples": [
+      {}
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "links": {
+        "const": 1
+      },
+      "version": {
+        "type": "string"
+      },
+      "base": {
+        "type": "string"
+      },
+      "signIn": {
+        "type": "object",
+        "properties": {
+          "how": {
+            "enum": [
+              "page",
+              "embed"
+            ]
+          }
+        }
+      },
+      "kinds": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "address"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "a template of {base}, {kind} and {id} only"
+            },
+            "title": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

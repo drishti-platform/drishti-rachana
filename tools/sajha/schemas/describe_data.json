@@ -1,13 +1,13 @@
 {
   "name": "describe_data",
   "implementation": "describe_data.DescribeDataTool",
-  "description": "The tables this user may read: name, title, the contract in words, grain, columns with types and units, which columns are masked, a synthetic sample row, and `source` (what publish_ui takes for the table). Names and shapes only: never a row of data.\nReturns {tables: [...], more}; a table the user may not read does not appear (absent, not forbidden).\nInputs: query (words to find tables by), table (one table by name, for its full column list), domain, limit.\nExample: {\"query\": \"limits\"}",
+  "description": "The tables this user may read: name, title, the contract in words, grain, columns with types and units, which columns are masked, a synthetic sample row, and `source` (what publish_ui takes for the table). Names and shapes only: never a row of data.\nReturns {tables: [...], more}; a table the user may not read does not appear (absent, not forbidden).\nInputs: query (words to find tables by), table (one table by name, for its full column list), domain, limit.\nExample: {\"query\": \"limits\"}\nA column that holds ids of a kind carries `ref: {kind, id?}` (the data host's own statement; a column without it is not a link, and you never write a kind or an address yourself).",
   "annotations": {
     "readOnlyHint": true,
     "idempotentHint": true,
     "openWorldHint": false
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "enabled": true,
   "inputSchema": {
     "type": "object",
@@ -100,6 +100,23 @@
                   },
                   "in-words": {
                     "type": "string"
+                  },
+                  "ref": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "description": "the column holds ids of this kind of record; `id` names the sibling column that holds the id when this column is its label. Stated by the data host only; shown on a generated screen as a link by the host, never written in a Sutra",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    }
                   }
                 }
               }
