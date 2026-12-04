@@ -318,6 +318,130 @@ cell's text stands alone.
 level 1.4 `plural` is the reserved name it was (`RCH-2101` "'plural' is reserved for a later version of Rachana", 4.15); `reserved.yaml`
 lists it under `defined` with its level. The words of 2.11.9 item 2 ("1 earlier event not shown") follow the same rule.
 
+#### 2.11.13 Form fields of level 1.4 and the form answer [planned]
+
+**Grammar.** A form's field (a `form` panel's and a table's `form:`, 2.8 item 5) takes six more `type` words at this level, beside
+`text`, `number`, `date`, `enum`, `bool`, `textarea` (a text of several lines), `lookup`, `money`, `datetime` and `entity`:
+
+| `type` | What the reader enters | Its value | Keys it takes beside the common ones |
+|---|---|---|---|
+| `password` | a secret, never shown back | text | `max-length`, `pattern`; no `default`, no `initial` |
+| `checklist` | any number of the `options` (as an `enum`'s), each a check box | a list of the chosen values, in the options' order | `options` (required), `min` and `max` (how many may be chosen) |
+| `radio` | one of the `options`, every one shown | one of the values | `options` (required) |
+| `file` | a file, handed to the host, which keeps it and gives back a **handle** | the handle (text), never the file | `accept` (≤ 16 media types or `.ext` endings) |
+| `code` | text in an editor for a language | text, at most 100,000 characters | `language` (a lower-case name: `yaml`, `json`, `sql`, `python`, `rachana`, …), `max-length` |
+| `hidden` | nothing: carried with the form, never shown | as given by `default` or `initial` | no `required`, `readonly`, `placeholder` or `editable-by` |
+
+**The rules.** A password's value is never written into a view: `FormPanel.values` has it `null`, and an effect may hand it to the host
+only (`host` … `with: { secret: event.password }`); a `set` or a `notify` that reads it is `RCH-2058`. A file is never read by Core: the
+painter hands it to the host with the field's `accept`, the host keeps it and answers a handle, and the handle is the value checked and
+sent (a `required` file field needs one). A checklist's `required` asks for one choice at least; its `min` and `max` count the choices.
+**A hidden field's value is the server's**: a sent form's hidden values are replaced by the values the form was bound with before it is
+checked, so a reader cannot change one. A `code` value is checked as text (`max-length`, `pattern`); its `language` only tells the
+painter's editor how to colour it.
+
+**The form answer.** Every form the host sends to its server (a `form` panel's `submit` or `cancel`, an edited row) gets **one answer
+shape** back, `FormAnswer` (contract 1.5): `{outcome, problems?, effects?, notice?, go?}`. `outcome` is `sent` (the checks passed and the
+effects ran), `refused` (an error among the problems: nothing ran) or `cancelled`; `problems` are the failing checks, each `{field?,
+message, severity}` (`error` or `warn`); `effects` the effects run, in order, as `EffectView`s with the sent values filled in (the state
+writes go into the next bind request; `notify`, `open`, `close` and `host` are the painter's and the host's); `notice` the host's own words
+about what it did (`{text, tone?}`: "Saved"); `go` a route link (2.11.8) the host opens next. Core writes `outcome`, `problems` and
+`effects` (`ScreenWire.submit`); the host adds `notice` and `go`. **The host posts.** The painter hands the values to its host; the host
+sends them to its server with its own sign-in and tokens (a cookie, a CSRF token, a bearer): neither the Sutra nor the painter ever holds
+one.
+
+**Errors.** `RCH-2058` a field that cannot stand: a type word below 1.4 (with the words of 1.3: "type is one of text, number, …"), an
+option on a type that takes none, a `password` with a `default` or an `initial`, a `set` or `notify` that reads a password, `accept`,
+`language` or a checklist's `min`/`max` of the wrong shape, a `hidden` field with a key it does not take.
+
+```yaml
+- id: account
+  kind: form
+  form:
+    fields:
+      - { id: user, label: User, type: hidden }
+      - { id: password, label: New password, type: password, required: true, max-length: 128 }
+      - { id: notify, label: Tell me by, type: checklist, options: [mail, chat, phone], min: 1 }
+      - { id: theme, label: Theme, type: radio, options: [light, dark] }
+      - { id: avatar, label: Picture, type: file, accept: [image/png, .jpg] }
+      - { id: query, label: Query, type: code, language: sql }
+  initial: { user: "$.me.id" }
+  on:
+    submit: [ { host: account.save, with: { user: event.user, password: event.password, theme: event.theme } } ]
+```
+
+#### 2.11.14 Host kinds: a module's own panel kind [planned]
+
+A **host kind** is a panel kind a module of the host brings: a tool surface its own component draws (a pivot workbench, a report viewer, a
+designer, an upload). Core does not draw it and does not bind its data: it checks the panel against the module's **kind manifest**,
+evaluates its options over the screen, and writes them for the painter, which draws the component the host registered for the kind
+(`registerKind(<kind>, definition)`).
+
+**The manifest.** The module hands its manifest to the host's profile (`Profile.Builder.hostKind`); a manifest that cannot stand is
+refused when the profile is built, as a function whose name Core holds is (7.4). A manifest is:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `kind` | `<module>.<name>` | the kind's name, a dotted name (`bi.report`), so it never meets a kind of Core; unique in the host |
+| `label` | text | what an author and a reader call it |
+| `options` | mapping (≤ 24) name → `{type, required?, values?, min?, max?, doc?}` | the panel's own keys: `type` `text`, `integer`, `number`, `boolean` (a literal), `list` (of text), `expression` (Rachana-EL, evaluated over the screen) or `template`; `values` the closed list of a `text`; `min` and `max` bound an `integer` or a `number`. A name is a panel key's form and is none of the common keys (`id`, `kind`, `title`, `span`, `when`, …) |
+| `events` | list (≤ 8) of names | the triggers the component fires; the panel's `on:` may use them, each effect reading the event's values as `event` (as `submit` does, 2.8 item 5) |
+| `alt` | template | the **text alternative**: the words a painter shows where it does not have the component, and that assistive technology reads; a panel may write its own `alt` |
+| `doc` | text | what the kind is for (an editor's help) |
+
+**Grammar.** At level 1.4 a panel whose `kind` is a host kind of the host takes the manifest's options, the common keys of every panel
+(`id`, `title`, `icon`, `span`, `height`, `when`, `requires`, `doc`, …), `alt` and `on:` with the manifest's events. It is a panel of the
+screen: not inside a tab or a group with `each`.
+
+**Compile result.** `PanelView.kind` is the host kind's name; `PanelView.data`: `HostPanel {options, alt, on?}`: `options` name to value in
+written order (a literal as written, an `expression` evaluated, `null` when it fails or is masked, a `template` rendered), `alt` the text
+alternative rendered, `on` trigger to `[EffectView]` (the event's values filled in when it fires). A painter that has the kind draws its
+component with `options`, `on` and the panel's id; one that has not draws `alt` as muted words. A build for a painter of contract 1.4
+refuses a view with a host kind (`RCH-5004`).
+
+**Errors.** `RCH-2021` a kind that neither Core nor the host has (the message names the host's kinds too); `RCH-2008` a host kind in a
+Sutra below 1.4; `RCH-2011` a key that is neither the manifest's nor a panel's; `RCH-2022` a `required` option missing; `RCH-2029` an
+option's value that is not of its type, outside its `values`, `min` or `max`; `RCH-2023` a trigger the manifest does not list, or the
+kind inside a tab or a group with `each`. A generated Sutra may not use a host kind (2.12, `RGK-134`).
+
+```yaml
+# the manifest a BI module hands to its host
+kind: bi.report
+label: BI report
+options:
+  report: { type: text, required: true, doc: "the report's id" }
+  page:   { type: expression }
+  mode:   { type: text, values: [view, present] }
+events: [ page-change ]
+alt: "A BI report"
+---
+# a Sutra that mounts it
+- { id: q3, kind: bi.report, report: q3-sales, page: "args.page", alt: "The Q3 sales report",
+    on: { page-change: [ { set: { state: shown, to: event.page } } ] } }
+```
+
+#### 2.11.15 `requires` answered with a reason [planned]
+
+An action (a header action, a row action, a head tool or a menu entry of `page.tools`) that names a permission with `requires` is, at
+level 1.4, **answered by the host when the view is built**, not left for the painter to ask. The host's answer (`Masker.denied`) is one of
+three: the reader holds it (the action is written as it was, `requires` kept); the reader does not, **with words** (the action is written
+**disabled**: `disabled` holds the words, which the painter shows on it, and `effects` is `[]`, so a press runs nothing); or the reader does
+not and the host gives no words (the action is left out, as a panel with `requires` is). The words are the host's ("Only an administrator
+adds users"), never Core's. A request that presses a disabled or left-out action is refused (`RCH-5001`), whatever the painter drew. A
+panel's own `requires` (2.8 item 8) is unchanged. A Sutra below 1.4 keeps the behaviour of its level: `requires` carried, the painter
+asks the host.
+
+**Compile result.** `ActionView.disabled` (contract 1.5, after `bulk`): the words why the reader may not use it; left out of an action the
+reader may use.
+
+#### 2.11.16 `brand.name` [planned]
+
+`brand.name` in an expression or a template is the **name the host is branded with** (a white-label product name, from the host's
+configuration), text; empty when the host gives none. It is how a page says "Welcome to ${brand.name}" without writing a product's
+name. At level 1.4 `brand` is a name of the context, as `ctl` is (4.3): `brand` alone, or `brand.<other>`, is `RCH-2101` ("brand has
+one field: name"), and a field named `brand` is read as `$.brand` or `@.brand`. Below 1.4 `brand` is a field as before. The host gives
+the name with the request (`Request.withBrand`); it is never in the Sutra, so one Sutra serves every brand.
+
 ### 2.12 Generated Sutras: what a model may write [level 1.4, planned]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's
@@ -327,7 +451,7 @@ shape of 6.1 with its JSON Pointer; every host that accepts generated Sutras giv
 
 | A generated Sutra | Rule | Code |
 |---|---|---|
-| `args:`, `group` (with or without `each`), `prose`, `alert` and `core/page-state`, `icon:` names, the table `search` key, timelines, `row-actions:`, a cell's `sub`, `plural()` | allowed, checked by the compiler as for any Sutra | |
+| `args:`, `group` (with or without `each`), `prose`, `alert` and `core/page-state`, `icon:` names, the table `search` key, timelines, `row-actions:`, a cell's `sub`, `plural()`, the form fields of 2.11.13, `requires` (2.11.15), `brand.name` | allowed, checked by the compiler as for any Sutra | |
 | `image` | allowed with a handle the host offered to the model; any other handle resolves to nothing (2.11.7) | |
 | route links | allowed for routes the host offered to the model; any other is dropped by the host (2.11.8) | |
 | a `page:` block, with any key | refused: the page belongs to the host that shows the answer | `RGK-131` at `/page` |

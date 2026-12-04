@@ -614,7 +614,8 @@ a text that reads as a number is formatted as a number, any other text is shown 
 The text of level 1.4 is in [LEVEL-1.4.md](LEVEL-1.4.md), normative as this text; each of its sections carries its own mark ([planned]
 until built, then [since 1.4]): 2.11.1 `args:`, 2.11.2 `page:`, 2.11.3 `group` with `each`, 2.11.4 `prose`, 2.11.5 `overlays:`, 2.11.6
 whole-page states, 2.11.7 icons and images, 2.11.8 route links, 2.11.9 table search, timeline order and message tables, 2.11.10
-`row-actions:`, 2.11.11 a cell's second line (`sub`), 2.11.12 `plural()`.
+`row-actions:`, 2.11.11 a cell's second line (`sub`), 2.11.12 `plural()`, 2.11.13 the form fields of level 1.4 and the form answer, 2.11.14
+host kinds (a module's kind manifest), 2.11.15 `requires` answered with a reason, 2.11.16 `brand.name`.
 
 ### 2.12 Generated Sutras: what a model may write [level 1.4, planned]
 
@@ -690,6 +691,7 @@ boolean → `true`/`false`; link → its label, else its id; list → `[n]`; obj
 | `ctl.<id>` | the current value of control `id` | empty when not set |
 | `state.<id>` | the current value of state `id` (2.8; level 1.2, read so only in a Sutra that holds state) | empty when not set |
 | `args.<id>` | the value of page argument `id` (2.11.1; level 1.4, read so only in a Sutra that declares `args:`) | empty when not given and without a default |
+| `brand.name` | the name the host is branded with (2.11.16; level 1.4, in every Sutra of that level) | empty when the host gives none |
 | `@<panel>` | what panel `<panel>` emitted: `{event: payload}`; `@parent` the parent panel's | empty until it fires |
 | `$src` | what the panel's own `source:` names | empty |
 | `@acc` | inside `reduce`'s third argument only: the value so far | elsewhere: the events of a panel `acc` |
@@ -2074,7 +2076,7 @@ action, a tab), `Timeline.moreLabel`, `Row.actions` and `Cell.sub`, and the refu
 Appended to 1.4 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry
 `x-since: "1.5"`). It carries what language level 1.4 adds (SPEC 2.11). `contract` is `"1.5"` only when the document has `args`,
 `page`, `overlays` or `pageState`, a panel of kind `group`, `prose`, `image` or `alert` (nested too), an `icon`, a `Timeline.moreLabel`,
-a `Row.actions`, a `Cell.sub` or an effect `open` or `close`; otherwise as for 1.4. A document of a Sutra below level 1.4 never has any of them.
+a `Row.actions`, a `Cell.sub`, an effect `open` or `close`, an `ActionView.disabled` or a host kind; otherwise as for 1.4. A document of a Sutra below level 1.4 never has any of them.
 
 | Addition | Where | What |
 |---|---|---|
@@ -2089,6 +2091,10 @@ a `Row.actions`, a `Cell.sub` or an effect `open` or `close`; otherwise as for 1
 | `EffectView` `open`, `close` | `do` gains two words; `overlay` after `withEvent` | open the named overlay; close it (no `overlay`: the one on top) |
 | `Row.actions` | after `on` | the actions of one row (SPEC 2.11.10): `[ActionView]`, texts and effects evaluated for the row; left out of a row that keeps none |
 | `Cell.sub` | after `masked` | a cell's second line (SPEC 2.11.11), rendered text; left out when empty |
+| `ActionView.disabled` | after `bulk` | the words why the reader may not use the action (SPEC 2.11.15): the host's answer to its `requires`; its `effects` are then `[]`; left out of an action the reader may use |
+| `form` field types | `PanelView.form` | `password`, `checklist`, `radio`, `file`, `code`, `hidden` and the keys `accept`, `language` (SPEC 2.11.13); a `password` value is never in `FormPanel.values` |
+| `FormAnswer` | new; the answer to a sent form, not part of a view | `{outcome, problems?, effects?, notice?, go?}` (SPEC 2.11.13): `outcome` `sent`, `refused` or `cancelled`; `problems` `[{field?, message, severity}]`; `effects` `[EffectView]`; `notice` `{text, tone?}` and `go` (`RouteRef`) the host's |
+| host kinds, `HostPanel` | `PanelView.kind` (a module's dotted name), `PanelView.data` | `{options, alt, on?}` (SPEC 2.11.14): the manifest's options evaluated, the text alternative, the effect lists of its events |
 | `Timeline.moreLabel` | after `more` | the words for the events left out, "N earlier events not shown" (SPEC 2.11.9); written when `more` is above 0 in a document of a level 1.4 Sutra |
 
 **What is not an addition.** `Table.search` and `Grid.search` are fields of 1.0 and 1.1; contract 1.5 only states the rule they
@@ -2096,7 +2102,7 @@ always followed (SPEC 2.11.9 item 1): the producer writes the answer, the painte
 A painter of any contract draws a timeline's events in the order of the document and never sorts them.
 
 A build for a painter that speaks 1.4 (`Request.forPainter("1.4")`) refuses (`RachanaException`, `RCH-5004`) a view with one of the
-four kinds, `overlays`, `pageState` or `Row.actions`, since each is something the reader must see; it leaves out `page` (the body is
+four kinds, a host kind, `overlays`, `pageState`, `Row.actions` or a disabled action, since each is something the reader must see; it leaves out `page` (the body is
 whole without it), `args` (their values are already applied), every `icon`, `moreLabel` (the painter words `more` itself) and `Cell.sub`.
 
 ### Differences found (for N3)
