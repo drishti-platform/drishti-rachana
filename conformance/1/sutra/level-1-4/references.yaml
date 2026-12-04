@@ -1,0 +1,256 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/references
+since: "1.4"
+profile: core
+verified: false
+description: "Reference links (SPEC R-LINK, LEVEL-1.4): a column the data host marks with ref {kind, id?} (PROTOCOL 2, 4.1) reads as the link value at level 1.4, and the reference travels with the value through map, a fragment's column renames and every Core operation that hands a value on, so a cell that shows it is a link with no fragment edit. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    trades:
+      schema:
+        name: trades
+        columns:
+          - { name: TRADE_ID, type: string, ref: { kind: trade } }
+          - { name: CPTY, type: string, ref: { kind: counterparty } }
+          - { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }
+          - { name: DESK, type: string }
+          - { name: MTM, type: number }
+      rows:
+        - { TRADE_ID: T-1, CPTY: C-9, CPTY_NAME: Acme Bank, DESK: FX, MTM: 1200 }
+        - { TRADE_ID: T-2, CPTY: C-4, CPTY_NAME: Bolt Ltd, DESK: Rates, MTM: 800 }
+cases:
+
+  - id: a-ref-column-survives-map-and-a-fragment-rename
+    kind: sutra
+    source: "SPEC R-LINK (reference links, level 1.4)"
+    files: &list
+      trade-list.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: trade-list
+        version: 1
+        doc:
+          summary: Trades, one row each.
+        params:
+          rows:
+            type: table
+            required: true
+            doc: One row per trade
+            columns:
+              trade: { type: text, doc: The trade }
+              who: { type: text, doc: The counterparty }
+              amount: { type: number, doc: The amount }
+        panels:
+          - id: list
+            kind: table
+            rows: arg.rows
+            columns: [ { label: Trade, bind: trade }, { label: Who, bind: "@.who" }, { label: Amount, bind: "@.amount", fmt: amount0 } ]
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - use: trade-list@1
+          with: { rows: { from: "map($.trades, {t: @.TRADE_ID, n: @.CPTY_NAME, m: @.MTM})", columns: { trade: t, who: n, amount: m } } }
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0/text: T-1
+        /panels/0/data/rows/0/cells/0/link/kind: trade
+        /panels/0/data/rows/0/cells/0/link/id: T-1
+        /panels/0/data/rows/0/cells/1/text: Acme Bank
+        /panels/0/data/rows/0/cells/1/link/kind: counterparty
+        /panels/0/data/rows/0/cells/1/link/id: C-9
+        /panels/0/data/rows/1/cells/2: { label: Amount, text: "800" }
+
+  - id: a-fragment-use-renames-the-columns-and-keeps-the-links
+    kind: sutra
+    source: "SPEC R-LINK; decision L-21 (a fragment's column renames)"
+    note: "The fragment is of level 1.2 and writes no link: the Sutra's level decides."
+    files: *list
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - use: trade-list@1
+          with: { rows: { from: $.trades, columns: { trade: TRADE_ID, who: CPTY_NAME, amount: MTM } } }
+    expect:
+      at:
+        /panels/0/data/rows/1/cells/0/link/id: T-2
+        /panels/0/data/rows/1/cells/1/text: Bolt Ltd
+        /panels/0/data/rows/1/cells/1/link/id: C-4
+        /panels/0/data/rows/1/cells/2: { label: Amount, text: "800" }
+
+  - id: an-id-column-and-a-label-column-are-links
+    kind: sutra
+    source: "SPEC R-LINK; PROTOCOL 2 (ref, ref.id)"
+    note: "The label column takes its id from the column ref.id names; a column with no ref stays text."
+    sutra: &direct |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: $.trades
+          columns: [ { label: Trade, bind: "@.TRADE_ID" }, { label: Name, bind: "@.CPTY_NAME" }, { label: Desk, bind: "@.DESK" } ]
+    expect:
+      at:
+        /panels/0/data/rows/1/cells/0/link/kind: trade
+        /panels/0/data/rows/1/cells/0/link/id: T-2
+        /panels/0/data/rows/1/cells/1/text: Bolt Ltd
+        /panels/0/data/rows/1/cells/1/link/kind: counterparty
+        /panels/0/data/rows/1/cells/1/link/id: C-4
+        /panels/0/data/rows/1/cells/2: { label: Desk, text: Rates }
+
+  - id: a-sutra-of-level-1-3-reads-the-same-columns-as-text
+    kind: sutra
+    source: "LEVEL-1.4 (the level decides: no screen below 1.4 changes)"
+    sutra: |
+      rachana: 1.3
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: $.trades
+          columns: [ { label: Trade, bind: "@.TRADE_ID" }, { label: Name, bind: "@.CPTY_NAME" }, { label: Desk, bind: "@.DESK" } ]
+    expect:
+      at:
+        /panels/0/data/rows/1/cells/0: { label: Trade, text: T-2 }
+        /panels/0/data/rows/1/cells/1: { label: Name, text: Bolt Ltd }
+
+  - id: the-reference-survives-sort-take-a-filter-let-and-if
+    kind: sutra
+    source: "SPEC R-LINK (pass-through)"
+    note: "The filter compares the text and the sort orders by the text: a reference is its value to every computation."
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: "take(sort($.trades[?@.TRADE_ID != 'T-0'], @.CPTY_NAME), 1)"
+          columns:
+            - { label: Name, bind: "@.CPTY_NAME" }
+            - { label: Let, bind: "let(x = @.TRADE_ID, x)" }
+            - { label: If, bind: "if(@.MTM > 1000, @.CPTY, @.DESK)" }
+            - { label: Pick, bind: "$.trades[?@.TRADE_ID == 'T-2'][0].TRADE_ID" }
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0/text: Acme Bank
+        /panels/0/data/rows/0/cells/0/link/id: C-9
+        /panels/0/data/rows/0/cells/1/link/id: T-1
+        /panels/0/data/rows/0/cells/2/link/kind: counterparty
+        /panels/0/data/rows/0/cells/2/link/id: C-9
+        /panels/0/data/rows/0/cells/3/text: T-2
+        /panels/0/data/rows/0/cells/3/link/id: T-2
+
+  - id: a-group-label-keeps-the-reference-of-its-key
+    kind: sutra
+    source: "SPEC R-LINK (group)"
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: "group($.trades, @.CPTY, sum(@.MTM))"
+          columns: [ { label: Cpty, bind: "@.label" }, { label: MTM, bind: "@.value", fmt: amount0 } ]
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0/text: C-4
+        /panels/0/data/rows/0/cells/0/link/kind: counterparty
+        /panels/0/data/rows/0/cells/0/link/id: C-4
+        /panels/0/data/rows/0/cells/1: { label: MTM, text: "800" }
+
+  - id: a-value-computed-from-a-reference-is-text
+    kind: sutra
+    source: "SPEC R-LINK (everywhere else it is its text)"
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - id: t
+          kind: table
+          rows: $.trades
+          columns: [ { label: Tag, bind: "concat('#', @.TRADE_ID)" }, { label: Lower, bind: "lower(@.CPTY)" } ]
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0: { label: Tag, text: "#T-1" }
+        /panels/0/data/rows/0/cells/1: { label: Lower, text: c-9 }
+
+  - id: a-ref-with-no-kind-and-an-empty-cell-are-text
+    kind: sutra
+    source: "PROTOCOL 2 (ref.kind is required); SPEC R-LINK"
+    given:
+      tables:
+        trades:
+          schema:
+            name: trades
+            columns:
+              - { name: TRADE_ID, type: string, ref: { kind: trade } }
+              - { name: CPTY, type: string, ref: { id: TRADE_ID } }
+          rows:
+            - { TRADE_ID: null, CPTY: C-9 }
+            - { TRADE_ID: T-2, CPTY: C-4 }
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - { id: t, kind: table, rows: $.trades, columns: [ { label: Trade, bind: "@.TRADE_ID" }, { label: Cpty, bind: "@.CPTY" } ] }
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0: { label: Trade }
+        /panels/0/data/rows/0/cells/1: { label: Cpty, text: C-9 }
+        /panels/0/data/rows/1/cells/0/link/id: T-2
+        /panels/0/data/rows/1/cells/1: { label: Cpty, text: C-4 }
+
+  - id: a-masked-cell-or-a-masked-id-has-no-link
+    kind: sutra
+    source: "SPEC R-LINK; PROTOCOL 3.2 (a masked cell has no link)"
+    note: "A masked column, a masked cell, and a label whose id column is masked: each is the mask or its own text, never a link that would tell the id."
+    given:
+      tables:
+        trades:
+          schema:
+            name: trades
+            columns:
+              - { name: TRADE_ID, type: string, ref: { kind: trade } }
+              - { name: CPTY, type: string, masked: true, ref: { kind: counterparty } }
+              - { name: CPTY_NAME, type: string, ref: { kind: counterparty, id: CPTY } }
+          rows:
+            - { TRADE_ID: { $masked: true }, CPTY: C-9, CPTY_NAME: Acme Bank }
+    sutra: |
+      rachana: 1.4
+      sutra: refs
+      version: 1
+      data:
+        trades: { table: trades }
+      panels:
+        - { id: t, kind: table, rows: $.trades, columns: [ { label: Trade, bind: "@.TRADE_ID" }, { label: Cpty, bind: "@.CPTY" }, { label: Name, bind: "@.CPTY_NAME" } ] }
+    expect:
+      at:
+        /panels/0/data/rows/0/cells/0: { label: Trade, text: "•••" }
+        /panels/0/data/rows/0/cells/1: { label: Cpty, text: "•••" }
+        /panels/0/data/rows/0/cells/2: { label: Name, text: Acme Bank }

@@ -192,7 +192,7 @@ public final class Binder {
 
     /** A formatted, toned cell for {@code value}; links become navigable. */
     public Cell cell(String label, Object value, String fmt, String tone, boolean emphasis, String path) {
-        Object v = Values.simplify(value);
+        Object v = Values.placed(value);
         if (v instanceof Link l) {
             return new Cell(label, l.display(), null, linkView(l), emphasis, path);
         }

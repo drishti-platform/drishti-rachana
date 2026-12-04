@@ -150,7 +150,7 @@ final class ChartBinder {
 
     /** The entity a value names: a link, or an id a pack recognises; null otherwise. */
     private LinkView linkOf(Object value) {
-        Object v = Values.simplify(value);
+        Object v = Values.placed(value);
         if (v instanceof Link l) {
             return binder.linkView(l);
         }

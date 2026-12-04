@@ -77,13 +77,16 @@ final class GroupForm {
         } else if (field != null) {
             columns.add(new ArrayList<>(arr.size()));
         }
+        Map<String, Reference> refs = new LinkedHashMap<>();             // SPEC R-LINK: a key that is a reference keeps it on its group's label
         for (int i = 0; i < arr.size(); i++) {
             Node e = arr.get(i);
             String k;
+            Object kv;
             if (keyPath != null) {
-                k = e.at(keyPath).asText();
+                kv = e.at(keyPath);
+                k = ((Node) kv).asText();
             } else {
-                Object kv = Closure.each(keyExpr, c, e, i);
+                kv = Closure.each(keyExpr, c, e, i);
                 if (Values.masked(kv)) {
                     return Values.mask();                            // a grouping by a hidden value would tell it
                 }
@@ -91,6 +94,9 @@ final class GroupForm {
             }
             if (k != null && !k.isBlank()) {
                 k = "month".equals(by) && k.length() >= 7 ? k.substring(0, 7) : "year".equals(by) && k.length() >= 4 ? k.substring(0, 4) : k;
+            }
+            if (!"month".equals(by) && !"year".equals(by) && kv instanceof Reference r && k != null) {
+                refs.putIfAbsent(k, r);
             }
             keys.add(k);
             if (call != null) {
@@ -107,7 +113,8 @@ final class GroupForm {
         List<Node> out = new ArrayList<>(groups.size());
         for (FunctionProvider.Group g : groups) {
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("label", g.key());
+            Reference r = refs.get(g.key());
+            row.put("label", r == null ? g.key() : Reference.of(g.key(), r.refKind(), r.refId()));
             Object value = g.value();
             row.put("value", call == null && Values.masked(value) ? null : value);   // the quoted form: a masked group has no value
             row.put("count", g.count());

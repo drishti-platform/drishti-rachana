@@ -107,7 +107,7 @@ public final class PivotBinder {
             for (int k = 0; k < exprs.size(); k++) {
                 Object v;
                 try {
-                    v = Values.simplify(exprs.get(k).eval(rc));
+                    v = Values.placed(exprs.get(k).eval(rc));
                 } catch (RuntimeException e) {
                     v = null;                              // a row that cannot answer a field has no value for it
                 }

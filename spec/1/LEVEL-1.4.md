@@ -570,6 +570,33 @@ Below level 1.4 `string` and `join` are reserved names, as `plural` is (`RCH-210
 `reserved.yaml` lists them under `defined`); an author's own `let` or function of that name wins, as for every Core name. The Java and the JavaScript
 runtimes give the same text for the same input (conformance `sutra/level-1-4/functions`).
 
+#### 2.11.20 Reference links: a column the data host marks [since 1.4]
+
+A data host says which kind of record a column's values name, in its table schema: `ref: { kind, id? }` on the column (PROTOCOL 2;
+`id` names the sibling column that holds the id when this column is the label, `CPTY_NAME` with `id: CPTY`). The kind is the host's
+alone: a Sutra, a fragment and a model never write it, and a Sutra never writes an address (the host's link map, PROTOCOL 4.1, turns a
+kind and an id into one, outside the view).
+
+1. **The rows reader.** In a Sutra of level 1.4 or later, a cell of a `table` entry's column with `ref` reads as the link value of R-LINK,
+   `link(id, kind, label)`: the id is the cell's text, or the text of the column `ref.id` names; the label is the cell's text when it is not
+   the id. A cell that is empty or masked, one whose id is empty or masked (a masked id column), and a column with no `kind` read as they
+   did: no link. Rows written in the Sutra (`rows:`, `record:`) and the host's record carry no schema and no reference.
+2. **The reference travels with the value**, as a mask does: through `@.col`, a record or list literal, `map`, `sort`, `take`, `drop`,
+   `unique`, a `[?…]` filter, `first`, `last`, `let`, `if`, `??`, `coalesce`, a fragment's column renames (`rows: {from, columns}`,
+   decision L-21) and the `label` of `group(list, key, …)` when the key is a reference (not cut by `month` or `year`). Everywhere a value
+   is **computed** it is its text or number and nothing else: a comparison, a sort or grouping key, arithmetic, a concatenation, a text
+   function, a format, an event payload, a state value and a filter sent to the host. So `concat('#', @.TRADE_ID)` is text.
+3. **The binder** places it as it places a link value (R-LINK): every cell it makes (a table, ladder, `kv` or strip cell, a metric's
+   value), a scatter point's label and a pivot head whose value is a reference get `LinkView {kind, id, mnemonic?}`, with no `link: true`
+   and no fragment edit. A fragment of a lower level used by a
+   Sutra of 1.4 draws the links too: the Sutra's level decides, not the fragment's. The cell's text is the value's own text; a link cell
+   takes no format, as a link value's never did.
+4. **Below level 1.4** a `ref` is read and ignored: the cells are their plain values and every view of a Sutra of 1.2 or 1.3 is byte for
+   byte what it was. Conformance `sutra/level-1-4/references`.
+
+`LinkView.from` (the name of the data entry a reference was read from, for a board that reads more than one data host) is reserved in
+contract 1.5: written by nothing yet, and a painter ignores it.
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's

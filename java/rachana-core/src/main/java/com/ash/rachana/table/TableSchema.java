@@ -31,14 +31,35 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
     public static final Set<String> TYPES = Ordered.set("string", "integer", "decimal", "number", "boolean", "date", "timestamp", "time", "list", "object");
 
     /**
-     * One column: {@code name}, {@code type}, whether it may be null, whether it is masked for this reader, and (when masked) the host's
-     * reason word for every cell of it, or null.
+     * One column: {@code name}, {@code type}, whether it may be null, whether it is masked for this reader, (when masked) the host's
+     * reason word for every cell of it, or null, and the kind of record its values name ({@code ref}, PROTOCOL 2 and 4.1), or null.
      */
-    public record Column(String name, String type, boolean nullable, boolean masked, String maskReason) {
+    public record Column(String name, String type, boolean nullable, boolean masked, String maskReason, Ref ref) {
 
         /** A column with no reason given for its mask. */
         public Column(String name, String type, boolean nullable, boolean masked) {
-            this(name, type, nullable, masked, null);
+            this(name, type, nullable, masked, null, null);
+        }
+
+        /** A column that names no kind of record. */
+        public Column(String name, String type, boolean nullable, boolean masked, String maskReason) {
+            this(name, type, nullable, masked, maskReason, null);
+        }
+    }
+
+    /**
+     * A column's {@code ref} (PROTOCOL 2, 4.1): its values name records of {@code kind}; with {@code id}, the sibling column that holds
+     * the id when this column is the label.
+     *
+     * @param kind the kind of record
+     * @param id the sibling id column, or null: the column itself holds the id
+     */
+    public record Ref(String kind, String id) {
+
+        /** The {@code ref} of a column document, or null when it has none or none that reads ({@code kind} is required). */
+        static Ref of(Object json) {
+            return json instanceof Map<?, ?> m && m.get("kind") instanceof String k && !k.isBlank()
+                    ? new Ref(k, m.get("id") instanceof String i && !i.isBlank() ? i : null) : null;
         }
     }
 
@@ -57,7 +78,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
             for (Object o : l) {
                 if (o instanceof Map<?, ?> c && c.get("name") instanceof String n) {
                     cols.add(new Column(n, c.get("type") instanceof String t ? t : "string", !Boolean.FALSE.equals(c.get("nullable")),
-                            Boolean.TRUE.equals(c.get("masked")), c.get("maskReason") instanceof String r ? r : null));
+                            Boolean.TRUE.equals(c.get("masked")), c.get("maskReason") instanceof String r ? r : null, Ref.of(c.get("ref"))));
                 }
             }
         }
@@ -101,11 +122,31 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
 
     /** A row in its JSON form decoded for Rachana-EL (see the class comment); fields the schema does not name are kept as given. */
     public Map<String, Object> decode(Map<String, Object> row) {
+        return decode(row, false);
+    }
+
+    /**
+     * A row decoded for Rachana-EL; with {@code refs} (a Sutra of language level 1.4 or later, SPEC R-LINK), a cell of a column with a
+     * {@code ref} is a reference ({@link com.ash.rachana.el.Reference}): its value carrying the kind and the id it names, the id from the
+     * cell itself or from the column {@code ref.id} names. A masked cell, an empty one, or one whose id is masked or empty stays plain.
+     */
+    public Map<String, Object> decode(Map<String, Object> row, boolean refs) {
         Map<String, Object> out = new LinkedHashMap<>();
         row.forEach((k, v) -> {
             Column c = column(k);
             out.put(k, c != null && c.masked() ? Node.masked(c.maskReason()) : decode(c == null ? null : c.type(), v));
         });
+        if (refs) {
+            for (Column c : columns) {
+                if (c.ref() != null && !c.masked() && out.containsKey(c.name())) {
+                    Object v = out.get(c.name());
+                    Object id = c.ref().id() == null ? v : out.get(c.ref().id());
+                    Column idCol = c.ref().id() == null ? null : column(c.ref().id());
+                    boolean hidden = idCol != null && idCol.masked() || com.ash.rachana.el.Values.masked(id);
+                    out.put(c.name(), hidden ? v : com.ash.rachana.el.Reference.of(v, c.ref().kind(), com.ash.rachana.el.Values.isNull(id) ? null : com.ash.rachana.el.Values.text(id)));
+                }
+            }
+        }
         return out;
     }
 

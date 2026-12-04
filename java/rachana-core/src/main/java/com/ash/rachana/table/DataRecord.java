@@ -49,13 +49,26 @@ public final class DataRecord {
             h.fields().forEach(out::put);
         }
         for (DataEntry e : sutra.data()) {
-            out.put(e.name(), value(e, read == null ? null : read.get(e.name()), el, ctx));
+            out.put(e.name(), value(e, read == null ? null : read.get(e.name()), el, ctx, refs(sutra)));
         }
         return Node.of(out);
     }
 
-    /** One entry's value. */
+    /** Whether the rows of {@code sutra} carry the host's references (SPEC R-LINK): a Sutra of language level 1.4 or later. */
+    static boolean refs(Sutra sutra) {
+        return sutra.level() != null && com.ash.rachana.parse.SutraBlocks.atLeast(sutra.level(), "1.4");
+    }
+
+    /** One entry's value, its cells without references (a Sutra below level 1.4). */
     public static Object value(DataEntry e, Rows rows, ElCompiler el, EvalContext ctx) {
+        return value(e, rows, el, ctx, false);
+    }
+
+    /**
+     * One entry's value; with {@code refs}, a cell of a column the schema marks with {@code ref} is a reference
+     * ({@link TableSchema#decode(Map, boolean)}).
+     */
+    public static Object value(DataEntry e, Rows rows, ElCompiler el, EvalContext ctx, boolean refs) {
         List<Object> list = new ArrayList<>();
         switch (e.form()) {
             case ROWS -> list.addAll(e.rows());
@@ -64,7 +77,7 @@ public final class DataRecord {
                 if (rows != null) {
                     TableSchema s = rows.schema() == null ? TableSchema.untyped(e.table(), e.key()) : rows.schema();
                     for (Map<String, Object> r : rows.rows()) {
-                        list.add(s.decode(r));
+                        list.add(s.decode(r, refs));
                     }
                 }
             }

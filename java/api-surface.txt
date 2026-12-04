@@ -398,6 +398,7 @@
 [experimental] class public final class com.ash.rachana.el.Functions
 [experimental] class public final class com.ash.rachana.el.MeasureFunctions
 [experimental] class public final class com.ash.rachana.el.Printer
+[experimental] class public final class com.ash.rachana.el.Reference
 [experimental] class public final class com.ash.rachana.el.SafeRegex
 [experimental] class public final class com.ash.rachana.el.StateTypes
 [experimental] class public final class com.ash.rachana.el.Values
@@ -724,6 +725,7 @@
 [experimental] class public static final record com.ash.rachana.table.LiveTableSpec$Column
 [experimental] class public static final record com.ash.rachana.table.LiveTableSpec$Retention
 [experimental] class public static final record com.ash.rachana.table.TableSchema$Column
+[experimental] class public static final record com.ash.rachana.table.TableSchema$Ref
 [experimental] class public static final record com.ash.rachana.tools.LibraryGates$Example
 [experimental] class public static final record com.ash.rachana.tools.LibraryGates$Result
 [experimental] class public static final record com.ash.rachana.tools.LibraryTool$Contract
@@ -2374,6 +2376,20 @@
 [experimental] com.ash.rachana.el.MeasureFunctions$Def :: public java.util.List<java.lang.String> com.ash.rachana.el.MeasureFunctions$Def.params()
 [experimental] com.ash.rachana.el.Printer :: public static java.lang.String com.ash.rachana.el.Printer.print(com.ash.rachana.el.Expr)
 [experimental] com.ash.rachana.el.Printer :: public static java.lang.String com.ash.rachana.el.Printer.print(com.ash.rachana.el.Expr,java.lang.String)
+[experimental] com.ash.rachana.el.Reference :: public boolean com.ash.rachana.el.Reference.asBoolean()
+[experimental] com.ash.rachana.el.Reference :: public boolean com.ash.rachana.el.Reference.equals(java.lang.Object)
+[experimental] com.ash.rachana.el.Reference :: public com.ash.rachana.api.Node$Kind com.ash.rachana.el.Reference.kind()
+[experimental] com.ash.rachana.el.Reference :: public com.ash.rachana.el.Link com.ash.rachana.el.Reference.link()
+[experimental] com.ash.rachana.el.Reference :: public double com.ash.rachana.el.Reference.asDouble()
+[experimental] com.ash.rachana.el.Reference :: public int com.ash.rachana.el.Reference.hashCode()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.Object com.ash.rachana.el.Reference.unwrap()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.Object com.ash.rachana.el.Reference.value()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.String com.ash.rachana.el.Reference.asText()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.String com.ash.rachana.el.Reference.refId()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.String com.ash.rachana.el.Reference.refKind()
+[experimental] com.ash.rachana.el.Reference :: public java.lang.String com.ash.rachana.el.Reference.toString()
+[experimental] com.ash.rachana.el.Reference :: public static com.ash.rachana.el.Link com.ash.rachana.el.Reference.linkOf(java.lang.Object)
+[experimental] com.ash.rachana.el.Reference :: public static java.lang.Object com.ash.rachana.el.Reference.of(java.lang.Object,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.el.SafeRegex :: public boolean com.ash.rachana.el.SafeRegex.find(java.lang.CharSequence)
 [experimental] com.ash.rachana.el.SafeRegex :: public boolean com.ash.rachana.el.SafeRegex.matches(java.lang.CharSequence)
 [experimental] com.ash.rachana.el.SafeRegex :: public int com.ash.rachana.el.SafeRegex.groups()
@@ -2399,6 +2415,7 @@
 [experimental] com.ash.rachana.el.Values :: public static com.ash.rachana.api.Node com.ash.rachana.el.Values.mask()
 [experimental] com.ash.rachana.el.Values :: public static double com.ash.rachana.el.Values.number(java.lang.Object)
 [experimental] com.ash.rachana.el.Values :: public static java.lang.Number com.ash.rachana.el.Values.normalise(double)
+[experimental] com.ash.rachana.el.Values :: public static java.lang.Object com.ash.rachana.el.Values.placed(java.lang.Object)
 [experimental] com.ash.rachana.el.Values :: public static java.lang.Object com.ash.rachana.el.Values.simplify(java.lang.Object)
 [experimental] com.ash.rachana.el.Values :: public static java.lang.String com.ash.rachana.el.Values.text(java.lang.Object)
 [experimental] com.ash.rachana.el.check.Checker :: public static boolean com.ash.rachana.el.check.Checker.isoDate(java.lang.String)
@@ -4106,6 +4123,7 @@
 [experimental] com.ash.rachana.table.DataPlan :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.DataPlan.plan(com.ash.rachana.model.Sutra,java.util.Map<java.lang.String, com.ash.rachana.table.TableSchema>,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext,java.lang.String)
 [experimental] com.ash.rachana.table.DataRecord :: public static com.ash.rachana.api.Node com.ash.rachana.table.DataRecord.record(com.ash.rachana.model.Sutra,java.lang.Object,java.util.Map<java.lang.String, com.ash.rachana.table.DataRecord$Rows>,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext)
 [experimental] com.ash.rachana.table.DataRecord :: public static java.lang.Object com.ash.rachana.table.DataRecord.value(com.ash.rachana.model.DataEntry,com.ash.rachana.table.DataRecord$Rows,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext)
+[experimental] com.ash.rachana.table.DataRecord :: public static java.lang.Object com.ash.rachana.table.DataRecord.value(com.ash.rachana.model.DataEntry,com.ash.rachana.table.DataRecord$Rows,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext,boolean)
 [experimental] com.ash.rachana.table.DataRecord$Rows :: public com.ash.rachana.table.DataRecord$Rows(com.ash.rachana.table.TableSchema,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.table.DataRecord$Rows :: public com.ash.rachana.table.TableSchema com.ash.rachana.table.DataRecord$Rows.schema()
 [experimental] com.ash.rachana.table.DataRecord$Rows :: public final boolean com.ash.rachana.table.DataRecord$Rows.equals(java.lang.Object)
@@ -4231,6 +4249,7 @@
 [experimental] com.ash.rachana.table.TableSchema :: public java.util.List<java.lang.String> com.ash.rachana.table.TableSchema.key()
 [experimental] com.ash.rachana.table.TableSchema :: public java.util.List<java.lang.String> com.ash.rachana.table.TableSchema.names()
 [experimental] com.ash.rachana.table.TableSchema :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.TableSchema.decode(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.table.TableSchema :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.TableSchema.decode(java.util.Map<java.lang.String, java.lang.Object>,boolean)
 [experimental] com.ash.rachana.table.TableSchema :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.TableSchema.doc()
 [experimental] com.ash.rachana.table.TableSchema :: public java.util.Set<java.lang.String> com.ash.rachana.table.TableSchema.can()
 [experimental] com.ash.rachana.table.TableSchema :: public static com.ash.rachana.table.TableSchema com.ash.rachana.table.TableSchema.of(java.lang.Object)
@@ -4241,12 +4260,20 @@
 [experimental] com.ash.rachana.table.TableSchema$Column :: public boolean com.ash.rachana.table.TableSchema$Column.nullable()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public com.ash.rachana.table.TableSchema$Column(java.lang.String,java.lang.String,boolean,boolean)
 [experimental] com.ash.rachana.table.TableSchema$Column :: public com.ash.rachana.table.TableSchema$Column(java.lang.String,java.lang.String,boolean,boolean,java.lang.String)
+[experimental] com.ash.rachana.table.TableSchema$Column :: public com.ash.rachana.table.TableSchema$Column(java.lang.String,java.lang.String,boolean,boolean,java.lang.String,com.ash.rachana.table.TableSchema$Ref)
+[experimental] com.ash.rachana.table.TableSchema$Column :: public com.ash.rachana.table.TableSchema$Ref com.ash.rachana.table.TableSchema$Column.ref()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public final boolean com.ash.rachana.table.TableSchema$Column.equals(java.lang.Object)
 [experimental] com.ash.rachana.table.TableSchema$Column :: public final int com.ash.rachana.table.TableSchema$Column.hashCode()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public final java.lang.String com.ash.rachana.table.TableSchema$Column.toString()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public java.lang.String com.ash.rachana.table.TableSchema$Column.maskReason()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public java.lang.String com.ash.rachana.table.TableSchema$Column.name()
 [experimental] com.ash.rachana.table.TableSchema$Column :: public java.lang.String com.ash.rachana.table.TableSchema$Column.type()
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public com.ash.rachana.table.TableSchema$Ref(java.lang.String,java.lang.String)
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public final boolean com.ash.rachana.table.TableSchema$Ref.equals(java.lang.Object)
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public final int com.ash.rachana.table.TableSchema$Ref.hashCode()
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public final java.lang.String com.ash.rachana.table.TableSchema$Ref.toString()
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public java.lang.String com.ash.rachana.table.TableSchema$Ref.id()
+[experimental] com.ash.rachana.table.TableSchema$Ref :: public java.lang.String com.ash.rachana.table.TableSchema$Ref.kind()
 [experimental] com.ash.rachana.tools.Ed25519 :: public boolean com.ash.rachana.tools.Ed25519.verify(java.lang.String,byte[],byte[])
 [experimental] com.ash.rachana.tools.Ed25519 :: public static final com.ash.rachana.tools.Ed25519 com.ash.rachana.tools.Ed25519.VERIFIER
 [experimental] com.ash.rachana.tools.Ed25519 :: public static java.lang.String com.ash.rachana.tools.Ed25519.sign(java.lang.String,byte[])
