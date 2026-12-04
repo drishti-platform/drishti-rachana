@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/authoring
+since: "1.4"
+profile: core
+verified: false
+description: "Fragment authoring at level 1.4 (SPEC 2.11.18 items 1 to 5): arg.<name> with hyphens names the parameter; an enum parameter read as arg.x; rows through if(...) and let(...) keep the caller's column mapping; a fragment used twice is named; labels and tones written as templates. Synthetic data only."
+given:
+  record:
+    vs: [ { variant-id: v1, af: 0.2, depth: 30, kind: snv }, { variant-id: v2, af: 0.6, depth: 12, kind: indel } ]
+    desk: { unit: USD, gap: -3 }
+cases:
+
+  - id: a-hyphenated-parameter-and-an-enum-read-as-arg
+    kind: sutra
+    source: "SPEC 2.11.18 items 1 and 2"
+    files:
+      variants.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: variants
+        version: 1
+        doc:
+          summary: Variants under an allele frequency.
+        params:
+          rows: { type: table, required: true, doc: The variants, columns: { variant-id: { type: text, doc: The id }, af: { type: number, doc: The frequency }, kind: { type: text, doc: The kind } } }
+          max-af: { type: number, optional: true, default: 1, doc: The highest frequency shown }
+          pick: { type: enum, options: [ snv, indel ], default: snv, doc: The kind shown }
+        panels:
+          - { id: list, kind: table, rows: "arg.rows[?@.af < arg.max-af && @.kind == arg.pick]", columns: [ { label: Id, bind: "@['variant-id']" }, { label: AF, bind: "@.af" } ] }
+    sutra: |
+      rachana: 1.4
+      sutra: variants-page
+      version: 1
+      title: { id: "'Variants'" }
+      panels:
+        - { use: variants@1, with: { rows: "$.vs", max-af: 0.5, pick: snv } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "Variants", "with": null}, "strip": [], "panels": [{"id": "list", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Id", "AF"], "numeric": [false, false], "rows": [{"cells": [{"label": "Id", "text": "v1"}, {"label": "AF", "text": "0.2"}], "highlight": false, "path": "$.vs[0]"}], "search": true}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: rows-through-if-and-let-keep-the-mapping
+    kind: sutra
+    source: "SPEC 2.11.18 item 3"
+    files:
+      depths.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: depths
+        version: 1
+        doc:
+          summary: Depths shown three ways.
+        params:
+          rows: { type: table, required: true, doc: The rows, columns: { cov: { type: number, doc: The depth }, kind: { type: text, doc: The kind } } }
+          all: { type: boolean, optional: true, default: false, doc: Every row or only the deep ones }
+        panels:
+          - { id: picked, kind: table, rows: "if(arg.all, arg.rows, arg.rows[?@.cov > 20])", columns: [ { label: Depth, bind: "@.cov" } ] }
+          - { id: none, kind: table, rows: "if(arg.all, [], arg.rows)", columns: [ { label: Depth, bind: "@.cov" } ] }
+          - { id: sorted, kind: table, rows: "let(r = arg.rows, sort(r, @.cov))", columns: [ { label: Depth, bind: "@.cov" } ] }
+          - { id: by-kind, kind: table, rows: "group(let(r = arg.rows, sort(r, @.cov)), @.kind, sum(@.cov))", columns: [ { label: Kind, bind: "@.key" } ] }
+    sutra: |
+      rachana: 1.4
+      sutra: depths-page
+      version: 1
+      title: { id: "'Depths'" }
+      panels:
+        - { use: depths@1, with: { rows: { from: "$.vs", columns: { cov: depth } } } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "Depths", "with": null}, "strip": [], "panels": [{"id": "picked", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Depth"], "numeric": [false], "rows": [{"cells": [{"label": "Depth", "text": "30"}], "highlight": false, "path": "$.vs[0]"}], "search": true}, "empty": false}, {"id": "none", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Depth"], "numeric": [false], "rows": [{"cells": [{"label": "Depth", "text": "30"}], "highlight": false, "path": "$.vs[0]"}, {"cells": [{"label": "Depth", "text": "12"}], "highlight": false, "path": "$.vs[1]"}], "search": true}, "empty": false}, {"id": "sorted", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Depth"], "numeric": [false], "rows": [{"cells": [{"label": "Depth", "text": "30"}], "highlight": false, "path": "$.vs[0]"}, {"cells": [{"label": "Depth", "text": "12"}], "highlight": false, "path": "$.vs[1]"}], "search": true}, "empty": false}, {"id": "by-kind", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Kind"], "numeric": [false], "rows": [{"cells": [{"label": "Kind"}], "highlight": false, "path": "$.vs[0]"}, {"cells": [{"label": "Kind"}], "highlight": false, "path": "$.vs[1]"}], "search": true}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: a-fragment-used-twice-is-named
+    kind: sutra
+    source: "SPEC 2.11.18 item 4"
+    files:
+      note.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: note
+        version: 1
+        doc:
+          summary: One short note.
+        params:
+          text: { type: text, required: true, doc: The words }
+        panels:
+          - { id: body, kind: markdown, text: arg.text }
+    sutra: |
+      rachana: 1.4
+      sutra: notes
+      version: 1
+      title: { id: "'Notes'" }
+      panels:
+        - { use: note@1, with: { text: First } }
+        - { use: note@1, with: { text: Second } }
+        - { use: note@1, with: { text: Third } }
+    expect:
+      at:
+        /panels/0/id: body
+        /panels/1/id: note-2-body
+        /panels/2/id: note-3-body
+
+  - id: labels-and-tones-as-templates
+    kind: sutra
+    source: "SPEC 2.11.18 item 5"
+    files:
+      exposure.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: exposure
+        version: 1
+        doc:
+          summary: Exposure in a unit.
+        params:
+          rows: { type: table, required: true, doc: The rows, columns: { af: { type: number, doc: The amount } } }
+          unit: { type: text, optional: true, default: USD, doc: The unit }
+        panels:
+          - { id: amounts, kind: table, rows: arg.rows, columns: [ { label: "${arg.unit} exposure", bind: "@.af", tone: "${if(@.af > 0.5, 'bad', 'ok')}" } ] }
+    sutra: |
+      rachana: 1.4
+      sutra: exposure-page
+      version: 1
+      title: { id: "'Exposure'" }
+      panels:
+        - { use: exposure@1, with: { rows: "$.vs", unit: EUR } }
+        - { id: gap, kind: status, fields: [ { label: "Gap in ${$.desk.unit}", bind: "$.desk.gap", tone: "${if($.desk.gap < 0, 'bad', 'ok')}" } ] }
+        - { id: fig, kind: metric, label: "${$.desk.unit} gap", value: "$.desk.gap", tone: "${if($.desk.gap < 0, 'warn', 'ok')}" }
+    expect: {"viewModel": {"title": {"pill": null, "id": "Exposure", "with": null}, "strip": [], "panels": [{"id": "amounts", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["EUR exposure"], "numeric": [false], "rows": [{"cells": [{"label": "EUR exposure", "text": "0.2", "tone": "ok"}], "highlight": false, "path": "$.vs[0]"}, {"cells": [{"label": "EUR exposure", "text": "0.6", "tone": "bad"}], "highlight": false, "path": "$.vs[1]"}], "search": true}, "empty": false}, {"id": "gap", "kind": "status", "area": "main", "inferred": false, "data": {"fields": [{"label": "Gap in USD", "text": "-3", "tone": "bad", "path": "$.desk.gap"}]}, "empty": false}, {"id": "fig", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"label": "USD gap", "text": "-3", "tone": "warn", "emphasis": true, "path": "$.desk.gap"}, "delta": null, "unit": null, "caption": null}, "empty": false}], "keys": [], "contract": "1.0"}}

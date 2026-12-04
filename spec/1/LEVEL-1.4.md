@@ -467,6 +467,68 @@ the name with the request (`Request.withBrand`); it is never in the Sutra, so on
    one of the icon names; any other words give no icon (the painter draws none, the label stays). A literal name is still checked when
    the Sutra loads (`RCH-2135`); a fragment's `icon` parameter is a literal and is checked so after the use is expanded.
 
+#### 2.11.18 Fragment authoring at level 1.4: names, rows, templates, formats, discovery [since 1.4]
+
+What the first domain libraries asked of the language. Items 1 to 6 hold in a typed fragment of level 1.4 (or, for 5 and 6, a Sutra of
+1.4); a fragment or a Sutra of 1.2 or 1.3 keeps the rule of its level, and the same text gives the same ViewModel, byte for byte.
+
+1. **`arg.<name>` with hyphens names the parameter.** `arg.max-af`, written with no space, is parameter `max-af` (the longest declared
+   name the text starts with, as it is substituted), never `arg.max` minus a column `af`: its later parts are not read as bare column
+   names (`RCH-2121`). A field name in an expression has no hyphen (`@.variant-id` is `@.variant` minus `id`, at every level), so
+   a column whose name has one is written `@['variant-id']`, and the caller's mapping reaches it as it reaches `@.<column>`; in a typed
+   fragment of 1.4, `@.variant-id` written with no spaces where `variant-id` is a column of the row's table is `RCH-2121` with that
+   fix. Below 1.4 the parts after a hyphen are still read as names.
+2. **An `enum` parameter is a value too.** Besides `%{x}` where a name is placed, `arg.x` reads the chosen option as text in any
+   expression (`arg.rows[?@.kind == arg.pick]`). Below 1.4 an enum is placed by `%{x}` only (`RCH-2048`).
+3. **Rows that keep the table.** Besides `arg.<table>`, its filters and `sort`, `take`, `drop`, `unique`, `difference`, `intersect`,
+   `union` and `|>` over it, the rows a panel reads (and the list `group` and `map` take) may be `if(c, A, B)` whose two branches give
+   the rows of one table parameter (or one of them the empty list `[]`), and `let(n = A, ..., body)` whose body gives them, a name bound
+   to such rows read as those rows: the caller's column mapping reaches `@.<column>` through them. Any other derivation stays
+   `RCH-2121` with the words of its level.
+4. **A fragment used again is named.** The second and later uses of one fragment on a screen that write no `as:` are named
+   `<fragment>-<k>` (`k` = 2, 3, … the use's place among the uses of that fragment), so their panel ids start with `<fragment>-<k>-` as
+   with a written `as:` (LIBRARIES 6.3), and the screen may hold one fragment several times. A panel id that two different fragments
+   bring is still `RCH-2024`; the words add "name its use with as: <name>".
+5. **Labels and tones as templates.** A column's `label` (table, record, tabs), a `status` field's `label`, and a `metric`'s `label`
+   may be a template (`"${arg.unit} exposure"`), rendered once when the panel binds, in the screen's context. A `tone` of a column,
+   a `status` field or a `metric` may be a template too, rendered per row for a column and in the screen's context otherwise; the
+   words are the tone only when they are one of the tone names (2.6), and no tone otherwise: `tone: "${if(@.gap < 0, 'bad', 'ok')}"`
+   replaces several `when` variants and the words-based `status` tone. A panel that a fragment of a lower level brings keeps its
+   level's meaning (the label as written, a templated tone no tone).
+6. **Formats are checked.** Every `fmt:` a Sutra writes, after its fragments are expanded, names a format the host knows (Core's,
+   its profiles', its packs'): an unknown name is `RCH-2020` with the nearest name as a hint ("unknown format 'pct1' (did you mean
+   'pct0'?)"). Below 1.4 it is an advisory (a warning: the value is written plain, as before). A fragment's `format` parameter is
+   checked once it is filled; a `fmt` written as a template is not checked, nor the columns of a `live` panel (the live
+   grid formats them).
+7. **Discovery doc keys** (SPEC 2.9; the doc lint `RCH-2093` checks them when written, at every level, since a doc block is never
+   compiled):
+   - `questions`: one to eight questions a user would ask that it answers, each four words or more. The strongest search signal,
+     and each one a retrieval case of LG10.
+   - `combines-with`: a list of `{fragment: library/name, how: words}`, the fragments that sit well beside it (`see-also` names
+     alternatives, this names partners).
+   - `status`: `draft`, `stable` (the default) or `deprecated`; `replaced-by`: the successor, only with `deprecated`. A draft or
+     deprecated fragment is left out of search; it still resolves, compiles and paints.
+   - `kind`: `fragment` (the default) or `recipe`. A recipe is a page template: a typed fragment whose panels place its slots, each
+     slot's doc a doc block whose `see-also` lists the fragments that fill it (the first the default). The data reaches the slot
+     fragments directly, so a recipe takes no tables of its own.
+
+   A library may hold a **`vocabulary.yaml`**: `terms: {term: {synonyms: [...], abbreviations: [...], columns: [...], doc}}`, the words of
+   its domain written once (not per fragment). **The ranker** (one, the GenUI kit's `search_fragments`) scores a request against the
+   name, questions, keywords, summary, use-when, tags, category and description of each fragment, rarer words more, a request close to
+   one of a fragment's questions with a bonus, and a word of a library's vocabulary more inside that library; a synonym or
+   abbreviation is read as its term. A fragment is not offered when its matched words carry less than a fifth of the request's
+   weight, or less than half when the request names a vocabulary term of another library that its own lacks: a question of another
+   domain that shares a word or two returns nothing. A recipe comes first for a page-shaped request (page, dashboard, overview, …)
+   and lists per slot its suggested fragments; each result carries its `combines-with`.
+
+   **Gates** (`python -m rachana_genui.gates <libraries>`, the kit's ranker): **LG10 retrieval**, every question of a fragment finds it
+   in the first three results of a search within its library; **LG11 distinctness**, two fragments of a library with the same data
+   shape and close doc words fail unless each names the other in `avoid-when`.
+
+Not changed, after checking: a `grid` panel fires no `row-click` (the painter, Drishti Elements 3.5.1, raises it for `table` and
+`ladder` only; `RCH-2023` names them); a column bound to a field named `total` beside a column with `total: true` binds and totals as
+written.
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's

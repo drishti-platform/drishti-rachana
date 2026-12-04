@@ -51,5 +51,5 @@ panels:
       - { label: Status, bind: "@.status" }
       - { label: When, bind: "@.at" }
       - { label: Seconds, bind: "@.seconds", fmt: amount2 }
-      - { label: Cost, bind: "@.cost", fmt: amount4 }
+      - { label: Cost, bind: "@.cost", fmt: price4 }
     emits: [ { name: open, on: row-click, payload: { call: "@.call" } } ]

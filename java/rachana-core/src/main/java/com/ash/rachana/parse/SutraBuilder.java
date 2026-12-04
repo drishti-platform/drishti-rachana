@@ -52,6 +52,9 @@ final class SutraBuilder {
     ProblemPlaces places;
     private final com.ash.rachana.profile.Grammar grammar;
     private final List<SutraProblem> problems = new ArrayList<>();
+    /** The format names the host knows (SPEC 2.11.18 item 6); null: not checked. */
+    FormatNames.Known formats;
+    private final List<SutraProblem> formatAdvisories = new ArrayList<>();
     /** The level its {@code rachana:} key declares ({@link SutraParser#declaredLevel}), or null for none or another form. */
     String declared;
     private FragmentResolver fragments;
@@ -160,12 +163,15 @@ final class SutraBuilder {
             Panel panel = panel(p, false);
             if (panel != null) {
                 if (!ids.add(panel.id())) {
-                    problem("RCH-2024", "duplicate panel id '" + panel.id() + "'", idAt(p));
+                    problem("RCH-2024", "duplicate panel id '" + panel.id() + "'" + (SutraBlocks.atLeast(grammar.level(), "1.4") && p.map() != null
+                            && !written.contains(p) ? " (a fragment's panel: name its use with as: <name>, and its panels' ids start with <name>-)" : ""), idAt(p));
                 }
                 if (panel.key() != null && !keys.add(panel.key())) {
                     problem("RCH-2025", "function key " + panel.key() + " is used twice", p);
                 }
                 panels.add(panel);
+                boolean l14 = SutraBlocks.atLeast(grammar.level(), "1.4");
+                FormatNames.check(panel, p, file, formats, l14, l14 ? problems : formatAdvisories);
             } else if (SutraBlocks.atLeast(grammar.level(), "1.1") && p.isMap() && p.map().get("id") != null && p.map().get("id").isScalar()) {
                 if (!ids.add(p.map().get("id").text())) {     // level 1.1 (SPEC 6.1: all problems): a panel refused for its kind still holds its id
                     problem("RCH-2024", "duplicate panel id '" + p.map().get("id").text() + "'", idAt(p));
@@ -287,9 +293,10 @@ final class SutraBuilder {
         if (places != null) {
             extensions.put(Sutra.PLACES, places);
         }
-        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty()) {
+        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty()) {
             List<SutraProblem> all = new ArrayList<>(declAdvisories);
             all.addAll(calls.advisories());
+            all.addAll(formatAdvisories);
             all.replaceAll(SutraProblem::warning);                      // advisories never stop a Sutra from loading
             extensions.put(Sutra.ADVISORIES, List.copyOf(places == null ? all : places.place(all)));
         }

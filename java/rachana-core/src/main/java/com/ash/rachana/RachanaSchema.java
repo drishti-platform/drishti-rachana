@@ -711,6 +711,7 @@ public final class RachanaSchema {
     }
 
     private static Map<String, Object> tone() {
-        return Ordered.map("type", "string", "enum", Tones.NAMES, "description", "Colours the value");
+        return Ordered.map("description", "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one",
+                "anyOf", List.of(Ordered.map("type", "string", "enum", Tones.NAMES), Ordered.map("type", "string", "pattern", "\\$\\{")));
     }
 }

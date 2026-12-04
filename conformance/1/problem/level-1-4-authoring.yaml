@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-4-authoring
+since: "1.4"
+profile: core
+verified: false
+description: "The problems of fragment authoring at level 1.4 (SPEC 2.11.18 items 4 and 6): an unknown format name with the nearest one as a hint; a panel id two fragments bring, with the as: hint."
+cases:
+
+  - id: an-unknown-format-is-refused-with-a-hint
+    kind: problem
+    source: "SPEC 2.11.18 item 6 (RCH-2020)"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { id: t, kind: table, rows: "$.vs", columns: [ { label: AF, bind: "@.af", fmt: pct1 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2020", "severity": "error", "message": "unknown format 'pct1' (did you mean 'pct0'?)", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 70}, "end": {"line": 6, "column": 88, "offset": 153}}}]}
+
+  - id: one-panel-id-from-two-fragments
+    kind: problem
+    source: "SPEC 2.11.18 item 4 (RCH-2024)"
+    files:
+      one.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: one
+        version: 1
+        doc:
+          summary: The first note.
+        params:
+          tone: { type: text, optional: true, doc: Unused }
+        panels:
+          - { id: body, kind: markdown, text: One }
+      two.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: two
+        version: 1
+        doc:
+          summary: The second note.
+        params:
+          tone: { type: text, optional: true, doc: Unused }
+        panels:
+          - { id: body, kind: markdown, text: Two }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: one@1 }
+        - { use: two@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2024", "severity": "error", "message": "duplicate panel id 'body' (a fragment's panel: name its use with as: <name>, and its panels' ids start with <name>-)", "path": "", "range": {"start": {"line": 9, "column": 5, "offset": 104}, "end": {"line": 9, "column": 5, "offset": 104}}}]}
+
+  - id: a-hyphenated-column-read-as-a-field-name
+    kind: problem
+    source: "SPEC 2.11.18 item 1 (RCH-2121)"
+    files:
+      ids.v1.fragment.yaml: |
+        rachana: 1.4
+        fragment: ids
+        version: 1
+        doc:
+          summary: The ids of the variants.
+        params:
+          rows: { type: table, required: true, doc: The variants, columns: { variant-id: { type: text, doc: The id } } }
+        panels:
+          - { id: list, kind: table, rows: arg.rows, columns: [ { label: Id, bind: "@.variant-id" } ] }
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      panels:
+        - { use: ids@1, with: { rows: "$.vs" } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2121", "severity": "error", "message": "fragment ids reads @.variant-id, which is @.variant minus id (a field name has no hyphen in an expression): write the column variant-id of table rows as @['variant-id']", "file": "ids.v1.fragment.yaml", "path": "/panels/0/columns/0/bind", "range": {"start": {"line": 9, "column": 76, "offset": 283}, "end": {"line": 9, "column": 90, "offset": 297}}}]}

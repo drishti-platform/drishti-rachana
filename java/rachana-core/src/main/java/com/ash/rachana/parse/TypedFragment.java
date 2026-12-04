@@ -622,7 +622,7 @@ public final class TypedFragment {
                 while (a.find()) {
                     String arg = longest(a.group(1));
                     Param p = arg == null ? null : params.get(arg);
-                    if (p == null || "name".equals(p.kind())) {
+                    if (p == null || "name".equals(p.kind()) && !readableEnum(p)) {
                         problems.add(problem(SutraBlocks.BLOCK, "fragment " + name + " reads arg." + a.group(1) + ", which is not a value or table "
                                 + "parameter it declares (" + params.keySet() + ")", file, n));
                     }
@@ -632,6 +632,11 @@ public final class TypedFragment {
                         file, n));
             }
         });
+    }
+
+    /** An {@code enum} parameter of a fragment of level 1.4, read as {@code arg.<name>} too: its option as text (SPEC 2.11.18 item 2). */
+    private boolean readableEnum(Param p) {
+        return p != null && "enum".equals(p.type()) && level14(root);
     }
 
     /** The declared parameter that {@code arg.<text>} names: the longest declared name the text starts with ({@code arg.warn-at - 1}). */
@@ -838,7 +843,12 @@ public final class TypedFragment {
                 continue;
             }
             switch (p.kind()) {
-                case "name" -> tokens.put(p.name(), v);
+                case "name" -> {
+                    tokens.put(p.name(), v);
+                    if (readableEnum(p)) {
+                        literals.put(p.name(), v);           // SPEC 2.11.18 item 2: arg.<enum> reads the chosen option as text
+                    }
+                }
                 default -> {
                     if (isText(p) && dynamic(p) && !fromDefault && v.value() instanceof String s && s.contains("${")) {
                         List<String> parts = com.ash.rachana.el.FragmentColumns.templateParts(s);
@@ -1161,6 +1171,16 @@ public final class TypedFragment {
         @Override
         public List<String> tableNames() {
             return List.copyOf(locals.keySet());
+        }
+
+        @Override
+        public boolean level14() {
+            return TypedFragment.level14(root);
+        }
+
+        @Override
+        public Set<String> paramNames() {
+            return TypedFragment.level14(root) ? params.keySet() : Set.of();     // SPEC 2.11.18 item 1, at level 1.4
         }
     }
 

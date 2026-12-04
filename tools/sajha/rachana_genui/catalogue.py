@@ -3,8 +3,15 @@
 """The fragment catalogue, generated from the libraries: one entry per fragment and major, built from its ``doc:`` block (the only
 prose the catalogue reads: no comments, no READMEs) and its declared interface (params, slots, events). Searched two ways:
 
-* by **text**: the words of a request against each entry's name, keywords, summary, use-when, tags, category and description
-  (weighted, rarer words count more); a word of an entry's avoid-when is reported, never scored;
+* by **text**: the words of a request against each entry's name, questions, keywords, summary, use-when, tags, category and
+  description (weighted, rarer words count more; a request close to one of the entry's own ``questions`` scores a bonus); a word of an
+  entry's avoid-when is reported, never scored. The words of a library's ``vocabulary.yaml`` (its terms, their synonyms and
+  abbreviations) weigh more inside that library, a synonym is read as its term, and an entry that covers less than a fifth of the
+  request's weight is not offered, nor one that covers less than half when the request names a vocabulary term of another library
+  that its own library lacks: a question of another domain that shares a word or two returns nothing (SPEC 2.11.18);
+* by **kind and status**: a draft or deprecated fragment is never offered; a recipe (``doc.kind: recipe``, a page template) comes
+  first for a page-shaped request and carries per slot the fragments its slot's doc suggests; every result carries its
+  ``combines-with`` partners, so one search plans a page;
 * by **data shape**: the caller's tables (column names and types, never rows) against each fragment's table and value parameters:
   which parameter each column can fill, how much of the fragment is covered, and the ready ``use:`` with its column mapping.
 
@@ -29,7 +36,19 @@ STOP = {"a", "an", "the", "by", "of", "for", "and", "or", "in", "on", "to", "wit
         "as", "at", "from", "each", "one", "all", "my", "our", "screen", "panel", "board", "view",
         # pronouns and question words carry no subject: "their" must not match a fragment that happens to say "their"
         "their", "they", "them", "we", "you", "your", "us", "whom", "which", "how", "where", "that", "this", "are", "was", "were", "be", "do", "did", "does", "can", "i", "have", "has", "much", "many"}
-WEIGHTS = {"name": 5.0, "keywords": 3.0, "summary": 2.0, "use-when": 2.0, "tags": 2.0, "category": 1.5, "description": 1.0}
+WEIGHTS = {"name": 5.0, "keywords": 3.0, "questions": 3.0, "summary": 2.0, "use-when": 2.0, "tags": 2.0, "category": 1.5, "description": 1.0}
+#: A request close to one of an entry's own questions: this times the share of the request's weight the question covers
+QUESTION_BONUS = 8.0
+#: A word of a library's vocabulary weighs this much more inside that library (and in the request's total weight)
+VOCAB_BOOST = 2.0
+#: An entry is offered only when its matched words carry at least this share of the request's weight (SPEC 2.11.18) ...
+MIN_QUERY_COVERAGE = 0.2
+#: ... and at least this share when the request names a vocabulary term of another library that the entry's library lacks
+MIN_OFF_DOMAIN_COVERAGE = 0.5
+#: Words that make a request page-shaped: a recipe that matches it comes first
+PAGE_WORDS = {"page", "dashboard", "overview", "layout", "360", "cockpit", "workspace", "review", "monitor"}
+#: The statuses search leaves out (they still resolve and compile)
+HIDDEN = {"draft", "deprecated"}
 NUMBER = {"number", "integer", "decimal", "money", "float", "double", "int", "long", "bigint"}
 TEXT = {"text", "string", "str", "varchar"}
 DATE = {"date"}
@@ -162,6 +181,15 @@ class Entry:
     slots: dict
     emits: list
     text: dict  # field -> tokens
+    questions: list = None  # the token set of each of doc.questions
+
+    @property
+    def kind(self) -> str:
+        return str(self.doc.get("kind") or "fragment")
+
+    @property
+    def status(self) -> str:
+        return str(self.doc.get("status") or "stable")
 
     def shape(self) -> dict:
         tables, values = {}, {}
@@ -206,7 +234,9 @@ class Catalogue:
                 e = Entry(id=f"{lib['name']}/{m.group(1)}@{m.group(2)}", library=lib["name"], library_version=lib.get("version", ""),
                           name=m.group(1), major=int(m.group(2)), level=str(d.get("rachana") or ""), file=path, doc=doc, params=d.get("params") or {},
                           slots=d.get("slots") or {}, emits=d.get("emits") or [],
-                          text={"name": _tokens(m.group(1).replace("-", " ")), "keywords": _tokens(doc.get("keywords")),
+                          questions=[set(_tokens(q)) for q in (doc.get("questions") or []) if isinstance(q, str)],
+                          text={"name": _tokens(m.group(1).replace("-", " ")), "questions": _tokens(doc.get("questions")),
+                                "keywords": _tokens(doc.get("keywords")),
                                 "summary": _tokens(doc.get("summary")), "use-when": _tokens(doc.get("use-when")),
                                 "tags": _tokens(doc.get("tags")), "category": _tokens(doc.get("category")),
                                 "description": _tokens(doc.get("description")), "avoid-when": _tokens(doc.get("avoid-when"))})
@@ -217,6 +247,15 @@ class Catalogue:
             for w in set(w for f in WEIGHTS for w in e.text[f]):
                 df[w] = df.get(w, 0) + 1
         self.idf = {w: math.log(1 + n / c) for w, c in df.items()}
+        self.idf_unknown = math.log(1 + n)                          # a word no entry has: as rare as can be
+        self.vocab: dict[str, set] = {}                             # library -> its vocabulary terms (stemmed)
+        self.alias: dict[str, str] = {}                             # a synonym or abbreviation (stemmed) -> its term
+        for lib in libraries:
+            terms, alias = vocabulary(lib["files"].get("vocabulary.yaml"))
+            self.vocab[lib["name"]] = terms
+            for a, t in alias.items():
+                self.alias.setdefault(a, t)
+        self.all_vocab = set().union(*self.vocab.values()) if self.vocab else set()
 
     # ---- lookup -------------------------------------------------------------------------------------------------------------
     def find(self, ref: str) -> Optional[Entry]:
@@ -237,15 +276,37 @@ class Catalogue:
         return {f"rachana_libs/{n}/{p}": t for n in names if n in self.libraries for p, t in self.libraries[n]["files"].items()}
 
     # ---- search -------------------------------------------------------------------------------------------------------------
-    def _text_score(self, e: Entry, words: list[str]) -> tuple[float, list[str]]:
-        score, why = 0.0, []
-        for w in set(words):
+    def words(self, query: str) -> list[str]:
+        """The request's words, stemmed, each synonym or abbreviation of a vocabulary read as its term."""
+        return [self.alias.get(w, w) for w in _tokens(query)]
+
+    def weight(self, w: str, library: Optional[str] = None) -> float:
+        """A word's weight in a request: its rarity, more for a vocabulary term (inside ``library`` only, when one is named)."""
+        base = self.idf.get(w, self.idf_unknown)
+        inside = w in self.all_vocab if library is None else w in self.vocab.get(library, ())
+        return base * (VOCAB_BOOST if inside else 1.0)
+
+    def _text_score(self, e: Entry, words: list[str]) -> tuple[float, list[str], float]:
+        """The entry's score for the words, what matched, and the share of the request's weight it covers."""
+        score, why, got = 0.0, [], 0.0
+        uniq = set(words)
+        total = sum(self.weight(w) for w in uniq) or 1.0
+        for w in uniq:
             for f, weight in WEIGHTS.items():
                 if w in e.text[f]:
-                    score += weight * self.idf.get(w, 1.0)
+                    score += weight * self.weight(w, e.library)
+                    got += self.weight(w, e.library)
                     why.append(f"{f}:{w}")
                     break
-        return score, why
+        best = 0.0                                                 # the request against each of the entry's own questions
+        for q in e.questions or []:
+            if q:
+                share = sum(self.weight(w) for w in uniq & q) / total
+                best = max(best, share * (len(uniq & q) / len(q | uniq)) ** 0.5)
+        if best >= 0.25:
+            score += QUESTION_BONUS * best * max(self.idf.values(), default=1.0)
+            why.append(f"question:{round(best, 2)}")
+        return score, why, round(got / total, 3)
 
     def fit(self, e: Entry, tables: dict[str, dict]) -> dict:
         """How the caller's tables fill this fragment: per table parameter the best caller table, its coverage and mapping; the
@@ -319,22 +380,31 @@ class Catalogue:
         return {"use": e.id, "with": with_}
 
     def search(self, query: str = "", tables: Optional[dict] = None, category: str = "", library: str = "",
-               limit: int = 10, allowed: Optional[Iterable[str]] = None) -> list[dict]:
-        words = _tokens(query)
+               limit: int = 10, allowed: Optional[Iterable[str]] = None, kind: str = "") -> list[dict]:
+        words = self.words(query)
         allowed = set(allowed or [])
+        page = bool(set(_tokens(query.replace("-", " "))) & {_stem(w) for w in PAGE_WORDS} or set(WORD.findall(query.lower())) & PAGE_WORDS)
+        foreign = set(words) & self.all_vocab                       # the request's vocabulary terms, of any library
         scored = []
         for e in self.entries.values():
+            if e.status in HIDDEN:
+                continue
+            if kind and e.kind != kind:
+                continue
             if allowed and e.library not in allowed:
                 continue
             if library and e.library != library:
                 continue
             if category and e.doc.get("category") != category:
                 continue
-            ts, why = self._text_score(e, words) if words else (0.0, [])
+            ts, why, cov = self._text_score(e, words) if words else (0.0, [], 0.0)
             caution = sorted({w for w in words if w in e.text["avoid-when"]})
             fit = self.fit(e, tables) if tables else None
-            if words and ts == 0 and not (fit and fit["coverage"] >= 1.0):
+            floor = MIN_OFF_DOMAIN_COVERAGE if (foreign - self.vocab.get(e.library, set())) else MIN_QUERY_COVERAGE
+            if words and (ts == 0 or cov < floor) and not (fit and fit["coverage"] >= 1.0):
                 continue
+            if page and e.kind == "recipe" and ts > 0:
+                ts *= 1.5
             if not words and fit is not None and fit["coverage"] == 0:
                 continue
             score = ts + (4.0 * fit["coverage"] if fit else 0.0)
@@ -344,13 +414,50 @@ class Catalogue:
             if fit is not None:
                 item["fit"] = fit
             item["use"] = self.use_of(e, fit)
+            if e.kind == "recipe":
+                item["kind"] = "recipe"
+                item["slots"] = self.slots_of(e)
+            if e.doc.get("combines-with"):
+                item["combines-with"] = e.doc["combines-with"]
             scored.append(item)
         scored.sort(key=lambda x: (-x["score"], x["id"]))
         return scored[:limit]
 
+    def slots_of(self, e: Entry) -> dict:
+        """A recipe's slots: per slot its doc line and the fragments its doc's see-also suggests (the first is the default)."""
+        out = {}
+        for n, sl in (e.slots or {}).items():
+            d = (sl or {}).get("doc") if isinstance(sl, dict) else None
+            line = d.get("summary") if isinstance(d, dict) else d
+            suggest = [str(x) for x in ((d.get("see-also") or []) if isinstance(d, dict) else [])]
+            out[n] = {"doc": line or "", "suggest": suggest}
+        return out
+
     def to_json(self) -> dict:
         return {"libraries": [{"name": n, "version": l.get("version", "")} for n, l in sorted(self.libraries.items())],
                 "fragments": [self.entries[k].full_json() for k in sorted(self.entries)], "problems": self.problems}
+
+
+def vocabulary(text: Optional[str]) -> tuple[set, dict]:
+    """A library's ``vocabulary.yaml`` (SPEC 2.11.18): ``terms: {term: {synonyms: [...], abbreviations: [...], columns: [...], doc}}``.
+    Returns its terms and its alias map (synonym or abbreviation -> term), every word stemmed as a request's words are; a term of
+    several words counts each word."""
+    if not text:
+        return set(), {}
+    d = yaml.safe_load(text) or {}
+    terms: set = set()
+    alias: dict = {}
+    for term, spec in ((d.get("terms") or {}) if isinstance(d, dict) else {}).items():
+        tw = _tokens(str(term).replace("-", " "))
+        terms.update(tw)
+        if len(tw) != 1:
+            continue
+        for key in ("synonyms", "abbreviations"):
+            for a in ((spec or {}).get(key) or []) if isinstance(spec, dict) else []:
+                aw = _tokens(str(a).replace("-", " "))
+                if len(aw) == 1 and aw[0] != tw[0]:
+                    alias[aw[0]] = tw[0]
+    return terms, alias
 
 
 _lock = threading.Lock()

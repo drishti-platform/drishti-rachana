@@ -32,7 +32,7 @@ class StandaloneBackend:
         limit = min(int(arguments.get("limit") or s.search_limit), 25)
         results = cat.search(arguments.get("query", ""), tables=arguments.get("tables") or None,
                              category=arguments.get("category", ""), library=arguments.get("library", ""), limit=limit,
-                             allowed=s.allowed_libraries)
+                             allowed=s.allowed_libraries, kind=arguments.get("kind", ""))
         audit.event("search", query=arguments.get("query", ""), tables=sorted((arguments.get("tables") or {}).keys()),
                     results=[r["id"] for r in results])
         return {"results": results, "count": len(results),

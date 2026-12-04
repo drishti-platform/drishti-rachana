@@ -207,12 +207,42 @@ public final class Binder {
     public Cell cell(Column col, EvalContext ctx, String path) {
         Expr e = el.compile(col.bind());
         Object v = e.eval(ctx);
-        Cell cell = cell(col.label(), v, col.fmt(), col.tone(), false, path);
+        String tone = col.tone() != null && col.tone().contains("${") ? rendered(col.tone(), ctx) : col.tone();   // only at 1.4 (columns14)
+        Cell cell = cell(col.label(), v, col.fmt(), tone, false, path);
         if ((col.link() || namesAnId(col.bind())) && cell.link() == null && !Values.isNull(v)) {
             String id = Values.text(v);
             cell = new Cell(cell.label(), cell.text(), cell.tone(), catalog.kindOf(id).map(k -> linkView(k, id)).orElse(null), false, path);
         }
         return col.sub() == null ? cell : cell.withSub(rendered(col.sub(), ctx));   // level 1.4 (SPEC 2.11.11): the cell's second line
+    }
+
+    /** Whether a panel binds with the meaning of level 1.4: a Sutra of 1.4 or later, and not a panel a lower-level fragment brought. */
+    static boolean is14(Panel p, BindContext c) {
+        return c != null && c.level() != null && com.ash.rachana.parse.SutraBlocks.atLeast(c.level(), "1.4")
+                && !(p.options().get(com.ash.rachana.parse.SutraBlocks.PANEL_LEVEL) instanceof String own
+                && !com.ash.rachana.parse.SutraBlocks.atLeast(own, "1.4"));
+    }
+
+    /**
+     * The columns of a panel as they bind (SPEC 2.11.18 item 5): at level 1.4 a label written as a template is rendered in the screen's
+     * context and a tone written as a template is kept, rendered per row ({@link #cell(Column, EvalContext, String)}); below 1.4 both are
+     * as they were (a label as written, a templated tone no tone).
+     */
+    List<Column> columns14(List<Column> cols, Panel p, BindContext c) {
+        if (cols.stream().noneMatch(x -> x.label() != null && x.label().contains("${") || x.tone() != null && x.tone().contains("${"))) {
+            return cols;
+        }
+        boolean l14 = is14(p, c);
+        return cols.stream().map(x -> new Column(l14 && x.label() != null && x.label().contains("${") ? rendered(x.label(), c.eval()) : x.label(), x.bind(),
+                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub())).toList();
+    }
+
+    /** A label or a tone of a figure or a record at level 1.4 written as a template, rendered in {@code ctx}; otherwise as written. */
+    private String text14(String s, EvalContext ctx, Panel p, BindContext c) {
+        if (s == null || !s.contains("${")) {
+            return s;
+        }
+        return is14(p, c) ? rendered(s, ctx) : s;
     }
 
     /**
@@ -520,7 +550,7 @@ public final class Binder {
             ctx = ctx.withRow(eval(rows.get(), c.eval()), 0);
         }
         List<Cell> fields = new ArrayList<>();
-        for (Column col : p.columns()) {
+        for (Column col : columns14(p.columns(), p, c)) {
             fields.add(cell(col, ctx, rows.isPresent() ? null : pathOf(col.bind())));
         }
         if (p.columns().isEmpty() && rows.isPresent() && ctx.row() instanceof Node o && o.kind() == Node.Kind.OBJECT) {
@@ -556,7 +586,9 @@ public final class Binder {
                 if (o instanceof Map<?, ?> m) {
                     String bind = String.valueOf(m.get("bind"));
                     Object v = eval(bind, c.eval());
-                    fields.add(cell(String.valueOf(m.get("label")), v, (String) m.get("fmt"), (String) m.get("tone"), false, pathOf(bind)));
+                    String tone = (String) m.get("tone");               // level 1.4 (SPEC 2.11.18 item 5): label and tone as templates
+                    tone = tone != null && tone.contains("${") ? (is14(p, c) ? rendered(tone, c.eval()) : null) : tone;
+                    fields.add(cell(text14(String.valueOf(m.get("label")), c.eval(), p, c), v, (String) m.get("fmt"), tone, false, pathOf(bind)));
                 }
             }
         }
@@ -570,7 +602,7 @@ public final class Binder {
         String rowsPath = pathOf(p.option("rows").get());
         int limit = limitOf(p, c.eval());
         String pickField = pickField(p);
-        List<Column> cols = p.columns();
+        List<Column> cols = columns14(p.columns(), p, c);
         List<String> headers = cols.stream().map(Column::label).toList();
         List<Boolean> numeric = cols.stream().map(col -> col.fmt() != null && !col.fmt().equals("date") && !col.fmt().equals("text")).toList();
         String highlight = p.option("highlight").orElse(null);
@@ -847,7 +879,7 @@ public final class Binder {
             EvalContext rc = c.eval().withRow(each.get(i), i);
             List<Cell> fields = new ArrayList<>();
             if (p.body() != null) {
-                for (Column col : p.body().columns()) {
+                for (Column col : columns14(p.body().columns(), p, c)) {
                     fields.add(cell(col, rc, null));
                 }
             }
@@ -1156,7 +1188,9 @@ public final class Binder {
         String expr = p.option("value").orElseThrow();
         Object v = evalOrNull(expr, c);
         String fmt = p.option("fmt").orElse(null);
-        Cell value = cell(p.option("label").orElse(null), v, fmt, p.option("tone").orElse(null), true, pathOf(expr));
+        String tone = p.option("tone").orElse(null);                         // level 1.4 (SPEC 2.11.18 item 5): a tone as a template
+        tone = tone != null && tone.contains("${") ? (is14(p, c) ? rendered(tone, c.eval()) : null) : tone;
+        Cell value = cell(text14(p.option("label").orElse(null), c.eval(), p, c), v, fmt, tone, true, pathOf(expr));
         Cell delta = null;
         Optional<String> dExpr = p.option("delta");
         if (dExpr.isPresent()) {

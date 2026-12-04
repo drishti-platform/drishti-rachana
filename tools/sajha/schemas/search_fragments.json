@@ -70,6 +70,13 @@
         "type": "string",
         "description": "Only this library (core, finance, ...)"
       },
+      "kind": {
+        "enum": [
+          "fragment",
+          "recipe"
+        ],
+        "description": "Only fragments, or only recipes (page templates whose slots name the fragments that fill them)"
+      },
       "limit": {
         "type": "integer",
         "minimum": 1,
@@ -212,6 +219,23 @@
             },
             "caution": {
               "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "recipe"
+              ],
+              "description": "Present on a recipe: a page template; fill its slots with the fragments each slot suggests"
+            },
+            "slots": {
+              "type": "object",
+              "description": "A recipe's slots: per slot its doc line and the fragments that fill it (suggest; the first is the default)"
+            },
+            "combines-with": {
+              "type": "array",
+              "description": "Fragments that sit well beside this one, each with how (doc.combines-with)",
+              "items": {
+                "type": "object"
+              }
             }
           }
         }

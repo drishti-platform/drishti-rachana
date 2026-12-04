@@ -82,6 +82,16 @@ public final class FragmentColumns {
 
         /** The fragment's table parameters, in declared order. */
         List<String> tableNames();
+
+        /** Every parameter the fragment declares, of any type ({@code arg.max-af} is one name, SPEC 2.11.18 item 1). */
+        default Set<String> paramNames() {
+            return Set.of();
+        }
+
+        /** Whether the fragment is of level 1.4 or later: rows also through if(...) and let(...) (SPEC 2.11.18 item 3). */
+        default boolean level14() {
+            return false;
+        }
     }
 
     /**
@@ -387,6 +397,12 @@ public final class FragmentColumns {
                 List<int[]> args = args(s + 1);
                 return args.isEmpty() ? null : rows(args.get(0)[0], args.get(0)[1], row);
             }
+            if (tables.level14()) {                                // SPEC 2.11.18 item 3: the safe forms that keep the table's rows
+                String r = rows14(s, e, row);
+                if (r != null) {
+                    return r;
+                }
+            }
             if (tok(s).is(Type.IDENT, "union") && s + 1 < e && tok(s + 1).type() == Type.LPAREN && match[s + 1] > s
                     && postfix(match[s + 1] + 1, e)) {
                 List<int[]> args = args(s + 1);
@@ -394,6 +410,58 @@ public final class FragmentColumns {
                 return first != null && first.equals(rows(args.get(1)[0], args.get(1)[1], row)) ? first : null;
             }
             return null;
+        }
+
+        /** The let names bound to one table's rows, while the body of their let(...) is read. */
+        private final Map<String, String> letRows = new LinkedHashMap<>();
+
+        /**
+         * Level 1.4: {@code if(c, A, B)} whose two branches give the rows of one table (or one of them the empty list {@code []});
+         * {@code let(n = A, ..., body)} whose body gives a table's rows, a name bound to rows read as those rows. Null otherwise.
+         */
+        private String rows14(int s, int e, String row) {
+            if (tok(s).type() == Type.IDENT && letRows.containsKey(tok(s).text()) && (s + 1 >= e || tok(s + 1).type() != Type.LPAREN) && postfix(s + 1, e)) {
+                return letRows.get(tok(s).text());
+            }
+            boolean call = tok(s).type() == Type.IDENT && s + 1 < e && tok(s + 1).type() == Type.LPAREN && match[s + 1] > s && postfix(match[s + 1] + 1, e);
+            if (call && tok(s).is(Type.IDENT, "if")) {
+                List<int[]> args = args(s + 1);
+                if (args.size() != 3) {
+                    return null;
+                }
+                String a = emptyList(args.get(1)) ? null : rows(args.get(1)[0], args.get(1)[1], row);
+                String b = emptyList(args.get(2)) ? null : rows(args.get(2)[0], args.get(2)[1], row);
+                return a != null && (a.equals(b) || b == null && emptyList(args.get(2))) ? a : b != null && a == null && emptyList(args.get(1)) ? b : null;
+            }
+            if (call && tok(s).is(Type.IDENT, "let")) {
+                List<int[]> args = args(s + 1);
+                if (args.size() < 2) {
+                    return null;
+                }
+                Map<String, String> before = new LinkedHashMap<>(letRows);
+                try {
+                    for (int[] a : args.subList(0, args.size() - 1)) {
+                        if (a[1] - a[0] >= 3 && tok(a[0]).type() == Type.IDENT && tok(a[0] + 1).is(Type.OP, "=")) {
+                            String t = rows(a[0] + 2, a[1], row);
+                            if (t != null) {
+                                letRows.put(tok(a[0]).text(), t);
+                            } else {
+                                letRows.remove(tok(a[0]).text());
+                            }
+                        }
+                    }
+                    int[] body = args.get(args.size() - 1);
+                    return rows(body[0], body[1], row);
+                } finally {
+                    letRows.clear();
+                    letRows.putAll(before);
+                }
+            }
+            return null;
+        }
+
+        private boolean emptyList(int[] a) {
+            return a[1] - a[0] == 2 && tok(a[0]).type() == Type.LBRACKET && tok(a[0] + 1).type() == Type.RBRACKET;
         }
 
         /**
@@ -528,6 +596,7 @@ public final class FragmentColumns {
                     continue;
                 }
                 if (t.type() == Type.AT && i + 2 < e && tok(i + 1).type() == Type.DOT && tok(i + 2).type() == Type.IDENT) {
+                    hyphenated(row, i + 2, e);
                     column(row, tok(i + 2));
                     i += 2;
                     continue;
@@ -813,10 +882,57 @@ public final class FragmentColumns {
                     || i + 1 < toks.size() && tok(i + 1).type() == Type.COLON && inRecord(i)) {
                 return;
             }
+            if (inArgName(i)) {
+                return;                                     // a part of arg.<name-with-hyphens>: the parameter's name, not a column
+            }
             String owner = owner(t.text());
             if (owner != null) {
                 problems.add("reads '" + t.text() + "', a local column of table " + owner + ", as a bare name: the caller's mapping does not reach a"
                         + " bare name; write @." + t.text() + " (or the column as text in a Core function's column parameter, sum(arg." + owner + ", '" + t.text() + "'))");
+            }
+        }
+
+        /**
+         * Whether the name at {@code i} is a later part of {@code arg.<a>-<b>...} written with no space, the joined name a declared
+         * parameter or the start of one (SPEC 2.11.18 item 1: {@code arg.max-af} names parameter max-af, never max minus a column).
+         */
+        private boolean inArgName(int i) {
+            int k = i;
+            while (k >= 2 && tok(k - 1).is(Type.OP, "-") && touch(k - 1, k) && touch(k - 2, k - 1) && tok(k - 2).type() == Type.IDENT) {
+                k -= 2;
+            }
+            if (k == i || k < 2 || tok(k - 1).type() != Type.DOT || !tok(k - 2).is(Type.IDENT, "arg") || !touch(k - 2, k - 1) || !touch(k - 1, k)) {
+                return false;
+            }
+            String joined = src.substring(tok(k).pos(), tok(i).pos() + tok(i).length());
+            return tables.paramNames().stream().anyMatch(p -> p.equals(joined) || p.startsWith(joined + "-"));
+        }
+
+        private boolean touch(int a, int b) {
+            return tok(a).pos() + tok(a).length() == tok(b).pos();
+        }
+
+        /**
+         * Level 1.4 (SPEC 2.11.18 item 1): {@code @.variant-id} with no spaces, where {@code variant-id} is a column of the row's table, reads
+         * {@code @.variant} minus {@code id}: refused with the fix, {@code @['variant-id']}.
+         */
+        private void hyphenated(String row, int i, int e) {
+            if (!tables.level14() || row == null) {
+                return;
+            }
+            Set<String> cols = tables.columns(row);
+            int k = i;
+            String hit = null;
+            while (cols != null && k + 2 < e && tok(k + 1).is(Type.OP, "-") && touch(k, k + 1) && touch(k + 1, k + 2) && tok(k + 2).type() == Type.IDENT) {
+                k += 2;
+                String joined = src.substring(tok(i).pos(), tok(k).pos() + tok(k).length());
+                if (cols.contains(joined)) {
+                    hit = joined;
+                }
+            }
+            if (hit != null) {
+                problems.add("reads @." + hit + ", which is @." + tok(i).text() + " minus " + src.substring(tok(i + 2).pos(), tok(i).pos() + hit.length())
+                        + " (a field name has no hyphen in an expression): write the column " + hit + " of table " + row + " as @['" + hit + "']");
             }
         }
 

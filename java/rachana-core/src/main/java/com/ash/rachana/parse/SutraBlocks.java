@@ -318,6 +318,8 @@ public final class SutraBlocks {
         private final java.util.function.Function<String, Map<String, String>> columns;
         private final Map<String, String> events = new LinkedHashMap<>();
         private final List<SutraProblem> advisories = new ArrayList<>();
+        /** The uses of each typed fragment on the screen so far (level 1.4: the second and later are named, SPEC 2.11.18 item 4). */
+        private final Map<String, Integer> uses = new LinkedHashMap<>();
         private FragmentResolver fragments = FragmentResolver.none();
         /** The words after "needs Rachana N; " in a level refusal ({@link com.ash.rachana.profile.Grammar#levelWords}); null: the host's. */
         java.util.function.UnaryOperator<String> levelWords;
@@ -494,6 +496,14 @@ public final class SutraBlocks {
                     problems.addAll(inFile(t.problems(), b.text(), b.file()));
                     problems.addAll(inFile(t.outsideScope(), b.text(), b.file()));
                     continue;
+                }
+                if (atLeast(level, "1.4") && chain.isEmpty() && calls != null) {   // SPEC 2.11.18 item 4: a fragment used again is named
+                    int k = calls.uses.merge(b.name(), 1, Integer::sum);
+                    if (k > 1 && p.map().get("as") == null) {
+                        Map<String, PNode> named = new LinkedHashMap<>(p.map());
+                        named.put("as", new PNode(b.name() + "-" + k, p.line(), p.column()));
+                        p = new PNode(named, p.line(), p.column());
+                    }
                 }
                 TypedFragment.Bound bound = t.bind(b, p, file, problems, calls);
                 if (bound == null) {
