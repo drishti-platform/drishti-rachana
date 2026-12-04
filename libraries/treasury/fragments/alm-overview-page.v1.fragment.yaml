@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.4
+fragment: alm-overview-page
+version: 1
+doc:
+  summary: The asset-liability page - headline margin and sensitivities, repricing gap, earnings, value and funding.
+  description: >-
+    Five slots from the top down. The net interest margin and the worst changes in net interest income and economic
+    value, the repricing gap by bucket, net interest income under each rate scenario, economic value of equity against
+    the outlier threshold and the funding maturity wall. Each slot is filled with a fragment over its own data; give
+    another fragment with the same columns to change a slot. The empty state and the age of the data belong to the Sutra
+    that holds the page.
+  kind: recipe
+  category: pages
+  tags: [alm, treasury, interest rate risk, dashboard, page]
+  use-when:
+    - "One page answers how the balance sheet reacts to rates and how the funding falls due."
+  avoid-when:
+    - "Liquidity ratios and stress rather than rate risk: use liquidity/liquidity-overview-page."
+  data:
+    in-words: "A record of three headline figures and four tables: gap, nii, eve and maturities, each with the columns of the fragment that fills its slot."
+    sample-row: { head: core/kpi-strip }
+  example: { use: treasury/alm-overview-page@1, with: {}, slots: { head: [ { use: core/kpi-strip@1 } ] } }
+  questions:
+    - "Give me the ALM dashboard for the treasurer."
+    - "Show the interest rate risk overview."
+    - "Build the balance sheet management page."
+    - "One page on how the balance sheet reacts to rate shocks."
+  see-also: [core/kpi-strip, treasury/repricing-gap-ladder, treasury/nii-scenario-table, treasury/eve-scenario-bars, treasury/funding-maturity-bars]
+  status: stable
+  keywords: [alm dashboard, interest rate risk overview, balance sheet management, treasurer rate page, nii eve gap funding, irrbb page]
+params:
+  when: { type: boolean, optional: true, doc: "A condition: the whole page is left out, with no empty box, where it is false" }
+slots:
+  head: { accepts: panels, max: 1, doc: { summary: "The margin and the worst earnings and value changes", see-also: [core/kpi-strip] } }
+  gap: { accepts: panels, max: 1, doc: { summary: "The repricing gap by bucket", see-also: [treasury/repricing-gap-ladder] } }
+  earnings: { accepts: panels, max: 1, doc: { summary: "Net interest income under each rate scenario", see-also: [treasury/nii-scenario-table] } }
+  value: { accepts: panels, max: 1, doc: { summary: "Economic value of equity against the outlier threshold", see-also: [treasury/eve-scenario-bars] } }
+  funding: { accepts: panels, max: 1, doc: { summary: "The funding maturity wall", see-also: [treasury/funding-maturity-bars, liquidity/liquidity-gap-ladder] } }
+panels:
+  - { slot: head }
+  - { slot: gap }
+  - { slot: earnings }
+  - { slot: value }
+  - { slot: funding }

@@ -1,94 +1,36 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 # Terms the fragments of this library bind to: an AI or a host maps its own column names to a term, then to the column.
-vocabulary: 1
-library: treasury
 terms:
-- id: delta-eve
-  title: Change in economic value of equity
-  type: number
-  synonyms:
-  - EVE sensitivity
-  - economic value of equity
-  - IRRBB
-  - outlier test
-  columns:
-  - DELTA_EVE
-- id: delta-nii
-  title: Change in net interest income
-  type: number
-  synonyms:
-  - NII sensitivity
-  - earnings at risk
-  - EaR
-  - net interest income change
-  columns:
-  - DELTA_NII
-- id: ftp-rate
-  title: Funds transfer price
-  type: number
-  synonyms:
-  - funds transfer price
-  - FTP
-  - transfer rate
-  - internal rate
-  columns:
-  - FTP_RATE
-- id: nim
-  title: Net interest margin
-  type: number
-  synonyms:
-  - net interest margin
-  - margin
-  - spread
-  columns:
-  - NIM
-- id: rate-scenario
-  title: Rate scenario
-  type: text
-  synonyms:
-  - parallel up
-  - parallel down
-  - steepener
-  - flattener
-  - short up
-  - short down
-  - +200 bp
-  - rate shock
-  columns:
-  - SCENARIO
-- id: rate-sensitive-assets
-  title: Rate-sensitive assets
-  type: number
-  synonyms:
-  - RSA
-  - repricing
-  - gap
-  - interest rate gap
-  columns:
-  - RSA
-- id: rate-sensitive-liabilities
-  title: Rate-sensitive liabilities
-  type: number
-  synonyms:
-  - RSL
-  - repricing
-  - gap
-  - interest rate gap
-  columns:
-  - RSL
-- id: time-bucket
-  title: Time bucket
-  type: text
-  synonyms:
-  - bucket
-  - tenor band
-  - maturity band
-  - ladder
-  - overnight
-  - 1M
-  - 3M
-  - 1Y
-  columns:
-  - BUCKET
-  - TENOR_BUCKET
+  delta-eve:
+    doc: Change in economic value of equity
+    synonyms: [EVE sensitivity, economic value of equity, IRRBB, outlier test]
+    columns: [DELTA_EVE]
+  delta-nii:
+    doc: Change in net interest income
+    synonyms: [NII sensitivity, earnings at risk, EaR, net interest income change]
+    columns: [DELTA_NII]
+  ftp-rate:
+    doc: Funds transfer price
+    synonyms: [funds transfer price, FTP, transfer rate, internal rate]
+    columns: [FTP_RATE]
+  nim:
+    doc: Net interest margin
+    synonyms: [net interest margin]
+    columns: [NIM]
+  rate-scenario:
+    doc: Rate scenario
+    synonyms: [parallel up, parallel down, steepener, flattener, short up, short down, +200 bp, rate shock]
+    columns: [SCENARIO]
+  rate-sensitive-assets:
+    doc: Rate-sensitive assets
+    synonyms: [RSA, repricing, gap, interest rate gap]
+    columns: [RSA]
+  rate-sensitive-liabilities:
+    doc: Rate-sensitive liabilities
+    synonyms: [RSL, repricing, gap, interest rate gap]
+    columns: [RSL]
+  time-bucket:
+    doc: Time bucket
+    synonyms: [bucket, tenor band, maturity band, ladder, overnight, 1M, 3M, 1Y]
+    columns: [BUCKET, TENOR_BUCKET]

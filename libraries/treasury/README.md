@@ -3,8 +3,8 @@
 library: treasury
 version: 1.0.0
 summary: Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data.
-fragments: 7
-language: "1.3"
+fragments: 8
+language: "1.4"
 licence: proprietary (see LICENSE)
 ---
 
@@ -12,7 +12,7 @@ licence: proprietary (see LICENSE)
 
 Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data.
 
-7 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
+8 fragments, written as typed fragments (fragments are functions): local parameter and column names, the caller maps its own data and column names at the use, hermetic, events returned. Each has an example Sutra under `examples/` and a ViewModel snapshot under `goldens/`.
 
 ## Interest rate risk
 
@@ -114,4 +114,18 @@ Funding maturing by period and instrument type - the maturity wall - with the sh
 | `fmt` | format | default 'compact'. How the amounts are written |
 
 Example: `examples/funding-maturity-bars.sutra.yaml`.
+
+## Page templates
+
+### `treasury/alm-overview-page@1`
+
+The asset-liability page - headline margin and sensitivities, repricing gap, earnings, value and funding.
+
+| Parameter | Kind | Notes |
+|---|---|---|
+| `when` | boolean | optional. A condition: the whole page is left out, with no empty box, where it is false |
+
+Slots: `head`, `gap`, `earnings`, `value`, `funding`
+
+Example: `examples/alm-overview-page.sutra.yaml`.
 

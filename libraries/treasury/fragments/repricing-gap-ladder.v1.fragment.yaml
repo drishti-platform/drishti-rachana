@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: repricing-gap-ladder
 version: 1
 doc:
@@ -16,7 +16,6 @@ doc:
   tags: [repricing, gap, interest rate, irrbb]
   use-when:
     - "The interest rate repricing gap is read by time bucket, with the cumulative position and its share of assets."
-    - "Example question: What is our repricing gap by bucket? Are we asset or liability sensitive in the first year? Show the interest rate gap."
   avoid-when:
     - "Cash-flow maturity gaps for liquidity: use liquidity/liquidity-gap-ladder."
     - "The earnings effect of a rate move: use treasury/nii-scenario-table."
@@ -28,7 +27,16 @@ doc:
     - { function: sum, of: rows.assets, in-words: "the cumulative gap adds the gap of each bucket in bucket order" }
     - { function: sum, of: rows.liabilities, in-words: "the cumulative gap adds the gap of each bucket in bucket order" }
   example: { use: treasury/repricing-gap-ladder@1, with: { rows: { from: "$.gap", columns: { bucket: BUCKET, assets: RSA, liabilities: RSL } } } }
-  see-also: [treasury/nii-scenario-table, treasury/eve-scenario-bars, treasury/balance-sheet-tree, liquidity/liquidity-gap-ladder]
+  questions:
+    - "What is our repricing gap by bucket?"
+    - "Are we asset or liability sensitive in the first year?"
+    - "Show the interest rate gap."
+    - "Show rate-sensitive assets against liabilities by repricing bucket."
+  combines-with:
+    - { fragment: treasury/nii-scenario-table, how: the earnings effect of the gap }
+    - { fragment: treasury/eve-scenario-bars, how: the value effect of the gap }
+  status: stable
+  see-also: [treasury/balance-sheet-tree, liquidity/liquidity-gap-ladder]
   keywords: [repricing gap, interest rate gap, rate sensitive assets, rate sensitive liabilities, irrbb, asset sensitive, liability sensitive, duration gap, cumulative gap, rsa rsl]
 params:
   rows:

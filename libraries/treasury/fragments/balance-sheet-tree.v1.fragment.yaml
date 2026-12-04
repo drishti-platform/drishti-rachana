@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: balance-sheet-tree
 version: 1
 doc:
@@ -15,7 +15,6 @@ doc:
   tags: [balance sheet, tree, yield, cost]
   use-when:
     - "The balance sheet is read as a hierarchy with yields and costs at each level."
-    - "Example question: Show the balance sheet by product with yields. What do we pay on deposits by type? What is our asset mix?"
   avoid-when:
     - "Reported financial statements with periods across: use finance/financials-table."
     - "Repricing by time bucket: use treasury/repricing-gap-ladder."
@@ -24,7 +23,16 @@ doc:
     in-words: "One row per node: an id, the parent's id (empty at a root), a name and the balance, and optionally the average rate, the duration and the previous balance."
     sample-row: { id: loans-mortgage, parent: loans, name: Mortgages, balance: 210000000, rate: 0.041, duration: 3.2, previous: 205000000 }
   example: { use: treasury/balance-sheet-tree@1, with: { rows: { from: "$.balance_sheet", columns: { id: NODE, parent: PARENT, name: NAME, balance: BALANCE } } } }
-  see-also: [treasury/repricing-gap-ladder, treasury/ftp-margin-table, liquidity/funding-sources-table, finance/risk-hierarchy-tree, core/tree-table]
+  questions:
+    - "Show the balance sheet by product with yields."
+    - "What do we pay on deposits by type?"
+    - "What is our asset mix?"
+    - "Drill from total assets into products with their average yield."
+  combines-with:
+    - { fragment: treasury/repricing-gap-ladder, how: how those balances reprice }
+    - { fragment: treasury/ftp-margin-table, how: the margin each product earns }
+  status: stable
+  see-also: [liquidity/funding-sources-table, finance/risk-hierarchy-tree, core/tree-table]
   keywords: [balance sheet, assets and liabilities, yield, cost of funds, product mix, deposits by type, loans by product, duration, asset mix, funding mix]
 params:
   rows:

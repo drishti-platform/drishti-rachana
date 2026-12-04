@@ -17,3 +17,4 @@
 {"question": "Asset yield against cost of funds", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/nim-trend-chart"}
 {"question": "Which business units earn the most margin after transfer pricing?", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/ftp-margin-table", "first": true}
 {"question": "Deposit spreads by product", "libraries": ["core", "finance", "treasury", "liquidity"], "expected": "treasury/ftp-margin-table"}
+{"question": "Rate risk overview page for the treasurer", "libraries": ["core", "treasury", "liquidity"], "expected": "treasury/alm-overview-page", "first": true}

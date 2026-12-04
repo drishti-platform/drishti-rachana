@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: nim-trend-chart
 version: 1
 doc:
@@ -15,7 +15,6 @@ doc:
   tags: [nim, margin, trend, yield]
   use-when:
     - "The net interest margin is followed through time, with what drives it: asset yield and cost of funds."
-    - "Example question: How has the net interest margin moved this year? Asset yield against cost of funds. Is our margin getting squeezed?"
   avoid-when:
     - "The effect of rate scenarios on earnings: use treasury/nii-scenario-table."
     - "Margin after transfer pricing by unit: use treasury/ftp-margin-table."
@@ -27,7 +26,16 @@ doc:
     - { function: min, of: rows.nim, in-words: "the lowest margin of the window, shown as a figure; margins are never added" }
     - { function: max, of: rows.nim, in-words: "the highest margin of the window, shown as a figure" }
   example: { use: treasury/nim-trend-chart@1, with: { rows: { from: "$.margin", columns: { date: PERIOD_END, nim: NIM } } } }
-  see-also: [treasury/nii-scenario-table, treasury/ftp-margin-table, treasury/balance-sheet-tree, finance/pnl-history]
+  questions:
+    - "How has the net interest margin moved this year?"
+    - "Asset yield against cost of funds."
+    - "Is our margin getting squeezed?"
+    - "Show the margin with its two drivers month by month."
+  combines-with:
+    - { fragment: treasury/ftp-margin-table, how: which units earn the margin }
+    - { fragment: treasury/nii-scenario-table, how: what the margin does under rate shocks }
+  status: stable
+  see-also: [treasury/balance-sheet-tree, finance/pnl-history]
   keywords: [net interest margin, nim, margin trend, asset yield, cost of funds, funding cost, margin squeeze, spread, interest margin, margin history]
 params:
   rows:

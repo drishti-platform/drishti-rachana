@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: ftp-margin-table
 version: 1
 doc:
@@ -15,7 +15,6 @@ doc:
   tags: [ftp, transfer pricing, margin, contribution]
   use-when:
     - "Margin is read by unit or product after funds transfer pricing, with the spread and the contribution."
-    - "Example question: Which units earn the most margin after transfer pricing? Deposit spreads by product. Where do we make money on loans?"
   avoid-when:
     - "The margin of the whole bank through time: use treasury/nim-trend-chart."
     - "The balance sheet with yields by product, without transfer pricing: use treasury/balance-sheet-tree."
@@ -26,7 +25,16 @@ doc:
   aggregates:
     - { function: sum, of: rows.balance, in-words: "the total row adds the balances and the contributions; spreads and rates are not added" }
   example: { use: treasury/ftp-margin-table@1, with: { rows: { from: "$.ftp", columns: { unit: UNIT, side: SIDE, balance: BALANCE, customer_rate: CUST_RATE, transfer_rate: FTP_RATE } } } }
-  see-also: [treasury/balance-sheet-tree, treasury/nim-trend-chart, treasury/repricing-gap-ladder]
+  questions:
+    - "Which units earn the most margin after transfer pricing?"
+    - "Deposit spreads by product."
+    - "Where do we make money on loans?"
+    - "Show the FTP rate, the customer rate and the spread by unit."
+  combines-with:
+    - { fragment: treasury/nim-trend-chart, how: the bank-wide margin through time }
+    - { fragment: treasury/balance-sheet-tree, how: the balances those margins are earned on }
+  status: stable
+  see-also: [treasury/repricing-gap-ladder]
   keywords: [ftp, funds transfer pricing, transfer rate, margin by unit, deposit spread, loan spread, contribution, product profitability, matched maturity, internal rate]
 params:
   rows:

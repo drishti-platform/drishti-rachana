@@ -1,29 +1,10 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-# Synthetic demo content. A page recipe: one section per slot, each filled by the fragment named in its `use`.
+# Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
 rachana: 1.4
 sutra: alm-overview-page
 version: 1
 libraries: [core@1, treasury@1]
-doc:
-  summary: The asset-liability page - headline margin and sensitivities, repricing gap, earnings, value and funding.
-  description: >-
-    Five slots from the top down. head: the net interest margin in basis points and the worst changes in net interest
-    income and economic value (core/kpi-strip). gap: the repricing gap by bucket (treasury/repricing-gap-ladder). earnings:
-    net interest income under each rate scenario (treasury/nii-scenario-table). value: economic value of equity against the
-    outlier threshold (treasury/eve-scenario-bars). funding: the maturity wall (treasury/funding-maturity-bars). A page-state
-    panel replaces the page while the gap is not loaded, and the page ends with the date of the data. Replace a slot by
-    giving its panel another fragment with the same columns.
-  category: pages
-  tags: [alm, treasury, interest rate risk, dashboard, page]
-  use-when:
-    - "One page answers how the balance sheet reacts to rates and how the funding falls due."
-    - "Example question: Give me the ALM dashboard for the treasurer. Show the interest rate risk overview. Build the balance sheet management page."
-  avoid-when:
-    - "Liquidity ratios and stress rather than rate risk: use the liquidity overview page, examples/liquidity-overview-page of the liquidity library."
-  data:
-    in-words: "A record of three headline figures (kpi) and four tables: gap, nii, eve and maturities, each with the columns of the fragment that shows it."
-  keywords: [alm dashboard, interest rate risk overview, balance sheet management, treasurer rate page, nii eve gap funding, irrbb page]
 title: { id: "'Asset-liability management overview'" }
 data:
   kpi:
@@ -59,29 +40,36 @@ panels:
     as: needs-data
     when: "size($.gap) == 0"
     with: { is: needs-data, heading: Balance sheet data is not loaded, text: The repricing gap has not arrived yet., hint: Load the gap and reload the page. }
-  - use: core/kpi-strip@1
-    as: head
-    with:
-      items: "[{label: 'Net interest margin, bp', value: $.kpi.NIM_BP}, {label: 'Worst change in NII', value: $.kpi.WORST_NII}, {label: 'Worst change in EVE', value: $.kpi.WORST_EVE}]"
-      fmt: compact
-      tone: sign
-  - use: treasury/repricing-gap-ladder@1
-    as: gap
-    with:
-      rows: { from: $.gap, columns: { bucket: BUCKET, assets: RSA, liabilities: RSL } }
-  - use: treasury/nii-scenario-table@1
-    as: earnings
-    with:
-      rows: { from: $.nii, columns: { scenario: SCENARIO, delta_nii: DELTA_NII, shock: SHOCK } }
-  - use: treasury/eve-scenario-bars@1
-    as: value
-    with:
-      tier1: 460000000
-      rows: { from: $.eve, columns: { scenario: SCENARIO, delta_eve: DELTA_EVE } }
-  - use: treasury/funding-maturity-bars@1
-    as: funding
-    with:
-      rows: { from: $.maturities, columns: { period: BUCKET, amount: AMT, type: TYPE, order: SEQ } }
+  - use: treasury/alm-overview-page@1
+    slots:
+      head:
+        - use: core/kpi-strip@1
+          as: head
+          with:
+            items: "[{label: 'Net interest margin, bp', value: $.kpi.NIM_BP}, {label: 'Worst change in NII', value: $.kpi.WORST_NII}, {label: 'Worst change in EVE', value: $.kpi.WORST_EVE}]"
+            fmt: compact
+            tone: sign
+      gap:
+        - use: treasury/repricing-gap-ladder@1
+          as: gap
+          with:
+            rows: { from: $.gap, columns: { bucket: BUCKET, assets: RSA, liabilities: RSL } }
+      earnings:
+        - use: treasury/nii-scenario-table@1
+          as: earnings
+          with:
+            rows: { from: $.nii, columns: { scenario: SCENARIO, delta_nii: DELTA_NII, shock: SHOCK } }
+      value:
+        - use: treasury/eve-scenario-bars@1
+          as: value
+          with:
+            tier1: 460000000
+            rows: { from: $.eve, columns: { scenario: SCENARIO, delta_eve: DELTA_EVE } }
+      funding:
+        - use: treasury/funding-maturity-bars@1
+          as: funding
+          with:
+            rows: { from: $.maturities, columns: { period: BUCKET, amount: AMT, type: TYPE, order: SEQ } }
   - use: core/freshness-badge@1
     as: foot
     with: { as-of: "'2026-12-03'", label: Data as of }

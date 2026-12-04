@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.4
 fragment: funding-maturity-bars
 version: 1
 doc:
@@ -16,7 +16,6 @@ doc:
   tags: [funding, maturity, wall, wholesale]
   use-when:
     - "Funding maturities are read period by period to see the wall and how much falls due soon."
-    - "Example question: How much wholesale funding matures next year? Show the debt maturity profile. When is our funding wall?"
   avoid-when:
     - "Funding by source and its concentration: use liquidity/funding-sources-table."
     - "Net cash gaps with inflows and outflows by bucket: use liquidity/liquidity-gap-ladder."
@@ -27,7 +26,16 @@ doc:
   aggregates:
     - { function: sum, of: rows.amount, in-words: "the totals add the maturing amounts; the share due is the amount up to the chosen order over the total" }
   example: { use: treasury/funding-maturity-bars@1, with: { rows: { from: "$.maturities", columns: { period: BUCKET, amount: AMT } } } }
-  see-also: [liquidity/liquidity-gap-ladder, liquidity/funding-sources-table, treasury/balance-sheet-tree]
+  questions:
+    - "How much wholesale funding matures next year?"
+    - "Show the debt maturity profile."
+    - "When is our funding wall?"
+    - "What falls due in the next three months?"
+  combines-with:
+    - { fragment: liquidity/liquidity-gap-ladder, how: the same maturities as inflows and outflows by bucket }
+    - { fragment: liquidity/funding-sources-table, how: who provides the funding that matures }
+  status: stable
+  see-also: [treasury/balance-sheet-tree]
   keywords: [funding maturity, maturity wall, debt maturity profile, wholesale funding, refinancing, senior, covered bonds, subordinated, rollover, term funding]
 params:
   rows:
