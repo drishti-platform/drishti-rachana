@@ -71,6 +71,26 @@ public final class LiveScreen {
     private PivotEngine pivots = PivotEngine.NONE;
 
     /** The host's pivot engine for the screen's pivot panels (default {@link PivotEngine#NONE}: a pivot panel says it has none). */
+    private final Map<String, String> args = new LinkedHashMap<>();
+    private com.ash.rachana.bind.ImageResolver images = com.ash.rachana.bind.ImageResolver.NONE;
+
+    /** The page's arguments the request gives (language level 1.4, SPEC 2.11.1): text per argument id (a list's items joined by commas). */
+    public LiveScreen args(Map<String, ?> given) {
+        args.clear();
+        given.forEach((k, v) -> {
+            if (v != null) {
+                args.put(k, v instanceof List<?> l ? String.join(",", l.stream().map(String::valueOf).toList()) : String.valueOf(v));
+            }
+        });
+        return this;
+    }
+
+    /** The host's picture table (language level 1.4, SPEC 2.11.7). */
+    public LiveScreen images(com.ash.rachana.bind.ImageResolver resolver) {
+        this.images = resolver == null ? com.ash.rachana.bind.ImageResolver.NONE : resolver;
+        return this;
+    }
+
     public LiveScreen pivots(PivotEngine engine) {
         this.pivots = engine == null ? PivotEngine.NONE : engine;
         return this;
@@ -200,11 +220,11 @@ public final class LiveScreen {
                     p.explanation(), null, error, true, p.span(), p.height()));
         }
         return new ViewModel(v.ref(), v.mnemonic(), v.title(), v.strip(), panels, v.keys(), v.provenance(), v.timings(), v.controls(),
-                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state(), v.maskReasons(), v.asOf(), v.historical());
+                v.selects(), v.layout(), v.contract(), v.phone(), v.datasets(), v.state(), v.maskReasons(), v.asOf(), v.historical(), v.args(), v.pageState());
     }
 
     private ViewModel built() {
-        var views = rachana.views(BindHooks.core(), pivots, TableProvider.NONE,
+        var views = rachana.views(BindHooks.core().withImages(images), pivots, TableProvider.NONE,
                 BusinessDays.of(today, BusinessCalendar.of("WEEKENDS")), Duration.ofSeconds(2));
         Map<String, String> texts = new LinkedHashMap<>();
         ctl.forEach((k, v) -> texts.put(k, v instanceof List<?> l ? String.join(",", l.stream().map(String::valueOf).toList()) : v == null ? "" : String.valueOf(v)));
@@ -226,7 +246,8 @@ public final class LiveScreen {
             }
         };
         return views.build(new ViewBuilder.Request(doc, sutra, null, AsOf.of(today), viewer, new ControlValues(texts, java.util.Set.of()), null,
-                state.isEmpty() ? null : new com.ash.rachana.control.StateValues(state), reading, painter));
+                state.isEmpty() ? null : new com.ash.rachana.control.StateValues(state), reading, painter,
+                args.isEmpty() ? null : new com.ash.rachana.control.ArgValues(args)));
     }
 
     /**
@@ -276,6 +297,7 @@ public final class LiveScreen {
         Map<String, Object> values = new LinkedHashMap<>();
         ctl.forEach((k, v) -> values.put(k, v instanceof List<?> ? Node.of(v) : v));
         return EvalContext.of(root, rachana.formats()).withToday(today).withControls(values)
-                .withState(com.ash.rachana.control.ScreenState.resolve(sutra, new com.ash.rachana.control.StateValues(state)));
+                .withState(com.ash.rachana.control.ScreenState.resolve(sutra, new com.ash.rachana.control.StateValues(state)))
+                .withArgs(com.ash.rachana.control.ScreenArgs.resolve(sutra, new com.ash.rachana.control.ArgValues(args)).values());
     }
 }

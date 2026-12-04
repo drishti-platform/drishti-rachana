@@ -42,6 +42,7 @@ public final class Binder {
     private final MapBinder maps;
     private final DatasetBinder datasets;
     private final MoreKinds more;
+    private final Level14Kinds level14;
     private final PanelLimits limits;
 
     /** The expression compiler. */
@@ -76,6 +77,7 @@ public final class Binder {
         this.maps = new MapBinder(el);
         this.datasets = new DatasetBinder(this);
         this.more = new MoreKinds(this, formats);
+        this.level14 = new Level14Kinds(this);
     }
 
     /**
@@ -157,12 +159,17 @@ public final class Binder {
             case BULLET -> more.bullet(p, c);
             case GRID, TREE, CHART, LIVE, SPANS, SEQUENCE, THREAD, BOARD -> datasets.bind(p, c);          // language 1.1 (1.2: live): the rows go into the view's datasets
             case FORM -> form(p, c);                                       // language 1.2: a standalone form
+            case GROUP -> level14.group(p, c);                             // language 1.4 (SPEC 2.11): nesting, documents, pictures, states
+            case PROSE -> level14.prose(p, c);
+            case IMAGE -> level14.image(p, c);
+            case ALERT -> level14.alert(p, c);
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.rachana.view.Emptiness.of(data);
         PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer() || explanation != null,
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
         v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
         v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
+        v = p.options().get("icon") instanceof String icon && p.kind() != PanelKind.ALERT ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
         return p.options().containsKey(com.ash.rachana.model.Effects.ACTIONS) ? v.withActions(actions(p, c.eval())) : v;
     }
 
@@ -203,7 +210,7 @@ public final class Binder {
             String id = Values.text(v);
             cell = new Cell(cell.label(), cell.text(), cell.tone(), catalog.kindOf(id).map(k -> linkView(k, id)).orElse(null), false, path);
         }
-        return cell;
+        return col.sub() == null ? cell : cell.withSub(rendered(col.sub(), ctx));   // level 1.4 (SPEC 2.11.11): the cell's second line
     }
 
     /**
@@ -369,6 +376,9 @@ public final class Binder {
             Map<String, Object> v = new java.util.LinkedHashMap<>();
             v.put("id", a.get("id"));
             v.put("label", rendered(String.valueOf(a.get("label")), rc));
+            if (a.get("icon") != null) {                                    // contract 1.5
+                v.put("icon", a.get("icon"));
+            }
             if (a.get("tone") != null) {
                 v.put("tone", a.get("tone"));
             }
@@ -597,7 +607,7 @@ public final class Binder {
             out.add(new PanelData.Row(cells, hl, rowPath, null, pick(rows.get(i), pickField), null, null,
                     emits ? String.valueOf(origin == null ? i : origin[i]) : null,     // a click sends the row's place in the data back
                     sets(rowSets, rc),                                                // level 1.2, I1: what a click writes into state
-                    on(p, "row-click", rc)));                                         // ... or its whole effect list
+                    on(p, "row-click", rc)).withActions(level14.rowActions(p, rc)));  // ... or its whole effect list; level 1.4: the row's actions
         }
         PanelData.Row total = null;
         if (cols.stream().anyMatch(Column::total)) {
@@ -721,7 +731,7 @@ public final class Binder {
             kidsTotal = totalRow(level.columns(), contexts, "Total");
         }
         return new PanelData.Row(cells, highlight, path, kids, null, crumb, kidsTotal, null,   // level 1.2, I1: @ the row at its level
-                sets(com.ash.rachana.model.Effects.sets(p, "row-click"), rc), on(p, "row-click", rc));
+                sets(com.ash.rachana.model.Effects.sets(p, "row-click"), rc), on(p, "row-click", rc)).withActions(level14.rowActions(p, rc));
     }
 
     /** The total row of {@code total: true} columns over these rows; null when no column is totalled. A masked value is never added up. */
@@ -798,7 +808,7 @@ public final class Binder {
         }
         boolean hl = highlight != null && Values.truthy(eval(highlight, rc));
         return new PanelData.Row(cells, hl, path, sub, null, null, null, null,     // level 1.2, I1: a click on any node writes state, @ the node
-                sets(com.ash.rachana.model.Effects.sets(p, "row-click"), rc), on(p, "row-click", rc));
+                sets(com.ash.rachana.model.Effects.sets(p, "row-click"), rc), on(p, "row-click", rc)).withActions(level14.rowActions(p, rc));
     }
 
     /** Where the total label goes: the column just before the first totalled column, else the first. */
@@ -840,7 +850,7 @@ public final class Binder {
                     inside.add(bind(part, c.withEval(rc)));   // a panel in a tab reads the tab's element as @
                 }
             }
-            tabs.add(new PanelData.Tab(Values.text(eval(tabTitle, rc)), fields, inside));
+            tabs.add(new PanelData.Tab(Values.text(eval(tabTitle, rc)), fields, inside, p.option("tabIcon").orElse(null)));   // contract 1.5: a tab's icon
         }
         return new PanelData.Tabs(p.option("layout").orElse("tabs"), tabs);
     }
@@ -864,7 +874,7 @@ public final class Binder {
         // an entity the link names but no source holds (a page per value not built yet, a pack checked before it is deployed): the panel
         // has nothing to show, as a missing branch of the document has; it is not broken
         return new BindContext(c.doc(), c.layout(), EvalContext.of(d == null ? Node.missing() : d.data(), formats), c.linked(), c.pending(),
-                c.denied(), null, c.host(), c.datasets());
+                c.denied(), null, c.host(), c.datasets(), c.level());
     }
 
     /** The linked entity a panel reads its data from, when it names one with {@code source}. */

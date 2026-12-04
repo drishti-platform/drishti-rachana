@@ -134,6 +134,8 @@ final class Parser {
     }
 
     private Set<String> macros = Set.of();
+    /** The language level read (null: {@code Grammar.LEVEL}); a Core function of a later level is a reserved name at it (SPEC 4.15). */
+    private String level;
     private FunctionTable table = FunctionTable.core();
     /** The Sutra's declared names in force (level 1.2, X41, X42, S2); {@link Declarations#NONE} elsewhere. */
     private Declarations decls = Declarations.NONE;
@@ -158,6 +160,11 @@ final class Parser {
      * {@code A if C else B} is never read as {@code A} (G4 gate F25).
      */
     static Parsed parseWithSpans(String src, ElLimits limits, FunctionTable table, Set<String> macros) {
+        return parseWithSpans(src, limits, table, macros, null);
+    }
+
+    /** The parse at a language level ({@code null}: the one level of {@code Grammar.LEVEL}): a function of a later level is a reserved name there. */
+    static Parsed parseWithSpans(String src, ElLimits limits, FunctionTable table, Set<String> macros, String level) {
         if (src.length() > limits.maxLength()) {
             throw new ElException("expression is longer than " + limits.maxLength()
                     + " characters (drishti.rachana.max-expression-length)", limits.maxLength());
@@ -171,6 +178,7 @@ final class Parser {
             parser.table = table;
             parser.decls = decls;
             parser.macros = macros;
+            parser.level = level;
             Expr e = parser.whole();
             return new Parsed(e, parser.spans);
         }, last);
@@ -603,6 +611,15 @@ final class Parser {
         if ("state".equals(t.text()) && !decls.states().isEmpty() && peek().type() == Type.DOT && !letNames.contains(t.text())) {
             return at(state(t), s);                              // level 1.2, S1: state.<id> when the Sutra holds state, never a field
         }
+        if ("args".equals(t.text()) && !decls.args().isEmpty() && peek().type() == Type.DOT && !letNames.contains(t.text())) {
+            next();                                              // level 1.4 (SPEC 2.11.1): args.<id> when the Sutra declares args:, never a field
+            Token id = next();
+            if (id.type() != Type.IDENT || !decls.args().containsKey(id.text())) {
+                throw new ElException("unknown argument '" + (id.type() == Type.EOF ? "" : id.text()) + "': this Sutra declares "
+                        + String.join(", ", decls.args().keySet()) + " (a field named args is read as $.args or @.args)", id.pos());
+            }
+            return at(new Expr.Arg(id.text()), s);
+        }
         if ("lambda".equals(t.text())) {
             throw new ElException("a lambda is passed to map, sort, reduce or group, or bound by let(...); it is not a value", t.pos());
         }
@@ -633,6 +650,13 @@ final class Parser {
         }
         next();
         return call(t, null);
+    }
+
+    /** Whether {@code name} is a Core function of a later level than the one read (SPEC 4.15: its name stays reserved below its level). */
+    private boolean later(String name) {
+        String since = ReservedNames.LATER.get(name);
+        String at = level == null ? com.ash.rachana.profile.Grammar.LEVEL : level;
+        return since != null && com.ash.rachana.model.PanelKind.compareLevels(since, at) > 0;
     }
 
     /**
@@ -694,12 +718,16 @@ final class Parser {
             return userCall(name, t, piped);
         }
         int[] arity = macros.contains(name) ? new int[] {0, 64} : Level11.has(name) ? Level11.arity(name) : table.arityOf(name);
-        if (arity == null && ReservedNames.contains(name)) {
+        if (arity != null && !macros.contains(name) && later(name)) {
+            arity = null;                                        // a Core function of a later level (plural, 1.4): the name it was reserved as
+        }
+        if (arity == null && (ReservedNames.contains(name) || later(name))) {
             throw new ElException("'" + name + "' is reserved for a later version of Rachana", t.pos(), t.pos() + name.length());
         }
         if (arity == null) {
-            throw new ElException("unknown function '" + name + "'; known: " + String.join(", ", new java.util.TreeSet<>(table.arity().keySet())),
-                    t.pos());
+            java.util.Set<String> known = new java.util.TreeSet<>(table.arity().keySet());
+            known.removeIf(this::later);
+            throw new ElException("unknown function '" + name + "'; known: " + String.join(", ", known), t.pos());
         }
         if ("let".equals(name)) {
             if (piped != null) {

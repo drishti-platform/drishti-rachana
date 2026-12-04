@@ -70,10 +70,20 @@ public final class ScreenState {
 
     /** State id to the parts (panel ids, {@code strip}, {@code title}) whose texts read it, directly or through a let. */
     public static Map<String, Set<String>> reads(Sutra s) {
+        return reads(s, patterns(s.state().stream().map(StateEntry::id).toList(), "state"));
+    }
+
+    /** The pattern of {@code <root>.<id>} read in a text, per id ({@code state.order}, {@code args.page}). */
+    public static Map<String, Pattern> patterns(List<String> idList, String root) {
         Map<String, Pattern> ids = new LinkedHashMap<>();
-        for (StateEntry e : s.state()) {
-            ids.put(e.id(), Pattern.compile("(?<![A-Za-z0-9_.$@])state\\." + Pattern.quote(e.id()) + "(?![A-Za-z0-9_-])"));
+        for (String id : idList) {
+            ids.put(id, Pattern.compile("(?<![A-Za-z0-9_.$@])" + root + "\\." + Pattern.quote(id) + "(?![A-Za-z0-9_-])"));
         }
+        return ids;
+    }
+
+    /** Id to the parts (panel ids, {@code strip}, {@code title}) whose texts read it as {@code ids} says, directly or through a let. */
+    public static Map<String, Set<String>> reads(Sutra s, Map<String, Pattern> ids) {
         Map<String, Set<String>> viaLet = new LinkedHashMap<>();       // a let to the state ids its value reads (through earlier lets too)
         s.declarations().lets().forEach((name, value) -> {
             Set<String> got = new LinkedHashSet<>(mentioned(List.of(value), ids));

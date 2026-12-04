@@ -47,7 +47,19 @@ final class TextFunctions {
             return s == null ? null : CoreText.strip(s);
         });
         t.fn("pad", 2, 4, (a, c) -> pad(a)).check("pad", TextFunctions::checkPad);
+        t.fn("plural", 2, 3, (a, c) -> plural(a));                      // level 1.4 (SPEC 2.11.12): the word that goes with a count
         t.fn("regex_extract", 2, 3, (a, c) -> regexExtract(rx, a)).check("regex_extract", args -> checkPattern(rx, args));
+    }
+
+    /** {@code plural(n, one, other?)}: {@code one} when n is 1 or -1, else {@code other} (without it, {@code one} with {@code s} added). */
+    private static Object plural(List<Object> a) {
+        java.math.BigDecimal n = Args.decimal("plural", a.get(0));
+        String one = Args.text("plural", a.get(1));
+        String other = a.size() > 2 ? Args.text("plural", a.get(2)) : null;
+        if (n == null || one == null) {
+            return null;
+        }
+        return n.abs().compareTo(java.math.BigDecimal.ONE) == 0 ? one : other != null ? other : one + "s";
     }
 
     private static String lower(Object v) {

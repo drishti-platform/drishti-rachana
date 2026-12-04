@@ -236,7 +236,7 @@ public final class ViewCodeGenerator {
      * they name. The test {@code ViewModelSchemaMatchesSpecTest} then holds the generated schema equal to the specification.
      */
     static final List<String> FROM_SPEC = List.of("PanelView.actions", "Bar.on", "Candle.on", "Chart.on", "ControlView.on", "Event.on", "Fields.on",
-            "FormPanel.on", "FormPanel.values", "Gauge.on", "Metric.on", "Point.on", "Row.on", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
+            "FormPanel.on", "FormPanel.values", "Gauge.on", "Metric.on", "Point.on", "Row.on", "Row.actions", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
 
     private static Map<String, Object> specDefs;
 

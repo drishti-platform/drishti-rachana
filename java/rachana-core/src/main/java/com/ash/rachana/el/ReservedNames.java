@@ -35,7 +35,7 @@ final class ReservedNames {
             "money", "moving_avg", "moving_max", "moving_median", "moving_min", "moving_stddev", "moving_sum", "movmean", "movmedian", "movstd",
             "movsum", "msg", "mtd", "next_business_day", "nice_ticks", "nmiss", "normalize", "nth_value", "ntile", "nullif", "omit", "ordinal",
             "over", "overlap_days", "pairwise", "panel_rows", "parse_json", "pct_change", "percent_rank", "percent_rank_of", "percentile_exc",
-            "pick", "pivot", "plural", "polyfit", "previous", "prior_period", "product", "qtd", "qty", "quad_form", "quantiles", "random_normal",
+            "pick", "pivot", "polyfit", "previous", "prior_period", "product", "qtd", "qty", "quad_form", "quantiles", "random_normal",
             "rank", "rank_avg", "rebase", "regex_count", "regex_extract_all", "regex_match", "regex_split", "region_of", "resample", "rescale",
             "returns", "rollup", "round_money", "row_age", "row_count", "row_number", "rsq", "running", "safe_div", "same_period_last_year",
             "sample", "scale_horizon", "scan", "schedule", "seconds", "select", "selection", "sensitivity", "sharpe", "similarity", "skewness",
@@ -44,6 +44,12 @@ final class ReservedNames {
             "to_json", "to_unit", "top", "tracking_error", "traffic_light", "transpose", "trimmean", "truncate", "unpivot", "url_encode", "values",
             "var_hist", "var_parametric", "vec", "viewer", "volatility", "what_if", "width_class", "window", "winsorize", "ytd", "zero_rate", "zip",
             "zip_with", "zone", "zone_offset", "zscore");
+
+    /**
+     * The Core functions a later level defines, with that level (SPEC 4.15, {@code spec/1/reserved.yaml} {@code defined}): below it the name is
+     * still reserved, with the same words.
+     */
+    static final java.util.Map<String, String> LATER = java.util.Map.of("plural", "1.4");
 
     static boolean contains(String name) {
         return NAMES.contains(name);

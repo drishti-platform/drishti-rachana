@@ -11,7 +11,7 @@
 #   functions_version  integer   the shape of this file (1)
 #   language           text      the language version the catalogue describes ("1.0")
 #   status             text      "draft" until H5 closes
-#   core               list      every Core function (SPEC 5): 207 entries, grouped by family
+#   core               list      every Core function (SPEC 5): 209 entries, grouped by family
 #   deprecated         list      spellings read for old Sutras, never offered (SPEC 5.10)
 #   drishti_profile    list      functions of the Drishti profile (SPEC 5.11): need a model or a platform
 #   engine_list_functions list   functions Drishti's pivot engine supplies today; each is `classify: pending (H5)`
@@ -1053,7 +1053,7 @@ core:
   - {expr: "max([3, 1, 2])", result: 3}
   - {expr: "max(3, 1, 2)", result: 3}
   since: "1.0"
-# ---- text (32)
+# ---- text (33)
 - name: upper
   family: text
   signature: "upper(s)"
@@ -1530,6 +1530,24 @@ core:
   - {expr: "pad(7, 3, '0')", result: "007"}
   - {expr: "pad('ab', 5, '.', 'right')", result: "ab..."}
   since: "1.0"
+- name: plural
+  family: text
+  signature: "plural(n, one, other?)"
+  eval: eager
+  params:
+  - {name: "n", type: "number"}
+  - {name: "one", type: "text"}
+  - {name: "other", type: "text", optional: true}
+  returns: "text"
+  nulls: {empty: "empty n or one gives empty", masked: "masked"}
+  errors:
+  - {code: "RCH-2102", when: "n is not a number"}
+  description: "The word that goes with a count (SPEC 2.11.12): `one` when n is 1 or -1, `other` for every other number (0 included); without `other`, `one` with `s` added. The word only: a template places the number itself. Below level 1.4 the name is reserved."
+  examples:
+  - {expr: "plural(3, 'order')", result: "orders"}
+  - {expr: "plural(1, 'entry', 'entries')", result: "entry"}
+  - {expr: "plural(0, 'entry', 'entries')", result: "entries"}
+  since: "1.4"
 - name: concat
   family: text
   signature: "concat(...parts)"

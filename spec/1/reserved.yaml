@@ -32,6 +32,7 @@ defined:
   - { token: "/*", since: "1.1", as: "comments (X14)" }
   - { token: "*/", since: "1.1", as: "comments (X14); a stray one is '*/' closes no comment" }
   - { token: "_", since: "1.1", as: "digit separators, between two digits (X14)" }
+  - { name: "plural", since: "1.4", as: "plural wording (X32, SPEC 2.11.12): a Core function from level 1.4, still a reserved name below it" }
 
 tokens:
   - { token: "|>", for: "X11 the pipe", reason: "'|>' is reserved for a later version of Rachana: write the call, f(x, ...)" }
@@ -45,7 +46,7 @@ tokens:
   - { token: "*/", for: "X14 comments", reason: "'*/' is reserved for a later version of Rachana" }
   - { token: "_", for: "digit separators, inside a number only", reason: "'_' in a number is reserved for a later version of Rachana: write the digits without it" }
 
-names:                 # 278 names; none is a Core function of 1.0, and none is offered (SPEC 4.15)
+names:                 # 277 names; none is a Core function of 1.0, and none is offered (SPEC 4.15)
   - addition: X3      # dates, times, timestamps, durations
     functions: [age, between_time, date_bucket, date_trunc, duration, overlap_days, seconds, timestamp_add]
   - addition: X4      # time zones
@@ -89,7 +90,7 @@ names:                 # 278 names; none is a Core function of 1.0, and none is 
   - addition: X31      # Unicode
     functions: [casefold, graphemes, normalize, strip_accents]
   - addition: X32      # languages and plurals
-    functions: [ago, list_and, locale, msg, ordinal, plural]
+    functions: [ago, list_and, locale, msg, ordinal]
   - addition: X34      # geography (library geo)
     functions: [bbox, bearing, centroid, geo_distance, geohash, in_bbox, in_polygon, region_of]
   - addition: X35      # display values

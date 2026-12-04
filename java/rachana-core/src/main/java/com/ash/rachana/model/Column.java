@@ -13,5 +13,12 @@ package com.ash.rachana.model;
  * @param tone colouring rule, or null
  * @param total sum this column into the total row
  * @param link wrap the value as a link to another entity
+ * @param sub a template: the cell's second line, read with {@code @} the row (language level 1.4, SPEC 2.11.11), or null
  */
-public record Column(String label, String bind, String fmt, String tone, boolean total, boolean link) {}
+public record Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub) {
+
+    /** A column of level 1.3 and before: one line per cell. */
+    public Column(String label, String bind, String fmt, String tone, boolean total, boolean link) {
+        this(label, bind, fmt, tone, total, link, null);
+    }
+}

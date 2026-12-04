@@ -50,6 +50,11 @@ public final class Emptiness {
             case PanelData.ThreadData th -> false;
             case PanelData.BoardData bd -> false;
             case PanelData.FormPanel f -> false;        // a form is never empty: its fields are there to fill
+            case PanelData.Group g -> g.groups() == null || g.groups().stream().allMatch(i -> i == null || i.panels() == null
+                    || i.panels().stream().allMatch(ViewModel.PanelView::empty));   // contract 1.5: no item, or every inner panel empty
+            case PanelData.Prose pr -> pr.blocks() == null || pr.blocks().isEmpty();
+            case PanelData.Image im -> im.image() == null;  // a handle the host does not resolve: the painter shows the words
+            case PanelData.Alert a -> false;               // an alert is its words
         };
     }
 

@@ -29,7 +29,7 @@ public final class SutraExpressions {
     /** Per panel kind, the options that hold expressions (the rest are field names or literals). */
     static final Map<PanelKind, Set<String>> EL_OPTIONS = Ordered.map(PanelKind.KV, Set.of("rows"), PanelKind.TABLE, Ordered.set("rows", "where", "limit", "moreLabel", "highlight", "children", "crumb", "root"), PanelKind.TABS, Ordered.set("each", "tabTitle"), PanelKind.LINE, Ordered.set("rows", "where", "source", "mark"), PanelKind.AREA, Ordered.set("where", "rows", "limit"), PanelKind.HBAR, Ordered.set("where", "rows"), PanelKind.LADDER, Ordered.set("rows", "where", "highlight", "children", "crumb", "root"), PanelKind.GAUGE, Ordered.set("value", "max"), PanelKind.LINKS, Set.of(), PanelKind.STATUS, Set.of(), PanelKind.PROVENANCE, Set.of(), PanelKind.MARKDOWN, Set.of(), PanelKind.SURFACE, Ordered.set("where", "rows"), PanelKind.WATERFALL, Ordered.set("where", "rows"), PanelKind.HISTOGRAM, Ordered.set("where", "rows"), PanelKind.SCATTER, Ordered.set("where", "rows"), PanelKind.CANDLESTICK, Ordered.set("where", "rows"), PanelKind.GRAPH, Ordered.set("nodes", "edges"), PanelKind.TIMELINE, Ordered.set("where", "rows"), PanelKind.PIVOT, Ordered.set("where", "rows", "across", "value"), PanelKind.METRIC, Ordered.set("value", "delta"), PanelKind.MAP, Ordered.set("highlight", "region"), PanelKind.GRID, Ordered.set("rows", "where"), PanelKind.TREE, Ordered.set("rows", "where"), PanelKind.CHART, Ordered.set("rows", "where"),
             PanelKind.SPANS, Ordered.set("rows", "where"), PanelKind.SEQUENCE, Ordered.set("rows", "where"), PanelKind.THREAD, Ordered.set("rows", "where"),
-            PanelKind.BOARD, Ordered.set("rows", "where"));
+            PanelKind.BOARD, Ordered.set("rows", "where"), PanelKind.GROUP, Ordered.set("each", "where"), PanelKind.IMAGE, Set.of("src"));
 
     /** The expression options of a panel kind: its own, and {@code source} for every kind that reads data. */
     static Set<String> expressionOptions(PanelKind kind) {
@@ -131,6 +131,7 @@ public final class SutraExpressions {
         template(p.title(), p.location(), out);
         for (Column c : p.columns()) {
             expr(c.bind(), p.location(), out);
+            template(c.sub(), p.location(), out);                        // level 1.4: a cell's second line
         }
         for (String opt : expressionOptions(p.kind())) {
             Object v = p.options().get(opt);
@@ -179,9 +180,10 @@ public final class SutraExpressions {
                 }
             }
         }
-        if (p.kind() == PanelKind.MARKDOWN) {
+        if (p.kind() == PanelKind.MARKDOWN || p.kind() == PanelKind.PROSE) {
             p.option("text").ifPresent(t -> template(t, p.location(), out));
         }
+        level14(p, out);
         for (Map<String, Object> a : com.ash.rachana.model.Effects.actions(p)) {   // level 1.2, I1: an action's label and question
             template(String.valueOf(a.get("label")), p.location(), out);
             if (a.get("confirm") instanceof String q) {
@@ -194,6 +196,47 @@ public final class SutraExpressions {
         }
         p.parts().forEach(part -> panel(part, out));
         wiring(p.wiring(), p.location(), out);
+    }
+
+    /** The words and expressions level 1.4 adds (SPEC 2.11): a group's title, an image's and an alert's words, links, row actions. */
+    private void level14(Panel p, Run out) {
+        List<String> templates = switch (p.kind()) {
+            case GROUP -> List.of("groupTitle");
+            case IMAGE -> List.of("alt", "caption");
+            case ALERT -> List.of("heading", "text", "hint");
+            default -> List.of();
+        };
+        for (String k : templates) {
+            p.option(k).ifPresent(t -> template(t, p.location(), out));
+        }
+        if (p.options().get("link") instanceof Map<?, ?> link) {
+            linkArgs(link, p.location(), out);
+        }
+        if (p.kind() == PanelKind.ALERT && p.options().get("links") instanceof List<?> links) {
+            for (Object l : links) {
+                if (l instanceof Map<?, ?> m) {
+                    template(String.valueOf(m.get("label")), p.location(), out);
+                    if (m.get("link") instanceof Map<?, ?> link) {
+                        linkArgs(link, p.location(), out);
+                    }
+                }
+            }
+        }
+        for (Map<String, Object> a : com.ash.rachana.model.Effects.rowActions(p)) {
+            template(String.valueOf(a.get("label")), p.location(), out);
+            if (a.get("confirm") instanceof String q) {
+                template(q, p.location(), out);
+            }
+            if (a.get("when") instanceof String w) {
+                expr(w, p.location(), out);
+            }
+        }
+    }
+
+    private void linkArgs(Map<?, ?> link, SourceLocation at, Run out) {
+        if (link.get("args") instanceof Map<?, ?> args) {
+            args.values().forEach(v -> expr(String.valueOf(v), at, out));
+        }
     }
 
     /** Each effect's expressions and templates; a value read from the event ({@code event}, {@code event.<field>}) is filled in when it fires. */

@@ -56,26 +56,41 @@ public record ViewModel(
         @Include(Include.Rule.NON_EMPTY) List<StateView> state,
         @Include(Include.Rule.NON_EMPTY) Map<String, String> maskReasons,
         AsOf asOf,
-        @Include(Include.Rule.NON_DEFAULT) boolean historical) {
+        @Include(Include.Rule.NON_DEFAULT) boolean historical,
+        @Include(Include.Rule.NON_EMPTY) List<ArgView> args,
+        PanelData.Alert pageState) {
+
+    /** A view of contract 1.4: no page arguments, no whole-page state. */
+    public ViewModel(Ref ref, String mnemonic, TitleView title, List<Cell> strip, List<PanelView> panels, List<KeyView> keys,
+            Provenance provenance, Map<String, Double> timings, List<ControlView> controls, List<SelectView> selects, Map<String, Object> layout,
+            String contract, Map<String, Object> phone, Map<String, Dataset> datasets, List<StateView> state, Map<String, String> maskReasons,
+            AsOf asOf, boolean historical) {
+        this(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons,
+                asOf, historical, null, null);
+    }
 
     /** A view of contract 1.2: no mask reasons, no point in history. */
     public ViewModel(Ref ref, String mnemonic, TitleView title, List<Cell> strip, List<PanelView> panels, List<KeyView> keys,
             Provenance provenance, Map<String, Double> timings, List<ControlView> controls, List<SelectView> selects, Map<String, Object> layout,
             String contract, Map<String, Object> phone, Map<String, Dataset> datasets, List<StateView> state) {
-        this(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, null, null, false);
+        this(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, null, null, false,
+                null, null);
     }
 
     /** The contract a ViewModel that uses nothing newer speaks (SPEC.md (ViewModel contract) section 8): the minor moves for additions, the major for a break. */
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.4";
+    public static final String NEWEST = "1.5";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
 
     /** The panel kinds contract 1.4 adds. */
     public static final List<String> KINDS_1_4 = List.of("spans", "sequence", "thread", "board");
+
+    /** The panel kinds contract 1.5 adds (language level 1.4, SPEC 2.11). */
+    public static final List<String> KINDS_1_5 = List.of("group", "prose", "image", "alert");
 
     /** The panel kinds contract 1.2 adds. */
     public static final List<String> KINDS_1_2 = List.of("live", "treemap", "bullet");
@@ -125,6 +140,10 @@ public record ViewModel(
         }
         if (uses14(panels) || datasets != null && datasets.values().stream().anyMatch(d -> d != null && d.rdp() != null)) {                                                // contract 1.4: the flow kinds
             contract = raised(contract, 4);
+        }
+        args = args == null || args.isEmpty() ? null : List.copyOf(args);
+        if (args != null || pageState != null || Contract15.uses(panels)) {     // contract 1.5: what language level 1.4 adds
+            contract = raised(contract, 5);
         }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
@@ -247,52 +266,69 @@ public record ViewModel(
 
     /** The same view with another provenance. */
     public ViewModel withProvenance(Provenance p) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, p, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, p, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with its controls and selects. */
     public ViewModel withControls(List<ControlView> controls, List<SelectView> selects) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with its screen layout (RACHANA_REFERENCE.md 13). */
     public ViewModel withLayout(Map<String, Object> layout) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with its datasets (contract 1.1), or none (null or empty); the stamp follows. */
     public ViewModel withDatasets(Map<String, Dataset> datasets) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with what its Sutra says about the phone (docs/WRITING_SUTRAS.md section 5), or none (null). */
     public ViewModel withPhone(Map<String, Object> phone) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with the host's mask reasons (contract 1.3): each word with the words people read; none (null or empty) leaves them out. */
     public ViewModel withMaskReasons(Map<String, String> next) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, next, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, next, asOf, historical, args, pageState);
     }
 
     /** The same view reading the point {@code at} of the data's history, {@code historical} when it is an earlier one (contract 1.3); null reads now. */
     public ViewModel withReading(AsOf at, boolean historical) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, at, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, at, historical, args, pageState);
     }
 
     /** The same view with other panels (the stamp follows). */
     public ViewModel withPanels(List<PanelView> next) {
-        return new ViewModel(ref, mnemonic, title, strip, next, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, next, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /** The same view with the contract stamp raised to {@code stamp} when that is newer (a document that carries a contract-1.3 cell or value). */
     public ViewModel withStamp(String stamp) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, stamp, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, stamp, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
+
+    /** The same view with the page's arguments (contract 1.5, SPEC 2.11.1), or none (null or empty); the stamp follows. */
+    public ViewModel withArgs(List<ArgView> next) {
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, next, pageState);
+    }
+
+    /** The same view standing for a whole-page state (contract 1.5, SPEC 2.11.6): its panels are then none; null: the body is shown. */
+    public ViewModel withPageState(PanelData.Alert next) {
+        return new ViewModel(ref, mnemonic, title, strip, next == null ? panels : List.of(), keys, provenance, timings, controls, selects, layout, contract, phone,
+                datasets, state, maskReasons, asOf, historical, args, next);
+    }
+
+    /**
+     * A page argument (contract 1.5, SPEC 2.11.1): its id, its value in the argument's type (null when empty: always written), whether the
+     * request's value was taken, and the parts that read it (as {@link StateView#reads}).
+     */
+    public record ArgView(String id, @Include(Include.Rule.ALWAYS) Object value, boolean given, List<String> reads) {}
 
     /** The same view with its state values (contract 1.2), or none (null or empty); the stamp follows. */
     public ViewModel withState(List<StateView> state) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, pageState);
     }
 
     /**
@@ -388,10 +424,22 @@ public record ViewModel(
      * @param on its whole effect list when it holds more than state writes (contract 1.2), or none
      * @param masked the reader may not see the value, and the host says why (contract 1.3): {@code text} holds the plain mask; none when
      *     the value is not masked or the host gave no reason
+     * @param sub a second, quieter line under the text (contract 1.5, SPEC 2.11.11), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
-            Map<String, Object> on, Masked masked) {
+            Map<String, Object> on, Masked masked, String sub) {
+
+        /** A cell of contract 1.4: no second line. */
+        public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
+                Map<String, Object> on, Masked masked) {
+            this(label, text, tone, link, emphasis, path, ev, set, on, masked, null);
+        }
+
+        /** This cell with a second line under its text (contract 1.5, SPEC 2.11.11), or none (null or empty). */
+        public Cell withSub(String next) {
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, next == null || next.isEmpty() ? null : next);
+        }
 
         /** A cell of contract 1.2: no reason for a mask. */
         public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
@@ -409,12 +457,12 @@ public record ViewModel(
 
         /** This cell as a mark (contract 1.2): its place, and what a click on it writes or runs. */
         public Cell withMark(String ev, Map<String, Object> set, Map<String, Object> on) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub);
         }
 
         /** This cell as a masked value with the host's reason (contract 1.3); the text stays the plain mask. */
         public Cell withMasked(Masked next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next, sub);
         }
     }
 
@@ -603,7 +651,25 @@ public record ViewModel(
             String id, String kind, String title, String code, String key, String area, boolean inferred,
             String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
             Map<String, Object> form, PanelProvenance provenance, PanelCompute compute, List<Map<String, Object>> actions,
-            @Include(Include.Rule.NON_EMPTY) List<Notice> notices, String load, String select) {
+            @Include(Include.Rule.NON_EMPTY) List<Notice> notices, String load, String select, String icon) {
+
+        /** A panel without an {@code icon} (contract 1.5 adds it). */
+        public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
+                String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
+                Map<String, Object> form, PanelProvenance provenance, PanelCompute compute, List<Map<String, Object>> actions, List<Notice> notices,
+                String load, String select) {
+            this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, null);
+        }
+
+        /** The same panel with the icon of its header (contract 1.5, SPEC 2.11.7), or none (null). */
+        public PanelView withIcon(String next) {
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, next);
+        }
+
+        /** The same panel under another id (an inner panel of a group bound once per element, SPEC 2.11.3: {@code <id>/<n>}). */
+        public PanelView withId(String next) {
+            return new PanelView(next, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon);
+        }
 
         /** A panel without {@code load} and {@code select} (contract 1.4 adds them). */
         public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
@@ -625,17 +691,17 @@ public record ViewModel(
 
         /** The same panel that reads its data when it is first on screen ({@code load: "visible"}, contract 1.4), or as the Sutra says (null). */
         public PanelView withLoad(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, next, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, next, select, icon);
         }
 
         /** The same panel that lets the reader select several rows ({@code select: "multi"}, contract 1.4), or one (null). */
         public PanelView withSelect(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, next);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, next, icon);
         }
 
         /** The same panel with the notices on it (contract 1.3, PROTOCOL 11), or none (null). */
         public PanelView withNotices(List<Notice> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next, load, select, icon);
         }
 
 
@@ -651,7 +717,7 @@ public record ViewModel(
 
         /** The same panel with the buttons of its header (contract 1.2), or none (null). */
         public PanelView withActions(List<Map<String, Object>> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices, load, select, icon);
         }
 
         /** A panel whose source is not computed. */
@@ -663,7 +729,7 @@ public record ViewModel(
 
         /** The same panel with the state of its computed source (DATA_ARCHITECTURE.md › Reactive connectors, section 12.4), or none (null). */
         public PanelView withCompute(PanelCompute next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices, load, select, icon);
         }
 
         /** A panel without a provenance of its own (it reads the page's record). */
@@ -675,7 +741,7 @@ public record ViewModel(
 
         /** The same panel with the provenance of its own {@code source:} (RACHANA_REFERENCE.md 9), or none (null). */
         public PanelView withProvenance(PanelProvenance next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices, load, select, icon);
         }
 
         /** A panel without a form (RACHANA_REFERENCE.md 10). */
@@ -689,7 +755,7 @@ public record ViewModel(
          * the rules, the hints, the lookups' choices and, for a table, each row's values; null for none.
          */
         public PanelView withForm(Map<String, Object> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices, load, select, icon);
         }
 
         /** A panel that does not refresh on its own. */
@@ -700,12 +766,12 @@ public record ViewModel(
 
         /** The same panel refreshing as the Sutra says ({@code refresh:}, RACHANA_REFERENCE.md 9), or not at all (null). */
         public PanelView withRefresh(RefreshView next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices, load, select, icon);
         }
 
         /** The same panel showing {@code next} (a mask, a filter), everything else kept. */
         public PanelView withData(PanelData next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon);
         }
 
         /** A panel without Sutra Next wiring. */
@@ -716,7 +782,7 @@ public record ViewModel(
 
         /** The same panel with its wiring for the console. */
         public PanelView withWire(Wire next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices, load, select);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices, load, select, icon);
         }
 
         /** {@code denied} is set when the panel's {@code source} is an entity the caller may not open (no data, no error). */

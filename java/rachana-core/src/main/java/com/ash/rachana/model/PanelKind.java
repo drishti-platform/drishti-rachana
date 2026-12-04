@@ -14,13 +14,14 @@ import java.util.Set;
  */
 public enum PanelKind {
     KV(Set.of(), Ordered.set("rows", "columns", "fields")),
-    TABLE(Set.of("rows"), Ordered.set("totalLabel", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty")),
-    TABS(Set.of("each"), Ordered.set("tabTitle", "layout")),
+    TABLE(Set.of("rows"), Ordered.set("totalLabel", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty",
+            "row-actions")),
+    TABS(Set.of("each"), Ordered.set("tabTitle", "layout", "tabIcon")),
     LINE(Set.of(), Ordered.set("rows", "source", "x", "y", "mark", "footer", "unit", "fmt", "step", "values", "labels", "layers", "by")),
     AREA(Set.of("rows"), Ordered.set("x", "series", "limit", "limitLabel", "unit")),
     /** Bars, one per row; {@code shape: donut} draws the same rows as a ring of shares of their total. */
     HBAR(Set.of("rows"), Ordered.set("label", "value", "fmt", "tone", "shape")),
-    LADDER(Set.of("rows"), Ordered.set("totalLabel", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty")),
+    LADDER(Set.of("rows"), Ordered.set("totalLabel", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty", "row-actions")),
     LINKS(Set.of(), Set.of()),
     STATUS(Set.of(), Set.of("fields")),
     PROVENANCE(Set.of(), Set.of()),
@@ -107,17 +108,29 @@ public enum PanelKind {
             "limit", "empty", "where")),
     /** Language 1.3: cards ({@code card}) in the columns of {@code stages}, by the field {@code column}, optionally in {@code lane}s. */
     BOARD(Ordered.set("rows", "rowKey", "column", "card", "stages"), Ordered.set("lane", "chips", "measure", "fmt", "counts", "dataset", "limit",
-            "empty", "where"));
+            "empty", "where")),
+    /**
+     * Language 1.4 (SPEC 2.11.3): panels nested ({@code panels}), once, or once per element of {@code each} ({@code @} the element); its
+     * {@code groupTitle} a template per element, {@code layout} {@code stack}, {@code columns} or {@code grid}, {@code limit} the elements kept.
+     */
+    GROUP(Set.of("panels"), Ordered.set("each", "groupTitle", "layout", "limit", "empty")),
+    /** Language 1.4 (SPEC 2.11.4): a document: {@code text} is Markdown the server parses into blocks; {@code toc}, {@code level}. */
+    PROSE(Set.of("text"), Ordered.set("toc", "level")),
+    /** Language 1.4 (SPEC 2.11.7): a picture from a handle the host resolves ({@code src}), with its words ({@code alt}). */
+    IMAGE(Ordered.set("src", "alt"), Ordered.set("caption", "fit", "link", "decorative")),
+    /** Language 1.4 (SPEC 2.11.6): a state in words: {@code is} one word of a closed list, {@code text}; a heading, a code, a hint, links. */
+    ALERT(Ordered.set("is", "text"), Ordered.set("heading", "code", "hint", "links"));
 
 
 
     /** The language level that brought each kind not of level 1.0 (SUTRA_EXPANSION 6.2). */
     private static final java.util.Map<PanelKind, String> SINCE = Ordered.map(GRID, "1.1", TREE, "1.1", CHART, "1.1", LIVE, "1.2", TREEMAP, "1.2",
-            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3");
+            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3", GROUP, "1.4", PROSE, "1.4", IMAGE, "1.4", ALERT, "1.4");
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
-            GRID, java.util.Map.of("bars", "1.2"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"));
+            GRID, java.util.Map.of("bars", "1.2"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
+            TABLE, java.util.Map.of("row-actions", "1.4"), LADDER, java.util.Map.of("row-actions", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
     public Set<String> optional(String level) {
@@ -178,7 +191,7 @@ public enum PanelKind {
 
     public boolean accepts(String option) {
         return required.contains(option) || optional.contains(option) || ("source".equals(option) && readsData()) || Panel.WHEN.equals(option)
-                || (Panel.WHERE.equals(option) && (required.contains("rows") || optional.contains("rows")) && this != KV)
+                || (Panel.WHERE.equals(option) && (required.contains("rows") || optional.contains("rows") || this == GROUP) && this != KV)
                 || (Panel.ON_SELECT.equals(option) && (this == TABLE || this == LADDER || this == HBAR));
     }
 

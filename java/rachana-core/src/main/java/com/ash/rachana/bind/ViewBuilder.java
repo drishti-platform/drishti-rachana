@@ -55,7 +55,18 @@ public final class ViewBuilder {
      * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
      */
     public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
-            Reading reading, String painter) {
+            Reading reading, String painter, com.ash.rachana.control.ArgValues args) {
+
+        /** A request that gives no page arguments (language level 1.4 adds them, SPEC 2.11.1). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, null);
+        }
+
+        /** The same request giving the page's arguments (SPEC 2.11.1: {@code args.<id>=<text>}). */
+        public Request withArgs(com.ash.rachana.control.ArgValues next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next);
+        }
 
         /**
          * Which point of the data's history the view reads, when the host reads an earlier one (contract 1.3, Data Protocol 6.4): the
@@ -73,6 +84,7 @@ public final class ViewBuilder {
             viewer = viewer == null ? Masker.NONE : viewer;
             values = values == null ? ControlValues.NONE : values;
             state = state == null ? StateValues.NONE : state;
+            args = args == null ? com.ash.rachana.control.ArgValues.NONE : args;
         }
 
         /** A request that reads now, for the newest painter. */
@@ -90,16 +102,16 @@ public final class ViewBuilder {
         }
 
         public Request withValues(ControlValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter);
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args);
         }
 
         /** The same request with the state values the host kept for this reader. */
         public Request withState(StateValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args);
         }
 
         public Request withAsOf(AsOf next) {
-            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter);
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args);
         }
 
         /**
@@ -107,7 +119,7 @@ public final class ViewBuilder {
          * date and instant, and the position) and {@code historical}.
          */
         public Request withReading(Reading next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args);
         }
 
         /**
@@ -115,7 +127,7 @@ public final class ViewBuilder {
          * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
          */
         public Request forPainter(String contract) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args);
         }
     }
 
@@ -164,7 +176,8 @@ public final class ViewBuilder {
     }
 
     /** One request made ready to bind: the state, the controls, the evaluation context, the binding context and the screen. */
-    private record Prepared(Map<String, Object> state, ControlResolver.Resolved resolved, EvalContext eval, BindContext ctx, ScreenWire.Screen screen) {}
+    private record Prepared(Map<String, Object> state, ControlResolver.Resolved resolved, EvalContext eval, BindContext ctx, ScreenWire.Screen screen,
+            com.ash.rachana.control.ScreenArgs.Resolved args) {}
 
     private Prepared prepared(Request r) {
         Sutra s = r.sutra();
@@ -175,9 +188,11 @@ public final class ViewBuilder {
                 : new Entity(r.doc().ref(), seenData, r.doc().deleted(), r.doc().origin(), r.doc().host());
         AsOf at = r.asOf().businessDate() == null ? AsOf.of(dates.today(r.asOf())) : r.asOf();
         Map<String, Object> state = ScreenState.resolve(s, r.state());   // level 1.2, S1: each state at the request's value or its default
-        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state), r.values(), r.asOf(), viewer::mayOpen);
+        var args = com.ash.rachana.control.ScreenArgs.resolve(s, r.args());   // level 1.4 (SPEC 2.11.1): the page's arguments
+        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state).withArgs(args.values()), r.values(),
+                r.asOf(), viewer::mayOpen);
         LocalDate today = r.asOf().businessDate() != null ? r.asOf().businessDate() : dates.today(r.asOf());
-        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state)).withToday(today);
+        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values())).withToday(today);
         Set<EntityRef> wanted = new LinkedHashSet<>();
         Set<EntityRef> denied = new LinkedHashSet<>();
         for (Panel p : s.panels()) {
@@ -202,9 +217,9 @@ public final class ViewBuilder {
             linked = masked;
         }
         Map<String, MapSupport.Lookup> lookups = maps.resolve(s.panels(), r.values()::builds, at, viewer);
-        BindContext ctx = new BindContext(seen, r.layout(), eval, linked, Set.of(), denied, lookups, r.host());
+        BindContext ctx = new BindContext(seen, r.layout(), eval, linked, Set.of(), denied, lookups, r.host(), null, s.level());
         ScreenWire.Screen screen = new ScreenWire.Screen(s, SutraWiring.nodes(s), ctx, eval.withRoot(raw), at, viewer, Map.of(), null);
-        return new Prepared(state, resolved, eval, ctx, screen);
+        return new Prepared(state, resolved, eval, ctx, screen, args);
     }
 
     private ViewModel built(Request r) {
@@ -230,6 +245,10 @@ public final class ViewBuilder {
         EvalContext eval = pr.eval();
         BindContext ctx = pr.ctx();
         ScreenWire.Screen screen = pr.screen();
+        List<com.ash.rachana.model.ArgEntry> missing = pr.args().missing(s);
+        if (!missing.isEmpty()) {                                       // level 1.4 (SPEC 2.11.1): the page is not built without them
+            return withContract13(needsArgs(s, pr, missing, r), r);
+        }
         List<PanelView> panels = new ArrayList<>();
         for (Panel p : s.panels()) {
             boolean wired = ScreenWire.wired(p);
@@ -258,8 +277,28 @@ public final class ViewBuilder {
                 .withPhone(PhoneView.of(s, s.phone() == null || s.phone().summary() == null ? null
                         : soft(() -> el.template(s.phone().summary()).render(eval))))
                 .withDatasets(ctx.datasets())                  // contract 1.1: only when a dataset panel was bound (the stamp follows)
-                .withState(ScreenState.views(s, state));       // contract 1.2: only when the Sutra holds state (the stamp follows)
+                .withState(ScreenState.views(s, state))        // contract 1.2: only when the Sutra holds state (the stamp follows)
+                .withArgs(com.ash.rachana.control.ScreenArgs.views(s, pr.args()));   // contract 1.5: only when the Sutra declares args
         return withContract13(view, r);
+    }
+
+    /**
+     * The view of a page whose required arguments are not given (SPEC 2.11.1, 2.11.6): its title, no strip and no panels, its arguments,
+     * and the whole-page state {@code needs-args} with each missing argument's words ({@code missing}, else "{@code <label>} is needed to show
+     * this page"), one per line.
+     */
+    private ViewModel needsArgs(Sutra s, Prepared pr, List<com.ash.rachana.model.ArgEntry> missing, Request r) {
+        List<String> lines = new ArrayList<>();
+        for (com.ash.rachana.model.ArgEntry e : missing) {
+            String words = e.missing() == null ? null : soft(() -> Values.text(el.template(e.missing()).render(pr.eval())));
+            lines.add(words == null || words.isBlank() ? e.name() + " is needed to show this page" : words);
+        }
+        var state = new com.ash.rachana.view.PanelData.Alert("needs-args", Level14Kinds.tone("needs-args"), null, String.join("\n", lines), null, null, null,
+                null);
+        return new ViewModel(null, null, title(s, pr.eval(), r.doc() == null ? null : r.doc().ref()), List.of(), List.of(), List.of(), null, null)
+                .withState(ScreenState.views(s, pr.state()))
+                .withArgs(com.ash.rachana.control.ScreenArgs.views(s, pr.args()))
+                .withPageState(state);
     }
 
     /** Whether the viewer holds the permission the panel's {@code requires:} names (a panel without one is for everybody). */
@@ -273,6 +312,16 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 5) {                  // contract 1.5: refused what the reader must see, cut the rest
+            String refused = view.pageState() != null ? "the view stands for a whole-page state" : com.ash.rachana.view.Contract15.refusal(view.panels());
+            if (refused != null) {
+                throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, refused + " (ViewModel contract 1.5), and the painter "
+                        + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.5 or later");
+            }
+            if (view.args() != null || com.ash.rachana.view.Contract15.uses(view.panels())) {
+                view = view.withArgs(null).withPanels(com.ash.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
+            }
+        }
         boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;
         if (r.painter() != null && minor(r.painter()) < 4) {                  // contract 1.4: a kind an older painter cannot draw is refused, never cut
             for (PanelView p : view.panels()) {

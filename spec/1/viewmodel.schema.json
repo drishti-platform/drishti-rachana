@@ -4,7 +4,7 @@
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
   "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.3: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.4",
+  "x-contract": "1.5",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -138,6 +138,19 @@
           "type": "boolean",
           "description": "the view reads an earlier point (asOf): a painter offers no action, form submit, write or live subscription and says so; written only when true (contract 1.3)",
           "x-since": "1.3"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArgView"
+          },
+          "description": "the page's arguments in declared order (SPEC 2.11.1); left out when the Sutra declares none (contract 1.5)",
+          "x-since": "1.5"
+        },
+        "pageState": {
+          "$ref": "#/$defs/Alert",
+          "description": "a whole-page state standing for the body (SPEC 2.11.6): the compiler's needs-args or a host's fact; panels is then [] (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -581,6 +594,11 @@
           ],
           "description": "the value is masked for the reader: text holds the plain mask, and the reason, when the host gave one, names why (contract 1.3)",
           "x-since": "1.3"
+        },
+        "sub": {
+          "type": "string",
+          "description": "a second, quieter line under the text (SPEC 2.11.11), rendered; never formatted or toned by a painter (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "additionalProperties": false,
@@ -1778,6 +1796,18 @@
         },
         {
           "$ref": "#/$defs/BoardData"
+        },
+        {
+          "$ref": "#/$defs/Group"
+        },
+        {
+          "$ref": "#/$defs/Prose"
+        },
+        {
+          "$ref": "#/$defs/Image"
+        },
+        {
+          "$ref": "#/$defs/Alert"
         }
       ]
     },
@@ -1856,7 +1886,11 @@
             "spans",
             "sequence",
             "thread",
-            "board"
+            "board",
+            "group",
+            "prose",
+            "image",
+            "alert"
           ],
           "description": "panel kind: one of the grammar's kinds; decides which record data carries"
         },
@@ -1973,6 +2007,11 @@
           "type": "string",
           "description": "\"multi\": the reader may select several rows; the painter reports the set and a bulk action sends it as keys (contract 1.4)",
           "x-since": "1.4"
+        },
+        "icon": {
+          "type": "string",
+          "description": "an icon by name for the panel's header (SPEC 2.11.7); a painter without the name draws none (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -2840,6 +2879,110 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "group"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Group"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "prose"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Prose"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Image"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "alert"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Alert"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -3459,6 +3602,14 @@
           },
           "description": "the whole effect list a click on the mark runs, when it holds more than plain state writes (a when, toggle, clear, notify, host): trigger to its effects (EffectView), evaluated for the mark; the mark then has no set (contract 1.2)",
           "x-since": "1.2"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionView"
+          },
+          "description": "the row's own actions (row-actions, SPEC 2.11.10): those whose when is true for the row, texts rendered and effects evaluated for it; absent when the row keeps none (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -4011,6 +4162,11 @@
             "$ref": "#/$defs/PanelView"
           },
           "description": "the panels inside the tab (panels:), bound with @ the tab's element; absent without any"
+        },
+        "icon": {
+          "type": "string",
+          "description": "an icon by name beside the tab's title (tabIcon, SPEC 2.11.7) (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -4175,6 +4331,11 @@
         "more": {
           "type": "integer",
           "description": "events left out beyond the configured maximum"
+        },
+        "moreLabel": {
+          "type": "string",
+          "description": "the words for the events left out, \"N earlier events not shown\" (SPEC 2.11.9 item 2); written from level 1.4 when more is above 0 (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -5024,6 +5185,11 @@
           "type": "string",
           "description": "the button's text, rendered"
         },
+        "icon": {
+          "type": "string",
+          "description": "an icon by name from the icon set (SPEC 2.11.7); a painter without the name draws none; the label stays the action's name (contract 1.5)",
+          "x-since": "1.5"
+        },
         "tone": {
           "enum": [
             "ok",
@@ -5744,6 +5910,510 @@
       "additionalProperties": false,
       "description": "where a dataset is read from a Data Protocol host: table, query document, base address (contract 1.4)",
       "x-since": "1.4"
+    },
+    "ArgView": {
+      "description": "A page argument (contract 1.5, SPEC 2.11.1): its id, its value in the argument's type (null when empty), whether the request's value was taken, and the parts that read it",
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {},
+        "given": {
+          "type": "boolean"
+        },
+        "reads": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "given",
+        "reads"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Alert": {
+      "description": "data of alert, and ViewModel.pageState (contract 1.5, SPEC 2.11.6): a state in words; the compiler gives the tone",
+      "type": "object",
+      "properties": {
+        "is": {
+          "enum": [
+            "not-found",
+            "denied",
+            "unavailable",
+            "needs-data",
+            "needs-args",
+            "not-yet",
+            "soon",
+            "error",
+            "info"
+          ]
+        },
+        "tone": {
+          "$ref": "#/$defs/Tone"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AlertLink"
+          }
+        }
+      },
+      "required": [
+        "is",
+        "tone",
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "AlertLink": {
+      "description": "A link of an alert: its words and the page it opens",
+      "type": "object",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "link"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "RouteRef": {
+      "description": "A page of the host by its route, or this page with other arguments (contract 1.5, SPEC 2.11.8): the host builds the address",
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "enum": [
+            "same",
+            "new"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Group": {
+      "description": "data of group (contract 1.5, SPEC 2.11.3): panels nested, once, or once per element of each; more counts the elements left out",
+      "type": "object",
+      "properties": {
+        "layout": {
+          "anyOf": [
+            {
+              "enum": [
+                "stack",
+                "columns",
+                "grid"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "groups": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GroupItem"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "more": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "layout",
+        "groups",
+        "more"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "GroupItem": {
+      "description": "One item of a group: its title (groupTitle rendered for the element) and its panels, bound; an inner panel of a group with each has the id <id>/<n>",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "panels": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PanelView"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "panels"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Prose": {
+      "description": "data of prose (contract 1.5, SPEC 2.11.4): a document the server parsed from Markdown into blocks; never HTML",
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Block"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toc": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TocEntry"
+          }
+        },
+        "more": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "more"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Block": {
+      "description": "One block of a document: is says which (heading, para, list, code, quote, table, rule, image) and the fields of that kind are written",
+      "type": "object",
+      "properties": {
+        "is": {
+          "enum": [
+            "heading",
+            "para",
+            "list",
+            "code",
+            "quote",
+            "table",
+            "rule",
+            "image"
+          ]
+        },
+        "level": {
+          "type": "integer"
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Span"
+          }
+        },
+        "ordered": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Block"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "lang": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProseColumn"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/Span"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "image": {
+          "$ref": "#/$defs/ImageView"
+        }
+      },
+      "required": [
+        "is"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Span": {
+      "description": "A run of text with its marks (em, strong, strike, code), a hard line break (br), a link (href: http, https, mailto or #anchor; route: a page of the host) or a picture",
+      "type": "object",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "em": {
+          "type": "boolean"
+        },
+        "strong": {
+          "type": "boolean"
+        },
+        "strike": {
+          "type": "boolean"
+        },
+        "code": {
+          "type": "boolean"
+        },
+        "br": {
+          "type": "boolean"
+        },
+        "href": {
+          "type": "string"
+        },
+        "route": {
+          "$ref": "#/$defs/RouteRef"
+        },
+        "image": {
+          "$ref": "#/$defs/ImageView"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "ImageView": {
+      "description": "A picture as the host gives it: the address it serves it at, and its size when known",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "ProseColumn": {
+      "description": "A column of a prose table: its heading's spans and its alignment",
+      "type": "object",
+      "properties": {
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Span"
+          }
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "TocEntry": {
+      "description": "An entry of a prose contents list: the heading's level, its text and its anchor",
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "text",
+        "anchor"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
+    },
+    "Image": {
+      "description": "data of image (contract 1.5, SPEC 2.11.7): a picture the host resolved from a handle, its words, how it fits and where a click goes; no image: the panel is empty and the painter shows alt",
+      "type": "object",
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/ImageView"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover",
+            "none"
+          ]
+        },
+        "link": {
+          "$ref": "#/$defs/RouteRef"
+        }
+      },
+      "required": [
+        "alt",
+        "fit"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.5"
     }
   }
 }

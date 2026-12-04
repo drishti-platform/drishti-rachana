@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/args
+since: "1.4"
+profile: core
+verified: false
+description: "Page arguments (SPEC 2.11.1, level 1.4): args.<id> read in expressions and in a data: entry's where, the request's value taken when it fits the type, the bounds and options, else the default; ViewModel.args (ArgView: id, value, given, reads, contract 1.5); a required argument not given builds no panels and carries pageState needs-args. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    orders:
+      - { id: o1, name: Alpha, side: buy, qty: 5 }
+      - { id: o2, name: Beta, side: sell, qty: 7 }
+      - { id: o3, name: Gamma, side: buy, qty: 2 }
+cases:
+
+  - id: an-argument-given-filters-a-data-entry
+    kind: sutra
+    source: "SPEC 2.11.1 (Reading, The bind)"
+    given: { args: { kind: sell, q: et } }
+    sutra: &orders |
+      rachana: 1.4
+      sutra: order-search
+      version: 1
+      args:
+        q:    { type: text }
+        kind: { type: text, required: true, options: [buy, sell], label: Side, missing: "Choose a side to list its orders" }
+        page: { type: integer, default: 1, min: 1 }
+      data:
+        orders: { table: orders, where: "@.side == args.kind" }
+      panels:
+        - { id: found, kind: table, rows: "$.orders[?contains(@.name, args.q ?? '')]", columns: [ { label: Order, bind: "@.name" } ] }
+        - { id: page, kind: metric, value: "args.page" }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/rows/0/cells/0/text: Beta
+        /args: [ { id: q, value: et, given: true, reads: [found] }, { id: kind, value: sell, given: true, reads: [] }, { id: page, value: 1, given: false, reads: [page] } ]
+
+  - id: a-required-argument-not-given-builds-no-panels
+    kind: sutra
+    source: "SPEC 2.11.1 (The bind), 2.11.6 (pageState)"
+    given: { args: { q: al } }
+    sutra: *orders
+    expect:
+      at:
+        /contract: "1.5"
+        /panels: []
+        /strip: []
+        /pageState: { is: needs-args, tone: warn, text: "Choose a side to list its orders" }
+
+  - id: a-value-outside-the-options-is-not-given
+    kind: sutra
+    source: "SPEC 2.11.1 (a value that does not fit the type, the bounds or options is treated as not given)"
+    given: { args: { kind: hold, page: "0" } }
+    sutra: *orders
+    expect:
+      at:
+        /panels: []
+        /pageState/text: "Choose a side to list its orders"
+        /args/2: { id: page, value: 1, given: false, reads: [page] }

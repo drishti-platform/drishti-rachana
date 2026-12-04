@@ -85,7 +85,19 @@ public sealed interface PanelData {
             @Include(Include.Rule.NON_NULL) String pick, @Include(Include.Rule.NON_NULL) String crumb,
             @Include(Include.Rule.NON_NULL) Row kidsTotal, @Include(Include.Rule.NON_NULL) String ev,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) {
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on,
+            @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> actions) {
+
+        /** A row of contract 1.4: no actions of its own. */
+        public Row(List<Cell> cells, boolean highlight, String path, List<Row> children, String pick, String crumb, Row kidsTotal, String ev,
+                Map<String, Object> set, Map<String, Object> on) {
+            this(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, null);
+        }
+
+        /** The same row with the actions kept for it (contract 1.5, SPEC 2.11.10: {@code row-actions}), or none (null or empty). */
+        public Row withActions(List<Map<String, Object>> next) {
+            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, next == null || next.isEmpty() ? null : next);
+        }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
         public Row(List<Cell> cells, boolean highlight, String path, List<Row> children, String pick, String crumb, Row kidsTotal, String ev, Map<String, Object> set) {
@@ -99,7 +111,7 @@ public sealed interface PanelData {
 
         /** The same row writing {@code next} into the screen's state when clicked (none: null or empty). */
         public Row withSet(Map<String, Object> next) {
-            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, next);
+            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, next, null, actions);   // as before contract 1.5: the set replaces the effect list
         }
 
         /** A row without an event key ({@code ev}: on a panel that emits on row-click, the row's place in the data, sent back by a click). */
@@ -142,10 +154,16 @@ public sealed interface PanelData {
      * @param fields the tab's own fields (the tabs panel's {@code body})
      * @param panels the panels inside the tab ({@code panels:}), bound with {@code @} the tab's element; absent without any
      */
-    record Tab(String title, List<Cell> fields, @Include(Include.Rule.NON_EMPTY) List<ViewModel.PanelView> panels) {
+    record Tab(String title, List<Cell> fields, @Include(Include.Rule.NON_EMPTY) List<ViewModel.PanelView> panels,
+            @Include(Include.Rule.NON_NULL) String icon) {
 
         public Tab {
             panels = panels == null ? List.of() : panels;
+        }
+
+        /** A tab of contract 1.4: no icon. */
+        public Tab(String title, List<Cell> fields, List<ViewModel.PanelView> panels) {
+            this(title, fields, panels, null);
         }
 
         public Tab(String title, List<Cell> fields) {
@@ -541,8 +559,17 @@ public sealed interface PanelData {
     @Include(Include.Rule.NON_NULL)
     record Edge(String from, String to, String label) {}
 
-    /** {@code timeline}: dated events, oldest first; {@code more} events left out beyond the configured maximum. */
-    record Timeline(List<Event> events, int more) implements PanelData {}
+    /**
+     * {@code timeline}: dated events (oldest first below language level 1.4; from 1.4 in the order of the rows, SPEC 2.11.9 item 2); {@code more}
+     * events left out beyond the configured maximum, and from level 1.4 {@code moreLabel}, the words for them (contract 1.5).
+     */
+    record Timeline(List<Event> events, int more, @Include(Include.Rule.NON_NULL) String moreLabel) implements PanelData {
+
+        /** A timeline of contract 1.4: the painter words {@code more} itself. */
+        public Timeline(List<Event> events, int more) {
+            this(events, more, null);
+        }
+    }
 
     /**
      * @param date the date or timestamp as written
@@ -886,4 +913,108 @@ public sealed interface PanelData {
     /** The host's counts of a board: a dataset of {@code column}, {@code count} and optionally {@code lane}. */
     @Include(Include.Rule.NON_NULL)
     record BoardCounts(String dataset, String column, String count, String lane) {}
+
+    // ---- contract 1.5: what language level 1.4 adds (SPEC 2.11) ---------------------------------------------------------------------
+
+    /**
+     * {@code group} (contract 1.5, SPEC 2.11.3): panels nested, once, or once per element of {@code each}.
+     *
+     * @param layout {@code stack}, {@code columns} or {@code grid} (the inner panels' {@code span} over 12 columns)
+     * @param groups one item without {@code each}; one per element kept with it, up to the group's {@code limit}
+     * @param more the elements left out beyond the limit
+     */
+    record Group(String layout, List<GroupItem> groups, int more) implements PanelData {}
+
+    /** One item of a group: its title ({@code groupTitle} rendered for the element), or none, and its panels, bound. */
+    record GroupItem(@Include(Include.Rule.NON_NULL) String title, List<ViewModel.PanelView> panels) {}
+
+    /**
+     * {@code prose} (contract 1.5, SPEC 2.11.4): a document parsed from Markdown on the server into blocks; never HTML.
+     *
+     * @param blocks the blocks, in order
+     * @param toc the headings as a contents list, when the panel asks for one
+     * @param more the blocks left out beyond the limit
+     */
+    record Prose(List<Block> blocks, @Include(Include.Rule.NON_EMPTY) List<TocEntry> toc, int more) implements PanelData {}
+
+    /** An entry of a prose contents list: the heading's level, its text and its anchor. */
+    record TocEntry(int level, String text, String anchor) {}
+
+    /**
+     * One block of a document: {@code is} says which, and the fields of that kind are written: {@code heading} (level, anchor, spans),
+     * {@code para} (spans), {@code list} (ordered, start, items: each a list of blocks), {@code code} (lang, text), {@code quote}
+     * (blocks), {@code table} (columns, rows: each a list of cells, a cell a list of spans), {@code rule} (nothing), {@code image} (image).
+     */
+    @Include(Include.Rule.NON_NULL)
+    record Block(String is, Integer level, String anchor, List<Span> spans, Boolean ordered, Integer start, List<List<Block>> items, String lang,
+            String text, List<Block> blocks, List<ProseColumn> columns, List<List<List<Span>>> rows, ImageView image) {
+
+        public static Block of(String is) {
+            return new Block(is, null, null, null, null, null, null, null, null, null, null, null, null);
+        }
+    }
+
+    /** A column of a prose table: its heading's spans and its alignment ({@code left}, {@code center}, {@code right}), or none. */
+    @Include(Include.Rule.NON_NULL)
+    record ProseColumn(List<Span> spans, String align) {}
+
+    /**
+     * A run of text with its marks: emphasis, strong, struck through, code; {@code br} a hard line break; {@code href} a link's address
+     * ({@code http}, {@code https}, {@code mailto} or a {@code #anchor}), {@code route} a page of the host, {@code image} a picture in the
+     * text.
+     */
+    @Include(Include.Rule.NON_DEFAULT)
+    record Span(@Include(Include.Rule.ALWAYS) String text, boolean em, boolean strong, boolean strike, boolean code, boolean br, String href,
+            RouteRef route, ImageView image) {
+
+        public static Span plain(String text) {
+            return new Span(text, false, false, false, false, false, null, null, null);
+        }
+    }
+
+    /**
+     * {@code image} (contract 1.5, SPEC 2.11.7): a picture the host resolved from a handle, with its words.
+     *
+     * @param image the picture, or none when the host does not know the handle or the reader may not see it (the panel is then empty)
+     * @param alt the words for a reader who cannot see it ({@code ""} for a decorative picture)
+     * @param caption words under it, or none
+     * @param fit {@code contain}, {@code cover} or {@code none}
+     * @param link where a click goes, or none
+     */
+    @Include(Include.Rule.NON_NULL)
+    record Image(ImageView image, String alt, String caption, String fit, RouteRef link) implements PanelData {}
+
+    /** A picture as the host gives it: the address it serves the picture at, and its size when known. */
+    @Include(Include.Rule.NON_NULL)
+    record ImageView(String url, Integer width, Integer height) {}
+
+    /**
+     * A page of the host by its route, or this page with other arguments (contract 1.5, SPEC 2.11.8): the host builds the address.
+     *
+     * @param route the route's dotted name, or none (this page)
+     * @param args the arguments, name to text
+     * @param target {@code same} or {@code new}, or none (the host's default)
+     */
+    @Include(Include.Rule.NON_NULL)
+    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target) {}
+
+    /**
+     * {@code alert} (contract 1.5, SPEC 2.11.6), and {@code ViewModel.pageState}: a state the author or the host states in words.
+     *
+     * @param is the state's word ({@code not-found}, {@code denied}, {@code unavailable}, {@code needs-data}, {@code needs-args},
+     *     {@code not-yet}, {@code soon}, {@code error}, {@code info})
+     * @param tone the tone the compiler gives it
+     * @param heading a heading, or none
+     * @param text the words
+     * @param code the host's own code, shown as written, or none
+     * @param hint what the reader may do, or none
+     * @param icon an icon by name, or none
+     * @param links at most four links
+     */
+    @Include(Include.Rule.NON_NULL)
+    record Alert(String is, String tone, String heading, String text, String code, String hint, String icon,
+            @Include(Include.Rule.NON_EMPTY) List<AlertLink> links) implements PanelData {}
+
+    /** A link of an alert: its words and the page it opens. */
+    record AlertLink(String label, RouteRef link) {}
 }

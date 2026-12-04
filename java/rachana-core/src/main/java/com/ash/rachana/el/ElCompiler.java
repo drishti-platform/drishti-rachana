@@ -75,7 +75,8 @@ public final class ElCompiler {
     /** The expression without the prefix on a problem (a template's part: the template words it). */
     Expr bare(String source) {
         String d = Declarations.inForce().id();                  // a Sutra's declared names (level 1.2): cached apart from every other Sutra's
-        return exprs.get(d.isEmpty() ? source : d + "\u0000" + source, s -> Parser.parseWithSpans(source, limits, table).expr());
+        String at = Declarations.inForce().level() != null ? Declarations.inForce().level() : level;   // a Sutra below its host reads at its own
+        return exprs.get(d.isEmpty() ? source : d + "\u0000" + source, s -> Parser.parseWithSpans(source, limits, table, java.util.Set.of(), at).expr());
     }
 
     /** The words of a problem (SPEC 6.3): {@code expression '<source>': <reason> at <offset>}; an evaluation problem is left as it is. */

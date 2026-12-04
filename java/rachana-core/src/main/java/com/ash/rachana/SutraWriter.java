@@ -104,6 +104,7 @@ public final class SutraWriter {
                 if (c.link()) {
                     y.append(", link: true");
                 }
+                opt(y, "sub", c.sub());                                    // level 1.4: the cell's second line
                 y.append(" }\n");
             }
         }

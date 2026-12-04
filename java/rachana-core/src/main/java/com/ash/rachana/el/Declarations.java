@@ -51,6 +51,7 @@ public final class Declarations {
     private final Map<String, Function> functions;
     private final Map<String, String> lets;
     private final Map<String, String> states;
+    private final Map<String, String> args;
     private final Set<String> libraries;
     private final String id;
     /** The language level the Sutra declares below its host's ({@code rachana: 1.N}, SPEC 2.1), or null: the compiler's own. */
@@ -71,11 +72,20 @@ public final class Declarations {
      *     {@code <as>.<name>}): with any, {@code state.<id>} reads one ({@link Expr.State}) and an undeclared id does not compile
      */
     public Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states) {
-        this(functions, lets, states, null);
+        this(functions, lets, states, Map.of(), null);
     }
 
-    private Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, String level) {
+    /**
+     * With the page's arguments (language level 1.4, SPEC 2.11.1), id to type: with any, {@code args.<id>} reads one ({@link Expr.Arg}) and an
+     * undeclared id does not compile.
+     */
+    public Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, Map<String, String> args) {
+        this(functions, lets, states, args, null);
+    }
+
+    private Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, Map<String, String> args, String level) {
         this.level = level;
+        this.args = Collections.unmodifiableMap(new LinkedHashMap<>(args));
         this.functions = Collections.unmodifiableMap(new LinkedHashMap<>(functions));
         this.lets = Collections.unmodifiableMap(new LinkedHashMap<>(lets));
         this.states = Collections.unmodifiableMap(new LinkedHashMap<>(states));
@@ -92,6 +102,7 @@ public final class Declarations {
                 .append(f.body()).append('\u001e'));
         this.lets.forEach((k, v) -> sb.append("l\u001f").append(k).append('\u001f').append(v).append('\u001e'));
         this.states.forEach((k, v) -> sb.append("s\u001f").append(k).append('\u001f').append(v).append('\u001e'));
+        this.args.forEach((k, v) -> sb.append("a\u001f").append(k).append('\u001f').append(v).append('\u001e'));
         String names = sb.length() == 0 ? "" : Integer.toHexString(sb.toString().hashCode()) + ":" + sb.length();
         this.id = level == null ? names : "@" + level + (names.isEmpty() ? "" : ":" + names);
     }
@@ -101,7 +112,7 @@ public final class Declarations {
      * below its host's: while they are in force ({@link #within}) every expression compiles at that level, not the compiler's.
      */
     public Declarations atLevel(String sutraLevel) {
-        return java.util.Objects.equals(sutraLevel, level) ? this : new Declarations(functions, lets, states, sutraLevel);
+        return java.util.Objects.equals(sutraLevel, level) ? this : new Declarations(functions, lets, states, args, sutraLevel);
     }
 
     /** The level of the Sutra these declarations belong to when it is below its host's, else null (the compiler's own level). */
@@ -128,7 +139,12 @@ public final class Declarations {
     }
 
     public boolean isEmpty() {
-        return functions.isEmpty() && lets.isEmpty() && states.isEmpty();
+        return functions.isEmpty() && lets.isEmpty() && states.isEmpty() && args.isEmpty();
+    }
+
+    /** The page's arguments a Sutra declares, id to type, in order (empty when it declares none; language level 1.4). */
+    public Map<String, String> args() {
+        return args;
     }
 
     /** What the compile cache keys an expression under beside its source (empty for none). */

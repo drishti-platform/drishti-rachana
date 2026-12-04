@@ -107,6 +107,9 @@ public final class Effects {
     /** The keys of one action: {@code label} and {@code do} (its effects) required. */
     public static final java.util.Set<String> ACTION_KEYS = Ordered.set("id", "label", "tone", "confirm", "requires", "bulk", "do");
 
+    /** The panel option of the actions read once per row of a table or a ladder (language level 1.4, SPEC 2.11.10). */
+    public static final String ROW_ACTIONS = "row-actions";
+
     /** The most actions a panel has. */
     public static final int MAX_ACTIONS = 8;
 
@@ -135,6 +138,21 @@ public final class Effects {
         List<Map<String, Object>> out = new ArrayList<>();
         BUILT.keySet().stream().sorted().forEach(t -> out.addAll(list(p, t)));
         actions(p).forEach(a -> out.addAll(effectsOf(a)));
+        rowActions(p).forEach(a -> out.addAll(effectsOf(a)));          // level 1.4: each evaluated for its row
+        return out;
+    }
+
+    /** The row actions of {@code p} (language level 1.4, SPEC 2.11.10) as the panel keeps them, in order (empty when it has none). */
+    @SuppressWarnings("unchecked")
+    public static List<Map<String, Object>> rowActions(Panel p) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (p.options().get(ROW_ACTIONS) instanceof List<?> l) {
+            for (Object o : l) {
+                if (o instanceof Map<?, ?> m) {
+                    out.add((Map<String, Object>) m);
+                }
+            }
+        }
         return out;
     }
 

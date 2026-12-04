@@ -41,11 +41,11 @@ final class SutraBuilder {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{1,63}");
     private static final Pattern FKEY = Pattern.compile("F([1-9]|1[0-2])");
     private static final int LANGUAGE = SutraParser.LANGUAGE;
-    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select",
+    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select", "icon",
             Panel.SPAN, Panel.HEIGHT, Panel.REQUIRES, com.ash.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.rachana.model.Form.KEY,
             ScreenPhone.KEY);
     private static final Set<String> STRIP = Ordered.set("label", "bind", "fmt", "tone", "emphasis");
-    private static final Set<String> COLUMN = Ordered.set("label", "bind", "fmt", "tone", "total", "link");
+    private static final Set<String> COLUMN = Ordered.set("label", "bind", "fmt", "tone", "total", "link", "sub");
 
     private final String file;
     /** Where the text it builds from places a problem (SPEC 6.1); null when it was not read from a text. */
@@ -177,6 +177,7 @@ final class SutraBuilder {
             panels.replaceAll(p -> p.options().containsKey(com.ash.rachana.model.Refresh.KEY) ? p : withOption(p, com.ash.rachana.model.Refresh.KEY, screenRefresh));
         }
         childIds(panels, new LinkedHashSet<>(ids));
+        groupIds(panels, ids);                                                  // level 1.4: a group's panels hold ids of the screen
         LayoutReader layoutReader = new LayoutReader(file, problems);          // layout: the grid, areas, split, tabs, sections (RACHANA_REFERENCE.md 13)
         com.ash.rachana.model.ScreenLayout layout = layoutReader.read(m.get("layout"));
         layoutReader.check(layout, panels, m.getOrDefault("layout", root));
@@ -249,10 +250,19 @@ final class SutraBuilder {
         }
         Map<String, String> stateTypes = new LinkedHashMap<>();
         state.forEach(e -> stateTypes.put(e.id(), e.type()));
+        List<com.ash.rachana.model.ArgEntry> args = List.of();
+        if (m.containsKey("args") && grammar.hasKey("args")) {                 // level 1.4 (SPEC 2.11.1): the page's arguments
+            Set<String> names = new LinkedHashSet<>(taken);
+            names.addAll(lets.keySet());
+            names.addAll(stateTypes.keySet());
+            args = l14().args(m.get("args"), names);
+        }
+        Map<String, String> argTypes = new LinkedHashMap<>();
+        args.forEach(a -> argTypes.put(a.id(), a.type()));
         calls.states = stateTypes;
         calls.checkNested(problems);
-        com.ash.rachana.el.Declarations declarations = !fns.isEmpty() || !lets.isEmpty() || !stateTypes.isEmpty()
-                ? new com.ash.rachana.el.Declarations(fns, lets, stateTypes) : com.ash.rachana.el.Declarations.NONE;
+        com.ash.rachana.el.Declarations declarations = !fns.isEmpty() || !lets.isEmpty() || !stateTypes.isEmpty() || !argTypes.isEmpty()
+                ? new com.ash.rachana.el.Declarations(fns, lets, stateTypes, argTypes) : com.ash.rachana.el.Declarations.NONE;
         if (grammar.declaredBelowHost()) {                                   // SPEC 2.1: its expressions compile at its own level
             declarations = declarations.atLevel(grammar.level());
         }
@@ -262,6 +272,9 @@ final class SutraBuilder {
         extensions.put(Sutra.LEVEL, grammar.level());
         if (!state.isEmpty()) {
             extensions.put(Sutra.STATE, List.copyOf(state));
+        }
+        if (!args.isEmpty()) {
+            extensions.put(Sutra.ARGS, List.copyOf(args));
         }
         if (!problems.isEmpty()) {
             return null;
@@ -415,6 +428,10 @@ final class SutraBuilder {
             problem("RCH-2023", "a live panel is a panel of the screen, not of a tab", m.get("kind"));
             return null;
         }
+        if (nested && kind == PanelKind.GROUP) {                                  // level 1.4 (SPEC 2.11.3): a group is not written inside a tab
+            problem("RCH-2133", "a group is not written inside a tab; put the tabs inside the group", m.get("kind"));
+            return null;
+        }
         String id = nested ? text(m.get("id"), "body") : requiredText(m, "id", n);
         String key = text(m.get("key"), null);
         if (key != null && !FKEY.matcher(key).matches()) {
@@ -438,10 +455,11 @@ final class SutraBuilder {
                 problem("RCH-2012", "a column must be a mapping (label, bind, fmt, tone, total, link)", c);
                 continue;
             }
-            unknownKeys(c.map(), COLUMN, "column");
+            unknownKeys(c.map(), SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13, "column");
+            String sub = columnSub(c.map().get("sub"), kind);
             columns.add(new Column(text(c.map().get("label"), null), requiredText(c.map(), "bind", c),
                     text(c.map().get("fmt"), null), text(c.map().get("tone"), null), bool(c.map().get("total")),
-                    bool(c.map().get("link"))));
+                    bool(c.map().get("link")), sub));
         }
         Panel body = null;
         if (m.containsKey("body")) {
@@ -452,9 +470,12 @@ final class SutraBuilder {
             }
         }
         List<Panel> parts = new ArrayList<>();
-        if (m.containsKey("panels")) {
+        if (m.containsKey("panels") && kind == PanelKind.GROUP) {               // level 1.4 (SPEC 2.11.3): the group's own panels
+            parts = groupParts(m.get("panels"), m.containsKey("each"));
+        } else if (m.containsKey("panels")) {
             if (kind != PanelKind.TABS) {
-                problem("RCH-2023", "only 'tabs' panels take 'panels'", m.get("panels"));
+                problem("RCH-2023", SutraBlocks.atLeast(grammar.level(), "1.4") ? "only 'tabs' and 'group' panels take 'panels'" : "only 'tabs' panels take 'panels'",
+                        m.get("panels"));
             } else if (nested) {
                 problem("RCH-2023", "a panel inside a tab cannot hold tabs of its own", m.get("panels"));
             } else {
@@ -531,7 +552,8 @@ final class SutraBuilder {
             if (nested) {
                 problem("RCH-2012", "a panel inside a tab cannot have actions: of its own; put them on the tabs panel", m.get(com.ash.rachana.model.Effects.ACTIONS));
             } else {
-                List<Map<String, Object>> a = new EffectsReader(file, problems).actions(m.get(com.ash.rachana.model.Effects.ACTIONS));
+                List<Map<String, Object>> a = SutraBlocks.atLeast(grammar.level(), "1.4") ? l14().headerActions(m.get(com.ash.rachana.model.Effects.ACTIONS))
+                        : new EffectsReader(file, problems).actions(m.get(com.ash.rachana.model.Effects.ACTIONS));
                 if (a != null) {
                     options.put(com.ash.rachana.model.Effects.ACTIONS, a);
                 }
@@ -540,9 +562,22 @@ final class SutraBuilder {
         if (kind != null) {
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
+            panelIcon(m.get("icon"), options);
             m.forEach((opt, val) -> {
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.rachana.model.Effects.ACTIONS.equals(opt)) {
+                    return;
+                }
+                if (com.ash.rachana.model.Effects.ROW_ACTIONS.equals(opt) && SutraBlocks.atLeast(grammar.level(), "1.4")) {   // SPEC 2.11.10
+                    if (nested || inEach) {
+                        problem("RCH-2023", nested ? "a panel inside a tab cannot have row-actions; put the table in a panel of its own"
+                                : "a panel inside a group with each cannot have row-actions at this level", val);
+                    } else {
+                        List<Map<String, Object>> rows = l14().rowActions(val, kind.id());
+                        if (rows != null) {
+                            options.put(opt, rows);
+                        }
+                    }
                     return;
                 }
                 if (kind.accepts(opt) && !SutraBlocks.atLeast(grammar.level(), kind.since(opt))) {   // a later level's option of an older kind
@@ -566,6 +601,7 @@ final class SutraBuilder {
             if (kind == PanelKind.FORM) {
                 formPanel(id, n, m, options);
             }
+            level14Kind(kind, m, options);
             if (options.containsKey("levels") && (options.containsKey("children") || options.containsKey(Panel.PIVOT))) {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "
                         + (options.containsKey("children") ? "'children' (a tree)" : "Pivot (the pivot screen)"), m.get("levels"));
@@ -681,6 +717,175 @@ final class SutraBuilder {
             if (m.get(label) != null && (m.get(label).isMap() || m.get(label).isList())) {
                 problem("RCH-2029", label + " is the button's text", m.get(label));
             }
+        }
+    }
+
+
+    // ---- language level 1.4 (SPEC 2.11, part A) ---------------------------------------------------------------------------------
+
+    /** The keys of a column below level 1.4 (no {@code sub}). */
+    private static final Set<String> COLUMN_13 = Ordered.set("label", "bind", "fmt", "tone", "total", "link");
+
+    /** Whether the panel being read is inside a group with {@code each} (SPEC 2.11.3: some keys are refused there). */
+    private boolean inEach;
+    /** How many groups the panel being read is inside. */
+    private int groupDepth;
+    private Level14Reader level14Reader;
+
+    private Level14Reader l14() {
+        if (level14Reader == null) {
+            level14Reader = new Level14Reader(file, problems);
+        }
+        return level14Reader;
+    }
+
+    /** A column's {@code sub} (SPEC 2.11.11): the template of its second line, on a table's or a ladder's column; null for none. */
+    private String columnSub(PNode sub, PanelKind kind) {
+        if (sub == null || !SutraBlocks.atLeast(grammar.level(), "1.4")) {
+            return null;                                                 // below 1.4: an unknown key (reported with the column's keys)
+        }
+        if (kind != PanelKind.TABLE && kind != PanelKind.LADDER) {
+            problem("RCH-2138", "'sub' is the second line of a table's or a ladder's cell; a '" + (kind == null ? "?" : kind.id()) + "' column takes none", sub);
+            return null;
+        }
+        if (sub.text() == null || !sub.isScalar()) {
+            problem("RCH-2012", "a column's sub is a template ({ sub: \"${@.email}\" })", sub);
+            return null;
+        }
+        return sub.text();
+    }
+
+    /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */
+    private void panelIcon(PNode icon, Map<String, Object> options) {
+        if (icon == null) {
+            return;
+        }
+        if (!SutraBlocks.atLeast(grammar.level(), "1.4")) {
+            problem("RCH-2008", "'icon' on a panel needs Rachana 1.4; " + grammar.levelWords("1.4"), icon);
+            return;
+        }
+        String name = l14().icon(icon);
+        if (name != null) {
+            options.put("icon", name);
+        }
+    }
+
+    /** The keys a panel inside any group does not take at this level (it binds as a panel inside a tab does, SPEC 2.11.3). */
+    private static final List<String> NOT_IN_GROUP = List.of(Panel.REQUIRES, com.ash.rachana.model.Refresh.KEY, "load", "select", com.ash.rachana.model.Form.KEY,
+            "key", "area", Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, ScreenPhone.KEY);
+    /** The keys a panel inside a group with {@code each} does not take (its effects would act on the element, a later step). */
+    private static final List<String> NOT_IN_EACH = List.of(com.ash.rachana.model.Effects.KEY, com.ash.rachana.model.Effects.ACTIONS,
+            com.ash.rachana.model.Effects.ROW_ACTIONS);
+
+    /** The panels of a group (SPEC 2.11.3): each a panel of the screen, nested; four groups deep at most; ids checked with the screen's. */
+    private List<Panel> groupParts(PNode list, boolean each) {
+        List<Panel> out = new ArrayList<>();
+        if (groupDepth >= 4) {
+            problem("RCH-2133", "a group holds groups four deep at most", list);
+            return out;
+        }
+        boolean outerEach = inEach;
+        groupDepth++;
+        inEach = outerEach || each;
+        try {
+            for (PNode n : listOf(list, "panels")) {
+                if (n.isMap()) {
+                    boolean refused = false;
+                    for (Map.Entry<String, PNode> e : n.map().entrySet()) {
+                        String k = e.getKey();
+                        if (NOT_IN_GROUP.contains(k) || WiringReader.isWiring(k, e.getValue())) {
+                            problem("RCH-2023", "a panel inside a group cannot have '" + k + "' at this level; put it on the group", e.getValue());
+                            refused = true;
+                        } else if (inEach && NOT_IN_EACH.contains(k)) {
+                            problem("RCH-2023", "a panel inside a group with each cannot have '" + k + "' at this level", e.getValue());
+                            refused = true;
+                        }
+                    }
+                    if ("live".equals(n.map().get("kind") == null ? null : n.map().get("kind").text())) {
+                        problem("RCH-2023", "a live panel is a panel of the screen, not of a group", n.map().get("kind"));
+                        refused = true;
+                    }
+                    if (refused) {
+                        continue;
+                    }
+                }
+                Panel part = panel(n, false);
+                if (part != null) {
+                    out.add(part);
+                }
+            }
+        } finally {
+            groupDepth--;
+            inEach = outerEach;
+        }
+        return out;
+    }
+
+    /** What the kinds of level 1.4 check beyond their options: a prose text, an image, an alert's links, a group's and a tab's words. */
+    private void level14Kind(PanelKind kind, Map<String, PNode> m, Map<String, Object> options) {
+        switch (kind) {
+            case PROSE -> {
+                if (m.get("text") != null) {
+                    l14().proseText(m.get("text"));
+                }
+                PNode level = m.get("level");
+                if (level != null && !(level.value() instanceof Long l && l >= 1 && l <= 4)) {
+                    problem("RCH-2029", "option 'level' of 'prose' panels is the heading level a # is drawn at, 1 to 4, not '" + level.text() + "'", level);
+                }
+                PNode toc = m.get("toc");
+                if (toc != null && !(toc.value() instanceof Boolean)) {
+                    problem("RCH-2029", "option 'toc' of 'prose' panels is true or false", toc);
+                }
+            }
+            case IMAGE -> {
+                l14().image(m);
+                if (m.get("link") != null) {
+                    Map<String, Object> link = l14().routeLink(m.get("link"));
+                    if (link != null) {
+                        options.put("link", link);
+                    }
+                }
+            }
+            case ALERT -> {
+                List<Map<String, Object>> links = l14().alert(m);
+                if (links != null) {
+                    options.put("links", links);
+                }
+            }
+            case GROUP -> {
+                PNode limit = m.get("limit");
+                if (limit != null && !(limit.value() instanceof Long l && l >= 1 && l <= 200)) {
+                    problem("RCH-2029", "option 'limit' of 'group' panels is a whole number from 1 to 200, not '" + limit.text() + "'", limit);
+                }
+                PNode layout = m.get("layout");
+                if (layout != null && !List.of("stack", "columns", "grid").contains(layout.text())) {
+                    problem("RCH-2029", "option 'layout' of 'group' panels must be one of stack, columns, grid, not '" + layout.text() + "'", layout);
+                }
+            }
+            case TABS -> {
+                if (m.get("tabIcon") != null && SutraBlocks.atLeast(grammar.level(), "1.4")) {
+                    String name = l14().icon(m.get("tabIcon"));
+                    if (name != null) {
+                        options.put("tabIcon", name);
+                    }
+                }
+            }
+            default -> { }
+        }
+    }
+
+    /** Every id of the panels inside the groups of {@code panels} is unique in the Sutra (SPEC 2.11.3): added to {@code ids}. */
+    private void groupIds(List<Panel> panels, Set<String> ids) {
+        for (Panel p : panels) {
+            if (p.kind() != PanelKind.GROUP) {
+                continue;
+            }
+            for (Panel part : p.parts()) {
+                if (!ids.add(part.id())) {
+                    problems.add(new SutraProblem("RCH-2024", "duplicate panel id '" + part.id() + "'", part.location()));
+                }
+            }
+            groupIds(p.parts(), ids);
         }
     }
 

@@ -157,6 +157,15 @@ public record Sutra(
         return extension(STATE) instanceof List<?> l ? (List<StateEntry>) l : List.of();
     }
 
+    /** The compile result's key for {@link #args()}. */
+    public static final String ARGS = "$args";
+
+    /** Its page arguments (language level 1.4, SPEC 2.11.1) in declared order; empty when it declares none. */
+    @SuppressWarnings("unchecked")
+    public List<ArgEntry> args() {
+        return extension(ARGS) instanceof List<?> l ? (List<ArgEntry>) l : List.of();
+    }
+
     /** The compile result's key for {@link #advisories()}. */
     public static final String ADVISORIES = "$advisories";
 

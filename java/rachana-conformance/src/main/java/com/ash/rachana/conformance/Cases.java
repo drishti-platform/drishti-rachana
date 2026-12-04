@@ -688,6 +688,20 @@ public final class Cases {
         if (g.containsKey("painter")) {                                     // contract 1.3: the painter's contract
             s.painter(text(g.get("painter")));
         }
+        if (g.containsKey("args")) {                                        // level 1.4 (SPEC 2.11.1): the page's arguments the request gives
+            Map<String, Object> args = new LinkedHashMap<>();
+            obj(g.get("args")).forEach((k, v) -> args.put(k, v instanceof List<?> l ? l.stream().map(Cases::text).toList() : v == null ? null : text(v)));
+            s.args(args);
+        }
+        if (g.containsKey("images")) {                                      // level 1.4 (SPEC 2.11.7): the host's pictures, handle to { url, width?, height? }
+            Map<String, com.ash.rachana.view.PanelData.ImageView> pictures = new LinkedHashMap<>();
+            obj(g.get("images")).forEach((k, v) -> {
+                Map<String, Object> m = obj(v);
+                pictures.put(k, new com.ash.rachana.view.PanelData.ImageView(text(m.get("url")),
+                        m.get("width") instanceof Number w ? w.intValue() : null, m.get("height") instanceof Number h ? h.intValue() : null));
+            });
+            s.images((handle, host) -> pictures.get(handle));
+        }
         for (Map.Entry<String, Object> e : obj(g.get("tables")).entrySet()) {
             Object t = e.getValue();
             var schema = t instanceof Map<?, ?> m && m.containsKey("schema") ? com.ash.rachana.table.TableSchema.of(m.get("schema")) : null;

@@ -253,7 +253,7 @@ when the host builds the address, and one it cannot build is dropped, its words 
 2. **A timeline keeps the producer's order from level 1.4.** The events are the kept rows in the order `rows` gives them: neither the
    compiler nor a painter sorts them, and a Sutra that wants dates in order says so (`rows: "sort($.events, @.date)"`). Over the
    maximum (500) the **last** 500 of that order are kept, `more` counts those left out and the compiler writes the words in
-   `Timeline.moreLabel`: "`N` earlier events not shown" ("1 earlier event not shown"), `N` in the `int` format. A painter shows those
+   `Timeline.moreLabel`: "`N` earlier events not shown" ("1 earlier event not shown"), `N` in the `amount0` format (`1,250`). A painter shows those
    words, or the same words made from `more` when a document has none, and no others. A Sutra of level 1.0 to 1.3 keeps the order of
    Translation 3.18 (by `date` as text): the level decides, so no existing screen changes.
 3. **`messages` is reserved.** The top-level key `messages` is kept for a Sutra's message tables (its words in other languages). It is

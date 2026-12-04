@@ -104,6 +104,16 @@ public interface Expr {
     }
 
     /**
+     * {@code args.<id>}: a page argument (SPEC 2.11.1, language level 1.4), parsed only while a Sutra that declares {@code args:} is in
+     * force ({@link Declarations#args()}); empty (null) when the request gives none and it has no default.
+     */
+    record Arg(String id) implements Expr {
+        public Object eval(EvalContext c) {
+            return c == null ? null : c.arg(id);
+        }
+    }
+
+    /**
      * {@code @<panel>}: what a panel of the screen emitted, a mapping of event name to payload ({@code @trades.open.trade});
      * {@code @parent} is the parent panel's. Nothing (missing) until the event fires.
      */
