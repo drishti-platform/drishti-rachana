@@ -444,7 +444,7 @@ name. At level 1.4 the two words `brand.name` (not followed by a call or a furth
 is a field's path as before. The host gives
 the name with the request (`Request.withBrand`); it is never in the Sutra, so one Sutra serves every brand.
 
-#### 2.11.17 Fragments at level 1.4: lower levels, structured parameters, optional keys, icons from values [planned]
+#### 2.11.17 Fragments at level 1.4: lower levels, structured parameters, optional keys, icons from values [since 1.4]
 
 1. **A Sutra of level 1.4 uses fragments of any level up to its own.** Levels add; a fragment written for 1.2 or 1.3 (the core and
    finance fragments) is used by a 1.4 Sutra beside fragments of 1.4. Its text is read at the Sutra's level, and it keeps the meaning it
@@ -455,8 +455,8 @@ the name with the request (`Request.withBrand`); it is never in the Sutra, so on
    words unchanged).
 2. **Structured parameters.** A typed fragment of level 1.4 may declare a parameter of the type **`actions`** (a list of at most 8
    actions of 2.8 item 6, each `{id?, label, icon?, tone?, confirm?, requires?, when?, do}`) or **`links`** (a list of at most 8
-   `{label, link, icon?}`, `link` a route link of 2.11.8). The use writes the list; the fragment places it whole as the value of a key
-   (`actions: arg.acts`, `row-actions: arg.acts`, `tools: arg.acts`, `links: arg.links`), where it is checked as that key is
+   `{label, link}`, `link` a route link of 2.11.8). The use writes the list; the fragment places it whole as the value of a key
+   (`actions: "%{acts}"`, `row-actions: "%{acts}"`, `links: "%{links}"`: a structure parameter is placed where `%{name}` is written, as a name parameter is), where it is checked as that key is
    (`RCH-2137`, `RCH-2136`, …). A value that is not a list of mappings is `RCH-2116`. Below level 1.4 the two types do not exist (the
    words of the type list are those of the fragment's level).
 3. **An optional parameter left out leaves out its key.** In a typed fragment of level 1.4, any key of a panel (or of an entry inside
