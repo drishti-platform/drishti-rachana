@@ -3147,7 +3147,9 @@
 [experimental] com.ash.rachana.model.HostKind$Option :: public java.math.BigDecimal com.ash.rachana.model.HostKind$Option.min()
 [experimental] com.ash.rachana.model.HostKind$Option :: public java.util.List<java.lang.String> com.ash.rachana.model.HostKind$Option.values()
 [experimental] com.ash.rachana.model.Icons :: public static boolean com.ash.rachana.model.Icons.known(java.lang.String)
+[experimental] com.ash.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Icons.IDS
 [experimental] com.ash.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.rachana.model.Icons.NAMES
+[experimental] com.ash.rachana.model.Icons :: public static java.lang.String com.ash.rachana.model.Icons.id(java.lang.String)
 [experimental] com.ash.rachana.model.Icons :: public static java.lang.String com.ash.rachana.model.Icons.nearest(java.lang.String)
 [experimental] com.ash.rachana.model.Match :: public com.ash.rachana.model.Match(java.lang.String,java.lang.String,int)
 [experimental] com.ash.rachana.model.Match :: public final boolean com.ash.rachana.model.Match.equals(java.lang.Object)

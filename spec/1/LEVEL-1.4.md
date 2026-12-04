@@ -217,8 +217,9 @@ panels:
 #### 2.11.7 Icons and images [since 1.4]
 
 **Grammar.** `icon: <name>` is accepted on a panel (drawn in its header), an action, a head tool, a breadcrumb entry, a notice, an
-`alert` and a tab (`tabIcon`). A name is one of the closed set the generated `rachana.lang.json` lists under `icons` (the names of the
-painter's icon set, `[a-z][a-z0-9-]*`); a profile may add names. An icon never stands alone: whatever carries one keeps its `label`,
+`alert` and a tab (`tabIcon`). A name is one of the closed set the generated `rachana.lang.json` lists under `icons` (semantic names, `[a-z][a-z0-9-]*`: `limit`, `breach`, `counterparty`, `gene`) and, under `iconIds`, the
+Bootstrap Icons id each is drawn as; both are written from one table, `spec/1/icons.yaml`. The set only grows: a name is never removed or re-pointed
+within a major version, and a renamed name stays as an alias. A profile may add names. An icon never stands alone: whatever carries one keeps its `label`,
 which is its name for a reader who cannot see it. The kind **`image`** requires `src` and `alt`; accepts `caption` (a template), `fit`
 (`contain`, the default; `cover`; `none`) and `link`. `src` is an expression giving a **handle**: a text the host's `ImageResolver`
 turns into a picture the reader may see. A Sutra never holds a picture's address or bytes. `alt` is a template; a picture that says

@@ -63,4 +63,39 @@ class LangFilesTest {
         }
         assertTrue(missing.isEmpty(), "problem codes raised by the sources but not in spec/1/language-tables.yaml: " + missing);
     }
+
+    /** The pairs of spec/1/icons.yaml (the one table), in file order. */
+    private static Map<String, String> iconTable(String text) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        for (String line : text.split("\n")) {
+            if (line.isBlank() || line.stripLeading().startsWith("#")) { continue; }
+            int i = line.indexOf(':');
+            assertNull(m.put(line.substring(0, i).trim(), line.substring(i + 1).trim()), "duplicate icon name in icons.yaml: " + line);
+        }
+        return m;
+    }
+
+    @Test
+    void iconsJavaIsTheTableAndTheTableHasNoDuplicates() throws IOException {
+        Map<String, String> table = iconTable(read(root().resolve("spec/1/icons.yaml")));
+        List<String> names = new java.util.ArrayList<>(new java.util.TreeSet<>(table.keySet()));
+        assertEquals(names, com.ash.rachana.model.Icons.NAMES, "Icons.NAMES is not spec/1/icons.yaml: run tools/icons/gen_icons.py");
+        for (int i = 0; i < names.size(); i++) {
+            assertEquals(table.get(names.get(i)), com.ash.rachana.model.Icons.IDS.get(i), names.get(i));
+            assertEquals(table.get(names.get(i)), com.ash.rachana.model.Icons.id(names.get(i)));
+        }
+        assertNull(com.ash.rachana.model.Icons.id("no-such-icon"));
+        for (String old : List.of("activity", "zap", "x-circle", "alert-triangle", "more-vertical")) {
+            assertTrue(com.ash.rachana.model.Icons.known(old), "the names of the first 89 keep working: " + old);
+        }
+    }
+
+    /** Elements keeps a verbatim copy of the table (tools/icons/rachana-icons.yaml); with DRISHTI_ELEMENTS set the two must be the same bytes. */
+    @Test
+    void elementsCopyOfTheTableIsTheSame() throws IOException {
+        String elements = System.getenv("DRISHTI_ELEMENTS");
+        org.junit.jupiter.api.Assumptions.assumeTrue(elements != null && !elements.isBlank(), "DRISHTI_ELEMENTS is not set");
+        assertEquals(read(root().resolve("spec/1/icons.yaml")), read(Paths.get(elements).resolve("tools/icons/rachana-icons.yaml")),
+                "Elements' copy of the icon table differs: copy spec/1/icons.yaml to tools/icons/rachana-icons.yaml and rebuild its icon part");
+    }
 }
