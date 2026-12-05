@@ -580,6 +580,10 @@
         },
         "then" : {
           "properties" : {
+            "caption" : {
+              "description" : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)",
+              "type" : "string"
+            },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
               "oneOf" : [ {
@@ -923,7 +927,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "children", "crumb", "emits", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "totalLabel", "waits", "when", "where" ]
+          "x-rachana-options" : [ "caption", "children", "crumb", "emits", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "totalLabel", "waits", "when", "where" ]
         }
       }, {
         "if" : {
@@ -1456,6 +1460,10 @@
         },
         "then" : {
           "properties" : {
+            "caption" : {
+              "description" : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)",
+              "type" : "string"
+            },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
               "oneOf" : [ {
@@ -1783,7 +1791,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "children", "crumb", "emits", "empty", "expand", "highlight", "levels", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "totalLabel", "waits", "when", "where" ]
+          "x-rachana-options" : [ "caption", "children", "crumb", "emits", "empty", "expand", "highlight", "levels", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "totalLabel", "waits", "when", "where" ]
         }
       }, {
         "if" : {
@@ -3060,7 +3068,7 @@
         "then" : {
           "properties" : {
             "caption" : {
-              "description" : "Small text under the figure (may hold ${…})",
+              "description" : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)",
               "type" : "string"
             },
             "children" : {
@@ -4334,7 +4342,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "after", "area", "body", "category", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "end", "form", "height", "icon", "id", "infer", "key", "kind", "label", "limit", "load", "measures", "mode", "on", "on-select", "order", "panels", "parent", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "start", "status", "title", "tones", "waits", "when", "where" ]
+            "enum" : [ "actions", "after", "area", "body", "category", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "end", "form", "height", "icon", "id", "infer", "key", "kind", "label", "landmark", "limit", "load", "measures", "mode", "on", "on-select", "order", "panels", "parent", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "start", "status", "title", "tones", "waits", "when", "where" ]
           },
           "required" : [ "label", "rowKey", "rows", "start" ],
           "x-rachana-options" : [ "after", "category", "children", "dataset", "empty", "end", "label", "limit", "measures", "mode", "parent", "rowKey", "rows", "source", "start", "status", "tones", "waits", "when", "where" ]
@@ -4532,7 +4540,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "area", "at", "axis", "body", "category", "children", "code", "collapsible", "columns", "critical", "dataset", "description", "doc", "emits", "empty", "form", "from", "height", "icon", "id", "infer", "key", "kind", "label", "limit", "load", "on", "on-select", "order", "panels", "participants", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "status", "statuses", "title", "to", "waits", "when", "where" ]
+            "enum" : [ "actions", "area", "at", "axis", "body", "category", "children", "code", "collapsible", "columns", "critical", "dataset", "description", "doc", "emits", "empty", "form", "from", "height", "icon", "id", "infer", "key", "kind", "label", "landmark", "limit", "load", "on", "on-select", "order", "panels", "participants", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "status", "statuses", "title", "to", "waits", "when", "where" ]
           },
           "required" : [ "at", "from", "label", "rowKey", "rows" ],
           "x-rachana-options" : [ "at", "axis", "category", "children", "critical", "dataset", "empty", "from", "label", "limit", "participants", "rowKey", "rows", "source", "status", "statuses", "to", "waits", "when", "where" ]
@@ -4705,7 +4713,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "area", "at", "author", "body", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "form", "height", "icon", "id", "infer", "key", "kind", "labels", "limit", "load", "markup", "message", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "role", "rowKey", "rows", "section", "select", "source", "span", "state", "states", "thread", "title", "waits", "when", "where" ]
+            "enum" : [ "actions", "area", "at", "author", "body", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "emits", "empty", "form", "height", "icon", "id", "infer", "key", "kind", "labels", "landmark", "limit", "load", "markup", "message", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "role", "rowKey", "rows", "section", "select", "source", "span", "state", "states", "thread", "title", "waits", "when", "where" ]
           },
           "required" : [ "at", "author", "message", "rowKey", "rows" ],
           "x-rachana-options" : [ "at", "author", "children", "dataset", "empty", "labels", "limit", "markup", "message", "role", "rowKey", "rows", "source", "state", "states", "thread", "waits", "when", "where" ]
@@ -4893,7 +4901,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "area", "body", "card", "children", "chips", "code", "collapsible", "column", "columns", "counts", "dataset", "description", "doc", "emits", "empty", "fmt", "form", "height", "icon", "id", "infer", "key", "kind", "lane", "limit", "load", "measure", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "stages", "title", "waits", "when", "where" ]
+            "enum" : [ "actions", "area", "body", "card", "children", "chips", "code", "collapsible", "column", "columns", "counts", "dataset", "description", "doc", "emits", "empty", "fmt", "form", "height", "icon", "id", "infer", "key", "kind", "landmark", "lane", "limit", "load", "measure", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "stages", "title", "waits", "when", "where" ]
           },
           "required" : [ "card", "column", "rowKey", "rows", "stages" ],
           "x-rachana-options" : [ "card", "children", "chips", "column", "counts", "dataset", "empty", "fmt", "lane", "limit", "measure", "rowKey", "rows", "source", "stages", "waits", "when", "where" ]
@@ -5531,7 +5539,7 @@
           "description" : "option of form panels"
         },
         "caption" : {
-          "description" : "Small text under the figure (may hold ${…})",
+          "description" : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)",
           "type" : "string"
         },
         "card" : {
@@ -5601,7 +5609,7 @@
           "description" : "option of candlestick panels"
         },
         "code" : {
-          "description" : "A short code at the heading's right (CRV, REFS)",
+          "description" : "A short code at the heading's right (CRV, REFS); at level 1.4 a template, so it can say a count (${count($.items)})",
           "type" : "string"
         },
         "collapsible" : {
@@ -6034,6 +6042,22 @@
         },
         "labels" : {
           "description" : "option of line panels"
+        },
+        "landmark" : {
+          "additionalProperties" : false,
+          "description" : "A named region of the page for assistive technology (SPEC 2.11.22): the role, and the accessible name as a template over the panel's context",
+          "properties" : {
+            "label" : {
+              "maxLength" : 200,
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "role" : {
+              "enum" : [ "navigation", "region", "form", "search" ]
+            }
+          },
+          "required" : [ "label", "role" ],
+          "type" : "object"
         },
         "lane" : {
           "description" : "A field name of the rows",
@@ -7147,6 +7171,8 @@
           "required" : [ "page" ]
         }, {
           "required" : [ "overlays" ]
+        }, {
+          "required" : [ "submit" ]
         } ]
       },
       "properties" : {
@@ -7162,6 +7188,8 @@
                 "required" : [ "kind" ]
               }, {
                 "required" : [ "icon" ]
+              }, {
+                "required" : [ "landmark" ]
               }, {
                 "required" : [ "row-actions" ]
               }, {
@@ -7965,6 +7993,44 @@
       },
       "maxItems" : 8,
       "type" : "array"
+    },
+    "submit" : {
+      "description" : "The button that applies the controls (SPEC 2.11.22), or a list of buttons, each applying the controls it names: their values then apply when it is pressed or Enter is, not live",
+      "oneOf" : [ {
+        "additionalProperties" : false,
+        "properties" : {
+          "label" : {
+            "maxLength" : 60,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "label" ],
+        "type" : "object"
+      }, {
+        "items" : {
+          "additionalProperties" : false,
+          "properties" : {
+            "controls" : {
+              "items" : {
+                "type" : "string"
+              },
+              "minItems" : 1,
+              "type" : "array"
+            },
+            "label" : {
+              "maxLength" : 60,
+              "minLength" : 1,
+              "type" : "string"
+            }
+          },
+          "required" : [ "controls", "label" ],
+          "type" : "object"
+        },
+        "maxItems" : 6,
+        "minItems" : 1,
+        "type" : "array"
+      } ]
     },
     "sutra" : {
       "description" : "The Sutra's name: lower-case kebab",

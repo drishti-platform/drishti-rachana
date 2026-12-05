@@ -34,7 +34,7 @@ public final class Grammar {
      * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), {@code page} (2.11.2) and {@code overlays} (2.11.5), level 1.4.
      */
     public static final Map<String, String> LEVEL_KEYS = Ordered.map(com.ash.rachana.model.DataEntry.KEY, "1.1", "libraries", "1.2",
-            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4");
+            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4");
 
     /** The panel kinds of the grammar that a profile brings (the rest are Core's). */
     public static final Set<PanelKind> PROFILE_KINDS = Collections.unmodifiableSet(EnumSet.of(PanelKind.LINKS, PanelKind.PROVENANCE));

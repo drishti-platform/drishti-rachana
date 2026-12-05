@@ -98,7 +98,7 @@ public final class Binder {
         } catch (RuntimeException | StackOverflowError e) {
             title = p.title();
         }
-        PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null, null,
+        PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null, null,
                 false, p.span().orElse(null), p.height().orElse(null)).withLoad("visible");
         return "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;
     }
@@ -119,14 +119,14 @@ public final class Binder {
                 throw new StackOverflowError();
             });
         } catch (SourceDeniedException e) {
-            return new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer(), explanation, null, null, true,
+            return new PanelView(p.id(), p.kind().id(), title, codeOf(p, given), p.key(), area(p), p.infer(), explanation, null, null, true,
                     p.span().orElse(null), p.height().orElse(null), "no access to " + e.kind());
         } catch (RuntimeException | StackOverflowError e) {
             // one panel whose data does not fit its Sutra must never take the view down; nor one whose expressions
             // are too deep to evaluate (bounded at load by the expression depth limit, so only if lifted)
             String error = e instanceof StackOverflowError ? RachanaCode.EL_EVAL.code() + " an expression of this panel is nested too "
                     + "deeply to evaluate (the expression depth limit)" : String.valueOf(e.getMessage());
-            return new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer(), explanation, null,
+            return new PanelView(p.id(), p.kind().id(), title, codeOf(p, given), p.key(), area(p), p.infer(), explanation, null,
                     error, true, p.span().orElse(null), p.height().orElse(null));
         }
     }
@@ -166,13 +166,48 @@ public final class Binder {
             case HOST -> level14.host(p, c);                               // a module's own kind (SPEC 2.11.14)
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.rachana.view.Emptiness.of(data);
-        PanelView v = new PanelView(p.id(), p.kind().id(), title, p.code(), p.key(), area(p), p.infer() || explanation != null,
+        PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer() || explanation != null,
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
         v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
         v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
         String icon = p.kind() == PanelKind.ALERT ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
         v = icon != null ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
+        if (p.options().get("landmark") instanceof Map<?, ?> lm) {          // contract 1.5, SPEC 2.11.22: a named landmark; the label a template over the panel's context
+            Map<String, Object> landmark = new java.util.LinkedHashMap<>();
+            landmark.put("role", lm.get("role"));
+            landmark.put("label", landmarkLabel(String.valueOf(lm.get("label")), c));
+            v = v.withLandmark(landmark);
+        }
+        if (v.data() instanceof PanelData.Table t) {                        // contract 1.5, SPEC 2.11.22: the caption and the declared row actions
+            boolean declared = p.options().containsKey(com.ash.rachana.model.Effects.ROW_ACTIONS) && !t.rowsHaveActions();   // a row with actions shows the header itself
+            String caption = p.option("caption").isPresent() ? landmarkLabel(p.option("caption").get(), c) : null;
+            v = declared || caption != null ? v.withData(t.withDeclared(caption, declared)) : v;
+        }
         return p.options().containsKey(com.ash.rachana.model.Effects.ACTIONS) ? v.withActions(actions(p, c.eval())) : v;
+    }
+
+    /**
+     * The code at the heading's right (SPEC 2.11.22): at level 1.4 a template over the panel's context (a count: {@code "${count($.items)}"}), the
+     * words as written when it cannot be rendered; below 1.4, as written.
+     */
+    private String codeOf(Panel p, BindContext c) {
+        if (p.code() == null || !p.code().contains("${") || !is14(p, c)) {
+            return p.code();
+        }
+        try {
+            return Values.text(el.template(p.code()).render(c.eval()));
+        } catch (RuntimeException e) {
+            return p.code();
+        }
+    }
+
+    /** A template of the screen (a landmark's label, a table's caption) rendered over the panel's context; the words as written when they cannot be rendered. */
+    private String landmarkLabel(String template, BindContext c) {
+        try {
+            return Values.text(el.template(template).render(c.eval()));
+        } catch (RuntimeException e) {
+            return template;
+        }
     }
 
     private static String area(Panel p) {

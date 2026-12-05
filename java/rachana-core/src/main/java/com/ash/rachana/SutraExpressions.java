@@ -66,6 +66,8 @@ public final class SutraExpressions {
     private static final class Run {
         private final List<SutraProblem> problems = new ArrayList<>();
         private final Set<String> declared;
+        /** Whether the Sutra is of language level 1.4 or later (a panel's code is then a template). */
+        boolean l14;
 
         Run(Set<String> declared) {
             this.declared = declared;
@@ -98,6 +100,7 @@ public final class SutraExpressions {
 
     private List<SutraProblem> checked(Sutra s) {
         Run out = new Run(s.controls().stream().map(Control::id).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)));
+        out.l14 = com.ash.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4");
         s.controls().forEach(c -> {
             expr(c.from(), c.location(), out);
             expr(c.min(), c.location(), out);
@@ -109,6 +112,9 @@ public final class SutraExpressions {
             com.ash.rachana.model.Effects.controls(s).getOrDefault(c.id(), Map.of()).values()
                     .forEach(list -> effects(list, c.location(), out));     // level 1.2, I1: a control's change
         });
+        if (s.submit() != null) {
+            s.submit().forEach(b -> template(String.valueOf(b.get("label")), s.location(), out));   // level 1.4 (SPEC 2.11.22): the submit buttons' words
+        }
         if (s.match() != null) {
             expr(s.match().where(), s.location(), out);
         }
@@ -215,6 +221,15 @@ public final class SutraExpressions {
         };
         for (String k : templates) {
             p.option(k).ifPresent(t -> template(t, p.location(), out));
+        }
+        if (out.l14 && p.kind() != PanelKind.ALERT) {
+            template(p.code(), p.location(), out);                                      // SPEC 2.11.22: the code at the heading's right
+        }
+        if ((p.kind() == PanelKind.TABLE || p.kind() == PanelKind.LADDER)) {
+            p.option("caption").ifPresent(t -> template(t, p.location(), out));         // SPEC 2.11.22: the table's own caption
+        }
+        if (p.options().get("landmark") instanceof Map<?, ?> lm && lm.get("label") instanceof String t) {
+            template(t, p.location(), out);                                             // SPEC 2.11.22: the landmark's name
         }
         if (p.options().get("link") instanceof Map<?, ?> link) {
             linkArgs(link, p.location(), out);

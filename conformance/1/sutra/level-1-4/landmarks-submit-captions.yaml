@@ -1,0 +1,177 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/landmarks-submit-captions
+since: "1.4"
+profile: core
+verified: false
+description: "SPEC 2.11.22: a panel's landmark (role and a templated accessible name), the submit button of the controls, a table's own caption and the declaration of its row actions even where there are no rows; contract 1.5; levels 1.2 and 1.3 read none of it. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    section: { name: Risk }
+    users: [ { id: u1, name: Asha }, { id: u2, name: Ben } ]
+    nobody: []
+cases:
+
+  - id: a-panel-is-a-named-landmark-and-its-label-is-a-template
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.4
+      sutra: pages
+      version: 1
+      panels:
+        - id: nav
+          kind: group
+          landmark: { role: navigation, label: "Pages of ${$.section.name}" }
+          panels:
+            - { id: words, kind: prose, text: "Hello" }
+        - id: plain
+          kind: prose
+          text: "no landmark"
+        - id: find
+          kind: prose
+          text: "form"
+          landmark: { role: form, label: Which server }
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/landmark: { role: navigation, label: "Pages of Risk" }
+        /panels/2/landmark: { role: form, label: Which server }
+
+  - id: the-controls-apply-on-a-submit-button
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.4
+      sutra: finder
+      version: 1
+      controls:
+        - { id: words, kind: text, label: Search }
+      submit: { label: "Search ${$.section.name}" }
+      panels:
+        - { id: said, kind: metric, value: "ctl.words" }
+    expect:
+      at:
+        /contract: "1.5"
+        /submit: [ { label: "Search Risk" } ]
+        /controls/0/kind: text
+
+  - id: a-list-of-buttons-applies-each-group-of-controls
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.4
+      sutra: finder
+      version: 1
+      controls:
+        - { id: words, kind: text, label: Search }
+        - { id: day, kind: date, label: Compare with }
+        - { id: plain, kind: text, label: In words }
+      submit:
+        - { label: Search, controls: [ words, day ] }
+        - { label: "Make the search", controls: [ plain ] }
+      panels:
+        - { id: said, kind: metric, value: "ctl.words" }
+    expect:
+      at:
+        /contract: "1.5"
+        /submit: [ { label: Search, controls: [ words, day ] }, { label: Make the search, controls: [ plain ] } ]
+
+  - id: a-panels-code-is-a-template-at-1-4-and-literal-below
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.4
+      sutra: counted
+      version: 1
+      panels:
+        - id: users
+          kind: table
+          title: Users
+          code: "${count($.users)}"
+          rows: "$.users"
+          columns: [ { label: User, bind: "@.name" } ]
+        - { id: plain, kind: metric, code: CRV, value: "1" }
+    expect:
+      at:
+        /panels/0/code: "2"
+        /panels/1/code: CRV
+
+  - id: a-code-below-1-4-stays-as-written
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.3
+      sutra: counted
+      version: 1
+      panels:
+        - id: users
+          kind: table
+          title: Users
+          code: "${count($.users)}"
+          rows: "$.users"
+          columns: [ { label: User, bind: "@.name" } ]
+    expect:
+      at:
+        /panels/0/code: "${count($.users)}"
+
+  - id: a-table-has-its-own-caption-and-declares-its-row-actions-without-rows
+    kind: sutra
+    source: "SPEC 2.11.22"
+    sutra: |
+      rachana: 1.4
+      sutra: tables
+      version: 1
+      panels:
+        - id: users
+          kind: table
+          rows: "$.nobody"
+          caption: "Users of ${$.section.name}"
+          columns: [ { label: User, bind: "@.name" } ]
+          row-actions:
+            - { id: edit, label: Edit, do: [ { host: users.edit, with: { id: "@.id" } } ] }
+        - id: more
+          kind: table
+          rows: "$.users"
+          columns: [ { label: User, bind: "@.name" } ]
+    expect:
+      at:
+        /contract: "1.5"
+        /panels/0/data/caption: "Users of Risk"
+        /panels/0/data/rowActions: true
+        /panels/0/empty: true
+
+  - id: a-painter-of-contract-1-4-is-refused-a-table-that-declares-row-actions
+    kind: sutra
+    source: "SPEC Contract 1.5"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: tables
+      version: 1
+      panels:
+        - id: users
+          kind: table
+          rows: "$.nobody"
+          columns: [ { label: User, bind: "@.name" } ]
+          row-actions:
+            - { id: edit, label: Edit, do: [ { host: users.edit, with: { id: "@.id" } } ] }
+    expect:
+      error: { code: RCH-5004, messageStart: "panel 'users' has row actions (ViewModel contract 1.5)" }
+
+  - id: a-painter-of-contract-1-4-gets-the-controls-without-a-submit
+    kind: sutra
+    source: "SPEC Contract 1.5"
+    given: { painter: "1.4" }
+    sutra: |
+      rachana: 1.4
+      sutra: finder
+      version: 1
+      controls:
+        - { id: words, kind: search }
+      submit: { label: Go }
+      panels:
+        - { id: said, kind: metric, value: "ctl.words" }
+    expect:
+      at:
+        /contract: "1.0"

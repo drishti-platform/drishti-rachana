@@ -46,10 +46,44 @@ public sealed interface PanelData {
      * @param levels the deeper levels a row drills into (Sutra {@code levels}): each level's title and columns; null for a plain table
      * @param root the first step of the breadcrumb (Sutra {@code root}, read against the document), or null
      * @param emptyLabel the words shown when there are no rows (Sutra {@code empty}), or null for the usual "No data available"
+     * @param caption the table's own accessible caption, which may differ from the panel's title (Sutra {@code caption}, contract 1.5, SPEC 2.11.22), or null
+     * @param rowActions the table declares row actions (Sutra {@code row-actions}) and no row carries any (no rows, or none of the viewer's): a painter
+     *     draws the Actions column header all the same; left out when a row shows it
      */
     @Include(Include.Rule.NON_NULL)
     record Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search,
-            java.util.Map<String, Object> pivot, Integer expand, List<Level> levels, String root, String emptyLabel) implements PanelData {
+            java.util.Map<String, Object> pivot, Integer expand, List<Level> levels, String root, String emptyLabel, String caption,
+            @Include(Include.Rule.NON_DEFAULT) boolean rowActions) implements PanelData {
+
+        /** A table without a caption and without declared row actions. */
+        public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search,
+                java.util.Map<String, Object> pivot, Integer expand, List<Level> levels, String root, String emptyLabel) {
+            this(columns, numeric, rows, total, more, search, pivot, expand, levels, root, emptyLabel, null, false);
+        }
+
+        /** The same table with other rows (a viewer's answer, a cut for an older painter). */
+        public Table withRows(List<Row> next) {
+            return new Table(columns, numeric, next, total, more, search, pivot, expand, levels, root, emptyLabel, caption, rowActions);
+        }
+
+        /** Whether a row (or a row below it) carries actions: a painter can then see that the table has them. */
+        public boolean rowsHaveActions() {
+            return anyActions(rows);
+        }
+
+        private static boolean anyActions(List<Row> list) {
+            for (Row r : list == null ? List.<Row>of() : list) {
+                if (r != null && (r.actions() != null || anyActions(r.children()))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The same table with a caption and the declaration of its row actions (contract 1.5). */
+        public Table withDeclared(String nextCaption, boolean nextRowActions) {
+            return new Table(columns, numeric, rows, total, more, search, pivot, expand, levels, root, emptyLabel, nextCaption, nextRowActions);
+        }
 
         public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search,
                 java.util.Map<String, Object> pivot, Integer expand) {

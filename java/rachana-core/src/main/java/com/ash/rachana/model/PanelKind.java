@@ -15,13 +15,13 @@ import java.util.Set;
 public enum PanelKind {
     KV(Set.of(), Ordered.set("rows", "columns", "fields")),
     TABLE(Set.of("rows"), Ordered.set("totalLabel", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty",
-            "row-actions")),
+            "row-actions", "caption")),
     TABS(Set.of("each"), Ordered.set("tabTitle", "layout", "tabIcon")),
     LINE(Set.of(), Ordered.set("rows", "source", "x", "y", "mark", "footer", "unit", "fmt", "step", "values", "labels", "layers", "by")),
     AREA(Set.of("rows"), Ordered.set("x", "series", "limit", "limitLabel", "unit")),
     /** Bars, one per row; {@code shape: donut} draws the same rows as a ring of shares of their total. */
     HBAR(Set.of("rows"), Ordered.set("label", "value", "fmt", "tone", "shape")),
-    LADDER(Set.of("rows"), Ordered.set("totalLabel", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty", "row-actions")),
+    LADDER(Set.of("rows"), Ordered.set("totalLabel", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty", "row-actions", "caption")),
     LINKS(Set.of(), Set.of()),
     STATUS(Set.of(), Set.of("fields")),
     PROVENANCE(Set.of(), Set.of()),
@@ -135,7 +135,7 @@ public enum PanelKind {
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
             GRID, java.util.Map.of("bars", "1.2"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
-            TABLE, java.util.Map.of("row-actions", "1.4"), LADDER, java.util.Map.of("row-actions", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
+            TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
     public Set<String> optional(String level) {

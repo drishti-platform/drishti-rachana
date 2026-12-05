@@ -625,6 +625,30 @@ The `core/entry-form@1` fragment takes the same per-field keys (`default`, `init
 of 2.11.13 (a `password`, `checklist`, `radio`, `code` field). Conformance: `sutra/level-1-4/controls-and-form-starts`,
 `problem/level-1-4-controls-and-form-starts`.
 
+#### 2.11.22 Landmarks, a submit for the controls, a table's caption and its declared row actions [since 1.4]
+
+**Grammar.** Five additions, all level 1.4's; below it a landmark, a submit and a caption are refused with the words of the level (`RCH-2008`) and a `code` with `${` is text as written.
+
+| Key | Where | Meaning |
+|---|---|---|
+| `landmark: { role, label }` | any panel (a `group` too, which is how a region of a page is named) | a named region for assistive technology: `role` one of `navigation`, `region`, `form`, `search`; `label` the accessible name, a template over the panel's context (`"Pages of ${$.section.name}"`), 1 to 200 characters |
+| `submit: { label }` or `submit: [ { label, controls: [ids] } ]` | the top of the Sutra, beside `controls:` | the controls apply on a button, not live: their values are applied when the button is pressed or Enter is pressed in one of them. The mapping is one button for every control; the list is one button for each group of controls (a search form and a second form beside it), each control named once (`RCH-2034`). `label` a template, 1 to 60 characters; at most 6 buttons; a Sutra with no controls cannot have one (`RCH-2034`) |
+| `caption` | a `table` or `ladder` | the table's own accessible caption, a template, which may differ from the panel's title |
+| `code` | any panel but an `alert` | the short code at the heading's right is a template over the panel's context (`"${count($.items)}"` says a count), the words as written when it cannot be rendered; below 1.4 it is as written |
+| `row-actions` (2.11.10) | a `table` or `ladder` | as before, and now also the Actions column of a table in which no row shows one (`Table.rowActions`) |
+
+A landmark with an unknown role, without a label or with another key is `RCH-2029` (`RCH-2011` for the key); the label, a caption, a code and a submit's
+words are checked as templates (`RCH-2101`).
+
+**Contract.** A view carries `PanelView.landmark` (`{role, label}`, the label rendered), `ViewModel.submit` (`[{label, controls?}]`, the labels rendered, `controls` absent when the button applies every control; left out when
+the Sutra has none or no controls), `Table.caption` (rendered) and `Table.rowActions` (true when the panel declares `row-actions` and no row
+carries any (no rows, or none the viewer may see); left out otherwise). All four are contract 1.5. A painter draws the landmark as the element or role of that name (a `navigation` as `nav`, a `form` as
+`form`, a `search` as a `search` region, a `region` as a labelled `section`), a submit as one button after the last control it applies (those values are held
+by the painter and sent on it and on Enter in one of them), the caption as the table's `caption` and the Actions column header when `rowActions` is true.
+A painter of contract 1.4 is refused a table that declares row actions (`RCH-5004`) and is given the rest cut: no landmark, no caption, no submit.
+
+Conformance: `sutra/level-1-4/landmarks-submit-captions`, `problem/level-1-4-landmarks-submit-captions`.
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's

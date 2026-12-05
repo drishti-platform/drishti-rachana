@@ -670,6 +670,8 @@ final class ViewRecords {
                 ViewJson.put(m, "levels", r.levels(), Rule.NON_NULL);
                 ViewJson.put(m, "root", r.root(), Rule.NON_NULL);
                 ViewJson.put(m, "emptyLabel", r.emptyLabel(), Rule.NON_NULL);
+                ViewJson.put(m, "caption", r.caption(), Rule.NON_NULL);
+                ViewJson.put(m, "rowActions", r.rowActions(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Tabs r -> {
@@ -800,6 +802,7 @@ final class ViewRecords {
                 ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
                 ViewJson.put(m, "overlays", r.overlays(), Rule.NON_EMPTY);
                 ViewJson.put(m, "pageState", r.pageState(), Rule.NON_NULL);
+                ViewJson.put(m, "submit", r.submit(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.ArgView r -> {
@@ -1016,6 +1019,7 @@ final class ViewRecords {
                 ViewJson.put(m, "load", r.load(), Rule.NON_NULL);
                 ViewJson.put(m, "select", r.select(), Rule.NON_NULL);
                 ViewJson.put(m, "icon", r.icon(), Rule.NON_NULL);
+                ViewJson.put(m, "landmark", r.landmark(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.Provenance r -> {

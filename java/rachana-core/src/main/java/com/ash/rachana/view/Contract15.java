@@ -21,7 +21,7 @@ public final class Contract15 {
     /** Whether a panel of {@code panels}, or a panel nested in one, uses what contract 1.5 adds. */
     public static boolean uses(List<ViewModel.PanelView> panels) {
         for (ViewModel.PanelView p : panels == null ? List.<ViewModel.PanelView>of() : panels) {
-            if (p != null && (ViewModel.KINDS_1_5.contains(p.kind()) || p.icon() != null || iconAction(p.actions()) || disabled(p.actions())
+            if (p != null && (ViewModel.KINDS_1_5.contains(p.kind()) || p.icon() != null || p.landmark() != null || iconAction(p.actions()) || disabled(p.actions())
                     || data(p.data()))) {
                 return true;
             }
@@ -38,7 +38,7 @@ public final class Contract15 {
             if (ViewModel.KINDS_1_5.contains(p.kind())) {
                 return "panel '" + p.id() + "' is a '" + p.kind() + "' panel";
             }
-            if (p.data() instanceof PanelData.Table t && rowActions(t.rows())) {
+            if (p.data() instanceof PanelData.Table t && (t.rowActions() || rowActions(t.rows()))) {
                 return "panel '" + p.id() + "' has row actions";
             }
             if (disabled(p.actions())) {
@@ -74,6 +74,7 @@ public final class Contract15 {
 
     private static ViewModel.PanelView cut(ViewModel.PanelView p) {
         ViewModel.PanelView v = p.icon() == null ? p : p.withIcon(null);
+        v = v.landmark() == null ? v : v.withLandmark(null);
         if (v.actions() != null && iconAction(v.actions())) {
             v = v.withActions(withoutIcons(v.actions()));
         }
@@ -82,8 +83,7 @@ public final class Contract15 {
             return v.withData(new PanelData.Timeline(t.events(), t.more()));
         }
         if (d instanceof PanelData.Table t && t.rows() != null) {
-            return v.withData(new PanelData.Table(t.columns(), t.numeric(), rowsWithoutSub(t.rows()), t.total(), t.more(), t.search(), t.pivot(),
-                    t.expand(), t.levels(), t.root(), t.emptyLabel()));
+            return v.withData(t.withRows(rowsWithoutSub(t.rows())).withDeclared(null, false));
         }
         if (d instanceof PanelData.Tabs t && t.tabs() != null) {
             List<PanelData.Tab> tabs = new ArrayList<>();
@@ -155,7 +155,7 @@ public final class Contract15 {
         }
         return switch (d) {
             case PanelData.Timeline t -> t.moreLabel() != null;
-            case PanelData.Table t -> rowActions(t.rows()) || sub(t.rows());
+            case PanelData.Table t -> t.rowActions() || t.caption() != null || rowActions(t.rows()) || sub(t.rows());
             case PanelData.Tabs t -> t.tabs() != null && t.tabs().stream().anyMatch(tab -> tab != null && (tab.icon() != null || uses(tab.panels())));
             default -> false;
         };

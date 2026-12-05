@@ -27,6 +27,23 @@ final class Level14Schema {
                 "description", "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words");
     }
 
+    static Map<String, Object> landmark() {
+        return Ordered.map("type", "object", "required", List.of("role", "label"), "additionalProperties", false, "description",
+                "A named region of the page for assistive technology (SPEC 2.11.22): the role, and the accessible name as a template over the panel's context",
+                "properties", Ordered.map("role", Ordered.map("enum", List.of("navigation", "region", "form", "search")),
+                        "label", Ordered.map("type", "string", "minLength", 1, "maxLength", 200)));
+    }
+
+    static Map<String, Object> submit() {
+        Map<String, Object> one = Ordered.map("type", "object", "required", List.of("label"), "additionalProperties", false,
+                "properties", Ordered.map("label", Ordered.map("type", "string", "minLength", 1, "maxLength", 60)));
+        Map<String, Object> group = Ordered.map("type", "object", "required", List.of("label", "controls"), "additionalProperties", false,
+                "properties", Ordered.map("label", Ordered.map("type", "string", "minLength", 1, "maxLength", 60),
+                        "controls", Ordered.map("type", "array", "minItems", 1, "items", Map.of("type", "string"))));
+        return Ordered.map("description", "The button that applies the controls (SPEC 2.11.22), or a list of buttons, each applying the controls it names: their values then "
+                + "apply when it is pressed or Enter is, not live", "oneOf", List.of(one, Ordered.map("type", "array", "minItems", 1, "maxItems", 6, "items", group)));
+    }
+
     static Map<String, Object> link() {
         return Ordered.map("type", "object", "description", "A page of the host by its route, or this page with other arguments (SPEC 2.11.8)",
                 "properties", Ordered.map("route", Ordered.map("type", "string", "pattern", "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"),

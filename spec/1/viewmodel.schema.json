@@ -163,6 +163,21 @@
           "$ref": "#/$defs/Alert",
           "description": "a whole-page state standing for the body (SPEC 2.11.6): the compiler's needs-args or a host's fact; panels is then [] (contract 1.5)",
           "x-since": "1.5"
+        },
+        "submit": {
+          "type": "array",
+          "description": "the buttons that apply the controls ([{label, controls?}], SPEC 2.11.22; controls absent: every control): the values of a button's controls then apply when it is pressed or Enter is pressed in one of them, never live; left out when the controls apply live (contract 1.5)",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -2036,6 +2051,11 @@
         "icon": {
           "type": "string",
           "description": "an icon by name for the panel's header (SPEC 2.11.7); a painter without the name draws none (contract 1.5)",
+          "x-since": "1.5"
+        },
+        "landmark": {
+          "type": "object",
+          "description": "a named region of the page ({role: navigation|region|form|search, label}, SPEC 2.11.22): the painter draws the element or role and the accessible name; left out when the panel is not one (contract 1.5)",
           "x-since": "1.5"
         }
       },
@@ -4291,6 +4311,16 @@
         "emptyLabel": {
           "type": "string",
           "description": "the words shown when there are no rows (Sutra empty); absent: the usual \"No data available\""
+        },
+        "caption": {
+          "type": "string",
+          "description": "the table's own accessible caption, which may differ from the panel's title (Sutra caption, SPEC 2.11.22); absent: the painter names it by the panel's title (contract 1.5)",
+          "x-since": "1.5"
+        },
+        "rowActions": {
+          "type": "boolean",
+          "description": "the table declares row actions (Sutra row-actions) and no row carries any (no rows, or none the viewer may see): the painter draws the Actions column header all the same; left out otherwise (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "additionalProperties": false,

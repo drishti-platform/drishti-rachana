@@ -123,11 +123,12 @@ public final class RachanaSchema {
                 List<Object> later14 = new ArrayList<>();
                 later14.add(Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("enum", List.of("group", "prose", "image", "alert")))));
                 later14.add(Map.of("required", List.of("icon")));
+                later14.add(Map.of("required", List.of("landmark")));
                 later14.add(Map.of("required", List.of(com.ash.rachana.model.Effects.ROW_ACTIONS)));
                 later14.add(Map.of("required", List.of("tabIcon")));
                 rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.4"), "1.4")))),
                         "else", Ordered.map("not", Map.of("anyOf", List.of(Map.of("required", List.of("args")), Map.of("required", List.of("page")),
-                                Map.of("required", List.of("overlays")))), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
+                                Map.of("required", List.of("overlays")), Map.of("required", List.of("submit")))), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
             }
             s.put("allOf", rules);
         }
@@ -184,6 +185,7 @@ public final class RachanaSchema {
         out.put("args", Level14Schema.args());                        // level 1.4 (SPEC 2.11.1)
         out.put("page", Level14Schema.page());                        // level 1.4 (SPEC 2.11.2)
         out.put("overlays", Level14Schema.overlays());                // level 1.4 (SPEC 2.11.5)
+        out.put("submit", Level14Schema.submit());                    // level 1.4 (SPEC 2.11.22)
         out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
                 "additionalProperties", Ordered.map("oneOf", List.of(Map.of("type", "string"), dataEntry()))));
         // the grammar's own table says which level brings which key
@@ -370,7 +372,7 @@ public final class RachanaSchema {
         common.put("description", text("What the panel answers, for authors and reviewers"));
         common.put("doc", Map.of("$ref", "#/$defs/docLooseOf"));      // a panel's doc: one line or the loose doc object (SPEC 2.9)
         common.put("key", Ordered.map("type", "string", "enum", KEYS));
-        common.put("code", text("A short code at the heading's right (CRV, REFS)"));
+        common.put("code", text("A short code at the heading's right (CRV, REFS); at level 1.4 a template, so it can say a count (${count($.items)})"));
         common.put("area", Ordered.map("type", "string", "description", "main or right (the flow), or an area named in layout.areas"));
         common.put("order", Ordered.map("type", "integer", "minimum", 0, "maximum", 999, "description", "Sort key within the area or the flow (lower first)"));
         common.put("section", text("The id of one of layout.sections this panel sits in"));
@@ -395,6 +397,7 @@ public final class RachanaSchema {
         }
         if (level14(grammar)) {                                 // language 1.4 (SPEC 2.11.7): an icon on a panel and on an action
             common.put("icon", Level14Schema.icon());
+            common.put("landmark", Level14Schema.landmark());       // SPEC 2.11.22
             common.put(com.ash.rachana.model.Effects.ACTIONS, Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Effects.MAX_ACTIONS,
                     "description", "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }", "items", Level14Schema.action(false)));
         }
@@ -572,9 +575,9 @@ public final class RachanaSchema {
             return Ordered.map("type", "string", "description", o.equals("deltaFmt") ? "How the change is formatted (default: the format of value)"
                     : "The change's tone: sign (default: positive green, negative red), status, or a fixed tone such as neg, warn or accent");
         }
-        if (k == PanelKind.METRIC && (o.equals("unit") || o.equals("caption"))) {
+        if ((k == PanelKind.METRIC || k == PanelKind.TABLE || k == PanelKind.LADDER) && (o.equals("unit") && k == PanelKind.METRIC || o.equals("caption"))) {
             return Ordered.map("type", "string", "description", o.equals("unit") ? "A short unit shown small beside the figure (USD, bp)"
-                    : "Small text under the figure (may hold ${…})");
+                    : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)");
         }
         if (k == PanelKind.MAP) {
             switch (o) {

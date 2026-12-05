@@ -398,6 +398,24 @@ public final class ViewBuilder {
                 .withDatasets(ctx.datasets())                  // contract 1.1: only when a dataset panel was bound (the stamp follows)
                 .withState(ScreenState.views(s, state))        // contract 1.2: only when the Sutra holds state (the stamp follows)
                 .withArgs(com.ash.rachana.control.ScreenArgs.views(s, pr.args()));   // contract 1.5: only when the Sutra declares args
+        if (s.submit() != null && !s.controls().isEmpty()) {                       // level 1.4 (SPEC 2.11.22): the buttons that apply the controls
+            List<Map<String, Object>> buttons = new ArrayList<>();
+            for (Map<String, Object> b : s.submit()) {
+                Map<String, Object> one = new LinkedHashMap<>();
+                String words = String.valueOf(b.get("label"));
+                try {
+                    words = Values.text(el.template(words).render(eval));
+                } catch (RuntimeException e) {
+                    // the words as written
+                }
+                one.put("label", words);
+                if (b.get("controls") != null) {
+                    one.put("controls", b.get("controls"));
+                }
+                buttons.add(one);
+            }
+            view = view.withSubmit(buttons);
+        }
         if (com.ash.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4")) {          // level 1.4, part B: page, overlays, requires answered
             PageBinder pages = new PageBinder(binder);
             String chrome = PageBinder.chrome(s, r.chrome());
@@ -499,8 +517,8 @@ public final class ViewBuilder {
                 throw new com.ash.rachana.RachanaException(com.ash.rachana.RachanaCode.PAINTER_TOO_OLD, refused + " (ViewModel contract 1.5), and the painter "
                         + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.5 or later");
             }
-            if (view.args() != null || view.page() != null || com.ash.rachana.view.Contract15.uses(view.panels())) {
-                view = view.withArgs(null).withPage(null).withPanels(com.ash.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
+            if (view.args() != null || view.page() != null || view.submit() != null || com.ash.rachana.view.Contract15.uses(view.panels())) {
+                view = view.withArgs(null).withPage(null).withSubmit(null).withPanels(com.ash.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
             }
         }
         boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;

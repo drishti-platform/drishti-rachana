@@ -3322,6 +3322,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "landmark",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
       "name" : "load",
       "profile" : "core",
       "since" : "1.0"
@@ -3555,6 +3559,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "submit",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
       "name" : "sutra",
       "profile" : "core",
       "since" : "1.0"
@@ -3670,7 +3678,7 @@
     "since" : "1.0"
   }, {
     "name" : "ladder",
-    "optional" : [ "children", "crumb", "empty", "expand", "highlight", "levels", "pivot", "root", "row-actions", "search", "totalLabel" ],
+    "optional" : [ "caption", "children", "crumb", "empty", "expand", "highlight", "levels", "pivot", "root", "row-actions", "search", "totalLabel" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.0"
@@ -3760,7 +3768,7 @@
     "since" : "1.0"
   }, {
     "name" : "table",
-    "optional" : [ "children", "crumb", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "pivot", "root", "row-actions", "search", "totalLabel" ],
+    "optional" : [ "caption", "children", "crumb", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "pivot", "root", "row-actions", "search", "totalLabel" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.0"
@@ -3857,7 +3865,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "image", "metric" ],
+    "kinds" : [ "bullet", "image", "ladder", "metric", "table" ],
     "name" : "caption",
     "profile" : "core",
     "since" : "1.0"

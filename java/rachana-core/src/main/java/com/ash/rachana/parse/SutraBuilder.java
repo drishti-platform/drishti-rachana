@@ -41,7 +41,7 @@ final class SutraBuilder {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{1,63}");
     private static final Pattern FKEY = Pattern.compile("F([1-9]|1[0-2])");
     private static final int LANGUAGE = SutraParser.LANGUAGE;
-    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select", "icon",
+    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select", "icon", "landmark",
             Panel.SPAN, Panel.HEIGHT, Panel.REQUIRES, com.ash.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.rachana.model.Form.KEY,
             ScreenPhone.KEY);
     private static final Set<String> STRIP = Ordered.set("label", "bind", "fmt", "tone", "emphasis");
@@ -584,6 +584,7 @@ final class SutraBuilder {
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
             panelIcon(m.get("icon"), options);
+            panelLandmark(m.get("landmark"), options);
             m.forEach((opt, val) -> {
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.rachana.model.Effects.ACTIONS.equals(opt)) {
@@ -824,6 +825,12 @@ final class SutraBuilder {
             effects.checkLists("a head tool of the page", lists, state, loc(m.get("page")));
             extensions.put(Sutra.PAGE, page);
         }
+        if (m.containsKey("submit")) {                          // SPEC 2.11.22: the button that applies the controls
+            List<Map<String, Object>> groups = submitGroups(m.get("submit"), m.get("controls"));
+            if (groups != null) {
+                extensions.put(Sutra.SUBMIT, groups);
+            }
+        }
         List<com.ash.rachana.model.Overlay> overlays = List.of();
         if (m.containsKey("overlays")) {
             overlays = pages().overlays(m.get("overlays"), list -> {
@@ -1024,6 +1031,129 @@ final class SutraBuilder {
             return null;
         }
         return sub.text();
+    }
+
+    /** The most submit buttons a Sutra's controls have. */
+    private static final int MAX_SUBMITS = 6;
+
+    /**
+     * {@code submit} (SPEC 2.11.22): {@code { label }}, one button for every control, or a list of {@code { label, controls: [ids] }}, one button for
+     * each group of controls. Each entry as the view carries it ({@code label}, a template; {@code controls}, absent: every control), or null when
+     * there is a problem (reported); it needs controls to apply, and a control belongs to one button at most.
+     */
+    private List<Map<String, Object>> submitGroups(PNode submit, PNode controls) {
+        List<String> declared = new ArrayList<>();
+        if (controls != null && controls.isList()) {
+            for (PNode c : controls.list()) {
+                if (c.isMap() && c.map().get("id") != null && c.map().get("id").text() != null) {
+                    declared.add(c.map().get("id").text());
+                }
+            }
+        }
+        if (declared.isEmpty()) {
+            problem("RCH-2034", "'submit' applies the Sutra's controls, and it declares none", submit);
+            return null;
+        }
+        boolean one = submit.isMap();
+        if (!one && !submit.isList()) {
+            problem("RCH-2012", "'submit' is { label: \"...\" } or a list of { label, controls: [ids] }: the words of the button that applies the controls", submit);
+            return null;
+        }
+        List<PNode> entries = one ? List.of(submit) : submit.list();
+        if (entries.isEmpty() || entries.size() > MAX_SUBMITS) {
+            problem("RCH-2012", "'submit' lists 1 to " + MAX_SUBMITS + " buttons, found " + entries.size(), submit);
+            return null;
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        Set<String> taken = new LinkedHashSet<>();
+        boolean ok = true;
+        for (PNode e : entries) {
+            if (!e.isMap()) {
+                problem("RCH-2012", "a submit button is { label: \"...\", controls: [ids] }", e);
+                ok = false;
+                continue;
+            }
+            for (Map.Entry<String, PNode> k : e.map().entrySet()) {
+                if (!k.getKey().equals("label") && !(k.getKey().equals("controls") && !one)) {
+                    problem("RCH-2011", "unknown key '" + k.getKey() + "' in submit; it takes label" + (one ? "" : ", controls"), k.getValue());
+                    ok = false;
+                }
+            }
+            PNode label = e.map().get("label");
+            if (label == null || !label.isScalar() || label.text() == null || label.text().isBlank() || label.text().length() > 60) {
+                problem("RCH-2029", "the submit button needs a label: its words, a template of 1 to 60 characters", label == null ? e : label);
+                ok = false;
+            }
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("label", label == null ? null : label.text());
+            if (!one) {
+                PNode ids = e.map().get("controls");
+                if (ids == null || !ids.isList() || ids.list().isEmpty()) {
+                    problem("RCH-2012", "a submit button of a list names the controls it applies: controls: [id, ...]", ids == null ? e : ids);
+                    ok = false;
+                } else {
+                    List<String> names = new ArrayList<>();
+                    for (PNode id : ids.list()) {
+                        String name = id.isScalar() ? id.text() : null;
+                        if (name == null || !declared.contains(name)) {
+                            problem("RCH-2034", "a submit button names '" + name + "', a control the Sutra does not declare", id);
+                            ok = false;
+                        } else if (!taken.add(name)) {
+                            problem("RCH-2034", "control '" + name + "' has two submit buttons; it belongs to one", id);
+                            ok = false;
+                        } else {
+                            names.add(name);
+                        }
+                    }
+                    entry.put("controls", List.copyOf(names));
+                }
+            }
+            out.add(entry);
+        }
+        return ok ? List.copyOf(out) : null;
+    }
+
+    /** The roles of a panel's {@code landmark} (SPEC 2.11.22). */
+    static final List<String> LANDMARK_ROLES = List.of("navigation", "region", "form", "search");
+
+    /** A panel's {@code landmark: {role, label}} (SPEC 2.11.22): a named region of the page; kept with its options, the label a template. */
+    private void panelLandmark(PNode landmark, Map<String, Object> options) {
+        if (landmark == null) {
+            return;
+        }
+        if (!SutraBlocks.atLeast(grammar.level(), "1.4")) {
+            problem("RCH-2008", "'landmark' on a panel needs Rachana 1.4; " + grammar.levelWords("1.4"), landmark);
+            return;
+        }
+        if (!landmark.isMap()) {
+            problem("RCH-2012", "a landmark is { role: navigation|region|form|search, label: \"...\" }", landmark);
+            return;
+        }
+        Map<String, PNode> lm = landmark.map();
+        boolean ok = true;
+        for (Map.Entry<String, PNode> e : lm.entrySet()) {
+            if (!e.getKey().equals("role") && !e.getKey().equals("label")) {
+                problem("RCH-2011", "unknown key '" + e.getKey() + "' in a landmark; it takes role, label", e.getValue());
+                ok = false;
+            }
+        }
+        PNode role = lm.get("role");
+        PNode label = lm.get("label");
+        if (role == null || !role.isScalar() || !LANDMARK_ROLES.contains(role.text())) {
+            problem("RCH-2029", "the role of a landmark must be one of " + String.join(", ", LANDMARK_ROLES)
+                    + (role == null ? "" : ", not '" + role.text() + "'"), role == null ? landmark : role);
+            ok = false;
+        }
+        if (label == null || !label.isScalar() || label.text() == null || label.text().isBlank() || label.text().length() > 200) {
+            problem("RCH-2029", "a landmark needs a label: its accessible name, a template of 1 to 200 characters", label == null ? landmark : label);
+            ok = false;
+        }
+        if (ok) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("role", role.text());
+            out.put("label", label.text());
+            options.put("landmark", out);
+        }
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */

@@ -167,8 +167,8 @@ final class PageBinder {
         PanelView v = p.actions() == null ? p : p.withActions(nullIfEmpty(actions(p.actions(), viewer)));
         PanelData d = v.data();
         if (d instanceof PanelData.Table t && t.rows() != null) {
-            return v.withData(new PanelData.Table(t.columns(), t.numeric(), rows(t.rows(), viewer), t.total(), t.more(), t.search(), t.pivot(), t.expand(),
-                    t.levels(), t.root(), t.emptyLabel()));
+            PanelData.Table answered = t.withRows(rows(t.rows(), viewer));
+            return v.withData(t.rowsHaveActions() && !answered.rowsHaveActions() ? answered.withDeclared(answered.caption(), true) : answered);   // the viewer may see none: the header stays
         }
         if (d instanceof PanelData.Tabs t && t.tabs() != null) {
             List<PanelData.Tab> tabs = new ArrayList<>();

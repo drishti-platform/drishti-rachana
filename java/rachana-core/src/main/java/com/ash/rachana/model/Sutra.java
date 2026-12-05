@@ -174,6 +174,18 @@ public record Sutra(
         return extension(PAGE) instanceof Page p ? p : null;
     }
 
+    /** The compile result's key for {@link #submit()}. */
+    public static final String SUBMIT = "$submit";
+
+    /**
+     * The buttons that apply its controls (language level 1.4, SPEC 2.11.22), each {@code {label, controls?}} (the label a template; the control ids
+     * it applies, absent: every control); null: the controls apply live.
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> submit() {
+        return extension(SUBMIT) instanceof List<?> l ? (List<Map<String, Object>>) l : null;
+    }
+
     /** The compile result's key for {@link #overlays()}. */
     public static final String OVERLAYS = "$overlays";
 
