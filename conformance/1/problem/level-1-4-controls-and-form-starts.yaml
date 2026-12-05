@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-4-controls-and-form-starts
+since: "1.4"
+profile: core
+verified: false
+description: "SPEC 2.11.21: what is refused. The text kind and initial are level 1.4's (below it: the words of the level), an initial or a label that reads a control, a password with an initial, an initial in a table's form."
+cases:
+
+  - id: the-text-kind-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.3
+      sutra: find
+      version: 1
+      match: { kind: demo }
+      controls:
+        - { id: q, kind: text }
+      panels:
+        - { id: p, kind: prose, text: hello }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'prose' panels need Rachana 1.4; this Sutra is written for 1.3 (declare rachana: 1.4 or later at its top)", "path": "/panels/0/kind", "range": {"start": {"line": 8, "column": 20, "offset": 121}, "end": {"line": 8, "column": 25, "offset": 126}}}, {"code": "RCH-2034", "severity": "error", "message": "unknown control kind 'text'; expected one of dropdown, multi-select, cascading, toggle, segmented, date, date-range, number-range, slider, top-n, search", "path": "/controls/0/kind", "range": {"start": {"line": 6, "column": 20, "offset": 87}, "end": {"line": 6, "column": 24, "offset": 91}}}]}
+
+  - id: initial-needs-level-1-4
+    kind: problem
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.3
+      sutra: find
+      version: 1
+      match: { kind: demo }
+      controls:
+        - { id: q, kind: search, initial: "$.q" }
+      panels:
+        - { id: p, kind: metric, value: "1" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'initial' in control", "path": "/controls/0/initial", "range": {"start": {"line": 6, "column": 37, "offset": 104}, "end": {"line": 6, "column": 42, "offset": 109}}}]}
+
+  - id: an-initial-and-a-label-read-the-screen-never-a-control
+    kind: problem
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.4
+      sutra: find
+      version: 1
+      match: { kind: demo }
+      controls:
+        - { id: a, kind: text }
+        - { id: b, kind: text, initial: "ctl.a", label: "Like ${ctl.a}" }
+      panels:
+        - { id: p, kind: metric, value: "1" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2034", "severity": "error", "message": "the initial of control 'b' reads the screen, never a control (ctl.a)", "path": "/controls/1/initial", "range": {"start": {"line": 7, "column": 35, "offset": 128}, "end": {"line": 7, "column": 42, "offset": 135}}}, {"code": "RCH-2034", "severity": "error", "message": "the label of control 'b' reads the screen, never a control (ctl.a)", "path": "/controls/1/label", "range": {"start": {"line": 7, "column": 51, "offset": 144}, "end": {"line": 7, "column": 66, "offset": 159}}}]}
+
+  - id: a-password-has-no-initial-and-a-table-form-takes-none
+    kind: problem
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.4
+      sutra: forms
+      version: 1
+      match: { kind: demo }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: pw, label: Password, type: password, initial: "'x'" }
+        - id: t
+          kind: table
+          rows: "$.rows"
+          columns: [ { label: A, bind: "@.a" } ]
+          form:
+            edit: beside
+            key: a
+            fields:
+              - { id: a, label: A, initial: "$.q" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "severity": "error", "message": "field pw: a password has no initial value (it is never written into a view)", "path": "/panels/0/form/fields", "range": {"start": {"line": 9, "column": 7, "offset": 108}, "end": {"line": 10, "column": 68, "offset": 183}}}, {"code": "RCH-2058", "severity": "error", "message": "field a: initial is for a form panel's fields (a table's form starts from the row)", "path": "/panels/1/form/edit", "range": {"start": {"line": 16, "column": 7, "offset": 290}, "end": {"line": 16, "column": 19, "offset": 302}}}]}

@@ -34,6 +34,9 @@ final class ControlsReader {
 
     private static final Set<String> KEYS = Ordered.set("id", "kind", "label", "options", "default", "remember", "required", "placement", "panel",
             "parent", "min", "max", "step", "range");
+    /** A control's keys at language level 1.4: {@code initial} added (SPEC 2.11.21). */
+    private static final Set<String> KEYS_14 = Ordered.set("id", "kind", "label", "options", "default", "remember", "required", "placement", "panel",
+            "parent", "min", "max", "step", "range", "initial");
     private static final Pattern ID = Pattern.compile(ControlRules.ID_PATTERN);
 
     private final String file;
@@ -99,7 +102,7 @@ final class ControlsReader {
         }
         Map<String, PNode> m = n.map();
         m.forEach((k, v) -> {
-            if (!KEYS.contains(k) && !(effects && com.ash.rachana.model.Effects.KEY.equals(k))) {
+            if (!(level14 ? KEYS_14 : KEYS).contains(k) && !(effects && com.ash.rachana.model.Effects.KEY.equals(k))) {
                 problem("RCH-2011", "unknown key '" + k + "' in control", v);
             }
         });
@@ -121,10 +124,10 @@ final class ControlsReader {
             }
         }
         String kindText = text(m.get("kind"));
-        ControlKind kind = kindText == null ? null : ControlKind.parse(kindText).orElse(null);
+        ControlKind kind = kindText == null ? null : ControlKind.parse(kindText).filter(k -> level14 || k != ControlKind.TEXT).orElse(null);
         if (kind == null) {
             problem("RCH-2034", kindText == null ? "control '" + id + "' needs a 'kind'" : "unknown control kind '" + kindText + "'; expected one of "
-                    + String.join(", ", java.util.Arrays.stream(ControlKind.values()).map(ControlKind::id).toList()), m.getOrDefault("kind", n));
+                    + String.join(", ", ControlKind.at(level14).stream().map(ControlKind::id).toList()), m.getOrDefault("kind", n));
             return null;
         }
         List<Choice> choices = new ArrayList<>();
@@ -237,7 +240,21 @@ final class ControlsReader {
             problem("RCH-2039", "default of control '" + id + "': a " + (range ? "range slider takes a range (1000..5000)" : "slider takes one number (use range: true for two handles)"),
                     m.get("default"));
         }
-        return new Control(id, kind, text(m.get("label")), choices, from, lookup, def, remember, required, placement, panel, parent, min, max, step, range,
+        String initial = level14 ? text(m.get("initial")) : null;
+        if (m.get("initial") != null && m.get("initial").value() != null && !m.get("initial").isScalar()) {
+            problem("RCH-2034", "initial is an expression over the screen ($.name, args.q, state.x) or a literal", m.get("initial"));
+            initial = null;
+        }
+        String label = text(m.get("label"));
+        if (level14) {
+            for (String[] one : new String[][] {{"initial", initial}, {"label", label}}) {
+                if (one[1] != null && !ControlRules.references(one[1]).isEmpty()) {
+                    problem("RCH-2034", "the " + one[0] + " of control '" + id + "' reads the screen, never a control (ctl." + ControlRules.references(one[1]).iterator().next()
+                            + ")", m.get(one[0]));
+                }
+            }
+        }
+        return new Control(id, kind, label, choices, from, lookup, def, remember, required, placement, panel, parent, min, max, step, range, initial,
                 loc(n));
     }
 
@@ -352,6 +369,6 @@ final class ControlsReader {
 
     /** For {@link KeyTables}. */
     static Set<String> keys() {
-        return KEYS;
+        return KEYS_14;
     }
 }

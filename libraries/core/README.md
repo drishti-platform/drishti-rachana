@@ -566,7 +566,7 @@ A form of the fields you list, checked by their types and your rules, that raise
 
 | Parameter | Kind | Notes |
 |---|---|---|
-| `fields` | list<record{id: text, label: text, type: text?, required: boolean?, options: list<text>?}> | required. The fields, in order: { id, label, type (text, number, date, enum, bool, textarea, money, datetime), required, options (an enum's choices) } |
+| `fields` | list<record{id: text, label: text, type: text?, required: boolean?, options: list<text>?, default: text?, initial: text?, placeholder: text?, pattern: text?}> | required. The fields, in order: { id, label, type (text, number, date, enum, bool, textarea, money, datetime; at language 1.4 also password, checklist, radio, code), required, options (an enum's choices), default (a value, or =<expression> over the other fields), initial (language 1.4: an expression over the screen, such as $.name, for the starting value; never for a password), placeholder, pattern } |
 | `rules` | list<record{rule: text, message: text}> | default []. Checks over the fields' ids that must hold before the form is sent: { rule: "qty <= 1000", message: "At most 1,000" } |
 | `title` | text | default 'Enter'. The panel's title |
 | `submit-label` | text | default 'Submit'. The Submit button's text |

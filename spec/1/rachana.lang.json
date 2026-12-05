@@ -463,6 +463,10 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "name" : "text",
+    "profile" : "core",
+    "since" : "1.4"
+  }, {
     "name" : "toggle",
     "profile" : "core",
     "since" : "1.0"
@@ -2886,6 +2890,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "initial",
+      "profile" : "core",
+      "since" : "1.4"
+    }, {
       "name" : "kind",
       "profile" : "core",
       "since" : "1.0"
@@ -3020,6 +3028,10 @@
       "name" : "id",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "initial",
+      "profile" : "core",
+      "since" : "1.4"
     }, {
       "name" : "label",
       "profile" : "core",

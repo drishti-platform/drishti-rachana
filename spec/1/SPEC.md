@@ -563,6 +563,7 @@ At most 12 controls; any other key is `RCH-2011`.
 | `slider` | one handle: a number (empty when the scale has no bounds); two handles: `from..to` as text |
 | `top-n` | a whole number |
 | `search` | the text |
+| `text` [since 1.4] | the text a reader types (2.11.21: `initial`, a label template) |
 
 Relative-date defaults: `today`, `yesterday`, `previous-business-day`, `this-week`, `this-month`, `last-month`, `next-month`,
 `this-quarter`, `this-year`, `ytd`, `mtd`, `next-90d`, `last-30d` and, on the host's business calendar, `next-5bd`, `last-3bd`; a

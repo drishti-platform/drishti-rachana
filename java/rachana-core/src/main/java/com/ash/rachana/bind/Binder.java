@@ -1158,20 +1158,30 @@ public final class Binder {
     private PanelData form(Panel p, BindContext c) {
         com.ash.rachana.model.Form f = p.form().orElseThrow();
         Map<String, Object> values = new java.util.LinkedHashMap<>();
-        if (p.options().get("initial") instanceof Map<?, ?> initial) {
-            initial.forEach((k, x) -> {
-                Object v;
-                try {
-                    v = Values.simplify(el.compile(String.valueOf(x)).eval(c.eval()));
-                } catch (RuntimeException ex) {
-                    v = null;
+        Map<String, Object> starts = new java.util.LinkedHashMap<>();         // level 1.4 (SPEC 2.11.21): a field's own initial, then the panel's initial over it
+        if (p.options().get(com.ash.rachana.model.Form.KEY) instanceof Map<?, ?> raw && raw.get("fields") instanceof List<?> fl && c.level() != null
+                && com.ash.rachana.parse.SutraBlocks.atLeast(c.level(), "1.4")) {   // the Sutra's level, so a fragment of level 1.3 takes it too
+            for (Object x : fl) {
+                if (x instanceof Map<?, ?> fm && fm.get("initial") != null && fm.get("id") != null && !"password".equals(fm.get("type"))) {
+                    starts.put(String.valueOf(fm.get("id")), fm.get("initial"));
                 }
-                v = v instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : v;
-                if (v != null) {
-                    values.put(String.valueOf(k), v);
-                }
-            });
+            }
         }
+        if (p.options().get("initial") instanceof Map<?, ?> initial) {
+            initial.forEach((k, x) -> starts.put(String.valueOf(k), x));
+        }
+        starts.forEach((k, x) -> {
+            Object v;
+            try {
+                v = Values.simplify(el.compile(String.valueOf(x)).eval(c.eval()));
+            } catch (RuntimeException ex) {
+                v = null;
+            }
+            v = v instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : v;
+            if (v != null) {
+                values.put(k, v);
+            }
+        });
         java.util.Set<String> fill = new java.util.LinkedHashSet<>();
         f.fields().forEach(x -> fill.add(x.id()));
         Map<String, Object> start = f.withDefaults(values, fill, c.eval().today() == null ? java.time.LocalDate.now(java.time.ZoneOffset.UTC) : c.eval().today());

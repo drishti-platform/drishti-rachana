@@ -24,11 +24,11 @@ doc:
   keywords: [form, input, entry, submit, fields]
 params:
   fields:
-    type: "list<record{id: text, label: text, type: text?, required: boolean?, options: list<text>?}>"
+    type: "list<record{id: text, label: text, type: text?, required: boolean?, options: list<text>?, default: text?, initial: text?, placeholder: text?, pattern: text?}>"
     required: true
     min: 1
     max: 40
-    doc: "The fields, in order: { id, label, type (text, number, date, enum, bool, textarea, money, datetime), required, options (an enum's choices) }"
+    doc: "The fields, in order: { id, label, type (text, number, date, enum, bool, textarea, money, datetime; at language 1.4 also password, checklist, radio, code), required, options (an enum's choices), default (a value, or =<expression> over the other fields), initial (language 1.4: an expression over the screen, such as $.name, for the starting value; never for a password), placeholder, pattern }"
   rules:
     type: "list<record{rule: text, message: text}>"
     default: []

@@ -2880,6 +2880,7 @@
 [experimental] com.ash.rachana.model.Control :: public boolean com.ash.rachana.model.Control.required()
 [experimental] com.ash.rachana.model.Control :: public com.ash.rachana.model.Control$Placement com.ash.rachana.model.Control.placement()
 [experimental] com.ash.rachana.model.Control :: public com.ash.rachana.model.Control(java.lang.String,com.ash.rachana.model.ControlKind,java.lang.String,java.util.List<com.ash.rachana.model.Control$Choice>,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,com.ash.rachana.model.Control$Placement,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,com.ash.rachana.model.SourceLocation)
+[experimental] com.ash.rachana.model.Control :: public com.ash.rachana.model.Control(java.lang.String,com.ash.rachana.model.ControlKind,java.lang.String,java.util.List<com.ash.rachana.model.Control$Choice>,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,com.ash.rachana.model.Control$Placement,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,com.ash.rachana.model.SourceLocation)
 [experimental] com.ash.rachana.model.Control :: public com.ash.rachana.model.ControlKind com.ash.rachana.model.Control.kind()
 [experimental] com.ash.rachana.model.Control :: public com.ash.rachana.model.SourceLocation com.ash.rachana.model.Control.location()
 [experimental] com.ash.rachana.model.Control :: public final boolean com.ash.rachana.model.Control.equals(java.lang.Object)
@@ -2889,6 +2890,7 @@
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.display()
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.from()
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.id()
+[experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.initial()
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.label()
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.lookup()
 [experimental] com.ash.rachana.model.Control :: public java.lang.String com.ash.rachana.model.Control.max()
@@ -2925,8 +2927,10 @@
 [experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.SEARCH
 [experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.SEGMENTED
 [experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.SLIDER
+[experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.TEXT
 [experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.TOGGLE
 [experimental] com.ash.rachana.model.ControlKind :: public static final com.ash.rachana.model.ControlKind com.ash.rachana.model.ControlKind.TOP_N
+[experimental] com.ash.rachana.model.ControlKind :: public static java.util.List<com.ash.rachana.model.ControlKind> com.ash.rachana.model.ControlKind.at(boolean)
 [experimental] com.ash.rachana.model.ControlKind :: public static java.util.Optional<com.ash.rachana.model.ControlKind> com.ash.rachana.model.ControlKind.parse(java.lang.String)
 [experimental] com.ash.rachana.model.ControlRules :: public static boolean com.ash.rachana.model.ControlRules.isDate(java.lang.String)
 [experimental] com.ash.rachana.model.ControlRules :: public static boolean com.ash.rachana.model.ControlRules.isDateRange(java.lang.String)

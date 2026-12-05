@@ -157,6 +157,9 @@ public record ViewModel(
         if (args != null || page != null || overlays != null || pageState != null || Contract15.uses(panels)) {     // contract 1.5: what language level 1.4 adds
             contract = raised(contract, 5);
         }
+        if (controls.stream().anyMatch(c -> c != null && "text".equals(c.kind()))) {   // contract 1.5: the control kind text (language level 1.4, SPEC 2.11.21)
+            contract = raised(contract, 5);
+        }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
         }
@@ -408,7 +411,7 @@ public record ViewModel(
      *
      * @param id the control's id ({@code ctl.<id>})
      * @param kind {@code dropdown}, {@code multi-select}, {@code cascading}, {@code toggle}, {@code segmented}, {@code date},
-     *     {@code date-range}, {@code number-range}, {@code top-n} or {@code search}
+     *     {@code date-range}, {@code number-range}, {@code slider}, {@code top-n}, {@code search} or {@code text} (contract 1.5)
      * @param label the text beside it
      * @param placement {@code strip}, {@code header} or {@code side}
      * @param panel the panel whose header holds it, for {@code header}

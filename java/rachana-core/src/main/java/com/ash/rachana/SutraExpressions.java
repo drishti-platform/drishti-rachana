@@ -102,6 +102,10 @@ public final class SutraExpressions {
             expr(c.from(), c.location(), out);
             expr(c.min(), c.location(), out);
             expr(c.max(), c.location(), out);
+            if (com.ash.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4")) {   // level 1.4 (SPEC 2.11.21): the starting value and the label as a template
+                expr(c.initial(), c.location(), out);
+                template(c.label(), c.location(), out);
+            }
             com.ash.rachana.model.Effects.controls(s).getOrDefault(c.id(), Map.of()).values()
                     .forEach(list -> effects(list, c.location(), out));     // level 1.2, I1: a control's change
         });

@@ -742,7 +742,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "dropdown, multi-select, cascading, toggle, segmented, date, date-range, number-range, top-n or search"
+          "description": "dropdown, multi-select, cascading, toggle, segmented, date, date-range, number-range, slider, top-n, search or text (text: contract 1.5)"
         },
         "label": {
           "type": "string",

@@ -5798,6 +5798,9 @@
                     "pattern" : "^[a-z][a-z0-9_]{0,39}$",
                     "type" : "string"
                   },
+                  "initial" : {
+                    "description" : "A form panel's field: an expression over the screen ($.name, state.x) for its starting value; never a password's (SPEC 2.11.21)"
+                  },
                   "label" : {
                     "type" : "string"
                   },
@@ -7232,12 +7235,15 @@
             "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
             "type" : "string"
           },
+          "initial" : {
+            "description" : "The starting value: an expression over the screen ($.q, args.q, state.x; never a control), used in place of default when it fits the kind"
+          },
           "kind" : {
-            "enum" : [ "dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search" ],
+            "enum" : [ "dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search", "text" ],
             "type" : "string"
           },
           "label" : {
-            "description" : "The text beside the control",
+            "description" : "The text beside the control; a template (${$.name}) over the screen",
             "type" : "string"
           },
           "max" : {

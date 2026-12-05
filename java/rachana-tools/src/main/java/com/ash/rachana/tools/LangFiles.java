@@ -148,7 +148,7 @@ public final class LangFiles {
 
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
-            "form.field.language", "1.4");
+            "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
@@ -208,7 +208,7 @@ public final class LangFiles {
 
     private List<Object> controlKinds() {
         List<Object> out = new ArrayList<>();
-        for (ControlKind k : ControlKind.values()) { out.add(entry(k.id(), "core", "1.0")); }
+        for (ControlKind k : ControlKind.values()) { if (atLeast(level, k == ControlKind.TEXT ? "1.4" : "1.0")) { out.add(entry(k.id(), "core", k == ControlKind.TEXT ? "1.4" : "1.0")); } }
         out.sort(Comparator.comparing(m -> (String) ((Map<?, ?>) m).get("name")));
         return out;
     }

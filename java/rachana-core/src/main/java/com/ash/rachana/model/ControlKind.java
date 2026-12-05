@@ -35,7 +35,9 @@ public enum ControlKind {
     /** How many rows to show: one whole number from a short list. */
     TOP_N(true),
     /** Text to look for. */
-    SEARCH(false);
+    SEARCH(false),
+    /** A line of text the reader types (language level 1.4, SPEC 2.11.21): a text input that is not a search box; the value reads as text. */
+    TEXT(false);
 
     private final boolean listed;
 
@@ -61,6 +63,11 @@ public enum ControlKind {
     /** The name in a Sutra ({@code multi-select}, {@code date-range}). */
     public String id() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    /** The kinds a language level offers: {@link #TEXT} is level 1.4's. */
+    public static java.util.List<ControlKind> at(boolean level14) {
+        return java.util.Arrays.stream(values()).filter(k -> level14 || k != TEXT).toList();
     }
 
     public static Optional<ControlKind> parse(String s) {

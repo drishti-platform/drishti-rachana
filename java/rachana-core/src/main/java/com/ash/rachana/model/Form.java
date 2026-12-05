@@ -109,7 +109,7 @@ public record Form(String title, String key, String edit, String create, String 
             "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default");
     /** A field's keys at level 1.4: {@code accept} (a file's) and {@code language} (code's) added. */
     private static final Set<String> FIELD_14 = Ordered.set("id", "label", "type", "bind", "required", "min", "max", "pattern", "max-length",
-            "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default", "accept", "language");
+            "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default", "accept", "language", "initial");
     private static final Pattern ACCEPT = Pattern.compile("^([a-z]+/[a-z0-9.+*-]+|\\.[A-Za-z0-9]{1,10})$");
     private static final Pattern LANGUAGE = Pattern.compile("^[a-z][a-z0-9+#-]{0,31}$");
     private static final Pattern CURRENCY = Pattern.compile("^[A-Z]{3}$");
@@ -266,7 +266,7 @@ public record Form(String title, String key, String edit, String create, String 
             out.add("a form has at most " + MAX_FIELDS + " fields");
         } else {
             for (Object f : fl) {
-                field(f, steps, types, out, level14);
+                field(f, steps, types, out, level14, standalone);
             }
             for (Object f : fl) {                               // what reads other fields: known once every field is
                 if (!(f instanceof Map<?, ?> fm)) {
@@ -354,7 +354,7 @@ public record Form(String title, String key, String edit, String create, String 
         };
     }
 
-    private static void field(Object f, Set<String> steps, Map<String, String> types, List<String> out, boolean level14) {
+    private static void field(Object f, Set<String> steps, Map<String, String> types, List<String> out, boolean level14, boolean standalone) {
         if (!(f instanceof Map<?, ?> m) || !(m.get("id") instanceof String id) || !ID.matcher(id).matches()) {
             out.add("a field is { id: <lower_snake>, label, type }: the id is lower case, letters, digits and _");
             return;
@@ -366,6 +366,13 @@ public record Form(String title, String key, String edit, String create, String 
         }
         if (level14) {
             fields14(id, type, m, out);
+            if (m.get("initial") != null) {                  // SPEC 2.11.21: the starting value of a form panel's field, read from the screen
+                if (!standalone) {
+                    out.add("field " + id + ": initial is for a form panel's fields (a table's form starts from the row)");
+                } else if (!(m.get("initial") instanceof String || m.get("initial") instanceof Number || m.get("initial") instanceof Boolean)) {
+                    out.add("field " + id + ": initial is an expression over the screen ($.name, state.x) or a literal");
+                }
+            }
         }
         if (types.put(id, type) != null) {
             out.add("field '" + id + "' is named twice");
@@ -471,6 +478,9 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** The rules of the field types of level 1.4 (SPEC 2.11.13). */
     private static void fields14(String id, String type, Map<?, ?> m, List<String> out) {
+        if (type.equals("password") && m.get("initial") != null) {
+            out.add("field " + id + ": a password has no initial value (it is never written into a view)");
+        }
         if (type.equals("password") && m.get("default") != null) {
             out.add("field " + id + ": a password has no default (it is never written into a view)");
         }

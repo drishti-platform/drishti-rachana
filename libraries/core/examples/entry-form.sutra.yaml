@@ -16,7 +16,7 @@ panels:
       submit-label: Save
       fields:
         - { id: name, label: Name, required: true }
-        - { id: segment, label: Segment, type: enum, options: [ Retail, Wholesale ] }
+        - { id: segment, label: Segment, type: enum, options: [ Retail, Wholesale ], default: Retail }
         - { id: limit, label: Credit limit, type: number }
       rules:
         - { rule: "limit <= 50000", message: "At most 50,000 without approval" }

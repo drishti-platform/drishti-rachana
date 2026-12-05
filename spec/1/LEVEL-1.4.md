@@ -597,6 +597,34 @@ kind and an id into one, outside the view).
 `LinkView.from` (the name of the data entry a reference was read from, for a board that reads more than one data host) is reserved in
 contract 1.5: written by nothing yet, and a painter ignores it.
 
+#### 2.11.21 Starting values: the `text` control, a control's `initial` and `label` template, a form field's `initial` [since 1.4]
+
+**Grammar.** Three additions to a control (2.5, 2.10) and one to a form panel's field (2.11.13). All are level 1.4's; below it a control
+with kind `text` is `RCH-2034` (with the kinds of the level), a key `initial` is `RCH-2011`, and a `label` with `${` is text as written.
+
+| Key | Where | Meaning |
+|---|---|---|
+| `kind: text` | a control | a line of text the reader types, drawn as a plain text input (a `search` control is drawn as a search box); `ctl.<id>` is text, at most 200 characters, empty when nothing is typed; it takes no `options` |
+| `initial` | a control | an expression over the screen (the record, `args`, state, lets; never a control) for the starting value |
+| `label` | a control | a template over the same screen (`"Search ${$.section.name}"`); the text as written when it cannot be rendered |
+| `initial` | a field of a `form` panel | an expression over the screen (as the panel's own `initial: { <field>: <expression> }`, which wins over it) for the field's starting value; a password has none |
+
+**The rules.** A control's `initial` is read when the request carries no value for the control; it then stands where `default` stood: a
+value that fits the kind (2.10 `RCH-2039`'s test: a dropdown's option, a date, a number) is the starting value, any other result (nothing,
+a mask, an error, a value the kind cannot hold) leaves `default` in force. A list reads as its values joined by commas (a `multi-select`'s
+starting choices). A request's value always wins. `initial` and `label` read no `ctl.<id>` (`RCH-2034`: they are read before the controls are
+known); a field's `initial` in a table's form, or on a `password`, is `RCH-2058`. A field's `default` (a value, or `=<expression>` over
+the other fields) is as it was; a form field's `initial` is evaluated before `default`, which applies only to a field left without a value.
+The compiler checks each `initial` expression and `label` template (`RCH-2101`).
+
+**Contract.** A view with a control of kind `text` speaks contract 1.5 (`ControlView.kind` takes the word `text`); a painter of an older
+contract ignores a control kind it does not know, as it does any addition. Nothing else changes in the ViewModel: the starting value is
+`ControlView.value` and the rendered label `ControlView.label`.
+
+The `core/entry-form@1` fragment takes the same per-field keys (`default`, `initial`, `placeholder`, `pattern`) and, at level 1.4, the types
+of 2.11.13 (a `password`, `checklist`, `radio`, `code` field). Conformance: `sutra/level-1-4/controls-and-form-starts`,
+`problem/level-1-4-controls-and-form-starts`.
+
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 A **generated Sutra** is one a model wrote and a host accepts through a GenUI path (the kit's `check_sutra` and `publish_ui`, a host's

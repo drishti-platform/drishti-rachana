@@ -87,7 +87,7 @@ public final class ControlResolver {
         List<ControlView> views = new ArrayList<>();
         for (Control c : s.controls()) {
             EvalContext at = seen.withControls(ctl);
-            views.add(one(s, c, at, values.get(c.id()), today, cal, asOf, mayOpen, ctl));
+            views.add(one(s, level14(s, c, seen), at, values.get(c.id()), today, cal, asOf, mayOpen, ctl));
         }
         return new Resolved(ctl, views);
     }
@@ -138,7 +138,7 @@ public final class ControlResolver {
                 value = slider(c, raw, min, max, step);
                 ctl.put(c.id(), c.range() || value.isEmpty() ? value : (Object) Values.normalise(NumberText.parse(value)));
             }
-            case SEARCH -> {
+            case SEARCH, TEXT -> {
                 value = raw != null ? raw.trim() : c.defaultValue() == null ? "" : c.defaultValue();
                 if (value.length() > 200) {
                     value = value.substring(0, 200);
@@ -150,6 +150,61 @@ public final class ControlResolver {
         List<String> reads = new ArrayList<>(ControlReads.affected(s, c.id()));
         return new ControlView(c.id(), c.kind().id(), c.display(), c.placement().id(), c.panel(), c.parent(), options, value,
                 multi.isEmpty() ? null : multi, c.required(), c.remember(), min, max, step, c.range(), reads, truncated);
+    }
+
+    /**
+     * Level 1.4 (SPEC 2.11.21): the control with its label rendered as a template over the screen (the text as written when it cannot be
+     * rendered) and its {@code initial} expression, when it gives a value that fits the kind, as the default. Below 1.4 the control as it is.
+     */
+    private Control level14(Sutra s, Control c, EvalContext screen) {
+        if (!com.ash.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4")) {
+            return c;
+        }
+        String label = c.label();
+        if (label != null && label.contains("${")) {
+            try {
+                label = el.template(label).render(screen);
+            } catch (RuntimeException e) {
+                label = c.label();
+            }
+        }
+        String def = c.defaultValue();
+        if (c.initial() != null) {
+            String v = initialText(c.initial(), screen);
+            if (v != null && ControlRules.defaultProblem(c.kind(), v, c.choices().stream().map(Control.Choice::value).toList()) == null) {
+                def = v;
+            }
+        }
+        return new Control(c.id(), c.kind(), label, c.choices(), c.from(), c.lookup(), def, c.remember(), c.required(), c.placement(), c.panel(),
+                c.parent(), c.min(), c.max(), c.step(), c.range(), c.initial(), c.location());
+    }
+
+    /** What an {@code initial} expression gives, as text (a list as its values joined by commas); null for nothing, a mask or an error. */
+    private String initialText(String expression, EvalContext screen) {
+        try {
+            Object v = el.compile(expression).eval(screen);
+            Object s = Values.simplify(v);
+            if (Values.masked(v) || s == null) {
+                return null;
+            }
+            if (s instanceof Node n && n.kind() == Node.Kind.ARRAY) {
+                List<String> parts = new ArrayList<>();
+                for (int i = 0; i < n.size(); i++) {
+                    Object e = Values.simplify(n.get(i));
+                    if (e != null && !(e instanceof Node)) {
+                        parts.add(Values.text(e));
+                    }
+                }
+                return parts.isEmpty() ? null : String.join(",", parts);
+            }
+            if (s instanceof Node) {
+                return null;
+            }
+            String t = Values.text(s);
+            return t.isEmpty() || Node.MASK.equals(t) ? null : t;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     // ---- options -------------------------------------------------------------------------------------------------------------

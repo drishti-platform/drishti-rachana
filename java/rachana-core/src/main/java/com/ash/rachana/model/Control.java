@@ -27,11 +27,20 @@ import java.util.Locale;
  * @param max the upper bound, or null
  * @param step the slider's step: a number or an expression over the record, or null (1)
  * @param range a slider with two handles whose value is {@code from..to}
+ * @param initial level 1.4 (SPEC 2.11.21): an expression over the screen (record, arguments, state; never a control) giving the starting
+ *     value, used in place of {@code defaultValue} when it gives a value that fits the kind; null when absent
  * @param location where it is written
  */
 public record Control(String id, ControlKind kind, String label, List<Choice> choices, String from, String lookup, String defaultValue,
         boolean remember, boolean required, Placement placement, String panel, String parent, String min, String max,
-        String step, boolean range, SourceLocation location) {
+        String step, boolean range, String initial, SourceLocation location) {
+
+    /** A control without an {@code initial} expression (language levels before 1.4). */
+    public Control(String id, ControlKind kind, String label, List<Choice> choices, String from, String lookup, String defaultValue,
+            boolean remember, boolean required, Placement placement, String panel, String parent, String min, String max,
+            String step, boolean range, SourceLocation location) {
+        this(id, kind, label, choices, from, lookup, defaultValue, remember, required, placement, panel, parent, min, max, step, range, null, location);
+    }
 
     /** The most options a control offers; more are cut and the control says so. */
     public static final int MAX_OPTIONS = 500;

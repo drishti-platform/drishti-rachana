@@ -78,7 +78,7 @@ public final class RachanaSchema {
                         "fmt", fmt(formats), "tone", tone(), "emphasis", Map.of("type", "boolean")), List.of("bind"))));
         p.put("controls", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.ControlRules.MAX_CONTROLS,
                 "description", "Controls the reader sets: dropdowns, date ranges, search. Their values are read as ctl.<id> in expressions",
-                "items", controlSchema()));
+                "items", controlSchema(level14(grammar))));
         p.put("refresh", refreshSchema("Refresh every top-level panel without its own refresh:"));
         p.put("panels", Ordered.map("type", "array", "items", PANEL_OR_USE));
         topLevelDeclarations(p, grammar);
@@ -273,6 +273,7 @@ public final class RachanaSchema {
             fp.put("accept", Ordered.map("type", "array", "maxItems", com.ash.rachana.model.Form.MAX_ACCEPT, "items", Map.of("type", "string"),
                     "description", "file: the media types (image/png) or endings (.csv) the host takes"));
             fp.put("language", Ordered.map("type", "string", "description", "code: the language the editor colours (yaml, json, sql, python)"));
+            fp.put("initial", Map.of("description", "A form panel's field: an expression over the screen ($.name, state.x) for its starting value; never a password's (SPEC 2.11.21)"));
         }
         field.put("type", "object");
         field.put("properties", fp);
@@ -335,16 +336,19 @@ public final class RachanaSchema {
         return u;
     }
 
-    private static Map<String, Object> controlSchema() {
+    private static Map<String, Object> controlSchema(boolean level14) {
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("id", Ordered.map("type", "string", "pattern", "^" + com.ash.rachana.model.ControlRules.ID_PATTERN + "$",
                 "description", "Read as ctl.<id>"));
-        c.put("kind", Ordered.map("type", "string", "enum", java.util.Arrays.stream(com.ash.rachana.model.ControlKind.values())
+        c.put("kind", Ordered.map("type", "string", "enum", com.ash.rachana.model.ControlKind.at(level14).stream()
                 .map(com.ash.rachana.model.ControlKind::id).toList()));
-        c.put("label", text("The text beside the control"));
+        c.put("label", text(level14 ? "The text beside the control; a template (${$.name}) over the screen" : "The text beside the control"));
         c.put("options", Ordered.map("description", "A list of values or {value, label}, an expression over the record ($.legs[*].id), or {kind: <entity kind>}",
                 "oneOf", List.of(Map.of("type", "array"), Map.of("type", "string"), Map.of("type", "object"))));
         c.put("default", Map.of("description", "A value, first, all, today, or a relative range such as next-90d"));
+        if (level14) {                                                  // SPEC 2.11.21
+            c.put("initial", Map.of("description", "The starting value: an expression over the screen ($.q, args.q, state.x; never a control), used in place of default when it fits the kind"));
+        }
         c.put("remember", Ordered.map("type", "string", "enum", List.of("user", "none")));
         c.put("required", Map.of("type", "boolean"));
         c.put("placement", Ordered.map("type", "string", "enum", List.of("strip", "header", "side")));

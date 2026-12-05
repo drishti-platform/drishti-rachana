@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-4/controls-and-form-starts
+since: "1.4"
+profile: core
+verified: false
+description: "SPEC 2.11.21: the control kind text, a control's initial expression and its label as a template, a form panel field's initial; contract 1.5 for the text kind; levels 1.2 and 1.3 read none of it. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record:
+    q: ford
+    who: Asha
+    name: Watch ford
+    scope: [ north, south ]
+cases:
+
+  - id: a-text-control-starts-from-its-initial-and-its-label-is-a-template
+    kind: sutra
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.4
+      sutra: find
+      version: 1
+      title: { id: "'Find'" }
+      controls:
+        - { id: words, kind: text, label: "Search ${$.who}", initial: "$.q" }
+        - { id: plain, kind: text }
+      panels:
+        - { id: said, kind: metric, value: "ctl.words" }
+    expect:
+      at:
+        /contract: "1.5"
+        /controls/0/kind: text
+        /controls/0/label: "Search Asha"
+        /controls/0/value: ford
+        /controls/0/reads: [ said ]
+        /controls/1/label: plain
+        /panels/0/data/value/text: ford
+
+  - id: the-request-wins-over-the-initial
+    kind: sutra
+    source: "SPEC 2.11.21"
+    given: { ctl: { words: gone } }
+    sutra: |
+      rachana: 1.4
+      sutra: find
+      version: 1
+      title: { id: "'Find'" }
+      controls:
+        - { id: words, kind: search, initial: "$.q", default: none }
+    expect:
+      at:
+        /controls/0/value: gone
+
+  - id: an-initial-that-does-not-fit-the-kind-leaves-the-default
+    kind: sutra
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.4
+      sutra: pick
+      version: 1
+      title: { id: "'Pick'" }
+      controls:
+        - { id: side, kind: dropdown, options: [ north, south ], initial: "$.q", default: south }
+        - { id: area, kind: multi-select, options: "$.scope", initial: "$.scope" }
+        - { id: nothing, kind: search, initial: "$.missing", default: fallback }
+    expect:
+      at:
+        /controls/0/value: south
+        /controls/1/values: [ north, south ]
+        /controls/2/value: fallback
+
+  - id: a-form-field-starts-from-the-screen
+    kind: sutra
+    source: "SPEC 2.11.21"
+    sutra: |
+      rachana: 1.4
+      sutra: watch
+      version: 1
+      title: { id: "'Watch'" }
+      panels:
+        - id: watch
+          kind: form
+          initial: { note: "'from the panel'" }
+          form:
+            fields:
+              - { id: name, label: Monitor name, initial: "$.name" }
+              - { id: note, label: Note, initial: "$.name" }
+              - { id: password, label: Password, type: password }
+              - { id: unit, label: Unit, default: pcs }
+    expect:
+      at:
+        /panels/0/data/values: { name: Watch ford, note: from the panel, password: null, unit: pcs }
+
+  - id: levels-1-2-and-1-3-read-none-of-it
+    kind: sutra
+    source: "SPEC 2.11.21 (below 1.4 a label with ${ is text as written)"
+    sutra: |
+      rachana: 1.3
+      sutra: find
+      version: 1
+      title: { id: "'Find'" }
+      controls:
+        - { id: words, kind: search, label: "Search ${$.who}", default: abc }
+    expect:
+      at:
+        /contract: "1.0"
+        /controls/0/label: "Search ${$.who}"
+        /controls/0/value: abc
