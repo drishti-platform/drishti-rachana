@@ -22,7 +22,7 @@ import com.ash.rachana.model.Ordered;
  */
 final class Facade {
 
-    static final String VERSION = "1.4.2";
+    static final String VERSION = "1.5.0";
 
     private Facade() {
     }
