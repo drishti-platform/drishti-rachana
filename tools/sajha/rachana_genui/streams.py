@@ -56,6 +56,12 @@ def _columns(schema: Any) -> list[dict]:
     return cols
 
 
+def feed_shape(d: dict) -> dict:
+    """What a host needs of a ``sajha_stream_describe`` answer to make a live table of the stream: ``{key, columns, key_arguments}`` (the key
+    columns from ``key_field``, the columns from ``event_schema``, the arguments that name the topic)."""
+    return {"key": _key_columns(d.get("key_field")), "columns": _columns(d.get("event_schema")), "key_arguments": [str(k) for k in d.get("key_arguments") or []]}
+
+
 def describe_feeds(query: str = "", table: str = "") -> list[dict]:
     """The allowed streaming tools as live-table descriptions (``rows.call_tool('sajha_stream_describe')`` for each). A tool that cannot be
     described (streams off, the tool unknown or not readable by this caller) is left out: absent, not forbidden."""
@@ -72,9 +78,8 @@ def describe_feeds(query: str = "", table: str = "") -> list[dict]:
         if not isinstance(d, dict) or d.get("available") is False or "state" not in (d.get("modes") or ["state"]):
             audit.event("stream-describe", tool=tool, offered=False, reason="not available or no state view")
             continue
-        key = _key_columns(d.get("key_field"))
-        cols = _columns(d.get("event_schema"))
-        keyargs = [str(k) for k in d.get("key_arguments") or []]
+        shape = feed_shape(d)
+        key, cols, keyargs = shape["key"], shape["columns"], shape["key_arguments"]
         args = ", arguments: {" + ", ".join(f"{k}: ..." for k in keyargs) + "}" if keyargs else ""
         rec = {"name": tool, "title": str(d.get("description") or tool).split("\n")[0][:120], "feed": "sajha-stream", "source-kind": "sajha-stream",
                "in-words": READ_NOTE.format(name=tool, key=", ".join(key), args=args), "live": True, "key": key, "columns": cols,
