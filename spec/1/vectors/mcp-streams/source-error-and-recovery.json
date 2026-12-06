@@ -1,0 +1,121 @@
+{
+ "name": "source-error-and-recovery",
+ "doc": "A source that is down: the feed says waiting with the reason, the rows are kept, nothing is thrown; when the source returns the feed is live again.",
+ "config": {
+  "tool": "fx_quotes_stream",
+  "arguments": {
+   "book": "G10"
+  },
+  "key": [
+   "symbol"
+  ],
+  "columns": [
+   "symbol",
+   "last",
+   "bid"
+  ]
+ },
+ "script": [
+  {
+   "tool": "fx_quotes_stream",
+   "result": {
+    "stream_id": "s1",
+    "topic": "fx",
+    "mode": "state",
+    "cursor": "c1",
+    "rows": [
+     {
+      "key": "EURUSD",
+      "seq": 1,
+      "time": 1.0,
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.08,
+       "bid": 1.079
+      }
+     }
+    ],
+    "total_keys": 1,
+    "stop_reason": "caught_up"
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c2",
+    "stop_reason": "source_error",
+    "events": [],
+    "source": {
+     "ok": false,
+     "error": "connection refused"
+    }
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c3",
+    "stop_reason": "caught_up",
+    "events": [
+     {
+      "seq": 2,
+      "time": 2.0,
+      "id": "e2",
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.09,
+       "bid": 1.089
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "rows": [
+     {
+      "symbol": "EURUSD",
+      "last": 1.08,
+      "bid": 1.079
+     }
+    ],
+    "feed": "live"
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": null,
+    "feed": "waiting",
+    "reason_contains": "connection refused",
+    "rows": [
+     {
+      "symbol": "EURUSD",
+      "last": 1.08,
+      "bid": 1.079
+     }
+    ]
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": {
+     "update": [
+      {
+       "symbol": "EURUSD",
+       "last": 1.09,
+       "bid": 1.089
+      }
+     ]
+    },
+    "feed": "live"
+   }
+  }
+ ]
+}

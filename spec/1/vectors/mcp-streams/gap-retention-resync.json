@@ -1,0 +1,144 @@
+{
+ "name": "gap-retention-resync",
+ "doc": "A gap (events aged out before they were read) makes a new epoch: the state view is read again and its difference is one patch; the events of the gap answer are dropped.",
+ "config": {
+  "tool": "fx_quotes_stream",
+  "arguments": {
+   "book": "G10"
+  },
+  "key": [
+   "symbol"
+  ],
+  "columns": [
+   "symbol",
+   "last",
+   "bid"
+  ]
+ },
+ "script": [
+  {
+   "tool": "fx_quotes_stream",
+   "result": {
+    "stream_id": "s1",
+    "topic": "fx",
+    "mode": "state",
+    "cursor": "c1",
+    "rows": [
+     {
+      "key": "EURUSD",
+      "seq": 1,
+      "time": 1.0,
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.08,
+       "bid": 1.079
+      }
+     },
+     {
+      "key": "USDJPY",
+      "seq": 2,
+      "time": 2.0,
+      "data": {
+       "symbol": "USDJPY",
+       "last": 151.2,
+       "bid": 151.1
+      }
+     }
+    ],
+    "total_keys": 2,
+    "stop_reason": "caught_up"
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c2",
+    "gap": {
+     "from": 2,
+     "to": 40,
+     "reason": "retention"
+    },
+    "stop_reason": "gap",
+    "events": []
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "state",
+    "cursor": "c3",
+    "total_keys": 2,
+    "stop_reason": "caught_up",
+    "rows": [
+     {
+      "key": "EURUSD",
+      "seq": 41,
+      "time": 41.0,
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.09,
+       "bid": 1.089
+      }
+     },
+     {
+      "key": "AUDUSD",
+      "seq": 42,
+      "time": 42.0,
+      "data": {
+       "symbol": "AUDUSD",
+       "last": 0.65,
+       "bid": 0.649
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "rows": [
+     {
+      "symbol": "EURUSD",
+      "last": 1.08,
+      "bid": 1.079
+     },
+     {
+      "symbol": "USDJPY",
+      "last": 151.2,
+      "bid": 151.1
+     }
+    ],
+    "feed": "live"
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": {
+     "update": [
+      {
+       "symbol": "EURUSD",
+       "last": 1.09,
+       "bid": 1.089
+      },
+      {
+       "symbol": "AUDUSD",
+       "last": 0.65,
+       "bid": 0.649
+      }
+     ],
+     "remove": [
+      [
+       "USDJPY"
+      ]
+     ]
+    },
+    "feed": "live",
+    "epoch": 1
+   }
+  }
+ ]
+}

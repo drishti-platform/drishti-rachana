@@ -98,8 +98,7 @@ the same bytes; undo and redo; the rest of the action model (`on:` triggers beyo
 host's words; tips and hover cards; alerts; drag and drop.
 
 **Data.** Declared, typed screen arguments (`args:`) so a missing one is a state with words, not a crash; windowed tables (sort, filter and
-group go to the provider, the painter asks for `{panel, offset, size}`); derived tables in a fixed order of steps; cache hints; streaming detail (`tail`, `flash: changes`, `throttle`). A `topic` source type for live feeds is proposed;
-today a host exposes a topic as a named live table.
+group go to the provider, the painter asks for `{panel, offset, size}`); derived tables in a fixed order of steps; cache hints; streaming detail (`tail`, `flash: changes`, `throttle`). There is no `topic` source type: a host exposes a feed as a named live table, and a SAJHA streaming tool is one way to feed it (DESIGN, live tables 10).
 
 **Forms.** Host validation answers in one fixed shape; dependent fields and `checks:` written in Rachana-EL and evaluated by the same
 compiled runtime in the browser and on the server; repeating and conditional sections; step rules; more field types (`radio`,
@@ -157,7 +156,7 @@ filtering.
 rachana: 1
 sutra: fx-quotes
 data:
-  quotes: { topic: "prices.fx.*", key: symbol, snapshot: /api/quotes.json }     # proposed syntax
+  quotes: { table: fx_quotes, key: [symbol], live: true }     # the host names the feed (a SAJHA stream, a broker, ...): see DESIGN, live tables 10
 title: FX · live quotes
 panels:
   - kind: grid

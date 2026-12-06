@@ -1,0 +1,64 @@
+{
+ "name": "snapshot-too-big",
+ "doc": "A state view that does not fit one answer is never shown as whole: the table fails with words.",
+ "config": {
+  "tool": "fx_quotes_stream",
+  "arguments": {
+   "book": "G10"
+  },
+  "key": [
+   "symbol"
+  ],
+  "columns": [
+   "symbol",
+   "last",
+   "bid"
+  ]
+ },
+ "script": [
+  {
+   "tool": "fx_quotes_stream",
+   "result": {
+    "stream_id": "s1",
+    "topic": "fx",
+    "mode": "state",
+    "cursor": "c1",
+    "rows": [
+     {
+      "key": "S1",
+      "seq": 1,
+      "time": 1.0,
+      "data": {
+       "symbol": "S1",
+       "last": 1.0,
+       "bid": 1.0
+      }
+     },
+     {
+      "key": "S2",
+      "seq": 2,
+      "time": 2.0,
+      "data": {
+       "symbol": "S2",
+       "last": 1.0,
+       "bid": 1.0
+      }
+     }
+    ],
+    "total_keys": 1240,
+    "stop_reason": "max_rows"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "error": {
+     "code": "too-big",
+     "contains": "the feed has 1240 keys; 2 can be read. Narrow it or raise streams.limits.max_state_rows"
+    }
+   }
+  }
+ ]
+}
