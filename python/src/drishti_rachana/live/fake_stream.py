@@ -9,14 +9,18 @@ from __future__ import annotations
 
 import json
 import threading
-from typing import Any, Optional
+import time
+from typing import Any, Callable, Optional
 
 from .mcp_stream import ToolError
 
 
 class FakeSajhaStreams:
-    def __init__(self, *, max_state_rows: int = 200, max_events: int = 200, retention: int = 1000) -> None:
+    def __init__(self, *, max_state_rows: int = 200, max_events: int = 200, retention: int = 1000, wait_cap: float = 0.0,
+                 tick: Optional[Callable[[], None]] = None) -> None:
         self.max_state_rows, self.max_events, self.retention = max_state_rows, max_events, retention
+        self.wait_cap = wait_cap                 # seconds a read with wait_ms may hold (0: a read answers at once, as tests want)
+        self.tick = tick                         # called before every call and while a read waits: a demo feed produces its events here
         self.feeds: dict[str, dict] = {}
         self.subs: dict[str, dict] = {}
         self.calls: list[tuple[str, dict]] = []
@@ -64,6 +68,14 @@ class FakeSajhaStreams:
 
     # ---- the client surface --------------------------------------------------------------------------------------------------------
     def call_tool(self, name: str, arguments: dict) -> dict:
+        if self.tick:
+            self.tick()
+        if name == "sajha_stream_read" and self.wait_cap > 0 and arguments.get("wait_ms") and (arguments.get("mode") or "events") == "events":
+            deadline = time.monotonic() + min(int(arguments["wait_ms"]) / 1000.0, self.wait_cap)
+            while time.monotonic() < deadline and not self._news(arguments.get("stream_id")):
+                time.sleep(0.02)
+                if self.tick:
+                    self.tick()
         with self.lock:
             self.calls.append((name, dict(arguments)))
             if self.fail:
@@ -75,6 +87,11 @@ class FakeSajhaStreams:
             if name not in self.feeds:
                 raise ToolError(f"unknown tool: {name}")
             return self._open(name, arguments)
+
+    def _news(self, sid: Any) -> bool:
+        with self.lock:
+            sub = self.subs.get(sid)
+            return sub is None or self.feeds[sub["tool"]]["last"] > sub["after"]
 
     def _cursor(self, sid: str, seq: int) -> str:
         return f"cur.{sid}.{seq}"
