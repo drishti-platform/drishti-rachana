@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: plan/level-1-5-live-keys
+since: "1.5"
+profile: core
+verified: false
+description: "What the host reads of how a live entry is shown (SPEC 2.13.1): the plan of a live entry carries liveOptions, with every and stale-after in milliseconds, tail and flash as written; an entry with live: true or no mapping has none."
+given:
+  today: "2026-01-15"
+  schemas:
+    orders:
+      name: orders
+      key: [id]
+      columns:
+        - { name: id, type: string }
+        - { name: qty, type: integer }
+      can: [page, sort, filter, changes, changes.window]
+cases:
+  - id: the-plan-carries-the-live-mapping
+    kind: plan
+    source: "SPEC 2.13.1; PROTOCOL 8.4"
+    sutra: |
+      rachana: 1.5
+      sutra: plan-live
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { every: 500ms, flash: changes, tail: 200, stale-after: 30s } }
+      panels:
+        - { id: l, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/live: true
+        /tables/0/liveOptions: {everyMs: 500, staleAfterMs: 30000, tail: 200, flash: changes}
+
+  - id: live-true-adds-nothing-to-the-plan
+    kind: plan
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: plan-live
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: true }
+      panels:
+        - { id: l, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/live: true

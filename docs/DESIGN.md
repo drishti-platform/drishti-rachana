@@ -1054,6 +1054,8 @@ source, merged by key and version with the changes of a live stream, read a page
 the reader's rights all allow it, edited through a guarded write path. It is the generic form of a host's live result set, one engine behind FORM results, blotters and live tables.
 A FORM result is a live table without edits; a blotter is one with edits.
 
+**How a live entry is shown (level 1.5).** The binding of a live table to its source is the host's (a declaration beside the host's tables); a Sutra names the table and nothing else. What a Sutra may say is how the entry is *painted*: `live: { every, flash, tail, stale-after }` on its `data:` entry (SPEC 2.13.1). `every` reaches the host as `conflate.everyMs` and the painter as `LiveRef.everyMs`; `stale-after` stays with the host, which says the outcome with a `status` message on the stream (PROTOCOL 8.7), kept as `Dataset.feed` in the view as first painted (`live`, `waiting`, `stale`, `off`).
+
 ### 1. The model
 
 ```mermaid

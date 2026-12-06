@@ -39,7 +39,7 @@ public final class ViewModelSchema {
             "ProseColumn.align", List.of("left", "center", "right"), "Image.fit", List.of("contain", "cover", "none"), "RouteRef.target", List.of("same", "new"),
             "PageView.chrome", List.of("full", "bare", "embed", "print"), "OverlayView.kind", List.of("dialog", "drawer"),
             "OverlayView.size", List.of("s", "m", "l"), "OverlayView.side", List.of("right", "left"), "FormAnswer.outcome", List.of("sent", "refused", "cancelled"),
-            "FormProblem.severity", List.of("error", "warn"),
+            "FormProblem.severity", List.of("error", "warn"), "FeedState.state", ViewModel.FeedState.STATES, "LiveRef.flash", List.of("changes"),
             "Alert.is", List.of("not-found", "denied", "unavailable", "needs-data", "needs-args", "not-yet", "soon", "error", "info"));
 
     /** Components written as a tone ({@link #TONES}); a Series' tone is the author's own word and stays free text. */
@@ -47,7 +47,7 @@ public final class ViewModelSchema {
             "TreemapCell.tone", "Bullet.tone", "Band.tone", "Alert.tone");
 
     /** Fields the server always sends although the record would let them be left out. */
-    static final Map<String, List<String>> REQUIRED = Ordered.map("ViewModel", List.of("ref", "title", "strip", "panels", "keys", "provenance", "timings", "contract"), "PanelView", List.of("id", "kind"), "Ref", List.of("kind", "id"), "LinkView", List.of("kind", "id"), "Patch", List.of("op"), "DataField", List.of("name"), "Grid", List.of("dataset"), "GridColumn", List.of("field"), "SortKey", List.of("field"), "Measure", List.of("field"), "Tree", List.of("dataset", "node"), "DataChart", List.of("dataset", "type"), "LiveRef", List.of("table"), "Treemap", List.of("cells"), "TreemapCell", List.of("label", "value", "text"), "Bullet", List.of("text", "min", "max", "bands", "tone"), "Masked", List.of("$masked"), "Notice", List.of("id", "text"), "SpansData", List.of("dataset", "id", "start", "label"),
+    static final Map<String, List<String>> REQUIRED = Ordered.map("ViewModel", List.of("ref", "title", "strip", "panels", "keys", "provenance", "timings", "contract"), "PanelView", List.of("id", "kind"), "Ref", List.of("kind", "id"), "LinkView", List.of("kind", "id"), "Patch", List.of("op"), "DataField", List.of("name"), "Grid", List.of("dataset"), "GridColumn", List.of("field"), "SortKey", List.of("field"), "Measure", List.of("field"), "Tree", List.of("dataset", "node"), "DataChart", List.of("dataset", "type"), "LiveRef", List.of("table"), "FeedState", List.of("state"), "Treemap", List.of("cells"), "TreemapCell", List.of("label", "value", "text"), "Bullet", List.of("text", "min", "max", "bands", "tone"), "Masked", List.of("$masked"), "Notice", List.of("id", "text"), "SpansData", List.of("dataset", "id", "start", "label"),
             "SpanMeasure", List.of("field"), "SequenceData", List.of("dataset", "id", "from", "at", "label"), "Participants", List.of("dataset", "id", "label"),
             "WordStyle", List.of("label"), "ThreadData", List.of("dataset", "id", "author", "at", "body"), "ThreadState", List.of("label"),
             "BoardData", List.of("dataset", "id", "column", "title", "columns"), "BoardColumn", List.of("value"),

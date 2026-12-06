@@ -12,6 +12,7 @@ import com.ash.rachana.format.Tones;
 import com.ash.rachana.model.ControlKind;
 import com.ash.rachana.model.ControlRules;
 import com.ash.rachana.model.Panel;
+import com.ash.rachana.model.LiveOptions;
 import com.ash.rachana.model.PanelKind;
 import com.ash.rachana.model.Refresh;
 import com.ash.rachana.model.Wiring;
@@ -148,7 +149,8 @@ public final class LangFiles {
 
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
-            "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4");
+            "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4",
+            "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
@@ -157,6 +159,7 @@ public final class LangFiles {
         Grammar.LEVEL_KEYS.forEach((k, since) -> { if (atLeast(level, since)) { places.get("sutra").add(k); } });
         places.get("sutra").addAll(List.of("match", "domain"));
         places.putAll(KeyTables.byPlace());
+        places.put("data.live", new TreeSet<>(List.of(LiveOptions.EVERY, LiveOptions.FLASH, LiveOptions.TAIL, LiveOptions.STALE_AFTER)));   // SPEC 2.13.1
         Map<String, Object> out = new LinkedHashMap<>();
         places.forEach((place, names) -> {
             List<Object> l = new ArrayList<>();

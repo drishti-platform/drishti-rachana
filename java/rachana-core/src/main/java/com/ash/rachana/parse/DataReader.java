@@ -31,10 +31,12 @@ final class DataReader {
 
     private final String file;
     private final List<SutraProblem> problems;
+    private final com.ash.rachana.profile.Grammar grammar;
 
-    DataReader(String file, List<SutraProblem> problems) {
+    DataReader(String file, List<SutraProblem> problems, com.ash.rachana.profile.Grammar grammar) {
         this.file = file;
         this.problems = problems;
+        this.grammar = grammar;
     }
 
     /** The entries in the order written; empty when there is no block or it cannot be read. */
@@ -145,12 +147,17 @@ final class DataReader {
             }
         }
         boolean live = false;
+        com.ash.rachana.model.LiveOptions liveOptions = null;
         PNode lv = m.get("live");
         if (lv != null) {
             if (lv.value() instanceof Boolean b) {
                 live = b;
+            } else if (lv.isMap()) {
+                liveOptions = liveOptions(lv, name);
+                live = liveOptions != null;
             } else {
-                problem("RCH-2012", "live of data '" + name + "' must be true or false", lv);
+                problem("RCH-2012", "live of data '" + name + "' must be true or false" + (grammar.level() == null || SutraBlocks.atLeast(grammar.level(), "1.5")
+                        ? ", or a mapping of { every, flash, tail, stale-after }" : ""), lv);
             }
         }
         if (live && key.isEmpty()) {
@@ -171,7 +178,7 @@ final class DataReader {
         if (problems.size() > before) {
             return null;
         }
-        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, at);
+        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, at);
     }
 
     private List<String> key(PNode k, String name) {
@@ -215,6 +222,53 @@ final class DataReader {
     private static Map<String, Object> plainMap(PNode n) {
         Object p = n.plain();
         return p instanceof Map<?, ?> m ? (Map<String, Object>) m : new LinkedHashMap<>();
+    }
+
+    /**
+     * The {@code live} mapping of level 1.5 (SPEC 2.13.1): {@code every}, {@code stale-after} (a duration: {@code 500ms}, {@code 30s}, {@code 5m},
+     * {@code 1h}), {@code flash} ({@code changes} or {@code none}) and {@code tail} (a whole number of rows). Below level 1.5 it is {@code RCH-2008};
+     * an unknown key is {@code RCH-2011}, a bad value {@code RCH-2012}. Null when anything is wrong.
+     */
+    private com.ash.rachana.model.LiveOptions liveOptions(PNode lv, String name) {
+        if (grammar.level() != null && !SutraBlocks.atLeast(grammar.level(), "1.5")) {
+            problem("RCH-2008", "a live mapping on data '" + name + "' needs Rachana 1.5; " + grammar.levelWords("1.5"), lv);
+            return null;
+        }
+        int before = problems.size();
+        Long every = null, stale = null;
+        String flash = null;
+        Integer tail = null;
+        for (Map.Entry<String, PNode> e : lv.map().entrySet()) {
+            PNode v = e.getValue();
+            switch (e.getKey()) {
+                case com.ash.rachana.model.LiveOptions.EVERY, com.ash.rachana.model.LiveOptions.STALE_AFTER -> {
+                    long ms = v.value() instanceof String t ? com.ash.rachana.model.LiveOptions.millis(t) : -1;
+                    if (ms < 0) {
+                        problem("RCH-2012", e.getKey() + " of live data '" + name + "' must be a duration above 0 such as 500ms, 30s, 5m or 1h", v);
+                    } else if (e.getKey().equals(com.ash.rachana.model.LiveOptions.EVERY)) {
+                        every = ms;
+                    } else {
+                        stale = ms;
+                    }
+                }
+                case com.ash.rachana.model.LiveOptions.FLASH -> {
+                    if (v.value() instanceof String t && com.ash.rachana.model.LiveOptions.FLASHES.contains(t)) {
+                        flash = t;
+                    } else {
+                        problem("RCH-2012", "flash of live data '" + name + "' must be " + String.join(" or ", com.ash.rachana.model.LiveOptions.FLASHES), v);
+                    }
+                }
+                case com.ash.rachana.model.LiveOptions.TAIL -> {
+                    if (v.value() instanceof Long x && x > 0 && x <= com.ash.rachana.model.LiveOptions.MAX_TAIL) {
+                        tail = x.intValue();
+                    } else {
+                        problem("RCH-2012", "tail of live data '" + name + "' must be a whole number of rows from 1 to " + com.ash.rachana.model.LiveOptions.MAX_TAIL, v);
+                    }
+                }
+                default -> problem("RCH-2011", "unknown key '" + e.getKey() + "' in live of data '" + name + "'; expected one of every, flash, tail, stale-after", v);
+            }
+        }
+        return problems.size() > before ? null : new com.ash.rachana.model.LiveOptions(every, flash, tail, stale);
     }
 
     private void problem(String code, String message, PNode at) {

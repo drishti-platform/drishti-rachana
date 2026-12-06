@@ -103,7 +103,7 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.5";
+    public static final String NEWEST = "1.6";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
@@ -170,6 +170,9 @@ public record ViewModel(
         }
         if (controls.stream().anyMatch(c -> c != null && "text".equals(c.kind()))) {   // contract 1.5: the control kind text (language level 1.4, SPEC 2.11.21)
             contract = raised(contract, 5);
+        }
+        if (datasets != null && datasets.values().stream().anyMatch(d -> d != null && (d.feed() != null || d.live() != null && d.live().uses16()))) {
+            contract = raised(contract, 6);                                  // contract 1.6: a live table's paint rate, tail, flash and the feed's state (language 1.5)
         }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
@@ -924,10 +927,18 @@ public record ViewModel(
      * @param pages REST pages read as the reader scrolls
      * @param server a server-side row model (sort, filter, group and pivot answered by the server)
      * @param live a live table of the Data Protocol read a window at a time and followed by key (contract 1.2, panel kind {@code live})
+     * @param feed the state of the feed behind a live table as it was when the view was built (contract 1.6): the host sets it, the
+     *     painter shows it until the stream's own {@code status} messages (PROTOCOL 8.7) say otherwise
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
-            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp) {
+            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed) {
+
+        /** A dataset of contract 1.5 and before (no feed state, contract 1.6). */
+        public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
+                String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp) {
+            this(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, null);
+        }
 
         /** A dataset of contract 1.3 and before (no Data Protocol source, contract 1.4). */
         public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
@@ -1007,13 +1018,47 @@ public record ViewModel(
      * @param filter the rows' condition as a filter tree (PROTOCOL 7), or none
      * @param edit how the painter offers the table's guarded edit path: {@code cells} or {@code beside}; null: read only (the panel's
      *     {@code edit}, language 1.2). The columns offered are those the table's schema lists under {@code write} for the reader
+     * @param everyMs the least time between paints of this entry's changes, in milliseconds (the entry's {@code live.every}, language 1.5;
+     *     contract 1.6); null: one animation frame
+     * @param tail for an appending table, the rows kept (the entry's {@code live.tail}; contract 1.6); null: the table's {@code append.window}
+     * @param flash {@code changes}: a changed cell flashes once, respecting reduced motion (the entry's {@code live.flash}; contract 1.6);
+     *     null: no flash
      */
     @Include(Include.Rule.NON_DEFAULT)
-    public record LiveRef(String table, int window, boolean top, Map<String, Object> filter, String edit) {
+    public record LiveRef(String table, int window, boolean top, Map<String, Object> filter, String edit, Long everyMs, Integer tail, String flash) {
+
+        /** A live table of contract 1.5 and before (no paint rate, tail or flash). */
+        public LiveRef(String table, int window, boolean top, Map<String, Object> filter, String edit) {
+            this(table, window, top, filter, edit, null, null, null);
+        }
 
         /** A read-only live table. */
         public LiveRef(String table, int window, boolean top, Map<String, Object> filter) {
             this(table, window, top, filter, null);
         }
+
+        /** Whether this reference carries what contract 1.6 adds. */
+        public boolean uses16() {
+            return everyMs != null || tail != null || flash != null;
+        }
+
+        /** This reference as a painter of contract 1.5 gets it: without what contract 1.6 adds. */
+        public LiveRef forPainter15() {
+            return uses16() ? new LiveRef(table, window, top, filter, edit) : this;
+        }
+    }
+
+    /**
+     * The state of the feed behind a live table, as first painted (contract 1.6, PROTOCOL 8.7). Nothing here names a source, a tool or a cursor.
+     *
+     * @param state {@code live}, {@code waiting}, {@code stale} or {@code off}
+     * @param since when the state began (an ISO-8601 instant), or null
+     * @param reason the words that say why (for {@code waiting}, {@code stale} and {@code off}), or null
+     */
+    @Include(Include.Rule.NON_DEFAULT)
+    public record FeedState(String state, String since, String reason) {
+
+        /** The words {@code state} takes. */
+        public static final List<String> STATES = List.of("live", "waiting", "stale", "off");
     }
 }

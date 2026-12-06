@@ -892,6 +892,14 @@ final class ViewRecords {
                 ViewJson.put(m, "server", r.server(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "live", r.live(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "rdp", r.rdp(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "feed", r.feed(), Rule.NON_DEFAULT);
+                yield m;
+            }
+            case ViewModel.FeedState r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "state", r.state(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "since", r.since(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "reason", r.reason(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.KeyView r -> {
@@ -917,6 +925,9 @@ final class ViewRecords {
                 ViewJson.put(m, "top", r.top(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "filter", r.filter(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "edit", r.edit(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "everyMs", r.everyMs(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "tail", r.tail(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "flash", r.flash(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.Masked r -> {

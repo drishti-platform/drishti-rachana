@@ -56,6 +56,36 @@
       },
       "not": { "required": ["key"] }
     },
+    "feedStatus": {
+      "description": "PROTOCOL.md 8.7: the state of the feed behind a live table. Nothing in it names a source, a tool or a cursor.",
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["live", "waiting", "stale", "off"] },
+        "since": { "type": "string", "description": "When the state began (an ISO-8601 instant)." },
+        "reason": { "type": "string", "description": "The words that say why, for waiting, stale and off." }
+      },
+      "additionalProperties": false
+    },
+    "statusFrame": {
+      "description": "PROTOCOL.md 8.7: a message of kind status on a table's stream (can: changes.status). It carries no rows and has no key; a reader that does not know the kind ignores it.",
+      "type": "object",
+      "required": ["t", "id", "topic", "stream", "seq", "kind", "data"],
+      "properties": {
+        "t": { "const": "msg" },
+        "id": { "type": "string" },
+        "topic": { "$ref": "#/$defs/topic" },
+        "stream": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "kind": { "const": "status" },
+        "time": { "type": "integer" },
+        "source": { "type": "string" },
+        "epoch": { "type": "string", "description": "Present on messages of the minimal SSE form, where there is no subd to say it." },
+        "data": { "$ref": "#/$defs/feedStatus" },
+        "replayed": { "type": "boolean" }
+      },
+      "not": { "required": ["key"] }
+    },
     "gapFrame": {
       "type": "object", "required": ["t", "stream", "from", "to", "recoverable"],
       "properties": {

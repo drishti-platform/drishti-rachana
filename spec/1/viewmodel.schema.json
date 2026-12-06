@@ -3,8 +3,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
-  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.3: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.5",
+  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.6: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash and the state of its feed; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
+  "x-contract": "1.6",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -4642,6 +4642,11 @@
           "$ref": "#/$defs/RdpRef",
           "description": "the painter reads this dataset from a Data Protocol host itself (rdpSource): the table, an optional query document (PROTOCOL 6) and the host's base address when it is not the page's; the view carries no rows for it (contract 1.4)",
           "x-since": "1.4"
+        },
+        "feed": {
+          "$ref": "#/$defs/FeedState",
+          "description": "the state of the feed behind a live table when the view was built: the host sets it, and the painter shows it until the stream's own status messages (PROTOCOL 8.7) say otherwise (contract 1.6)",
+          "x-since": "1.6"
         }
       },
       "additionalProperties": false,
@@ -5335,6 +5340,34 @@
       "additionalProperties": false,
       "x-since": "1.2"
     },
+    "FeedState": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "live",
+            "waiting",
+            "stale",
+            "off"
+          ],
+          "description": "live: messages are arriving; waiting: the source is not reachable or has sent nothing yet; stale: no message or heartbeat for longer than the entry's stale-after; off: the feed is not configured or is switched off"
+        },
+        "since": {
+          "type": "string",
+          "description": "when the state began (an ISO-8601 instant)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "the words that say why, for waiting, stale and off; never the name of a source, a tool or a cursor"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "x-since": "1.6",
+      "description": "The state of the feed behind a live table, as first painted (contract 1.6, PROTOCOL 8.7)"
+    },
     "LiveRef": {
       "type": "object",
       "properties": {
@@ -5357,6 +5390,23 @@
         "edit": {
           "type": "string",
           "description": "how the painter offers the table's guarded edit path (PROTOCOL 16 Writes): cells (in the grid's cells) or beside (a record panel beside the grid); absent: read only. The columns offered are those the table's schema lists under write for the reader"
+        },
+        "everyMs": {
+          "type": "integer",
+          "description": "the least time between paints of this entry's changes, in milliseconds (the entry's live.every, SPEC 2.13.1); absent: one animation frame (contract 1.6)",
+          "x-since": "1.6"
+        },
+        "tail": {
+          "type": "integer",
+          "description": "for an appending table: the rows kept (the entry's live.tail); absent: the table's append window (contract 1.6)",
+          "x-since": "1.6"
+        },
+        "flash": {
+          "enum": [
+            "changes"
+          ],
+          "description": "changes: a changed cell flashes once, and a reader who asks for reduced motion sees no flash (the entry's live.flash); absent: no flash (contract 1.6)",
+          "x-since": "1.6"
         }
       },
       "required": [

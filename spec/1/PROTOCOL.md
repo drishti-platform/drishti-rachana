@@ -44,7 +44,7 @@ column MUST give `items`.
 `can` values: `page` (cursor paging), `offset`, `sort`, `filter`, `group` (aggregation push-down), `count` (an exact `total` is
 cheap), `snapshot` (consistent paging: `asOf` with a version), `asof` (reading as of a time or a host position, section 6.4), `arrow`,
 `arrow.lz4`, `changes`, `changes.filter`, `replay`, `sample`, `around` and `distinct` (sections 6.5 and 6.6), and for a live table
-(section 16) `changes.window`, `write` and `narrow`. A reader MUST NOT
+(section 16) `changes.window`, `changes.status`, `write` and `narrow`. A reader MUST NOT
 use a capability the table does not declare; a table with none is read whole.
 
 ## 3. Types and the JSON encoding of values
@@ -391,6 +391,32 @@ consistent when the host's snapshot `version` is exact: a host MUST NOT report a
 ### 8.6 Appending tables
 
 A table with `append: { window }` carries only `add` patches, needs no key, and readers keep the newest `window` rows.
+
+### 8.7 Feed status
+
+A live table that is fed by something that can stop (a source that is not reachable, a stream that has gone quiet, a feed switched off) can
+say so. A table whose `can` has `changes.status` MAY send, on its stream, a message of kind `status` ([patch.json](data-protocol/patch.json)
+`$defs/statusFrame`):
+
+```json
+{ "t": "msg", "id": "m9", "topic": "rdp.quotes", "stream": "s1", "seq": 41, "kind": "status",
+  "data": { "state": "stale", "since": "2026-12-06T09:31:07Z", "reason": "no message for 30 s" } }
+```
+
+| `state` | Means | `reason` |
+|---|---|---|
+| `live` | messages are arriving | absent |
+| `waiting` | the source is not reachable, or has sent nothing yet; the rows are kept and are marked stale | the words why |
+| `stale` | no message and no heartbeat for longer than the entry's `stale-after` (SPEC 2.13.1), or the host's own limit | the words why |
+| `off` | the feed is not configured or is switched off; the table holds what it has | the words why |
+
+Rules. (1) A `status` message takes the next `seq` of the stream, like a patch (8.1), has no `key` (a transport does not conflate it) and
+carries no rows; a reader that has applied it need not read the table again. (2) It does not change the rows, the `epoch` or the `version`.
+(3) A reader keeps the **latest** status: of several that a conflated stream merges, the last stands. (4) `since` is when the state began;
+`reason` never names a source, a tool, an address or a cursor. (5) A reader that does not know the kind ignores it (section 14), and a host
+without `changes.status` in `can` never sends one. (6) The view's `Dataset.feed` (ViewModel contract 1.6) is the same object as first
+painted: the host sets it from the table's state when it builds the view, and the stream's messages keep it current. (7) A status is
+the reader's own: it is sent per subscription, as the rest of the stream is (9.1).
 
 ## 9. Authentication and authorisation
 

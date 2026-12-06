@@ -140,7 +140,7 @@ final class SutraBuilder {
             }
         });
         if (m.containsKey(com.ash.rachana.model.DataEntry.KEY) && grammar.hasKey(com.ash.rachana.model.DataEntry.KEY)) {   // level 1.1 (D10)
-            extensions.put(com.ash.rachana.model.DataEntry.KEY, new DataReader(file, problems).read(m.get(com.ash.rachana.model.DataEntry.KEY)));
+            extensions.put(com.ash.rachana.model.DataEntry.KEY, new DataReader(file, problems, grammar).read(m.get(com.ash.rachana.model.DataEntry.KEY)));
         }
         calls = new SutraBlocks.Calls(callerColumns(extensions.get(com.ash.rachana.model.DataEntry.KEY)));
         calls.levelWords = grammar::levelWords;
@@ -1400,6 +1400,18 @@ final class SutraBuilder {
         ref.put("key", key == null ? List.of() : key);
         if (entry.where() != null) {
             ref.put("where", entry.where());
+        }
+        com.ash.rachana.model.LiveOptions lo = entry.liveOptions();    // level 1.5 (SPEC 2.13.1): how the entry is shown
+        if (lo != null) {
+            if (lo.everyMs() != null) {
+                ref.put("everyMs", lo.everyMs());
+            }
+            if (lo.tail() != null) {
+                ref.put("tail", lo.tail());
+            }
+            if (lo.flash() != null) {
+                ref.put("flash", lo.flash());
+            }
         }
         return withOption(p, LIVE_ENTRY, ref);
     }

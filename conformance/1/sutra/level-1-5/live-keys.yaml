@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-5/live-keys
+since: "1.5"
+profile: core
+verified: false
+description: "How a live entry is shown (SPEC 2.13.1, LEVEL-1.5; ViewModel contract 1.6): the live mapping of a data entry (every, flash, tail, stale-after) reaches the live panel's reference as everyMs, flash and tail; stale-after is the host's (the plan), never the view's. Without the mapping the view is the contract 1.2 view, byte for byte. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    orders:
+      schema:
+        name: orders
+        key: [id]
+        columns:
+          - { name: id, type: string }
+          - { name: book, type: string }
+          - { name: qty, type: integer }
+        can: [page, sort, filter, changes, changes.window]
+      rows:
+        - { id: O-1, book: RATES-EU, qty: 500 }
+        - { id: O-2, book: FX-G10, qty: 50 }
+cases:
+
+  - id: a-live-mapping-reaches-the-panels-reference
+    kind: sutra
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { every: 500ms, flash: changes, tail: 200, stale-after: 30s } }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}, {"field": "qty"}], "search": true}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}, {"name": "qty", "type": "number", "label": "Qty"}], "live": {"table": "orders", "window": 200, "everyMs": 500, "tail": 200, "flash": "changes"}}}}}
+
+  - id: a-mapping-with-some-keys-leaves-the-others-out
+    kind: sutra
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { every: 2s } }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}], "live": {"table": "orders", "window": 200, "everyMs": 2000}}}}}
+
+  - id: flash-none-is-the-default-and-is-not-written
+    kind: sutra
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { flash: none, stale-after: 1m } }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.2", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}], "live": {"table": "orders", "window": 200}}}}}
+
+  - id: live-true-is-the-same-view-as-before
+    kind: sutra
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: true }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.2", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}], "live": {"table": "orders", "window": 200}}}}}
+
+  - id: an-empty-mapping-is-live-true
+    kind: sutra
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: {} }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.2", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}], "live": {"table": "orders", "window": 200}}}}}
+
+  - id: a-painter-of-1-5-gets-the-live-reference-without-what-1-6-adds
+    kind: sutra
+    source: "SPEC Contract 1.6 (a live table's paint rate, tail and flash only show: they are cut for an older painter, never refused)"
+    sutra: |
+      rachana: 1.5
+      sutra: blotter
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { every: 500ms, flash: changes, tail: 200 } }
+      panels:
+        - { id: blotter, kind: live, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+    given:
+      painter: "1.5"
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "blotter", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "blotter", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.2", "datasets": {"blotter": {"key": ["id"], "fields": [{"name": "id", "type": "string", "label": "Order"}], "live": {"table": "orders", "window": 200}}}}}

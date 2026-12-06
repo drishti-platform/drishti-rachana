@@ -2942,6 +2942,23 @@
       "profile" : "core",
       "since" : "1.0"
     } ],
+    "data.live" : [ {
+      "name" : "every",
+      "profile" : "core",
+      "since" : "1.5"
+    }, {
+      "name" : "flash",
+      "profile" : "core",
+      "since" : "1.5"
+    }, {
+      "name" : "stale-after",
+      "profile" : "core",
+      "since" : "1.5"
+    }, {
+      "name" : "tail",
+      "profile" : "core",
+      "since" : "1.5"
+    } ],
     "emit" : [ {
       "name" : "name",
       "profile" : "core",
@@ -3576,7 +3593,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.4",
+  "language" : "1.5",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -4496,7 +4513,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.4",
+  "reference" : "Drishti Rachana language 1.5",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

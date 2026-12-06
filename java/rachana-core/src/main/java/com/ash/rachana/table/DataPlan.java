@@ -157,6 +157,22 @@ public final class DataPlan {
             t.put("name", e.table());
             t.put("readers", readers.stream().map(Panel::id).toList());
             t.put("live", e.live());
+            if (e.liveOptions() != null) {                           // level 1.5 (SPEC 2.13.1): what the host reads of how the entry is shown
+                Map<String, Object> lo = new LinkedHashMap<>();
+                if (e.liveOptions().everyMs() != null) {
+                    lo.put("everyMs", e.liveOptions().everyMs());    // sent to the host as conflate.everyMs (PROTOCOL 8.4)
+                }
+                if (e.liveOptions().staleAfterMs() != null) {
+                    lo.put("staleAfterMs", e.liveOptions().staleAfterMs());
+                }
+                if (e.liveOptions().tail() != null) {
+                    lo.put("tail", e.liveOptions().tail());
+                }
+                if (e.liveOptions().flash() != null) {
+                    lo.put("flash", e.liveOptions().flash());
+                }
+                t.put("liveOptions", lo);
+            }
             t.put("query", query);
             t.put("local", local);
             if (window > 0) {

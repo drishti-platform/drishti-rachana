@@ -183,7 +183,8 @@ final class DatasetBinder {
         int window = p.options().get("window") instanceof Number n ? n.intValue() : PanelOptions.WINDOW;
         Object edit = p.options().get("edit");
         return new ViewModel.LiveRef(String.valueOf(entry.get("table")), window, Boolean.TRUE.equals(p.options().get("top")), filter,
-                edit == null || "none".equals(edit) ? null : String.valueOf(edit));
+                edit == null || "none".equals(edit) ? null : String.valueOf(edit), entry.get("everyMs") instanceof Number n ? n.longValue() : null,
+                entry.get("tail") instanceof Number n ? n.intValue() : null, entry.get("flash") instanceof String f && !"none".equals(f) ? f : null);   // contract 1.6
     }
 
     /** The option the parser hands a live panel's data entry under (SutraBuilder). */

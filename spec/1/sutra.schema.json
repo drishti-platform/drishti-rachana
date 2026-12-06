@@ -7157,7 +7157,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5" ]
         }
       },
       "required" : [ "rachana" ]
@@ -7203,7 +7203,29 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5" ]
+        }
+      },
+      "required" : [ "rachana" ]
+    }
+  }, {
+    "else" : {
+      "properties" : {
+        "data" : {
+          "additionalProperties" : {
+            "properties" : {
+              "live" : {
+                "type" : "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "if" : {
+      "properties" : {
+        "rachana" : {
+          "enum" : [ 1.5, "1.5" ]
         }
       },
       "required" : [ "rachana" ]
@@ -7382,7 +7404,35 @@
               "type" : "integer"
             },
             "live" : {
-              "type" : "boolean"
+              "description" : "true: the entry follows the table's change stream (needs a key); a mapping (language 1.5) also says how it is shown",
+              "oneOf" : [ {
+                "type" : "boolean"
+              }, {
+                "additionalProperties" : false,
+                "properties" : {
+                  "every" : {
+                    "description" : "The least time between paints of the entry's changes, such as 500ms (language 1.5; default: one animation frame)",
+                    "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+                    "type" : "string"
+                  },
+                  "flash" : {
+                    "description" : "changes: a changed cell flashes once; none (language 1.5; default none)",
+                    "enum" : [ "changes", "none" ]
+                  },
+                  "stale-after" : {
+                    "description" : "After this long with no message and no heartbeat, the panels that read the entry say stale (language 1.5; default: the host's)",
+                    "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+                    "type" : "string"
+                  },
+                  "tail" : {
+                    "description" : "For an appending table: the rows kept (language 1.5; default: the table's append window)",
+                    "maximum" : 1000000,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  }
+                },
+                "type" : "object"
+              } ]
             },
             "mode" : {
               "enum" : [ "auto", "client", "server" ],
@@ -7900,11 +7950,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.4)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.5)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

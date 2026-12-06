@@ -113,11 +113,7 @@ public final class RachanaSchema {
             later.add(Map.of("required", List.of("select")));
             later.add(Ordered.map("required", List.of(com.ash.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.rachana.model.Effects.ACTIONS,
                     Ordered.map("contains", Ordered.map("required", List.of("bulk"))))));
-            List<Object> declared13 = new ArrayList<>(List.of(new java.math.BigDecimal("1.3"), "1.3"));
-            if (level14(grammar)) {
-                declared13.addAll(List.of(new java.math.BigDecimal("1.4"), "1.4"));
-            }
-            List<Object> rules = new ArrayList<>(List.of(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", declared13))),
+            List<Object> rules = new ArrayList<>(List.of(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", declaredFrom(grammar, "1.3")))),
                     "else", Ordered.map("properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later))))))));
             if (level14(grammar)) {                                     // SPEC 2.1 rule 4: what 1.4 brought, in a Sutra that does not declare it
                 List<Object> later14 = new ArrayList<>();
@@ -126,9 +122,13 @@ public final class RachanaSchema {
                 later14.add(Map.of("required", List.of("landmark")));
                 later14.add(Map.of("required", List.of(com.ash.rachana.model.Effects.ROW_ACTIONS)));
                 later14.add(Map.of("required", List.of("tabIcon")));
-                rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", List.of(new java.math.BigDecimal("1.4"), "1.4")))),
+                rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", declaredFrom(grammar, "1.4")))),
                         "else", Ordered.map("not", Map.of("anyOf", List.of(Map.of("required", List.of("args")), Map.of("required", List.of("page")),
                                 Map.of("required", List.of("overlays")), Map.of("required", List.of("submit")))), "properties", Map.of("panels", Ordered.map("items", Ordered.map("not", Map.of("anyOf", later14)))))));
+            }
+            if (level15(grammar)) {                                     // SPEC 2.1 rule 4: what 1.5 brought (a data entry's live mapping), in a Sutra that does not declare it
+                rules.add(Ordered.map("if", Ordered.map("required", List.of("rachana"), "properties", Map.of("rachana", Ordered.map("enum", declaredFrom(grammar, "1.5")))),
+                        "else", Ordered.map("properties", Map.of("data", Ordered.map("additionalProperties", Ordered.map("properties", Map.of("live", Map.of("type", "boolean"))))))));
             }
             s.put("allOf", rules);
         }
@@ -208,7 +208,7 @@ public final class RachanaSchema {
         d.put("where", text(EL + " over each row (@)"));
         d.put("limit", Ordered.map("type", "integer", "minimum", 1));
         d.put("refresh", Ordered.map("type", "number", "description", "Seconds between re-reads"));
-        d.put("live", Map.of("type", "boolean"));
+        d.put("live", Level15Schema.live());
         d.put("mode", Ordered.map("type", "string", "enum", List.of("auto", "client", "server")));
         d.put("format", Ordered.map("type", "string", "enum", List.of("json", "csv", "ndjson", "arrow")));
         d.put("path", text("Where the rows are inside a wrapped JSON answer"));
@@ -683,6 +683,22 @@ public final class RachanaSchema {
     }
 
     /** Whether the schema is of language level 1.4 or later (null: every level). */
+    private static boolean level15(com.ash.rachana.profile.Grammar grammar) {
+        return grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), Level15Schema.LEVEL);
+    }
+
+    /** The values (number and text) a {@code rachana:} key may hold to declare a level of {@code from} or later that this grammar offers. */
+    private static List<Object> declaredFrom(com.ash.rachana.profile.Grammar grammar, String from) {
+        List<Object> out = new ArrayList<>();
+        for (String l : com.ash.rachana.profile.Grammar.LEVELS) {
+            if (com.ash.rachana.parse.SutraBlocks.atLeast(l, from) && (grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), l))) {
+                out.add(new java.math.BigDecimal(l));
+                out.add(l);
+            }
+        }
+        return out;
+    }
+
     private static boolean level14(com.ash.rachana.profile.Grammar grammar) {
         return grammar.level() == null || com.ash.rachana.parse.SutraBlocks.atLeast(grammar.level(), Level14Schema.LEVEL);
     }

@@ -73,7 +73,7 @@
     "can": {
       "type": "array", "uniqueItems": true,
       "items": { "enum": ["page", "offset", "sort", "filter", "group", "count", "snapshot", "arrow", "arrow.lz4", "changes", "changes.filter", "replay",
-                         "changes.window", "write", "narrow", "asof", "sample", "around", "distinct"] }
+                         "changes.window", "changes.status", "write", "narrow", "asof", "sample", "around", "distinct"] }
     },
     "version": {
       "description": "A position in this reader's numbering of the table's stream (section 9.1); at: the host's own text for the point of its history an answer read (section 6.4), which the reader may send back as asOf.",

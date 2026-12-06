@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-5-live-keys
+since: "1.5"
+profile: core
+verified: false
+description: "The live mapping of a data entry (SPEC 2.13.1): below level 1.5 it is RCH-2008; an unknown key is RCH-2011; a value that is not a duration above 0, not changes or none, or not a whole number of rows is RCH-2012; a mapping on an entry without a key is RCH-2072 as live: true is."
+cases:
+
+  - id: a-live-mapping-needs-level-1-5
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.4
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: { every: 500ms } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "a live mapping on data 'orders' needs Rachana 1.5; this Sutra is written for 1.4 (declare rachana: 1.5 or later at its top)", "path": "/data/orders/live", "range": {"start": {"line": 6, "column": 43, "offset": 106}, "end": {"line": 6, "column": 57, "offset": 120}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 137}, "end": {"line": 8, "column": 40, "offset": 172}}}]}
+
+  - id: an-unknown-key-of-the-mapping
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: { rate: 500ms } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'rate' in live of data 'orders'; expected one of every, flash, tail, stale-after", "path": "/data/orders/live/rate", "range": {"start": {"line": 6, "column": 51, "offset": 114}, "end": {"line": 6, "column": 56, "offset": 119}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 136}, "end": {"line": 8, "column": 40, "offset": 171}}}]}
+
+  - id: every-is-a-duration-above-zero
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: { every: 0s, stale-after: soon } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "every of live data 'orders' must be a duration above 0 such as 500ms, 30s, 5m or 1h", "path": "/data/orders/live/every", "range": {"start": {"line": 6, "column": 52, "offset": 115}, "end": {"line": 6, "column": 54, "offset": 117}}}, {"code": "RCH-2012", "severity": "error", "message": "stale-after of live data 'orders' must be a duration above 0 such as 500ms, 30s, 5m or 1h", "path": "/data/orders/live/stale-after", "range": {"start": {"line": 6, "column": 69, "offset": 132}, "end": {"line": 6, "column": 73, "offset": 136}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 153}, "end": {"line": 8, "column": 40, "offset": 188}}}]}
+
+  - id: flash-is-changes-or-none
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: { flash: always } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "flash of live data 'orders' must be changes or none", "path": "/data/orders/live/flash", "range": {"start": {"line": 6, "column": 52, "offset": 115}, "end": {"line": 6, "column": 58, "offset": 121}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 138}, "end": {"line": 8, "column": 40, "offset": 173}}}]}
+
+  - id: tail-is-a-whole-number-of-rows
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: { tail: 0 } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "tail of live data 'orders' must be a whole number of rows from 1 to 1000000", "path": "/data/orders/live/tail", "range": {"start": {"line": 6, "column": 51, "offset": 114}, "end": {"line": 6, "column": 52, "offset": 115}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 132}, "end": {"line": 8, "column": 40, "offset": 167}}}]}
+
+  - id: a-mapping-on-an-entry-without-a-key
+    kind: problem
+    source: "SPEC 2.13.1; PROTOCOL 8.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, live: { every: 1s } }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2072", "severity": "error", "message": "data 'orders' is live but has no key: a live table is patched by key (add key: [field, ...])", "path": "/data/orders/live", "range": {"start": {"line": 6, "column": 34, "offset": 97}, "end": {"line": 6, "column": 45, "offset": 108}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 125}, "end": {"line": 8, "column": 40, "offset": 160}}}]}
+
+  - id: live-must-be-a-boolean-or-a-mapping
+    kind: problem
+    source: "SPEC 2.13.1"
+    sutra: |
+      rachana: 1.5
+      sutra: demo
+      version: 1
+      match: { kind: demo }
+      data:
+        orders: { table: orders, key: id, live: fast }
+      panels:
+        - { id: l, kind: live, rows: $.orders }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "live of data 'orders' must be true or false, or a mapping of { every, flash, tail, stale-after }", "path": "/data/orders/live", "range": {"start": {"line": 6, "column": 43, "offset": 106}, "end": {"line": 6, "column": 47, "offset": 110}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '$.orders'", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 125}, "end": {"line": 8, "column": 40, "offset": 160}}}]}
