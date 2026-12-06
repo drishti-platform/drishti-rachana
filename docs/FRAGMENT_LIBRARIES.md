@@ -9,6 +9,9 @@ library with `rachana lib` is in [WRITING_SUTRAS.md](WRITING_SUTRAS.md#libraries
 
 ## 1. The ten libraries
 
+The reference of every fragment (parameters, example, where it is used) is generated per library in [fragments/](fragments), with the machine-readable
+[fragment-catalogue.json](fragment-catalogue.json); agents read [GENUI_AGENT_GUIDE.md](GENUI_AGENT_GUIDE.md).
+
 | Library | Holds | Fragments | Recipes | Vocabulary |
 |---|---|---|---|---|
 | `core` | figures, records, tables, basic charts, forms, states and history, for any domain | 46 | 0 | no |
