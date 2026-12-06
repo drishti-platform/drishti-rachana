@@ -52,6 +52,11 @@ type, unit, masked and additive flags, a synthetic sample row and `source`. **Si
 {"TRADE_ID": {"kind": "trade"}})`; Drishti: the table's schema, per reader). The field is additive; a column without it is not a link.
 `id` names the sibling column that holds the id when this column is its label. The model only reads it: it writes no kind.
 
+**Since 0.3.0**, with `RACHANA_GENUI_STREAM_TOOLS` set and SAJHA 8.22.0 or later with streams on, each allowed SAJHA streaming tool is listed as a live
+table: `{name, feed: "sajha-stream", source-kind: "sajha-stream", live: true, key, columns, source: {stream, arguments?}, key-arguments?}`. Tables are
+listed in the order to prefer them: `sajha-stream`, then `live-table`, then `snapshot` (every table carries `source-kind`). Describing never opens a
+stream.
+
 ## describe_links (read-only)
 
 No inputs. Answers the **link map** of the data host, the same document as `GET {base}/links` of the Data Protocol
@@ -95,12 +100,21 @@ expressions, ...). The board's own doc block is linted as a warning (`RCH-2093`)
 ```
 
 A table source is exactly one of `{tool, arguments?, path?}` (a data tool on the allow-list, called as the user), `{protocol,
-table?}` (a Data Protocol host on the allow-list; the page reads it) or `{rows}` (at most 200 rows the agent wrote). Refusals come as
+table?}` (a Data Protocol host on the allow-list; the page reads it), `{stream, arguments?}` (a SAJHA streaming tool on `RACHANA_GENUI_STREAM_TOOLS`:
+its state view is read once, as the user; the board says "as of hh:mm:ss, not following", and the result's `tables.<name>.stream` says so too) or
+`{rows}` (at most 200 rows the agent wrote). Stream refusals: `RGK-190` not on the allow-list, `RGK-191` too many stream tables, `RGK-192` the feed
+has more keys than one answer holds, `RGK-193` the stream could not be read. Refusals come as
 `{"published": false, "error": {code, message, table?}}`: `RGK-170` no passing check for this text · `RGK-171` the Sutra does not
 fit the tables as fetched (with `problems`) · `RGK-172` board unknown, expired or someone else's · `RGK-160`/`161` data tool missing
 or failed · `RGK-162` data tool not allowed · `RGK-163` no list of rows at `path` · `RGK-164` too many rows · `RGK-165` origin not
 allowed · `RGK-166` too many tables · `RGK-167` mixed hand-overs. `board: <id>` publishes a new version of an existing board: its
 open pages repaint.
+
+## Progress
+
+`check_sutra` reports three steps (safety rules, compile and doc lint) and `publish_ui` one per table fetched ("table limit_use fetched: 8 rows"), as
+SAJHA `report_progress` notifications. A client sees them when it sent a progress token and the answer is a stream; REST is buffered. Outside SAJHA
+the steps go to `rachana_genui.base.set_progress_sink(fn)` (none by default).
 
 ## The board server
 

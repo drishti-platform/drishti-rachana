@@ -13,6 +13,8 @@ notice while `plugins.allow_unsigned` is true (its default); sign it for product
    |---|---|---|
    | `RACHANA_LIBS` | `<sajha>/config/plugins/rachana_genui/libraries` | the fragment libraries (`core`, `finance`) shipped in this folder; path-separated list, `.rlib` files allowed |
    | `RACHANA_GENUI_DATA_TOOLS` | e.g. `risk_query,positions_query` | SAJHA tools `publish_ui` may call, as the user, to fetch a table's rows (comma-separated; none by default) |
+   | `RACHANA_GENUI_STREAM_TOOLS` | none | SAJHA streaming tools a board may follow as a live table (comma-separated; SAJHA 8.22.0 or later with streams on) |
+   | `RACHANA_GENUI_MAX_STREAM_TABLES` | 4 | most stream tables on one board |
    | `RACHANA_GENUI_DATA_ORIGINS` | e.g. `https://drishti.example:18480` | Data Protocol hosts a board may read directly (none by default) |
 
 3. Restart SAJHA: `tools/list` shows `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`. Grant them in SAJHA's policy like any other tool.

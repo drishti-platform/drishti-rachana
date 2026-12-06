@@ -37,6 +37,11 @@ class Settings:
     allowed_libraries: list[str] = field(default_factory=list)
     #: SAJHA tools publish_ui may call, as the caller, to fetch a table's rows (empty: none; set it)
     data_tools: list[str] = field(default_factory=list)
+    #: SAJHA streaming tools a board may follow as a live table (RACHANA_GENUI_STREAM_TOOLS; empty: none, the default). Needs SAJHA 8.22.0 or later
+    #: with streams switched on; every other kit tool works from SAJHA 8.0.0
+    stream_tools: list[str] = field(default_factory=list)
+    #: Most stream tables on one board
+    max_stream_tables: int = 4
     #: Origins of Data Protocol hosts a board may read from directly (the page's own origin is always allowed)
     data_origins: list[str] = field(default_factory=list)
     #: The board server: address it binds, and the address readers use (default http://<host>:<port>)

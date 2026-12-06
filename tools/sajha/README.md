@@ -66,6 +66,8 @@ The kit is a SAJHA **plugin** (sajhamcpserver's `config/plugins/<name>/plugin.js
    |---|---|---|
    | `RACHANA_LIBS` | the checkout's `libraries/` | library folders or `.rlib` files, path-separated (a copied folder has no checkout: set it) |
    | `RACHANA_GENUI_DATA_TOOLS` | none | SAJHA tools `publish_ui` may call, as the user, for a table's rows (comma-separated) |
+   | `RACHANA_GENUI_STREAM_TOOLS` | none | SAJHA streaming tools a board may follow as a live table (comma-separated; SAJHA 8.22.0 or later with streams on) |
+   | `RACHANA_GENUI_MAX_STREAM_TABLES` | 4 | most stream tables on one board |
    | `RACHANA_GENUI_DATA_ORIGINS` | none | Data Protocol hosts (Drishti) a board may read directly (`https://drishti.example:18480`) |
    | `RACHANA_GENUI_HOST`, `_PORT`, `_PUBLIC_URL` | `127.0.0.1`, `8765`, `http://host:port` | the board server: where it binds, the address users open |
    | `RACHANA_GENUI_ALLOWED_LIBRARIES` | all found | libraries an agent may use |

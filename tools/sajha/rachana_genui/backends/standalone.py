@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from .. import audit, boards, catalogue, checker, links, rows
+from .. import audit, boards, catalogue, checker, links, rows, streams
 from ..settings import settings
 
 _TABLES: Dict[str, Dict[str, Any]] = {}
@@ -75,10 +75,12 @@ class StandaloneBackend:
         limit = min(int(arguments.get("limit") or 20), 50)
         out = []
         for name, t in sorted(_TABLES.items()):
+            t = {**t, "source-kind": "live-table" if t.get("live") else "snapshot"}
             text = " ".join([name, t.get("title", ""), t.get("in-words", "")] + [c["name"] for c in t["columns"]]).lower()
             if (table and name != table) or (query and not all(w in text for w in query)):
                 continue
             out.append(dict(t))
+        out = streams.order(streams.describe_feeds(arguments.get("query", ""), table) + out)       # a stream feed first, then live tables, then snapshots
         audit.event("describe", query=arguments.get("query", ""), table=table, tables=[t["name"] for t in out[:limit]])
         return {"tables": out[:limit], "more": len(out) > limit}
 
@@ -118,7 +120,8 @@ class StandaloneBackend:
         audit.event("publish", board=b.id, version=b.version, sutra_hash=checker.sutra_hash(sutra),
                     tables={n: {"rows": counts[n], "source": t["source"]} for n, t in tables.items()})
         return {"published": True, "board": b.id, "version": b.version, "url": f"{url}/b/{b.id}",
-                "expires_minutes": s.board_ttl_minutes, "tables": {n: {"rows": c} for n, c in counts.items()},
+                "expires_minutes": s.board_ttl_minutes, "tables": {n: ({"rows": c, "stream": {"as_of": tables[n]["source"]["as_of"], "following": False}} if "stream" in tables[n]["source"] else {"rows": c})
+                           for n, c in counts.items()},
                 "fragments": verdict["plan"]["fragments"],
                 "summary": f"Board {b.id} v{b.version}: {len(verdict['plan']['fragments'])} fragments over "
                            + ", ".join(f"{n} ({c if c is not None else 'Data Protocol'} rows)" for n, c in counts.items())}

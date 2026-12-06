@@ -101,17 +101,34 @@ A system-prompt block that works:
 > best fit; check with check_sutra; fix only the lines a problem names; publish only what passed; after three failed checks, simplify
 > or ask. Give the user the board's URL.
 
-## 4. Data hand-over: inline or Data Protocol
+## 4. Data hand-over: pushed, read by the page, or a live feed
 
-| | Pushed by the kit (`{tool, arguments, path}`) | Read by the page (`{protocol, table}`) |
-|---|---|---|
-| Rows travel | data tool → kit (in SAJHA, as the user) → board server → page (SSE) | Data Protocol host (Drishti) → page |
-| Good for | tool results up to tens of thousands of rows; any SAJHA tool | large or live tables; data that must not leave its host; row-level rules enforced by the host |
-| The page | answers `<rachana-view>`'s Data Protocol requests in the page (the runtime's own query: filter, sort, page) | `<rachana-view data="<host>">`, live changes followed |
-| Limits | `RACHANA_GENUI_MAX_ROWS` per table | the host's; its origin must be allowed (and is in the page's CSP) |
+| | Pushed by the kit (`{tool, arguments, path}`) | Read by the page (`{protocol, table}`) | A live feed (`{stream, arguments?}`) |
+|---|---|---|---|
+| Rows travel | data tool → kit (in SAJHA, as the user) → board server → page (SSE) | Data Protocol host (Drishti) → page | SAJHA streaming tool → kit (once, as the user, at publish) → page; a host application follows it live |
+| Good for | tool results up to tens of thousands of rows; any SAJHA tool | large or live tables; data that must not leave its host; row-level rules enforced by the host | a feed SAJHA already governs: a vendor or public feed, a Kafka or ActiveMQ topic, a polled tool, a SQL change feed. Hundreds of keys, tens of changes a second at most; 0.25 s to about 1 s late, never tick-grade |
+| The page | answers `<rachana-view>`'s Data Protocol requests in the page (the runtime's own query: filter, sort, page) | `<rachana-view data="<host>">`, live changes followed | the rows as of publish, with "as of hh:mm:ss, not following" |
+| Limits | `RACHANA_GENUI_MAX_ROWS` per table | the host's; its origin must be allowed (and is in the page's CSP) | the tool must be on `RACHANA_GENUI_STREAM_TOOLS`; at most `RACHANA_GENUI_MAX_STREAM_TABLES` (4) per board; a feed with more keys than one SAJHA answer holds is refused with words (`RGK-192`) |
 
 A board takes one hand-over for all its tables (one Data Protocol host, or all pushed). Constants the agent wrote (`{rows: [...]}`,
-at most 200) count as pushed.
+at most 200) and feeds count as pushed.
+
+**Live feeds (SAJHA 8.22.0 or later, streams on).** A SAJHA streaming tool is not push: it is a bounded event log read with a cursor. `describe_data`
+lists each allowed feed as a live table (`source-kind: sajha-stream`, `live: true`, its `key` and `columns` from the stream's event schema: a shape,
+never an event) and **in this order: a SAJHA streaming feed first, then a Data Protocol live table, then a snapshot**. An agent composing a live panel
+takes the first that answers the need: a streaming tool if one is found, otherwise a streaming data source (a Data Protocol live table, for example
+Drishti's), otherwise a snapshot with no live. In the Sutra the table is an ordinary live entry (`{table: quotes, live: true, key: [...]}`); it never
+names the tool. `publish_ui` takes `{stream: "<tool>", arguments?: {...}}` for it and reads the state view once, as the user. Who follows the feed:
+**the board of the kit's own server does not** (it holds no credential that should outlive the publisher's rights, and a link would be a standing read of
+a feed): the page shows the rows as of publish and says so. A host application (the GenUI sample, Drishti, any Flask or FastAPI app) follows it live
+with its own credential through `drishti_rachana.live.mcp_stream` (docs/DESIGN.md, live tables 10). A feed that is off, unknown to this caller or
+unreadable is not listed; `RGK-190` the tool is not on the allow-list, `RGK-191` too many stream tables, `RGK-192` too many keys for one answer,
+`RGK-193` the stream could not be read.
+
+**Progress and long boards.** `check_sutra` and `publish_ui` report progress through SAJHA's `report_progress` (a step number and words, for example
+"table limit_use fetched: 8 rows"; never a value), shown to a client that asked for it on a streamed answer. Until a board can paint panel by panel, an
+agent that wants the head and first panels on screen early publishes them, then publishes new versions with `board: <id>`: open pages repaint in place;
+each version needs its own `check_sutra`.
 
 ## 5a. Two backends: standalone or Drishti
 
@@ -122,7 +139,7 @@ The same six tools (`search_fragments`, `get_fragment`, `describe_data`, `descri
 | For | your own Flask/FastAPI app or agent with its own data | work on Drishti's data |
 | Fragments, check, boards | the kit's libraries, checker and board server | the Drishti server's, as the user (`/api/v1/genui/...`) |
 | `describe_data` | tables your app registered with `rachana_genui.backends.standalone.register_table` | the tables the user may read; masked columns flagged, no value |
-| Rows | a data tool, a Data Protocol host, or up to 200 constants | **Drishti tables by name only**; a model's own rows are refused (`RGK-173`) |
+| Rows | a data tool, a live feed (`stream`), a Data Protocol host, or up to 200 constants | **Drishti tables by name only**; a model's own rows are refused (`RGK-173`) |
 | Identity | SAJHA's caller | the user's own Drishti token |
 
 Settings for `drishti`: `drishti.url` (`RACHANA_GENUI_DRISHTI_URL`, the server's address) and the user's personal token (scope `read` + `genui:use`) in `RACHANA_GENUI_DRISHTI_TOKEN`; the token is never a setting. One token is one person: on a host shared by several users, everyone would act as the token's owner, so a shared host waits for the sign-in flow (or registers its own provider). A host with its own sign-in registers `rachana_genui.backends.drishti.set_token_provider(fn)`. No token or no `drishti.url` answers `RGK-180`, an unreachable server `RGK-181`; a table, board or fragment name that is not one plain name is refused locally with `RGK-182` before any request, a non-https `drishti.url` (loopback excepted) with `RGK-183`; Drishti's own refusals keep their codes. Drishti checks every Sutra again when it is published, so the `check_token` carries no trust there; `check_sutra` needs no `tables` (the server knows them). A board is then the user's own, opened on Drishti with sign-in.

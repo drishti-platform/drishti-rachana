@@ -1,13 +1,13 @@
 {
   "name": "describe_data",
   "implementation": "describe_data.DescribeDataTool",
-  "description": "The tables this user may read: name, title, the contract in words, grain, columns with types and units, which columns are masked, a synthetic sample row, and `source` (what publish_ui takes for the table). Names and shapes only: never a row of data.\nReturns {tables: [...], more}; a table the user may not read does not appear (absent, not forbidden).\nInputs: query (words to find tables by), table (one table by name, for its full column list), domain, limit.\nExample: {\"query\": \"limits\"}\nA column that holds ids of a kind carries `ref: {kind, id?}` (the data host's own statement; a column without it is not a link, and you never write a kind or an address yourself).",
+  "description": "The tables this user may read: name, title, the contract in words, grain, columns with types and units, which columns are masked, a synthetic sample row, and `source` (what publish_ui takes for the table). Tables are listed in the order to prefer them: a live SAJHA streaming feed (`source-kind: sajha-stream`) that answers the need, otherwise a Data Protocol live table, otherwise a snapshot. Names and shapes only: never a row of data.\nReturns {tables: [...], more}; a table the user may not read does not appear (absent, not forbidden).\nInputs: query (words to find tables by), table (one table by name, for its full column list), domain, limit.\nExample: {\"query\": \"limits\"}\nA column that holds ids of a kind carries `ref: {kind, id?}` (the data host's own statement; a column without it is not a link, and you never write a kind or an address yourself).",
   "annotations": {
     "readOnlyHint": true,
     "idempotentHint": true,
     "openWorldHint": false
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "enabled": true,
   "inputSchema": {
     "type": "object",
@@ -128,6 +128,25 @@
             "source": {
               "type": "object",
               "description": "what publish_ui takes for this table, ready to paste"
+            },
+            "key": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "the key columns of a live table"
+            },
+            "source-kind": {
+              "enum": [
+                "sajha-stream",
+                "live-table",
+                "snapshot"
+              ],
+              "description": "where the table comes from, and the order tables are listed in: a SAJHA streaming feed first, then a Data Protocol live table, then a snapshot. Prefer the earliest that answers the need"
+            },
+            "feed": {
+              "type": "string",
+              "description": "sajha-stream for a feed read through a SAJHA streaming tool"
             }
           }
         }
