@@ -341,6 +341,7 @@
 [experimental] class public abstract static interface com.ash.rachana.live.spi.LiveStream$Listener
 [experimental] class public abstract static interface com.ash.rachana.parse.TypedFragment$Caller
 [experimental] class public abstract static interface com.ash.rachana.profile.SutraKey$Context
+[experimental] class public abstract static interface com.ash.rachana.stream.StreamAssembler$Compiler
 [experimental] class public final class com.ash.rachana.DocSchema
 [experimental] class public final class com.ash.rachana.RachanaSchema
 [experimental] class public final class com.ash.rachana.SutraExpressions
@@ -447,6 +448,8 @@
 [experimental] class public final class com.ash.rachana.server.Main
 [experimental] class public final class com.ash.rachana.server.RachanaServer
 [experimental] class public final class com.ash.rachana.server.ServerConfig
+[experimental] class public final class com.ash.rachana.stream.StreamAssembler
+[experimental] class public final class com.ash.rachana.stream.StreamCompilers
 [experimental] class public final class com.ash.rachana.table.DataPlan
 [experimental] class public final class com.ash.rachana.table.DataRecord
 [experimental] class public final class com.ash.rachana.table.FilterTree
@@ -459,6 +462,7 @@
 [experimental] class public final class com.ash.rachana.tools.LibraryTool
 [experimental] class public final class com.ash.rachana.tools.Tools
 [experimental] class public final class com.ash.rachana.view.Contract15
+[experimental] class public final class com.ash.rachana.view.Contract16
 [experimental] class public final class com.ash.rachana.view.Emptiness
 [experimental] class public final class com.ash.rachana.view.MaskCount
 [experimental] class public final class com.ash.rachana.view.PhoneView
@@ -534,6 +538,8 @@
 [experimental] class public final record com.ash.rachana.model.UsedLibrary
 [experimental] class public final record com.ash.rachana.model.Wiring
 [experimental] class public final record com.ash.rachana.parse.PNode
+[experimental] class public final record com.ash.rachana.stream.StreamLimits
+[experimental] class public final record com.ash.rachana.stream.StreamStep
 [experimental] class public final record com.ash.rachana.table.TableSchema
 [experimental] class public final record com.ash.rachana.view.FormAnswer
 [experimental] class public final record com.ash.rachana.view.Frame
@@ -722,6 +728,7 @@
 [experimental] class public static final record com.ash.rachana.server.ServerConfig$TableAccess
 [experimental] class public static final record com.ash.rachana.server.ServerConfig$TableEdit
 [experimental] class public static final record com.ash.rachana.server.ServerConfig$TableWrite
+[experimental] class public static final record com.ash.rachana.stream.StreamAssembler$Compiled
 [experimental] class public static final record com.ash.rachana.table.DataRecord$Rows
 [experimental] class public static final record com.ash.rachana.table.LiveTableSpec$Column
 [experimental] class public static final record com.ash.rachana.table.LiveTableSpec$Retention
@@ -3362,6 +3369,7 @@
 [experimental] com.ash.rachana.model.PanelOptions :: public static final int com.ash.rachana.model.PanelOptions.MAX_SERIES
 [experimental] com.ash.rachana.model.PanelOptions :: public static final int com.ash.rachana.model.PanelOptions.MAX_WINDOW
 [experimental] com.ash.rachana.model.PanelOptions :: public static final int com.ash.rachana.model.PanelOptions.WINDOW
+[experimental] com.ash.rachana.model.PanelOptions :: public static final java.lang.String com.ash.rachana.model.PanelOptions.ROW_MODEL
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.AGGREGATIONS
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.BAR_SHAPES
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.CHART_STACKS
@@ -3371,6 +3379,7 @@
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.LAYER_MARKS
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.LIVE_EDITS
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.MAP_TOKENS
+[experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.ROW_MODELS
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.TREE_MODES
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.rachana.model.PanelOptions.WATERFALL_COLORS
 [experimental] com.ash.rachana.model.PanelOptions :: public static final java.util.Set<java.lang.String> com.ash.rachana.model.PanelOptions.LEVEL_KEYS
@@ -4148,6 +4157,70 @@
 [experimental] com.ash.rachana.server.ServerConfig$TableWrite :: public final java.lang.String com.ash.rachana.server.ServerConfig$TableWrite.toString()
 [experimental] com.ash.rachana.server.ServerConfig$TableWrite :: public java.lang.String com.ash.rachana.server.ServerConfig$TableWrite.journalTable()
 [experimental] com.ash.rachana.server.ServerConfig$TableWrite :: public java.lang.String com.ash.rachana.server.ServerConfig$TableWrite.table()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamAssembler(com.ash.rachana.stream.StreamAssembler$Compiler)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamAssembler(com.ash.rachana.stream.StreamAssembler$Compiler,com.ash.rachana.stream.StreamLimits)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamLimits com.ash.rachana.stream.StreamAssembler.limits()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.begin(java.util.Map<java.lang.String, java.lang.Object>,java.util.List<?>,long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.end(long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.feed(java.lang.String,long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.finish(long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.panel(java.util.Map<java.lang.String, java.lang.Object>,long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.plan(java.util.List<?>,long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.tick(long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public java.lang.String com.ash.rachana.stream.StreamAssembler.assembled()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public java.lang.String com.ash.rachana.stream.StreamAssembler.state()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamAssembler.streamedView()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamAssembler.view()
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static boolean com.ash.rachana.stream.StreamAssembler.sameView(java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.END_MISMATCH
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.HEAD_REFUSED
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.HELD
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.LIMIT
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.NOT_A_FRAME
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.OUT_OF_ORDER
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.TIMEOUT
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public boolean com.ash.rachana.stream.StreamAssembler$Compiled.ok()
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public com.ash.rachana.stream.StreamAssembler$Compiled(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public final boolean com.ash.rachana.stream.StreamAssembler$Compiled.equals(java.lang.Object)
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public final int com.ash.rachana.stream.StreamAssembler$Compiled.hashCode()
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public final java.lang.String com.ash.rachana.stream.StreamAssembler$Compiled.toString()
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.stream.StreamAssembler$Compiled.problems()
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamAssembler$Compiled.view()
+[experimental] com.ash.rachana.stream.StreamAssembler$Compiler :: public abstract com.ash.rachana.stream.StreamAssembler$Compiled com.ash.rachana.stream.StreamAssembler$Compiler.compile(java.lang.String)
+[experimental] com.ash.rachana.stream.StreamCompilers :: public static com.ash.rachana.stream.StreamAssembler$Compiler com.ash.rachana.stream.StreamCompilers.of(com.ash.rachana.Rachana,java.time.LocalDate,java.util.function.Consumer<com.ash.rachana.table.LiveScreen>)
+[experimental] com.ash.rachana.stream.StreamCompilers :: public static com.ash.rachana.stream.StreamAssembler$Compiler com.ash.rachana.stream.StreamCompilers.of(com.ash.rachana.Rachana,java.util.function.Function<java.lang.String, com.ash.rachana.model.Sutra>,java.util.function.Function<com.ash.rachana.model.Sutra, com.ash.rachana.table.LiveScreen>)
+[experimental] com.ash.rachana.stream.StreamCompilers :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.stream.StreamCompilers.problems(java.util.List<com.ash.rachana.SutraProblem>)
+[experimental] com.ash.rachana.stream.StreamLimits :: public com.ash.rachana.stream.StreamLimits com.ash.rachana.stream.StreamLimits.lowered(com.ash.rachana.stream.StreamLimits)
+[experimental] com.ash.rachana.stream.StreamLimits :: public com.ash.rachana.stream.StreamLimits(int,int,int,int,long,long,int)
+[experimental] com.ash.rachana.stream.StreamLimits :: public final boolean com.ash.rachana.stream.StreamLimits.equals(java.lang.Object)
+[experimental] com.ash.rachana.stream.StreamLimits :: public final int com.ash.rachana.stream.StreamLimits.hashCode()
+[experimental] com.ash.rachana.stream.StreamLimits :: public final java.lang.String com.ash.rachana.stream.StreamLimits.toString()
+[experimental] com.ash.rachana.stream.StreamLimits :: public int com.ash.rachana.stream.StreamLimits.attempts()
+[experimental] com.ash.rachana.stream.StreamLimits :: public int com.ash.rachana.stream.StreamLimits.headChars()
+[experimental] com.ash.rachana.stream.StreamLimits :: public int com.ash.rachana.stream.StreamLimits.maxPanels()
+[experimental] com.ash.rachana.stream.StreamLimits :: public int com.ash.rachana.stream.StreamLimits.panelChars()
+[experimental] com.ash.rachana.stream.StreamLimits :: public int com.ash.rachana.stream.StreamLimits.totalChars()
+[experimental] com.ash.rachana.stream.StreamLimits :: public long com.ash.rachana.stream.StreamLimits.quietMs()
+[experimental] com.ash.rachana.stream.StreamLimits :: public long com.ash.rachana.stream.StreamLimits.totalMs()
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final com.ash.rachana.stream.StreamLimits com.ash.rachana.stream.StreamLimits.DEFAULTS
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_HEIGHT
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_MESSAGE
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_PANELS
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_TITLE
+[experimental] com.ash.rachana.stream.StreamStep :: public boolean com.ash.rachana.stream.StreamStep.accepted()
+[experimental] com.ash.rachana.stream.StreamStep :: public com.ash.rachana.stream.StreamStep(boolean,java.lang.String,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<java.lang.String>,java.lang.Boolean,java.util.List<java.lang.String>,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.stream.StreamStep :: public final boolean com.ash.rachana.stream.StreamStep.equals(java.lang.Object)
+[experimental] com.ash.rachana.stream.StreamStep :: public final int com.ash.rachana.stream.StreamStep.hashCode()
+[experimental] com.ash.rachana.stream.StreamStep :: public final java.lang.String com.ash.rachana.stream.StreamStep.toString()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.lang.Boolean com.ash.rachana.stream.StreamStep.matched()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.lang.String com.ash.rachana.stream.StreamStep.assembled()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.lang.String com.ash.rachana.stream.StreamStep.state()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.List<java.lang.String> com.ash.rachana.stream.StreamStep.held()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.List<java.lang.String> com.ash.rachana.stream.StreamStep.replaced()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.stream.StreamStep.ops()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.stream.StreamStep.problems()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamStep.toMap()
+[experimental] com.ash.rachana.stream.StreamStep :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamStep.viewModel()
 [experimental] com.ash.rachana.table.DataPlan :: public static final java.lang.String com.ash.rachana.table.DataPlan.CHECKED_SINCE
 [experimental] com.ash.rachana.table.DataPlan :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.DataPlan.plan(com.ash.rachana.model.Sutra,java.util.Map<java.lang.String, com.ash.rachana.table.TableSchema>,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext)
 [experimental] com.ash.rachana.table.DataPlan :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.table.DataPlan.plan(com.ash.rachana.model.Sutra,java.util.Map<java.lang.String, com.ash.rachana.table.TableSchema>,com.ash.rachana.el.ElCompiler,com.ash.rachana.el.EvalContext,java.lang.String)
@@ -4378,6 +4451,10 @@
 [experimental] com.ash.rachana.view.Contract15 :: public static boolean com.ash.rachana.view.Contract15.uses(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.rachana.view.Contract15 :: public static java.lang.String com.ash.rachana.view.Contract15.refusal(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.rachana.view.Contract15 :: public static java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.view.Contract15.forPainter14(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.Contract16 :: public static boolean com.ash.rachana.view.Contract16.uses(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.rachana.view.Contract16 :: public static boolean com.ash.rachana.view.Contract16.usesOverlays(java.util.List<com.ash.rachana.view.ViewModel$OverlayView>)
+[experimental] com.ash.rachana.view.Contract16 :: public static java.util.List<com.ash.rachana.view.ViewModel$OverlayView> com.ash.rachana.view.Contract16.overlaysForPainter15(java.util.List<com.ash.rachana.view.ViewModel$OverlayView>)
+[experimental] com.ash.rachana.view.Contract16 :: public static java.util.List<com.ash.rachana.view.ViewModel$PanelView> com.ash.rachana.view.Contract16.forPainter15(java.util.List<com.ash.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.rachana.view.Emptiness :: public static boolean com.ash.rachana.view.Emptiness.of(com.ash.rachana.view.PanelData)
 [experimental] com.ash.rachana.view.FormAnswer :: public com.ash.rachana.view.FormAnswer com.ash.rachana.view.FormAnswer.withHost(com.ash.rachana.view.ViewModel$Notice,com.ash.rachana.view.PanelData$RouteRef)
 [experimental] com.ash.rachana.view.FormAnswer :: public com.ash.rachana.view.FormAnswer(java.lang.String,java.util.List<com.ash.rachana.view.FormAnswer$FormProblem>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,com.ash.rachana.view.ViewModel$Notice,com.ash.rachana.view.PanelData$RouteRef)
@@ -4711,12 +4788,14 @@
 [experimental] com.ash.rachana.view.PanelData$Graph :: public java.util.List<com.ash.rachana.view.PanelData$Node> com.ash.rachana.view.PanelData$Graph.nodes()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public boolean com.ash.rachana.view.PanelData$Grid.search()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public com.ash.rachana.view.PanelData$Grid(java.lang.String,java.util.List<com.ash.rachana.view.PanelData$GridColumn>,java.util.List<java.lang.String>,java.util.List<com.ash.rachana.view.PanelData$SortKey>,com.ash.rachana.view.PanelData$GridPivot,boolean,java.lang.String)
+[experimental] com.ash.rachana.view.PanelData$Grid :: public com.ash.rachana.view.PanelData$Grid(java.lang.String,java.util.List<com.ash.rachana.view.PanelData$GridColumn>,java.util.List<java.lang.String>,java.util.List<com.ash.rachana.view.PanelData$SortKey>,com.ash.rachana.view.PanelData$GridPivot,boolean,java.lang.String,java.lang.String)
 [experimental] com.ash.rachana.view.PanelData$Grid :: public com.ash.rachana.view.PanelData$GridPivot com.ash.rachana.view.PanelData$Grid.pivot()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public final boolean com.ash.rachana.view.PanelData$Grid.equals(java.lang.Object)
 [experimental] com.ash.rachana.view.PanelData$Grid :: public final int com.ash.rachana.view.PanelData$Grid.hashCode()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public final java.lang.String com.ash.rachana.view.PanelData$Grid.toString()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public java.lang.String com.ash.rachana.view.PanelData$Grid.dataset()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public java.lang.String com.ash.rachana.view.PanelData$Grid.emptyLabel()
+[experimental] com.ash.rachana.view.PanelData$Grid :: public java.lang.String com.ash.rachana.view.PanelData$Grid.rowModel()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public java.util.List<com.ash.rachana.view.PanelData$GridColumn> com.ash.rachana.view.PanelData$Grid.columns()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public java.util.List<com.ash.rachana.view.PanelData$SortKey> com.ash.rachana.view.PanelData$Grid.sort()
 [experimental] com.ash.rachana.view.PanelData$Grid :: public java.util.List<java.lang.String> com.ash.rachana.view.PanelData$Grid.group()

@@ -99,6 +99,11 @@ final class Facade {
         return Cases.run(Cases::plan, json);
     }
 
+    /** A {@code stream} conformance case (FORMAT 5.16): the runtime bundle answers it through this, as the harness of the tools bundle does. */
+    static String streamCase(String json) {
+        return Cases.run(com.ash.rachana.conformance.StreamCases::run, json);
+    }
+
     /** The language levels this runtime reads and the default of the tools: {@code {"default": "1.2", "levels": ["1.0", ...]}} (Grammar.DEFAULT_LEVEL, the one place). */
     static String levels() {
         return Json.write(Ordered.map("default", com.ash.rachana.profile.Grammar.DEFAULT_LEVEL, "levels", com.ash.rachana.profile.Grammar.LEVELS));
