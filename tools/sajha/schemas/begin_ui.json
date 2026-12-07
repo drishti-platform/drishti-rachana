@@ -1,0 +1,208 @@
+{
+  "name": "begin_ui",
+  "implementation": "begin_ui.BeginUiTool",
+  "description": "Start drawing a screen while you write it: send the HEAD, and the reader sees it at once; then add each panel with add_panel and finish with end_ui. A stream is whole documents, never half of one.\nThe head is a Sutra mapping WITHOUT panels (rachana as text, e.g. \"1.5\"; sutra, version, libraries, data, controls, title...). It is frozen once it passes the check: tables, state and controls cannot be added later. plan (optional) is [{id, title?, kind?}], the panels that are coming, so their places are reserved. tables is the SOURCE of each table, as for publish_ui (never rows).\nReturns {board, streaming, accepted, state, problems, url}; a head refused ends the stream: mend it and begin again. Limits: 60 panels, head 32 KB, 30 s quiet, 5 min in all.\nExample: {\"head\": {\"rachana\": \"1.5\", \"sutra\": \"limits-board\", \"version\": 1, \"libraries\": [\"finance@1\"], \"data\": {\"limit_use\": {\"table\": \"limit_use\"}}}, \"plan\": [{\"id\": \"limits\", \"title\": \"Limits\"}], \"tables\": {\"limit_use\": {\"tool\": \"risk_limits\", \"path\": \"rows\"}}}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "head"
+    ],
+    "properties": {
+      "head": {
+        "type": "object",
+        "description": "A Sutra without panels"
+      },
+      "plan": {
+        "type": "array",
+        "maxItems": 60,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "kind": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "tables": {
+        "type": "object",
+        "maxProperties": 12,
+        "propertyNames": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "description": "A data tool on the kit's allow-list, called as the user"
+            },
+            "arguments": {
+              "type": "object",
+              "description": "The data tool's arguments"
+            },
+            "path": {
+              "type": "string",
+              "description": "Where the rows are in its result, e.g. rows or result.items"
+            },
+            "protocol": {
+              "type": "string",
+              "description": "A Data Protocol base address on the kit's allow-list; the page reads it"
+            },
+            "table": {
+              "type": "string",
+              "description": "The table's name at that host (default: this name)"
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object"
+              },
+              "description": "Rows you wrote yourself (labels, targets): never a tool's data"
+            }
+          }
+        },
+        "description": " standalone only: {tool|protocol|rows} per table. On the drishti backend omit it (tables are Drishti's, by name; rows written by a model are refused)."
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "board": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]{8,64}$",
+        "description": "Start this board of yours over"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "streaming"
+    ],
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "accepted": {
+        "type": "boolean"
+      },
+      "state": {
+        "enum": [
+          "new",
+          "open",
+          "done",
+          "failed"
+        ]
+      },
+      "streaming": {
+        "type": "boolean"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "severity",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "RCH-nnnn (the compiler, SPEC 6.2) or RGK-nnn (this kit)"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer to the node"
+            },
+            "range": {
+              "type": "object"
+            },
+            "expected": {
+              "type": "array",
+              "items": {}
+            },
+            "fix": {
+              "type": "object"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "held": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "panels waiting for a panel that has not arrived"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      },
+      "url": {
+        "type": "string"
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+"""begin_ui, add_panel and end_ui on the REAL bundle (Core's StreamAssembler on V8). Skipped until the bundle is built with framed streaming
+(python3 tools/js/build_js.py) and mini-racer is installed; the double in fake_stream_engine.py is only for the kit's own logic."""
+import pytest
+
+pytest.importorskip("py_mini_racer")
+from rachana_genui import boards, checker  # noqa: E402
+from test_framed import HEAD, PANEL, SRC  # noqa: E402
+
+
+def _streams():
+    eng = checker.engine()
+    if eng is None:
+        return False
+    try:
+        eng.stream("close", {"id": -1})
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+pytestmark = pytest.mark.skipif(not _streams(), reason="the bundle has no framed streaming (tools/js/build_js.py)")
+
+
+def test_the_whole_stream_on_the_real_compiler(stream_tools):
+    b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC, "plan": [{"id": "limits", "title": "Limits"}]})
+    assert b["accepted"] and b["problems"] == []
+    assert stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})["accepted"]
+    e = stream_tools["end_ui"].execute({"board": b["board"]})
+    assert e["state"] == "done" and e["matched"] is True and e["published"]
+    assert [o["op"] for o in boards.STORE.get(b["board"]).message().get("ops", [])] == []        # settled: a board now, not a stream

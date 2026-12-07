@@ -63,7 +63,23 @@ function connect() {
   const es = new EventSource(`/b/${encodeURIComponent(id)}/events`);
   es.addEventListener('open', () => state('live'));
   es.addEventListener('board', (e) => { draw(JSON.parse(e.data)).catch((err) => show(String(err && err.message || err))); });
+  es.addEventListener('stream', (e) => onStream(JSON.parse(e.data)));
   es.addEventListener('error', () => state(es.readyState === EventSource.CLOSED ? 'closed' : 'reconnecting'));
 }
+
+// Framed streaming: the ops of a screen being written arrive as events `stream` (and the ops so far when this page opens late). This page
+// shows the progress; the settled board follows as the usual event `board` and replaces it. Painting each panel as it arrives is the job of a
+// host painter that has Elements 3.7.0's stream ops (the GenUI sample does it).
+function onStream(msg) {
+  document.title = msg.title || document.title;
+  if (msg.title) $('title').textContent = msg.title;
+  const n = (msg.ops || []).filter((o) => o.op === 'panel-add' || o.op === 'panel-replace').length;
+  const err = (msg.ops || []).find((o) => o.op === 'error');
+  streamed = msg['catch-up'] ? n : streamed + n;
+  $('meta').textContent = `drawing: ${streamed} panel${streamed === 1 ? '' : 's'} so far`;
+  if (err) show(String(err.message || 'the screen could not be finished'));
+  if ((msg.ops || []).some((o) => o.op === 'done') && !err) $('meta').textContent = `${streamed} panels drawn; settling`;
+}
+let streamed = 0;
 
 if (id) connect(); else show('No board id in the address.');

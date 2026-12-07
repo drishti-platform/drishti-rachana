@@ -161,7 +161,7 @@ def test_register_link_takes_only_the_three_template_names():
 
 def test_describe_links_has_no_inputs_and_is_in_the_plugin():
     plugin = json.loads((KIT / "plugin.json").read_text())
-    assert "describe_links" in plugin["tools"] and plugin["version"] == "0.3.0"
+    assert "describe_links" in plugin["tools"] and plugin["version"] == "0.4.0"
     schema = definition("describe_links")["inputSchema"]
     jsonschema.validate({}, schema)
     with pytest.raises(jsonschema.ValidationError):

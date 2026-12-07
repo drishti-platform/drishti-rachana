@@ -1,0 +1,134 @@
+{
+  "name": "add_panel",
+  "implementation": "add_panel.AddPanelTool",
+  "description": "Add one panel to the screen you began with begin_ui: exactly one panel as it would stand under panels: (or one use: of a fragment, with as:). It is drawn as soon as it is whole.\nReturns {accepted, state, problems, held}. A refused panel changes nothing: read the first problem (it has place, path and expected), mend that panel and send it again with the same id; a panel sent again replaces the one drawn, in its place. Three refusals and the panel is given up; the stream goes on without it.\nExample: {\"board\": \"<board from begin_ui>\", \"panel\": {\"id\": \"limits\", \"use\": \"finance/limit-table@1\", \"with\": {\"rows\": {\"from\": \"$.limit_use\", \"columns\": {\"name\": \"LIMIT_NAME\"}}}}}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "board",
+      "panel"
+    ],
+    "properties": {
+      "board": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]{8,64}$"
+      },
+      "panel": {
+        "type": "object"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "accepted"
+    ],
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "accepted": {
+        "type": "boolean"
+      },
+      "state": {
+        "enum": [
+          "new",
+          "open",
+          "done",
+          "failed"
+        ]
+      },
+      "streaming": {
+        "type": "boolean"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "severity",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "RCH-nnnn (the compiler, SPEC 6.2) or RGK-nnn (this kit)"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer to the node"
+            },
+            "range": {
+              "type": "object"
+            },
+            "expected": {
+              "type": "array",
+              "items": {}
+            },
+            "fix": {
+              "type": "object"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "held": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "panels waiting for a panel that has not arrived"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

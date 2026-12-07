@@ -58,8 +58,15 @@ class Board:
     created: float = field(default_factory=time.time)
     updated: float = field(default_factory=time.time)
     subscribers: list = field(default_factory=list)
+    #: Framed streaming (spec/1/STREAMING.md): True while a stream is open on this board; ``ops`` are the stream's ops so far, kept for a
+    #: reader who opens the page late (capped by the stream's own panel limit)
+    streaming: bool = False
+    ops: list = field(default_factory=list)
 
     def message(self) -> dict:
+        if self.streaming:
+            return {"type": "stream", "id": self.id, "version": self.version, "title": self.title, "ops": list(self.ops), "catch-up": True,
+                    "libraries": self.libraries, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.updated))}
         return {"type": "board", "id": self.id, "version": self.version, "title": self.title, "sutra": self.sutra,
                 "protocol": self.protocol, "libraries": self.libraries,
                 "tables": {n: ({"rows": t["rows"]} if "rows" in t else {"table": t["table"]}) for n, t in self.tables.items()},
@@ -68,8 +75,10 @@ class Board:
 
 class BoardStore:
     def __init__(self):
+        from .framed import Streams
         self.boards: dict[str, Board] = {}
         self.lock = threading.Lock()
+        self.streams = Streams()                 # the open framed streams, beside the boards they write
 
     def _expire(self) -> None:
         ttl = settings().board_ttl_minutes * 60
@@ -89,6 +98,7 @@ class BoardStore:
                 if b.owner != owner:
                     raise PermissionError(f"board '{board}' belongs to another user")
                 b.sutra, b.tables, b.protocol, b.libraries, b.title = sutra, tables, protocol, libraries, title or b.title
+                b.streaming, b.ops = False, []
                 b.version += 1
                 b.updated = time.time()
             else:
@@ -106,6 +116,51 @@ class BoardStore:
         with self.lock:
             self._expire()
             return self.boards.get(board_id)
+
+    def open_stream(self, title: str, tables: dict, protocol: Optional[str], libraries: list, board: Optional[str] = None) -> Board:
+        """A board that is being written (framed streaming): a new one, or the caller's own ``board`` started over. It has no Sutra until
+        :meth:`publish` settles it at the end of the stream."""
+        owner = audit.caller()
+        with self.lock:
+            self._expire()
+            if board:
+                b = self.boards.get(board)
+                if b is None:
+                    raise KeyError(f"no board '{board}' (it may have expired): begin without board to start a new one")
+                if b.owner != owner:
+                    raise PermissionError(f"board '{board}' belongs to another user")
+                b.tables, b.protocol, b.libraries, b.title = tables, protocol, libraries, title or b.title
+                b.version += 1
+                b.updated = time.time()
+            else:
+                if len(self.boards) >= settings().max_boards:
+                    oldest = min(self.boards.values(), key=lambda x: x.updated)
+                    self.boards.pop(oldest.id, None)
+                b = Board(secrets.token_urlsafe(16), owner, title, "", tables, protocol, libraries)
+                self.boards[b.id] = b
+            b.streaming, b.ops = True, []
+            return b
+
+    def close_stream(self, board_id: str) -> None:
+        """A stream that ended without a settled board (failed, or gone quiet): the board stays as the ops left it."""
+        with self.lock:
+            b = self.boards.get(board_id)
+            if b is not None:
+                b.streaming = False
+
+    def push_ops(self, board_id: str, ops: list) -> None:
+        """The ops of one step of a stream, to every reader of the board and to the catch-up log."""
+        if not ops:
+            return
+        with self.lock:
+            b = self.boards.get(board_id)
+            if b is None:
+                return
+            b.ops.extend(ops)
+            b.updated = time.time()
+            msg = {"type": "stream", "id": b.id, "version": b.version, "ops": list(ops)}
+            for q in list(b.subscribers):
+                q.put(msg)
 
 
 STORE = BoardStore()
@@ -189,7 +244,7 @@ class _Handler(BaseHTTPRequestHandler):
             while True:
                 try:
                     msg = q.get(timeout=15)
-                    self.wfile.write(f"event: board\nid: {msg['version']}\ndata: {json.dumps(msg)}\n\n".encode())
+                    self.wfile.write(f"event: {'stream' if msg.get('type') == 'stream' else 'board'}\nid: {msg['version']}\ndata: {json.dumps(msg)}\n\n".encode())
                 except queue.Empty:
                     self.wfile.write(b": keep-alive\n\n")
                 self.wfile.flush()

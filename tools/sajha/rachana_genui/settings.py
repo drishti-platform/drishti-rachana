@@ -49,7 +49,12 @@ class Settings:
     max_tables: int = 12
     max_rows: int = 50000            # rows per table pushed to a board
     max_inline_rows: int = 200       # rows an agent may write itself (labels, targets): never data from a tool (GD4)
-    max_attempts: int = 3            # check attempts per caller and Sutra name before stop
+    max_attempts: int = 3            # check attempts per caller and Sutra name before stop; also the sends of one streamed panel
+    #: Framed streaming (spec/1/STREAMING.md 7): a host may lower these, never raise them past the painter's (200 panels)
+    stream_head_chars: int = 32768
+    stream_panel_chars: int = 16384
+    stream_quiet_seconds: int = 30   # quiet this long: the stream ends with an error and done
+    stream_total_seconds: int = 300  # the whole stream
     max_boards: int = 500
     board_ttl_minutes: int = 1440
     search_limit: int = 10

@@ -1,0 +1,166 @@
+{
+  "name": "end_ui",
+  "implementation": "end_ui.EndUiTool",
+  "description": "Finish the screen: the panels you sent are compiled as one Sutra and the screen becomes the reader's board. Until then it is a draft.\nReturns {accepted, state, matched, replaced, published, board, version, url, summary, assembled, problems}: matched is true when nothing had to be sent again; replaced lists the panels the final compile redrew. A panel held to the end (RCH-5044) or a Sutra that does not compile whole (RCH-5046) is said in problems.\nExample: {\"board\": \"<board from begin_ui>\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "board"
+    ],
+    "properties": {
+      "board": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]{8,64}$"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "accepted"
+    ],
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "accepted": {
+        "type": "boolean"
+      },
+      "state": {
+        "enum": [
+          "new",
+          "open",
+          "done",
+          "failed"
+        ]
+      },
+      "streaming": {
+        "type": "boolean"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "severity",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "RCH-nnnn (the compiler, SPEC 6.2) or RGK-nnn (this kit)"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer to the node"
+            },
+            "range": {
+              "type": "object"
+            },
+            "expected": {
+              "type": "array",
+              "items": {}
+            },
+            "fix": {
+              "type": "object"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "held": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "panels waiting for a panel that has not arrived"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      },
+      "matched": {
+        "type": "boolean"
+      },
+      "replaced": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "published": {
+        "type": "boolean"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      },
+      "expires_minutes": {
+        "type": "integer"
+      },
+      "tables": {
+        "type": "object"
+      },
+      "fragments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "assembled": {
+        "type": "string"
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

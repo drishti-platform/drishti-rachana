@@ -102,6 +102,39 @@ or failed · `RGK-162` data tool not allowed · `RGK-163` no list of rows at `pa
 allowed · `RGK-166` too many tables · `RGK-167` mixed hand-overs. `board: <id>` publishes a new version of an existing board: its
 open pages repaint.
 
+## begin_ui, add_panel, end_ui (framed streaming; write a board)
+
+The screen is drawn while the agent writes it (spec/1/STREAMING.md). A stream is whole documents, never half of one: `begin_ui` sends the
+head, each `add_panel` one panel, `end_ui` ends it. The three tools are served by `rachana_genui.framed` over Core's `StreamAssembler`
+(`drishti_rachana.stream`, the bundle on V8; no streaming logic in the kit). Nothing changes in the Sutra, the fragments or the checks.
+
+```json
+{"head": {"rachana": "1.5", "sutra": "limits-board", "version": 1, "libraries": ["finance@1"], "data": {"limit_use": {"table": "limit_use"}}},
+ "plan": [{"id": "limits", "title": "Limits"}], "tables": {"limit_use": {"tool": "risk_limits", "path": "rows"}}}
+```
+`begin_ui` answers `{board, streaming, accepted, state, problems, url}`. The head is a Sutra **without `panels:`** (send `rachana` as text); it is
+frozen once it passes the check. `tables` are sources as for `publish_ui` (rows are fetched by the kit, never by the model). Then
+`add_panel {board, panel}` answers `{accepted, state, problems, held}`: a refused panel changes nothing, its problems name its `place`, `path`
+and `expected`, and sending it again with the same `id` replaces the one drawn (three refusals and it is given up; the stream goes on).
+`end_ui {board}` compiles the assembled Sutra whole once and answers `{matched, replaced, published, board, version, url, summary, assembled,
+problems}`; with the kit's own rules (RGK) passed it settles the board as a normal version.
+
+- **Session-scoped.** One stream is one assembler under its board's id and its caller; another caller is refused (`RGK-190`), and a second
+  stream on an open board is refused (`RGK-191`). The streams are held by `boards.STORE.streams`, beside the boards.
+- **Where the ops go.** The problems are the answer to the agent. The ops (`paint`, `skeleton`, `panel-add`/`panel-replace` with `datasets`,
+  `error` with `place`, `done`) go to the board's readers as events `stream` of `GET /b/<id>/events` (a reader who opens the page late gets the
+  ops so far, `catch-up: true`) and to the sinks a host adds with `framed.add_sink(fn(board_id, ops, step))`. The settled board then arrives as
+  the usual event `board`. The standalone page (`spa/`) shows the progress; painting each panel as it arrives is the host's painter
+  (Elements 3.7.0, as the GenUI sample does).
+- **Limits** (settings, never above the painter's): `max_panels` 60, `max_attempts` 3, `stream_head_chars` 32768, `stream_panel_chars`
+  16384, `max_sutra_bytes` 65536, `stream_quiet_seconds` 30, `stream_total_seconds` 300. A quiet agent ends the stream (`RCH-5043`: `error`
+  and `done`) by the kit's timer.
+- **Codes.** `RCH-5040` to `RCH-5046` are the assembler's (spec 6). The kit's: `RGK-190` no open stream (ended, expired or not yours), `RGK-191`
+  a stream is already open on the board, `RGK-192` the compiler on V8 has no streaming (a bundle older than drishti-rachana 1.6.0: use
+  `check_sutra` and `publish_ui`), `RGK-193` the assembled Sutra fails the kit's own rules.
+- Tables whose rows the page reads from a Data Protocol host (`{protocol, table}`) stream their panels without datasets; rows held by the kit
+  (a data tool or inline rows) travel with the panel.
+
 ## The board server
 
 `GET /b/<id>` (the page, strict CSP) · `/b/<id>/events` (SSE: `event: board`, data `{type, id, version, title, sutra, protocol,
