@@ -369,4 +369,175 @@ class StreamAssemblerTest {
         assertThat(b.accepted()).isFalse();
         assertThat(b.problems().get(1).get("message").toString()).contains("boom");
     }
+
+    // ---- the gate's fixes: the host's rules, the plan's answer, after the end, the equality, the painter's counts ------------------------
+
+    /** A compiler that draws what a frame says: {@code brings} the panel ids a frame stands for (a use: of a fragment), {@code reads} its datasets. */
+    @SuppressWarnings("unchecked")
+    private static StreamAssembler drawn(StreamLimits limits) {
+        return new StreamAssembler(text -> {
+            Map<String, Object> doc = (Map<String, Object>) new com.ash.rachana.parse.PositionalYamlReader().read(text).plain();
+            List<Object> panels = new ArrayList<>();
+            Map<String, Object> datasets = new LinkedHashMap<>();
+            for (Object o : (List<Object>) doc.getOrDefault("panels", List.of())) {
+                Map<String, Object> f = (Map<String, Object>) o;
+                List<?> ids = f.get("brings") instanceof List<?> b ? b : List.of(f.get("id"));
+                for (Object id : ids) {
+                    List<Object> parts = new ArrayList<>();
+                    int reads = f.get("reads") instanceof Number n ? n.intValue() : 0;
+                    for (int i = 0; i < reads; i++) {
+                        parts.add(Map.of("dataset", "d" + id + i));
+                        datasets.put("d" + id + i, Map.of("values", List.of()));
+                    }
+                    Map<String, Object> view = new LinkedHashMap<>();
+                    view.put("id", id);
+                    view.put("kind", "metric");
+                    view.put("data", Map.of("parts", parts));
+                    panels.add(view);
+                }
+            }
+            Map<String, Object> v = new LinkedHashMap<>();
+            v.put("panels", panels);
+            if (!datasets.isEmpty()) {
+                v.put("datasets", datasets);
+            }
+            return new StreamAssembler.Compiled(List.of(), v);
+        }, limits);
+    }
+
+    private static Map<String, Object> frame(String id, Object... more) {
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("id", id);
+        f.put("kind", "metric");
+        for (int i = 0; i + 1 < more.length; i += 2) {
+            f.put(String.valueOf(more[i]), more[i + 1]);
+        }
+        return f;
+    }
+
+    @Test
+    void aRefusedPlanIsNotAccepted() {
+        StreamStep sized = core().begin(yaml(HEAD), List.of(Map.of("id", "orders", "height", 300)), 0);
+        assertThat(sized.accepted()).isFalse();
+        assertThat(sized.state()).isEqualTo("open");
+        assertThat(codes(sized)).containsExactly(StreamAssembler.NOT_A_FRAME);
+        StreamLimits two = new StreamLimits(2, 32_768, 16_384, 65_536, 30_000, 300_000, 3);
+        StreamStep many = core(two).begin(yaml(HEAD), List.of(Map.of("id", "a"), Map.of("id", "b"), Map.of("id", "c")), 0);
+        assertThat(many.accepted()).isFalse();
+        assertThat(many.state()).isEqualTo("failed");
+        assertThat(codes(many)).containsExactly(StreamAssembler.LIMIT);
+    }
+
+    @Test
+    void textAfterTheEndIsSaidOnceAndTheStateNeverChanges() {
+        StreamAssembler a = core();
+        StreamStep s = a.feed(HEAD + "---\n" + TOTAL + "...\nid: late\n", 0);
+        assertThat(s.state()).isEqualTo("done");
+        assertThat(codes(s)).containsExactly(StreamAssembler.OUT_OF_ORDER);
+        StreamStep again = a.feed("kind: metric\n".repeat(20_000), 1);          // more than twice the whole size: still done, not failed
+        assertThat(again.accepted()).isFalse();
+        assertThat(again.problems()).isEmpty();
+        assertThat(again.state()).isEqualTo("done");
+        assertThat(a.finish(2).state()).isEqualTo("done");
+        assertThat(a.state()).isEqualTo("done");
+        StreamAssembler b = core();
+        b.feed(HEAD + "---\n" + TOTAL + "...\n", 0);
+        assertThat(b.feed("\n# a comment\n", 1).problems()).isEmpty();          // blank lines and comments are not text
+    }
+
+    @Test
+    void aHostsRulesRefuseAPanelBeforeItIsDrawnAndCountAsAnAttempt() {
+        StreamAssembler a = core(new StreamLimits(60, 32_768, 16_384, 65_536, 30_000, 300_000, 2));
+        a.begin(yaml(HEAD), null, 0);
+        List<Map<String, Object>> rule = List.of(Map.of("code", "RGK-135", "severity", "error", "message", "a hand-written link"));
+        StreamStep one = a.panel(yaml(TOTAL), rule, 1);
+        assertThat(one.accepted()).isFalse();
+        assertThat(one.ops()).isEmpty();
+        assertThat(one.problems().get(0)).containsEntry("code", "RGK-135").containsEntry("place", "total");
+        StreamStep warned = a.panel(yaml(ORDERS), List.of(Map.of("code", "RGK-999", "severity", "warning", "message", "a word")), 2);
+        assertThat(warned.accepted()).isTrue();                                   // a warning refuses nothing
+        StreamStep two = a.panel(yaml(TOTAL), rule, 3);
+        assertThat(codes(two)).containsExactly("RGK-135", StreamAssembler.LIMIT);
+        assertThat(opNames(two)).containsExactly("error");
+        assertThat(codes(a.panel(yaml(TOTAL), 4))).containsExactly(StreamAssembler.LIMIT);
+    }
+
+    @Test
+    void anEndTheHostsRulesRefuseEndsWithAnErrorThenDone() {
+        StreamAssembler a = core();
+        a.begin(yaml(HEAD), null, 0);
+        a.panel(yaml(TOTAL), 1);
+        StreamStep e = a.end(List.of(Map.of("code", "RGK-110", "severity", "error", "message", "an address")), 2);
+        assertThat(e.accepted()).isFalse();
+        assertThat(e.state()).isEqualTo("failed");
+        assertThat(opNames(e)).containsExactly("error", "done");
+        assertThat(codes(e)).containsExactly(StreamAssembler.END_MISMATCH, "RGK-110");
+        assertThat(e.matched()).isFalse();
+    }
+
+    @Test
+    void matchedIsTheEqualityAndADatasetThePainterKeepsIsSaid() {
+        StreamAssembler a = core();
+        a.begin(yaml(HEAD), null, 0);
+        StreamStep first = a.panel(yaml("id: orders\nkind: grid\nrows: $.orders\ncolumns: [ { label: Order, bind: \"@.id\" } ]\n"), 1);
+        assertThat(first.ops().get(0)).containsKey("datasets");
+        StreamStep second = a.panel(yaml("id: orders\nkind: grid\nrows: $.orders\ncolumns: [ { label: Order, bind: \"@.id\" }, { label: Qty, bind: \"@.qty\" } ]\n"), 2);
+        assertThat(second.ops().get(0)).doesNotContainKey("datasets");           // the painter keeps the rows of a name it has
+        StreamStep e = a.end(3);
+        assertThat(e.matched()).isFalse();
+        assertThat(e.matched()).isEqualTo(StreamAssembler.sameView(a.streamedView(), e.viewModel()));
+        assertThat(e.problems().get(0).get("message").toString()).contains("datasets orders");
+    }
+
+    @Test
+    void aFrameSentAgainMustBringTheSamePanels() {
+        StreamAssembler a = drawn(StreamLimits.DEFAULTS);
+        a.begin(Map.of("sutra", "x"), null, 0);
+        assertThat(a.panel(frame("u", "brings", List.of("u-a", "u-b")), 1).accepted()).isTrue();
+        StreamStep other = a.panel(frame("u", "brings", List.of("u-a", "u-c")), 2);
+        assertThat(other.accepted()).isFalse();
+        assertThat(codes(other)).containsExactly(StreamAssembler.NOT_A_FRAME);
+        assertThat(a.panel(frame("u", "brings", List.of("u-a", "u-b"), "title", "again"), 3).accepted()).isTrue();
+        StreamStep e = a.end(4);
+        assertThat(e.matched()).isTrue();
+    }
+
+    @Test
+    void thePanelLimitCountsThePanelsDrawnNotTheFrames() {
+        StreamAssembler a = drawn(new StreamLimits(3, 32_768, 16_384, 65_536, 30_000, 300_000, 3));
+        a.begin(Map.of("sutra", "x"), null, 0);
+        assertThat(a.panel(frame("u", "brings", List.of("u-a", "u-b")), 1).accepted()).isTrue();
+        StreamStep over = a.panel(frame("v", "brings", List.of("v-a", "v-b")), 2);
+        assertThat(over.state()).isEqualTo("failed");
+        assertThat(codes(over)).containsExactly(StreamAssembler.LIMIT);
+    }
+
+    @Test
+    void aPanelThatReadsMoreDatasetsThanThePainterTakesIsRefused() {
+        StreamAssembler a = drawn(StreamLimits.DEFAULTS);
+        a.begin(Map.of("sutra", "x"), null, 0);
+        StreamStep many = a.panel(frame("p", "reads", StreamLimits.PAINTER_DATASETS + 1), 1);
+        assertThat(many.accepted()).isFalse();
+        assertThat(many.ops()).isEmpty();
+        assertThat(codes(many)).containsExactly(StreamAssembler.LIMIT);
+        StreamStep fits = a.panel(frame("p", "reads", StreamLimits.PAINTER_DATASETS), 2);
+        assertThat(fits.accepted()).isTrue();
+        assertThat((Map<?, ?>) fits.ops().get(0).get("datasets")).hasSize(StreamLimits.PAINTER_DATASETS);
+    }
+
+    @Test
+    void aFragmentUsedOnceIsNamedByItsUseWhenItHasNoAs() {
+        StreamAssembler a = drawn(StreamLimits.DEFAULTS);
+        a.begin(Map.of("sutra", "x"), null, 0);
+        Map<String, Object> use = new LinkedHashMap<>(Map.of("use", "finance/limit-table@1", "brings", List.of("limits")));
+        StreamStep s = a.panel(use, 1);
+        assertThat(s.accepted()).isTrue();
+        assertThat(opNames(s)).containsExactly("panel-add");
+    }
+
+    @Test
+    void readFrameKeepsTheLevelAsWrittenAndRefusesWhatIsNotAMapping() {
+        assertThat(StreamAssembler.readFrame("rachana: 1.10\nsutra: s\n")).containsEntry("rachana", "1.10");
+        assertThat(StreamAssembler.readFrame("- a\n- b\n")).isNull();
+    }
 }

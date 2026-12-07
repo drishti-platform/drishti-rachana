@@ -85,3 +85,20 @@ def test_a_stream_that_is_not_open_is_an_error(engine):
     s.close()
     with pytest.raises(StreamError):
         s.panel(ORDERS)
+
+
+def test_a_hosts_rules_refuse_a_panel_and_the_end_and_a_closed_stream_is_freed(engine):
+    from drishti_rachana.stream import open_streams
+    before = open_streams(engine)
+    s = StreamAssembler(engine, clock=Clock())
+    assert open_streams(engine) == before + 1
+    s.begin(HEAD)
+    rule = [{"code": "RGK-135", "severity": "error", "message": "a hand-written link"}]
+    p = s.panel(TOTAL, host=rule)
+    assert p["accepted"] is False and p["ops"] == [] and p["problems"][0]["code"] == "RGK-135" and p["problems"][0]["place"] == "total"
+    assert s.panel(TOTAL)["accepted"] is True
+    e = s.end(host=[{"code": "RGK-110", "severity": "error", "message": "an address"}])
+    assert e["accepted"] is False and e["state"] == "failed" and names(e) == ["error", "done"]
+    assert [x["code"] for x in e["problems"]] == ["RCH-5046", "RGK-110"]
+    s.close()
+    assert open_streams(engine) == before

@@ -412,5 +412,116 @@ cases:
         /steps/2/ops/0/op: "panel-replace"
         /steps/2/ops/0/panel/data/columns: [{"field": "id"}, {"field": "qty"}]
         /steps/2/ops/0/panel/data/rowModel: "auto"
-        /steps/3/matched: true
+        /steps/3/matched: false
+        /steps/3/problems/0/code: "RCH-5046"
+        /steps/3/problems/0/severity: "warning"
+        /equal: false
+
+  - id: a-refused-plan-is-not-accepted
+    kind: stream
+    source: "STREAMING.md 2: a plan carries no sizes; the answer of begin is the plan's"
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: orders, height: 300 } ] }
+    expect:
+      at:
+        /steps/0/accepted: false
+        /steps/0/ops/0/op: "paint"
+        /steps/0/problems/0/code: "RCH-5045"
+        /state: "open"
+
+  - id: a-plan-over-the-limit-is-not-accepted
+    kind: stream
+    source: "STREAMING.md 7: places in a plan count as panels"
+    limits: { maxPanels: 2 }
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: a }, { id: b }, { id: c } ] }
+    expect:
+      at:
+        /steps/0/accepted: false
+        /steps/0/state: "failed"
+        /steps/0/problems/0/code: "RCH-5042"
+        /state: "failed"
+
+  - id: text-after-the-end-is-said-once
+    kind: stream
+    source: "STREAMING.md 2: anything after the end is RCH-5041; a finished stream stays finished"
+    frames:
+      - at: 0
+        feed: |
+          rachana: "1.5"
+          sutra: orders-screen
+          version: 1
+          ---
+          id: total
+          kind: metric
+          title: Orders
+          value: "1"
+          ...
+          id: late
+          kind: metric
+      - at: 1
+        feed: "value: \"2\"\n---\n"
+      - at: 2
+        finish: true
+    expect:
+      at:
+        /steps/0/state: "done"
+        /steps/0/accepted: false
+        /steps/0/problems/0/code: "RCH-5041"
+        /steps/1/accepted: false
+        /steps/1/problems: []
+        /steps/1/state: "done"
+        /state: "done"
         /equal: true
+
+  - id: a-host-rule-refuses-a-panel-before-it-is-drawn
+    kind: stream
+    source: "STREAMING.md 2: the host's own rules are the check's; a refused frame draws nothing and counts as an attempt"
+    limits: { attempts: 2 }
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 1
+        panel: { id: total, kind: metric, title: Orders, value: "count($.orders)" }
+        host: [ { code: RGK-135, severity: error, message: "a hand-written link" } ]
+      - at: 2
+        panel: { id: total, kind: metric, title: Orders, value: "count($.orders)" }
+        host: [ { code: RGK-135, severity: error, message: "a hand-written link" } ]
+      - at: 3
+        panel: { id: total, kind: metric, title: Orders, value: "count($.orders)" }
+      - at: 4
+        end: true
+    expect:
+      at:
+        /steps/1/accepted: false
+        /steps/1/ops: []
+        /steps/1/problems/0/code: "RGK-135"
+        /steps/1/problems/0/place: "total"
+        /steps/2/problems/1/code: "RCH-5042"
+        /steps/2/ops/0/op: "error"
+        /steps/3/accepted: false
+        /steps/3/problems/0/code: "RCH-5042"
+        /state: "done"
+
+  - id: a-host-rule-refuses-the-end
+    kind: stream
+    source: "STREAMING.md 5: an end the host's rules refuse ends as a Sutra that does not compile whole"
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 1
+        panel: { id: total, kind: metric, title: Orders, value: "count($.orders)" }
+      - at: 2
+        end: true
+        host: [ { code: RGK-110, severity: error, message: "a data source an agent may not write" } ]
+    expect:
+      at:
+        /steps/2/accepted: false
+        /steps/2/state: "failed"
+        /steps/2/ops/0/op: "error"
+        /steps/2/ops/1/op: "done"
+        /steps/2/problems/0/code: "RCH-5046"
+        /steps/2/problems/1/code: "RGK-110"
+        /state: "failed"

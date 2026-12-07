@@ -4161,9 +4161,11 @@
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamAssembler(com.ash.rachana.stream.StreamAssembler$Compiler,com.ash.rachana.stream.StreamLimits)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamLimits com.ash.rachana.stream.StreamAssembler.limits()
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.begin(java.util.Map<java.lang.String, java.lang.Object>,java.util.List<?>,long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.end(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.end(long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.feed(java.lang.String,long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.finish(long)
+[experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.panel(java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.panel(java.util.Map<java.lang.String, java.lang.Object>,long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.plan(java.util.List<?>,long)
 [experimental] com.ash.rachana.stream.StreamAssembler :: public com.ash.rachana.stream.StreamStep com.ash.rachana.stream.StreamAssembler.tick(long)
@@ -4179,6 +4181,7 @@
 [experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.NOT_A_FRAME
 [experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.OUT_OF_ORDER
 [experimental] com.ash.rachana.stream.StreamAssembler :: public static final java.lang.String com.ash.rachana.stream.StreamAssembler.TIMEOUT
+[experimental] com.ash.rachana.stream.StreamAssembler :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.stream.StreamAssembler.readFrame(java.lang.String)
 [experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public boolean com.ash.rachana.stream.StreamAssembler$Compiled.ok()
 [experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public com.ash.rachana.stream.StreamAssembler$Compiled(java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.rachana.stream.StreamAssembler$Compiled :: public final boolean com.ash.rachana.stream.StreamAssembler$Compiled.equals(java.lang.Object)
@@ -4203,6 +4206,7 @@
 [experimental] com.ash.rachana.stream.StreamLimits :: public long com.ash.rachana.stream.StreamLimits.quietMs()
 [experimental] com.ash.rachana.stream.StreamLimits :: public long com.ash.rachana.stream.StreamLimits.totalMs()
 [experimental] com.ash.rachana.stream.StreamLimits :: public static final com.ash.rachana.stream.StreamLimits com.ash.rachana.stream.StreamLimits.DEFAULTS
+[experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_DATASETS
 [experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_HEIGHT
 [experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_MESSAGE
 [experimental] com.ash.rachana.stream.StreamLimits :: public static final int com.ash.rachana.stream.StreamLimits.PAINTER_PANELS

@@ -92,7 +92,7 @@ class Rachana:
         return json.loads(self._ctx.call(f"rachana.{fn}", json.dumps(request, ensure_ascii=False), timeout_sec=self._timeout))
 
     def stream(self, op: str, request: dict[str, Any]) -> dict[str, Any]:
-        """One call of an open stream (spec/1/STREAMING.md): ``op`` is open, begin, plan, panel, end, tick, feed, finish, view or close.
+        """One call of an open stream (spec/1/STREAMING.md): ``op`` is open, begin, plan, panel, end, tick, feed, finish, view, close or count.
         See :class:`drishti_rachana.stream.StreamAssembler`, which wraps it."""
         return json.loads(self._ctx.call("rachana.stream", op, json.dumps(request, ensure_ascii=False), timeout_sec=self._timeout))
 

@@ -36,11 +36,14 @@ export class StreamAssembler {
   /** a plan on its own, right after the head. */
   plan(places) { return call(this.rt, 'plan', { id: this.id, plan: places, at: this.clock() }); }
 
-  /** add_panel: one panel, as it would stand under panels:. */
-  panel(panel) { return call(this.rt, 'panel', { id: this.id, panel, at: this.clock() }); }
+  /**
+   * add_panel: one panel, as it would stand under panels:. `host`: the problems a host's own rules found in the Sutra it would make; an error
+   * among them refuses the frame before it is compiled, counted as an attempt.
+   */
+  panel(panel, host) { return call(this.rt, 'panel', { id: this.id, panel, host: host && host.length ? host : undefined, at: this.clock() }); }
 
-  /** end_ui. */
-  end() { return call(this.rt, 'end', { id: this.id, at: this.clock() }); }
+  /** end_ui. `host`: the problems a host's own rules found in the assembled Sutra; an error among them ends the stream failed. */
+  end(host) { return call(this.rt, 'end', { id: this.id, host: host && host.length ? host : undefined, at: this.clock() }); }
 
   /** Time passes: ends the stream when it was quiet for too long or took too long. */
   tick() { return call(this.rt, 'tick', { id: this.id, at: this.clock() }); }

@@ -478,6 +478,13 @@ def reset_attempts() -> None:
         _attempts.clear()
 
 
+def offered_tables(tables: dict[str, Any]) -> dict:
+    """The tables a Sutra is offered ({name: {rows} or a Data Protocol source}), as kit_check takes them: every table by name, with the columns
+    of the rows fetched (a table the page reads itself has none here, so its columns are not checked). publish_ui and the framed tools."""
+    described = describe_tables({n: t for n, t in tables.items() if "rows" in t})
+    return {n: described.get(n, {"columns": []}) for n in tables}
+
+
 def describe_tables(tables: dict[str, Any]) -> dict:
     """Column schemas of fetched tables ({name: {rows}}), as check takes them: names and types only."""
     out = {}

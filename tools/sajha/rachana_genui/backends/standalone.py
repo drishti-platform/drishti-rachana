@@ -93,6 +93,16 @@ class StandaloneBackend:
     def check(self, arguments):
         return checker.check(arguments["sutra"], arguments.get("tables") or None)
 
+    # framed streaming (spec/1/STREAMING.md): the kit's own assembler session, beside its boards
+    def begin(self, arguments):
+        return boards.STORE.streams.begin(arguments)
+
+    def panel(self, arguments):
+        return boards.STORE.streams.panel(arguments)
+
+    def end(self, arguments):
+        return boards.STORE.streams.end(arguments)
+
     def publish(self, arguments):
         s = settings()
         sutra = arguments["sutra"]
@@ -105,8 +115,7 @@ class StandaloneBackend:
             return {"published": False, "error": {"code": e.code, "message": str(e), "table": e.table}}
         cat = catalogue.load(s.libraries)
         # the check again, now against the columns the tables really have (a tool's answer may differ from what was described)
-        described = checker.describe_tables({n: t for n, t in tables.items() if "rows" in t})
-        verdict = checker.check(sutra, described or None, cat, count=False)
+        verdict = checker.check(sutra, checker.offered_tables(tables) or None, cat, count=False)
         if not verdict["ok"]:
             return {"published": False, "error": {"code": "RGK-171", "message": "the Sutra does not fit the tables as fetched"},
                     "problems": verdict["problems"], "summary": verdict["summary"]}

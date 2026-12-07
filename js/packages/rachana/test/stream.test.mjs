@@ -97,3 +97,21 @@ test('a head with panels is not a head; a stream that was never opened is an err
   assert.equal(b.problems[0].code, 'RCH-5045');
   assert.match(JSON.parse(rt.stream('panel', JSON.stringify({ id: 999, panel: ORDERS }))).error.message, /no open stream/);
 });
+
+test('a host\'s rules refuse a panel before it is drawn, and a closed stream is freed', () => {
+  const count = () => JSON.parse(rt.stream('count', '{}')).open;
+  const before = count();
+  const s = stream();
+  assert.equal(count(), before + 1);
+  s.begin(HEAD);
+  const p = s.at(1).panel(TOTAL, [{ code: 'RGK-135', severity: 'error', message: 'a hand-written link' }]);
+  assert.equal(p.accepted, false);
+  assert.deepEqual(p.ops, []);
+  assert.equal(p.problems[0].place, 'total');
+  assert.equal(s.at(2).panel(TOTAL).accepted, true);
+  const e = s.at(3).end([{ code: 'RGK-110', severity: 'error', message: 'an address' }]);
+  assert.equal(e.state, 'failed');
+  assert.deepEqual(names(e), ['error', 'done']);
+  s.close();
+  assert.equal(count(), before);
+});

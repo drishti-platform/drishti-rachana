@@ -8,7 +8,7 @@ package com.ash.rachana.stream;
  * What one stream may do (spec/1/STREAMING.md, Limits). A host may lower any of them, never raise them past the painter's
  * ({@link #PAINTER_PANELS}), so a stream Rachana accepts is never refused by the painter.
  *
- * @param maxPanels panels (and places of a plan) per stream
+ * @param maxPanels panels drawn (each panel a {@code use:} frame brings counts) and places of a plan, per stream
  * @param headChars characters of the head frame, as written
  * @param panelChars characters of one panel frame, as written
  * @param totalChars characters of the whole assembled Sutra
@@ -26,6 +26,8 @@ public record StreamLimits(int maxPanels, int headChars, int panelChars, int tot
     public static final int PAINTER_TITLE = 200;
     /** The height of a place the painter accepts, in pixels. */
     public static final int PAINTER_HEIGHT = 4000;
+    /** The datasets one {@code panel-add} or {@code panel-replace} may bring (drishti-views-spec STREAM_LIMITS.maxDatasets): a panel that reads more is refused. */
+    public static final int PAINTER_DATASETS = 20;
 
     /** Rachana's limits: 60 panels, 32,768 / 16,384 / 65,536 characters, 30 s quiet, 5 min, 3 attempts. */
     public static final StreamLimits DEFAULTS = new StreamLimits(60, 32_768, 16_384, 65_536, 30_000L, 300_000L, 3);

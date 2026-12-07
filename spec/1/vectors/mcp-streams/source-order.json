@@ -1,4 +1,5 @@
 {
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md. A shared vector of live tables from SAJHA streaming tools (docs/DESIGN.md, live tables 10): a recorded transcript and the patches it must give.",
  "name": "source-order",
  "doc": "The order a composer picks a source for a live panel (owner decision 2026-12-05): a SAJHA streaming tool first, then a Data Protocol live table, then the snapshot. Stable inside one source.",
  "ranking": {

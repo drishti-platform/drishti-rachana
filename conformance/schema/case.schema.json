@@ -461,6 +461,8 @@
                          "properties": { "head": { "type": "object" }, "plan": { "type": "array" } } },
               "plan": { "type": "array" },
               "panel": { "type": "object" },
+              "host": { "type": "array", "items": { "type": "object", "required": ["code"] },
+                        "description": "with panel or end: the problems a host's own rules found in the Sutra the call would make; an error among them refuses it" },
               "end": { "const": true },
               "tick": { "const": true },
               "feed": { "type": "string" },

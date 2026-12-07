@@ -1,4 +1,5 @@
 {
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md. A shared vector of live tables from SAJHA streaming tools (docs/DESIGN.md, live tables 10): a recorded transcript and the patches it must give.",
  "name": "gap-retention-resync",
  "doc": "A gap (events aged out before they were read) makes a new epoch: the state view is read again and its difference is one patch; the events of the gap answer are dropped.",
  "config": {

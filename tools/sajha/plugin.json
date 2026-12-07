@@ -26,5 +26,5 @@
     "stream_tools",
     "max_stream_tables"
   ],
-  "notes": "The kit works from SAJHA 8.0.0. Live feeds (stream_tools, RACHANA_GENUI_STREAM_TOOLS) need SAJHA 8.22.0 or later with streams.enabled; without it a feed is simply not listed."
+  "notes": "The kit works from SAJHA 8.0.0. Live feeds (stream_tools, RACHANA_GENUI_STREAM_TOOLS) need SAJHA 8.22.0 or later with streams.enabled; without it a feed is simply not listed. Framed streaming (begin_ui, add_panel, end_ui) runs on the standalone backend; the drishti backend refuses it in words (RGK-194: check_sutra then publish_ui)."
 }

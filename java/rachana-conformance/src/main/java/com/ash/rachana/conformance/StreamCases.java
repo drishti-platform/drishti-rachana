@@ -27,9 +27,15 @@ public final class StreamCases {
 
     /** The assembler of a case's context ({@code given}, {@code profile}, {@code file}, {@code files}, {@code limits}). */
     public static StreamAssembler open(Map<String, Object> c) {
+        return new StreamAssembler(compiler(c), limits(Cases.obj(c.get("limits"))));
+    }
+
+    /** Core's compile over a case's context: the same parse and screen as a {@code sutra} case, so a stream compiles what the cases compile. */
+    static StreamAssembler.Compiler compiler(Map<String, Object> c) {
         Map<String, Object> base = new LinkedHashMap<>(c);
         base.remove("frames");
         base.remove("expect");
+        base.remove("split");
         var rachana = Cases.at(base);
         String[] last = new String[1];                                   // the text being compiled: the screen is built from the same text
         StreamAssembler.Compiler compiler = StreamCompilers.of(rachana, text -> {
@@ -42,13 +48,16 @@ public final class StreamCases {
             one.put("sutra", last[0]);
             return Cases.screen(one);
         });
-        return new StreamAssembler(compiler, limits(Cases.obj(c.get("limits"))));
+        return compiler;
     }
 
+    /** The limits of a case or a host: each word lowers Rachana's ({@link StreamLimits#DEFAULTS}), never raises it (STREAMING.md 7). */
     private static StreamLimits limits(Map<String, Object> o) {
         StreamLimits d = StreamLimits.DEFAULTS;
-        return new StreamLimits(num(o, "maxPanels", d.maxPanels()), num(o, "headChars", d.headChars()), num(o, "panelChars", d.panelChars()),
-                num(o, "totalChars", d.totalChars()), num(o, "quietMs", d.quietMs()), num(o, "totalMs", d.totalMs()), num(o, "attempts", d.attempts()));
+        return new StreamLimits(Math.min(num(o, "maxPanels", d.maxPanels()), d.maxPanels()), Math.min(num(o, "headChars", d.headChars()), d.headChars()),
+                Math.min(num(o, "panelChars", d.panelChars()), d.panelChars()), Math.min(num(o, "totalChars", d.totalChars()), d.totalChars()),
+                Math.min(num(o, "quietMs", d.quietMs()), d.quietMs()), Math.min(num(o, "totalMs", d.totalMs()), d.totalMs()),
+                Math.min(num(o, "attempts", d.attempts()), d.attempts()));
     }
 
     private static int num(Map<String, Object> o, String k, int fallback) {
@@ -67,8 +76,8 @@ public final class StreamCases {
         StreamStep s = switch (op) {
             case "begin" -> a.begin(Cases.obj(r.get("head")), r.get("plan") instanceof List<?> l ? l : null, at);
             case "plan" -> a.plan(Cases.items(r.get("plan")), at);
-            case "panel" -> a.panel(Cases.obj(r.get("panel")), at);
-            case "end" -> a.end(at);
+            case "panel" -> a.panel(Cases.obj(r.get("panel")), host(r), at);
+            case "end" -> a.end(host(r), at);
             case "tick" -> a.tick(at);
             case "feed" -> a.feed(Cases.text(r.get("text")), at);
             case "finish" -> a.finish(at);
@@ -77,8 +86,27 @@ public final class StreamCases {
         return s.toMap();
     }
 
-    /** FORMAT 5.16: the document of a {@code stream} case: {@code {steps, assembled, equal, streamed}}. */
+    /** The problems a host's own rules found ({@code host} of a panel or end call): a frame with an error among them is refused. */
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> host(Map<String, Object> r) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Object o : Cases.items(r.get("host"))) {
+            if (o instanceof Map<?, ?> m) {
+                out.add((Map<String, Object>) m);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * FORMAT 5.16: the document of a {@code stream} case: {@code {steps, assembled, equal, streamed}}; with {@code split: true} the case is a
+     * {@code sutra} case cut into frames by the runner's generated split run ({@link StreamSplits}).
+     */
     public static void run(Map<String, Object> c, StringBuilder sb) {
+        if (Boolean.TRUE.equals(c.get("split"))) {
+            StreamSplits.run(c, sb);
+            return;
+        }
         StreamAssembler a = open(c);
         List<Object> steps = new ArrayList<>();
         long at = 0;
@@ -101,6 +129,9 @@ public final class StreamCases {
                         input.put(k, v);
                     }
                 }
+            }
+            if (frame.containsKey("host")) {
+                input.put("host", frame.get("host"));
             }
             if (op == null) {
                 throw new IllegalArgumentException("a frame of a stream case has one of begin, plan, panel, end, tick, feed, finish");

@@ -1,4 +1,5 @@
 {
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md. A shared vector of live tables from SAJHA streaming tools (docs/DESIGN.md, live tables 10): a recorded transcript and the patches it must give.",
  "name": "snapshot-too-big",
  "doc": "A state view that does not fit one answer is never shown as whole: the table fails with words.",
  "config": {

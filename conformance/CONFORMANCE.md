@@ -450,10 +450,18 @@ Level 1.5 (spec/1/STREAMING.md). Framed streaming run as a sequence of calls on 
 `sutra`), `limits` (any of `maxPanels`, `headChars`, `panelChars`, `totalChars`, `quietMs`, `totalMs`, `attempts`, each lowering
 Rachana's default) and `frames`: one call each, with `at` (the time in milliseconds; kept from the frame before when left out) and one of
 `begin` (`{head, plan?}`: the head frame, a mapping without `panels`, and the plan), `plan`, `panel`, `end`, `tick` (time passes),
-`feed` (a piece of the text of the document carrier) and `finish` (the end of that text). The actual is `{steps, state, assembled,
+`feed` (a piece of the text of the document carrier) and `finish` (the end of that text); a `panel` or `end` frame may carry `host`, the
+problems a host's own rules found (an error among them refuses the call, STREAMING.md 2). The actual is `{steps, state, assembled,
 equal, streamed}`: per call a step `{accepted, state, ops, problems, held?, matched?, replaced?, assembled?, viewModel?}`
 (STREAMING.md 8), then the state after the last call, the assembled Sutra, whether the streamed view equals the whole compile
 (null before the end) and the streamed view. `expect.at` names parts of that document by JSON Pointer; there is no other field.
+
+**The generated split run.** The runner also sends every `sutra` case as a `stream` case with `split: true` and the case's own fields (id
+`<case id>~split`, verified): the runtime cuts the Sutra into frames, the head and one frame per panel, streams it six ways (tool calls without
+and with a plan; the document carrier whole, a line at a time, and in pieces of 1, 7 and 64 characters) and answers `{split: "equal", ways}`
+when each way ends `done` with the streamed view equal to the case's Sutra compiled whole and the documents give the tool calls' ops;
+`{split: "differs", why}` fails the case. `{split: "not-split", why}` (the whole does not compile, no panels, the head alone is refused, two
+frames share a name) passes and is counted in the summary (`split`). `--no-split` leaves the run out.
 
 ### 6. Matching expected problems
 

@@ -97,7 +97,7 @@ def test_the_settings_are_the_limits_of_the_assembler(kit):
     lim = framed._limits()
     assert lim["maxPanels"] == 7 and lim["attempts"] == 2 and lim["quietMs"] == 9000 and lim["headChars"] == 32768 and lim["panelChars"] == 16384
     kit.max_panels = 500
-    assert framed._limits()["maxPanels"] == 200                           # never past the painter's
+    assert framed._limits()["maxPanels"] == 500                           # the assembler lowers Rachana's by it, never passes them (real bundle)
 
 
 def test_a_quiet_agent_ends_the_stream_by_the_timer(stream_tools, fake_engine, kit):
@@ -120,6 +120,9 @@ def test_without_the_streaming_bundle_the_tool_says_what_to_do(stream_tools):
 
         def check(self, *a, **k):
             return {"problems": []}
+
+        def doc_lint(self, *a, **k):
+            return []
     checker._engine = Old()
     out = begin(stream_tools)
     assert out["streaming"] is False and out["error"]["code"] == "RGK-197" and "publish_ui" in out["error"]["message"]
@@ -130,11 +133,119 @@ def test_a_table_source_that_is_refused_is_said(stream_tools, fake_engine):
     assert out["error"]["code"] == "RGK-162"
 
 
-def test_the_assembled_sutra_must_pass_the_kits_rules(stream_tools, fake_engine):
+def test_a_panel_that_fails_the_kits_rules_is_refused_at_its_own_call(stream_tools, fake_engine):
     b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC})
-    stream_tools["add_panel"].execute({"board": b["board"], "panel": {**PANEL, "with": {"rows": {"from": "$.limit_use", "columns": {"name": "NOPE"}}}}})
+    out = stream_tools["add_panel"].execute({"board": b["board"], "panel": {**PANEL, "with": {"rows": {"from": "$.limit_use", "columns": {"name": "NOPE"}}}}})
+    assert not out["accepted"] and out["streaming"] and any(p["code"] == "RGK-112" for p in out["problems"])
+    assert [o["op"] for o in boards.STORE.get(b["board"]).ops] == ["paint"]            # nothing of the refused panel was sent
+
+
+def _ops(board):
+    return [o["op"] for o in boards.STORE.get(board).ops]
+
+
+@pytest.mark.parametrize("change, code", [
+    ({"data": {"limit_use": {"table": "limit_use"}, "ext": {"url": "https://example.com/rows.json"}}}, "RGK-110"),
+    ({"data": {"limit_use": {"table": "limit_use"}, "other": {"table": "secret_table"}}}, "RGK-111"),
+])
+def test_a_head_that_fails_the_kits_rules_opens_nothing(stream_tools, fake_engine, change, code):
+    sink = []
+    framed.add_sink(lambda b, ops, step: sink.append(ops))
+    try:
+        out = stream_tools["begin_ui"].execute({"head": {**HEAD, **change}, "tables": SRC})
+    finally:
+        framed._sinks.clear()
+    assert out["streaming"] is False and out["accepted"] is False and out["error"]["code"] == "RGK-198"
+    assert code in {p["code"] for p in out["problems"]}
+    assert sink == [] and boards.STORE.streams.open == {} and fake_engine.streams == {} and boards.STORE.boards == {}
+
+
+def test_a_library_that_is_installed_but_not_allowed_is_refused_at_begin(stream_tools, fake_engine, kit):
+    kit.allowed_libraries = ["core"]
+    out = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC})
+    assert out["streaming"] is False and any(p["code"] == "RGK-120" for p in out["problems"]) and fake_engine.streams == {}
+
+
+def test_a_hand_written_link_is_refused_at_add_panel_and_never_painted(stream_tools, fake_engine):
+    b = begin(stream_tools)
+    sink = []
+    framed.add_sink(lambda bid, ops, step: sink.append(ops))
+    try:
+        out = stream_tools["add_panel"].execute({"board": b["board"], "panel": {"id": "who", "kind": "kv", "columns": [
+            {"label": "Trade", "bind": "$.limit_use", "link": {"kind": "trade", "id": "T-1"}}]}})
+    finally:
+        framed._sinks.clear()
+    assert not out["accepted"] and out["streaming"] and "RGK-135" in {p["code"] for p in out["problems"]}
+    assert sink == [] and _ops(b["board"]) == ["paint", "skeleton"]
+
+
+def test_an_end_that_fails_the_kits_rules_says_error_then_done_and_is_not_accepted(stream_tools, fake_engine, monkeypatch):
+    b = begin(stream_tools)
+    stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})
+    real = framed._rules
+    monkeypatch.setattr(framed, "_rules", lambda text, tables: ([framed._problem("RGK-103", "too many panels")], {}) if "limit-table" in text
+                        else real(text, tables))
     e = stream_tools["end_ui"].execute({"board": b["board"]})
-    assert e["published"] is False and e["error"]["code"] == "RGK-198" and any(p["code"] == "RGK-112" for p in e["problems"])
+    assert e["accepted"] is False and e["state"] == "failed" and e["published"] is False and e["error"]["code"] == "RGK-198"
+    assert [p["code"] for p in e["problems"]][:2] == ["RCH-5046", "RGK-103"] and _ops(b["board"])[-2:] == ["error", "done"]
+
+
+def test_a_finished_stream_is_closed_in_the_bundle(stream_tools, fake_engine):
+    a, b = begin(stream_tools), begin(stream_tools)
+    assert fake_engine.stream("count", {})["open"] == 2
+    stream_tools["add_panel"].execute({"board": a["board"], "panel": PANEL})
+    stream_tools["end_ui"].execute({"board": a["board"]})
+    assert fake_engine.stream("count", {})["open"] == 1                   # done: freed at once, with the rows it was given
+    st = boards.STORE.streams.open[b["board"]]
+    st.assembler._clock = lambda: time.time() * 1000 + 60_000                # quiet for longer than its limit: the reap ends it
+    boards.STORE.streams.reap()
+    assert fake_engine.stream("count", {})["open"] == 0 and boards.STORE.streams.open == {}
+    with pytest.raises(Exception):
+        st.assembler.view()                                                # the bundle no longer has it
+
+
+def test_a_stream_that_cannot_begin_is_closed(stream_tools, fake_engine, monkeypatch):
+    real = fake_engine.stream
+
+    def no_begin(op, r):
+        if op == "begin":
+            raise RuntimeError("rachana.stream begin is not a function")
+        return real(op, r)
+    monkeypatch.setattr(fake_engine, "stream", no_begin)
+    out = begin(stream_tools)
+    assert out["error"]["code"] == "RGK-197" and fake_engine.streams == {}
+
+
+def test_the_timer_stops_under_the_lock_and_a_new_begin_starts_it_again(stream_tools, fake_engine):
+    streams = boards.STORE.streams
+    b = begin(stream_tools)
+    assert streams._timer is not None
+    stream_tools["end_ui"].execute({"board": b["board"]})
+    assert streams._beat() is False and streams._timer is None           # no stream open: the timer forgets itself
+    begin(stream_tools)
+    assert streams._timer is not None and streams._timer[0].is_alive()
+
+
+def test_two_begins_on_one_board_cannot_both_open(stream_tools, fake_engine, monkeypatch):
+    b = begin(stream_tools)
+    stream_tools["end_ui"].execute({"board": b["board"]})
+    real, inner = boards.STORE.open_stream, []
+
+    def opening(*a, **k):                                                  # a second begin arrives while the first is opening the board
+        inner.append(begin(stream_tools, board=b["board"]))
+        return real(*a, **k)
+    monkeypatch.setattr(boards.STORE, "open_stream", opening)
+    first = begin(stream_tools, board=b["board"])
+    assert first["streaming"] and inner[0]["error"]["code"] == "RGK-196"
+
+
+def test_the_drishti_backend_refuses_the_stream_tools_in_words(stream_tools, fake_engine, kit):
+    kit.backend = "drishti"
+    out = begin(stream_tools)
+    assert out["streaming"] is False and out["error"]["code"] == "RGK-194" and "publish_ui" in out["error"]["message"]
+    assert stream_tools["add_panel"].execute({"board": "x" * 12, "panel": PANEL})["problems"][0]["code"] == "RGK-194"
+    assert stream_tools["end_ui"].execute({"board": "x" * 12})["problems"][0]["code"] == "RGK-194"
+    assert fake_engine.streams == {}
 
 
 def test_the_audit_names_the_steps_never_the_rows(stream_tools, fake_engine, kit):

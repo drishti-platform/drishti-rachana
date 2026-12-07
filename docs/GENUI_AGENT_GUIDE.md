@@ -49,7 +49,7 @@ one document per panel.
 | Step | Tool call (the main way) | What to send |
 |---|---|---|
 | 1 | `begin_ui {head, plan?}` | the head: a whole Sutra **without `panels:`** (`rachana`, `sutra`, `version`, `data`, `controls`, `strip`...). Send `rachana` as text (`"1.5"`). The plan is `[{id, title?, kind?}]`: the panels that are coming, in order, so the reader sees their places at once; it carries no sizes |
-| 2 | `add_panel {panel}` | one panel exactly as it would stand under `panels:` (or one `use:` of a fragment, with `as:`) |
+| 2 | `add_panel {panel}` | one panel exactly as it would stand under `panels:` (or one `use:` of a fragment; with `as:` when the fragment is used twice) |
 | 3 | `end_ui {}` | nothing. The kit compiles the whole Sutra once and tells you whether what was drawn is what was meant |
 
 Rules that keep a stream clean:
@@ -59,13 +59,18 @@ Rules that keep a stream clean:
 - **Each `add_panel` answers its own problems.** A refused panel changes nothing: read the first problem (it has `place`, `path` and
   `expected`), mend that panel and send it again with the same `id`. Three refusals of one panel and it is given up; the stream goes on without
   it, so say so to the person at the end.
-- **A panel sent again replaces the one drawn**, in its place: use it to improve a panel, not to add a second.
+- **A panel sent again replaces the one drawn**, in its place: use it to improve a panel, not to add a second. A `use:` sent again brings the
+  same panels it drew (no panel is ever taken away); new panels go under a new `as:`. A replaced panel keeps the rows the reader was first
+  given for its data; the end says so (`matched: false`) and the settled board shows the whole.
+- **The host's rules come first.** Hand-written links, addresses, tables that were not offered and libraries that are not allowed are refused
+  at the call that brings them (the head at `begin_ui`, a panel at `add_panel`), before anything is drawn.
 - **Panel order does not matter for panels that read each other.** A panel that waits for or reads another (`waits:`, `@list.pick.id`) is held
   until that panel has arrived and is then drawn; one whose partner never arrives is said at the end (`RCH-5044`).
 - **Keep to the limits** (60 panels, 16 KB a panel, 32 KB a head, 64 KB in all, 30 s between calls, 5 min in all). Over the panels, the size or
   the time, the stream ends with what was drawn kept; send nothing more.
 - **End it.** `end_ui` is what makes the screen the reader's: until then it is a draft. The answer says `matched` (nothing had to be sent
   again) or lists the panels the final compile sent again; both are fine, a failed end is not (`RCH-5046`: the panels do not make one Sutra).
+  Nothing is read after the end: text that follows it is said once (`RCH-5041`) and the stream stays ended.
 
 A host that owns the model's text (no tool calls) takes the same frames as YAML documents separated by `---` and ended by `...`: the agent writes
 the head, `---`, the optional `plan:`, `---`, then each panel with a `---` between them. Nothing is read until the next `---` has arrived, so

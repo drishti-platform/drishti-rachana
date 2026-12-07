@@ -1,4 +1,5 @@
 {
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md. A shared vector of live tables from SAJHA streaming tools (docs/DESIGN.md, live tables 10): a recorded transcript and the patches it must give.",
  "name": "open-read-tombstone-duplicate",
  "doc": "A snapshot from the state view; one read gives one patch: updates are whole rows (a missing field is null), a tombstone removes its key, a second copy of an event is dropped.",
  "config": {

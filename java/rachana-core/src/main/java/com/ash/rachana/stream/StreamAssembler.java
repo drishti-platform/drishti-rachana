@@ -115,6 +115,7 @@ public final class StreamAssembler {
     private final StringBuilder buffer = new StringBuilder();
     private final List<String> docLines = new ArrayList<>();
     private int fed;
+    private boolean afterEndSaid;
 
     /** An assembler with Rachana's limits ({@link StreamLimits#DEFAULTS}). */
     public StreamAssembler(Compiler compiler) {
@@ -184,9 +185,7 @@ public final class StreamAssembler {
             StreamStep p = planOps(plan);
             ops.addAll(p.ops());
             problems.addAll(p.problems());
-            if ("failed".equals(p.state())) {
-                return new StreamStep(true, state, ops, problems, null, null, null, null, null);
-            }
+            return new StreamStep(p.accepted(), state, ops, problems, null, null, null, null, null);      // the plan's own answer: a refused plan is not taken
         }
         return new StreamStep(true, state, ops, problems, null, null, null, null, null);
     }
@@ -253,10 +252,19 @@ public final class StreamAssembler {
      * that the agent sends it again (up to the limit of attempts). A panel that names a panel not yet sent is held until that one arrives.
      */
     public StreamStep panel(Map<String, Object> frame, long nowMs) {
-        return panel(frame, nowMs, -1);
+        return panel(frame, nowMs, -1, List.of());
     }
 
-    private StreamStep panel(Map<String, Object> frame, long now, int chars) {
+    /**
+     * {@code add_panel} with the problems a host's own rules found in the Sutra this frame would make (the head, the panels drawn and this one):
+     * a frame with an error among them is refused before it is compiled, as a refusal of the check is (counted in the attempts, nothing drawn).
+     * For a host whose rules cannot run inside the {@link Compiler} it gives (the GenUI kit's, run beside the bundle).
+     */
+    public StreamStep panel(Map<String, Object> frame, List<Map<String, Object>> hostProblems, long nowMs) {
+        return panel(frame, nowMs, -1, hostProblems == null ? List.of() : hostProblems);
+    }
+
+    private StreamStep panel(Map<String, Object> frame, long now, int chars, List<Map<String, Object>> host) {
         StreamStep t = expired(now);
         if (t != null) {
             return t;
@@ -267,7 +275,7 @@ public final class StreamAssembler {
         lastAt = now;
         String key = keyOf(frame);
         if (key == null) {
-            return new StreamStep(false, state, List.of(), List.of(problem(NOT_A_FRAME, "a panel frame is a mapping with an id and a kind (or a use: with as:), as it would "
+            return new StreamStep(false, state, List.of(), List.of(problem(NOT_A_FRAME, "a panel frame is a mapping with an id and a kind (or a use:, with as: when it has one), as it would "
                     + "stand under panels:", null)), held(), null, null, null, null);
         }
         if (givenUp.contains(key)) {
@@ -289,6 +297,9 @@ public final class StreamAssembler {
         if (total > limits.totalChars()) {
             return failed(LIMIT, "The screen was too large.", List.of(problem(LIMIT, "the Sutra would pass " + limits.totalChars() + " characters", key)));
         }
+        if (!errors(host).isEmpty()) {
+            return refuse(key, placed(host, key));
+        }
         Slot old = slots.get(key);
         List<Map<String, Object>> trial = accepted(key, frame);
         Compiled c = compiler.compile(assemble(trial));
@@ -303,6 +314,21 @@ public final class StreamAssembler {
                 return new StreamStep(true, state, List.of(), List.of(), held(), null, null, null, null);
             }
             return refuse(key, placed(c.problems(), key));
+        }
+        Slot probe = old == null ? new Slot(key) : old;
+        List<String> ids = idsOf(probe, c.view());
+        if (old != null && !old.held && !old.sent.isEmpty() && !ids.equals(old.ids)) {
+            return refuse(key, List.of(problem(NOT_A_FRAME, "frame '" + key + "' drew panels " + old.ids + " and now brings " + ids + "; no op takes a panel away, so a "
+                    + "frame sent again brings the same panels: send the new ones under a new as:", key)));
+        }
+        if (drawn(probe) + ids.size() > limits.maxPanels()) {
+            return failed(LIMIT, "The screen had too many panels.", List.of(problem(LIMIT, "the screen would draw " + (drawn(probe) + ids.size()) + " panels, over the limit of "
+                    + limits.maxPanels(), key)));
+        }
+        int read = datasetNames(ids, c.view()).size();
+        if (read > StreamLimits.PAINTER_DATASETS) {
+            return refuse(key, List.of(problem(LIMIT, "panel '" + key + "' reads " + read + " datasets; the painter takes at most " + StreamLimits.PAINTER_DATASETS
+                    + " with one panel: read fewer data entries", key)));
         }
         refusals.remove(key);
         Slot s = old == null ? new Slot(key) : old;
@@ -329,7 +355,12 @@ public final class StreamAssembler {
                     continue;
                 }
                 Compiled c = compiler.compile(assemble(accepted(null, null, s)));
-                if (c.ok()) {
+                if (c.ok() && drawn(s) + idsOf(s, c.view()).size() > limits.maxPanels()) {
+                    slots.remove(s.key);
+                    ops.add(error("Panel '" + s.key + "' could not be drawn.", s.key));
+                    problems.add(problem(LIMIT, "panel '" + s.key + "' would pass the limit of " + limits.maxPanels() + " panels", s.key));
+                    progress = true;
+                } else if (c.ok()) {
                     s.held = false;
                     s.waiting = null;
                     claim(s, c.view());
@@ -351,6 +382,14 @@ public final class StreamAssembler {
      * law: after {@code done}, the streamed view ({@link #streamedView}) equals the whole compile's ({@code viewModel} of the answer).
      */
     public StreamStep end(long nowMs) {
+        return end(List.of(), nowMs);
+    }
+
+    /**
+     * {@code end_ui} with the problems a host's own rules found in the assembled Sutra ({@link #assembled}, as it stands before the end): with an
+     * error among them the stream ends as a Sutra that does not compile whole does ({@code RCH-5046}, then {@code error} and {@code done}).
+     */
+    public StreamStep end(List<Map<String, Object>> hostProblems, long nowMs) {
         StreamStep t = expired(nowMs);
         if (t != null) {
             return t;
@@ -359,12 +398,20 @@ public final class StreamAssembler {
             return outOfOrder("new".equals(state) ? "the end before the head" : "an end after the end of the stream", nowMs);
         }
         lastAt = nowMs;
-        return finishUp();
+        return finishUp(hostProblems == null ? List.of() : hostProblems);
     }
 
-    private StreamStep finishUp() {
+    private StreamStep finishUp(List<Map<String, Object>> host) {
         List<Map<String, Object>> ops = new ArrayList<>();
         List<Map<String, Object>> problems = new ArrayList<>();
+        if (!errors(host).isEmpty()) {
+            slots.values().removeIf(s -> s.held);
+            ops.add(error("The screen could not be put together.", null));
+            ops.add(StreamStep.obj("op", "done"));
+            problems.addAll(prefixed(END_MISMATCH, "the assembled Sutra is refused by the host's own rules: mend the panels named and send them again in a new stream", host));
+            state = "failed";
+            return new StreamStep(false, state, ops, problems, null, false, List.of(), assemble(accepted(null, null)), null);
+        }
         for (Slot s : new ArrayList<>(slots.values())) {
             if (s.held) {
                 slots.remove(s.key);
@@ -391,11 +438,14 @@ public final class StreamAssembler {
             painted = whole.view();
         }
         ops.add(StreamStep.obj("op", "done"));
-        boolean matched = replaced.isEmpty() && headSame;
+        boolean matched = replaced.isEmpty() && headSame && sameView(streamedView(), whole.view());
         if (!matched) {
+            List<String> kept = keptDatasets(whole.view());
+            boolean equal = sameView(streamedView(), whole.view());
             problems.add(StreamStep.obj("code", END_MISMATCH, "severity", "warning", "message", "the assembled Sutra compiled whole differs from the view streamed"
-                    + (replaced.isEmpty() ? "" : " in " + String.join(", ", replaced)) + (headSame ? "" : " and in the screen's own members")
-                    + ": what differed was sent again, and the streamed view now equals the whole"));
+                    + (replaced.isEmpty() ? "" : " in " + String.join(", ", replaced)) + (headSame ? "" : (replaced.isEmpty() ? "" : " and") + " in the screen's own members")
+                    + (kept.isEmpty() ? "" : " in datasets " + String.join(", ", kept)) + (equal ? ": what differed was sent again, and the streamed view now equals the whole"
+                    : ": the painter keeps the rows of a dataset it was given first, so the streamed view is not the whole: paint the whole view again")));
         }
         state = "done";
         finalView = whole.view();
@@ -434,6 +484,9 @@ public final class StreamAssembler {
      * The answer carries every frame the piece completed.
      */
     public StreamStep feed(String chunk, long nowMs) {
+        if (isOver()) {
+            return afterEnd(chunk, nowMs);
+        }
         List<StreamStep> steps = new ArrayList<>();
         fed += chunk.length();
         if (fed > limits.totalChars() * 2) {
@@ -450,11 +503,24 @@ public final class StreamAssembler {
             }
             line(line, nowMs, steps);
         }
+        if (isOver() && buffer.length() > 0) {                      // the rest of the piece came after the end
+            String rest = buffer.toString();
+            buffer.setLength(0);
+            StreamStep after = afterEnd(rest, nowMs);
+            if (!after.problems().isEmpty()) {
+                steps.add(after);
+            }
+        }
         return steps.isEmpty() ? tickStep(nowMs) : StreamStep.merge(steps);
     }
 
     /** The end of the text of the document carrier: the last document is taken, then the stream ends ({@link #end}). */
     public StreamStep finish(long nowMs) {
+        if (isOver()) {
+            String rest = buffer.toString();
+            buffer.setLength(0);
+            return afterEnd(rest, nowMs);
+        }
         List<StreamStep> steps = new ArrayList<>();
         if (buffer.length() > 0 && !isOver()) {
             String rest = buffer.toString();
@@ -468,6 +534,28 @@ public final class StreamAssembler {
             steps.add(end(nowMs));
         }
         return steps.isEmpty() ? tickStep(nowMs) : StreamStep.merge(steps);
+    }
+
+    /** Text that arrives after the end: {@code RCH-5041} the first time it is more than blank lines and comments, then a quiet refusal; the state stays. */
+    private StreamStep afterEnd(String text, long now) {
+        if (blank(text)) {
+            return tickStep(now);
+        }
+        if (afterEndSaid) {
+            return new StreamStep(false, state, List.of(), List.of(), held(), null, null, null, null);
+        }
+        afterEndSaid = true;
+        return outOfOrder("text after the end of the stream is not read", now);
+    }
+
+    private static boolean blank(String text) {
+        for (String l : text.split("\n", -1)) {
+            String t = l.trim();
+            if (!t.isEmpty() && !t.startsWith("#")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private StreamStep tickStep(long now) {
@@ -490,7 +578,6 @@ public final class StreamAssembler {
             if (!isOver()) {
                 steps.add(end(now));
             }
-            buffer.setLength(0);
         } else {
             docLines.add(line);
         }
@@ -499,14 +586,7 @@ public final class StreamAssembler {
     private void flush(long now, List<StreamStep> steps) {
         String text = String.join("\n", docLines);
         docLines.clear();
-        boolean blank = true;
-        for (String l : text.split("\n", -1)) {
-            String t = l.trim();
-            if (!t.isEmpty() && !t.startsWith("#")) {
-                blank = false;
-            }
-        }
-        if (!blank) {
+        if (!blank(text)) {
             steps.add(frameText(text, now));
         }
     }
@@ -542,7 +622,7 @@ public final class StreamAssembler {
             return plan(plan, now);
         }
         if (frame.containsKey("kind") || frame.containsKey("use")) {
-            return panel(frame, now, text.length());
+            return panel(frame, now, text.length(), List.of());
         }
         return notAFrame("the frame is none of the four shapes: a head has sutra:, a plan has only plan:, a panel has kind: (or use:)", now);
     }
@@ -552,6 +632,20 @@ public final class StreamAssembler {
             lastAt = now;
         }
         return new StreamStep(false, state, List.of(), List.of(problem(NOT_A_FRAME, why, null)), held(), null, null, null, null);
+    }
+
+    /**
+     * A frame as this assembler reads one: the YAML mapping of {@code text}, with the language level kept as text as written; null when the text
+     * is not a plain YAML mapping. For a host that cuts a whole Sutra into frames (the generated split run of the conformance suite).
+     */
+    public static Map<String, Object> readFrame(String text) {
+        try {
+            List<PositionalYamlReader.Issue> issues = new ArrayList<>();
+            PNode root = new PositionalYamlReader().read(text, issues);
+            return issues.isEmpty() && root.isMap() ? asMap(root, text) : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** The mapping of a parsed frame; the language level stays text as written ({@code 1.10} is not {@code 1.1}). */
@@ -644,6 +738,53 @@ public final class StreamAssembler {
 
     /** The ids of the panels the frame {@code s} stands for in {@code view}: the ids no other drawn frame has. */
     private void claim(Slot s, Map<String, Object> view) {
+        s.ids = idsOf(s, view);
+    }
+
+    /** The panels drawn by the frames other than {@code s}: what the painter counts. */
+    private int drawn(Slot s) {
+        int n = 0;
+        for (Slot o : slots.values()) {
+            n += o != s && !o.held ? o.ids.size() : 0;
+        }
+        return n;
+    }
+
+    /** The dataset names the panels {@code ids} of {@code view} read, whether given before or not. */
+    private static Set<String> datasetNames(List<String> ids, Map<String, Object> view) {
+        Set<String> names = new LinkedHashSet<>();
+        Map<String, Map<String, Object>> byId = panelsById(view);
+        Map<?, ?> all = view.get("datasets") instanceof Map<?, ?> m ? m : Map.of();
+        for (String id : ids) {
+            if (byId.get(id) != null) {
+                if (all.containsKey(id)) {
+                    names.add(id);
+                }
+                names(byId.get(id), names);
+            }
+        }
+        names.retainAll(all.keySet());
+        return names;
+    }
+
+    /** The datasets the whole view has differently from the ones the painter was given (it keeps the first rows of a name). */
+    private List<String> keptDatasets(Map<String, Object> whole) {
+        List<String> out = new ArrayList<>();
+        if (whole.get("datasets") instanceof Map<?, ?> all) {
+            sentDatasets.forEach((n, json) -> {
+                if (all.get(n) != null && !Json.write(all.get(n)).equals(json)) {
+                    out.add(n);
+                }
+            });
+        }
+        return out;
+    }
+
+    private static List<Map<String, Object>> errors(List<Map<String, Object>> problems) {
+        return problems.stream().filter(p -> !"warning".equals(p.get("severity")) && !"info".equals(p.get("severity"))).toList();
+    }
+
+    private List<String> idsOf(Slot s, Map<String, Object> view) {
         Set<String> others = new LinkedHashSet<>();
         for (Slot o : slots.values()) {
             if (o != s && !o.held) {
@@ -659,7 +800,7 @@ public final class StreamAssembler {
         if (ids.isEmpty()) {
             ids.add(s.key);
         }
-        s.ids = ids;
+        return ids;
     }
 
     /**
@@ -676,11 +817,11 @@ public final class StreamAssembler {
             }
             String json = Json.write(p);
             String before = s.sent.get(id);
-            if (json.equals(before)) {
+            Map<String, Object> ds = datasetsOf(p, view);
+            if (json.equals(before) && ds.isEmpty()) {
                 continue;
             }
             Map<String, Object> op = StreamStep.obj("op", before == null ? "panel-add" : "panel-replace", "panel", p);
-            Map<String, Object> ds = datasetsOf(p, view);
             if (!ds.isEmpty()) {
                 op.put("datasets", ds);
             }
@@ -694,20 +835,26 @@ public final class StreamAssembler {
         return again;
     }
 
-    /** The datasets a panel reads that the painter has not been given (or was given differently). */
+    /**
+     * The datasets a panel reads that the painter has not been given. A name is given once: the painter keeps the rows of a name it has
+     * (drishti-views-spec), so a dataset the whole compile has differently is not sent again but said at the end ({@code RCH-5046}).
+     */
     private Map<String, Object> datasetsOf(Map<String, Object> panel, Map<String, Object> view) {
         Map<String, Object> out = new LinkedHashMap<>();
         if (!(view.get("datasets") instanceof Map<?, ?> all)) {
             return out;
         }
         Set<String> names = new LinkedHashSet<>();
+        if (panel.get("id") instanceof String id) {                 // Core names a panel's dataset after the panel when it names none (a failed panel keeps it)
+            names.add(id);
+        }
         names(panel, names);
         for (String n : names) {
             if (all.get(n) instanceof Map<?, ?> d) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> ds = (Map<String, Object>) d;
                 String json = Json.write(ds);
-                if (!json.equals(sentDatasets.get(n))) {
+                if (!sentDatasets.containsKey(n)) {
                     sentDatasets.put(n, json);
                     sentDatasetMaps.put(n, ds);
                     out.put(n, ds);
@@ -876,12 +1023,22 @@ public final class StreamAssembler {
         return sb.toString();
     }
 
+    /**
+     * The name of a panel frame: its {@code id}; for a {@code use:}, its {@code as:}, else the reference it uses (a fragment used once needs no
+     * {@code as:}, which would rename its panels; one used twice has one, as the check asks). Null when the frame is not a panel.
+     */
     private static String keyOf(Map<String, Object> frame) {
         if (frame == null) {
             return null;
         }
-        Object k = frame.containsKey("use") ? frame.get("as") : frame.get("id");
-        return k instanceof String s && !s.isEmpty() && (frame.containsKey("kind") || frame.containsKey("use")) && WORD.matcher(s).matches() ? s : null;
+        if (frame.containsKey("use")) {
+            Object as = frame.get("as");
+            if (as != null) {
+                return as instanceof String s && WORD.matcher(s).matches() ? s : null;
+            }
+            return frame.get("use") instanceof String u && !u.isBlank() && u.length() <= 200 ? u : null;
+        }
+        return frame.get("id") instanceof String s && frame.containsKey("kind") && WORD.matcher(s).matches() ? s : null;
     }
 
     private static String cut(String s, int max) {

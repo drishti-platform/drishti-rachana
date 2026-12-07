@@ -18,9 +18,9 @@ import java.util.Map;
  * <ul>
  *   <li>{@code open}: {@code {given?, files?, limits?, profile?}} → {@code {id}}</li>
  *   <li>{@code begin}: {@code {id, head, plan?, at?}}; {@code plan}: {@code {id, plan, at?}}; {@code panel}: {@code {id, panel, at?}};
- *       {@code end}, {@code tick}, {@code finish}: {@code {id, at?}}; {@code feed}: {@code {id, text, at?}} → the step ({@code StreamStep#toMap})</li>
+ *       ({@code host?}: the problems of a host's own rules, {@code panel} and {@code end}); {@code end}, {@code tick}, {@code finish}: {@code {id, at?}}; {@code feed}: {@code {id, text, at?}} → the step ({@code StreamStep#toMap})</li>
  *   <li>{@code view}: {@code {id}} → {@code {state, assembled, streamed, viewModel}}</li>
- *   <li>{@code close}: {@code {id}} → {@code {}}</li>
+ *   <li>{@code close}: {@code {id}} → {@code {}}; {@code count}: {@code {}} → {@code {open}}, the streams not closed yet (a host's leak check)</li>
  * </ul>
  * {@code at} is the time in milliseconds the caller gives; left out, the clock of the runtime.
  */
@@ -45,6 +45,7 @@ final class Streams {
                     OPEN.remove(id(r));
                     yield "{}";
                 }
+                case "count" -> "{\"open\":" + OPEN.size() + "}";
                 case "view" -> {
                     StreamAssembler a = get(r);
                     Map<String, Object> doc = new LinkedHashMap<>();

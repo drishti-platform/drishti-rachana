@@ -3,7 +3,8 @@
 """A test double of the V8 engine's ``stream(op, request)`` (the call ``drishti_rachana.stream.StreamAssembler`` makes) and of ``check``.
 It follows spec/1/STREAMING.md for what the KIT depends on (the order of frames, the ops, the problems, the limits, the end) and nothing
 more: the real meaning is Core's, run by the bundle, and ``test_stream_real.py`` runs the same calls on it when it is built. A panel
-with ``bad: true`` is refused (RCH-5045-like problem with a place); a head with ``bad: true`` is refused (RCH-5040)."""
+with ``bad: true`` is refused (RCH-5045-like problem with a place); a head with ``bad: true`` is refused (RCH-5040); the problems of the
+host's own rules (``host``) refuse a panel or the end as the bundle does."""
 from __future__ import annotations
 
 import json
@@ -39,6 +40,8 @@ class FakeEngine:
         if op == "close":
             self.streams.pop(r["id"], None)
             return {}
+        if op == "count":
+            return {"open": len(self.streams)}
         s = self.streams[r["id"]]
         at = int(r.get("at") or 0)
         if op == "view":
@@ -69,9 +72,11 @@ class FakeEngine:
         if op == "panel":
             p = r["panel"]
             pid = str(p.get("id") or "")
-            if p.get("bad") or not (p.get("kind") or p.get("use")):
+            host = [x for x in r.get("host") or [] if x.get("severity", "error") == "error"]
+            if host or p.get("bad") or not (p.get("kind") or p.get("use")):
                 s["tries"][pid] = s["tries"].get(pid, 0) + 1
-                step["problems"].append({**self._p("RCH-3001", f"panel '{pid}' is not a panel"), "place": pid, "path": "/panels/0"})
+                step["problems"].extend([{**x, "place": pid} for x in host]
+                                        or [{**self._p("RCH-3001", f"panel '{pid}' is not a panel"), "place": pid, "path": "/panels/0"}])
                 if s["tries"][pid] >= lim.get("attempts", 3):
                     step["problems"].append(self._p("RCH-5042", f"panel '{pid}' was refused 3 times: given up"))
                     step["ops"].append({"op": "error", "message": f"Panel {pid} could not be drawn", "place": pid})
@@ -89,8 +94,13 @@ class FakeEngine:
             step.update(accepted=True)
             return step
         if op == "end":
+            if any(x.get("severity", "error") == "error" for x in r.get("host") or []):
+                self._fail(s, step, "RCH-5046", "the assembled Sutra is refused by the host's own rules")
+                step["problems"].extend(r["host"])
+                step["assembled"] = self._assembled(s)
+                return step
             s["state"] = "done"
-            step.update(accepted=True, state="done", ops=[{"op": "done"}], matched=True, replaced=[])
+            step.update(accepted=True, state="done", ops=[{"op": "done"}], matched=True, replaced=[], assembled=self._assembled(s))
             return step
         raise ValueError(op)
 

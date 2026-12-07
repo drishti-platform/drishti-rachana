@@ -34,3 +34,28 @@ def test_the_whole_stream_on_the_real_compiler(stream_tools):
     e = stream_tools["end_ui"].execute({"board": b["board"]})
     assert e["state"] == "done" and e["matched"] is True and e["published"]
     assert [o["op"] for o in boards.STORE.get(b["board"]).message().get("ops", [])] == []        # settled: a board now, not a stream
+
+
+def test_a_finished_stream_is_freed_in_the_bundle(stream_tools):
+    from drishti_rachana.stream import open_streams
+    eng = checker.engine()
+    before = open_streams(eng)
+    b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC})
+    assert open_streams(eng) == before + 1
+    stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})
+    stream_tools["end_ui"].execute({"board": b["board"]})
+    assert open_streams(eng) == before                                     # the assembler and the rows it held are gone
+
+
+def test_a_hand_written_link_is_refused_before_the_bundle_draws_it(stream_tools):
+    b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC, "plan": [{"id": "limits"}]})
+    out = stream_tools["add_panel"].execute({"board": b["board"], "panel": {"id": "who", "kind": "kv", "columns": [
+        {"label": "Trade", "bind": "$.limit_use", "link": {"kind": "trade", "id": "T-1"}}]}})
+    assert not out["accepted"] and "RGK-135" in {p["code"] for p in out["problems"]} and out["problems"][0]["place"] == "who"
+    assert [o["op"] for o in boards.STORE.get(b["board"]).ops] == ["paint", "skeleton"]
+
+
+def test_the_panel_limit_never_passes_rachanas_whatever_the_setting(stream_tools, kit):
+    kit.max_panels = 500
+    b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC, "plan": [{"id": f"p{i}"} for i in range(61)]})
+    assert b["accepted"] is False and b["state"] == "failed" and "RCH-5042" in {p["code"] for p in b["problems"]}

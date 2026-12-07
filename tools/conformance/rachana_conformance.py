@@ -289,6 +289,18 @@ def compare(kind, expect, actual, tolerance, why):
 
 # ---- running -------------------------------------------------------------------------------------------------------------
 
+SPLIT = "~split"
+
+
+def split_case(c):
+    """FORMAT 5.16, the generated split run: a `sutra` case cut into frames (the head, one frame per panel) and streamed in several ways
+    (tool calls with and without a plan, the document carrier whole and cut at different points); each must end with the view of the Sutra
+    compiled whole. A stream case with `split: true`, answered by the runtime's own assembler; verified, since the law is the spec's."""
+    d = {k: v for k, v in c.items() if k not in ("expect", "kind")}
+    d.update(kind="stream", split=True, verified=True, expect={"split": "equal"})
+    return d
+
+
 def wanted(cid, only):
     return not only or any(fnmatch.fnmatchcase(cid, g.replace("**", "*")) for g in only)
 
@@ -309,6 +321,8 @@ def run(a) -> int:
             cid = f"{suite}#{c['id']}"
             if wanted(cid, only) and (not kinds or c["kind"] in kinds):
                 todo.append((p, suite, doc, merged(doc, c), cid))
+            if c["kind"] == "sutra" and not a.no_split and wanted(cid + SPLIT, only) and (not kinds or "stream" in kinds):
+                todo.append((p, suite, doc, split_case(merged(doc, c)), cid + SPLIT))
     proc = subprocess.Popen(shlex.split(a.cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=sys.stderr, text=True, encoding="utf-8")
     proc.stdin.write(json.dumps({"rachana-conformance": 1, "profiles": a.profiles.split(",")} | ({"language": a.language} if a.language else {})) + "\n")
     proc.stdin.flush()
@@ -345,6 +359,7 @@ def run(a) -> int:
     proc.wait()
     results, failures, counts, recorded = [], [], {"pass": 0, "fail": 0, "error": 0, "unsupported": 0}, {}
     unverified_failing = verified_failing = 0
+    split_counts, not_split = {}, {}
     for (p, suite, doc, c, cid), ok in zip(todo, sent):
         actual, status = None, "unsupported"
         why = []
@@ -355,6 +370,11 @@ def run(a) -> int:
             else:
                 actual = r["actual"]
                 exp = c.get("expect") or {}
+                if c.get("split"):                         # the generated split run: equal, or a case that cannot be streamed as it stands
+                    split_counts[actual.get("split", "?") if isinstance(actual, dict) else "?"] = split_counts.get(actual.get("split", "?") if isinstance(actual, dict) else "?", 0) + 1
+                    if isinstance(actual, dict) and actual.get("split") == "not-split":
+                        not_split[actual.get("why", "")] = not_split.get(actual.get("why", ""), 0) + 1
+                    exp = {} if isinstance(actual, dict) and actual.get("split") == "not-split" else exp
                 status = "pass" if compare(c["kind"], exp, actual, (c.get("expect") or {}).get("tolerance") or c.get("tolerance"), why) else "fail"
                 if a.record and not c["verified"]:
                     recorded.setdefault(p, {})[c["id"]] = {k: actual[k] for k in (exp or actual) if k in actual and k != "tolerance"}
@@ -372,12 +392,16 @@ def run(a) -> int:
     out.write_text("".join(r + "\n" for r in results), encoding="utf-8", newline="\n")
     summ = Path(a.summary or out.with_suffix("").with_suffix(".summary.json"))
     summ.write_text(json.dumps({"runtime": runtime, "runtimeVersion": hello.get("runtimeVersion"), "language": a.language or hello.get("language"), "profiles": a.profiles.split(","),
-                                "cases": len(todo), **counts, "unverifiedFailing": unverified_failing, "failures": failures, "millis": int((time.time() - t0) * 1000)},
+                                "cases": len(todo), **counts, "unverifiedFailing": unverified_failing, "split": {**split_counts, "notSplitWhy": not_split},
+                                "failures": failures, "millis": int((time.time() - t0) * 1000)},
                                indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if a.record:
         for p, per in recorded.items():
             n = rewrite_expects(p, per)
             print(f"recorded {n} expect line(s) in {p.relative_to(ROOT)}", file=sys.stderr)
+    if split_counts:
+        print(f"{runtime}: generated split run: {', '.join(f'{k} {v}' for k, v in sorted(split_counts.items()))}"
+              + (f" (not split: {'; '.join(f'{w}: {n}' for w, n in sorted(not_split.items()))})" if not_split else ""))
     print(f"{runtime}: {len(todo)} cases: pass {counts['pass']}, fail {counts['fail']}, error {counts['error']}, unsupported {counts['unsupported']} "
           f"(unverified failing {unverified_failing}, verified failing {verified_failing})")
     return 1 if verified_failing else 3 if unverified_failing else 0
@@ -426,6 +450,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only")
     ap.add_argument("--kinds")
     ap.add_argument("--record", action="store_true")
+    ap.add_argument("--no-split", action="store_true", help="leave out the generated split run (every sutra case streamed in frames, FORMAT 5.16)")
     ap.add_argument("--cmd", help="the runtime program (RUNNER 5)")
     ap.add_argument("--classpath-file", help="a file holding the class path of Drishti's reference jars: runs tools/reference-bridge/RefBridge.java")
     ap.add_argument("--jvm", action="store_true", help="run Rachana's own JVM runtime (java/rachana-conformance, built by ./mvnw package)")

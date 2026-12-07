@@ -1,4 +1,5 @@
 {
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md. A shared vector of live tables from SAJHA streaming tools (docs/DESIGN.md, live tables 10): a recorded transcript and the patches it must give.",
  "name": "appending-table",
  "doc": "A stream with no key is an appending table: the snapshot is the last N events; each read adds rows; nothing is removed or merged.",
  "config": {
