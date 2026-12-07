@@ -39,6 +39,38 @@ overlay (`RGK-110` to `RGK-134`). Fragments compute no risk number and no price:
 libraries the host allows and tables the caller may read. Never invent a fragment name, a parameter or a key: if it is not in the
 catalogue it does not exist.
 
+## 4a. Streaming a screen panel by panel
+
+A screen can be drawn while the agent writes it: the reader sees the head and each panel as soon as it is whole, instead of waiting for the
+last one. Streaming changes nothing in the Sutra and nothing in the loop above: the same fragments, the same checks, the same limits. The
+rule ([spec/1/STREAMING.md](../spec/1/STREAMING.md)): **send whole documents, never half of one**. A stream is a head, a plan if you like, and
+one document per panel.
+
+| Step | Tool call (the main way) | What to send |
+|---|---|---|
+| 1 | `begin_ui {head, plan?}` | the head: a whole Sutra **without `panels:`** (`rachana`, `sutra`, `version`, `data`, `controls`, `strip`...). Send `rachana` as text (`"1.5"`). The plan is `[{id, title?, kind?}]`: the panels that are coming, in order, so the reader sees their places at once; it carries no sizes |
+| 2 | `add_panel {panel}` | one panel exactly as it would stand under `panels:` (or one `use:` of a fragment, with `as:`) |
+| 3 | `end_ui {}` | nothing. The kit compiles the whole Sutra once and tells you whether what was drawn is what was meant |
+
+Rules that keep a stream clean:
+
+- **The head is frozen** once it passes the check: tables, state, controls and the title are decided in step 1. A panel cannot add a table or
+  a control later. A head that fails the check ends the stream: mend it and begin again.
+- **Each `add_panel` answers its own problems.** A refused panel changes nothing: read the first problem (it has `place`, `path` and
+  `expected`), mend that panel and send it again with the same `id`. Three refusals of one panel and it is given up; the stream goes on without
+  it, so say so to the person at the end.
+- **A panel sent again replaces the one drawn**, in its place: use it to improve a panel, not to add a second.
+- **Panel order does not matter for panels that read each other.** A panel that waits for or reads another (`waits:`, `@list.pick.id`) is held
+  until that panel has arrived and is then drawn; one whose partner never arrives is said at the end (`RCH-5044`).
+- **Keep to the limits** (60 panels, 16 KB a panel, 32 KB a head, 64 KB in all, 30 s between calls, 5 min in all). Over the panels, the size or
+  the time, the stream ends with what was drawn kept; send nothing more.
+- **End it.** `end_ui` is what makes the screen the reader's: until then it is a draft. The answer says `matched` (nothing had to be sent
+  again) or lists the panels the final compile sent again; both are fine, a failed end is not (`RCH-5046`: the panels do not make one Sutra).
+
+A host that owns the model's text (no tool calls) takes the same frames as YAML documents separated by `---` and ended by `...`: the agent writes
+the head, `---`, the optional `plan:`, `---`, then each panel with a `---` between them. Nothing is read until the next `---` has arrived, so
+a half-written panel is never drawn. Tool calls and documents give the same screen.
+
 ## 5. Hand-over to the kit and the tool pack
 
 The kit builds its catalogue in memory from the libraries (`rachana_genui/catalogue.py`, `RACHANA_LIBS`), so the tools and
@@ -46,3 +78,8 @@ The kit builds its catalogue in memory from the libraries (`rachana_genui/catalo
 that only reads resources, a prompt builder) reads the JSON file from a checkout or from the published docs; Drishti's Rachana tool pack
 (the sajhamcpserver plugin) serves the same document as its catalogue resource and calls the live tools for the caller's data.
 Regenerate with `python3 tools/docs/fragment_catalogue.py --write`; `python3 tools/docs/fragment_catalogue.py` (no flag) fails when a file is stale and runs in the tests.
+
+**Streaming in the hand-over.** The tool pack serves `begin_ui`, `add_panel` and `end_ui` over the library API of framed streaming
+(`com.ash.rachana.stream.StreamAssembler` in Java; `StreamAssembler` of `drishti-rachana` in JavaScript; `drishti_rachana.stream.StreamAssembler`
+in Python): `begin(head, plan)`, `panel(panel)`, `end()` and `tick()`. Each answer is a step: its `problems` go back to the agent, its `ops` to
+the painter's stream, and the pack calls `tick()` from its timer so that a quiet agent ends the stream (spec/1/STREAMING.md 8).

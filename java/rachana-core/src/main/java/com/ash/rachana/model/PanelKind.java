@@ -64,7 +64,7 @@ public enum PanelKind {
      * of the rows. {@code dataset} names it (panels naming one dataset share it), {@code rowKey} the fields that identify a row,
      * {@code group} and {@code sort} the grouping and order, {@code limit} the most rows sent (10,000; at most 50,000).
      */
-    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars")),
+    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars", "row-model")),
     /**
      * Language 1.1: a hierarchy of the rows ({@code node} names a row's node, {@code parent} its parent or {@code path} its path); a
      * column's {@code fmt} formats its measure, and (level 1.2) {@code fmt} the measures whose column names none.
@@ -134,7 +134,7 @@ public enum PanelKind {
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
-            GRID, java.util.Map.of("bars", "1.2"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
+            GRID, Ordered.map("bars", "1.2", "row-model", "1.5"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */

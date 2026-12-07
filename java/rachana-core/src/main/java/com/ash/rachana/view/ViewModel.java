@@ -174,6 +174,9 @@ public record ViewModel(
         if (datasets != null && datasets.values().stream().anyMatch(d -> d != null && (d.feed() != null || d.live() != null && d.live().uses16()))) {
             contract = raised(contract, 6);                                  // contract 1.6: a live table's paint rate, tail, flash and the feed's state (language 1.5)
         }
+        if (Contract16.uses(panels) || Contract16.usesOverlays(overlays)) {
+            contract = raised(contract, 6);                                  // contract 1.6: a grid's row model (language 1.5, SPEC 2.13.3)
+        }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
         }

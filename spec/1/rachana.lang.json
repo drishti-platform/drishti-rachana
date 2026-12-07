@@ -406,6 +406,41 @@
     "raisedBy" : [ "design.ops.Move", "design.ops.OpApplier", "design.ops.OpException", "design.ops.SutraDoc" ],
     "since" : "1.0"
   }, {
+    "code" : "RCH-5040",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5041",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5042",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5043",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5044",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5045",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
+    "code" : "RCH-5046",
+    "profile" : "core",
+    "raisedBy" : [ "stream.StreamAssembler" ],
+    "since" : "1.5"
+  }, {
     "code" : "RCH-9127",
     "profile" : "core",
     "raisedBy" : [ "el.CheckedMode", "el.check.Checker", "el.check.Problem" ],
@@ -3367,6 +3402,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "row-model",
+      "profile" : "core",
+      "since" : "1.5"
+    }, {
       "name" : "section",
       "profile" : "core",
       "since" : "1.0"
@@ -3659,7 +3698,7 @@
     "since" : "1.0"
   }, {
     "name" : "grid",
-    "optional" : [ "bars", "dataset", "empty", "group", "limit", "rowKey", "search", "sort" ],
+    "optional" : [ "bars", "dataset", "empty", "group", "limit", "row-model", "rowKey", "search", "sort" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.1"
@@ -4271,6 +4310,11 @@
     "name" : "row-actions",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "grid" ],
+    "name" : "row-model",
+    "profile" : "core",
+    "since" : "1.5"
   }, {
     "kinds" : [ "board", "chart", "grid", "live", "sequence", "spans", "thread", "tree" ],
     "name" : "rowKey",

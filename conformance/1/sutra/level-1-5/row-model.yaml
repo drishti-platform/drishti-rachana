@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-5/row-model
+since: "1.5"
+profile: core
+verified: false
+description: "A grid's row model (SPEC 2.13.3, LEVEL-1.5; ViewModel contract 1.6): the panel key row-model, one of columnar, client or auto, reaches the grid's data as rowModel and stamps the view contract 1.6. Written only when the Sutra wrote it: without the key the view is the contract 1.1 view, byte for byte. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: client-reaches-the-grid
+    kind: sutra
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      data:
+        trades: { rows: [ { id: T-1, qty: 5 }, { id: T-2, qty: 7 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: client, columns: [ { label: Trade, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "trades", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "trades", "columns": [{"field": "id"}, {"field": "qty"}], "search": true, "rowModel": "client"}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"trades": {"fields": [{"name": "id", "type": "string", "label": "Trade"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["T-1", 5], ["T-2", 7]]}}}}
+
+  - id: columnar-is-written-when-written
+    kind: sutra
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      data:
+        trades: { rows: [ { id: T-1, qty: 5 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: columnar, columns: [ { label: Trade, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "trades", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "trades", "columns": [{"field": "id"}], "search": true, "rowModel": "columnar"}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"trades": {"fields": [{"name": "id", "type": "string", "label": "Trade"}], "values": [["T-1"]]}}}}
+
+  - id: auto-reaches-the-grid
+    kind: sutra
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      data:
+        trades: { rows: [ { id: T-1, qty: 5 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: auto, columns: [ { label: Trade, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "trades", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "trades", "columns": [{"field": "id"}], "search": true, "rowModel": "auto"}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"trades": {"fields": [{"name": "id", "type": "string", "label": "Trade"}], "values": [["T-1"]]}}}}
+
+  - id: without-the-key-the-view-is-the-one-of-contract-1-1
+    kind: sutra
+    source: "SPEC 2.13.3: a Sutra without the key gives the same view as before, byte for byte"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      data:
+        trades: { rows: [ { id: T-1, qty: 5 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, columns: [ { label: Trade, bind: "@.id" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "trades", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "trades", "columns": [{"field": "id"}], "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"trades": {"fields": [{"name": "id", "type": "string", "label": "Trade"}], "values": [["T-1"]]}}}}
+
+  - id: a-grid-in-a-group-carries-it-too
+    kind: sutra
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      data:
+        trades: { rows: [ { id: T-1, qty: 5 } ] }
+      panels:
+        - { id: box, kind: group, panels: [ { id: trades, kind: grid, rows: $.trades, row-model: client, columns: [ { label: Trade, bind: "@.id" } ] } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "box", "kind": "group", "area": "main", "inferred": false, "data": {"layout": "stack", "groups": [{"panels": [{"id": "trades", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "trades", "columns": [{"field": "id"}], "search": true, "rowModel": "client"}, "empty": false}]}], "more": 0}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"trades": {"fields": [{"name": "id", "type": "string", "label": "Trade"}], "values": [["T-1"]]}}}}

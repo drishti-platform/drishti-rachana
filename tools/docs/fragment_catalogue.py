@@ -149,6 +149,7 @@ def constraints(keys, frags):
         "A recipe (kind recipe) takes no tables of its own: fill its `slots` with `slots: { <slot>: [ { use: ... } ] }`, at most `max` panels per slot; a slot left out is not drawn.",
         "No fragment computes a risk number: every figure arrives as data. Do not ask a fragment to price or to model.",
         "Panel keys and kinds outside `kinds` and `sections` of this catalogue are refused (RCH-2008 when the Sutra declares a lower language level than the key's `since`).",
+        "A grid holds its rows by column unless told otherwise: write `row-model` (`columnar`, `client`, `auto`; grid panels only, language 1.5) only to leave that default, for example `client` for a few rows that are mostly unique. Rows held by the server and a live table's window are the data entry's to say, never a panel's.",
     ]
 
 

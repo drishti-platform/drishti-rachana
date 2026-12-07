@@ -39,7 +39,7 @@ public final class ViewModelSchema {
             "ProseColumn.align", List.of("left", "center", "right"), "Image.fit", List.of("contain", "cover", "none"), "RouteRef.target", List.of("same", "new"),
             "PageView.chrome", List.of("full", "bare", "embed", "print"), "OverlayView.kind", List.of("dialog", "drawer"),
             "OverlayView.size", List.of("s", "m", "l"), "OverlayView.side", List.of("right", "left"), "FormAnswer.outcome", List.of("sent", "refused", "cancelled"),
-            "FormProblem.severity", List.of("error", "warn"), "FeedState.state", ViewModel.FeedState.STATES, "LiveRef.flash", List.of("changes"),
+            "FormProblem.severity", List.of("error", "warn"), "FeedState.state", ViewModel.FeedState.STATES, "LiveRef.flash", List.of("changes"), "Grid.rowModel", com.ash.rachana.model.PanelOptions.ROW_MODELS,
             "Alert.is", List.of("not-found", "denied", "unavailable", "needs-data", "needs-args", "not-yet", "soon", "error", "info"));
 
     /** Components written as a tone ({@link #TONES}); a Series' tone is the author's own word and stays free text. */

@@ -174,6 +174,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `role` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `root` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `row-actions` | 1.0 | list of object | — | — | Actions on each row (SPEC 2.11.10): read once per row (@), when per row; no bulk, no menu |
+| `row-model` | 1.5 | string | columnar, client, auto | columnar | How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live: |
 | `rowKey` | 1.0 | any | — | — | option of grid panels |
 | `rows` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `search` | 1.0 | boolean | — | — | false hides the table's filter |
@@ -254,7 +255,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |
-| `grid` | 1.1 | `rows` | `bars`, `dataset`, `empty`, `group`, `limit`, `rowKey`, `search`, `sort` |
+| `grid` | 1.1 | `rows` | `bars`, `dataset`, `empty`, `group`, `limit`, `row-model`, `rowKey`, `search`, `sort` |
 | `group` | 1.4 | `panels` | `each`, `empty`, `groupTitle`, `layout`, `limit` |
 | `hbar` | 1.0 | `rows` | `fmt`, `label`, `shape`, `tone`, `value` |
 | `histogram` | 1.0 | `rows` | `bins`, `fmt`, `markers`, `unit`, `value` |

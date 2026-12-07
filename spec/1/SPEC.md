@@ -9,7 +9,8 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 |---|---|
 | this text | meaning: document model, evaluation, functions, errors, versions; then the translation rules (Sutra + data to ViewModel) and the ViewModel contract |
 | [LEVEL-1.4.md](LEVEL-1.4.md) | sections 2.11 and 2.12 of this text: language level 1.4 and what a generated Sutra may write |
-| [LEVEL-1.5.md](LEVEL-1.5.md) | section 2.13 of this text: language level 1.5, how a live entry is shown |
+| [LEVEL-1.5.md](LEVEL-1.5.md) | section 2.13 of this text: language level 1.5, how a live entry is shown and how a grid holds its rows |
+| [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
 | [formats.yaml](formats.yaml) | the Core format names and how each prints (2.6) |
@@ -161,7 +162,7 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 
 | Kind | Requires | Accepts |
 |---|---|---|
-| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty` |
+| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
 | `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit` |
 
@@ -647,10 +648,10 @@ Sutra position and the offset inside the expression (section 7). Field names are
 The syntax is [rachana-el.ebnf](rachana-el.ebnf). This section gives the meaning.
 
 
-### 2.13 Level 1.5: how a live entry is shown [since 1.5]
+### 2.13 Level 1.5: how a live entry is shown and how a grid holds its rows [since 1.5]
 
 The text of level 1.5 is in [LEVEL-1.5.md](LEVEL-1.5.md), normative as this text: 2.13.1 `live:` as a mapping (`every`, `flash`, `tail`,
-`stale-after`) and 2.13.2 the state of the feed. A Sutra still names a live table and nothing else: no tool, topic, address or argument.
+`stale-after`), 2.13.2 the state of the feed and 2.13.3 a grid's `row-model`. A Sutra still names a live table and nothing else: no tool, topic, address or argument.
 
 ### 4.1 Principles
 
@@ -2117,20 +2118,21 @@ whole without it), `args` (their values are already applied), every `icon`, `mor
 
 Appended to 1.5 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry
 `x-since: "1.6"`). It carries what language level 1.5 adds (SPEC 2.13). `contract` is `"1.6"` only when a dataset's `live` has `everyMs`, `tail`
-or `flash`, or a dataset has `feed`; otherwise as for 1.5. A document of a Sutra below level 1.5 never has any of them.
+or `flash`, a dataset has `feed`, or a grid has `rowModel`; otherwise as for 1.5. A document of a Sutra below level 1.5 never has any of them.
 
 | Addition | Where | What |
 |---|---|---|
 | `LiveRef.everyMs` | after `edit` | the least time between paints of the entry's changes, in milliseconds (SPEC 2.13.1 `every`); absent: one animation frame |
 | `LiveRef.tail` | after `everyMs` | for an appending table, the rows kept (`tail`); absent: the table's `append.window` |
 | `LiveRef.flash` | after `tail` | `"changes"`: a changed cell flashes once, never under reduced motion (`flash: changes`); absent: no flash |
+| `Grid.rowModel` | after `emptyLabel` | `"columnar"`, `"client"` or `"auto"`: how the grid holds its rows (SPEC 2.13.3 `row-model`); written only when the Sutra wrote the key; absent: the painter's default (columnar) |
 | `Dataset.feed`, `FeedState` | after `rdp` | `{state, since?, reason?}`: the state of the feed behind a live table as first painted (SPEC 2.13.2); `state` is `live`, `waiting`, `stale` or `off`; set by the host, never by a Sutra; kept current by the stream's `status` messages (PROTOCOL 8.7) |
 
 `stale-after` is not in the view: the host acts on it (it is in the data plan), and the stream says the outcome with a `status`
 message.
 
 A build for a painter that speaks 1.5 (`Request.forPainter("1.5")`) **cuts** what 1.6 adds and refuses nothing: every addition only shows
-(a paint rate, a flash, a chip), so a painter that does not know it paints the table as contract 1.2 did.
+(a paint rate, a flash, a chip, how rows are held), so a painter that does not know it paints the table as contract 1.2 did.
 
 ### Differences found (for N3)
 

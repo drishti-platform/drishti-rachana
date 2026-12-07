@@ -522,6 +522,12 @@ public final class RachanaSchema {
         if (com.ash.rachana.model.FlowOptions.is(k) && com.ash.rachana.model.FlowOptions.schema(o) != null) {     // language 1.3
             return com.ash.rachana.model.FlowOptions.schema(o);
         }
+        if (k == PanelKind.GRID && o.equals(com.ash.rachana.model.PanelOptions.ROW_MODEL)) {                       // language 1.5, SPEC 2.13.3
+            return Ordered.map("type", "string", "enum", com.ash.rachana.model.PanelOptions.ROW_MODELS,
+                    "description", "How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, "
+                            + "or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data "
+                            + "entry's mode: server, a live table's window from live:");
+        }
         if (k == PanelKind.PIVOT && o.equals("agg")) {
             return Ordered.map("type", "string", "enum", com.ash.rachana.model.PanelOptions.AGGREGATIONS,
                     "description", "How the pivot combines the values of a cell (default sum)");

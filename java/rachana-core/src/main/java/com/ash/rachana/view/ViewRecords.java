@@ -323,6 +323,7 @@ final class ViewRecords {
                 ViewJson.put(m, "pivot", r.pivot(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "search", r.search(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "emptyLabel", r.emptyLabel(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "rowModel", r.rowModel(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GridColumn r -> {

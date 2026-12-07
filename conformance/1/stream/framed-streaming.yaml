@@ -1,0 +1,416 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: stream/framed-streaming
+since: "1.5"
+profile: core
+verified: false
+description: "Framed streaming (spec/1/STREAMING.md, FORMAT 5.16): a screen written as whole documents, a head, an optional plan and one document per panel, in two carriers (tool calls and `---` documents) that give the same ops; the head frozen once it passes the check; a refused panel mended and sent again; the limits; the end, where the assembled Sutra is compiled whole and the streamed view made equal to it."
+given:
+  today: "2026-01-15"
+cases:
+  - id: tool-calls-draw-a-plan-and-its-panels
+    kind: stream
+    source: "STREAMING.md 2 (the frames), 4 (the ops)"
+    frames:
+      - at: 0
+        begin:
+          head: &head
+            rachana: "1.5"
+            sutra: orders-screen
+            version: 1
+            data:
+              orders: { rows: [ { id: A-1, qty: 5 }, { id: A-2, qty: 7 } ] }
+          plan:
+            - { id: orders, title: Orders, kind: grid }
+            - { id: total, title: Total, kind: metric }
+      - at: 100
+        panel: { id: orders, kind: grid, rows: $.orders, row-model: client, columns: [ { label: Order, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+      - at: 200
+        panel: { id: total, kind: metric, title: Orders, value: "count($.orders)" }
+      - at: 300
+        end: true
+    expect:
+      at:
+        /steps/0/ops/0/op: "paint"
+        /steps/0/ops/1/op: "skeleton"
+        /steps/0/ops/1/panels: [{"id": "orders", "title": "Orders", "height": 420}, {"id": "total", "title": "Total", "height": 110}]
+        /steps/1/ops/0/op: "panel-add"
+        /steps/1/ops/0/panel/id: "orders"
+        /steps/1/ops/0/panel/data/rowModel: "client"
+        /steps/1/ops/0/datasets/orders/values: [["A-1", 5], ["A-2", 7]]
+        /steps/2/ops/0/panel/id: "total"
+        /steps/3/ops/0/op: "done"
+        /steps/3/matched: true
+        /steps/3/replaced: []
+        /steps/3/state: "done"
+        /state: "done"
+        /equal: true
+
+  - id: documents-give-the-same-ops
+    kind: stream
+    source: "STREAMING.md 3 (the document carrier)"
+    frames:
+      - at: 0
+        feed: |
+          rachana: "1.5"
+          sutra: orders-screen
+          version: 1
+          data:
+            orders: { rows: [ { id: A-1, qty: 5 }, { id: A-2, qty: 7 } ] }
+          ---
+          plan:
+            - { id: orders, title: Orders, kind: grid }
+            - { id: total, title: Total, kind: metric }
+          ---
+          id: orders
+          kind: grid
+          rows: $.orders
+          row-model: client
+          columns: [ { label: Order, bind: "@.id" }, { label: Qty, bind: "@.qty" } ]
+          ---
+      - at: 200
+        feed: |
+          id: total
+          kind: metric
+          title: Orders
+          value: "count($.orders)"
+      - at: 300
+        finish: true
+    expect:
+      at:
+        /steps/0/ops/0/op: "paint"
+        /steps/0/ops/1/op: "skeleton"
+        /steps/0/ops/1/panels: [{"id": "orders", "title": "Orders", "height": 420}, {"id": "total", "title": "Total", "height": 110}]
+        /steps/0/ops/2/panel/id: "orders"
+        /steps/0/ops/2/panel/data/rowModel: "client"
+        /steps/1/accepted: true
+        /steps/1/ops: []
+        /steps/2/ops/0/op: "panel-add"
+        /steps/2/ops/0/panel/id: "total"
+        /steps/2/ops/1/op: "done"
+        /steps/2/matched: true
+        /state: "done"
+        /equal: true
+
+  - id: a-document-is-read-only-when-the-next-marker-arrives
+    kind: stream
+    source: "STREAMING.md 3: nothing half written is ever read"
+    frames:
+      - at: 0
+        feed: "rachana: \"1.5\"\nsutra: half-written\nversion: 1\n---\nid: a\nkind: kv\ncolumns: [ { label: A, bind: \"$.A\" } ]\n---\nid: b\nkind: kv\ncolumns: [ { lab"
+      - at: 10
+        feed: "el: B, bind: \"$.B\" } ]\n"
+      - at: 20
+        finish: true
+    expect:
+      at:
+        /steps/0/ops/1/panel/id: "a"
+        /steps/1/ops: []
+        /steps/2/ops/0/panel/id: "b"
+        /steps/2/ops/1/op: "done"
+        /equal: true
+
+  - id: a-refused-panel-is-mended-and-sent-again
+    kind: stream
+    source: "STREAMING.md 6 (errors): the answer to the call carries the problems"
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 50
+        panel: { id: orders, kind: gridd, rows: $.orders }
+      - at: 100
+        panel: { id: orders, kind: grid, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+      - at: 150
+        end: true
+    expect:
+      at:
+        /steps/1/accepted: false
+        /steps/1/ops: []
+        /steps/1/problems/0/code: "RCH-2021"
+        /steps/1/problems/0/place: "orders"
+        /steps/2/accepted: true
+        /steps/2/ops/0/op: "panel-add"
+        /steps/2/ops/0/panel/id: "orders"
+        /steps/3/matched: true
+        /equal: true
+
+  - id: a-panel-refused-three-times-is-given-up
+    kind: stream
+    source: "STREAMING.md 7 (limits): a panel sent again at most 3 times"
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: orders, title: Orders, kind: grid } ] }
+      - at: 10
+        panel: { id: orders, kind: gridd }
+      - at: 20
+        panel: { id: orders, kind: gridd }
+      - at: 30
+        panel: { id: orders, kind: gridd }
+      - at: 40
+        panel: { id: orders, kind: grid, rows: $.orders }
+      - at: 50
+        end: true
+    expect:
+      at:
+        /steps/1/ops: []
+        /steps/2/ops: []
+        /steps/3/ops/0/op: "error"
+        /steps/3/ops/0/place: "orders"
+        /steps/3/problems/1/code: "RCH-5042"
+        /steps/4/accepted: false
+        /steps/4/problems/0/code: "RCH-5042"
+        /state: "done"
+
+  - id: the-head-is-frozen-after-the-check
+    kind: stream
+    source: "STREAMING.md 2: a second head, a panel before the head and anything after the end are out of order"
+    frames:
+      - at: 0
+        panel: { id: a, kind: kv }
+      - at: 1
+        begin: { head: *head }
+      - at: 2
+        begin: { head: *head }
+      - at: 3
+        end: true
+      - at: 4
+        panel: { id: a, kind: kv }
+      - at: 5
+        end: true
+    expect:
+      at:
+        /steps/0/problems/0/code: "RCH-5041"
+        /steps/0/state: "new"
+        /steps/1/ops/0/op: "paint"
+        /steps/2/accepted: false
+        /steps/2/problems/0/code: "RCH-5041"
+        /steps/3/state: "done"
+        /steps/4/problems/0/code: "RCH-5041"
+        /steps/5/problems/0/code: "RCH-5041"
+
+  - id: a-head-that-fails-the-check-ends-the-stream
+    kind: stream
+    source: "STREAMING.md 2, 6"
+    frames:
+      - at: 0
+        begin: { head: { rachana: "1.5", sutra: bad-head, version: 1, data: { orders: { rows: 5 } } } }
+      - at: 1
+        panel: { id: a, kind: kv }
+    expect:
+      at:
+        /steps/0/accepted: false
+        /steps/0/state: "failed"
+        /steps/0/problems/0/code: "RCH-5040"
+        /steps/0/problems/1/code: "RCH-2012"
+        /steps/0/ops/0/op: "error"
+        /steps/0/ops/1/op: "done"
+        /steps/1/problems/0/code: "RCH-5041"
+
+  - id: a-head-with-panels-is-not-a-head
+    kind: stream
+    source: "STREAMING.md 2"
+    frames:
+      - at: 0
+        begin: { head: { rachana: "1.5", sutra: has-panels, version: 1, panels: [ { id: a, kind: kv } ] } }
+    expect:
+      at:
+        /steps/0/problems/0/code: "RCH-5045"
+        /steps/0/ops/1/op: "done"
+        /state: "failed"
+
+  - id: a-frame-that-is-no-shape-is-refused
+    kind: stream
+    source: "STREAMING.md 3 (the four shapes)"
+    frames:
+      - at: 0
+        feed: |
+          rachana: "1.5"
+          sutra: shapes
+          version: 1
+          ---
+          hello: world
+          ---
+          id: a
+          kind: kv
+          columns: [ { label: A, bind: "$.A" } ]
+      - at: 10
+        finish: true
+    expect:
+      at:
+        /steps/0/accepted: false
+        /steps/0/problems/0/code: "RCH-5045"
+        /steps/1/ops/0/panel/id: "a"
+        /steps/1/ops/1/op: "done"
+        /equal: true
+
+  - id: more-panels-than-the-limit-ends-the-stream
+    kind: stream
+    source: "STREAMING.md 7 (limits): 60 panels by default, lowered here to 2"
+    limits: { maxPanels: 2 }
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 1
+        panel: { id: a, kind: kv, columns: [ { label: A, bind: "$.A" } ] }
+      - at: 2
+        panel: { id: b, kind: kv, columns: [ { label: B, bind: "$.B" } ] }
+      - at: 3
+        panel: { id: c, kind: kv, columns: [ { label: C, bind: "$.C" } ] }
+      - at: 4
+        end: true
+    expect:
+      at:
+        /steps/2/ops/0/panel/id: "b"
+        /steps/3/problems/0/code: "RCH-5042"
+        /steps/3/ops/0/op: "error"
+        /steps/3/ops/1/op: "done"
+        /steps/3/state: "failed"
+        /state: "failed"
+
+  - id: a-panel-over-its-size-is-refused
+    kind: stream
+    source: "STREAMING.md 7 (limits)"
+    limits: { panelChars: 60 }
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 1
+        panel: { id: orders, kind: grid, rows: $.orders, columns: [ { label: Order, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+    expect:
+      at:
+        /steps/1/accepted: false
+        /steps/1/problems/0/code: "RCH-5042"
+        /steps/1/ops: []
+        /state: "open"
+
+  - id: quiet-for-too-long-ends-the-stream
+    kind: stream
+    source: "STREAMING.md 7 (limits): 30 s of quiet"
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: orders, title: Orders, kind: grid } ] }
+      - at: 29000
+        tick: true
+      - at: 31000
+        tick: true
+      - at: 32000
+        panel: { id: orders, kind: grid, rows: $.orders }
+    expect:
+      at:
+        /steps/1/accepted: true
+        /steps/1/state: "open"
+        /steps/2/problems/0/code: "RCH-5043"
+        /steps/2/ops/0/op: "error"
+        /steps/2/ops/1/op: "done"
+        /steps/3/problems/0/code: "RCH-5041"
+        /state: "failed"
+
+  - id: the-whole-stream-may-not-take-longer-than-its-limit
+    kind: stream
+    source: "STREAMING.md 7 (limits): 5 minutes by default, lowered here to a second"
+    limits: { totalMs: 1000, quietMs: 800 }
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 400
+        panel: { id: a, kind: kv, columns: [ { label: A, bind: "$.A" } ] }
+      - at: 900
+        panel: { id: b, kind: kv, columns: [ { label: B, bind: "$.B" } ] }
+      - at: 1100
+        panel: { id: c, kind: kv, columns: [ { label: C, bind: "$.C" } ] }
+    expect:
+      at:
+        /steps/2/ops/0/panel/id: "b"
+        /steps/3/problems/0/code: "RCH-5043"
+        /steps/3/ops/1/op: "done"
+        /state: "failed"
+
+  - id: a-panel-that-names-a-later-panel-is-held
+    kind: stream
+    source: "STREAMING.md 5: a panel that names a panel not yet sent is held, its place stays reserved"
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: list, kind: table }, { id: chosen, kind: markdown } ] }
+      - at: 1
+        panel: { id: chosen, kind: markdown, text: "Order ${@list.pick.id}", waits: list }
+      - at: 2
+        panel: { id: list, kind: table, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ], emits: [ { name: pick, "on": row-click, payload: { id: "@.id" } } ] }
+      - at: 3
+        end: true
+    expect:
+      at:
+        /steps/1/accepted: true
+        /steps/1/held: ["chosen"]
+        /steps/1/ops: []
+        /steps/2/ops/0/panel/id: "list"
+        /steps/2/ops/1/panel/id: "chosen"
+        /steps/3/matched: true
+        /equal: true
+
+  - id: a-held-panel-whose-panel-never-comes-is-said-at-the-end
+    kind: stream
+    source: "STREAMING.md 5, 6: RCH-5044"
+    frames:
+      - at: 0
+        begin: { head: *head, plan: [ { id: chosen, kind: markdown } ] }
+      - at: 1
+        panel: { id: chosen, kind: markdown, text: "Order ${@list.pick.id}", waits: list }
+      - at: 2
+        end: true
+    expect:
+      at:
+        /steps/1/held: ["chosen"]
+        /steps/2/problems/0/code: "RCH-5044"
+        /steps/2/problems/0/place: "chosen"
+        /steps/2/ops/0/op: "error"
+        /steps/2/ops/0/place: "chosen"
+        /steps/2/ops/1/op: "done"
+        /state: "done"
+
+  - id: the-end-sends-again-what-the-whole-compile-says-differently
+    kind: stream
+    source: "STREAMING.md 5 (the end): the layout of the head is placed by the panels, so it is painted again when the panels are all there"
+    frames:
+      - at: 0
+        begin:
+          head:
+            rachana: "1.5"
+            sutra: layout-screen
+            version: 1
+            layout: { areas: [ "header header", "trades detail" ], columns: [ 7, 5 ] }
+      - at: 1
+        panel: { id: summary, kind: kv, area: header, columns: [ { label: Book, bind: "$.BOOK" } ] }
+      - at: 2
+        panel: { id: trades, kind: table, area: trades, rows: $.TRADES, columns: [ { label: Id, bind: "@.ID" } ] }
+      - at: 3
+        end: true
+    expect:
+      at:
+        /steps/3/matched: false
+        /steps/3/ops/0/op: "paint"
+        /steps/3/ops/0/viewModel/layout/place: {"summary": {"area": "header"}, "trades": {"area": "trades"}}
+        /steps/3/ops/1/op: "done"
+        /steps/3/problems/0/code: "RCH-5046"
+        /steps/3/problems/0/severity: "warning"
+        /state: "done"
+        /equal: true
+
+  - id: a-panel-sent-again-replaces-its-drawing
+    kind: stream
+    source: "STREAMING.md 3: a frame is exactly what would stand under panels:"
+    frames:
+      - at: 0
+        begin: { head: *head }
+      - at: 1
+        panel: { id: orders, kind: grid, rows: $.orders, columns: [ { label: Order, bind: "@.id" } ] }
+      - at: 2
+        panel: { id: orders, kind: grid, rows: $.orders, row-model: auto, columns: [ { label: Order, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+      - at: 3
+        end: true
+    expect:
+      at:
+        /steps/1/ops/0/op: "panel-add"
+        /steps/2/ops/0/op: "panel-replace"
+        /steps/2/ops/0/panel/data/columns: [{"field": "id"}, {"field": "qty"}]
+        /steps/2/ops/0/panel/data/rowModel: "auto"
+        /steps/3/matched: true
+        /equal: true

@@ -179,6 +179,7 @@ final class SutraBuilder {
             }
         }
         panels.replaceAll(p -> p.kind() == PanelKind.LIVE ? live(p, extensions.get(com.ash.rachana.model.DataEntry.KEY)) : p);
+        panels.forEach(p -> rowModelOfServerEntry(p, extensions.get(com.ash.rachana.model.DataEntry.KEY)));
         if (screenRefresh != null) {
             panels.replaceAll(p -> p.options().containsKey(com.ash.rachana.model.Refresh.KEY) ? p : withOption(p, com.ash.rachana.model.Refresh.KEY, screenRefresh));
         }
@@ -602,6 +603,10 @@ final class SutraBuilder {
                     }
                     return;
                 }
+                if (PanelOptions.ROW_MODEL.equals(opt)) {                                  // level 1.5, SPEC 2.13.3: a grid's row model
+                    rowModel(id, kind, m, val, options);
+                    return;
+                }
                 if (kind.accepts(opt) && !SutraBlocks.atLeast(grammar.level(), kind.since(opt))) {   // a later level's option of an older kind
                     problem("RCH-2008", "option '" + opt + "' of '" + kind.id() + "' panels needs Rachana " + kind.since(opt) + "; "
                             + grammar.levelWords(kind.since(opt)), val);
@@ -647,6 +652,29 @@ final class SutraBuilder {
         }
         return new Panel(id, kind, text(m.get("title"), null), key, kind == PanelKind.ALERT ? null : text(m.get("code"), null), area, bool(m.get("infer")),
                 columns, body, options, loc(n), parts, wiring);
+    }
+
+    /**
+     * A panel's {@code row-model} (level 1.5, SPEC 2.13.3): a word of {@link PanelOptions#ROW_MODELS} on a {@code grid} panel. Below 1.5 it is
+     * {@code RCH-2008}; on any other kind (a tree, a table with {@code children}, a live panel) {@code RCH-2011}; a wrong word {@code RCH-2012}.
+     */
+    private void rowModel(String id, PanelKind kind, Map<String, PNode> m, PNode val, Map<String, Object> options) {
+        String key = PanelOptions.ROW_MODEL;
+        if (!SutraBlocks.atLeast(grammar.level(), "1.5")) {
+            problem("RCH-2008", key + " on panel '" + id + "' needs Rachana 1.5; " + grammar.levelWords("1.5"), val);
+        } else if (kind == PanelKind.TREE || kind == PanelKind.TABLE && m.containsKey("children")) {
+            problem("RCH-2011", "panel '" + id + "': a tree keeps plain rows; " + key + " is a key of grid panels only (remove it)", val);
+        } else if (kind == PanelKind.LIVE) {
+            problem("RCH-2011", "panel '" + id + "': a live panel keeps a window of its table; " + key + " is a key of grid panels only (remove it)", val);
+        } else if (kind != PanelKind.GRID) {
+            problem("RCH-2011", "panel '" + id + "': " + key + " is not a key of '" + kind.id() + "' panels; it is a key of grid panels only (remove it)", val);
+        } else if (val.value() instanceof String w && PanelOptions.ROW_MODELS.contains(w)) {
+            options.put(key, w);
+        } else if (val.value() instanceof String w && ("server".equals(w) || "window".equals(w))) {
+            problem("RCH-2012", key + " is columnar, client or auto. Rows held by the server come from the data entry (mode: server); a live table from live:", val);
+        } else {
+            problem("RCH-2012", key + " is columnar, client or auto, not '" + val.text() + "'", val);
+        }
     }
 
     /** The ones of a panel's {@code load} and {@code select} keys (level 1.3): {@code load: visible}, {@code select: multi}. */
@@ -1367,6 +1395,22 @@ final class SutraBuilder {
      * Language 1.2: a {@code live} panel's {@code rows} names a {@code table} entry of {@code data:} ({@code $.<entry>}) and each column reads
      * one field; the entry's table, key and condition go with the panel under {@link #LIVE_ENTRY} for the binder (which sees no entries).
      */
+    /** A grid with a {@code row-model} that reads, plainly, an entry held by the server ({@code mode: server}) has no rows in the page to store: {@code RCH-2012}. */
+    private void rowModelOfServerEntry(Panel p, Object entries) {
+        if (p.kind() != PanelKind.GRID || !p.options().containsKey(PanelOptions.ROW_MODEL) || !(entries instanceof List<?> l)) {
+            return;
+        }
+        java.util.regex.Matcher m = Pattern.compile("\\$\\.([A-Za-z_][A-Za-z0-9_]*)").matcher(p.option("rows").map(String::trim).orElse(""));
+        if (m.matches()) {
+            for (Object o : l) {
+                if (o instanceof com.ash.rachana.model.DataEntry e && e.name().equals(m.group(1)) && "server".equals(e.mode())) {
+                    problems.add(new SutraProblem("RCH-2012", "panel '" + p.id() + "': data '" + e.name() + "' is held by the server (mode: server), so there are no rows in the page to store; remove "
+                            + PanelOptions.ROW_MODEL, p.location()));
+                }
+            }
+        }
+    }
+
     private Panel live(Panel p, Object entries) {
         String rows = p.option("rows").map(String::trim).orElse("");
         java.util.regex.Matcher m = Pattern.compile("\\$\\.([A-Za-z_][A-Za-z0-9_]*)").matcher(rows);

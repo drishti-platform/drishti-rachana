@@ -330,7 +330,7 @@ final class DatasetBinder {
         }
         boolean search = !(p.options().get("search") instanceof Boolean b) || b;
         return new PanelData.Grid(name, columns, words(p.options().get("group")), sort, null, search,
-                p.options().get("empty") instanceof String e ? e : null);
+                p.options().get("empty") instanceof String e ? e : null, p.options().get(PanelOptions.ROW_MODEL) instanceof String r ? r : null);   // contract 1.6
     }
 
     private static PanelData.Tree tree(Panel p, String name, ViewModel.Dataset ds) {

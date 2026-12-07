@@ -284,7 +284,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
         "kind": {
-          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live"]
+          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live", "stream"]
         },
         "since": { "$ref": "#/$defs/minor" },
         "until": { "$ref": "#/$defs/minor" },
@@ -308,7 +308,8 @@
         { "if": { "properties": { "kind": { "const": "edit" } } }, "then": { "$ref": "#/$defs/editCase" } },
         { "if": { "properties": { "kind": { "const": "protocol" } } }, "then": { "$ref": "#/$defs/protocolCase" } },
         { "if": { "properties": { "kind": { "const": "lib" } } }, "then": { "$ref": "#/$defs/libCase" } },
-        { "if": { "properties": { "kind": { "const": "live" } } }, "then": { "$ref": "#/$defs/liveCase" } }
+        { "if": { "properties": { "kind": { "const": "live" } } }, "then": { "$ref": "#/$defs/liveCase" } },
+        { "if": { "properties": { "kind": { "const": "stream" } } }, "then": { "$ref": "#/$defs/streamCase" } }
       ],
       "unevaluatedProperties": false
     },
@@ -427,6 +428,49 @@
             "at": { "$ref": "#/$defs/atMap" },
             "error": { "$ref": "#/$defs/evalError" }
           }
+        }
+      }
+    },
+    "streamCase": {
+      "description": "FORMAT 5.16: framed streaming (spec/1/STREAMING.md) run as a sequence of calls.",
+      "required": ["frames", "expect"],
+      "properties": {
+        "given": { "$ref": "#/$defs/given" },
+        "files": { "type": "object", "additionalProperties": { "type": "string" } },
+        "limits": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "maxPanels": { "type": "integer", "minimum": 1, "maximum": 200 },
+            "headChars": { "type": "integer", "minimum": 1 },
+            "panelChars": { "type": "integer", "minimum": 1 },
+            "totalChars": { "type": "integer", "minimum": 1 },
+            "quietMs": { "type": "integer", "minimum": 1 },
+            "totalMs": { "type": "integer", "minimum": 1 },
+            "attempts": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "frames": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "oneOf": [ { "required": ["begin"] }, { "required": ["plan"] }, { "required": ["panel"] }, { "required": ["end"] },
+                       { "required": ["tick"] }, { "required": ["feed"] }, { "required": ["finish"] } ],
+            "properties": {
+              "at": { "type": "integer", "minimum": 0 },
+              "begin": { "type": "object", "required": ["head"], "additionalProperties": false,
+                         "properties": { "head": { "type": "object" }, "plan": { "type": "array" } } },
+              "plan": { "type": "array" },
+              "panel": { "type": "object" },
+              "end": { "const": true },
+              "tick": { "const": true },
+              "feed": { "type": "string" },
+              "finish": { "const": true }
+            }
+          }
+        },
+        "expect": {
+          "type": "object", "additionalProperties": false, "required": ["at"],
+          "properties": { "at": { "$ref": "#/$defs/atMap" } }
         }
       }
     },

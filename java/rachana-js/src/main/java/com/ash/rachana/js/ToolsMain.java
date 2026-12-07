@@ -101,6 +101,12 @@ public final class ToolsMain {
         return Screens.call(op, request);
     }
 
+    /** An open stream (spec/1/STREAMING.md): {@code op} is open, begin, plan, panel, end, tick, feed, finish, view or close (see {@code Streams}). */
+    @JSExport
+    public static String stream(String op, String request) {
+        return Streams.call(op, request);
+    }
+
     @JSExport
     public static String edit(String request) {
         return Cases.run(Cases::edit, request);

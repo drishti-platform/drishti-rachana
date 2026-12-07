@@ -5,9 +5,9 @@
 so that each file stays readable. Every convention, section number and code of SPEC.md holds here. What each construct writes is
 ViewModel contract 1.6 ([SPEC.md, Contract 1.6](SPEC.md#contract-16)).
 
-### 2.13 Level 1.5: how a live entry is shown [since 1.5]
+### 2.13 Level 1.5: how a live entry is shown and how a grid holds its rows [since 1.5]
 
-Level 1.5 adds one thing to a Sutra: how a live `data:` entry is **shown**, for every live table whatever feeds it. Every name of
+Level 1.5 adds two things to a Sutra: how a live `data:` entry is **shown**, for every live table whatever feeds it (2.13.1, 2.13.2), and how a `grid` panel **holds its rows** (2.13.3). Every name of
 this section has `since: 1.5`: in a Sutra that declares a lower level it is `RCH-2008` with the usual words ("a live mapping on data
 'orders' needs Rachana 1.5; this Sutra is written for 1.4 (declare rachana: 1.5 or later at its top)", 2.1 rule 4). **Nothing here
 changes a Sutra of level 1.0 to 1.4**: the same text gives the same ViewModel, byte for byte (7.2 rule 2).
@@ -59,3 +59,36 @@ answers the request, and kept current by the stream's `status` messages (PROTOCO
 of the language sets `feed`. A painter shows the state as a calm chip on every panel that reads the entry ("waiting: source not
 reachable", "stale since 09:31:07", "off: not configured"), announced once in a live region, and keeps the last rows it has.
 Nothing in `feed` names a source, a tool or a cursor.
+
+#### 2.13.3 A grid's `row-model` [since 1.5]
+
+**Grammar.** A panel of kind `grid` takes `row-model`, a word:
+
+| Word | Meaning | Elements option `rowModel` |
+|---|---|---|
+| (not written) | the default: columnar | not set: the painter's default (columnar for rows in the page) |
+| `columnar` | rows held by column: large or repetitive data, groups, a pivot | `columnar` |
+| `client` | plain rows: few rows, or rows that are mostly unique | `client` |
+| `auto` | decided from the data (the painter's `autoRows` threshold, 5,000, is its option, not a key) and shown in the grid's about | `auto` |
+
+`rows:` stays the rows expression and is not touched. Rows **held by the server** are the data entry's to say (`mode: server`, 2.4) and a live
+table's window is `live:`'s: the painter picks `server` or `window` itself from the dataset, so neither is a word of this key.
+
+**Compile result.** The grid's data (contract 1.6) carries `rowModel` with the word written; a Sutra that does not write the key gives the
+same view as before, byte for byte. A view that carries it is stamped contract 1.6; a painter of contract 1.5 is given the view with it cut,
+never refused.
+
+**Errors.** `RCH-2008`: the key in a Sutra below 1.5 ("row-model on panel 'trades' needs Rachana 1.5; this Sutra is written for 1.4 (declare
+rachana: 1.5 or later at its top)"). `RCH-2011`: the key on a panel that is not a grid: a `tree`, a `table` with `children` ("a tree keeps
+plain rows; row-model is a key of grid panels only"), a `live` panel ("a live panel keeps a window of its table"), or any other kind.
+`RCH-2012`: a word other than `columnar`, `client` and `auto` (`server` and `window` are named, with where they are said), and a grid whose
+`rows` is a plain read of an entry held by the server (`mode: server`), where there are no rows in the page to store.
+
+```yaml
+rachana: 1.5
+sutra: trades-grid
+data:
+  trades: { rows: [ { id: T-1, qty: 5 }, { id: T-2, qty: 7 } ] }
+panels:
+  - { id: trades, kind: grid, rows: $.trades, row-model: client, columns: [ { label: Trade, bind: "@.id" }, { label: Qty, bind: "@.qty" } ] }
+```

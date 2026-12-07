@@ -104,6 +104,13 @@ codes:
 - {code: "RCH-5022", profile: core, since: "1.0", raisedBy: [design.ops.Bind, design.ops.OpChecks, design.ops.OpException]}
 - {code: "RCH-5023", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.Move, design.ops.OpChecks, design.ops.OpException, design.ops.SetBlock]}
 - {code: "RCH-5024", profile: core, since: "1.0", raisedBy: [design.ops.Move, design.ops.OpApplier, design.ops.OpException, design.ops.SutraDoc]}
+- {code: "RCH-5040", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5041", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5042", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5043", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5044", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5045", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
+- {code: "RCH-5046", profile: core, since: "1.5", raisedBy: [stream.StreamAssembler]}
 - {code: "RCH-9127", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}
 - {code: "RCH-9129", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}
 - {code: "RCH-9152", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}

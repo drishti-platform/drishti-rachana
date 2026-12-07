@@ -3365,6 +3365,11 @@
             "limit" : {
               "description" : "option of grid panels"
             },
+            "row-model" : {
+              "description" : "How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live:",
+              "enum" : [ "columnar", "client", "auto" ],
+              "type" : "string"
+            },
             "rowKey" : {
               "description" : "option of grid panels"
             },
@@ -3417,7 +3422,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "bars", "children", "dataset", "empty", "group", "limit", "rowKey", "rows", "search", "sort", "source", "waits", "when", "where" ]
+          "x-rachana-options" : [ "bars", "children", "dataset", "empty", "group", "limit", "row-model", "rowKey", "rows", "search", "sort", "source", "waits", "when", "where" ]
         }
       }, {
         "if" : {
@@ -6570,6 +6575,11 @@
           },
           "maxItems" : 6,
           "type" : "array"
+        },
+        "row-model" : {
+          "description" : "How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live:",
+          "enum" : [ "columnar", "client", "auto" ],
+          "type" : "string"
         },
         "rowKey" : {
           "description" : "option of grid panels"

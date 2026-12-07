@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-5-row-model
+since: "1.5"
+profile: core
+verified: false
+description: "A grid's row model (SPEC 2.13.3): below level 1.5 the key is RCH-2008; on a tree, a table with children, a live panel or any kind but grid it is RCH-2011; a word that is not columnar, client or auto (server and window are the data entry's) is RCH-2012, as is a row model on a grid that reads an entry held by the server."
+cases:
+
+  - id: row-model-needs-level-1-5
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.4
+      sutra: trades-grid
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: client }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "row-model on panel 'trades' needs Rachana 1.5; this Sutra is written for 1.4 (declare rachana: 1.5 or later at its top)", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 58, "offset": 172}, "end": {"line": 8, "column": 64, "offset": 178}}}]}
+
+  - id: a-tree-keeps-plain-rows
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: org-tree
+      version: 1
+      match: { kind: demo }
+      data:
+        org: { rows: [ { id: a, parent: "" } ] }
+      panels:
+        - { id: org, kind: tree, rows: $.org, node: id, parent: parent, row-model: client }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "panel 'org': a tree keeps plain rows; row-model is a key of grid panels only (remove it)", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 78, "offset": 196}, "end": {"line": 8, "column": 84, "offset": 202}}}]}
+
+  - id: a-table-with-children-keeps-plain-rows
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: org-table
+      version: 1
+      match: { kind: demo }
+      data:
+        org: { rows: [ { id: a, kids: [] } ] }
+      panels:
+        - { id: org, kind: table, rows: $.org, children: "@.kids", row-model: client, columns: [ { label: Id, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "panel 'org': a tree keeps plain rows; row-model is a key of grid panels only (remove it)", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 73, "offset": 190}, "end": {"line": 8, "column": 79, "offset": 196}}}]}
+
+  - id: a-live-panel-keeps-a-window
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: quotes-live
+      version: 1
+      match: { kind: demo }
+      data:
+        quotes: { table: quotes, key: id, live: true }
+      panels:
+        - { id: quotes, kind: live, rows: $.quotes, row-model: client, columns: [ { label: Id, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "panel 'quotes': a live panel keeps a window of its table; row-model is a key of grid panels only (remove it)", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 58, "offset": 185}, "end": {"line": 8, "column": 64, "offset": 191}}}]}
+
+  - id: a-plain-table-has-no-row-model
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-table
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ] }
+      panels:
+        - { id: trades, kind: table, rows: $.trades, row-model: client, columns: [ { label: Id, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "panel 'trades': row-model is not a key of 'table' panels; it is a key of grid panels only (remove it)", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 59, "offset": 174}, "end": {"line": 8, "column": 65, "offset": 180}}}]}
+
+  - id: server-and-window-are-the-data-entrys
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ] }
+      panels:
+        - { id: one, kind: grid, rows: $.trades, row-model: server }
+        - { id: two, kind: grid, rows: $.trades, row-model: window }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "row-model is columnar, client or auto. Rows held by the server come from the data entry (mode: server); a live table from live:", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 55, "offset": 169}, "end": {"line": 8, "column": 61, "offset": 175}}}, {"code": "RCH-2012", "severity": "error", "message": "row-model is columnar, client or auto. Rows held by the server come from the data entry (mode: server); a live table from live:", "path": "/panels/1/row-model", "range": {"start": {"line": 9, "column": 55, "offset": 232}, "end": {"line": 9, "column": 61, "offset": 238}}}]}
+
+  - id: any-other-word-is-refused
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ] }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: fast }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "row-model is columnar, client or auto, not 'fast'", "path": "/panels/0/row-model", "range": {"start": {"line": 8, "column": 58, "offset": 172}, "end": {"line": 8, "column": 62, "offset": 176}}}]}
+
+  - id: a-grid-over-a-server-held-entry-has-no-rows-to-store
+    kind: problem
+    source: "SPEC 2.13.3"
+    sutra: |
+      rachana: 1.5
+      sutra: trades-grid
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { table: trades, mode: server }
+      panels:
+        - { id: trades, kind: grid, rows: $.trades, row-model: client }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "panel 'trades': data 'trades' is held by the server (mode: server), so there are no rows in the page to store; remove row-model", "path": "/panels/0", "range": {"start": {"line": 8, "column": 5, "offset": 125}, "end": {"line": 8, "column": 64, "offset": 184}}}]}

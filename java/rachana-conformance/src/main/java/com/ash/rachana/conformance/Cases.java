@@ -39,7 +39,7 @@ public final class Cases {
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
         return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles)
-                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\"]}";
+                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\"]}";
     }
 
     /** One case line answered: its results line (RUNNER 4), without the line end. */
@@ -63,6 +63,7 @@ public final class Cases {
                 case "plan" -> plan(c, sb);
                 case "lib" -> lib(c, sb);
                 case "live" -> live(c, sb);
+                case "stream" -> StreamCases.run(c, sb);
                 default -> throw new IllegalStateException("kind not implemented: " + kind);
             }
         } catch (Throwable t) {

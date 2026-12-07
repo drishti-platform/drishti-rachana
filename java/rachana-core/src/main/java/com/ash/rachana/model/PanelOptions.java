@@ -57,6 +57,15 @@ public final class PanelOptions {
      */
     public static final List<String> LIVE_EDITS = List.of("none", "cells", "beside");
 
+    /**
+     * Language 1.5 (SPEC 2.13.3): how a grid holds its rows, the panel key {@code row-model}. {@code columnar} (the default) holds them by column, {@code client}
+     * as plain rows, {@code auto} decides from the data. Rows held by the server ({@code mode: server} of the entry) and a live table's window are the
+     * data entry's to say, never a panel's, so {@code server} and {@code window} are not words of the key.
+     */
+    public static final List<String> ROW_MODELS = List.of("columnar", "client", "auto");
+    /** The key of the row model (language 1.5). */
+    public static final String ROW_MODEL = "row-model";
+
     /** The most bins a histogram may ask for. */
     public static final int MAX_BINS = 200;
 
@@ -66,7 +75,7 @@ public final class PanelOptions {
             PanelKind.PIVOT, Map.of("agg", AGGREGATIONS),
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
-            PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS),
+            PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS), PanelKind.GRID, Map.of(ROW_MODEL, ROW_MODELS),
             PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS));
     private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),

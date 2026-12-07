@@ -1229,6 +1229,14 @@
      "use": "Actions on each row (SPEC 2.11.10): read once per row (@), when per row; no bulk, no menu"
     },
     {
+     "key": "row-model",
+     "since": "1.5",
+     "type": "string",
+     "allowed": "columnar, client, auto",
+     "default": "columnar",
+     "use": "How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live:"
+    },
+    {
      "key": "rowKey",
      "since": "1.0",
      "type": "any",
@@ -1881,6 +1889,7 @@
     "empty",
     "group",
     "limit",
+    "row-model",
     "rowKey",
     "search",
     "sort"

@@ -687,10 +687,18 @@ public sealed interface PanelData {
      * @param pivot a pivot of the rows, or none
      * @param search whether the panel offers a filter box
      * @param emptyLabel the words shown when the dataset has no rows, or none
+     * @param rowModel how the grid holds its rows ({@code columnar}, {@code client} or {@code auto}), written only when the Sutra wrote {@code row-model}
+     *     (contract 1.6, SPEC 2.13.3); none: the painter's default
      */
     @Include(Include.Rule.NON_DEFAULT)
     record Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search,
-            String emptyLabel) implements PanelData {}
+            String emptyLabel, String rowModel) implements PanelData {
+
+        /** A grid with no row model (contract 1.1 to 1.5). */
+        public Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search, String emptyLabel) {
+            this(dataset, columns, group, sort, pivot, search, emptyLabel, null);
+        }
+    }
 
     /**
      * A column of a {@code grid}.

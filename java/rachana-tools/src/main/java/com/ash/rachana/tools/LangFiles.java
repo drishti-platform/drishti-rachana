@@ -150,7 +150,7 @@ public final class LangFiles {
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
             "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4",
-            "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
+            "panel.row-model", "1.5", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
@@ -159,6 +159,9 @@ public final class LangFiles {
         Grammar.LEVEL_KEYS.forEach((k, since) -> { if (atLeast(level, since)) { places.get("sutra").add(k); } });
         places.get("sutra").addAll(List.of("match", "domain"));
         places.putAll(KeyTables.byPlace());
+        Set<String> panelKeys = new TreeSet<>(places.getOrDefault("panel", Set.of()));
+        panelKeys.add(com.ash.rachana.model.PanelOptions.ROW_MODEL);                  // SPEC 2.13.3: a grid's row model
+        places.put("panel", panelKeys);
         places.put("data.live", new TreeSet<>(List.of(LiveOptions.EVERY, LiveOptions.FLASH, LiveOptions.TAIL, LiveOptions.STALE_AFTER)));   // SPEC 2.13.1
         Map<String, Object> out = new LinkedHashMap<>();
         places.forEach((place, names) -> {
@@ -189,6 +192,9 @@ public final class LangFiles {
         return out;
     }
 
+    /** The panel options that a later level brought: their {@code since} is the level (every older option keeps {@code 1.0}, as released). */
+    private static final Set<String> LATER_PANEL_OPTIONS = Set.of(com.ash.rachana.model.PanelOptions.ROW_MODEL);
+
     /** Every panel option with the kinds that accept it (where, when, on-select and source included). */
     private List<Object> panelOptions() {
         List<PanelKind> kinds = new ArrayList<>();
@@ -201,8 +207,14 @@ public final class LangFiles {
         List<Object> out = new ArrayList<>();
         for (String n : names) {
             TreeSet<String> by = new TreeSet<>();
-            for (PanelKind k : kinds) { if (k.accepts(n) && atLeast(level, k.since(n))) { by.add(k.id()); } }
-            Map<String, Object> e = entry(n, "core", "1.0");
+            String first = null;                                         // the level that brought the option: the oldest of the kinds that take it
+            for (PanelKind k : kinds) {
+                if (k.accepts(n) && atLeast(level, k.since(n))) {
+                    by.add(k.id());
+                    first = first == null || PanelKind.compareLevels(k.since(n), first) < 0 ? k.since(n) : first;
+                }
+            }
+            Map<String, Object> e = entry(n, "core", first == null || !LATER_PANEL_OPTIONS.contains(n) ? "1.0" : first);
             e.put("kinds", by);
             out.add(e);
         }

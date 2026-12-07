@@ -12,5 +12,6 @@ export { LinkMap, loadLinkMap, addressOf, fillTemplate, underBase, checkMap, seg
 export { StaticHost, installStaticHost, parseCsv } from './static_files_host.js';
 export { Screen, loadRuntime } from './screen.js';
 export { serveScreens } from './screen_host.js';
+export { StreamAssembler, sameView } from './stream.js';
 export { WorkerLink, RemoteScreen, workerSupported, startWorker } from './worker_screen.js';
 export const STATUS = "bundles built; data client and <rachana-view> (B2, B3), the worker bind (R4)";

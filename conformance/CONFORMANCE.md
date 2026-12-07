@@ -32,6 +32,7 @@ a defect in one of them and a release blocker; until it is fixed, the case wins 
 | `plan` | what is asked of each table: columns, filter tree, push-down | `plan/` |
 | `edit` | an editing operation → the new text, comments kept | `edit/` |
 | `protocol` | a Data Protocol host's answers | `protocol/` |
+| `stream` | framed streaming: frames in, painter ops out, the streamed view equal to the whole | `stream/` |
 
 ## Running
 
@@ -94,6 +95,7 @@ conformance/
     edit/        edit cases
     protocol/    protocol cases (run against a Data Protocol host, not a compiler)
     lib/         lib cases (one library folder read and checked)
+    stream/      stream cases (framed streaming: frames in, painter ops out)
     <area>/examples/   hand-written examples of this format, one file per kind; ordinary cases, run like any other
 ```
 
@@ -207,6 +209,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `protocol` | `protocol/` | `fixture`, `steps` (requests) | `{steps: [{status, body}…]}` | `steps` with `status`, `body` |
 | `lib` | `lib/` | `library`, `files` | `{ok, problems, version, sha384, fragments}` | `ok`, `problems`, `sha384` |
 | `live` | `live/` | `declaration`, `file`, `profileKeys` | `{ok, problems, schema}` | `ok`, `problems`, `schema` |
+| `stream` | `stream/` | `given`, `limits`, `frames` | `{steps, state, assembled, equal, streamed}` | `at` |
 
 #### 5.1 `given`: the context
 
@@ -440,6 +443,17 @@ per step: `state` (every state value of the screen after the step, id to value),
 `{do: set, state, value}`, and the ones handed to the host), `problems` (the refusals: a panel, trigger or mark the
 screen does not have is `RCH-5001`, and nothing runs) and the `viewModel` after the step. `expect.steps[i]` names any
 of `state`, `effects` (compared exactly), `problems` (section 6) and `at` (parts of that step's ViewModel).
+
+#### 5.16 `stream`
+
+Level 1.5 (spec/1/STREAMING.md). Framed streaming run as a sequence of calls on one assembler. The case gives `given` (as for
+`sutra`), `limits` (any of `maxPanels`, `headChars`, `panelChars`, `totalChars`, `quietMs`, `totalMs`, `attempts`, each lowering
+Rachana's default) and `frames`: one call each, with `at` (the time in milliseconds; kept from the frame before when left out) and one of
+`begin` (`{head, plan?}`: the head frame, a mapping without `panels`, and the plan), `plan`, `panel`, `end`, `tick` (time passes),
+`feed` (a piece of the text of the document carrier) and `finish` (the end of that text). The actual is `{steps, state, assembled,
+equal, streamed}`: per call a step `{accepted, state, ops, problems, held?, matched?, replaced?, assembled?, viewModel?}`
+(STREAMING.md 8), then the state after the last call, the assembled Sutra, whether the streamed view equals the whole compile
+(null before the end) and the streamed view. `expect.at` names parts of that document by JSON Pointer; there is no other field.
 
 ### 6. Matching expected problems
 
