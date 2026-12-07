@@ -457,7 +457,7 @@ equal, streamed}`: per call a step `{accepted, state, ops, problems, held?, matc
 (null before the end) and the streamed view. `expect.at` names parts of that document by JSON Pointer; there is no other field.
 
 **The generated split run.** The runner also sends every `sutra` case as a `stream` case with `split: true` and the case's own fields (id
-`<case id>~split`, verified): the runtime cuts the Sutra into frames, the head and one frame per panel, streams it six ways (tool calls without
+`<case id>~split`, verified): the runtime cuts the Sutra into frames, the head and one frame per panel, streams it seven ways (tool calls without
 and with a plan; the document carrier whole, a line at a time, and in pieces of 1, 7 and 64 characters) and answers `{split: "equal", ways}`
 when each way ends `done` with the streamed view equal to the case's Sutra compiled whole and the documents give the tool calls' ops;
 `{split: "differs", why}` fails the case. `{split: "not-split", why}` (the whole does not compile, no panels, the head alone is refused, two

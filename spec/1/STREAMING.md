@@ -178,7 +178,7 @@ end), the end that sends again what the whole compile says differently (a layout
 text after the end, and the host's own rules refusing a panel and the end.
 
 **The generated split run** proves the law over the whole suite: the runner cuts **every `sutra` case** into frames (the head, then one frame
-per panel) and streams it six ways: tool calls without and with a plan, and the document carrier fed whole, a line at a time, and in pieces of
+per panel) and streams it seven ways: tool calls without and with a plan, and the document carrier fed whole, a line at a time, and in pieces of
 1, 7 and 64 characters. Each way must end `done` with the streamed view equal to the case's Sutra compiled whole, and the documents must give
 the tool calls' ops (FORMAT 5.16, `split`). A case that cannot be streamed as it stands is counted, with its reason (its whole does not
 compile, it has no panels, its head alone is refused, or two frames share a name). Each runtime answers the cases through the same code
