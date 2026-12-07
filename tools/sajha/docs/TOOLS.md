@@ -119,8 +119,8 @@ and `expected`, and sending it again with the same `id` replaces the one drawn (
 `end_ui {board}` compiles the assembled Sutra whole once and answers `{matched, replaced, published, board, version, url, summary, assembled,
 problems}`; with the kit's own rules (RGK) passed it settles the board as a normal version.
 
-- **Session-scoped.** One stream is one assembler under its board's id and its caller; another caller is refused (`RGK-190`), and a second
-  stream on an open board is refused (`RGK-191`). The streams are held by `boards.STORE.streams`, beside the boards.
+- **Session-scoped.** One stream is one assembler under its board's id and its caller; another caller is refused (`RGK-195`), and a second
+  stream on an open board is refused (`RGK-196`). The streams are held by `boards.STORE.streams`, beside the boards.
 - **Where the ops go.** The problems are the answer to the agent. The ops (`paint`, `skeleton`, `panel-add`/`panel-replace` with `datasets`,
   `error` with `place`, `done`) go to the board's readers as events `stream` of `GET /b/<id>/events` (a reader who opens the page late gets the
   ops so far, `catch-up: true`) and to the sinks a host adds with `framed.add_sink(fn(board_id, ops, step))`. The settled board then arrives as
@@ -129,9 +129,9 @@ problems}`; with the kit's own rules (RGK) passed it settles the board as a norm
 - **Limits** (settings, never above the painter's): `max_panels` 60, `max_attempts` 3, `stream_head_chars` 32768, `stream_panel_chars`
   16384, `max_sutra_bytes` 65536, `stream_quiet_seconds` 30, `stream_total_seconds` 300. A quiet agent ends the stream (`RCH-5043`: `error`
   and `done`) by the kit's timer.
-- **Codes.** `RCH-5040` to `RCH-5046` are the assembler's (spec 6). The kit's: `RGK-190` no open stream (ended, expired or not yours), `RGK-191`
-  a stream is already open on the board, `RGK-192` the compiler on V8 has no streaming (a bundle older than drishti-rachana 1.6.0: use
-  `check_sutra` and `publish_ui`), `RGK-193` the assembled Sutra fails the kit's own rules.
+- **Codes.** `RCH-5040` to `RCH-5046` are the assembler's (spec 6). The kit's: `RGK-195` no open stream (ended, expired or not yours), `RGK-196`
+  a stream is already open on the board, `RGK-197` the compiler on V8 has no streaming (a bundle older than drishti-rachana 1.6.0: use
+  `check_sutra` and `publish_ui`), `RGK-198` the assembled Sutra fails the kit's own rules.
 - Tables whose rows the page reads from a Data Protocol host (`{protocol, table}`) stream their panels without datasets; rows held by the kit
   (a data tool or inline rows) travel with the panel.
 

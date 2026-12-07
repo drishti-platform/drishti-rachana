@@ -14,8 +14,8 @@
 * **The end.** ``end_ui`` ends the stream; when the assembled Sutra also passes the kit's own rules (RGK) the board is settled as a normal
   board version (what ``publish_ui`` makes), and the page replaces the streamed panels with it.
 
-Kit codes: RGK-190 no such open stream (or not yours); RGK-191 a stream is already open on that board; RGK-192 the compiler on V8 has no
-streaming (rebuild the bundle); RGK-193 the assembled Sutra fails the kit's own rules.
+Kit codes: RGK-195 no such open stream (or not yours); RGK-196 a stream is already open on that board; RGK-197 the compiler on V8 has no
+streaming (rebuild the bundle); RGK-198 the assembled Sutra fails the kit's own rules.
 """
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ class Streams:
         s = settings()
         eng = checker.engine()
         if eng is None or not hasattr(eng, "stream"):
-            return {"streaming": False, "error": _problem("RGK-192", "framed streaming needs the compiler on V8 with the streaming bundle "
+            return {"streaming": False, "error": _problem("RGK-197", "framed streaming needs the compiler on V8 with the streaming bundle "
                     "(drishti-rachana 1.6.0 or later); use check_sutra and publish_ui instead")}
         head = dict(args.get("head") or {})
         try:
@@ -93,14 +93,14 @@ class Streams:
             self._reap_locked()
             prior = self.open.get(args.get("board") or "")
             if prior is not None and prior.owner != owner:
-                return {"streaming": False, "error": _problem("RGK-190", f"board '{prior.board}' belongs to another user")}
+                return {"streaming": False, "error": _problem("RGK-195", f"board '{prior.board}' belongs to another user")}
             if prior is not None and prior.state == "open":
-                return {"streaming": False, "error": _problem("RGK-191", f"a stream is already open on board '{prior.board}': "
+                return {"streaming": False, "error": _problem("RGK-196", f"a stream is already open on board '{prior.board}': "
                         "end it with end_ui, or begin without board")}
         try:
             b = boards.STORE.open_stream(args.get("title") or str(head.get("sutra") or ""), tables, protocol, libraries, args.get("board"))
         except (KeyError, PermissionError) as e:
-            return {"streaming": False, "error": _problem("RGK-190", str(e).strip("'\""))}
+            return {"streaming": False, "error": _problem("RGK-195", str(e).strip("'\""))}
         from drishti_rachana.stream import StreamAssembler
         given = {"tables": {n: t["rows"] for n, t in tables.items() if "rows" in t}}
         try:
@@ -109,7 +109,7 @@ class Streams:
                 step = asm.begin(head, plan=args.get("plan"))
         except Exception as e:  # noqa: BLE001 - a bundle built before framed streaming has no rachana.stream
             boards.STORE.close_stream(b.id)
-            return {"streaming": False, "board": b.id, "error": {"code": "RGK-192", "message": "the compiler on V8 does not stream (the "
+            return {"streaming": False, "board": b.id, "error": {"code": "RGK-197", "message": "the compiler on V8 does not stream (the "
                     f"bundle is older than drishti-rachana 1.6.0: {str(e)[:120]}); use check_sutra and publish_ui instead"}}
         st = Open(b.id, owner, asm, tables, protocol, libraries, b.title)
         with self.lock:
@@ -198,7 +198,7 @@ class Streams:
             self._reap_locked()
             st = self.open.get(board)
         if st is None or st.owner != audit.caller():
-            return {"accepted": False, "problems": [_problem("RGK-190", f"no open stream on board '{board}' (it ended, expired, or is "
+            return {"accepted": False, "problems": [_problem("RGK-195", f"no open stream on board '{board}' (it ended, expired, or is "
                     "not yours): begin_ui starts a new one")]}
         return st
 
@@ -232,7 +232,7 @@ class Streams:
         verdict = checker.check(assembled, described or None, cat, count=False)
         if not verdict["ok"]:
             boards.STORE.close_stream(st.board)
-            return {"published": False, "error": _problem("RGK-193", "the assembled Sutra fails the kit's own rules: mend the panels it "
+            return {"published": False, "error": _problem("RGK-198", "the assembled Sutra fails the kit's own rules: mend the panels it "
                     "names and begin again"), "problems": verdict["problems"]}
         b = boards.STORE.publish(assembled, st.tables, st.protocol, verdict["plan"]["libraries"], st.title, st.board)
         url = boards.ensure_server(lambda: catalogue.load(settings().libraries))

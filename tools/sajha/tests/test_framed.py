@@ -69,17 +69,17 @@ def test_a_head_refused_ends_the_stream_and_says_so(stream_tools, fake_engine):
     b = stream_tools["begin_ui"].execute({"head": {**HEAD, "bad": True}, "tables": SRC})
     assert not b["accepted"] and b["state"] == "failed" and not b["streaming"] and b["problems"][0]["code"] == "RCH-5040"
     out = stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})
-    assert not out["accepted"] and out["problems"][0]["code"] == "RGK-190"
+    assert not out["accepted"] and out["problems"][0]["code"] == "RGK-195"
     assert not boards.STORE.get(b["board"]).streaming
 
 
 def test_a_stream_belongs_to_its_caller_and_one_is_open_at_a_time(stream_tools, fake_engine, monkeypatch):
     b = begin(stream_tools)
-    assert begin(stream_tools, board=b["board"])["error"]["code"] == "RGK-191"
+    assert begin(stream_tools, board=b["board"])["error"]["code"] == "RGK-196"
     monkeypatch.setattr(audit, "caller", lambda: "someone-else")
-    assert stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})["problems"][0]["code"] == "RGK-190"
-    assert stream_tools["end_ui"].execute({"board": b["board"]})["problems"][0]["code"] == "RGK-190"
-    assert "error" in begin(stream_tools, board=b["board"]) and begin(stream_tools, board=b["board"])["error"]["code"] == "RGK-190"
+    assert stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})["problems"][0]["code"] == "RGK-195"
+    assert stream_tools["end_ui"].execute({"board": b["board"]})["problems"][0]["code"] == "RGK-195"
+    assert "error" in begin(stream_tools, board=b["board"]) and begin(stream_tools, board=b["board"])["error"]["code"] == "RGK-195"
     monkeypatch.undo()
     assert stream_tools["end_ui"].execute({"board": b["board"]})["state"] == "done"
 
@@ -122,7 +122,7 @@ def test_without_the_streaming_bundle_the_tool_says_what_to_do(stream_tools):
             return {"problems": []}
     checker._engine = Old()
     out = begin(stream_tools)
-    assert out["streaming"] is False and out["error"]["code"] == "RGK-192" and "publish_ui" in out["error"]["message"]
+    assert out["streaming"] is False and out["error"]["code"] == "RGK-197" and "publish_ui" in out["error"]["message"]
 
 
 def test_a_table_source_that_is_refused_is_said(stream_tools, fake_engine):
@@ -134,7 +134,7 @@ def test_the_assembled_sutra_must_pass_the_kits_rules(stream_tools, fake_engine)
     b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": SRC})
     stream_tools["add_panel"].execute({"board": b["board"], "panel": {**PANEL, "with": {"rows": {"from": "$.limit_use", "columns": {"name": "NOPE"}}}}})
     e = stream_tools["end_ui"].execute({"board": b["board"]})
-    assert e["published"] is False and e["error"]["code"] == "RGK-193" and any(p["code"] == "RGK-112" for p in e["problems"])
+    assert e["published"] is False and e["error"]["code"] == "RGK-198" and any(p["code"] == "RGK-112" for p in e["problems"])
 
 
 def test_the_audit_names_the_steps_never_the_rows(stream_tools, fake_engine, kit):
