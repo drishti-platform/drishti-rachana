@@ -8,8 +8,6 @@ import com.ash.rachana.parse.Json;
 import com.ash.rachana.parse.PNode;
 import com.ash.rachana.parse.PositionalYamlReader;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -105,8 +103,8 @@ public final class StreamAssembler {
     private long started;
     private long lastAt;
     private final Map<String, Slot> slots = new LinkedHashMap<>();
-    private final Map<String, Integer> refusals = new HashMap<>();
-    private final Set<String> givenUp = new HashSet<>();
+    private final Map<String, Integer> refusals = new LinkedHashMap<>();
+    private final Set<String> givenUp = new LinkedHashSet<>();
     private final Set<String> planned = new LinkedHashSet<>();
     private boolean planSeen;
     private Map<String, Object> painted;            // the ViewModel last given to paint: its members other than panels and datasets are the painter's
@@ -646,7 +644,7 @@ public final class StreamAssembler {
 
     /** The ids of the panels the frame {@code s} stands for in {@code view}: the ids no other drawn frame has. */
     private void claim(Slot s, Map<String, Object> view) {
-        Set<String> others = new HashSet<>();
+        Set<String> others = new LinkedHashSet<>();
         for (Slot o : slots.values()) {
             if (o != s && !o.held) {
                 others.addAll(o.ids);

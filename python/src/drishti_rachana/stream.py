@@ -7,7 +7,7 @@ logic here, so the answers are the JVM's byte for byte).
     from drishti_rachana.stream import StreamAssembler
 
     s = StreamAssembler(Rachana())
-    step = s.begin({"rachana": "1.5", "sutra": "orders-screen", "version": 1}, plan=[{"id": "t", "kind": "table"}])
+    step = s.begin({"sutra": "orders-screen", "version": 1}, plan=[{"id": "t", "kind": "table"}])
     step = s.panel({"id": "t", "kind": "table", "rows": "$.rows", "columns": [{"label": "Id", "bind": "@.id"}]})
     step = s.end()
 
@@ -66,7 +66,7 @@ class StreamAssembler:
         return self._call(op, {"id": self._id, "at": int(self._clock()), **{k: v for k, v in fields.items() if v is not None}})
 
     def begin(self, head: dict[str, Any], plan: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-        """``begin_ui``: the head (a Sutra mapping without ``panels``; send ``rachana`` as text such as ``"1.5"``) and the plan when there is one."""
+        """``begin_ui``: the head (a Sutra mapping without ``panels``; send ``rachana`` as text, a quoted level) and the plan when there is one."""
         return self._step("begin", head=head, plan=plan)
 
     def plan(self, places: list[dict[str, Any]]) -> dict[str, Any]:
