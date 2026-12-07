@@ -189,7 +189,8 @@ runtime never holds the table. A runtime MUST say so ("this needs a server table
 `POST {base}/tables/{name}/query` takes a **query document** ([filter.json](data-protocol/filter.json) `$defs/query`), all fields optional:
 `columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `sample` and `around` (section 6.5), `distinct` (section 6.6), `params`. The answer has the form of section 5 (by
 `Accept`). A host MUST answer `rdp.query.invalid` for a document that does not validate and `rdp.column.unknown` for a column the
-table lacks (also inside `filter`, `sort` and `group`).
+table lacks (also inside `filter`, `sort` and `group`). A field the document does not list is `rdp.query.invalid`: a host does not
+ignore a form it cannot answer. (The GET parameters `shape` and `schema` shape the answer and are not part of the document.)
 
 ### 6.1 Sorting
 
@@ -214,6 +215,11 @@ with `offset` in `can` also accepts `offset` (not together with `cursor`); witho
 other `agg` needs `col`. Over no value (no row, or every cell of `col` null) `sum` is `0` (`"0"` for a decimal column) and `count`
 and `distinct` are `0`; every other `agg` is `null`. The answer's columns are the `by` columns then each value's `name`. With `totals: true` the answer has
 `totals`: `{ name: value }` over all rows after `filter`. A runtime never sums what it was not sent in full.
+
+`by` names the levels: any number of columns (a group at depth is one `by` list, outermost first; the answer has one row per tuple of
+their values, and a runtime that shows a tree reads one level at a time with the first n columns of `by`). The host passes `group` and
+`distinct` (6.6) whole to the table that declares them in `can`, at any `by` length. With `group`, `sort` names columns of the grouped
+answer (the `by` columns and each value's `name`); one the answer lacks is `rdp.column.unknown`.
 
 ### 6.4 Reading as of a time or a position
 

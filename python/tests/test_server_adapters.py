@@ -64,6 +64,26 @@ def test_query_filter_tree():
     assert grp.status == 200 and json.loads(grp.body)["columns"] == ["region", "n"] and json.loads(grp.body)["total"] == 2
 
 
+def test_group_at_depth_and_distinct_pass_through_the_host():
+    """W30 (1.6.1): a group by several columns (any depth, one by column per level) and distinct answer on the host, as on the JVM host."""
+    h = DataHost()
+    h.add_table("sales", lambda: [dict(r) for r in SALES], key=["region", "month"], schema={"columns": [
+        {"name": "region", "type": "string"}, {"name": "month", "type": "string"}, {"name": "revenue", "type": "integer"}],
+        "can": ["page", "sort", "group", "distinct"]})
+    g = json.loads(h.handle("POST", "/tables/sales/query", {}, json.dumps({"group": {"by": ["region", "month"], "values": [
+        {"name": "rev", "agg": "sum", "col": "revenue"}, {"name": "months", "agg": "distinct", "col": "month"}], "totals": True},
+        "sort": [{"col": "rev", "dir": "desc"}]}).encode()).body)
+    assert g["columns"] == ["region", "month", "rev", "months"]
+    assert g["values"] == [["North", "2026-02", 135, 1], ["North", "2026-01", 120, 1], ["East", "2026-01", 75, 1]]
+    assert g["totals"]["rev"] == 330
+    d = json.loads(h.handle("POST", "/tables/sales/query", {}, json.dumps({"distinct": {"col": "region", "counts": True}}).encode()).body)
+    assert d["columns"] == ["region", "count"] and d["values"] == [["East", 1], ["North", 2]] and d.get("more", False) is False
+    bad = h.handle("POST", "/tables/sales/query", {}, json.dumps({"distinct": {"col": "region"}, "limit": 3}).encode())
+    assert json.loads(bad.body)["error"]["code"] == "rdp.query.invalid"       # with distinct only filter may accompany it (6.6)
+    nope = h.handle("POST", "/tables/sales/query", {}, json.dumps({"rotate": 1}).encode())
+    assert json.loads(nope.body)["error"]["code"] == "rdp.query.invalid"      # an unknown form is refused, not ignored
+
+
 def test_keyed_patches_and_the_change_stream():
     h = host()
     stop = threading.Event()

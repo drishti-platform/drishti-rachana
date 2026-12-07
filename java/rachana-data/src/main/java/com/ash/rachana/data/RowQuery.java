@@ -60,7 +60,7 @@ public final class RowQuery {
         if (doc.get("filter") != null) {
             FilterTree.check(doc.get("filter"), s, FILTER_DEPTH);              // a document is checked before what the table can do
         }
-        if (doc.get("sort") instanceof List<?> sl) {
+        if (doc.get("sort") instanceof List<?> sl && doc.get("group") == null) {      // under group the sort names the grouped answer's columns (6.3), checked there
             for (Object o : sl) {
                 if (o instanceof Map<?, ?> m && m.get("col") instanceof String c) {
                     column(s, c);

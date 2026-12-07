@@ -64,6 +64,26 @@ class ProtocolHostTest {
     }
 
     @Test
+    void groupAtDepthAndDistinctPassThroughTheHost() {
+        MemoryHost a = new MemoryHost("");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> r = (List<Map<String, Object>>) Json.read("[{\"id\":\"1\",\"region\":\"N\",\"month\":\"01\",\"n\":120},"
+                + "{\"id\":\"2\",\"region\":\"N\",\"month\":\"02\",\"n\":135},{\"id\":\"3\",\"region\":\"E\",\"month\":\"01\",\"n\":75}]");
+        a.put(Json.read("{\"name\":\"s\",\"key\":[\"id\"],\"columns\":[{\"name\":\"id\",\"type\":\"string\"},{\"name\":\"region\",\"type\":\"string\"},"
+                + "{\"name\":\"month\",\"type\":\"string\"},{\"name\":\"n\",\"type\":\"integer\"}],\"can\":[\"page\",\"sort\",\"group\",\"distinct\"]}"), r, "e1");
+        ProtocolHost p = new ProtocolHost("", a);
+        Map<?, ?> g = (Map<?, ?>) p.handle("POST", "/tables/s/query", Map.of(), Json.read("{\"group\":{\"by\":[\"region\",\"month\"],\"values\":["
+                + "{\"name\":\"rev\",\"agg\":\"sum\",\"col\":\"n\"},{\"name\":\"months\",\"agg\":\"distinct\",\"col\":\"month\"}],\"totals\":true},"
+                + "\"sort\":[{\"col\":\"rev\",\"dir\":\"desc\"}]}")).body();
+        assertEquals("[\"region\",\"month\",\"rev\",\"months\"]", Json.write(g.get("columns")), Json.write(g));
+        assertEquals("[[\"N\",\"02\",135,1],[\"N\",\"01\",120,1],[\"E\",\"01\",75,1]]", Json.write(g.get("values")));
+        Map<?, ?> d = (Map<?, ?>) p.handle("POST", "/tables/s/query", Map.of(), Json.read("{\"distinct\":{\"col\":\"region\",\"counts\":true}}")).body();
+        assertEquals("[[\"E\",1],[\"N\",2]]", Json.write(d.get("values")));
+        assertEquals(422, p.handle("POST", "/tables/s/query", Map.of(), Json.read("{\"distinct\":{\"col\":\"region\"},\"limit\":3}")).status());
+        assertEquals(422, p.handle("POST", "/tables/s/query", Map.of(), Json.read("{\"rotate\":1}")).status());
+    }
+
+    @Test
     void aMemoryTableRefusesAWindowedSubscription() {
         MemoryHost a = host("a", "[]");
         ProtocolError e = assertThrows(ProtocolError.class, () -> a.protocol().subscribe("a",

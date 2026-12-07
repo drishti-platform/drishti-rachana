@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## 1.6.1 (unreleased)
+## 1.6.1 (2026-12-07)
 
 - **Fixed: a resume could keep a row the uninterrupted stream removed.** A restricted reader's (a scope, masks) replay after
   `after=` was restated against the rows as they are now, starting from the rows the reader sees now, so the `remove` of a row the
@@ -16,6 +16,17 @@ Entries are written per release; the regime's unreleased work is listed after th
   keeps its version as a tomb, in the stream and in every replay; a deletion older than the row held is dropped. A stream that knows
   its deletions' versions says so with `LiveStream.Listener.delete(key, version, position)` (a default method: existing streams are
   unchanged and tomb at the row's own version). PROTOCOL 16.
+- **Data Protocol hosts: `group` at depth, `distinct`, unknown forms (W30).** The JVM host (`ProtocolHost` over `RowQuery`) already passed
+  `group` with any number of `by` columns and `distinct` whole to the table that declares them, and refused an unknown query field with
+  `rdp.query.invalid`; the Python host (`DataHost`) passed both but ignored an unknown field. It now refuses it as the JVM host does
+  (PROTOCOL 6). The JVM host refused `sort` on a grouped answer's value (`sort` by `rev`, an aggregate) as an unknown column of the table;
+  it now sorts by the grouped answer's columns as the Python host does (PROTOCOL 6.3; `shape` and `schema` stay the GET parameters that shape the answer). PROTOCOL 6.3 says that `by` is the levels and 6
+  says that a form the document does not list is refused. A test on each host: `groupAtDepthAndDistinctPassThroughTheHost` (JVM),
+  `test_group_at_depth_and_distinct_pass_through_the_host` (Python).
+- **The Python host needed no resume fix.** `DataHost.subscribe` never replays a filtered reader's backlog (`recovered: false`, the reader
+  reads the rows again), and has no record versions, so neither defect above can arise; `tests/test_resume_equals_uninterrupted.py`
+  (100 seeds, every resume position, three readers) keeps it so.
+- Version 1.6.1 everywhere; bundles and `SHA256SUMS` rebuilt.
 
 ## 1.6.0 (2026-12-07)
 

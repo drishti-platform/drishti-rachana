@@ -222,6 +222,8 @@ class _Table:
         return v
 
 
+_QUERY_FIELDS = frozenset(("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params", "sample", "around", "distinct",
+                           "shape", "schema"))       # shape and schema are the GET parameters the host shapes the answer by
 _NUMERIC = ("integer", "number", "decimal")
 _OPS = {"==", "!=", "<", "<=", ">", ">=", "&&", "||", "!", "in", "not-in", "is-null", "contains", "starts_with", "ends_with", "lower", "upper"}
 
@@ -521,6 +523,9 @@ class DataHost:
             if op not in can:
                 raise ProtocolError("rdp.query.unsupported", f"{t.name} does not declare '{op}'", table=t.name, operation=op)
 
+        for k in q:
+            if k not in _QUERY_FIELDS:            # PROTOCOL 6: a document that does not validate is rdp.query.invalid (as the JVM host)
+                raise ProtocolError("rdp.query.invalid", f"unknown field '{k}' in the query document", table=t.name)
         for c in q.get("columns") or []:
             column(c)
         graph_query.validate(q, sch, t.name, PAGE_ROWS, column)            # sample, around, distinct (PROTOCOL 6.5, 6.6)
