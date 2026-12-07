@@ -153,6 +153,27 @@ public final class Subscription implements AutoCloseable {
         }
     }
 
+    /**
+     * A resume (PROTOCOL 8.3): which of the keys a backlog touches the reader held at the position it resumes from ({@code true}: held).
+     * {@link #start} answers the rows the reader sees now; a backlog is restated against the rows as they are now, so a key that left the
+     * reader's view since the position must still count as held, or its {@code remove} is never sent and the reader keeps a row the
+     * uninterrupted stream removed. Called after {@link #start}, under the host's lock, before the backlog is offered.
+     */
+    public void heldAt(Map<String, Boolean> touched) {
+        if (filter == null) {
+            return;                                                  // no restating: the backlog's frames go as they are
+        }
+        synchronized (this) {
+            touched.forEach((k, held) -> {
+                if (held) {
+                    visible.add(k);
+                } else {
+                    visible.remove(k);
+                }
+            });
+        }
+    }
+
     /** A published frame, the table's rows as they are after it. Called under the host's lock, in seq order. */
     void offer(Map<String, Object> frame, List<Map<String, Object>> rowsAfter) {
         if (filter == null && redact == null && !windowed()) {

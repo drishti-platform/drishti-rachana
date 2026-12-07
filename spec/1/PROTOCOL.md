@@ -366,7 +366,10 @@ the table's current one with the `gap` frame.
 
 1. The reader reads the rows; the answer's `version` is `{epoch, seq}`, in that reader's numbering (section 9.1).
 2. It subscribes to `rdp.<table>` with `after: { "<stream>": { epoch, seq } }`.
-3. `subd.recovered: true`: every message after `after` follows; the reader applies each in order.
+3. `subd.recovered: true`: every message after `after` follows; the reader applies each in order. Applied to the rows the reader
+   held at `after`, they give the same table as the uninterrupted stream: a host that restates a replayed message for the reader
+   (a scope, masks) sends `remove` for a row the reader held at `after` and no longer sees, and nothing for a row outside the
+   reader's scope at both ends.
 4. A message whose `seq` is not above the last applied is dropped. A message whose `seq` is more than one above is a gap.
 5. **Resync** (read the rows again, resume from the new `version`) is required on: `recovered: false`; a `gap` with
    `recoverable: false`; a different `epoch`; a `seq` gap not repaired. Until then the reader keeps the old rows, marked stale.
@@ -623,7 +626,9 @@ The adapter's paths exist only under test and are not part of the protocol.
 ## 16. Live tables (additions under `can`)
 
 A **live table** ([LIVE_TABLES](../../docs/DESIGN.md#live-tables-design)) is a table the host keeps current from a durable snapshot and
-a live stream, merged by key and record version. Everything here is an addition to v1 under new `can` values (section 14);
+a live stream, merged by key and record version: a change at a version not above the key's newest is dropped, also after the
+row left (a deletion at version v, or a version that stops holding the table's condition, keeps any later change at v or older
+out, in the stream and in a replay; a deletion older than the row held is dropped). Everything here is an addition to v1 under new `can` values (section 14);
 a reader that does not know them reads the table as any other.
 
 **Schema fields** (section 2; [schema.json](data-protocol/schema.json)): `rowVersion`, `changedBy`, `changedAt` (column names); `live: { state:

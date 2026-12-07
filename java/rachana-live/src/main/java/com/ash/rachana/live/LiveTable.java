@@ -65,6 +65,12 @@ final class LiveTable implements LiveStream.Listener {
 
     private final Map<String, Row> rows = new LinkedHashMap<>();     // whole: every row; paged: the live side
     private final Set<String> removed = new LinkedHashSet<>();               // paged: keys the live side deleted or that left the condition
+    /**
+     * The version a key had when it left the table (deleted, or its newest version stops holding the condition), for a table with a
+     * version: a change of that key arriving later with that version or an older one is dropped, as it is while the row is held (never
+     * back in time, LIVE_TABLES 1.3). Kept across epochs; a key held again leaves it.
+     */
+    private final Map<String, Object> tombs = new LinkedHashMap<>();
     private final List<Map<String, Object>> log = new ArrayList<>();
     final List<Subscription> subs = new CopyOnWriteArrayList<>();
     /** Set once by {@link #expire()}, under the lock: no subscription is taken after it. */
@@ -79,6 +85,8 @@ final class LiveTable implements LiveStream.Listener {
         final Predicate<Map<String, Object>> scope;
         final Set<String> visible = new LinkedHashSet<>();
         final List<Map<String, Object>> log = new ArrayList<>();
+        /** Beside each frame of {@code log}: the keys it touched, and whether the audience held each just before it (a resume's start). */
+        final List<Map<String, Boolean>> heldBefore = new ArrayList<>();
         long seq;
 
         ReaderStream(String audience, Predicate<Map<String, Object>> scope) {
@@ -151,7 +159,7 @@ final class LiveTable implements LiveStream.Listener {
                 if (e[0] instanceof Map<?, ?>) {
                     apply(cast(e[0]), false);
                 } else {
-                    remove(KeyedRows.keyText(e[1]), false);
+                    delete(KeyedRows.keyText(e[1]), e[2], false);
                 }
             }
             ready = true;
@@ -239,14 +247,47 @@ final class LiveTable implements LiveStream.Listener {
 
     @Override
     public void delete(List<Object> key, String position) {
+        delete(key, null, position);
+    }
+
+    @Override
+    public void delete(List<Object> key, Object version, String position) {
         synchronized (this) {
             if (!ready) {
-                early.addLast(new Object[] {null, key});
+                early.addLast(new Object[] {null, key, version});
                 return;
             }
-            remove(KeyedRows.keyText(key), true);
+            delete(KeyedRows.keyText(key), version, true);
         }
         drain();
+    }
+
+    /** A deletion by key (under the lock): dropped when the row held is newer than the deletion's version; else it leaves, with a tomb. */
+    private void delete(String k, Object version, boolean push) {
+        Row old = rows.get(k);
+        if (spec.version() != null && version != null) {
+            if (old != null && KeyedRows.versionOrder(version, old.version()) > 0 && old.version() != null) {
+                stale.incrementAndGet();                              // a deletion older than the row held: never back in time
+                return;
+            }
+            Object tomb = tombs.get(k);
+            if (old == null && tomb != null && KeyedRows.versionOrder(tomb, version) <= 0) {
+                stale.incrementAndGet();                              // already gone at that version or a newer one
+                return;
+            }
+        }
+        remove(k, push, newest(version, old == null ? null : old.version()));
+    }
+
+    /** The newer of two versions (either may be null). */
+    private static Object newest(Object a, Object b) {
+        if (a == null) {
+            return b;
+        }
+        if (b == null) {
+            return a;
+        }
+        return KeyedRows.versionOrder(a, b) > 0 ? b : a;
     }
 
     @Override
@@ -303,6 +344,10 @@ final class LiveTable implements LiveStream.Listener {
         String k = keys.keyOf(row);
         Row old = rows.get(k);
         Object v = version(row);
+        if (old == null && spec.version() != null && v != null && tombs.containsKey(k) && KeyedRows.versionOrder(tombs.get(k), v) <= 0) {
+            stale.incrementAndGet();                                  // the key left at this version or a newer one: never back in time
+            return;
+        }
         if (old != null && spec.version() != null) {
             if (KeyedRows.versionOrder(old.version(), v) <= 0) {
                 stale.incrementAndGet();                              // a duplicate or an older version: never back in time
@@ -314,11 +359,14 @@ final class LiveTable implements LiveStream.Listener {
         }
         if (!where.test(row)) {
             if (old != null || paged) {
-                remove(k, push);                                      // it stops holding the condition: it leaves
+                remove(k, push, v);                                   // it stops holding the condition: it leaves
+            } else {
+                tomb(k, v);                                           // never held, but this version is the newest seen
             }
             return;
         }
         rows.put(k, new Row(row, v, Instant.now(clock)));
+        tombs.remove(k);
         removed.remove(k);
         applied.incrementAndGet();
         Map<String, Object> patch = new LinkedHashMap<>();
@@ -327,8 +375,9 @@ final class LiveTable implements LiveStream.Listener {
         publish(patch, push);
     }
 
-    private void remove(String k, boolean push) {
+    private void remove(String k, boolean push, Object version) {
         Row old = rows.remove(k);
+        tomb(k, version);
         if (old == null && !paged) {
             return;
         }
@@ -339,6 +388,13 @@ final class LiveTable implements LiveStream.Listener {
         patch.put("table", spec.name());
         patch.put("remove", List.of(keyValues(k, old)));
         publish(patch, push);
+    }
+
+    /** Keeps the version a key left at (a table with a version only); a newer one already kept stays. */
+    private void tomb(String k, Object version) {
+        if (spec.version() != null && version != null) {
+            tombs.merge(k, version, LiveTable::newest);
+        }
     }
 
     private List<Object> keyValues(String k, Row old) {
@@ -405,7 +461,9 @@ final class LiveTable implements LiveStream.Listener {
                 touched.add(keys.keyOf((Map<String, Object>) r));
             }
         }
+        Map<String, Boolean> had = new LinkedHashMap<>();
         for (String k : touched) {
+            had.put(k, rs.visible.contains(k));
             Map<String, Object> row = current(k);
             if (row != null && rs.scope.test(row)) {
                 rs.visible.add(k);
@@ -421,8 +479,10 @@ final class LiveTable implements LiveStream.Listener {
         Map<String, Object> mine = new LinkedHashMap<>(frame);
         mine.put("seq", rs.seq);
         rs.log.add(mine);
+        rs.heldBefore.add(had);
         if (rs.log.size() > options.log()) {
             rs.log.remove(0);
+            rs.heldBefore.remove(0);
         }
         return mine;
     }
@@ -490,6 +550,24 @@ final class LiveTable implements LiveStream.Listener {
         for (Map<String, Object> f : rs.log) {
             if ((long) f.get("seq") > s) {
                 out.add(f);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Which keys the audience held at a position its backlog starts from, for the keys the backlog touches (the first frame after the
+     * position that touches a key says whether the audience held it just before). Under the lock, with {@link #changes(ReaderStream, String)}.
+     */
+    synchronized Map<String, Boolean> heldAt(ReaderStream rs, List<Map<String, Object>> backlog) {
+        Map<String, Boolean> out = new LinkedHashMap<>();
+        if (backlog.isEmpty()) {
+            return out;
+        }
+        long first = (long) backlog.get(0).get("seq");
+        for (int i = 0; i < rs.log.size(); i++) {
+            if ((long) rs.log.get(i).get("seq") >= first) {
+                rs.heldBefore.get(i).forEach(out::putIfAbsent);
             }
         }
         return out;
@@ -576,7 +654,7 @@ final class LiveTable implements LiveStream.Listener {
                 if (paged) {
                     rows.remove(k);                                   // the source's row shows again: readers resync below
                 } else {
-                    remove(k, true);
+                    remove(k, true, null);                         // retention, not a deletion: no tomb
                 }
                 dropped++;
             }

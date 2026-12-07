@@ -824,6 +824,9 @@ public final class LiveTables implements TableProvider, AutoCloseable {
                         () -> t.paged ? t.overlay.count(tree, r, qf) : t.held().stream().filter(x -> filter == null || filter.test(x)).count());
             }
             sub.start(t.held());
+            if (numbering != null) {
+                sub.heldAt(t.heldAt(numbering, backlog));          // the backlog is restated against now: start from what was held then
+            }
             for (Map<String, Object> f : backlog) {
                 sub.offer(f, t::current);
             }

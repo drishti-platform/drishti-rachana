@@ -3,6 +3,20 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.6.1 (unreleased)
+
+- **Fixed: a resume could keep a row the uninterrupted stream removed.** A restricted reader's (a scope, masks) replay after
+  `after=` was restated against the rows as they are now, starting from the rows the reader sees now, so the `remove` of a row the
+  reader held at `after` and that left later was never sent. The engine now keeps, beside each frame of an audience's numbering,
+  whether the audience held each key it touches, and a resumed subscription starts from what the reader held at `after`
+  (`Subscription.heldAt`); a row outside the reader's scope at both ends is still never told (PROTOCOL 8.3 item 3, 9.1).
+  `ResumeEqualsUninterruptedTest`: three deterministic cases and 300 random change logs, every resume position, three readers.
+- **Fixed: a deletion did not keep older versions out.** A live table forgot a key's version once its row left, so a change at an
+  older version arriving later brought the row back. A key that leaves (a deletion, or a version that stops holding the condition)
+  keeps its version as a tomb, in the stream and in every replay; a deletion older than the row held is dropped. A stream that knows
+  its deletions' versions says so with `LiveStream.Listener.delete(key, version, position)` (a default method: existing streams are
+  unchanged and tomb at the row's own version). PROTOCOL 16.
+
 ## 1.6.0 (2026-12-07)
 
 - **Framed streaming: the host's rules at every frame, streams closed, the split run**: the host's own rules apply at every frame, not only at the end: the GenUI kit runs its generated-Sutra rules (`checker.kit_check`, the one rule set of `check_sutra` and `publish_ui`) on the head before anything is opened, on the head with each panel before the assembler takes it, and on the assembled Sutra before the end; a refused frame sends no op (`RGK-110`, `RGK-111`, `RGK-120`, `RGK-135` and the rest are now refused at their own call). Core takes a host's problems with a call (`StreamAssembler.panel(frame, hostProblems, nowMs)`, `end(hostProblems, nowMs)`; the bundles' `host`; FORMAT 5.16 frames `host`): an error refuses the frame as the check would, counted in the attempts. `begin_ui`, `add_panel` and `end_ui` go through the configured backend like the other six tools (the Drishti backend refuses them in words, `RGK-194`). A finished stream is closed at once (the bundle frees its assembler and rows; `rachana.stream('count')`, `drishti_rachana.stream.open_streams`). `begin` answers the plan's `accepted`; text after the end is `RCH-5041` once and a finished stream keeps its state; `matched` is the equality itself (`sameView`); a dataset is given once (the painter keeps the rows of a name it has) and a differing one is said at the end; a frame sent again must bring the panels it drew (`RCH-5045`); the panel limit counts the panels drawn and a panel reads at most 20 datasets (`StreamLimits.PAINTER_DATASETS`, `RCH-5042`); a host's limits only lower Rachana's; a `use:` frame without `as:` is named by its reference (`StreamAssembler.readFrame` added). The kit's timer and a begin on a board being opened are deterministic. **The generated split run**: the conformance runner streams every `sutra` case in frames seven ways (tool calls with and without a plan, documents whole, by line and in pieces of 1, 7 and 64 characters) on the JVM and both bundles and checks each against the whole compile (195 equal, 13 counted as not streamable as written, 0 differing); 5 new stream cases. Copyright lines on the nine `spec/1/vectors/mcp-streams` vectors.

@@ -1694,6 +1694,7 @@
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.close()
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.drain()
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.end(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.heldAt(java.util.Map<java.lang.String, java.lang.Boolean>)
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.offer(java.util.Map<java.lang.String, java.lang.Object>,java.util.function.Function<java.lang.String, java.util.Map<java.lang.String, java.lang.Object>>)
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.onClose(java.lang.Runnable)
 [experimental] com.ash.rachana.data.Subscription :: public void com.ash.rachana.data.Subscription.start(java.util.Collection<java.util.Map<java.lang.String, java.lang.Object>>)
@@ -2817,6 +2818,7 @@
 [experimental] com.ash.rachana.live.spi.LiveStream$Listener :: public abstract void com.ash.rachana.live.spi.LiveStream$Listener.gap(java.lang.String)
 [experimental] com.ash.rachana.live.spi.LiveStream$Listener :: public abstract void com.ash.rachana.live.spi.LiveStream$Listener.state(boolean,java.lang.String)
 [experimental] com.ash.rachana.live.spi.LiveStream$Listener :: public abstract void com.ash.rachana.live.spi.LiveStream$Listener.upsert(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String)
+[experimental] com.ash.rachana.live.spi.LiveStream$Listener :: public default void com.ash.rachana.live.spi.LiveStream$Listener.delete(java.util.List<java.lang.Object>,java.lang.Object,java.lang.String)
 [experimental] com.ash.rachana.live.spi.OutboxStore :: public abstract java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.rachana.live.spi.OutboxStore.replay() throws java.io.IOException
 [experimental] com.ash.rachana.live.spi.OutboxStore :: public abstract void com.ash.rachana.live.spi.OutboxStore.append(java.util.Map<java.lang.String, java.lang.Object>) throws java.io.IOException
 [experimental] com.ash.rachana.live.spi.OutboxStore :: public default void com.ash.rachana.live.spi.OutboxStore.close() throws java.io.IOException

@@ -22,6 +22,15 @@ public interface LiveStream {
         /** A row deleted: its key values in key order. */
         void delete(List<Object> key, String position);
 
+        /**
+         * A row deleted at a record version (null: not known): a deletion older than the row held is dropped, and a change of the key
+         * arriving later at that version or an older one is dropped too (LIVE_TABLES 1.3). A stream that knows its deletions' versions
+         * calls this one.
+         */
+        default void delete(List<Object> key, Object version, String position) {
+            delete(key, position);
+        }
+
         /** Changes were lost (a reconnect that cannot resume): the engine starts a new epoch. */
         void gap(String reason);
 
