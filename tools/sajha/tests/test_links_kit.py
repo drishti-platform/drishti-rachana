@@ -211,7 +211,7 @@ def test_the_rule_is_documented_with_its_code():
 
 
 def checked_sutra(tools):
-    return ("rachana: 1.2\nsutra: limits-board\nversion: 1\nlibraries: [finance@1]\ntitle: { id: \"'Limits'\" }\ndata:\n"
+    return ("rachana: 1.3\nsutra: limits-board\nversion: 1\nlibraries: [finance@1]\ntitle: { id: \"'Limits'\" }\ndata:\n"
             "  limit_use: { table: limit_use }\npanels:\n  - use: finance/limit-table@1\n    with: { rows: { from: $.limit_use, "
             "columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD } } }\n")
 

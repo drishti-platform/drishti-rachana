@@ -45,12 +45,14 @@ def _check(get):
 
 
 def test_flask_live_orders():
+    pytest.importorskip("flask", reason="the optional extra [flask] is not installed")
     import flask_app
     c = flask_app.app.test_client()
     _check(lambda p: type("R", (), {"status_code": (r := c.get(p)).status_code, "text": r.get_data(as_text=True), "content": r.get_data()})())
 
 
 def test_fastapi_live_orders():
+    pytest.importorskip("fastapi", reason="the optional extra [fastapi] is not installed")
     from fastapi.testclient import TestClient
     import fastapi_app
     _check(TestClient(fastapi_app.app).get)
