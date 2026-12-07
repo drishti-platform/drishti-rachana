@@ -7,6 +7,8 @@
   on the kit's allow-list (``RACHANA_GENUI_DATA_TOOLS``);
 * ``{"protocol": "<base address>", "table": "<name>"}``: the board's page reads the table itself from a Data Protocol host (Drishti),
   whose origin must be on ``RACHANA_GENUI_DATA_ORIGINS``; the rows reach the browser only;
+* ``{"stream": "<SAJHA streaming tool>", "arguments": {...}}``: the state view of a SAJHA stream, read once as the caller at publish (the
+  tool must be on ``RACHANA_GENUI_STREAM_TOOLS``); the board shows it as of that moment, a host application follows it live (streams.py);
 * ``{"rows": [...]}``: rows the agent wrote itself, at most ``max_inline_rows`` (constants: targets, labels). Never a tool's data.
 
 Outside SAJHA (tests, the example, a plain application) a tool is a Python function registered with :func:`register_tool`.
@@ -16,6 +18,7 @@ from __future__ import annotations
 from typing import Any, Callable, Optional
 from urllib.parse import urlparse
 
+from .base import report_progress
 from .settings import settings
 
 _local_tools: dict[str, Callable[[dict], Any]] = {}
@@ -79,9 +82,17 @@ def resolve(name: str, src: dict) -> dict:
     s = settings()
     if not isinstance(src, dict):
         raise SourceError("RGK-110", f"table '{name}': a source is a mapping (tool, protocol or rows)", name)
-    kinds = [k for k in ("tool", "protocol", "rows") if k in src]
+    kinds = [k for k in ("tool", "protocol", "rows", "stream") if k in src]
     if len(kinds) != 1:
-        raise SourceError("RGK-110", f"table '{name}': give exactly one of tool, protocol or rows", name)
+        raise SourceError("RGK-110", f"table '{name}': give exactly one of tool, protocol, stream or rows", name)
+    if "stream" in src:
+        from . import streams
+        tool = str(src["stream"])
+        if tool not in s.stream_tools:
+            raise SourceError("RGK-190", f"table '{name}': stream '{tool}' is not on the kit's stream allow-list", name)
+        args = dict(src.get("arguments") or {})
+        snap = streams.snapshot(name, tool, args)
+        return {"rows": snap["rows"], "source": {"stream": tool, "arguments": args, "as_of": snap["as_of"], "following": False}}
     if "tool" in src:
         tool = str(src["tool"])
         if tool not in s.data_tools:
@@ -114,7 +125,12 @@ def resolve_all(tables: dict[str, dict]) -> tuple[dict[str, dict], Optional[str]
     s = settings()
     if len(tables) > s.max_tables:
         raise SourceError("RGK-166", f"{len(tables)} tables; at most {s.max_tables} on a board")
-    out = {n: resolve(n, src) for n, src in tables.items()}
+    if sum(1 for src in tables.values() if isinstance(src, dict) and "stream" in src) > s.max_stream_tables:
+        raise SourceError("RGK-191", f"more than {s.max_stream_tables} stream tables on one board")
+    out = {}
+    for i, (n, src) in enumerate(tables.items(), 1):
+        out[n] = resolve(n, src)
+        report_progress(i, len(tables), f"table {n} fetched" + (f": {len(out[n]['rows'])} rows" if "rows" in out[n] else ""))
     bases = {t["protocol"] for t in out.values() if "protocol" in t}
     if len(bases) > 1 or (bases and any("rows" in t for t in out.values())):
         raise SourceError("RGK-167", "a board reads its tables from one place: all pushed by the kit, or all from one Data "

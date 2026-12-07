@@ -1,0 +1,34 @@
+{
+ "name": "tool-unknown-is-off",
+ "doc": "A tool SAJHA does not know (streams off, tool not enabled): the table exists and is empty; the feed is off with words; no error escapes.",
+ "config": {
+  "tool": "fx_quotes_stream",
+  "arguments": {
+   "book": "G10"
+  },
+  "key": [
+   "symbol"
+  ],
+  "columns": [
+   "symbol",
+   "last",
+   "bid"
+  ]
+ },
+ "script": [
+  {
+   "tool": "fx_quotes_stream",
+   "error": "unknown tool: fx_quotes_stream"
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "rows": [],
+    "feed": "off",
+    "reason_contains": "not configured"
+   }
+  }
+ ]
+}

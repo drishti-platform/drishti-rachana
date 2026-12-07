@@ -1,0 +1,35 @@
+{
+ "name": "source-order",
+ "doc": "The order a composer picks a source for a live panel (owner decision 2026-12-05): a SAJHA streaming tool first, then a Data Protocol live table, then the snapshot. Stable inside one source.",
+ "ranking": {
+  "candidates": [
+   {
+    "id": "snap",
+    "source": "snapshot"
+   },
+   {
+    "id": "dp2",
+    "source": "live-table"
+   },
+   {
+    "id": "sj1",
+    "source": "sajha-stream"
+   },
+   {
+    "id": "dp1",
+    "source": "live-table"
+   },
+   {
+    "id": "sj2",
+    "source": "sajha-stream"
+   }
+  ],
+  "expect": [
+   "sj1",
+   "sj2",
+   "dp2",
+   "dp1",
+   "snap"
+  ]
+ }
+}

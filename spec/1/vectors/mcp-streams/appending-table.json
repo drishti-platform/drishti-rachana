@@ -1,0 +1,96 @@
+{
+ "name": "appending-table",
+ "doc": "A stream with no key is an appending table: the snapshot is the last N events; each read adds rows; nothing is removed or merged.",
+ "config": {
+  "tool": "fills_stream",
+  "arguments": {},
+  "key": [],
+  "columns": [
+   "id",
+   "qty"
+  ],
+  "tail": 2
+ },
+ "script": [
+  {
+   "tool": "fills_stream",
+   "result": {
+    "stream_id": "s1",
+    "mode": "events",
+    "cursor": "c1",
+    "stop_reason": "caught_up",
+    "events": [
+     {
+      "seq": 8,
+      "time": 8.0,
+      "id": "e8",
+      "data": {
+       "id": "a",
+       "qty": 1
+      }
+     },
+     {
+      "seq": 9,
+      "time": 9.0,
+      "id": "e9",
+      "data": {
+       "id": "b",
+       "qty": 2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c2",
+    "stop_reason": "caught_up",
+    "events": [
+     {
+      "seq": 10,
+      "time": 10.0,
+      "id": "e10",
+      "data": {
+       "id": "c",
+       "qty": 3
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "rows": [
+     {
+      "id": "a",
+      "qty": 1
+     },
+     {
+      "id": "b",
+      "qty": 2
+     }
+    ],
+    "feed": "live"
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": {
+     "add": [
+      {
+       "id": "c",
+       "qty": 3
+      }
+     ]
+    },
+    "feed": "live"
+   }
+  }
+ ]
+}

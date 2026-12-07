@@ -40,7 +40,8 @@ async function localFetch(url, init) {
 async function draw(board) {
   document.title = board.title || 'Board';
   $('title').textContent = board.title || 'Board';
-  $('meta').textContent = `version ${board.version} · ${board.updated}`;
+  const notes = Object.values(board.feeds || {}).map((f) => f.note).filter(Boolean);       // text only: a feed read at publish is "as of hh:mm:ss, not following"
+  $('meta').textContent = `version ${board.version} · ${board.updated}` + (notes.length ? ` · ${[...new Set(notes)].join('; ')}` : '');
   show('');
   view.files = await filesOf(board.libraries);
   if (board.protocol) {                              // the tables are read from the Data Protocol host itself

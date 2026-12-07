@@ -59,7 +59,7 @@ def test_describe_data_states_the_ref_of_a_column_and_nothing_else_changes(kit, 
         assert c["TRADE_ID"]["ref"] == {"kind": "trade"} and c["CPTY_NAME"]["ref"] == {"kind": "counterparty", "id": "TRADE_ID"}
         assert "ref" not in c["NOTIONAL"]
         assert all("ref" not in x for x in cols(tools["describe_data"].execute({"table": "plain"})).values())    # additive: old shape unchanged
-        assert definition("describe_data")["version"] == "0.2.0"
+        assert definition("describe_data")["version"] == "0.3.0"
     finally:
         standalone.unregister_table("trades")
         standalone.unregister_table("plain")

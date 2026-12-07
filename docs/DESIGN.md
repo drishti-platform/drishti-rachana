@@ -1365,6 +1365,62 @@ Protocol cases run against any host through the test adapter (PROTOCOL 15), whic
 | `live/readers` | two readers, different row filters and masks, concurrently: neither sees the other's rows in pages, patches, totals or changes; a masked value never orders or filters; equal audiences share an index |
 | `live/declaration` | every checker problem; profile keys without the profile; default declaration |
 
+### 10. Live tables from MCP streams (SAJHA streaming tools)
+
+A SAJHA streaming tool is not push. It is a server-side, bounded event log per topic, read with a signed cursor through ordinary bounded
+`tools/call`s: calling the tool **opens** a subscription (`stream_id`, `cursor`, a first result), the shared `sajha_stream_read` returns the
+next bounded result, `sajha_stream_close` ends it. It serves ones to tens of changes a second per topic with 0.25 s to about 1 s of latency;
+it is not a tick plant. A stream's **state view** is a snapshot and its **events** are keyed changes, so a stream is one more way to feed a
+live table: **one `LiveStream` plus `SnapshotSource` plug-in behind a live table, and no second live path.** A Sutra says
+`table: <name>, live: true` as for any live table; the ViewModel carries `Dataset.live`; Elements follows `rdp.<table>`. There is no `topic:`
+source type, and a Sutra never names a tool, topic, address or argument (SPEC 2.4 stands).
+
+**Who holds the subscription.** The host server, as an MCP client with its own credential (the Python adapter is
+`drishti_rachana.live.mcp_stream`; a Java adapter follows the same vectors). Never the browser (it has no credential, the cursor is bound to
+its owner, the page's CSP reaches its own host only). One upstream subscription per table and distinct arguments, shared by every reader;
+started on the first reader; closed `linger` (default 30 s) after the last; SAJHA's idle expiry (900 s) is the safety net; at its maximum
+life (one day) the adapter opens again, which is a new epoch. Per host: at most `max-feeds` subscriptions (default 16; SAJHA allows 20 per
+identity).
+
+**Mapping (normative for every adapter).**
+
+| SAJHA | Data Protocol |
+|---|---|
+| open with `mode: state`: `rows[].data`, `cursor` | the snapshot: each row is the event's data with every column of the event schema (a field the event lacks is empty) |
+| `stop_reason` `max_rows` or `max_bytes`, or `total_keys` above the rows returned | the table **fails with words**: "the feed has N keys; M can be read. Narrow it or raise `streams.limits.max_state_rows`". Never a partial snapshot shown as whole |
+| `sajha_stream_read` `mode: events` from the cursor | one patch per read: `update` with the whole row of each event, the last event of a key wins within a read |
+| an event whose data has `tombstone: true` (or the event itself) | `remove` of its key |
+| a second copy of an event (at-least-once) | dropped: the sequence number is not above the last applied |
+| `gap` (reason `retention` or `log_reset`), or an expired subscription or cursor | a **new epoch**: the state view is read again (or the stream opened again) and the difference is one patch; readers resync by PROTOCOL 8.3. The events of a gap answer are dropped. After `log_reset` numbering starts again, so the last applied number is reset |
+| `source: {ok: false}` or `stop_reason: source_error` | feed state `waiting` with the reason; the rows are kept |
+| streams off, tool unknown or not on the host's allow-list, server unreachable | the table exists, empty or with its last rows, and the feed state is `off: not configured` or `waiting`. Never an error log storm, never a failed start |
+| a stream with no key | an appending table: snapshot = `start: {last: N}`, each read an `add` |
+
+**Reading.** Long-poll (`wait_ms` up to 15 s) while SAJHA allows it; on `retry_after_ms`, or with more than `max-waiting` waiting feeds
+(default 4), timed reads every `poll` (default 1 s, floor 250 ms), backing off to 5 s after 30 s of nothing new; after a failure the wait
+doubles up to 5 s; an `off` feed is tried again every 30 s. Backpressure has three stages: SAJHA's own conflation at the source, the live
+table holding the latest row per key (its memory is bounded by the key count), and the page's one-apply-per-frame flow.
+
+**Feed state.** `{state: live | waiting | stale | off, since, reason?}`; `stale` is a feed that sent no message for `stale-after` (default
+30 s). The adapter exposes it (`McpStream.feed()`, `FeedSet.feed(table)`); showing it on the page is the Rachana 1.6 `status` message and
+the Elements chip, not part of this section.
+
+**As-of.** A stream-backed table has no history: a read with `asOf` answers `410 rdp.asof.unavailable`. A table that needs as-of has a
+durable snapshot source.
+
+**Entitlements.** SAJHA decides what the host's credential may open and read, on every read. The host decides what each viewer sees (row
+rules and masks on the live table). Off by default at every layer: SAJHA `streams.enabled`, the host's switch (`FeedSet(enabled=False)`), the
+kit's stream allow-list (empty).
+
+**Choosing a source for a live panel (composition order).** When an agent composes a live panel it picks, in this order: (1) a SAJHA
+streaming tool that answers the need, (2) otherwise a Data Protocol live table (for example Drishti's), (3) otherwise the snapshot, with no
+live. All three sit behind the one live contract above. `describe_data` and the ranker list feeds in that order (`rank_sources`), and the
+vector `source-order` pins it. This applies to composing a board; a host's own pages keep their native live bindings.
+
+**Vectors.** `spec/1/vectors/mcp-streams/*.json` are recorded SAJHA transcripts (`script`: each tool call and its result or error) with the
+steps to run (`snapshot`, `read`) and what each must give (rows, patch, feed state, epoch). An adapter in any language replays them against a
+scripted client. The Python adapter runs them in `python/tests/test_mcp_stream.py`.
+
 ## The GenUI boundary
 
 A model answers with a **Sutra**, and a Sutra is data. It cannot run code, fetch an address it invents, or reach data the host did not offer; the compiler checks it completely and returns problems a model can act on; the painter draws only what the compiled ViewModel says. Generative UI is built on Rachana, not inside it: the language has no AI key, the compiler calls no model, and no provider's name appears in the runtime.

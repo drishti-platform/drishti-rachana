@@ -63,10 +63,27 @@ class Board:
     streaming: bool = False
     ops: list = field(default_factory=list)
 
+    def feeds(self) -> dict:
+        """The stream tables of the board, as the page may know them: when they were read, and that the kit's own server does not follow them.
+        The binding (tool, arguments) stays in the record (``tables[name]["source"]``) for a host application; it is never sent to the page."""
+        out = {}
+        for n, t in self.tables.items():
+            src = t.get("source") or {}
+            if "stream" in src:
+                out[n] = {"asOf": src.get("as_of", ""), "following": False, "note": f"as of {src.get('as_of', '')}, not following"}
+        return out
+
     def message(self) -> dict:
         if self.streaming:
             return {"type": "stream", "id": self.id, "version": self.version, "title": self.title, "ops": list(self.ops), "catch-up": True,
                     "libraries": self.libraries, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.updated))}
+        msg = self._message()
+        feeds = self.feeds()
+        if feeds:
+            msg["feeds"] = feeds
+        return msg
+
+    def _message(self) -> dict:
         return {"type": "board", "id": self.id, "version": self.version, "title": self.title, "sutra": self.sutra,
                 "protocol": self.protocol, "libraries": self.libraries,
                 "tables": {n: ({"rows": t["rows"]} if "rows" in t else {"table": t["table"]}) for n, t in self.tables.items()},

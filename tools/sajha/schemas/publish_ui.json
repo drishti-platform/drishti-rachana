@@ -1,14 +1,14 @@
 {
   "name": "publish_ui",
   "implementation": "publish_ui.PublishUiTool",
-  "description": "Publish a checked Sutra as a live board page for the user. Give each table's SOURCE, not its rows: a data tool the kit calls itself as the user ({tool, arguments, path}), a Data Protocol host ({protocol, table}), or at most 200 rows you wrote yourself ({rows}). Rows never pass through you.\nReturns {published, board, version, url, tables: {name: {rows}}, fragments, summary}; publishing again with board updates the open page.\nInputs: sutra* (the exact text check_sutra passed), check_token*, tables* ({name: source}), title, board (an id to update).\nExample: {\"sutra\": \"...\", \"check_token\": \"...\", \"tables\": {\"limits\": {\"tool\": \"risk_limits\", \"arguments\": {\"date\": \"2026-11-20\"}, \"path\": \"rows\"}}, \"title\": \"Limits\"}",
+  "description": "Publish a checked Sutra as a live board page for the user. Give each table's SOURCE, not its rows: a data tool the kit calls itself as the user ({tool, arguments, path}), a Data Protocol host ({protocol, table}), a live feed ({stream, arguments?}: a SAJHA streaming tool listed by describe_data; the board shows it as of publish and says so), or at most 200 rows you wrote yourself ({rows}). Rows never pass through you.\nReturns {published, board, version, url, tables: {name: {rows}}, fragments, summary}; publishing again with board updates the open page.\nInputs: sutra* (the exact text check_sutra passed), check_token*, tables* ({name: source}), title, board (an id to update).\nExample: {\"sutra\": \"...\", \"check_token\": \"...\", \"tables\": {\"limits\": {\"tool\": \"risk_limits\", \"arguments\": {\"date\": \"2026-11-20\"}, \"path\": \"rows\"}}, \"title\": \"Limits\"}",
   "annotations": {
     "readOnlyHint": false,
     "idempotentHint": false,
     "destructiveHint": false,
     "openWorldHint": false
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "enabled": true,
   "inputSchema": {
     "type": "object",
@@ -64,6 +64,10 @@
                 "type": "object"
               },
               "description": "Rows you wrote yourself (labels, targets): never a tool's data"
+            },
+            "stream": {
+              "type": "string",
+              "description": "A SAJHA streaming tool on the kit's stream allow-list (a live feed from describe_data, source.stream). The rows as of now are read as the user; with `arguments` for its key arguments. A host application follows the feed live; the kit's own board shows it as of publish"
             }
           }
         },

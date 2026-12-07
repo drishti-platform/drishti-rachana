@@ -52,6 +52,31 @@ except Exception:  # noqa: BLE001 - on its own
             return True
 
 
+_progress_sink = None
+
+
+def set_progress_sink(fn) -> None:
+    """Outside SAJHA: where progress goes (``fn(progress, total, message)``); None (the default) drops it."""
+    global _progress_sink
+    _progress_sink = fn
+
+
+def report_progress(progress: float, total: Optional[float] = None, message: str = "") -> None:
+    """A step of a long tool call. Inside SAJHA this is its ``report_progress`` (shown only to a caller that asked for progress, on a streamed
+    answer); on its own it goes to the sink, which is none by default. A number and a words about the step, never a row or a value."""
+    if IN_SAJHA:
+        try:
+            from sajha.core.mcp_tool_context import report_progress as _rp
+            _rp(progress, total, message or None)
+        except Exception:  # noqa: BLE001 - progress never fails a call
+            pass
+    if _progress_sink is not None:
+        try:
+            _progress_sink(progress, total, message)
+        except Exception:  # noqa: BLE001
+            pass
+
+
 @lru_cache(maxsize=1)
 def doc_defs() -> dict:
     return json.loads(DOC_SCHEMA.read_text(encoding="utf-8"))["$defs"]

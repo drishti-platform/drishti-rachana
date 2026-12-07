@@ -32,6 +32,7 @@ from typing import Any, Optional
 import yaml
 
 from . import audit
+from .base import report_progress
 from .catalogue import Catalogue
 from .settings import settings
 
@@ -409,7 +410,9 @@ def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = N
     s = settings()
     cat = cat or catalogue_mod.load(s.libraries)
     probs = _Problems(text)
+    report_progress(0, 3, "checking the Sutra against the safety rules")
     plan = kit_check(text, tables, cat, probs)
+    report_progress(1, 3, "safety rules checked")
     name = ""
     try:
         d = yaml.safe_load(text)
@@ -423,6 +426,7 @@ def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = N
     engine_state = "not-run"
     if not any(p["severity"] == "error" for p in probs.items):
         r = engine()
+        report_progress(2, 3, "compiling")
         if r is None:
             engine_state = "unavailable"
             probs.add("RGK-150", "the compiler is not available here (pip install 'drishti-rachana[v8]' and its bundle)",
@@ -432,6 +436,7 @@ def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = N
             res = r.check(text, file=f"{name or 'board'}.sutra.yaml", files=cat.library_files(plan["libraries"]))
             for p in res.get("problems", []):
                 probs.items.append(p)
+    report_progress(3, 3, "doc lint done")
     errors = [p for p in probs.items if p.get("severity", "error") == "error"]
     items = sorted(probs.items, key=lambda p: (p["range"]["start"]["line"], p["range"]["start"]["column"], p["code"]))
     ok = not errors

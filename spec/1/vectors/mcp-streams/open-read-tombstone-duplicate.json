@@ -1,0 +1,164 @@
+{
+ "name": "open-read-tombstone-duplicate",
+ "doc": "A snapshot from the state view; one read gives one patch: updates are whole rows (a missing field is null), a tombstone removes its key, a second copy of an event is dropped.",
+ "config": {
+  "tool": "fx_quotes_stream",
+  "arguments": {
+   "book": "G10"
+  },
+  "key": [
+   "symbol"
+  ],
+  "columns": [
+   "symbol",
+   "last",
+   "bid"
+  ]
+ },
+ "script": [
+  {
+   "tool": "fx_quotes_stream",
+   "result": {
+    "stream_id": "s1",
+    "topic": "fx",
+    "mode": "state",
+    "cursor": "c1",
+    "rows": [
+     {
+      "key": "EURUSD",
+      "seq": 1,
+      "time": 1.0,
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.08,
+       "bid": 1.079
+      }
+     },
+     {
+      "key": "USDJPY",
+      "seq": 2,
+      "time": 2.0,
+      "data": {
+       "symbol": "USDJPY",
+       "last": 151.2,
+       "bid": 151.1
+      }
+     }
+    ],
+    "total_keys": 2,
+    "stop_reason": "caught_up"
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c2",
+    "stop_reason": "caught_up",
+    "events": [
+     {
+      "seq": 3,
+      "time": 3.0,
+      "id": "e3",
+      "data": {
+       "symbol": "EURUSD",
+       "last": 1.081
+      }
+     },
+     {
+      "seq": 4,
+      "time": 4.0,
+      "id": "e4",
+      "data": {
+       "symbol": "USDJPY",
+       "tombstone": true
+      }
+     },
+     {
+      "seq": 5,
+      "time": 5.0,
+      "id": "e5",
+      "data": {
+       "symbol": "GBPUSD",
+       "last": 1.27,
+       "bid": 1.269
+      }
+     },
+     {
+      "seq": 5,
+      "time": 5.0,
+      "id": "e5",
+      "data": {
+       "symbol": "GBPUSD",
+       "last": 1.27,
+       "bid": 1.269
+      }
+     }
+    ]
+   }
+  },
+  {
+   "tool": "sajha_stream_read",
+   "result": {
+    "mode": "events",
+    "cursor": "c3",
+    "stop_reason": "wait_elapsed",
+    "events": []
+   }
+  }
+ ],
+ "steps": [
+  {
+   "do": "snapshot",
+   "expect": {
+    "rows": [
+     {
+      "symbol": "EURUSD",
+      "last": 1.08,
+      "bid": 1.079
+     },
+     {
+      "symbol": "USDJPY",
+      "last": 151.2,
+      "bid": 151.1
+     }
+    ],
+    "feed": "live"
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": {
+     "update": [
+      {
+       "symbol": "EURUSD",
+       "last": 1.081,
+       "bid": null
+      },
+      {
+       "symbol": "GBPUSD",
+       "last": 1.27,
+       "bid": 1.269
+      }
+     ],
+     "remove": [
+      [
+       "USDJPY"
+      ]
+     ]
+    },
+    "feed": "live",
+    "epoch": 0
+   }
+  },
+  {
+   "do": "read",
+   "expect": {
+    "patch": null,
+    "feed": "live",
+    "epoch": 0
+   }
+  }
+ ]
+}
