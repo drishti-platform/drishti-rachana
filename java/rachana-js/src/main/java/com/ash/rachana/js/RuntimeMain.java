@@ -84,6 +84,12 @@ public final class RuntimeMain {
         return Facade.plan(request);
     }
 
+    /** A {@code stream} conformance case (FORMAT 5.16), answered as the other kinds are. */
+    @JSExport
+    public static String streamCase(String request) {
+        return Facade.streamCase(request);
+    }
+
     /** The language levels and the default of the tools ({@link Facade#levels}). */
     @JSExport
     public static String levels() {
