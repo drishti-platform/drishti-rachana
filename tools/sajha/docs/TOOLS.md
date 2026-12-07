@@ -126,6 +126,7 @@ problems}`; with the kit's own rules (RGK) passed it settles the board as a norm
   ops so far, `catch-up: true`) and to the sinks a host adds with `framed.add_sink(fn(board_id, ops, step))`. The settled board then arrives as
   the usual event `board`. The standalone page (`spa/`) shows the progress; painting each panel as it arrives is the host's painter
   (Elements 3.7.0, as the GenUI sample does).
+- **Rows of a table the page reads itself.** A host that holds them says them with `framed.set_row_source(fn(name, source) -> rows | None)`: the panel then travels with its dataset, and the board still reads the table itself when it settles.
 - **Limits** (settings, never above the painter's): `max_panels` 60, `max_attempts` 3, `stream_head_chars` 32768, `stream_panel_chars`
   16384, `max_sutra_bytes` 65536, `stream_quiet_seconds` 30, `stream_total_seconds` 300. A quiet agent ends the stream (`RCH-5043`: `error`
   and `done`) by the kit's timer.

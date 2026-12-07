@@ -145,3 +145,17 @@ def test_the_audit_names_the_steps_never_the_rows(stream_tools, fake_engine, kit
     kinds = [e["event"] for e in events if e["event"].startswith("rachana.genui.stream")]
     assert kinds == ["rachana.genui.stream-begin", "rachana.genui.stream-panel", "rachana.genui.stream-end"]
     assert "A-" not in json.dumps(events)                                  # no row value is in the audit
+
+
+def test_a_host_can_say_the_rows_of_a_table_its_page_reads_itself(stream_tools, fake_engine, kit):
+    base = "http://127.0.0.1:1/rdp/data"
+    kit.data_origins = ["http://127.0.0.1:1"]
+    framed.set_row_source(lambda name, src: [{"LIMIT_NAME": "x", "LIMIT_USD": 1, "USED_USD": 2}] if src.get("protocol") == base else None)
+    try:
+        b = stream_tools["begin_ui"].execute({"head": HEAD, "tables": {"limit_use": {"protocol": base}}})
+        out = stream_tools["add_panel"].execute({"board": b["board"], "panel": PANEL})
+    finally:
+        framed.set_row_source(None)
+    assert out["accepted"]
+    assert boards.STORE.get(b["board"]).ops[-1]["datasets"]["limit_use"]["values"] == [["x", 1, 2]]      # the panel travels with its rows
+    assert boards.STORE.get(b["board"]).tables["limit_use"]["protocol"] == base                           # the board still reads it itself

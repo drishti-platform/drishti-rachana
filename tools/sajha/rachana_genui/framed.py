@@ -43,6 +43,16 @@ def remove_sink(fn: Sink) -> None:
             _sinks.remove(fn)
 
 
+_row_source: Optional[Callable[[str, dict], Optional[list]]] = None
+
+
+def set_row_source(fn: Optional[Callable[[str, dict], Optional[list]]]) -> None:
+    """A host that holds the rows of a table its page reads itself (``{protocol, table}``) says them here: ``fn(name, source) -> rows or None``.
+    The assembler is given them so that a streamed panel travels with its dataset; the board still reads the table itself when it settles."""
+    global _row_source
+    _row_source = fn
+
+
 class Open:
     """One open stream: the assembler, its board, the rows it was given, and the time of its last call."""
 
@@ -103,6 +113,12 @@ class Streams:
             return {"streaming": False, "error": _problem("RGK-195", str(e).strip("'\""))}
         from drishti_rachana.stream import StreamAssembler
         given = {"tables": {n: t["rows"] for n, t in tables.items() if "rows" in t}}
+        if _row_source is not None:
+            for n, src in (args.get("tables") or {}).items():
+                if n not in given["tables"]:
+                    got = _row_source(n, dict(src))
+                    if got is not None:
+                        given["tables"][n] = got
         try:
             with checker._elock:
                 asm = StreamAssembler(eng, given=given, files=cat.library_files(libraries), limits=_limits())
