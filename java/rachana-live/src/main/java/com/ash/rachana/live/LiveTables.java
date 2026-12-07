@@ -53,29 +53,40 @@ public final class LiveTables implements TableProvider, AutoCloseable {
 
     /** The engine's settings (LIVE_TABLES 1.4 to 1.5, 7). */
     public record Options(long flushMs, int windowCapacity, int maxIndexes, int maxSnapshotRows, long indexTtlMs, long idleCloseMs, int log,
-            long upkeepMs) {
+            long upkeepMs, int tombs) {
 
-        public static final Options DEFAULTS = new Options(50, 5_000, 4, 2_000_000, 60_000, 600_000, 10_000, 1_000);
+        public static final Options DEFAULTS = new Options(50, 5_000, 4, 2_000_000, 60_000, 600_000, 10_000, 1_000, 100_000);
+
+        /** The options before {@code tombs}: the default bound. */
+        public Options(long flushMs, int windowCapacity, int maxIndexes, int maxSnapshotRows, long indexTtlMs, long idleCloseMs, int log,
+                long upkeepMs) {
+            this(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, 100_000);
+        }
 
         public Options withFlushMs(long ms) {
-            return new Options(ms, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs);
+            return new Options(ms, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
         public Options withWindowCapacity(int n) {
-            return new Options(flushMs, n, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs);
+            return new Options(flushMs, n, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
         public Options withMaxSnapshotRows(int n) {
-            return new Options(flushMs, windowCapacity, maxIndexes, n, indexTtlMs, idleCloseMs, log, upkeepMs);
+            return new Options(flushMs, windowCapacity, maxIndexes, n, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
         public Options withIdleCloseMs(long ms) {
-            return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, ms, log, upkeepMs);
+            return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, ms, log, upkeepMs, tombs);
+        }
+
+        /** The most keys per table whose version is kept after they left (older versions stay out for them); the eldest is evicted. */
+        public Options withTombs(int n) {
+            return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, n);
         }
 
         /** 0: no upkeep thread (the host calls {@link LiveTables#upkeep()}). */
         public Options withUpkeepMs(long ms) {
-            return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, ms);
+            return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, ms, tombs);
         }
     }
 

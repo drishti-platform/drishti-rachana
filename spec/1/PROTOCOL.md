@@ -634,7 +634,10 @@ The adapter's paths exist only under test and are not part of the protocol.
 A **live table** ([LIVE_TABLES](../../docs/DESIGN.md#live-tables-design)) is a table the host keeps current from a durable snapshot and
 a live stream, merged by key and record version: a change at a version not above the key's newest is dropped, also after the
 row left (a deletion at version v, or a version that stops holding the table's condition, keeps any later change at v or older
-out, in the stream and in a replay; a deletion older than the row held is dropped). Everything here is an addition to v1 under new `can` values (section 14);
+out, in the stream and in a replay; a deletion older than the row held is dropped; `rowVersion` must therefore rise per key across a
+deletion, and a deletion whose version the stream does not know is passed as none and keeps the version of the row it removed). A host
+keeps these versions for the newest `tombs` keys that left per table (default 100,000, `LiveTables.Options.tombs`) and counts the
+ones it let go (`tombsEvicted`): an older version of a key let go can show it again. Everything here is an addition to v1 under new `can` values (section 14);
 a reader that does not know them reads the table as any other.
 
 **Schema fields** (section 2; [schema.json](data-protocol/schema.json)): `rowVersion`, `changedBy`, `changedAt` (column names); `live: { state:

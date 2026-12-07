@@ -115,7 +115,8 @@
           "additionalProperties": false
         },
         "params": { "type": "object", "description": "Host-defined named parameters." }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }

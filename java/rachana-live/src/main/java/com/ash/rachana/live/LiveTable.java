@@ -109,6 +109,7 @@ final class LiveTable implements LiveStream.Listener {
     volatile long lastRead;
     final AtomicLong applied = new AtomicLong();
     final AtomicLong stale = new AtomicLong();
+    final AtomicLong tombsEvicted = new AtomicLong();
     final AtomicLong skipped = new AtomicLong();
     final AtomicLong gaps = new AtomicLong();
     final AtomicLong expired = new AtomicLong();
@@ -393,7 +394,14 @@ final class LiveTable implements LiveStream.Listener {
     /** Keeps the version a key left at (a table with a version only); a newer one already kept stays. */
     private void tomb(String k, Object version) {
         if (spec.version() != null && version != null) {
-            tombs.merge(k, version, LiveTable::newest);
+            Object newest = newest(tombs.remove(k), version);          // re-inserted: the order is by the last departure
+            tombs.put(k, newest);
+            while (tombs.size() > Math.max(1, options.tombs())) {
+                var eldest = tombs.entrySet().iterator();
+                eldest.next();
+                eldest.remove();                                            // bounded: the heap holds the newest N departures only
+                tombsEvicted.incrementAndGet();
+            }
         }
     }
 
@@ -780,6 +788,8 @@ final class LiveTable implements LiveStream.Listener {
         m.put("seq", seq);
         m.put("applied", applied.get());
         m.put("staleDropped", stale.get());
+        m.put("tombs", (long) tombs.size());
+        m.put("tombsEvicted", tombsEvicted.get());
         m.put("versionGaps", skipped.get());
         m.put("gaps", gaps.get());
         m.put("expired", expired.get());

@@ -80,6 +80,9 @@ def test_group_at_depth_and_distinct_pass_through_the_host():
     assert d["columns"] == ["region", "count"] and d["values"] == [["East", 1], ["North", 2]] and d.get("more", False) is False
     bad = h.handle("POST", "/tables/sales/query", {}, json.dumps({"distinct": {"col": "region"}, "limit": 3}).encode())
     assert json.loads(bad.body)["error"]["code"] == "rdp.query.invalid"       # with distinct only filter may accompany it (6.6)
+    for k in ("shape", "schema"):
+        r = h.handle("POST", "/tables/sales/query", {}, json.dumps({k: "objects"}).encode())
+        assert json.loads(r.body)["error"]["code"] == "rdp.query.invalid"       # GET parameters, not part of a query document
     nope = h.handle("POST", "/tables/sales/query", {}, json.dumps({"rotate": 1}).encode())
     assert json.loads(nope.body)["error"]["code"] == "rdp.query.invalid"      # an unknown form is refused, not ignored
 

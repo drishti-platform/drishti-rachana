@@ -421,6 +421,7 @@
 [experimental] class public final class com.ash.rachana.live.PollingDiff
 [experimental] class public final class com.ash.rachana.model.ControlRules
 [experimental] class public final class com.ash.rachana.model.Effects
+[experimental] class public final class com.ash.rachana.model.FigureMarks
 [experimental] class public final class com.ash.rachana.model.FlowOptions
 [experimental] class public final class com.ash.rachana.model.FormExpr
 [experimental] class public final class com.ash.rachana.model.Icons
@@ -682,6 +683,8 @@
 [experimental] class public static final record com.ash.rachana.live.spi.ChangeSink$Outcome
 [experimental] class public static final record com.ash.rachana.model.Control$Choice
 [experimental] class public static final record com.ash.rachana.model.Effects$SetState
+[experimental] class public static final record com.ash.rachana.model.FigureMarks$Mark
+[experimental] class public static final record com.ash.rachana.model.FigureMarks$Place
 [experimental] class public static final record com.ash.rachana.model.Form$Field
 [experimental] class public static final record com.ash.rachana.model.Form$Hint
 [experimental] class public static final record com.ash.rachana.model.Form$Issue
@@ -2706,15 +2709,18 @@
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withFlushMs(long)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withIdleCloseMs(long)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withMaxSnapshotRows(int)
+[experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withTombs(int)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withUpkeepMs(long)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options com.ash.rachana.live.LiveTables$Options.withWindowCapacity(int)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options(long,int,int,int,long,long,int,long)
+[experimental] com.ash.rachana.live.LiveTables$Options :: public com.ash.rachana.live.LiveTables$Options(long,int,int,int,long,long,int,long,int)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public final boolean com.ash.rachana.live.LiveTables$Options.equals(java.lang.Object)
 [experimental] com.ash.rachana.live.LiveTables$Options :: public final int com.ash.rachana.live.LiveTables$Options.hashCode()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public final java.lang.String com.ash.rachana.live.LiveTables$Options.toString()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public int com.ash.rachana.live.LiveTables$Options.log()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public int com.ash.rachana.live.LiveTables$Options.maxIndexes()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public int com.ash.rachana.live.LiveTables$Options.maxSnapshotRows()
+[experimental] com.ash.rachana.live.LiveTables$Options :: public int com.ash.rachana.live.LiveTables$Options.tombs()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public int com.ash.rachana.live.LiveTables$Options.windowCapacity()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public long com.ash.rachana.live.LiveTables$Options.flushMs()
 [experimental] com.ash.rachana.live.LiveTables$Options :: public long com.ash.rachana.live.LiveTables$Options.idleCloseMs()
@@ -3021,6 +3027,28 @@
 [experimental] com.ash.rachana.model.Effects$SetState :: public final java.lang.String com.ash.rachana.model.Effects$SetState.toString()
 [experimental] com.ash.rachana.model.Effects$SetState :: public java.lang.String com.ash.rachana.model.Effects$SetState.state()
 [experimental] com.ash.rachana.model.Effects$SetState :: public java.lang.String com.ash.rachana.model.Effects$SetState.to()
+[experimental] com.ash.rachana.model.FigureMarks :: public boolean com.ash.rachana.model.FigureMarks.none(java.lang.String)
+[experimental] com.ash.rachana.model.FigureMarks :: public com.ash.rachana.model.FigureMarks com.ash.rachana.model.FigureMarks.and(com.ash.rachana.model.FigureMarks)
+[experimental] com.ash.rachana.model.FigureMarks :: public com.ash.rachana.model.Sutra com.ash.rachana.model.FigureMarks.apply(com.ash.rachana.model.Sutra)
+[experimental] com.ash.rachana.model.FigureMarks :: public java.util.List<com.ash.rachana.model.FigureMarks$Mark> com.ash.rachana.model.FigureMarks.marks()
+[experimental] com.ash.rachana.model.FigureMarks :: public static com.ash.rachana.model.FigureMarks com.ash.rachana.model.FigureMarks.none()
+[experimental] com.ash.rachana.model.FigureMarks :: public static com.ash.rachana.model.FigureMarks com.ash.rachana.model.FigureMarks.of(java.util.Collection<com.ash.rachana.model.FigureMarks$Mark>)
+[experimental] com.ash.rachana.model.FigureMarks :: public static final java.lang.String com.ash.rachana.model.FigureMarks.TEXT
+[experimental] com.ash.rachana.model.FigureMarks :: public static final java.lang.String com.ash.rachana.model.FigureMarks.TONE
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public boolean com.ash.rachana.model.FigureMarks$Mark.hidden()
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public com.ash.rachana.model.FigureMarks$Mark(java.lang.String,boolean,java.util.List<com.ash.rachana.model.FigureMarks$Place>)
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public final boolean com.ash.rachana.model.FigureMarks$Mark.equals(java.lang.Object)
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public final int com.ash.rachana.model.FigureMarks$Mark.hashCode()
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public final java.lang.String com.ash.rachana.model.FigureMarks$Mark.toString()
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public java.lang.String com.ash.rachana.model.FigureMarks$Mark.id()
+[experimental] com.ash.rachana.model.FigureMarks$Mark :: public java.util.List<com.ash.rachana.model.FigureMarks$Place> com.ash.rachana.model.FigureMarks$Mark.places()
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public com.ash.rachana.model.FigureMarks$Place(java.lang.String,java.util.List<java.lang.String>,java.util.List<java.lang.String>)
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public final boolean com.ash.rachana.model.FigureMarks$Place.equals(java.lang.Object)
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public final int com.ash.rachana.model.FigureMarks$Place.hashCode()
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public final java.lang.String com.ash.rachana.model.FigureMarks$Place.toString()
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public java.lang.String com.ash.rachana.model.FigureMarks$Place.kind()
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public java.util.List<java.lang.String> com.ash.rachana.model.FigureMarks$Place.binds()
+[experimental] com.ash.rachana.model.FigureMarks$Place :: public java.util.List<java.lang.String> com.ash.rachana.model.FigureMarks$Place.panels()
 [experimental] com.ash.rachana.model.FlowOptions :: public static boolean com.ash.rachana.model.FlowOptions.is(com.ash.rachana.model.PanelKind)
 [experimental] com.ash.rachana.model.FlowOptions :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.rachana.model.FlowOptions.schema(java.lang.String)
 [experimental] com.ash.rachana.model.Form :: public boolean com.ash.rachana.model.Form.editableBy(com.ash.rachana.model.Form$Field,java.util.List<java.lang.String>)

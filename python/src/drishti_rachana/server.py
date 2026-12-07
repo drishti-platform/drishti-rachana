@@ -441,6 +441,9 @@ class DataHost:
                         q = json.loads(body or b"{}")
                     except ValueError as e:
                         raise ProtocolError("rdp.query.invalid", "the query is not JSON") from e
+                    for k in ("shape", "schema"):
+                        if isinstance(q, dict) and k in q:          # GET parameters only (PROTOCOL 5.3), as the JVM host
+                            raise ProtocolError("rdp.query.invalid", f"unknown field '{k}' in the query document", table=t.name)
                     return self._answer(t, self._rows(t, q), form)
             return Response(404, json.dumps(ProtocolError("rdp.table.unknown", "no such resource").to_json()).encode())
         except ProtocolError as e:

@@ -118,6 +118,27 @@ class ResumeEqualsUninterruptedTest {
     // ---- deterministic ----------------------------------------------------------------------------------------------
 
     @Test
+    void theKeptVersionsOfDepartedKeysAreBoundedAndTheEldestIsEvicted() {
+        Memory src = new Memory(SnapshotSource.Tier.WHOLE);
+        for (long id = 1; id <= 5; id++) {
+            src.put(LiveTablesTest.row(id, 5, "A", 10, null));
+        }
+        Feed feed = new Feed();
+        LiveTables lt = LiveTablesTest.engine(src, feed, "", LiveTables.Options.DEFAULTS.withTombs(3));
+        lt.authoriser((caller, table) -> ReaderView.all());
+        lt.rows("trades", Map.of("limit", 10), "bob");
+        for (long id = 1; id <= 5; id++) {
+            feed.l.delete(key(id), 5L, null);                                  // five departures, room for three
+        }
+        Map<String, Object> d = lt.describe().get(0);
+        assertEquals(3L, d.get("tombs"), "never more than the bound: " + d);
+        assertEquals(2L, d.get("tombsEvicted"), d.toString());
+        feed.l.upsert(LiveTablesTest.row(5, 4, "A", 99, null), null);          // the newest departure: an older version stays out
+        feed.l.upsert(LiveTablesTest.row(1, 4, "A", 99, null), null);          // the eldest was evicted: it is told again
+        assertEquals("[\"1\"]", Json.write(new ArrayList<>(page(lt, "bob").keySet())), "only the evicted key came back");
+    }
+
+    @Test
     void aRowDeletedAfterTheResumePositionIsRemovedOnTheResumeForAMaskedReader() {
         Memory src = new Memory(SnapshotSource.Tier.WHOLE);
         src.put(LiveTablesTest.row(1, 1, "A", 10, null));

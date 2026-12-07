@@ -28,6 +28,12 @@ first. A profile adds; it never changes what Core means.
 | binding a Sutra to data: the ViewModel and patches | inference from the catalogue, link resolution, badges, provenance, computed (reactive) sources |
 | schema generation, editing operations, writer | registry over pack and site directories, hot reload, governance, "under construction", context help (`about.yaml`) |
 
+**Marked figures (a module seam).** A host marks figures of its modules as under construction without Rachana knowing the module:
+it builds `FigureMarks` (`com.ash.rachana.model`) from the modules' declarations (per Sutra kind: binds of strip items and columns,
+panel ids; each shown as the words "Under construction" in tone `uc`, or hidden) and applies it to a Sutra when it matches the Sutra
+to a document (`FigureMarks.apply`). The data is untouched; every painter already draws tone `uc` as a chip. Marks of several modules
+join with `and`.
+
 ### 3. The profile mechanism
 
 #### 3.1 Shape
@@ -1106,6 +1112,12 @@ and it is never an error. Plug-ins (Kafka, a JDBC change poll, a host callback) 
 - **Key**: the declared key columns; key text is `KeyedRows.keyOf` (each value's JSON text; a whole number never as `42.0`).
 - **Version rule**: with a `version:` column, an arriving row whose version is not above the held one is dropped (no duplicates,
   no going back); a skipped version is counted (rows are whole, so the newest is still right). Without one, the latest arrival wins.
+- **Tombs**: a key that left (a deletion, a version that stops holding `where`, or one that never held it) keeps the version it left at,
+  so a change at that version or older stays out, in the stream and the replay; `rowVersion` must rise per key across a deletion, and a
+  deletion of unknown version passes none (the row's own version is kept). The map holds the newest `tombs` departures per table
+  (`LiveTables.Options.tombs`, default 100,000; the eldest is evicted and counted as `tombsEvicted` in the table's statistics). A row
+  trimmed by retention leaves no tomb (an older version arriving later shows it again), and tombs are not durable: after a restart an
+  older version of a deleted key can come back until the snapshot and the stream agree.
 - **Condition**: a row that stops holding the declaration's `where` leaves the table (a removal); a deletion leaves it.
 - **Two numberings, never confused**: the *record version* orders changes of one row from the source; the table's *stream position*
   `{epoch, seq}` (PROTOCOL 8.1) orders patches to readers. The numbering is per reader (PROTOCOL 9.1): an applied change takes the
