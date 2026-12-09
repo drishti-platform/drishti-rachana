@@ -5,7 +5,7 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>com.ash.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
+  <parent><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
   <artifactId>rachana-server</artifactId>
   <name>rachana-server</name>
   <!-- The standalone server (COMPILER_AND_RUNTIMES 10, MODES 4): a project folder of Sutras, Data Protocol tables from files, JDBC and REST
@@ -13,8 +13,8 @@
        are the operator's, named in the configuration). Depends on rachana-live (and through it rachana-data and Core) and, for reading and
        writing CSV files, Drishti Tools' tools-csv (owner decision O6; no module but this one may). -->
   <dependencies>
-    <dependency><groupId>com.ash.rachana</groupId><artifactId>rachana-live</artifactId><version>${project.version}</version></dependency>
-    <dependency><groupId>com.ash.tools</groupId><artifactId>tools-csv</artifactId></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-live</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-csv</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <!-- A JDBC driver for the JDBC source's tests only (test scope; DependencyAllowListTest allows it here and nowhere else). -->
     <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version><scope>test</scope></dependency>
@@ -65,14 +65,14 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>${rachana.arrow.opens} --add-reads com.ash.rachana.server=java.net.http</argLine>
+          <argLine>${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.server=java.net.http</argLine>
           <systemPropertyVariables><rachana.repo.root>${rachana.repo.root}</rachana.repo.root></systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>
         <artifactId>maven-jar-plugin</artifactId>
         <configuration>
-          <archive><manifest><mainClass>com.ash.rachana.server.Main</mainClass></manifest></archive>
+          <archive><manifest><mainClass>com.ash.drishtiplatform.rachana.server.Main</mainClass></manifest></archive>
         </configuration>
       </plugin>
       <!-- `java -jar rachana-server-<version>-all.jar`: one runnable jar with its dependencies (Arrow's need java.nio opened: Add-Opens). -->
@@ -100,7 +100,7 @@
               <transformers>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>com.ash.rachana.server.Main</mainClass>
+                  <mainClass>com.ash.drishtiplatform.rachana.server.Main</mainClass>
                   <manifestEntries><Add-Opens>java.base/java.nio</Add-Opens><Multi-Release>true</Multi-Release></manifestEntries>
                 </transformer>
               </transformers>

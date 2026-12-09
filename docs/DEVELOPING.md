@@ -30,7 +30,7 @@ Never install from a branch.
 
 ## Java reactor
 
-The Java reference implementation of Rachana: a Maven reactor, group `com.ash.rachana`, Java 21. Each module is a named Java
+The Java reference implementation of Rachana: a Maven reactor, group `com.ash.drishtiplatform.rachana`, Java 21. Each module is a named Java
 module (`module-info.java`).
 
 ### Modules
@@ -38,12 +38,12 @@ module (`module-info.java`).
 | Module | Holds |
 |---|---|
 | `rachana-api` | `Node` (the value interface) and Rachana's own nodes (`Node.of`); zero dependencies |
-| `rachana-core` | the compiler: `com.ash.rachana` (Sutra writer, text, expressions, wiring, schema, layout and pivot editors, problems), `el` and `el.check` (Rachana-EL and its checker), `format` (formats, tones, world regions), `model`, `parse` (the positional YAML reader and the section readers), `design.ops` (editing operations), `profile` (profiles, grammar), `lib` (libraries), `table` (live-table declarations), `bind`, `view`, `control`, `wire` (the binder, the ViewModel and its canonical writer, controls, event wiring) |
+| `rachana-core` | the compiler: `com.ash.drishtiplatform.rachana` (Sutra writer, text, expressions, wiring, schema, layout and pivot editors, problems), `el` and `el.check` (Rachana-EL and its checker), `format` (formats, tones, world regions), `model`, `parse` (the positional YAML reader and the section readers), `design.ops` (editing operations), `profile` (profiles, grammar), `lib` (libraries), `table` (live-table declarations), `bind`, `view`, `control`, `wire` (the binder, the ViewModel and its canonical writer, controls, event wiring) |
 | `rachana-tools` | `LibraryTool` and `LibraryGates` (`rachana lib`), `LangFiles` (the generated `spec/1` language files) |
 | `rachana-data` | the Data Protocol: `TableProvider`, `ProtocolHost` and `ProtocolHttp`, JSON, Arrow and NDJSON rows, `TableClient`, the `ReferenceServer` |
 | `rachana-live` | live tables: `LiveTables`, the snapshot, stream, authoriser, audit and change-sink interfaces (`spi`), the `Outbox`, the `LiveReferenceServer` ([guide](IN_YOUR_APP.md#live-tables-editing-and-approvals)) |
 | `rachana-server` | the standalone server: a project folder of Sutras as pages, the Data Protocol over tables from files, JDBC and REST kept live, sign-in, edits; `java -jar rachana-server-<version>-all.jar serve --config <file>`; every key in [rachana-server.example.yaml](../java/rachana-server/rachana-server.example.yaml) ([guide](IN_YOUR_APP.md#the-rachana-server)) |
-| `rachana-cli` | `com.ash.rachana.cli.Main`: `rachana lib build, sign, keygen, pack, verify, lock, gate, freeze, contracts, check-host` |
+| `rachana-cli` | `com.ash.drishtiplatform.rachana.cli.Main`: `rachana lib build, sign, keygen, pack, verify, lock, gate, freeze, contracts, check-host` |
 | `rachana-js` | the TeaVM build of the compiler into the JavaScript bundles (profile `-Pjs`) |
 | `rachana-conformance` | `JvmRuntime`: the conformance runtime program over `rachana-core` (RUNNER section 5) |
 | `rachana-conformance-cases` | the cases and specification as a jar, no code |
@@ -111,9 +111,9 @@ The JavaScript bundles launcher is plain Maven. Copying the bundles to `js/packa
 **From a terminal**, the same commands: `./mvnw clean verify -DskipTests` (Windows `mvnw.cmd …`), `./mvnw clean verify`,
 `./mvnw clean install -DskipTests`, `./mvnw clean package -Pjs -DskipTests -pl :rachana-js -am`.
 
-The Java programs (Application configurations, run **Rachana: build all** first): **Rachana: run CLI (lib)** (`com.ash.rachana.cli.Main`, edit the
+The Java programs (Application configurations, run **Rachana: build all** first): **Rachana: run CLI (lib)** (`com.ash.drishtiplatform.rachana.cli.Main`, edit the
 program arguments: `lib build|sign|pack|verify|lock|contracts|check-host`), **Rachana: run reference server** (`ReferenceServer` on
-`http://localhost:8099/rdp/v1`) and the standalone server `com.ash.rachana.server.Main` on the example `examples/server-demo`:
+`http://localhost:8099/rdp/v1`) and the standalone server `com.ash.drishtiplatform.rachana.server.Main` on the example `examples/server-demo`:
 **Rachana: run server (demo)** (`http://127.0.0.1:8090/`, sign in as `dev`, password `dev-only-pass`: **development only**, written in
 `examples/server-demo/users.yaml`), **Rachana: check server (demo)** and **Rachana: run server hash-password** (type a password in the Run window,
 press Enter). The server's page assets are copied into `target/classes` by the Maven build, and the runtime bundle must exist first:
@@ -155,7 +155,7 @@ apps, `rachana lint` and the Node commands.
 
 #### Where the artifacts go
 
-An install writes `~/.m2/repository/com/ash/rachana/...` (Windows `C:\Users\<user>\.m2\repository\com\ash\rachana\...`). The install order
+An install writes `~/.m2/repository/com/ash/drishtiplatform/rachana/...` (Windows `C:\Users\<user>\.m2\repository\com\ash\rachana\...`). The install order
 is **Drishti Tools (tag) → Rachana (tag) → Lake (tag) → Drishti**: each one's tag is installed, never a branch, before the next one
 builds (`rachana-server` uses Tools' `tools-csv`, version `drishti.tools.version` in `java/pom.xml`; no other module uses Tools).
 
@@ -196,7 +196,7 @@ cd java && ./mvnw clean package -DskipTests
 cd .. && python3 tools/conformance/rachana_conformance.py --jvm --profiles core --out results/jvm.jsonl
 ```
 
-`--jvm` runs `com.ash.rachana.conformance.JvmRuntime` on the module path that the build writes to
+`--jvm` runs `com.ash.drishtiplatform.rachana.conformance.JvmRuntime` on the module path that the build writes to
 `rachana-conformance/target/runtime-classpath.txt`. A host profile's extra format names are read from the file named by
 `RACHANA_DRISHTI_FORMATS`. The same command with `--classpath-file` instead of `--jvm` runs the reference bridge over another implementation's jars (see Tools, below), so two implementations can be compared byte for byte.
 
@@ -223,7 +223,7 @@ Run the Java programs on Java 21, the reference's production runtime: `fisher_in
 
 ### YAML differential
 
-`tools/yaml-diff/yaml_diff.py` compares Core's own YAML reader (`com.ash.rachana.parse.YamlReader`) and its `Json` reader and writer with another implementation's, node for node: every value with its type and position, every issue, and for text that is not YAML the error text and its line and column. Inputs are every YAML file of a checkout you name and of this repository, the multi-line texts of the case files, edge inputs and deterministic mutations of each file.
+`tools/yaml-diff/yaml_diff.py` compares Core's own YAML reader (`com.ash.drishtiplatform.rachana.parse.YamlReader`) and its `Json` reader and writer with another implementation's, node for node: every value with its type and position, every issue, and for text that is not YAML the error text and its line and column. Inputs are every YAML file of a checkout you name and of this repository, the multi-line texts of the case files, edge inputs and deterministic mutations of each file.
 
 ```text
 (cd java && ./mvnw -o -q -pl rachana-core -am clean compile)

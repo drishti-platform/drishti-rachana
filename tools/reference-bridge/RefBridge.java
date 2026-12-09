@@ -8,10 +8,10 @@
 //
 // Run:  java -cp <drishti jars and dependencies> tools/reference-bridge/RefBridge.java <spec formats.yaml>
 // (tools/conformance/rachana_conformance.py does it: see docs/DEVELOPING.md (Tools))
-import com.ash.drishti.api.DataNode;
-import com.ash.drishti.common.JsonCodec;
-import com.ash.drishti.rachana.el.*;
-import com.ash.drishti.rachana.format.Formats;
+import com.ash.drishtiplatform.api.DataNode;
+import com.ash.drishtiplatform.framework.common.JsonCodec;
+import com.ash.drishtiplatform.framework.rachana.el.*;
+import com.ash.drishtiplatform.framework.rachana.format.Formats;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.*;
@@ -78,7 +78,7 @@ public class RefBridge {
                 e.paths(s::add);
                 reads.addAll(s);
             }
-        } catch (com.ash.drishti.api.error.DrishtiException e) {
+        } catch (com.ash.drishtiplatform.api.error.DrishtiException e) {
             sb.append("{\"error\":{\"code\":").append(str(code(e))).append(",\"message\":").append(str(words(e))).append("}}");
             return;
         }
@@ -111,18 +111,18 @@ public class RefBridge {
         Object v = plain(c.path("value"));
         Object node = v instanceof DataNode ? v : (v == null ? null : v);
         String text = c.has("format") ? formats.format(c.get("format").asText(), node) : Values.text(node);
-        String tone = c.has("tone") && !Values.masked(node) ? com.ash.drishti.rachana.format.Tones.resolve(c.get("tone").asText(), v) : null;
+        String tone = c.has("tone") && !Values.masked(node) ? com.ash.drishtiplatform.framework.rachana.format.Tones.resolve(c.get("tone").asText(), v) : null;
         sb.append("{\"text\":").append(str(text)).append(",\"tone\":").append(tone == null ? "null" : str(tone)).append('}');
     }
 
     /** The Sutra is parsed, then its expressions are checked: the problems in the order found. */
     static void problem(JsonNode c, StringBuilder sb) {
-        List<com.ash.drishti.rachana.SutraProblem> ps = new ArrayList<>();
+        List<com.ash.drishtiplatform.framework.rachana.SutraProblem> ps = new ArrayList<>();
         String file = c.path("file").asText("case.sutra.yaml");
         try {
-            var sutra = new com.ash.drishti.rachana.parse.SutraParser().parse(c.get("sutra").asText(), file, "conformance");
-            ps.addAll(new com.ash.drishti.rachana.SutraExpressions(new ElCompiler()).check(sutra));
-        } catch (com.ash.drishti.rachana.SutraException e) {
+            var sutra = new com.ash.drishtiplatform.framework.rachana.parse.SutraParser().parse(c.get("sutra").asText(), file, "conformance");
+            ps.addAll(new com.ash.drishtiplatform.framework.rachana.SutraExpressions(new ElCompiler()).check(sutra));
+        } catch (com.ash.drishtiplatform.framework.rachana.SutraException e) {
             ps.addAll(e.problems());
         }
         sb.append("{\"ok\":").append(ps.isEmpty()).append(",\"problems\":[");
@@ -150,10 +150,10 @@ public class RefBridge {
         String text = sutra;
         StringBuilder ps = new StringBuilder();
         try {
-            var r = new com.ash.drishti.rachana.design.ops.OpApplier().apply(sutra, com.ash.drishti.rachana.design.ops.Ops.parse(M.createArrayNode().add(op)));
+            var r = new com.ash.drishtiplatform.framework.rachana.design.ops.OpApplier().apply(sutra, com.ash.drishtiplatform.framework.rachana.design.ops.Ops.parse(M.createArrayNode().add(op)));
             text = r.yaml();
             for (var p : r.problems()) { editProblem(ps, p.code(), p.message(), p.line()); }
-        } catch (com.ash.drishti.rachana.design.ops.Ops.FormatException e) {
+        } catch (com.ash.drishtiplatform.framework.rachana.design.ops.Ops.FormatException e) {
             editProblem(ps, "DRS-5020", e.getMessage(), 0);
         }
         sb.append("{\"text\":").append(str(text)).append(",\"problems\":[").append(ps).append("]}");
@@ -166,12 +166,12 @@ public class RefBridge {
         ps.append('}');
     }
 
-    static String words(com.ash.drishti.api.error.DrishtiException e) {
+    static String words(com.ash.drishtiplatform.api.error.DrishtiException e) {
         String m = e.getMessage(), c = e.errorCode() == null ? "" : e.errorCode().code();
         return m.startsWith(c + " ") ? m.substring(c.length() + 1) : m;
     }
 
-    static String code(com.ash.drishti.api.error.DrishtiException e) {
+    static String code(com.ash.drishtiplatform.api.error.DrishtiException e) {
         String c = e.errorCode() == null ? "" : e.errorCode().code();
         return c.replaceFirst("^(DRS|DEL)-", "RCH-");
     }

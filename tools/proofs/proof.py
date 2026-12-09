@@ -33,12 +33,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 WORK, OUT = HERE / "work", HERE / "out"
 RUN = HERE / "runners"
-COPY = ["compute/drishti-rachana/src/main/java/com/ash/drishti/rachana/" + p for p in ("el", "format", "model", "parse")] + \
-       ["compute/drishti-rachana/src/main/java/com/ash/drishti/rachana/" + f + ".java"
+COPY = ["compute/drishti-rachana/src/main/java/com/ash/drishtiplatform/framework/rachana/" + p for p in ("el", "format", "model", "parse")] + \
+       ["compute/drishti-rachana/src/main/java/com/ash/drishtiplatform/framework/rachana/" + f + ".java"
         for f in ("SutraText", "SutraWiring", "SutraExpressions", "SutraProblem", "SutraException")] + \
-       ["kernel/drishti-api/src/main/java/com/ash/drishti/api/" + f + ".java"
+       ["kernel/drishti-api/src/main/java/com/ash/drishtiplatform/api/" + f + ".java"
         for f in ("DataNode", "NodeType", "PathWalker", "ListValues", "IdText", "error/ErrorCode", "error/DrishtiException")] + \
-       ["kernel/drishti-common/src/main/java/com/ash/drishti/common/" + f + ".java" for f in ("SafeRegex", "BusinessCalendar")]
+       ["kernel/drishti-common/src/main/java/com/ash/drishtiplatform/framework/common/" + f + ".java" for f in ("SafeRegex", "BusinessCalendar")]
 JARS = ["compute/drishti-rachana/target/drishti-rachana-*.jar", "kernel/drishti-api/target/drishti-api-*.jar",
         "kernel/drishti-common/target/drishti-common-*.jar"]
 TEAVM = "0.16.0"
@@ -85,22 +85,22 @@ def step_reference(a):
     cls = OUT / "ref-classes"
     shutil.rmtree(cls, ignore_errors=True)
     cp = ref_classpath(a)
-    h, s = HERE / "java" / "harness" / "com/ash/proof", HERE / "java" / "stubs" / "com/ash/proof"
+    h, s = HERE / "java" / "harness" / "com/ash/drishtiplatform/rachana/proof", HERE / "java" / "stubs" / "com/ash/drishtiplatform/rachana/proof"
     sh([java("javac"), "-nowarn", "-d", cls, "-cp", cp, *[h / f for f in ("Canon.java", "Harness.java", "JvmMain.java", "Bench.java")],
-        s / "Json.java", s / "Values.java", HERE / "java/reference/com/ash/proof/ref/Prep.java"])
+        s / "Json.java", s / "Values.java", HERE / "java/reference/com/ash/drishtiplatform/rachana/proof/ref/Prep.java"])
     run = [java(), "-cp", f"{cls}:{cp}"]
     sh([sys.executable, RUN / "gen_bench.py", OUT / "bench"])
     sh([sys.executable, RUN / "gen_bench.py", OUT / "bench50", "50000"])
     (OUT / "probes-in").mkdir(parents=True, exist_ok=True)
     sh([sys.executable, RUN / "probes.py", "draft", OUT / "probes-in" / "determinism.yaml"])
-    sh(run + ["com.ash.proof.ref.Prep", REPO / "conformance" / "1", OUT / "prep"])
-    sh(run + ["com.ash.proof.ref.Prep", OUT / "probes-in", OUT / "prep-probes"])
-    sh(run + ["com.ash.proof.ref.Prep", OUT / "bench" / "cases", OUT / "bench" / "prep"])
-    (WORK / "gen" / "com/ash/proof").mkdir(parents=True, exist_ok=True)
-    sh([sys.executable, RUN / "gen_resources.py", OUT / "prep" / "resources", WORK / "gen" / "com/ash/proof/Resources.java"])
+    sh(run + ["com.ash.drishtiplatform.rachana.proof.ref.Prep", REPO / "conformance" / "1", OUT / "prep"])
+    sh(run + ["com.ash.drishtiplatform.rachana.proof.ref.Prep", OUT / "probes-in", OUT / "prep-probes"])
+    sh(run + ["com.ash.drishtiplatform.rachana.proof.ref.Prep", OUT / "bench" / "cases", OUT / "bench" / "prep"])
+    (WORK / "gen" / "com/ash/drishtiplatform/rachana/proof").mkdir(parents=True, exist_ok=True)
+    sh([sys.executable, RUN / "gen_resources.py", OUT / "prep" / "resources", WORK / "gen" / "com/ash/drishtiplatform/rachana/proof/Resources.java"])
     for name, cases in (("conformance", OUT / "prep" / "cases.jsonl"), ("probes", OUT / "prep-probes" / "cases.jsonl")):
         (OUT / "results" / name).mkdir(parents=True, exist_ok=True)
-        sh(run + ["com.ash.proof.JvmMain", cases, OUT / "results" / name / "jvm-drishti.jsonl", "--yaml"])
+        sh(run + ["com.ash.drishtiplatform.rachana.proof.JvmMain", cases, OUT / "results" / name / "jvm-drishti.jsonl", "--yaml"])
     # conformance/1/el/determinism.yaml: the probes with expect = the reference's actual result
     sh([sys.executable, RUN / "probes.py", "final", OUT / "determinism.yaml", OUT / "results" / "probes" / "jvm-drishti.jsonl"])
 
@@ -110,7 +110,7 @@ def step_jvm(a):
     for d in (cls, strict):
         shutil.rmtree(d, ignore_errors=True)
     srcs = [p for d in (WORK / "src", WORK / "gen", HERE / "java/stubs") for p in d.rglob("*.java")]
-    srcs += [HERE / "java/harness/com/ash/proof" / f for f in ("Canon.java", "Harness.java", "JvmMain.java", "Bench.java", "BenchMain.java")]
+    srcs += [HERE / "java/harness/com/ash/drishtiplatform/rachana/proof" / f for f in ("Canon.java", "Harness.java", "JvmMain.java", "Bench.java", "BenchMain.java")]
     sh([java("javac"), "-nowarn", "--release", "21", "-d", cls, *srcs])
     # the CoreMath question on the JVM: the same copy with java.lang.Math's transcendental functions as StrictMath (fdlibm)
     sdir = OUT / "strict-src"
@@ -127,18 +127,18 @@ def step_jvm(a):
     j25 = os.environ.get("JAVA25_HOME", "/usr/lib/jvm/java-25-openjdk-amd64")
     for name, cases in (("conformance", OUT / "prep" / "cases.jsonl"), ("probes", OUT / "prep-probes" / "cases.jsonl")):
         res = OUT / "results" / name
-        sh([java(), "-cp", cls, "com.ash.proof.JvmMain", cases, res / "jvm.jsonl"])
-        sh([java(), "-cp", strict, "com.ash.proof.JvmMain", cases, res / "jvm-strictmath.jsonl"])
-        sh([java(), "-Duser.language=de", "-Duser.country=DE", "-Duser.timezone=Asia/Kolkata", "-cp", cls, "com.ash.proof.JvmMain", cases, res / "jvm-de.jsonl"])
-        sh([java(), "-Duser.language=tr", "-Duser.country=TR", "-cp", cls, "com.ash.proof.JvmMain", cases, res / "jvm-tr.jsonl"])
+        sh([java(), "-cp", cls, "com.ash.drishtiplatform.rachana.proof.JvmMain", cases, res / "jvm.jsonl"])
+        sh([java(), "-cp", strict, "com.ash.drishtiplatform.rachana.proof.JvmMain", cases, res / "jvm-strictmath.jsonl"])
+        sh([java(), "-Duser.language=de", "-Duser.country=DE", "-Duser.timezone=Asia/Kolkata", "-cp", cls, "com.ash.drishtiplatform.rachana.proof.JvmMain", cases, res / "jvm-de.jsonl"])
+        sh([java(), "-Duser.language=tr", "-Duser.country=TR", "-cp", cls, "com.ash.drishtiplatform.rachana.proof.JvmMain", cases, res / "jvm-tr.jsonl"])
         if pathlib.Path(j25).exists():
-            sh([pathlib.Path(j25) / "bin/java", "-cp", cls, "com.ash.proof.JvmMain", cases, res / "jvm25.jsonl"])
+            sh([pathlib.Path(j25) / "bin/java", "-cp", cls, "com.ash.drishtiplatform.rachana.proof.JvmMain", cases, res / "jvm25.jsonl"])
         same = (res / "jvm.jsonl").read_bytes() == (res / "jvm-drishti.jsonl").read_bytes()
         print(f"{name}: the cut copy on the JVM is {'FAITHFUL (byte-equal to Drishti)' if same else 'NOT FAITHFUL'}")
         if not same:
             raise SystemExit(1)
     with open(OUT / "bench-jvm.json", "w") as f:
-        sh([java(), "-Xmx2g", "-cp", cls, "com.ash.proof.BenchMain", OUT / "bench", OUT / "bench50"], stdout=f)
+        sh([java(), "-Xmx2g", "-cp", cls, "com.ash.drishtiplatform.rachana.proof.BenchMain", OUT / "bench", OUT / "bench50"], stdout=f)
 
 
 def step_js(a):

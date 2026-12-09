@@ -5,7 +5,7 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>com.ash.rachana</groupId>
+  <groupId>com.ash.drishtiplatform.rachana</groupId>
   <artifactId>rachana-parent</artifactId>
   <version>1.6.1</version>
   <packaging>pom</packaging>
@@ -58,7 +58,7 @@
         <type>pom</type><scope>import</scope>
       </dependency>
       <dependency><groupId>org.assertj</groupId><artifactId>assertj-core</artifactId><version>${assertj.version}</version></dependency>
-      <dependency><groupId>com.ash.tools</groupId><artifactId>tools-csv</artifactId><version>${drishti.tools.version}</version></dependency>
+      <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-csv</artifactId><version>${drishti.tools.version}</version></dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -110,7 +110,7 @@
                     <exclude>com.fasterxml.jackson*:*</exclude>
                     <exclude>com.github.ben-manes.caffeine:*</exclude>
                     <exclude>org.slf4j:*</exclude>
-                    <exclude>com.ash.drishti*:*</exclude>
+                    <exclude>com.ash.drishtiplatform.framework*:*</exclude>
                   </excludes>
                 </bannedDependencies>
               </rules>

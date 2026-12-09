@@ -111,7 +111,7 @@ test("preview handler serves pages, Sutra text and data; refuses path escape", {
 test("lib hands over to the one Java implementation", async () => {
   assert.equal(libCommand(["verify", "x"], {}), null);
   assert.deepEqual(libCommand(["verify", "x"], { RACHANA_JAR: "r.jar" }), ["java", ["-jar", "r.jar", "lib", "verify", "x"]]);
-  assert.equal(libCommand(["pack", "d"], { RACHANA_CLASSPATH: "a:b", RACHANA_JAVA: "/j/java" })[1][2], "com.ash.rachana.cli.Main");
+  assert.equal(libCommand(["pack", "d"], { RACHANA_CLASSPATH: "a:b", RACHANA_JAVA: "/j/java" })[1][2], "com.ash.drishtiplatform.rachana.cli.Main");
   const { o, io: x } = io();
   const saved = { ...process.env }; delete process.env.RACHANA_JAR; delete process.env.RACHANA_CLASSPATH;
   assert.equal(await main(["lib", "verify", "x"], x), 2);

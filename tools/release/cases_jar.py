@@ -12,7 +12,7 @@ working tree's state does not matter), plus `META-INF/rachana-cases.json` (versi
 the commit and the version (sorted entries, fixed times), so building twice gives the same SHA-384. `tools/release/release.py` stays
 the release of everything once the reactor holds code; it writes the same layout.
 
-Written into `--into`: `maven/com/ash/rachana/rachana-conformance-cases/<version>/` (jar, pom, a .sha1 of each) with every other
+Written into `--into`: `maven/com/ash/drishtiplatform/rachana/rachana-conformance-cases/<version>/` (jar, pom, a .sha1 of each) with every other
 version's folder of that artefact deleted (a pin moves; one version is present), and `drishti-rachana.json` (version, commit, the
 SHA-384 of each jar, the Elements fields, null until the jars carry tables of Elements). A version is immutable: an existing folder of
 the same version with other bytes is refused.
@@ -31,7 +31,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-GROUP_PATH = "com/ash/rachana"
+GROUP_PATH = "com/ash/drishtiplatform/rachana"
 ARTIFACT = "rachana-conformance-cases"
 WHEN = (2026, 1, 1, 0, 0, 0)
 
@@ -80,7 +80,7 @@ def pom(version: str) -> bytes:
      specification (YAML, JSON and Markdown, no code), licensed under LICENSE-SPEC.md. Written by tools/release/cases_jar.py. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>com.ash.rachana</groupId>
+  <groupId>com.ash.drishtiplatform.rachana</groupId>
   <artifactId>{ARTIFACT}</artifactId>
   <version>{version}</version>
   <packaging>jar</packaging>

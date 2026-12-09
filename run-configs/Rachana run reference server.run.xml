@@ -8,7 +8,7 @@
 -->
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Rachana: run reference server" type="Application" factoryName="Application" folderName="IntelliJ-rachana-run">
-    <option name="MAIN_CLASS_NAME" value="com.ash.rachana.data.ReferenceServer" />
+    <option name="MAIN_CLASS_NAME" value="com.ash.drishtiplatform.rachana.data.ReferenceServer" />
     <module name="rachana-data" />
     <option name="VM_PARAMETERS" value="" />
     <option name="PROGRAM_PARAMETERS" value="--port 8099 --base /rdp/v1 --static $PROJECT_DIR$/js/packages/rachana" />

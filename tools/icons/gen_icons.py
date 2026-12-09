@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "spec" / "1" / "icons.yaml"
-JAVA = ROOT / "java" / "rachana-core" / "src" / "main" / "java" / "com" / "ash" / "rachana" / "model" / "Icons.java"
+JAVA = ROOT / "java" / "rachana-core" / "src" / "main" / "java" / "com" / "ash" / "drishtiplatform" / "rachana" / "model" / "Icons.java"
 BEGIN, END = "    // BEGIN GENERATED (tools/icons/gen_icons.py from spec/1/icons.yaml; do not edit)\n", "    // END GENERATED\n"
 NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 

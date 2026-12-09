@@ -10,13 +10,13 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1]) / "compute" / "drishti-rachana" / "src" / "main" / "java"
-imp = re.compile(r"^import (?:static )?(com\.ash\.drishti\.(?!rachana\.)[\w.]+?)(?:\.\*)?;", re.M)
+imp = re.compile(r"^import (?:static )?(com\.ash\.drishtiplatform\.framework\.(?!rachana\.)[\w.]+?)(?:\.\*)?;", re.M)
 spring = re.compile(r"^import (?:static )?(org\.springframework[\w.]*|org\.slf4j[\w.]*|com\.github\.benmanes[\w.]*|jakarta[\w.]*)", re.M)
 by, ext, files = collections.defaultdict(set), collections.defaultdict(set), 0
 for p in sorted(root.rglob("*.java")):
     files += 1
     t = p.read_text(encoding="utf-8")
-    rel = p.relative_to(root).as_posix().replace("com/ash/drishti/rachana/", "")
+    rel = p.relative_to(root).as_posix().replace("com/ash/drishtiplatform/framework/rachana/", "")
     for m in imp.findall(t):
         by[m].add(rel)
     for m in spring.findall(t):

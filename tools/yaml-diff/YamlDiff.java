@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see LICENSE.
 //
-// The YAML and JSON differential of plan A8a: Core's own reader (com.ash.rachana.parse.YamlReader, rachana-core) against
+// The YAML and JSON differential of plan A8a: Core's own reader (com.ash.drishtiplatform.rachana.parse.YamlReader, rachana-core) against
 // the reference's PositionalYamlReader (Drishti's i7a jars, Jackson 2.21.4 on SnakeYAML 2.4), node for node with
 // positions, issues and error texts; Core's Json against Jackson's ObjectMapper. Read-only over Drishti.
 //
@@ -12,12 +12,12 @@
 // Run:  java -cp <rachana-core classes>:<drishti-rachana jar>:<jackson jars> tools/yaml-diff/YamlDiff.java
 //            --files LIST [--cases DIR] [--mutations N] [--record OUT.jsonl] [--report OUT.txt]
 // (tools/yaml-diff/yaml_diff.py builds the class path and the lists.)
-import com.ash.drishti.rachana.parse.PNode;
-import com.ash.drishti.rachana.parse.PositionalYamlReader;
-import com.ash.rachana.parse.Json;
-import com.ash.rachana.parse.YamlNode;
-import com.ash.rachana.parse.YamlReader;
-import com.ash.rachana.parse.YamlSyntaxException;
+import com.ash.drishtiplatform.framework.rachana.parse.PNode;
+import com.ash.drishtiplatform.framework.rachana.parse.PositionalYamlReader;
+import com.ash.drishtiplatform.rachana.parse.Json;
+import com.ash.drishtiplatform.rachana.parse.YamlNode;
+import com.ash.drishtiplatform.rachana.parse.YamlReader;
+import com.ash.drishtiplatform.rachana.parse.YamlSyntaxException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

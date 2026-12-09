@@ -10,7 +10,7 @@
 #   schemaText        wording of the schema as released with a level where the compiler's text has changed since: {from, to} pairs applied
 #                     to the generated file ("1.0": the reference spelled its codes DRS-nnnn)
 #   codes             every problem code a Sutra, a fragment or a library can carry: profile, since (the language level that brought
-#                     it) and raisedBy ("package.Class" under com.ash.rachana; the levels-1.0 entries are the reference's, as released).
+#                     it) and raisedBy ("package.Class" under com.ash.drishtiplatform.rachana; the levels-1.0 entries are the reference's, as released).
 #                     The exception codes of RachanaCode (SPEC 7) are not Sutra problems and are not listed. ProblemCodesTest fails
 #                     when a code literal of the main sources is neither listed nor one of RachanaCode's.
 #   profileFunctions  the Drishti profile's functions (SPEC 5.11), which the compiler does not implement: name, family, arity, since; coreSince, when Core defines it from a later level (string_agg, 1.4: from there its entry is Core's)

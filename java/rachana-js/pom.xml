@@ -10,7 +10,7 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>com.ash.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
+  <parent><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
   <artifactId>rachana-js</artifactId>
   <name>rachana-js</name>
 
@@ -26,10 +26,10 @@
 
   <dependencies>
     <!-- Rachana's own modules reach the build as classes unpacked into target/classes (below), not as jars on TeaVM's class path:
-         this module's com.ash.rachana.internal.NumberText then replaces Core's (TeaVM reads jars before the module's classes). -->
-    <dependency><groupId>com.ash.rachana</groupId><artifactId>rachana-conformance</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+         this module's com.ash.drishtiplatform.rachana.internal.NumberText then replaces Core's (TeaVM reads jars before the module's classes). -->
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-conformance</artifactId><version>${project.version}</version><scope>test</scope></dependency>
     <!-- RowQuery (the one evaluator of the Data Protocol's filter tree) is compiled into the bundles for the static-files host: only Rachana's own classes, none of the module's Arrow -->
-    <dependency><groupId>com.ash.rachana</groupId><artifactId>rachana-data</artifactId><version>${project.version}</version><scope>test</scope>
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-data</artifactId><version>${project.version}</version><scope>test</scope>
       <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
     <dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
     <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
@@ -48,9 +48,9 @@
             <phase>generate-sources</phase>
             <goals><goal>unpack-dependencies</goal></goals>
             <configuration>
-              <includeGroupIds>com.ash.rachana</includeGroupIds>
+              <includeGroupIds>com.ash.drishtiplatform.rachana</includeGroupIds>
               <includeScope>test</includeScope>
-              <excludes>**/module-info.class,META-INF/**,com/ash/rachana/internal/NumberText.class,com/ash/rachana/internal/Bits.class,com/ash/rachana/internal/Deep.class</excludes>
+              <excludes>**/module-info.class,META-INF/**,com/ash/drishtiplatform/rachana/internal/NumberText.class,com/ash/drishtiplatform/rachana/internal/Bits.class,com/ash/drishtiplatform/rachana/internal/Deep.class</excludes>
               <outputDirectory>${project.build.outputDirectory}</outputDirectory>
               <overWriteReleases>true</overWriteReleases>
               <overWriteSnapshots>true</overWriteSnapshots>
@@ -79,7 +79,7 @@
             <arguments>
               <argument>-Xmx2g</argument>
               <argument>-cp</argument><classpath/>
-              <argument>com.ash.rachana.js.build.BuildBundles</argument>
+              <argument>com.ash.drishtiplatform.rachana.js.build.BuildBundles</argument>
               <argument>${rachana.js.out}</argument>
               <argument>${rachana.js.opt}</argument>
               <argument>${rachana.js.minify}</argument>

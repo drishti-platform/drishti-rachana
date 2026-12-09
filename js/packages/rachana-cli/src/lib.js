@@ -5,14 +5,14 @@
 import { spawnSync } from "node:child_process";
 
 /**
- * rachana lib ...: the library commands are the Java LibraryTool's, reached through com.ash.rachana.cli.Main; this launcher
+ * rachana lib ...: the library commands are the Java LibraryTool's, reached through com.ash.drishtiplatform.rachana.cli.Main; this launcher
  * adds nothing. RACHANA_JAR is a runnable (shaded) jar; RACHANA_CLASSPATH is a class path of the module jars (the target/classes folders
  * or jars). RACHANA_JAVA names the java binary (default: java).
  */
 export function libCommand(args, env = process.env, command = "lib") {
   const java = env.RACHANA_JAVA ?? "java";
   if (env.RACHANA_JAR) return [java, ["-jar", env.RACHANA_JAR, command, ...args]];
-  if (env.RACHANA_CLASSPATH) return [java, ["-cp", env.RACHANA_CLASSPATH, "com.ash.rachana.cli.Main", command, ...args]];
+  if (env.RACHANA_CLASSPATH) return [java, ["-cp", env.RACHANA_CLASSPATH, "com.ash.drishtiplatform.rachana.cli.Main", command, ...args]];
   return null;
 }
 

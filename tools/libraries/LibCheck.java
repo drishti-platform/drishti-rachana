@@ -3,16 +3,16 @@
  * Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
  */
 
-import com.ash.rachana.Rachana;
-import com.ash.rachana.SutraException;
-import com.ash.rachana.SutraExpressions;
-import com.ash.rachana.SutraProblem;
-import com.ash.rachana.el.ElCompiler;
-import com.ash.rachana.lib.LibraryResolver;
-import com.ash.rachana.lib.LibrarySet;
-import com.ash.rachana.model.Sutra;
-import com.ash.rachana.table.LiveScreen;
-import com.ash.rachana.view.ViewJson;
+import com.ash.drishtiplatform.rachana.Rachana;
+import com.ash.drishtiplatform.rachana.SutraException;
+import com.ash.drishtiplatform.rachana.SutraExpressions;
+import com.ash.drishtiplatform.rachana.SutraProblem;
+import com.ash.drishtiplatform.rachana.el.ElCompiler;
+import com.ash.drishtiplatform.rachana.lib.LibraryResolver;
+import com.ash.drishtiplatform.rachana.lib.LibrarySet;
+import com.ash.drishtiplatform.rachana.model.Sutra;
+import com.ash.drishtiplatform.rachana.table.LiveScreen;
+import com.ash.drishtiplatform.rachana.view.ViewJson;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,7 +54,7 @@ public final class LibCheck {
             System.err.println("usage: LibCheck LIBRARIES-DIR [--update] [--only FRAGMENT] [--library NAME ...]");
             System.exit(2);
         }
-        Rachana rachana = Rachana.core().language(com.ash.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(LibraryResolver.folder(root)));
+        Rachana rachana = Rachana.core().language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(LibraryResolver.folder(root)));
         ElCompiler compiler = rachana.compiler();                // at language level 1.2, like the screens
         int pass = 0, fail = 0;
         Map<Path, String> writes = new java.util.TreeMap<>();
@@ -89,7 +89,7 @@ public final class LibCheck {
                     }
                     if (errors.isEmpty()) {
                         LiveScreen screen = new LiveScreen(rachana, sutra, LocalDate.of(2026, 1, 15), null, Map.of());
-                        json = com.ash.rachana.tools.LibraryGates.canonical(ViewJson.write(screen.view())) + "\n";   // object keys sorted: see com.ash.rachana.tools.LibraryGates.canonical()
+                        json = com.ash.drishtiplatform.rachana.tools.LibraryGates.canonical(ViewJson.write(screen.view())) + "\n";   // object keys sorted: see com.ash.drishtiplatform.rachana.tools.LibraryGates.canonical()
                         java.util.regex.Matcher pe = java.util.regex.Pattern.compile("\"error\":\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
                         while (pe.find()) {                                 // a panel that failed to bind is a failure, never a golden ...
                             if (!pe.group(1).startsWith("this host has no ")) {   // ... but a capability this check's host lacks (a pivot engine) is the host's
@@ -108,7 +108,7 @@ public final class LibCheck {
                         writes.put(golden, json);                       // written at the end: the library's hashes must not change under the run
                     } else if (!Files.exists(golden)) {
                         errors.add("no golden " + golden + " (run with --update)");
-                    } else if (!com.ash.rachana.tools.LibraryGates.canonical(Files.readString(golden, StandardCharsets.UTF_8).trim()).equals(json.trim())) {
+                    } else if (!com.ash.drishtiplatform.rachana.tools.LibraryGates.canonical(Files.readString(golden, StandardCharsets.UTF_8).trim()).equals(json.trim())) {
                         errors.add("the ViewModel differs from " + golden);
                     }
                 }

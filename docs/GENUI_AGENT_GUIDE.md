@@ -85,6 +85,6 @@ that only reads resources, a prompt builder) reads the JSON file from a checkout
 Regenerate with `python3 tools/docs/fragment_catalogue.py --write`; `python3 tools/docs/fragment_catalogue.py` (no flag) fails when a file is stale and runs in the tests.
 
 **Streaming in the hand-over.** The tool pack serves `begin_ui`, `add_panel` and `end_ui` over the library API of framed streaming
-(`com.ash.rachana.stream.StreamAssembler` in Java; `StreamAssembler` of `drishti-rachana` in JavaScript; `drishti_rachana.stream.StreamAssembler`
+(`com.ash.drishtiplatform.rachana.stream.StreamAssembler` in Java; `StreamAssembler` of `drishti-rachana` in JavaScript; `drishti_rachana.stream.StreamAssembler`
 in Python): `begin(head, plan)`, `panel(panel)`, `end()` and `tick()`. Each answer is a step: its `problems` go back to the agent, its `ops` to
 the painter's stream, and the pack calls `tick()` from its timer so that a quiet agent ends the stream (spec/1/STREAMING.md 8).

@@ -12,7 +12,7 @@ or set `RACHANA_DIST`).
     RACHANA_SERVER_JAR=... node bin/rachana.js serve --config rachana-server.yaml [--port 0] [--check]   # the standalone server (JVM)
 
 `serve` starts `java/rachana-server` (a JVM process: `--jar` or `RACHANA_SERVER_JAR`, the `-all` jar; `--check` prints the checked settings
-and starts nothing). `lib` is the Java `LibraryTool` behind `com.ash.rachana.cli.Main` (one implementation): set `RACHANA_JAR` (a runnable jar) or
+and starts nothing). `lib` is the Java `LibraryTool` behind `com.ash.drishtiplatform.rachana.cli.Main` (one implementation): set `RACHANA_JAR` (a runnable jar) or
 `RACHANA_CLASSPATH` (the module classes or jars). Tests: `npm test` (the lib test needs `./mvnw -pl rachana-cli -am compile` in `java/`).
 
 **`build` and `preview` use the real `<rachana-view>`** (`js/packages/rachana/src`, with the Drishti Elements 3.5 pack under

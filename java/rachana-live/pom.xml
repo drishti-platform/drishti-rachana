@@ -5,13 +5,13 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>com.ash.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
+  <parent><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
   <artifactId>rachana-live</artifactId>
   <name>rachana-live</name>
   <!-- Live tables (docs/DESIGN.md): the JVM engine behind the Data Protocol's live tables. Depends on rachana-data only:
        no Kafka, no lake, no database driver, no web framework. Never in Core and never compiled to JavaScript (LiveModuleGuardTest). -->
   <dependencies>
-    <dependency><groupId>com.ash.rachana</groupId><artifactId>rachana-data</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-data</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
   <properties>
@@ -23,7 +23,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <!-- The adapter test speaks HTTP with the JDK client (TableClient takes one). -->
         <configuration>
-          <argLine>${rachana.arrow.opens} --add-reads com.ash.rachana.live=java.net.http</argLine>
+          <argLine>${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.live=java.net.http</argLine>
           <systemPropertyVariables><rachana.repo.root>${rachana.repo.root}</rachana.repo.root></systemPropertyVariables>
         </configuration>
       </plugin>

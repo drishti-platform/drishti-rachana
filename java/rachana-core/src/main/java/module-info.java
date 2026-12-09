@@ -8,24 +8,24 @@
  * <p>Every package is exported as it was in the host it moved from; the public surface is cut down at the API review before
  * {@code v1.0.0}.
  */
-module com.ash.rachana.core {
-    requires transitive com.ash.rachana.api;
+module com.ash.drishtiplatform.rachana.core {
+    requires transitive com.ash.drishtiplatform.rachana.api;
 
-    exports com.ash.rachana;
-    exports com.ash.rachana.agg;
-    exports com.ash.rachana.bind;
-    exports com.ash.rachana.control;
-    exports com.ash.rachana.design.ops;
-    exports com.ash.rachana.el;
-    exports com.ash.rachana.el.check;
-    exports com.ash.rachana.format;
-    exports com.ash.rachana.lib;
-    exports com.ash.rachana.model;
-    exports com.ash.rachana.parse;
-    exports com.ash.rachana.profile;
-    exports com.ash.rachana.stream;
-    exports com.ash.rachana.table;
-    exports com.ash.rachana.view;
-    exports com.ash.rachana.wire;
+    exports com.ash.drishtiplatform.rachana;
+    exports com.ash.drishtiplatform.rachana.agg;
+    exports com.ash.drishtiplatform.rachana.bind;
+    exports com.ash.drishtiplatform.rachana.control;
+    exports com.ash.drishtiplatform.rachana.design.ops;
+    exports com.ash.drishtiplatform.rachana.el;
+    exports com.ash.drishtiplatform.rachana.el.check;
+    exports com.ash.drishtiplatform.rachana.format;
+    exports com.ash.drishtiplatform.rachana.lib;
+    exports com.ash.drishtiplatform.rachana.model;
+    exports com.ash.drishtiplatform.rachana.parse;
+    exports com.ash.drishtiplatform.rachana.profile;
+    exports com.ash.drishtiplatform.rachana.stream;
+    exports com.ash.drishtiplatform.rachana.table;
+    exports com.ash.drishtiplatform.rachana.view;
+    exports com.ash.drishtiplatform.rachana.wire;
 
 }

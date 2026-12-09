@@ -3,6 +3,6 @@
  * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
  */
 /** rachana-api. */
-module com.ash.rachana.api {
-    exports com.ash.rachana.api;
+module com.ash.drishtiplatform.rachana.api {
+    exports com.ash.drishtiplatform.rachana.api;
 }

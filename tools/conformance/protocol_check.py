@@ -240,7 +240,7 @@ def start_reference():
     if not cp.is_file() or not jars:
         sys.exit(f"{cp} is missing: build first (cd java && ./mvnw clean package -DskipTests)")
     mp = os.pathsep.join(jars + [cp.read_text().strip()])
-    p = subprocess.Popen(["java", "--add-opens=java.base/java.nio=org.apache.arrow.memory.core", "-p", mp, "-m", "com.ash.rachana.data/com.ash.rachana.data.ReferenceServer", "--port", "0"],
+    p = subprocess.Popen(["java", "--add-opens=java.base/java.nio=org.apache.arrow.memory.core", "-p", mp, "-m", "com.ash.drishtiplatform.rachana.data/com.ash.drishtiplatform.rachana.data.ReferenceServer", "--port", "0"],
                          stdout=subprocess.PIPE, text=True)
     line = p.stdout.readline()
     if "listening on" not in line:
@@ -257,7 +257,7 @@ def start_live():
         sys.exit(f"{cp} is missing: build first (cd java && ./mvnw clean package -DskipTests)")
     mp = os.pathsep.join(jars + [cp.read_text().strip()])
     p = subprocess.Popen(["java", "--add-opens=java.base/java.nio=org.apache.arrow.memory.core", "-p", mp, "-m",
-                          "com.ash.rachana.live/com.ash.rachana.live.LiveReferenceServer", "--port", "0"], stdout=subprocess.PIPE, text=True)
+                          "com.ash.drishtiplatform.rachana.live/com.ash.drishtiplatform.rachana.live.LiveReferenceServer", "--port", "0"], stdout=subprocess.PIPE, text=True)
     line = p.stdout.readline()
     if "listening on" not in line:
         p.kill()

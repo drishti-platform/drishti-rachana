@@ -3,7 +3,7 @@
  * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
  */
 /** rachana-conformance. */
-module com.ash.rachana.conformance {
-    requires transitive com.ash.rachana.core;
-    exports com.ash.rachana.conformance;
+module com.ash.drishtiplatform.rachana.conformance {
+    requires transitive com.ash.drishtiplatform.rachana.core;
+    exports com.ash.drishtiplatform.rachana.conformance;
 }

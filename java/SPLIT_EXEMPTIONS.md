@@ -7,7 +7,7 @@ This file is read by the guards (it is data for them, not a document; the build 
 
 - dependency: rachana-core org.assertj:assertj-core until never (test scope; the moved unit tests are written with it)
 
-Core reads YAML and JSON itself (`com.ash.rachana.parse`); it uses no Jackson or SnakeYAML.
+Core reads YAML and JSON itself (`com.ash.drishtiplatform.rachana.parse`); it uses no Jackson or SnakeYAML.
 
 ## Host types
 

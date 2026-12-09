@@ -6,6 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class SchemaDump {
     public static void main(String[] a) throws Exception {
-        System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(com.ash.drishti.engine.view.ViewModelSchema.build()));
+        System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(com.ash.drishtiplatform.framework.engine.view.ViewModelSchema.build()));
     }
 }

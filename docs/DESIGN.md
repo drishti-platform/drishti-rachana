@@ -29,7 +29,7 @@ first. A profile adds; it never changes what Core means.
 | schema generation, editing operations, writer | registry over pack and site directories, hot reload, governance, "under construction", context help (`about.yaml`) |
 
 **Marked figures (a module seam).** A host marks figures of its modules as under construction without Rachana knowing the module:
-it builds `FigureMarks` (`com.ash.rachana.model`) from the modules' declarations (per Sutra kind: binds of strip items and columns,
+it builds `FigureMarks` (`com.ash.drishtiplatform.rachana.model`) from the modules' declarations (per Sutra kind: binds of strip items and columns,
 panel ids; each shown as the words "Under construction" in tone `uc`, or hidden) and applies it to a Sutra when it matches the Sutra
 to a document (`FigureMarks.apply`). The data is untouched; every painter already draws tone `uc` as a chip. Marks of several modules
 join with `and`.
@@ -193,7 +193,7 @@ record; tables are fields of it.
 drishti-rachana/
   spec/1/                      the specification, its generated language files, the Data Protocol
   conformance/1/               the cases (section 6)
-  java/                        Maven reactor, group com.ash.rachana, Java 21
+  java/                        Maven reactor, group com.ash.drishtiplatform.rachana, Java 21
     rachana-api/               Node, NodeFactory; zero dependencies
     rachana-core/              YAML reader, model, EL, functions, aggregates, formats, checker, binder, patches, profiles, libraries
     rachana-tools/             library tool and gates, signing, the generated language files
@@ -219,11 +219,11 @@ Dependency rule: `rachana-api` <- `rachana-core` <- `rachana-tools`, `rachana-da
 
 #### 3.1 Public API
 
-`Rachana` (`com.ash.rachana`) is the entry point: `Rachana.with(options, profiles...)`, `Rachana.at(level, options, profiles...)` and `Rachana.core()`. Its `parser()` compiles a Sutra, `compiler()` an expression, `formats()` the format table, and `binder(hooks, pivots)` and `views(...)` bind a Sutra to tables. The entry surface (`Rachana`, `RachanaOptions`, `Node`, `ElCompiler`, `Expr`, `Formats`, `LibrarySet`, ...) is marked `[stable]` in `java/api-surface.txt`; everything under an `.internal` package is hidden with the Java module system (`module-info` exports only the public packages), so a host cannot reach in.
+`Rachana` (`com.ash.drishtiplatform.rachana`) is the entry point: `Rachana.with(options, profiles...)`, `Rachana.at(level, options, profiles...)` and `Rachana.core()`. Its `parser()` compiles a Sutra, `compiler()` an expression, `formats()` the format table, and `binder(hooks, pivots)` and `views(...)` bind a Sutra to tables. The entry surface (`Rachana`, `RachanaOptions`, `Node`, `ElCompiler`, `Expr`, `Formats`, `LibrarySet`, ...) is marked `[stable]` in `java/api-surface.txt`; everything under an `.internal` package is hidden with the Java module system (`module-info` exports only the public packages), so a host cannot reach in.
 
 #### 3.2 Dependencies
 
-Core uses no framework: no Spring, no Jackson, no reflection-based libraries. It owns a positional YAML reader and a JSON reader and writer (`com.ash.rachana.parse.YamlReader` with `YamlStream`, `YamlScanner`, `YamlEvents`, `YamlScalars`; and `Json`), a bounded expression cache, its own linear-time regular expressions and its own number-to-text and date-to-text routines. The YAML reader reads YAML 1.1 as the reference always did: the same tree and types (`yes` and `on` are booleans, `1.0` a number, `0x1F` 31, dates stay text), positions (1-based, columns in code points), issues (a repeated key keeps the first, a second document, a non-core tag, an anchor or alias) and error texts. `Json` reads plain values (a whole number beyond a `long` as a `BigInteger`) and writes compactly. `tools/yaml-diff` compares both with the reference readers over every YAML file of two checkouts and mutations of them; `YamlReaderTest` checks recorded vectors on every build. Comments are skipped: the Sutra writer keeps its own text edits.
+Core uses no framework: no Spring, no Jackson, no reflection-based libraries. It owns a positional YAML reader and a JSON reader and writer (`com.ash.drishtiplatform.rachana.parse.YamlReader` with `YamlStream`, `YamlScanner`, `YamlEvents`, `YamlScalars`; and `Json`), a bounded expression cache, its own linear-time regular expressions and its own number-to-text and date-to-text routines. The YAML reader reads YAML 1.1 as the reference always did: the same tree and types (`yes` and `on` are booleans, `1.0` a number, `0x1F` 31, dates stay text), positions (1-based, columns in code points), issues (a repeated key keeps the first, a second document, a non-core tag, an anchor or alias) and error texts. `Json` reads plain values (a whole number beyond a `long` as a `BigInteger`) and writes compactly. `tools/yaml-diff` compares both with the reference readers over every YAML file of two checkouts and mutations of them; `YamlReaderTest` checks recorded vectors on every build. Comments are skipped: the Sutra writer keeps its own text edits.
 
 The JDK surface Core is allowed to use is a written allow-list (`java.lang`, `java.util`, `java.util.function`, `java.math`, selected `java.time`), enforced by a guard test over the compiled classes.
 
@@ -1328,9 +1328,9 @@ sealed interface Decision { record Allow() …; record Refuse(String reason) …
 
 | Where | What |
 |---|---|
-| `rachana-core` `com.ash.rachana.table` | `LiveTableSpec` (model, checker, schema generation), `KeyedRows` version rule. Compiled to JavaScript with the rest of Core, so Studio and `rachana lint` check declarations |
-| `rachana-data` `com.ash.rachana.data` | `ProtocolHost` (routes, bridge, encodings over any `TableProvider`), `Subscription` window, `TableClient.write` and `window`, the reference server serving both providers |
-| **`rachana-live`** (new) `com.ash.rachana.live` | `LiveTables` (registry, flush, upkeep), `LiveTable`, `StoreOverlay`, `WriteGuard`, `Outbox`, `PollingDiff`; `…live.spi`: `SnapshotSource`, `LiveStream`, `Authoriser`, `AuditSink`, `ChangeSink`, `OutboxStore`, `ChangeWriter`. JDK 21, depends on `rachana-data` only; no Kafka, no lake, no database driver, no web framework |
+| `rachana-core` `com.ash.drishtiplatform.rachana.table` | `LiveTableSpec` (model, checker, schema generation), `KeyedRows` version rule. Compiled to JavaScript with the rest of Core, so Studio and `rachana lint` check declarations |
+| `rachana-data` `com.ash.drishtiplatform.rachana.data` | `ProtocolHost` (routes, bridge, encodings over any `TableProvider`), `Subscription` window, `TableClient.write` and `window`, the reference server serving both providers |
+| **`rachana-live`** (new) `com.ash.drishtiplatform.rachana.live` | `LiveTables` (registry, flush, upkeep), `LiveTable`, `StoreOverlay`, `WriteGuard`, `Outbox`, `PollingDiff`; `…live.spi`: `SnapshotSource`, `LiveStream`, `Authoriser`, `AuditSink`, `ChangeSink`, `OutboxStore`, `ChangeWriter`. JDK 21, depends on `rachana-data` only; no Kafka, no lake, no database driver, no web framework |
 | `rachana-server` | `live:` in `rachana-server.yaml`: file and JDBC snapshot sources, polling diff, a JDBC `ChangeWriter`, the file journal, an authoriser over its users and roles |
 | `js/packages/rachana` | `rdpSource.write`, windowed `subscribe`, `setWindow` (the vendored Elements), `<rachana-view>` server-mode table panels |
 | Drishti Elements (its repository) | the grid's live mode takes pages and window patches from a data client (no fetch of its own) |

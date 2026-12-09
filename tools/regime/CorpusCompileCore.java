@@ -4,18 +4,18 @@
 // Customer-corpus export, the compile half (Rachana 1.0: Core is the one implementation, the language is level 1.2). Reads the scratch
 // copy corpus_export.py made (tree/, kit/fragments/, groups.tsv: one line per Sutra, "<group dir> TAB <pack> TAB <Sutra file>") and for
 // every Sutra writes under <out>/compiled/ one canonical JSON document: the problem list, the canonical model text (SutraWriter) or null
-// when the file did not parse, and the plan (null). The same document com.ash.rachana.compat.CoreRuntime writes, byte for byte.
+// when the file did not parse, and the plan (null). The same document com.ash.drishtiplatform.rachana.compat.CoreRuntime writes, byte for byte.
 //
 // Run:  java -cp <Core, conformance and api jars> tools/regime/CorpusCompileCore.java <scratch dir> <out dir>
-import com.ash.rachana.Rachana;
-import com.ash.rachana.RachanaOptions;
-import com.ash.rachana.SutraException;
-import com.ash.rachana.SutraExpressions;
-import com.ash.rachana.SutraProblem;
-import com.ash.rachana.SutraWriter;
-import com.ash.rachana.conformance.Cases;
-import com.ash.rachana.model.Sutra;
-import com.ash.rachana.parse.BlockLibrary;
+import com.ash.drishtiplatform.rachana.Rachana;
+import com.ash.drishtiplatform.rachana.RachanaOptions;
+import com.ash.drishtiplatform.rachana.SutraException;
+import com.ash.drishtiplatform.rachana.SutraExpressions;
+import com.ash.drishtiplatform.rachana.SutraProblem;
+import com.ash.drishtiplatform.rachana.SutraWriter;
+import com.ash.drishtiplatform.rachana.conformance.Cases;
+import com.ash.drishtiplatform.rachana.model.Sutra;
+import com.ash.drishtiplatform.rachana.parse.BlockLibrary;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;

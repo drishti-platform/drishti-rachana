@@ -5,11 +5,11 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>com.ash.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
+  <parent><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.6.1</version></parent>
   <artifactId>rachana-data</artifactId>
   <name>rachana-data</name>
   <dependencies>
-    <dependency><groupId>com.ash.rachana</groupId><artifactId>rachana-core</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-core</artifactId><version>${project.version}</version></dependency>
     <!-- Arrow IPC (PROTOCOL 5.2) through the official Apache Arrow Java library (Apache-2.0): the host writes and the client reads with
          it, no Arrow code of our own. Its own dependencies (Jackson, SLF4J API, Netty buffers, FlatBuffers) are allowed in this module
          only; Core and the compiler stay free of them (DependencyAllowListTest, the enforcer override below). -->

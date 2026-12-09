@@ -10,7 +10,7 @@ Steps:
     for a reference host (tools/conformance/protocol_pending.yaml: every list empty);
  2. set the reactor version to <version> (versions-maven-plugin), run `java/mvnw -B clean verify`;
  3. write dist/rachana-<version>-pinned.zip with
-      maven/com/ash/rachana/<artifact>/<version>/<artifact>-<version>.jar, .pom, and a .sha1 for each
+      maven/com/ash/drishtiplatform/rachana/<artifact>/<version>/<artifact>-<version>.jar, .pom, and a .sha1 for each
       (artifacts: rachana-api, rachana-core, rachana-tools, rachana-data, rachana-conformance-cases)
       drishti-rachana.json: version, SHA-384 of each jar, the Elements version and the hashes of formats.yaml and
       world-regions.yaml Rachana was built with (read from the pinned tree js/vendor/drishti-elements/<version>/data)
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 JAVA = ROOT / "java"
 ARTIFACTS = ["rachana-api", "rachana-core", "rachana-tools", "rachana-data", "rachana-conformance-cases"]
-GROUP_PATH = "com/ash/rachana"
+GROUP_PATH = "com/ash/drishtiplatform/rachana"
 
 
 def run(*cmd, cwd=ROOT):

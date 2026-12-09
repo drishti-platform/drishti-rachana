@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """Split steps A10 and A13, the rename commit: each file under the folders given gets this repository's header and
-com.ash.drishti.rachana -> com.ash.rachana, plus each --map old=new package mapping (A13: the engine's binder packages)."""
+com.ash.drishtiplatform.framework.rachana -> com.ash.drishtiplatform.rachana, plus each --map old=new package mapping (A13: the engine's binder packages)."""
 import re, sys, pathlib
 args = sys.argv[1:]
 maps = [a[6:].split("=", 1) for a in args if a.startswith("--map=")]
@@ -22,7 +22,7 @@ for f in (g for root in roots for g in root.rglob("*")):
         while i < len(lines) and lines[i].startswith("#"): i += 1
         if any("Copyright" in l for l in lines[:i]):
             t = YH + "\n".join(lines[i:])
-    t = t.replace("com.ash.drishti.rachana", "com.ash.rachana")
+    t = t.replace("com.ash.drishtiplatform.framework.rachana", "com.ash.drishtiplatform.rachana")
     for old, new in maps:
         t = re.sub(re.escape(old) + r"\b", new, t)
     if t != o:

@@ -304,7 +304,7 @@ connectors:
             ES: number
     engine:
       type: java
-      class: com.ash.drishti.banking.var.VarResultEngine
+      class: com.ash.drishtiplatform.banking.var.VarResultEngine
       version: '1.0'
     triggers:
     - 'on': data-version

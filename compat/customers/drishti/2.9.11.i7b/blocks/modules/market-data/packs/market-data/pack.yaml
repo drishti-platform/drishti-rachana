@@ -377,7 +377,7 @@ connectors:
       limit: 200
     engine:
       type: java
-      class: com.ash.drishti.banking.compute.analytics.CorrelationEngine
+      class: com.ash.drishtiplatform.banking.compute.analytics.CorrelationEngine
       version: '1.0'
     triggers:
     - 'on': data-version
@@ -430,7 +430,7 @@ connectors:
       limit: 1
     engine:
       type: java
-      class: com.ash.drishti.banking.compute.analytics.BetaEngine
+      class: com.ash.drishtiplatform.banking.compute.analytics.BetaEngine
       version: '1.0'
     triggers:
     - 'on': data-version

@@ -6,7 +6,7 @@
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>com.ash.rachana.proofs</groupId>
+  <groupId>com.ash.drishtiplatform.rachana.proofs</groupId>
   <artifactId>rachana-proofs</artifactId>
   <version>0.0.0-proof</version>
   <packaging>jar</packaging>
@@ -66,7 +66,7 @@
         <groupId>org.teavm</groupId><artifactId>teavm-maven-plugin</artifactId><version>${teavm.version}</version>
         <executions><execution><id>teavm</id><phase>process-classes</phase><goals><goal>compile</goal></goals>
           <configuration>
-            <mainClass>com.ash.proof.${proof.mainClass}</mainClass>
+            <mainClass>com.ash.drishtiplatform.rachana.proof.${proof.mainClass}</mainClass>
             <targetType>${proof.target}</targetType>
             <targetDirectory>${proof.out}</targetDirectory>
             <targetFileName>${proof.file}</targetFileName>

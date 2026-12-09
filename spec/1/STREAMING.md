@@ -148,7 +148,7 @@ One assembler is one stream, used by one caller at a time. It holds no clock and
 (`at`), and the host calls `tick` while it waits. It checks through the compiler it is given, so what it accepts is exactly what that compile
 accepts: Core's, or a host's that adds its own rules.
 
-| Meaning | Java (`com.ash.rachana.stream`) | JavaScript (`StreamAssembler`) | Python (`drishti_rachana.stream.StreamAssembler`) |
+| Meaning | Java (`com.ash.drishtiplatform.rachana.stream`) | JavaScript (`StreamAssembler`) | Python (`drishti_rachana.stream.StreamAssembler`) |
 |---|---|---|---|
 | the tool `begin_ui` | `begin(head, plan, nowMs)` | `begin(head, plan?)` | `begin(head, plan=None)` |
 | the tool `add_panel` | `panel(panel, nowMs)`; `panel(panel, hostProblems, nowMs)` | `panel(panel, host?)` | `panel(panel, host=None)` |

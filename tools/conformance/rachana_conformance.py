@@ -465,7 +465,7 @@ def main(argv=None) -> int:
             ap.error(f"{cp_file} is missing: build first (cd java && ./mvnw clean package -DskipTests)")
         jars = sorted(str(j) for j in target.glob("rachana-conformance-*.jar") if not j.name.endswith(("-sources.jar", "-tests.jar")))
         mp = os.pathsep.join(jars + [cp_file.read_text().strip()])
-        a.cmd = (f"java -p {shlex.quote(mp)} -m com.ash.rachana.conformance/com.ash.rachana.conformance.JvmRuntime "
+        a.cmd = (f"java -p {shlex.quote(mp)} -m com.ash.drishtiplatform.rachana.conformance/com.ash.drishtiplatform.rachana.conformance.JvmRuntime "
                  f"{'--host-nodes ' if a.host_nodes else ''}--profiles core,drishti "
                  f"{ROOT / 'spec' / '1' / 'formats.yaml'} {os.environ.get('RACHANA_DRISHTI_FORMATS', DRISHTI_FORMATS)}")
     elif a.node:

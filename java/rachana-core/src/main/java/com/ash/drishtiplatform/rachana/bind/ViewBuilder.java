@@ -1,0 +1,687 @@
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+package com.ash.drishtiplatform.rachana.bind;
+
+import com.ash.drishtiplatform.rachana.SutraWiring;
+import com.ash.drishtiplatform.rachana.api.Node;
+import com.ash.drishtiplatform.rachana.control.BusinessDays;
+import com.ash.drishtiplatform.rachana.control.ControlResolver;
+import com.ash.drishtiplatform.rachana.control.ControlValues;
+import com.ash.drishtiplatform.rachana.control.ScreenState;
+import com.ash.drishtiplatform.rachana.control.StateValues;
+import com.ash.drishtiplatform.rachana.el.ElCompiler;
+import com.ash.drishtiplatform.rachana.el.EvalContext;
+import com.ash.drishtiplatform.rachana.el.Link;
+import com.ash.drishtiplatform.rachana.el.Values;
+import com.ash.drishtiplatform.rachana.format.Formats;
+import com.ash.drishtiplatform.rachana.internal.CoreText;
+import com.ash.drishtiplatform.rachana.model.Panel;
+import com.ash.drishtiplatform.rachana.model.StripItem;
+import com.ash.drishtiplatform.rachana.model.Sutra;
+import com.ash.drishtiplatform.rachana.view.MaskCount;
+import com.ash.drishtiplatform.rachana.view.PhoneView;
+import com.ash.drishtiplatform.rachana.view.ScreenGrid;
+import com.ash.drishtiplatform.rachana.view.ViewModel;
+import com.ash.drishtiplatform.rachana.view.ViewModel.Cell;
+import com.ash.drishtiplatform.rachana.view.ViewModel.KeyView;
+import com.ash.drishtiplatform.rachana.view.ViewModel.PanelView;
+import com.ash.drishtiplatform.rachana.wire.ScreenWire;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+
+/**
+ * Core's view pipeline (split step A14): one Sutra over one entity's data into a {@link ViewModel}, in the steps a host's pipeline
+ * takes: the controls resolved, the evaluation context with the controls and the date, the entities the panels name with
+ * {@code source} fetched through the {@link TableProvider} (a kind the viewer may not open never is), the map panels' lookups, each
+ * panel shown by its {@code when} bound (wired panels through {@link ScreenWire}), the strip, the title, the keys, the controls and
+ * selects, the screen grid and the phone. What only a host knows is left out: the reference, mnemonic, provenance and timings are
+ * null (a host's pipeline sets them), linked entities other than panel sources are a host's (its profile's {@code links}). Stateless
+ * and thread-safe; panels are bound in order on the calling thread.
+ */
+public final class ViewBuilder {
+
+    /**
+     * One view to build: the entity, its Sutra and layout, the point in time, the viewer, the control values, the host's object, and
+     * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
+     */
+    public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+            Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked) {
+
+        /** A request with no entities the host fetched (Core fetches the panels' sources itself). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, null);
+        }
+
+        /**
+         * The entities a host already resolved for this view (i9d host seam 2): its linked entities as stored (Core masks them for the
+         * viewer as it masks its own), the ones still on their way ({@code pending}: the binder says so) and the ones the viewer may not
+         * open ({@code refused}: never fetched, the panel says "no access"). Core fetches no source the host resolved and merges the rest
+         * of the panels' sources with these; the host's come first.
+         *
+         * @param entities the fetched entities by reference, in the host's order
+         * @param pending the references not answered within the host's budget
+         * @param refused the references the viewer may not open
+         */
+        public record Linked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
+
+            public Linked {
+                entities = entities == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(entities));
+                pending = pending == null ? Set.of() : java.util.Collections.unmodifiableSet(new LinkedHashSet<>(pending));
+                refused = refused == null ? Set.of() : java.util.Collections.unmodifiableSet(new LinkedHashSet<>(refused));
+            }
+
+            /** Whether the host resolved {@code ref} (fetched, pending or refused). */
+            public boolean holds(EntityRef ref) {
+                return entities.containsKey(ref) || pending.contains(ref) || refused.contains(ref);
+            }
+        }
+
+        /** The same request carrying the entities the host already resolved (see {@link Linked}); null: none. */
+        public Request withLinked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand,
+                    new Linked(entities, pending, refused));
+        }
+
+        /** A request of language level 1.4, part A: the chrome the Sutra asks for, no overlay named, no brand. */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, null, null, null);
+        }
+
+        /**
+         * The same request built in a chrome mode the host decides (SPEC 2.11.2: {@code embed}, {@code print}; {@code full} or {@code bare}),
+         * whatever the Sutra asks; null: the Sutra's.
+         */
+        public Request withChrome(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand, linked);
+        }
+
+        /** The same request naming an overlay (SPEC 2.11.5, {@code overlay=<id>}): its panels are bound with their data. */
+        public Request withOverlay(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand, linked);
+        }
+
+        /** The same request with the name the host is branded with (SPEC 2.11.16), read as {@code brand.name}. */
+        public Request withBrand(String next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next, linked);
+        }
+
+        /** A request that gives no page arguments (language level 1.4 adds them, SPEC 2.11.1). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, null);
+        }
+
+        /** The same request giving the page's arguments (SPEC 2.11.1: {@code args.<id>=<text>}). */
+        public Request withArgs(com.ash.drishtiplatform.rachana.control.ArgValues next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand, linked);
+        }
+
+        /**
+         * Which point of the data's history the view reads, when the host reads an earlier one (contract 1.3, Data Protocol 6.4): the
+         * host's own text for the point ({@code version.at}), and whether it is an earlier one. The date and the instant are the request's
+         * {@link AsOf}; a host that reads now passes none.
+         *
+         * @param position the host's own text for the point, opaque to the painter, or null
+         * @param historical the view reads an earlier point: a painter offers no action, form submit, write or live subscription
+         */
+        public record Reading(String position, boolean historical) {}
+
+        public Request {
+            layout = layout == null ? Layout.written(sutra == null ? null : sutra.name()) : layout;
+            asOf = asOf == null ? AsOf.LATEST : asOf;
+            viewer = viewer == null ? Masker.NONE : viewer;
+            values = values == null ? ControlValues.NONE : values;
+            state = state == null ? StateValues.NONE : state;
+            args = args == null ? com.ash.drishtiplatform.rachana.control.ArgValues.NONE : args;
+        }
+
+        /** A request that reads now, for the newest painter. */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, null, null);
+        }
+
+        /** A request with no state values (every state at its default). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host) {
+            this(doc, sutra, layout, asOf, viewer, values, host, null);
+        }
+
+        public static Request of(Entity doc, Sutra sutra) {
+            return new Request(doc, sutra, null, null, null, null, null);
+        }
+
+        public Request withValues(ControlValues next) {
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand, linked);
+        }
+
+        /** The same request with the state values the host kept for this reader. */
+        public Request withState(StateValues next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand, linked);
+        }
+
+        public Request withAsOf(AsOf next) {
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked);
+        }
+
+        /**
+         * The same request reading an earlier point of the data's history (contract 1.3): the view carries {@code asOf} (this request's
+         * date and instant, and the position) and {@code historical}.
+         */
+        public Request withReading(Reading next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand, linked);
+        }
+
+        /**
+         * The same request for a painter that speaks contract {@code minor} ({@code "1.2"}; null: the newest this library writes). A view
+         * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
+         */
+        public Request forPainter(String contract) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand, linked);
+        }
+    }
+
+    private final ElCompiler el;
+    private final Formats formats;
+    private final Binder binder;
+    private final TableProvider tables;
+    private final BusinessDays dates;
+    private final Duration budget;
+    private final ControlResolver controls;
+    private final MapSupport maps;
+    private final ScreenWire wire;
+    private final BindRunner binds;
+
+    public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget) {
+        this(el, formats, binder, tables, dates, budget, null);
+    }
+
+    /**
+     * As above, wired panels bound through the host's {@code wire} (i9d host seam 1): a {@link ScreenWire} the host made over the same
+     * binder and tables, with its augment hook (what the host adds to a panel's sourced entity, such as an engine's figures) and its
+     * {@link com.ash.drishtiplatform.rachana.wire.TableRows} (rows the host reads for a {@code source: { table }}). {@code budget} bounds the controls'
+     * reads and the panels' source fetches; the wire keeps its own. Null {@code wire}: Core's own, as the constructor above.
+     */
+    public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget, ScreenWire wire) {
+        this.el = el;
+        this.formats = formats;
+        this.binder = binder;
+        this.tables = tables == null ? TableProvider.NONE : tables;
+        this.dates = dates;
+        this.budget = budget == null ? Duration.ofSeconds(2) : budget;
+        this.controls = new ControlResolver(el, dates, this.tables, this.budget);
+        this.maps = new MapSupport(this.tables, el, formats, binder.limits());
+        this.wire = wire != null ? wire : new ScreenWire(this.tables, binder, el, this.budget);
+        this.binds = BindRunner.SERIAL;
+    }
+
+    private ViewBuilder(ViewBuilder from, BindRunner binds) {
+        this.el = from.el;
+        this.formats = from.formats;
+        this.binder = from.binder;
+        this.tables = from.tables;
+        this.dates = from.dates;
+        this.budget = from.budget;
+        this.controls = from.controls;
+        this.maps = from.maps;
+        this.wire = from.wire;
+        this.binds = binds == null ? BindRunner.SERIAL : binds;
+    }
+
+    /**
+     * This pipeline binding a view's panels with {@code runner} (i9d host seam 3), such as {@link BindRunner#on(java.util.concurrent.Executor)}
+     * over the host's pool; the view is the same as a serial build's, panels in the Sutra's order. Null or {@link BindRunner#SERIAL}: in
+     * order on the calling thread (the default). Lazy panels and overlays are bound on the calling thread either way.
+     */
+    public ViewBuilder withBinds(BindRunner runner) {
+        return new ViewBuilder(this, runner);
+    }
+
+    /** The binder this pipeline binds with. */
+    public Binder binder() {
+        return binder;
+    }
+
+    /** The event wiring this pipeline binds wired panels with (events and children of a built view go through it). */
+    public ScreenWire wire() {
+        return wire;
+    }
+
+    public ViewModel build(Request r) {
+        return com.ash.drishtiplatform.rachana.el.Declarations.within(r.sutra().declarations(), () -> built(r));   // level 1.2: its let and functions
+    }
+
+    /**
+     * The screen a request binds (its Sutra, documents raw and as the viewer sees them, contexts, business date and viewer; no event fired
+     * yet), as {@link #build} binds it: what {@link ScreenWire}'s events, children, form sends and control changes take.
+     */
+    public ScreenWire.Screen screen(Request r) {
+        return com.ash.drishtiplatform.rachana.el.Declarations.within(r.sutra().declarations(), () -> prepared(r).screen());
+    }
+
+    /** One request made ready to bind: the state, the controls, the evaluation context, the binding context and the screen. */
+    private record Prepared(Map<String, Object> state, ControlResolver.Resolved resolved, EvalContext eval, BindContext ctx, ScreenWire.Screen screen,
+            com.ash.drishtiplatform.rachana.control.ScreenArgs.Resolved args) {}
+
+    private Prepared prepared(Request r) {
+        Sutra s = r.sutra();
+        Masker viewer = r.viewer();
+        Node raw = r.doc() == null ? Node.missing() : r.doc().data();
+        Node seenData = viewer.mask(raw);
+        Entity seen = r.doc() == null ? null : seenData == raw ? r.doc()
+                : new Entity(r.doc().ref(), seenData, r.doc().deleted(), r.doc().origin(), r.doc().host());
+        AsOf at = r.asOf().businessDate() == null ? AsOf.of(dates.today(r.asOf())) : r.asOf();
+        Map<String, Object> state = ScreenState.resolve(s, r.state());   // level 1.2, S1: each state at the request's value or its default
+        var args = com.ash.drishtiplatform.rachana.control.ScreenArgs.resolve(s, r.args());   // level 1.4 (SPEC 2.11.1): the page's arguments
+        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand()), r.values(),
+                r.asOf(), viewer::mayOpen);
+        LocalDate today = r.asOf().businessDate() != null ? r.asOf().businessDate() : dates.today(r.asOf());
+        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand())).withToday(today);
+        Request.Linked given = r.linked();                               // i9d host seam 2: what the host already resolved
+        Set<EntityRef> wanted = new LinkedHashSet<>();
+        Set<EntityRef> denied = new LinkedHashSet<>();
+        for (Panel p : s.panels()) {
+            if (p.kind().readsData() && r.values().builds(p.id())) {
+                binder.chartSource(p, eval).ifPresent(src -> {
+                    if (given != null && given.holds(src)) {
+                        return;                                         // the host's answer stands: never fetched twice
+                    }
+                    if (viewer.mayOpen(src.kind())) {
+                        wanted.add(src);
+                    } else {
+                        denied.add(src);
+                    }
+                });
+            }
+        }
+        if (given != null) {
+            denied.addAll(given.refused());
+        }
+        denied.removeAll(wanted);
+        Map<EntityRef, Entity> linked = wanted.isEmpty() ? Map.of() : tables.fetchAll(wanted, budget, at, new SourceFailures());
+        if (given != null && !given.entities().isEmpty()) {
+            Map<EntityRef, Entity> merged = new LinkedHashMap<>(given.entities());
+            merged.putAll(linked);
+            linked = merged;
+        }
+        if (!linked.isEmpty()) {
+            Map<EntityRef, Entity> masked = new LinkedHashMap<>();
+            linked.forEach((ref, d) -> {
+                Node m = viewer.mask(d.data());
+                masked.put(ref, m == d.data() ? d : new Entity(d.ref(), m, d.deleted(), d.origin(), d.host()));
+            });
+            linked = masked;
+        }
+        Map<String, MapSupport.Lookup> lookups = maps.resolve(s.panels(), r.values()::builds, at, viewer);
+        BindContext ctx = new BindContext(seen, r.layout(), eval, linked, given == null ? Set.of() : given.pending(), denied, lookups, r.host(), null,
+                s.level());
+        ScreenWire.Screen screen = new ScreenWire.Screen(s, SutraWiring.nodes(s), ctx, eval.withRoot(raw), at, viewer, Map.of(), null);
+        return new Prepared(state, resolved, eval, ctx, screen, args);
+    }
+
+    private ViewModel built(Request r) {
+        boolean[] outer = MaskUse.begin();                 // contract 1.3: a mask written with its reason raises the stamp
+        boolean reasoned = false;
+        try {
+            ViewModel v = builtView(r);
+            reasoned = MaskUse.end(outer);
+            outer = null;
+            return reasoned ? v.withStamp("1.3") : v;
+        } finally {
+            if (outer != null) {
+                MaskUse.end(outer);
+            }
+        }
+    }
+
+    private ViewModel builtView(Request r) {
+        Sutra s = r.sutra();
+        Prepared pr = prepared(r);
+        Map<String, Object> state = pr.state();
+        ControlResolver.Resolved resolved = pr.resolved();
+        EvalContext eval = pr.eval();
+        BindContext ctx = pr.ctx();
+        ScreenWire.Screen screen = pr.screen();
+        List<com.ash.drishtiplatform.rachana.model.ArgEntry> missing = pr.args().missing(s);
+        if (!missing.isEmpty()) {                                       // level 1.4 (SPEC 2.11.1): the page is not built without them
+            return withContract13(needsArgs(s, pr, missing, r), r);
+        }
+        List<PanelView> panels = binds == BindRunner.SERIAL ? new ArrayList<>() : null;
+        List<PanelView> slots = new ArrayList<>();                     // a host's runner: each panel's place, the binds filled in after
+        List<Integer> at = new ArrayList<>();
+        List<Supplier<PanelView>> work = new ArrayList<>();
+        for (Panel p : s.panels()) {
+            boolean wired = ScreenWire.wired(p);
+            if (r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
+                if ("visible".equals(p.options().get("load")) && !r.values().named(p.id())) {     // contract 1.4: read when first on screen
+                    (panels != null ? panels : slots).add(binder.lazy(p, ctx));
+                    continue;
+                }
+                if (panels != null) {
+                    panels.add(wired ? wire.bind(screen, p) : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
+                } else {
+                    at.add(slots.size());
+                    slots.add(null);
+                    work.add(wired ? () -> wire.bind(screen, p) : () -> wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx))));
+                }
+            }
+        }
+        if (panels == null) {
+            panels = runBinds(s, work, slots, at);
+        }
+        List<Cell> strip = new ArrayList<>();
+        for (StripItem i : s.strip()) {
+            Object v;
+            try {
+                v = el.compile(i.bind()).eval(eval);
+            } catch (RuntimeException | StackOverflowError e) {
+                v = null;
+            }
+            strip.add(binder.cell(i.label(), v, i.fmt(), i.tone(), i.emphasis(), binder.pathOf(i.bind())));
+        }
+        ViewModel.TitleView title = title(s, eval, r.doc() == null ? null : r.doc().ref());
+        ViewModel view = new ViewModel(null, null, title, strip, panels, keys(s, panels, eval), null, null)
+                .withControls(controlViews(s, resolved.views(), eval), selects(s))
+                .withLayout(ScreenGrid.of(s))
+                .withPhone(PhoneView.of(s, s.phone() == null || s.phone().summary() == null ? null
+                        : soft(() -> el.template(s.phone().summary()).render(eval))))
+                .withDatasets(ctx.datasets())                  // contract 1.1: only when a dataset panel was bound (the stamp follows)
+                .withState(ScreenState.views(s, state))        // contract 1.2: only when the Sutra holds state (the stamp follows)
+                .withArgs(com.ash.drishtiplatform.rachana.control.ScreenArgs.views(s, pr.args()));   // contract 1.5: only when the Sutra declares args
+        if (s.submit() != null && !s.controls().isEmpty()) {                       // level 1.4 (SPEC 2.11.22): the buttons that apply the controls
+            List<Map<String, Object>> buttons = new ArrayList<>();
+            for (Map<String, Object> b : s.submit()) {
+                Map<String, Object> one = new LinkedHashMap<>();
+                String words = String.valueOf(b.get("label"));
+                try {
+                    words = Values.text(el.template(words).render(eval));
+                } catch (RuntimeException e) {
+                    // the words as written
+                }
+                one.put("label", words);
+                if (b.get("controls") != null) {
+                    one.put("controls", b.get("controls"));
+                }
+                buttons.add(one);
+            }
+            view = view.withSubmit(buttons);
+        }
+        if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), "1.4")) {          // level 1.4, part B: page, overlays, requires answered
+            PageBinder pages = new PageBinder(binder);
+            String chrome = PageBinder.chrome(s, r.chrome());
+            view = view.withPage(pages.page(s, r.chrome(), eval, title));
+            if (!"print".equals(chrome) && (r.reading() == null || !r.reading().historical())) {
+                view = view.withOverlays(answerOverlays(pages.overlays(s, r.overlay(), ctx, r.viewer(), p -> ScreenWire.wired(p) ? wire.bind(screen, p)
+                        : wire.formed(screen, p, ScreenWire.refreshed(p, binder.bind(p, ctx)))), r.viewer()));
+            }
+            view = view.withPanels(PageBinder.answer(view.panels(), r.viewer()));
+            if (view.page() != null && view.page().tools() != null) {
+                var pg = view.page();
+                view = view.withPage(new ViewModel.PageView(pg.title(), pg.breadcrumb(), pg.section(), pg.notices(), PageBinder.actions(pg.tools(), r.viewer()),
+                        pg.chrome()));
+            }
+        }
+        return withContract13(view, r);
+    }
+
+    /**
+     * The binds of {@code work} through the host's runner, each carrying what a bind reads from the building thread (the Sutra's
+     * declarations, in a scope of its own; the mask notes, handed back to this thread), placed into {@code slots} at {@code at}.
+     */
+    private List<PanelView> runBinds(Sutra s, List<Supplier<PanelView>> work, List<PanelView> slots, List<Integer> at) {
+        if (work.isEmpty()) {
+            return slots;
+        }
+        List<boolean[]> notes = new ArrayList<>(work.size());
+        List<Supplier<PanelView>> carried = new ArrayList<>(work.size());
+        for (Supplier<PanelView> w : work) {
+            boolean[] noted = new boolean[1];
+            notes.add(noted);
+            carried.add(() -> com.ash.drishtiplatform.rachana.el.Declarations.within(s.declarations(), () -> {
+                boolean[] outer = MaskUse.begin();
+                try {
+                    return w.get();
+                } finally {
+                    noted[0] = MaskUse.end(outer);
+                }
+            }));
+        }
+        List<PanelView> done = binds.run(carried);
+        if (done == null || done.size() != work.size()) {
+            throw new IllegalStateException("the bind runner answered " + (done == null ? "nothing" : done.size() + " panels") + " for " + work.size()
+                    + " binds");
+        }
+        for (int i = 0; i < done.size(); i++) {
+            slots.set(at.get(i), done.get(i));
+            if (notes.get(i)[0]) {
+                MaskUse.note();
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * The view of a page whose required arguments are not given (SPEC 2.11.1, 2.11.6): its title, no strip and no panels, its arguments,
+     * and the whole-page state {@code needs-args} with each missing argument's words ({@code missing}, else "{@code <label>} is needed to show
+     * this page"), one per line.
+     */
+    private ViewModel needsArgs(Sutra s, Prepared pr, List<com.ash.drishtiplatform.rachana.model.ArgEntry> missing, Request r) {
+        List<String> lines = new ArrayList<>();
+        for (com.ash.drishtiplatform.rachana.model.ArgEntry e : missing) {
+            String words = e.missing() == null ? null : soft(() -> Values.text(el.template(e.missing()).render(pr.eval())));
+            lines.add(words == null || words.isBlank() ? e.name() + " is needed to show this page" : words);
+        }
+        var state = new com.ash.drishtiplatform.rachana.view.PanelData.Alert("needs-args", Level14Kinds.tone("needs-args"), null, String.join("\n", lines), null, null, null,
+                null);
+        ViewModel.TitleView title = title(s, pr.eval(), r.doc() == null ? null : r.doc().ref());
+        return new ViewModel(null, null, title, List.of(), List.of(), List.of(), null, null)
+                .withState(ScreenState.views(s, pr.state()))
+                .withArgs(com.ash.drishtiplatform.rachana.control.ScreenArgs.views(s, pr.args()))
+                .withPage(new PageBinder(binder).page(s, r.chrome(), pr.eval(), title))
+                .withPageState(state);
+    }
+
+    private static List<ViewModel.OverlayView> answerOverlays(List<ViewModel.OverlayView> overlays, Masker viewer) {
+        List<ViewModel.OverlayView> out = new ArrayList<>(overlays.size());
+        for (ViewModel.OverlayView o : overlays) {
+            out.add(new ViewModel.OverlayView(o.id(), o.kind(), o.title(), o.size(), o.side(), o.dismiss(), PageBinder.answer(o.panels(), viewer), o.on()));
+        }
+        return out;
+    }
+
+    /** Whether the viewer holds the permission the panel's {@code requires:} names (a panel without one is for everybody). */
+    public static boolean permitted(Panel p, Masker viewer) {
+        return !(p.options().get(Panel.REQUIRES) instanceof String need) || viewer.permits(need);
+    }
+
+    /**
+     * What contract 1.3 adds to a view, from the host: the viewer's mask reasons, the notices of each panel, and the point of history the
+     * request reads. A painter below 1.3 gets none of the three that it cannot ignore: notices tell the reader something about what they see,
+     * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
+     */
+    private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 6 && (com.ash.drishtiplatform.rachana.view.Contract16.uses(view.panels()) || com.ash.drishtiplatform.rachana.view.Contract16.usesOverlays(view.overlays()))) {
+            view = view.withPanels(com.ash.drishtiplatform.rachana.view.Contract16.forPainter15(view.panels()))      // contract 1.6: a grid's row model only shows; it is cut, never refused
+                    .withOverlays(com.ash.drishtiplatform.rachana.view.Contract16.overlaysForPainter15(view.overlays())).withStamp(ViewModel.CONTRACT);
+        }
+        if (r.painter() != null && minor(r.painter()) < 6 && view.datasets() != null) {   // contract 1.6: a live table's paint rate, tail, flash and feed state only show; they are cut, never refused
+            java.util.Map<String, ViewModel.Dataset> cut = new java.util.LinkedHashMap<>();
+            view.datasets().forEach((k, d) -> cut.put(k, d == null || d.feed() == null && (d.live() == null || !d.live().uses16()) ? d
+                    : new ViewModel.Dataset(d.key(), d.fields(), d.values(), d.rows(), d.more(), d.name(), d.arrow(), d.pages(), d.server(),
+                            d.live() == null ? null : d.live().forPainter15(), d.rdp())));
+            view = view.withDatasets(cut).withStamp(ViewModel.CONTRACT);
+        }
+        if (r.painter() != null && minor(r.painter()) < 5) {                  // contract 1.5: refused what the reader must see, cut the rest
+            String refused = view.pageState() != null ? "the view stands for a whole-page state"
+                    : view.overlays() != null ? "the view has overlays" : com.ash.drishtiplatform.rachana.view.Contract15.refusal(view.panels());
+            if (refused != null) {
+                throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, refused + " (ViewModel contract 1.5), and the painter "
+                        + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.5 or later");
+            }
+            if (view.args() != null || view.page() != null || view.submit() != null || com.ash.drishtiplatform.rachana.view.Contract15.uses(view.panels())) {
+                view = view.withArgs(null).withPage(null).withSubmit(null).withPanels(com.ash.drishtiplatform.rachana.view.Contract15.forPainter14(view.panels())).withStamp(ViewModel.CONTRACT);   // the stamp of what is left
+            }
+        }
+        boolean oldPainter = r.painter() != null && minor(r.painter()) < 3;
+        if (r.painter() != null && minor(r.painter()) < 4) {                  // contract 1.4: a kind an older painter cannot draw is refused, never cut
+            for (PanelView p : view.panels()) {
+                if (p.actions() != null && p.actions().stream().anyMatch(x -> Boolean.TRUE.equals(x.get("bulk")))) {
+                    throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' has a bulk action "
+                            + "(ViewModel contract 1.4), and the painter speaks contract " + r.painter() + ": the view is not cut but refused; "
+                            + "build it for a painter of contract 1.4 or later");
+                }
+                if (ViewModel.KINDS_1_4.contains(p.kind())) {
+                    throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' is a '" + p.kind()
+                            + "' panel (ViewModel contract 1.4), and the painter speaks contract " + r.painter() + ": the view is not cut but refused; "
+                            + "build it for a painter of contract 1.4 or later");
+                }
+            }
+        }
+        List<PanelView> panels = new ArrayList<>(view.panels().size());
+        boolean noticed = false;
+        if (r.painter() != null && minor(r.painter()) < 4) {                  // a lazy panel painted eagerly is safe, a single selection too
+            view = view.withPanels(view.panels().stream().map(x -> x.load() == null && x.select() == null ? x : x.withLoad(null).withSelect(null)).toList());
+        }
+        for (PanelView p : view.panels()) {
+            List<ViewModel.Notice> notices = r.viewer().notices(p.id());
+            if (notices == null || notices.isEmpty()) {
+                panels.add(p);
+                continue;
+            }
+            if (oldPainter) {
+                throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, "panel '" + p.id() + "' carries notices (ViewModel contract 1.3), "
+                        + "and the painter speaks contract " + r.painter() + ": a notice tells the reader something about what they see, so the view is not cut but refused; "
+                        + "build it for a painter of contract 1.3 or later");
+            }
+            panels.add(p.withNotices(notices));
+            noticed = true;
+        }
+        ViewModel out = noticed ? view.withPanels(panels) : view;
+        Map<String, String> reasons = oldPainter ? Map.of() : r.viewer().maskReasons();
+        if (reasons != null && !reasons.isEmpty()) {
+            out = out.withMaskReasons(reasons);
+        }
+        if (r.reading() != null && !oldPainter) {
+            AsOf at = r.asOf();
+            String date = at.live() || at.businessDate() == null ? null : at.businessDate().toString();
+            String instant = at.knownAt() == null ? null : at.knownAt().toString();
+            out = out.withReading(new ViewModel.AsOf(date, instant, r.reading().position()), r.reading().historical());
+        }
+        return out;
+    }
+
+    /** The minor of a contract text ({@code 1.2}); 0 when it is not one. */
+    private static int minor(String contract) {
+        int dot = contract.indexOf('.');
+        try {
+            return Integer.parseInt(contract.substring(dot + 1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** How many values the viewer's masks replaced in a built view, and in which panels (zero when nothing was masked). */
+    public static MaskCount.Result masked(ViewModel v) {
+        return MaskCount.of(v.title(), v.strip(), v.panels());
+    }
+
+    /** The controls' views, each with its effect lists (level 1.2, I1: {@code change}) evaluated over the screen. */
+    private List<ViewModel.ControlView> controlViews(Sutra s, List<ViewModel.ControlView> views, EvalContext eval) {
+        if (com.ash.drishtiplatform.rachana.model.Effects.controls(s).isEmpty()) {
+            return views;
+        }
+        return views.stream().map(v -> v.withOn(binder.controlOn(s, v.id(), eval))).toList();
+    }
+
+    /** The panels of {@code s} whose rows or bars set a control when clicked. */
+    static List<ViewModel.SelectView> selects(Sutra s) {
+        List<ViewModel.SelectView> out = new ArrayList<>();
+        for (Panel p : s.panels()) {
+            if (p.options().get(Panel.ON_SELECT) instanceof Map<?, ?> m && m.get("by") instanceof String by) {
+                List<String> filter = m.get("filter") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
+                out.add(new ViewModel.SelectView(p.id(), by, filter));
+            }
+        }
+        return out;
+    }
+
+    private ViewModel.TitleView title(Sutra s, EvalContext eval, EntityRef ref) {
+        var t = s.title();
+        String id = t == null || t.id() == null ? null : soft(() -> Values.text(el.compile(t.id()).eval(eval)));
+        Cell with = null;
+        if (t != null && t.with() != null) {
+            Object w = soft(() -> Values.simplify(el.compile(t.with()).eval(eval)));
+            with = w == null ? null : binder.cell(null, w, null, null, false, null);
+        }
+        String pill = t == null || t.pill() == null ? null : soft(() -> el.template(t.pill()).render(eval));
+        return new ViewModel.TitleView(pill, id == null || id.isBlank() ? (ref == null ? null : ref.id()) : id, with);
+    }
+
+    private List<KeyView> keys(Sutra s, List<PanelView> panels, EvalContext eval) {
+        List<KeyView> keys = new ArrayList<>();
+        for (PanelView p : panels) {
+            if (p.key() != null) {
+                keys.add(new KeyView(p.key(), shortTitle(p.title()), "panel", p.id(), null));
+            }
+        }
+        s.keys().forEach((key, action) -> {
+            switch (action) {
+                case "raw" -> keys.add(new KeyView(key, "Raw JSON", "raw", null, null));
+                case "impact" -> keys.add(new KeyView(key, "Impact", "impact", null, null));
+                default -> {
+                    if (action.startsWith("link(")) {
+                        Object v = Values.simplify(el.compile(action).eval(eval));
+                        if (v instanceof Link l) {
+                            var lv = binder.linkView(l);
+                            if (lv != null) {
+                                keys.add(new KeyView(key, kindWords(lv.kind()), "link", null, lv));
+                            }
+                        }
+                    } else {
+                        keys.add(new KeyView(key, action, "panel", action, null));
+                    }
+                }
+            }
+        });
+        keys.sort(Comparator.comparingInt(k -> Integer.parseInt(k.key().substring(1))));
+        return keys;
+    }
+
+    private static String shortTitle(String t) {
+        if (t == null) {
+            return "";
+        }
+        String s = t;
+        for (String cut : new String[] {" · ", " ("}) {
+            int i = s.indexOf(cut);
+            if (i > 0) {
+                s = s.substring(0, i);
+            }
+        }
+        String[] words = s.split(" ");
+        return words.length > 2 ? words[0] + " " + words[1] : s;
+    }
+
+    private static String kindWords(String kind) {
+        String s = kind.replace('-', ' ');
+        return (char) CoreText.upper(s.charAt(0)) + s.substring(1);
+    }
+
+    private static <T> T soft(Supplier<T> f) {
+        try {
+            return f.get();
+        } catch (RuntimeException | StackOverflowError e) {
+            return null;
+        }
+    }
+}

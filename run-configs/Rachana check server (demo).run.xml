@@ -8,7 +8,7 @@
 -->
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Rachana: check server (demo)" type="Application" factoryName="Application" folderName="IntelliJ-rachana-check">
-    <option name="MAIN_CLASS_NAME" value="com.ash.rachana.server.Main" />
+    <option name="MAIN_CLASS_NAME" value="com.ash.drishtiplatform.rachana.server.Main" />
     <module name="rachana-server" />
     <option name="VM_PARAMETERS" value="" />
     <option name="PROGRAM_PARAMETERS" value="check --config $PROJECT_DIR$/examples/server-demo/rachana-server.yaml" />

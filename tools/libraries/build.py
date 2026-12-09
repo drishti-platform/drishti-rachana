@@ -65,7 +65,7 @@ def run(args, **kw):
 
 
 def cli(*args):
-    r = run([java(), "-cp", str(jars_dir() / "*"), "com.ash.rachana.cli.Main", "lib", *args])
+    r = run([java(), "-cp", str(jars_dir() / "*"), "com.ash.drishtiplatform.rachana.cli.Main", "lib", *args])
     out = (r.stdout + r.stderr).strip()
     if r.returncode != 0:
         print(f"  FAIL rachana lib {' '.join(args)}\n{out}")

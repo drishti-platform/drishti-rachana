@@ -3,7 +3,7 @@
  * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
  */
 /** rachana-tools. */
-module com.ash.rachana.tools {
-    requires transitive com.ash.rachana.core;
-    exports com.ash.rachana.tools;
+module com.ash.drishtiplatform.rachana.tools {
+    requires transitive com.ash.drishtiplatform.rachana.core;
+    exports com.ash.drishtiplatform.rachana.tools;
 }

@@ -4,25 +4,25 @@
 compiler sources. Each cut is one exact text replacement or one replacement file; nothing else in the copy changes. The list is
 the table "Cuts" of this file.
 
-Usage (by proof.py): cuts.py <copy root: the folder holding com/ash/drishti/...> <tools/proofs/java/cut>
+Usage (by proof.py): cuts.py <copy root: the folder holding com/ash/drishtiplatform/framework/...> <tools/proofs/java/cut>
 """
 import pathlib
 import shutil
 import sys
 
-R = "com/ash/drishti/rachana/"
-JACKSON_TREE = [("import com.fasterxml.jackson.databind.JsonNode;", "import com.ash.proof.JsonNode;"),
-                ("import com.fasterxml.jackson.databind.ObjectMapper;", "import com.ash.proof.ObjectMapper;"),
-                ("import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;", "import com.ash.proof.YAMLFactory;")]
+R = "com/ash/drishtiplatform/framework/rachana/"
+JACKSON_TREE = [("import com.fasterxml.jackson.databind.JsonNode;", "import com.ash.drishtiplatform.rachana.proof.JsonNode;"),
+                ("import com.fasterxml.jackson.databind.ObjectMapper;", "import com.ash.drishtiplatform.rachana.proof.ObjectMapper;"),
+                ("import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;", "import com.ash.drishtiplatform.rachana.proof.YAMLFactory;")]
 
 # (id, file, [(old, new)...]) -- every old text must occur exactly once
 EDITS = [
     ("C2 Caffeine -> LRU", R + "el/ElCompiler.java", [
-        ("import com.github.benmanes.caffeine.cache.Cache;", "import com.ash.proof.Cache;"),
-        ("import com.github.benmanes.caffeine.cache.Caffeine;", "import com.ash.proof.Caffeine;")]),
+        ("import com.github.benmanes.caffeine.cache.Cache;", "import com.ash.drishtiplatform.rachana.proof.Cache;"),
+        ("import com.github.benmanes.caffeine.cache.Caffeine;", "import com.ash.drishtiplatform.rachana.proof.Caffeine;")]),
     ("C3 resources and Jackson tree", R + "format/Formats.java", JACKSON_TREE + [
-        ('Formats.class.getClassLoader().getResourceAsStream("formats.yaml")', 'com.ash.proof.Resources.open("formats.yaml")'),
-        ("public final class Formats implements com.ash.drishti.common.LiveSettings {", "public final class Formats {"),
+        ('Formats.class.getClassLoader().getResourceAsStream("formats.yaml")', 'com.ash.drishtiplatform.rachana.proof.Resources.open("formats.yaml")'),
+        ("public final class Formats implements com.ash.drishtiplatform.framework.common.LiveSettings {", "public final class Formats {"),
         ("""    /** Packs changed: the bundled formats, each pack's formats now, then the site file. A file that is not valid YAML refuses the reload. */
     @Override
     public Runnable prepare(org.springframework.core.env.Environment candidate) {
@@ -33,14 +33,14 @@ EDITS = [
     }
 """, "")]),
     ("C3 resources and Jackson tree", R + "format/WorldRegions.java", JACKSON_TREE + [
-        ('WorldRegions.class.getClassLoader().getResourceAsStream("world-regions.yaml")', 'com.ash.proof.Resources.open("world-regions.yaml")')]),
+        ('WorldRegions.class.getClassLoader().getResourceAsStream("world-regions.yaml")', 'com.ash.drishtiplatform.rachana.proof.Resources.open("world-regions.yaml")')]),
     ("C3 resources and Jackson tree", R + "el/check/Signatures.java", JACKSON_TREE + [
-        ("Signatures.class.getClassLoader().getResourceAsStream(resource)", "com.ash.proof.Resources.open(resource)")]),
+        ("Signatures.class.getClassLoader().getResourceAsStream(resource)", "com.ash.drishtiplatform.rachana.proof.Resources.open(resource)")]),
     ("C5 Jackson exception type", R + "parse/SutraParser.java", [
-        ("import com.fasterxml.jackson.core.JsonProcessingException;", "import com.ash.proof.JsonProcessingException;")]),
+        ("import com.fasterxml.jackson.core.JsonProcessingException;", "import com.ash.drishtiplatform.rachana.proof.JsonProcessingException;")]),
     ("C5 Jackson exception type and string quoting", R + "parse/SutraBlocks.java", [
-        ("import com.fasterxml.jackson.core.JsonProcessingException;", "import com.ash.proof.JsonProcessingException;"),
-        ("com.fasterxml.jackson.core.io.JsonStringEncoder.getInstance()", "com.ash.proof.JsonStringEncoder.getInstance()"),
+        ("import com.fasterxml.jackson.core.JsonProcessingException;", "import com.ash.drishtiplatform.rachana.proof.JsonProcessingException;"),
+        ("com.fasterxml.jackson.core.io.JsonStringEncoder.getInstance()", "com.ash.drishtiplatform.rachana.proof.JsonStringEncoder.getInstance()"),
         # T1 gaps G3, G4: TeaVM has no Matcher.appendReplacement/appendTail(StringBuilder)
         ("""            StringBuilder filled = new StringBuilder();
             while (pm.find()) {""", """            StringBuilder filled = new StringBuilder();
@@ -54,7 +54,7 @@ EDITS = [
             filled.append(b.text(), tail, b.text().length());""")]),
     ("G1 BigDecimal.sqrt(MathContext)", R + "el/MathFunctions.java", [
         ("return Args.out(x.sqrt(MathContext.DECIMAL64));", "return Args.out(CoreDecimal.sqrt(x, MathContext.DECIMAL64));")]),
-    ("G2 Collections.unmodifiableSortedMap", "com/ash/drishti/common/BusinessCalendar.java", [
+    ("G2 Collections.unmodifiableSortedMap", "com/ash/drishtiplatform/framework/common/BusinessCalendar.java", [
         ("return java.util.Collections.unmodifiableSortedMap(out);",
          "return out;  // PROOF GAP G2: TeaVM lacks Collections.unmodifiableSortedMap; read-only by convention here")]),
 ]

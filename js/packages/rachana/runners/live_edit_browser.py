@@ -59,7 +59,7 @@ def main(argv):
     target = ROOT / "java" / "rachana-live" / "target"
     jar = next(j for j in target.glob("rachana-live-*.jar") if not j.name.endswith(("-sources.jar", "-tests.jar")))
     mp = os.pathsep.join([str(jar), (target / "runtime-classpath.txt").read_text().strip()])
-    server = subprocess.Popen(["java", "--add-opens=java.base/java.nio=org.apache.arrow.memory.core", "-p", mp, "-m", "com.ash.rachana.live/com.ash.rachana.live.LiveReferenceServer",
+    server = subprocess.Popen(["java", "--add-opens=java.base/java.nio=org.apache.arrow.memory.core", "-p", mp, "-m", "com.ash.drishtiplatform.rachana.live/com.ash.drishtiplatform.rachana.live.LiveReferenceServer",
                                "--port", "0", "--static", str(ROOT)], stdout=subprocess.PIPE, text=True)
     base = server.stdout.readline().split("listening on", 1)[1].strip()
     origin = base[: base.index("/rdp/v1")]

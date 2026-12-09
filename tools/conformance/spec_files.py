@@ -30,7 +30,7 @@ def main(argv=None) -> int:
     if not all(c.is_dir() for c in classes):
         sys.exit("build first: cd java && ./mvnw clean package -DskipTests")
     with tempfile.TemporaryDirectory(prefix="rachana-spec-") as tmp:
-        subprocess.run([a.java, "-cp", os.pathsep.join(str(c) for c in classes), "com.ash.rachana.tools.LangFiles", level, tmp], check=True)
+        subprocess.run([a.java, "-cp", os.pathsep.join(str(c) for c in classes), "com.ash.drishtiplatform.rachana.tools.LangFiles", level, tmp], check=True)
         stale = []
         for name in FILES:
             new, old = Path(tmp) / name, ROOT / "spec" / "1" / name
