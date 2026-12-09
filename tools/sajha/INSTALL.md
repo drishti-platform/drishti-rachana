@@ -1,8 +1,8 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Rachana GenUI kit for SAJHA: install (1.1.2)
 
-This folder is a SAJHA plugin. Put it where SAJHA reads plugins: `<sajha>/config/plugins/rachana_genui/` (the folder holding this file,
-`plugin.json`, `tools/`, `schemas/` and `rachana_genui/`). Nothing in SAJHA changes. The plugin is **unsigned**: SAJHA loads it with a
+This folder is a SAJHA plugin. Put it where SAJHA reads plugins: `<sajha>/config/plugins/drishti_rachana_genui/` (the folder holding this file,
+`plugin.json`, `tools/`, `schemas/` and `drishti_rachana_genui/`). Nothing in SAJHA changes. The plugin is **unsigned**: SAJHA loads it with a
 notice while `plugins.allow_unsigned` is true (its default); sign it for production, or set that switch to false once it is signed.
 
 1. Install the drishti-rachana wheel with the V8 extra into SAJHA's Python (3.10 or later; tested on 3.11 and 3.13; the wheel is not on a
@@ -11,7 +11,7 @@ notice while `plugins.allow_unsigned` is true (its default); sign it for product
 
    | Variable | Value | Meaning |
    |---|---|---|
-   | `RACHANA_LIBS` | `<sajha>/config/plugins/rachana_genui/libraries` | the fragment libraries (`core`, `finance`) shipped in this folder; path-separated list, `.rlib` files allowed |
+   | `RACHANA_LIBS` | `<sajha>/config/plugins/drishti_rachana_genui/libraries` | the fragment libraries (`core`, `finance`) shipped in this folder; path-separated list, `.rlib` files allowed |
    | `RACHANA_GENUI_DATA_TOOLS` | e.g. `risk_query,positions_query` | SAJHA tools `publish_ui` may call, as the user, to fetch a table's rows (comma-separated; none by default) |
    | `RACHANA_GENUI_STREAM_TOOLS` | none | SAJHA streaming tools a board may follow as a live table (comma-separated; SAJHA 8.22.0 or later with streams on) |
    | `RACHANA_GENUI_MAX_STREAM_TABLES` | 4 | most stream tables on one board |

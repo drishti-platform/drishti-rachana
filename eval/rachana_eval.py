@@ -341,8 +341,8 @@ def check_assertions(expect: list, vm: Optional[dict], sutra: Optional[str], out
 # ---- the run ----------------------------------------------------------------------------------------------------------------------
 class Harness:
     def __init__(self, engine: Optional[NodeEngine] = None):
-        from rachana_genui import catalogue, checker
-        from rachana_genui.settings import Settings, use
+        from drishti_rachana_genui import catalogue, checker
+        from drishti_rachana_genui.settings import Settings, use
         self.engine = engine or NodeEngine()
         s = Settings.load({})
         s.libraries = [str(ROOT / "libraries")]

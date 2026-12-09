@@ -6,12 +6,12 @@ token's user may open. schemas/describe_data.json is its definition."""
 import sys
 from pathlib import Path
 
-_KIT = str(Path(__file__).resolve().parents[1])          # tools/sajha: the rachana_genui package beside this folder
+_KIT = str(Path(__file__).resolve().parents[1])          # tools/sajha: the drishti_rachana_genui package beside this folder
 if _KIT not in sys.path:
     sys.path.insert(0, _KIT)
 
-from rachana_genui import backends  # noqa: E402
-from rachana_genui.base import KitTool  # noqa: E402
+from drishti_rachana_genui import backends  # noqa: E402
+from drishti_rachana_genui.base import KitTool  # noqa: E402
 
 
 class DescribeDataTool(KitTool):

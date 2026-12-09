@@ -13,8 +13,8 @@ for p in (KIT, KIT / "example", ROOT / "python" / "src"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from rachana_genui import boards, checker, links, rows  # noqa: E402
-from rachana_genui.settings import Settings, use  # noqa: E402
+from drishti_rachana_genui import boards, checker, links, rows  # noqa: E402
+from drishti_rachana_genui.settings import Settings, use  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

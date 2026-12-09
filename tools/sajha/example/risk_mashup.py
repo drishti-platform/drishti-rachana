@@ -37,8 +37,8 @@ if (KIT.parents[1] / "python" / "src").is_dir():
     sys.path.insert(0, str(KIT.parents[1] / "python" / "src"))       # a checkout: the drishti_rachana package beside the kit
 
 import risk_data  # noqa: E402
-from rachana_genui import rows as kit_rows  # noqa: E402
-from rachana_genui.settings import Settings, use  # noqa: E402
+from drishti_rachana_genui import rows as kit_rows  # noqa: E402
+from drishti_rachana_genui.settings import Settings, use  # noqa: E402
 
 OUT = HERE / "risk-mashup.sutra.yaml"
 DATA_TOOL = "risk_data"

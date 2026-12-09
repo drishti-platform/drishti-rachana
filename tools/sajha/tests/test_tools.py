@@ -6,7 +6,7 @@ import json
 import urllib.request
 
 import risk_data
-from rachana_genui import checker
+from drishti_rachana_genui import checker
 
 LIMITS = {"limit_use": risk_data.SCHEMAS["limit_use"]}
 SUTRA = """rachana: 1.3
@@ -147,7 +147,7 @@ def test_tables_described_from_rows_carry_names_and_types_only():
 
 
 def test_search_words_meet_across_inflections_and_ignore_pronouns():
-    from rachana_genui import catalogue
+    from drishti_rachana_genui import catalogue
     assert catalogue._tokens("quote quoted quotes quoting") == ["quot"] * 4
     assert catalogue._tokens("breach breaching breaches") == ["breach"] * 3
     assert catalogue._tokens("class pass") == ["class", "pass"]            # 'ss' is kept

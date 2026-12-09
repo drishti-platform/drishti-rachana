@@ -5,7 +5,7 @@
 import pytest
 
 pytest.importorskip("py_mini_racer")
-from rachana_genui import boards, checker  # noqa: E402
+from drishti_rachana_genui import boards, checker  # noqa: E402
 from test_framed import HEAD as FAKE_HEAD, PANEL as FAKE_PANEL, SRC  # noqa: E402
 
 # a fragment panel is named by `as:` (the real compiler: RCH-5045 otherwise; the double of the kit's own tests reads `id`)

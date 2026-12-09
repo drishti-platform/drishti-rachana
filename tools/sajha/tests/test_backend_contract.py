@@ -13,9 +13,9 @@ from conftest import KIT
 sys.path.insert(0, str(KIT / "tests" / "fixtures"))
 import fake_drishti  # noqa: E402
 import risk_data  # noqa: E402
-from rachana_genui import backends, links  # noqa: E402
-from rachana_genui.backends import standalone  # noqa: E402
-from rachana_genui.base import definition  # noqa: E402
+from drishti_rachana_genui import backends, links  # noqa: E402
+from drishti_rachana_genui.backends import standalone  # noqa: E402
+from drishti_rachana_genui.base import definition  # noqa: E402
 from test_tools import SUTRA, LIMITS  # noqa: E402
 
 TOKEN = fake_drishti.SHAPES["token"]
@@ -247,12 +247,12 @@ def test_plain_http_to_a_remote_host_is_refused_and_redirects_are_not_followed(k
                                     ("http://d.example", False), ("http://127.0.0.1.evil.example", False), ("ftp://127.0.0.1", False),
                                     ("file:///etc/passwd", False), ("//d.example", False), ("", False)])
 def test_the_token_goes_over_https_or_loopback_only(url, ok):
-    from rachana_genui.backends import drishti
+    from drishti_rachana_genui.backends import drishti
     assert drishti._safe_url(url) is ok
 
 
 def test_the_opener_follows_no_redirect():
-    from rachana_genui.backends import drishti
+    from drishti_rachana_genui.backends import drishti
     assert any(isinstance(h, drishti._NoRedirect) for h in drishti._OPENER.handlers)
     assert drishti._NoRedirect().redirect_request(None, None, 302, "Found", {}, "http://evil.example/") is None
 
@@ -266,7 +266,7 @@ def test_a_name_search_that_fails_is_still_a_not_found_with_the_error(dr, monkey
 
 
 def test_the_settings_name_the_backend_and_the_server():
-    from rachana_genui.settings import Settings
+    from drishti_rachana_genui.settings import Settings
     s = Settings.load({"RACHANA_GENUI_BACKEND": "drishti", "RACHANA_GENUI_DRISHTI_URL": "https://d.example/"})
     assert (s.backend, s.drishti_url) == ("drishti", "https://d.example/")
     assert Settings.load({}).backend == "standalone"

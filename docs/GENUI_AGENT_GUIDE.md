@@ -33,7 +33,7 @@ Attempts per Sutra are counted; after the limit the answer says `stop` and the a
 
 ## 4. Limits an agent must keep
 
-The defaults are `Settings` in `tools/sajha/rachana_genui/settings.py` (a host may lower them): 64 KB of Sutra, 60 panels, 12 tables, 3
+The defaults are `Settings` in `tools/sajha/drishti_rachana_genui/settings.py` (a host may lower them): 64 KB of Sutra, 60 panels, 12 tables, 3
 check attempts per Sutra, 200 inline rows. Rows come from the data tools, never typed by the agent; no `url:`, markup, script, `page:` or
 overlay (`RGK-110` to `RGK-134`). Fragments compute no risk number and no price: every figure must arrive as data. The agent may only use
 libraries the host allows and tables the caller may read. Never invent a fragment name, a parameter or a key: if it is not in the
@@ -78,7 +78,7 @@ a half-written panel is never drawn. Tool calls and documents give the same scre
 
 ## 5. Hand-over to the kit and the tool pack
 
-The kit builds its catalogue in memory from the libraries (`rachana_genui/catalogue.py`, `RACHANA_LIBS`), so the tools and
+The kit builds its catalogue in memory from the libraries (`drishti_rachana_genui/catalogue.py`, `RACHANA_LIBS`), so the tools and
 `fragment-catalogue.json` are generated from the same fragment files and cannot disagree. A host that cannot run the tools (an MCP client
 that only reads resources, a prompt builder) reads the JSON file from a checkout or from the published docs; Drishti's Rachana tool pack
 (the sajhamcpserver plugin) serves the same document as its catalogue resource and calls the live tools for the caller's data.

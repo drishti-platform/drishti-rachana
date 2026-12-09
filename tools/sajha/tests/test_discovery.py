@@ -4,7 +4,7 @@
 vocabulary.yaml; the ranker's threshold; recipes; the gates LG10 and LG11 over the shipped libraries and over synthetic ones."""
 from conftest import ROOT
 
-from rachana_genui import catalogue, gates
+from drishti_rachana_genui import catalogue, gates
 
 
 def frag(name, summary, keywords, questions=(), extra="", slots=""):

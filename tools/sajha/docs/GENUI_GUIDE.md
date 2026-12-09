@@ -138,11 +138,11 @@ The same six tools (`search_fragments`, `get_fragment`, `describe_data`, `descri
 |---|---|---|
 | For | your own Flask/FastAPI app or agent with its own data | work on Drishti's data |
 | Fragments, check, boards | the kit's libraries, checker and board server | the Drishti server's, as the user (`/api/v1/genui/...`) |
-| `describe_data` | tables your app registered with `rachana_genui.backends.standalone.register_table` | the tables the user may read; masked columns flagged, no value |
+| `describe_data` | tables your app registered with `drishti_rachana_genui.backends.standalone.register_table` | the tables the user may read; masked columns flagged, no value |
 | Rows | a data tool, a live feed (`stream`), a Data Protocol host, or up to 200 constants | **Drishti tables by name only**; a model's own rows are refused (`RGK-173`) |
 | Identity | SAJHA's caller | the user's own Drishti token |
 
-Settings for `drishti`: `drishti.url` (`RACHANA_GENUI_DRISHTI_URL`, the server's address) and the user's personal token (scope `read` + `genui:use`) in `RACHANA_GENUI_DRISHTI_TOKEN`; the token is never a setting. One token is one person: on a host shared by several users, everyone would act as the token's owner, so a shared host waits for the sign-in flow (or registers its own provider). A host with its own sign-in registers `rachana_genui.backends.drishti.set_token_provider(fn)`. No token or no `drishti.url` answers `RGK-180`, an unreachable server `RGK-181`; a table, board or fragment name that is not one plain name is refused locally with `RGK-182` before any request, a non-https `drishti.url` (loopback excepted) with `RGK-183`; Drishti's own refusals keep their codes. Drishti checks every Sutra again when it is published, so the `check_token` carries no trust there; `check_sutra` needs no `tables` (the server knows them). A board is then the user's own, opened on Drishti with sign-in.
+Settings for `drishti`: `drishti.url` (`RACHANA_GENUI_DRISHTI_URL`, the server's address) and the user's personal token (scope `read` + `genui:use`) in `RACHANA_GENUI_DRISHTI_TOKEN`; the token is never a setting. One token is one person: on a host shared by several users, everyone would act as the token's owner, so a shared host waits for the sign-in flow (or registers its own provider). A host with its own sign-in registers `drishti_rachana_genui.backends.drishti.set_token_provider(fn)`. No token or no `drishti.url` answers `RGK-180`, an unreachable server `RGK-181`; a table, board or fragment name that is not one plain name is refused locally with `RGK-182` before any request, a non-https `drishti.url` (loopback excepted) with `RGK-183`; Drishti's own refusals keep their codes. Drishti checks every Sutra again when it is published, so the `check_token` carries no trust there; `check_sutra` needs no `tables` (the server knows them). A board is then the user's own, opened on Drishti with sign-in.
 
 ## 5b. Links to records: how a data host publishes them
 
@@ -153,7 +153,7 @@ configures nothing: `<rachana-view>` reads the map through the data connection i
 accepts it only under the map's own `base`, and draws plain text for a kind the map lacks or a reader may not open. Moving a page is a change
 of the host's map; boards already published follow it at their next paint. The map is per reader and cached by `ETag`.
 
-In the kit: `describe_data` (0.2.0) shows each column's `ref` so the model can choose the id columns, and `check_sutra` refuses a link, kind or address the model writes (`RGK-135`). The new tool `describe_links` returns the host's map itself (the same document as `GET {base}/links`, per reader) for hosts and debugging; it is not part of `describe_data`. A standalone application declares its side with `register_table(..., ref={"TRADE_ID": {"kind": "trade"}})` and `rachana_genui.links.register_link("trade", "{base}/e/{kind}/{id}")`; the board server then serves the map at `/links`. Over Drishti the kit reads the server's own map (setting `drishti.protocol`, default `/rdp/v1`). How a host writes it:
+In the kit: `describe_data` (0.2.0) shows each column's `ref` so the model can choose the id columns, and `check_sutra` refuses a link, kind or address the model writes (`RGK-135`). The new tool `describe_links` returns the host's map itself (the same document as `GET {base}/links`, per reader) for hosts and debugging; it is not part of `describe_data`. A standalone application declares its side with `register_table(..., ref={"TRADE_ID": {"kind": "trade"}})` and `drishti_rachana_genui.links.register_link("trade", "{base}/e/{kind}/{id}")`; the board server then serves the map at `/links`. Over Drishti the kit reads the server's own map (setting `drishti.protocol`, default `/rdp/v1`). How a host writes it:
 [Rachana in your application, "Publishing links to your pages"](../../../docs/IN_YOUR_APP.md#5-publishing-links-to-your-pages).
 
 ## 5. The app developer: Python app and page
@@ -165,8 +165,8 @@ reverse proxy and sign-in as SAJHA for users outside the machine.
 **In your own Python app** (no SAJHA), call the tool classes directly and register your data functions:
 
 ```python
-from rachana_genui import rows
-from rachana_genui.settings import Settings, use
+from drishti_rachana_genui import rows
+from drishti_rachana_genui.settings import Settings, use
 import importlib.util
 
 s = Settings.load(); s.data_tools = ["orders"]; use(s)

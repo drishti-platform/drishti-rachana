@@ -16,9 +16,9 @@ from conftest import KIT, ROOT
 sys.path.insert(0, str(KIT / "tests" / "fixtures"))
 import fake_drishti  # noqa: E402
 import risk_data  # noqa: E402
-from rachana_genui import checker, links  # noqa: E402
-from rachana_genui.backends import standalone  # noqa: E402
-from rachana_genui.base import definition  # noqa: E402
+from drishti_rachana_genui import checker, links  # noqa: E402
+from drishti_rachana_genui.backends import standalone  # noqa: E402
+from drishti_rachana_genui.base import definition  # noqa: E402
 
 TOKEN = fake_drishti.SHAPES["token"]
 LINKS_SCHEMA = json.loads((ROOT / "spec" / "1" / "data-protocol" / "links.json").read_text(encoding="utf-8"))

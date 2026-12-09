@@ -7,9 +7,9 @@
 * **LG11 distinctness**: two fragments of one library whose data shape is the same and whose doc words are close fail unless each
   names the other in its ``avoid-when`` (the difference, told apart for an AI).
 
-One ranker: both gates call :class:`rachana_genui.catalogue.Catalogue`, the ranker of ``search_fragments``.
+One ranker: both gates call :class:`drishti_rachana_genui.catalogue.Catalogue`, the ranker of ``search_fragments``.
 
-    python -m rachana_genui.gates <libraries folder> [library ...]      exit 1 on a failure
+    python -m drishti_rachana_genui.gates <libraries folder> [library ...]      exit 1 on a failure
 """
 from __future__ import annotations
 

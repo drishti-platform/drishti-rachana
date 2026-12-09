@@ -7,7 +7,7 @@ import inspect
 import json
 
 from conftest import KIT, load_tool
-from rachana_genui.base import KitTool
+from drishti_rachana_genui.base import KitTool
 
 
 def test_plugin_manifest_and_tool_files():

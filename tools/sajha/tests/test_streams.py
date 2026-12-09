@@ -10,8 +10,8 @@ import pytest
 
 import risk_data
 from conftest import KIT
-from rachana_genui import base, boards, rows, streams
-from rachana_genui.settings import settings
+from drishti_rachana_genui import base, boards, rows, streams
+from drishti_rachana_genui.settings import settings
 from test_tools import LIMITS, SUTRA
 
 ROWS = risk_data.tool({"view": "limit_use"})["rows"]
@@ -51,7 +51,7 @@ def sajha(kit):
 
 
 def test_describe_lists_the_feed_first_as_a_live_table_with_shape_only(tools, sajha):
-    from rachana_genui.backends import standalone
+    from drishti_rachana_genui.backends import standalone
     standalone.register_table("limit_use", risk_data.SCHEMAS["limit_use"]["columns"], "Limits", "Limits", {"table": "limit_use"})
     standalone.register_table("ticks", [{"name": "x", "type": "number"}], "ticking", "ticks")
     standalone._TABLES["ticks"]["live"] = True

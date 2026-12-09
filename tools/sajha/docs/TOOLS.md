@@ -63,7 +63,7 @@ No inputs. Answers the **link map** of the data host, the same document as `GET 
 (`spec/1/data-protocol/links.json`): `{links: 1, version, base, signIn, kinds: {kind: {address, title}}}`, where `address` is a template of
 `{base}`, `{kind}` and `{id}` only. It is for hosts that reach the data only through MCP and for debugging; it is **not** part of
 `describe_data`, because the model has no use for addresses. Both backends answer it from one function: standalone from the kinds the
-application declared with `rachana_genui.links.register_link(kind, address, title)` (the base is the board server's address, or
+application declared with `drishti_rachana_genui.links.register_link(kind, address, title)` (the base is the board server's address, or
 `links.set_base`), Drishti from the server's own map (the setting `drishti.protocol`, default `/rdp/v1`, names the Data Protocol base).
 Per reader: a kind this user may not open is absent. Errors are answers: `RGK-180` no token or URL, `RGK-181` unreachable, `RGK-182`
 a malformed `drishti.protocol`, Drishti's own `DRS-` codes.
@@ -113,7 +113,7 @@ open pages repaint.
 ## begin_ui, add_panel, end_ui (framed streaming; write a board)
 
 The screen is drawn while the agent writes it (spec/1/STREAMING.md). A stream is whole documents, never half of one: `begin_ui` sends the
-head, each `add_panel` one panel, `end_ui` ends it. The three tools are served by `rachana_genui.framed` over Core's `StreamAssembler`
+head, each `add_panel` one panel, `end_ui` ends it. The three tools are served by `drishti_rachana_genui.framed` over Core's `StreamAssembler`
 (`drishti_rachana.stream`, the bundle on V8; no streaming logic in the kit). Nothing changes in the Sutra, the fragments or the checks.
 
 ```json
@@ -159,7 +159,7 @@ with `RGK-198`, and the readers get `error` then `done`.
 
 `check_sutra` reports three steps (safety rules, compile and doc lint) and `publish_ui` one per table fetched ("table limit_use fetched: 8 rows"), as
 SAJHA `report_progress` notifications. A client sees them when it sent a progress token and the answer is a stream; REST is buffered. Outside SAJHA
-the steps go to `rachana_genui.base.set_progress_sink(fn)` (none by default).
+the steps go to `drishti_rachana_genui.base.set_progress_sink(fn)` (none by default).
 
 ## The board server
 

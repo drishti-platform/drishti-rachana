@@ -5,7 +5,7 @@
 
     python3 tools/sajha/package.py [out_dir]      default out_dir: dist/release-<version>; writes rachana-genui-sajha-plugin-<version>.zip
 
-The zip holds one folder, rachana_genui/: INSTALL.md, README.md, plugin.json, requirements.txt, tools/, schemas/, rachana_genui/, spa/,
+The zip holds one folder, drishti_rachana_genui/: INSTALL.md, README.md, plugin.json, requirements.txt, tools/, schemas/, drishti_rachana_genui/, spa/,
 catalogue/, docs/, example/ (all of tools/sajha, without tests) and libraries/ (the repository's core and finance libraries). A relative
 link that leaves the folder (into the checkout's docs/design or spec/1) is reduced to its text, so no link in the zip is broken."""
 import re
@@ -15,9 +15,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TOP = "rachana_genui"
+TOP = "drishti_rachana_genui"
 STAMP = (2020, 2, 2, 0, 0, 0)
-PARTS = ("INSTALL.md", "README.md", "plugin.json", "requirements.txt", "tools", "schemas", "rachana_genui", "spa", "catalogue", "docs", "example")
+PARTS = ("INSTALL.md", "README.md", "plugin.json", "requirements.txt", "tools", "schemas", "drishti_rachana_genui", "spa", "catalogue", "docs", "example")
 OUTSIDE = re.compile(r"\[([^\]]+)\]\((?:\.\./){2,}[^)]*\)")     # a link that climbs out of the kit's folder
 
 

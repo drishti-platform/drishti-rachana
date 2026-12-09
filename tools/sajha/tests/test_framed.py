@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from rachana_genui import audit, boards, framed
+from drishti_rachana_genui import audit, boards, framed
 
 HEAD = {"rachana": "1.2", "sutra": "limits-board", "version": 1,
         "doc": {"summary": "Limit use across the firm, breaches first.", "description": "The limits of the day with what is used."},
@@ -112,7 +112,7 @@ def test_a_quiet_agent_ends_the_stream_by_the_timer(stream_tools, fake_engine, k
 
 
 def test_without_the_streaming_bundle_the_tool_says_what_to_do(stream_tools):
-    from rachana_genui import checker
+    from drishti_rachana_genui import checker
 
     class Old:                                                             # a bundle built before framed streaming
         def stream(self, op, request):

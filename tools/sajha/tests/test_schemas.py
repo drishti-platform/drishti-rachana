@@ -7,7 +7,7 @@ import json
 import jsonschema
 
 from conftest import KIT, ROOT, load_tool
-from rachana_genui.base import definition
+from drishti_rachana_genui.base import definition
 
 TOOLS = ("search_fragments", "get_fragment", "describe_data", "describe_links", "check_sutra", "publish_ui", "begin_ui", "add_panel", "end_ui")
 

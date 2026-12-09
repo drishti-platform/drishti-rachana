@@ -4,7 +4,7 @@
 row counts and sources), never the rows themselves. Inside SAJHA the tool calls are audited by SAJHA as well (its tool-call audit
 and policy); these events add what only the kit knows (check verdicts, boards, viewers).
 
-    from rachana_genui import audit
+    from drishti_rachana_genui import audit
     audit.add_hook(lambda event: my_siem.send(event))
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 from .settings import settings
 
-log = logging.getLogger("rachana_genui.audit")
+log = logging.getLogger("drishti_rachana_genui.audit")
 _hooks: list[Callable[[dict], None]] = []
 _lock = threading.Lock()
 

@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rachana_genui import catalogue  # noqa: E402
-from rachana_genui.settings import settings  # noqa: E402
+from drishti_rachana_genui import catalogue  # noqa: E402
+from drishti_rachana_genui.settings import settings  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -43,7 +43,7 @@ def main(argv=None) -> int:
         print(f"{len(cat.entries)} fragments from {len(cat.libraries)} libraries into {a.out}; {len(cat.problems)} doc problems")
     else:
         print(doc)
-    from rachana_genui import checker
+    from drishti_rachana_genui import checker
     if checker.engine() is None:
         print("doc lint skipped: the V8 bundle is not available here (the compiler's own rule runs there)", file=sys.stderr)
     for p in cat.problems:

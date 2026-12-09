@@ -13,7 +13,7 @@ import yaml
 from conftest import KIT, ROOT
 import pytest
 
-from rachana_genui import catalogue, checker
+from drishti_rachana_genui import catalogue, checker
 
 FRAGMENTS = sorted(glob.glob(str(ROOT / "libraries" / "*" / "fragments" / "*.fragment.yaml")))
 
@@ -60,7 +60,7 @@ def test_the_kit_asks_the_engine_and_has_no_lint_of_its_own(monkeypatch):
     assert got[0]["file"] == "thin.yaml" and got[0]["path"] == "/doc/summary" and fake.calls == [("thin.yaml", "fragment", "warning")]
     cat = catalogue.Catalogue([{"name": "t", "files": {"fragments/thin-one.v1.fragment.yaml": THIN}}])
     assert [p["path"] for p in cat.problems] == ["/doc/summary"] and cat.problems[0]["file"] == "t/fragments/thin-one.v1.fragment.yaml"
-    assert not hasattr(checker, "doclint") and not (KIT / "rachana_genui" / "doclint.py").exists()
+    assert not hasattr(checker, "doclint") and not (KIT / "drishti_rachana_genui" / "doclint.py").exists()
 
 
 def test_without_the_engine_no_doc_problems_are_invented(monkeypatch):

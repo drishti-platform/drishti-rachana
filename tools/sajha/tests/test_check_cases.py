@@ -7,7 +7,7 @@ import json
 import pytest
 
 from conftest import KIT
-from rachana_genui import checker
+from drishti_rachana_genui import checker
 
 CASES = json.loads((KIT / "tests" / "fixtures" / "check_cases.json").read_text())["cases"]
 

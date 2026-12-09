@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "tools" / "sajha"
 for p in (KIT, KIT / "example", ROOT / "python" / "src"):
     sys.path.insert(0, str(p))
-from rachana_genui.settings import Settings, use  # noqa: E402
+from drishti_rachana_genui.settings import Settings, use  # noqa: E402
 
 
 def load_tool():

@@ -57,10 +57,10 @@ The page never trusts the agent either: it compiles the Sutra again with the run
 | Part | Where | Does |
 |---|---|---|
 | The doc block | SPEC 2.9; `$defs/doc` of `spec/1/sutra.schema.json`; lint `RCH-2093` (`DocBlockLint`) | the contract a fragment publishes: summary, description, category, tags, use-when, avoid-when, data (in words, a synthetic sample row), example, see-also, keywords |
-| The catalogue | `rachana_genui/catalogue.py`, `catalogue/generate.py` | built from the libraries' doc blocks and declared interfaces only; text search and shape search (coverage, mapping, ready `use:`) |
-| The check | `rachana_genui/checker.py` | the kit's safety rules, then the compiler on V8 with the libraries used; problems placed, with `expected`; bounded attempts; a check token |
-| Row sources | `rachana_genui/rows.py` | a SAJHA data tool called as the user (allow-listed), a Data Protocol host (allow-listed), or a few constant rows the agent wrote |
-| Boards | `rachana_genui/boards.py` | versions, owner, expiry; the server: page, SSE, board JSON, library files, the wheel's assets |
+| The catalogue | `drishti_rachana_genui/catalogue.py`, `catalogue/generate.py` | built from the libraries' doc blocks and declared interfaces only; text search and shape search (coverage, mapping, ready `use:`) |
+| The check | `drishti_rachana_genui/checker.py` | the kit's safety rules, then the compiler on V8 with the libraries used; problems placed, with `expected`; bounded attempts; a check token |
+| Row sources | `drishti_rachana_genui/rows.py` | a SAJHA data tool called as the user (allow-listed), a Data Protocol host (allow-listed), or a few constant rows the agent wrote |
+| Boards | `drishti_rachana_genui/boards.py` | versions, owner, expiry; the server: page, SSE, board JSON, library files, the wheel's assets |
 | The page | `spa/` | one `<rachana-view>`; pushed rows answered in the page by the runtime's own query (`StaticHost`), or the Data Protocol host read directly |
 | The tools | `tools/*.py`, `schemas/*.json` | SAJHA's plugin format; output schemas embed `$defs/doc` by `$ref` |
 

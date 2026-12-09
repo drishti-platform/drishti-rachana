@@ -16,7 +16,7 @@ Kit codes (a host's, SPEC 6.2):
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
     RGK-135  a hand-written link: link(...), a link kind, an entity address (links come from `ref` columns)
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
-    RGK-160..167  publish_ui: a table source that cannot be read (rachana_genui.rows)
+    RGK-160..167  publish_ui: a table source that cannot be read (drishti_rachana_genui.rows)
 
 Rows are never an input: tables are described by name and columns only (GD4).
 """
