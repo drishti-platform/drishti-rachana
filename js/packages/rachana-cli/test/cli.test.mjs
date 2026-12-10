@@ -161,7 +161,7 @@ test("build static-sales: the real <rachana-view>, Elements pack and runtime are
 test("build: a page that uses a core fragment gets the library files and a manifest (so the browser can load them)", { skip: !hasBundle && "bundle not built" }, async () => {
   const d = tmp(), src = join(d, "proj"), out = join(d, "site");
   cpSync(join(examples, "static-sales"), src, { recursive: true });
-  writeFileSync(join(src, "ranked.sutra.yaml"), "rachana: 1.3\nsutra: ranked\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'R'\" }\ndata:\n  sales: { table: sales, key: [region, product, month] }\npanels:\n  - use: core/ranked-bars@1\n    with:\n      rows: { from: $.sales, columns: { label: region, value: revenue } }\n");
+  writeFileSync(join(src, "ranked.sutra.yaml"), "rachana: 1.6\nsutra: ranked\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'R'\" }\ndata:\n  sales: { table: sales, key: [region, product, month] }\npanels:\n  - use: core/ranked-bars@1\n    with:\n      rows: { from: $.sales, columns: { label: region, value: revenue } }\n");
   const { o, io: x } = io();
   assert.equal(await main(["build", "--src", src, "--out", out], x), 0, o.err.join("\n"));
   const m = JSON.parse(readFileSync(join(out, "libraries/ranked.libraries.json"), "utf8"));
@@ -176,7 +176,7 @@ test("build: a page that uses a core fragment gets the library files and a manif
 test("preview resolves libraries as build does: bundled, --libs and <project>/rachana_libs", { skip: !hasBundle && "bundle not built" }, () => {
   const d = tmp(), src = join(d, "proj");
   cpSync(join(examples, "static-sales"), src, { recursive: true });
-  const sutra = "rachana: 1.3\nsutra: ranked\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'R'\" }\npanels:\n  - use: core/note@1\n    with: { text: hi }\n";
+  const sutra = "rachana: 1.6\nsutra: ranked\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'R'\" }\npanels:\n  - use: core/note@1\n    with: { text: hi }\n";
   writeFileSync(join(src, "ranked.sutra.yaml"), sutra);
   const lib = libraryFiles(src, {});
   assert.deepEqual(lib.problems, []);

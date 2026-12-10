@@ -4,7 +4,7 @@ library: credit-risk
 version: 1.0.0
 summary: Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
 fragments: 10
-language: "1.4"
+language: "1.6"
 licence: proprietary (see LICENSE)
 ---
 

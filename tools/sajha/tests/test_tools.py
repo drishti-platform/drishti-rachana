@@ -9,7 +9,7 @@ import risk_data
 from drishti_rachana_genui import checker
 
 LIMITS = {"limit_use": risk_data.SCHEMAS["limit_use"]}
-SUTRA = """rachana: 1.3
+SUTRA = """rachana: 1.6
 sutra: limits-board
 version: 1
 doc:

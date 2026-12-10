@@ -4,7 +4,7 @@ library: market-risk
 version: 1.0.0
 summary: Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data.
 fragments: 9
-language: "1.4"
+language: "1.6"
 licence: proprietary (see LICENSE)
 ---
 

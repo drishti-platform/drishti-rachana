@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.6
 fragment: distribution
 version: 1
 doc:
@@ -36,6 +36,6 @@ panels:
     title: arg.title
     rows: arg.values
     bins: arg.bins
-    markers: [ { label: arg.marker-label, value: arg.marker } ]
+    markers: [ { label: arg.marker-label, value: "if(is_blank(arg.marker), null, arg.marker)" } ]
     fmt: "%{fmt}"
     unit: arg.unit

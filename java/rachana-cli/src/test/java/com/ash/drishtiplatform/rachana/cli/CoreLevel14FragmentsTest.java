@@ -30,7 +30,7 @@ class CoreLevel14FragmentsTest {
 
     private static String view(String panels, Map<String, String> args) throws Exception {
         Path repo = Paths.get(System.getProperty("rachana.repo.root")).toAbsolutePath().normalize();
-        Rachana rachana = Rachana.core().language("1.4").libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
+        Rachana rachana = Rachana.core().language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(LibraryResolver.folder(repo.resolve("libraries"))));
         Sutra parsed = rachana.parser().parse(HEAD + panels, "t.sutra.yaml", "library");
         assertEquals(List.of(), new SutraExpressions(rachana.compiler()).check(parsed));
         assertEquals(List.of(), parsed.advisories());
@@ -42,7 +42,7 @@ class CoreLevel14FragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.4
+            rachana: 1.6
             sutra: level-14-fragments-test
             version: 1
             libraries: [core@1]

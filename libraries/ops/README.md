@@ -4,7 +4,7 @@ library: ops
 version: 1.0.1
 summary: Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data.
 fragments: 7
-language: "1.3"
+language: "1.6"
 licence: proprietary (see LICENSE)
 ---
 

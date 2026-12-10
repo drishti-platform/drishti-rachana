@@ -90,7 +90,7 @@ def sarif(results: list[dict]) -> dict:
 
 
 def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, profiles: str = "core", libs: str = "") -> int:
-    """Each Sutra is read at the level its ``rachana:`` key declares (SPEC 2.1: ``rachana: 1`` is 1.0, ``rachana: 1.2`` is 1.2)."""
+    """Each Sutra is read at the level its ``rachana:`` key declares (SPEC 2.1: the key ``rachana`` set to 1 is 1.0, set to 1.2 it is 1.2)."""
     import json
     from .libraries import bundle_files, project_libraries
     files = find_sutras(paths)

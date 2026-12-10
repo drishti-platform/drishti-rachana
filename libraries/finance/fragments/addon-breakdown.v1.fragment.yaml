@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.6
 fragment: addon-breakdown
 version: 1
 doc:
@@ -44,7 +44,7 @@ panels:
     kind: metric
     when: "!is_blank(arg.multiplier)"
     label: Multiplier
-    value: arg.multiplier
+    value: "if(is_blank(arg.multiplier), null, arg.multiplier)"
     fmt: amount2
   - id: exposure
     kind: metric

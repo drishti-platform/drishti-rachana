@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
 # Synthetic demo content. The page recipe fills each slot of the recipe with a fragment over its own table.
-rachana: 1.4
+rachana: 1.6
 sutra: qc-report-page
 version: 1
 libraries: [genomics@1]

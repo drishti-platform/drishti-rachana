@@ -13,6 +13,7 @@ For a library, from its manifest's `exports` (written by `rachana lib build`) an
 No widget is written by hand: a page is the fragment's own example plus Sutra tables over the manifest's metadata.
 Needs node (the Rachana command line, js/packages/rachana-cli) and PyYAML."""
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -31,6 +32,7 @@ Yaml12.yaml_implicit_resolvers = {k: [r for r in v if r[0] != "tag:yaml.org,2002
 Yaml12.add_implicit_resolver("tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF"))
 
 ROOT = Path(__file__).resolve().parents[2]
+LATEST = str(json.loads((ROOT / "spec" / "1" / "rachana.lang.json").read_text(encoding="utf-8"))["language"])   # the newest language level, read from Rachana: never a literal
 CLI = ROOT / "js" / "packages" / "rachana-cli" / "bin" / "rachana.js"
 HEADER = ("# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.\n"
           "# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.\n"
@@ -128,7 +130,7 @@ def index(lib_name, manifest, frags):
             panels.append({"use": "core/data-table@1", "as": "cat-" + word.replace("_", "-"),
                            "with": {"title": title, "search": False, "rows": "$.g_" + word,
                                     "columns": [{"label": "Fragment", "bind": "@.name"}, {"label": "What it is", "bind": "@.summary"}]}})
-    return {"rachana": "1.2", "sutra": "library", "version": 1, "libraries": ["core@1"],
+    return {"rachana": LATEST, "sutra": "library", "version": 1, "libraries": ["core@1"],
             "title": {"id": f"'{manifest.get('title', lib_name)} library'"}, "data": data, "panels": panels}
 
 

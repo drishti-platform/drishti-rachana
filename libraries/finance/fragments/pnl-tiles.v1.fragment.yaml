@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
-rachana: 1.3
+rachana: 1.6
 fragment: pnl-tiles
 version: 1
 doc:
@@ -38,7 +38,7 @@ panels:
     kind: metric
     when: "!is_blank(arg.mtd)"
     label: Month to date
-    value: arg.mtd
+    value: "if(is_blank(arg.mtd), null, arg.mtd)"
     fmt: "%{fmt}"
     tone: sign
     caption: "${coalesce(arg.currency, '')}"
@@ -46,7 +46,7 @@ panels:
     kind: metric
     when: "!is_blank(arg.ytd)"
     label: Year to date
-    value: arg.ytd
+    value: "if(is_blank(arg.ytd), null, arg.ytd)"
     fmt: "%{fmt}"
     tone: sign
     caption: "${coalesce(arg.currency, '')}"

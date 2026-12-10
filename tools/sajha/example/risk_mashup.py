@@ -62,9 +62,9 @@ def use_block(use: dict, extra: dict) -> str:
     return f"  - use: {use['use']}\n    with: {json.dumps(w)}\n"
 
 
-def compose(uses: dict[str, dict]) -> str:
+def compose(uses: dict[str, dict], level: str) -> str:
     return (
-        "rachana: 1.3\n"
+        f"rachana: {level}\n"      # the level of the fragments it uses (get_fragment), never a literal
         "sutra: risk-mashup\n"
         "version: 1\n"
         "doc:\n"
@@ -139,7 +139,7 @@ def main(argv=None) -> int:
 
     # 4. a first draft, with the slip a model makes: a column name from memory instead of the schema
     uses["tiles"]["with"]["es"] = "$.firm_risk.ES_99"
-    draft = compose(uses)
+    draft = compose(uses, info["level"])
     # 5. check, fix the line named, check again
     res = check.execute({"sutra": draft, "tables": as_data})
     say(f"check_sutra attempt {res['attempt']['n']}: ok={res['ok']}", res["summary"])

@@ -4,7 +4,7 @@ library: finance
 version: 1.1.1
 summary: Trading, P&L, market risk, limits, counterparty and collateral, market data and funds as typed fragments, in generic terms; every figure arrives as data.
 fragments: 57
-language: "1.3"
+language: "1.6"
 licence: proprietary (see LICENSE)
 ---
 

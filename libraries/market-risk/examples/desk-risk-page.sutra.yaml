@@ -17,7 +17,7 @@
 # Tables it reads (names and columns are the sample's; map your own with the use's `columns:`): measures (MEASURE, VALUE, PREV, LIM),
 # series (AS_OF, VAR_99, LIM), drivers (DRIVER, EFFECT), books (BOOK, VAR_99, LIM, PREV), limits (NAME, LIM, USED, OWNER),
 # pnl (DAY, MTD, YTD) and meta (AS_OF). With no measures it shows the "needs data" state and nothing else.
-rachana: 1.4
+rachana: 1.6
 sutra: desk-risk-page
 version: 1
 libraries: [core@1, finance@1, market-risk@1]
