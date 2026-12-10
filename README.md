@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
-language: "rachana: 1 (levels 1.0 to 1.5)"
+language: "rachana: 1 (levels 1.0 to 1.6)"
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA]
 runtimes: [JVM (Java 21), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
@@ -42,7 +42,7 @@ panels:
 
 | Part | What it does | Where |
 |---|---|---|
-| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.5: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)); framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
+| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.6: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)); framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
 | **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping, graph sampling and distinct values; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
 | **Conformance suite** | 2,951 cases (a Sutra plus data in, the exact expected result out), and a generated split run that streams each of the 208 `sutra` cases in frames, seven ways, and checks it against the whole compile; any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
 | **Compiler** | one reference implementation in Java; built for JavaScript (TeaVM); Python runs that bundle on V8; byte-identical answers everywhere | [DESIGN.md](docs/DESIGN.md), [DEVELOPING.md](docs/DEVELOPING.md) |

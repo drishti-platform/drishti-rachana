@@ -42,6 +42,14 @@ public interface SutraKey {
         return null;
     }
 
+    /**
+     * The language level from which the key is read, or null for every level. A key written below it is {@code RCH-2008}; the profile that
+     * brings the key is the host's choice, the level the Sutra's.
+     */
+    default String since() {
+        return null;
+    }
+
     /** Its JSON Schema fragment. */
     Map<String, Object> schema();
 

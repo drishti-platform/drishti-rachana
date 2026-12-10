@@ -103,6 +103,10 @@ public final class Cases {
                 .withFormats(null, files.isEmpty() ? List.of() : files.subList(0, names.isEmpty() ? files.size() : 1));
         List<com.ash.drishtiplatform.rachana.profile.Profile> ps = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {
+            if (names.get(i).trim().equals(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME)) {     // language 1.6: the analytic profile is Core's own, not a suite profile
+                ps.add(com.ash.drishtiplatform.rachana.analytic.AnalyticProfile.profile());
+                continue;
+            }
             com.ash.drishtiplatform.rachana.profile.Profile.Builder b = i == 0 ? profile(names.get(i).trim(), null)
                     : com.ash.drishtiplatform.rachana.profile.Profile.named(names.get(i).trim());
             if (i == 0 && files.size() > 1) {

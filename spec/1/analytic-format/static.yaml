@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+# The format schema of the analytic profile (SPEC 2.14.3, panel key format), moved unchanged from the report format files; the Format pane of a designer is generated from it.
+
+
+$id: static
+x-types: [text, image, button, tile, decomposition]
+x-order: [Title, Text, Frame, Statement]
+allOf:
+  - $ref: "common#/$defs/frame"
+  - $ref: "common#/$defs/paged"
+type: object
+additionalProperties: false
+properties:
+  source:
+    type: string
+    x-label: Pivot source
+    x-group: Decomposition
+    x-types: [decomposition]
+  measure:
+    type: string
+    x-label: Measure (a function of the pivot source, var() or sum(NOTIONAL))
+    x-group: Decomposition
+    x-types: [decomposition]
+  splits:
+    type: array
+    items: { type: string }
+    x-label: The dimensions a person may split by, in order
+    x-group: Decomposition
+    x-types: [decomposition]
+  options:
+    type: object
+    x-label: The provider's options of the view (VaR scope, horizon)
+    x-group: Decomposition
+    x-types: [decomposition]
+  size:
+    type: string
+    enum: [heading]
+    x-label: Size
+    x-group: Text
+    x-types: [text]
+  align:
+    type: string
+    enum: [left, centre, right]
+    x-label: Alignment
+    x-group: Text
+    x-types: [text, button]

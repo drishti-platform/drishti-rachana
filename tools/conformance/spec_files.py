@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see LICENSE.
-"""The "spec not stale" guard (plan R0 H4): spec/1/rachana.lang.json and spec/1/sutra.schema.json are generated from the compiler's own
-tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL, 1.5) and committed.
+"""The "spec not stale" guard (plan R0 H4): spec/1/rachana.lang.json, spec/1/sutra.schema.json and (language 1.6) spec/1/analytic.schema.json are generated from the compiler's own
+tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL, 1.6) and committed.
 
     python3 tools/conformance/spec_files.py            check: exit 1 when stale
     python3 tools/conformance/spec_files.py --write    regenerate both files
@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = ["rachana.lang.json", "sutra.schema.json"]
+FILES = ["rachana.lang.json", "sutra.schema.json", "analytic.schema.json"]
 
 
 def main(argv=None) -> int:
@@ -25,7 +25,7 @@ def main(argv=None) -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--java", default=os.environ.get("RACHANA_JAVA", "java"))
     a = ap.parse_args(argv)
-    level = "1.5"
+    level = "1.6"
     classes = [ROOT / "java" / m / "target" / "classes" for m in ("rachana-tools", "rachana-core", "rachana-api")]
     if not all(c.is_dir() for c in classes):
         sys.exit("build first: cd java && ./mvnw clean package -DskipTests")

@@ -12,6 +12,7 @@ module com.ash.drishtiplatform.rachana.core {
     requires transitive com.ash.drishtiplatform.rachana.api;
 
     exports com.ash.drishtiplatform.rachana;
+    exports com.ash.drishtiplatform.rachana.analytic;
     exports com.ash.drishtiplatform.rachana.agg;
     exports com.ash.drishtiplatform.rachana.bind;
     exports com.ash.drishtiplatform.rachana.control;

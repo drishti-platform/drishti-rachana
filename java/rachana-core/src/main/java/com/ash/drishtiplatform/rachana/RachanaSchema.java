@@ -482,6 +482,21 @@ public final class RachanaSchema {
                 props.put(o, forKind(k, o, schema));
                 allOptions.putIfAbsent(o, schema);
             }
+            if (grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME) && k != PanelKind.LINKS && k != PanelKind.PROVENANCE && k != PanelKind.HOST) {
+                // language 1.6, the analytic profile (SPEC 2.14.3): wells, filters, drill-to, ... on the kinds that read rows, and the chart types it adds
+                com.ash.drishtiplatform.rachana.analytic.AnalyticProfile.panelProperties().forEach((key, value) -> {
+                    if (!k.accepts(key) && (!key.equals("wells") || com.ash.drishtiplatform.rachana.analytic.Analytic.KIND_WELLS.containsKey(k.id()))) {
+                        opts.add(key);
+                        props.put(key, value);
+                        allOptions.putIfAbsent(key, value);
+                    }
+                });
+                if (k == PanelKind.CHART) {
+                    List<String> types = new ArrayList<>(com.ash.drishtiplatform.rachana.model.PanelOptions.CHART_TYPES);
+                    types.addAll(com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES);
+                    props.put("type", Ordered.map("type", "string", "enum", types, "description", "One of " + String.join(", ", types) + " (option of chart panels)"));
+                }
+            }
             if (k == PanelKind.TABS) {
                 opts.add("body");       // the parser reads the panel drawn per tab as `body`, or several as `panels`; the workbench's editor must not call them unknown
                 opts.add("panels");

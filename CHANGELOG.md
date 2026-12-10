@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## 1.7.0 (unreleased)
+
+- **The analytic profile of Sutra: pages, wells, filters and the lowering to model queries (language level 1.6, SPEC 2.14, LEVEL-1.6.md; additive; a Sutra of level 1.0 to 1.5 compiles byte for byte as before)**: a host profile named `analytic` (`AnalyticProfile.profile()`, `com.ash.drishtiplatform.rachana.analytic`) for a Sutra that reads a semantic model. A host without it answers `RCH-2060`, naming the profile; below 1.6 each name is `RCH-2008`. Document keys `model`, `links`, `perspective`, `measures`, `theme`, `dates`, `as-of`, `selection`, `filters`, `bookmarks`, `tablet`, `tests`, `board`, `statement` and `pages:` (a list of up to 30 pages, exclusive with `panels:`, each with its own `filters`, `layout`, `tooltip`, `drill-target`, `interactions`, `phone` and `tablet`); panel keys `wells`, `filters`, `hierarchy`, `drill-to`, `interacts`, `tooltip`, `format`, `at`, `model`, `alt` (and `sort` and `limit` in their query meaning on a panel with wells); chart types `combo`, `funnel`, `box`, `calendar`; control kind `relative-date` and control keys `field`, `style`, `scope`, `sync`, `field-parameter`, `windows`; effects `goto-page` and `apply-bookmark`. Each panel with `wells` lowers to one model query (the model query `mq: 1`, `2` with a perspective) in the data plan's new `queries`, with the run-time bindings as `slots`; the Sutra's text is never rewritten (`Lowering`). Codes `RCH-2300` to `RCH-2312`. The language level list gains 1.6, so `Grammar.DEFAULT_LEVEL` is 1.6; `spec/1/analytic.schema.json` is the schema of a host with the profile; the report format's eight display schemas move to `spec/1/analytic-format/` (checking `format:` against them comes with the painter proof).
+
 ## 1.6.1 (2026-12-07)
 
 - **Fixed: a resume could keep a row the uninterrupted stream removed.** A restricted reader's (a scope, masks) replay after

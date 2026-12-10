@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+# The format schema of the analytic profile (SPEC 2.14.3, panel key format), moved unchanged from the report format files; the Format pane of a designer is generated from it.
+
+
+$id: table
+x-types: [table]
+x-order: [Title, Grid, Values, Totals, Conditional formatting, Frame, Statement]
+allOf:
+  - $ref: "common#/$defs/frame"
+  - $ref: "common#/$defs/paged"
+type: object
+additionalProperties: false
+properties:
+  totals:
+    type: boolean
+    x-label: Total row (worked out over all the rows)
+    x-hook: format-totals
+    x-group: Totals
+  numberFormat:
+    $ref: "common#/$defs/numberFormat"
+  rowBanding:
+    type: boolean
+    x-label: Banded rows
+    x-group: Grid
+  wrap:
+    type: boolean
+    x-label: Wrap long text
+    x-group: Grid
+  fontSize:
+    type: integer
+    minimum: 9
+    maximum: 20
+    x-label: Text size (px)
+    x-group: Grid
+  dataBars:
+    $ref: "common#/$defs/dataBars"
+  conditional:
+    $ref: "common#/$defs/legacyConditional"
+  rules:
+    $ref: "common#/$defs/rules"

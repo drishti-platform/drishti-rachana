@@ -69,16 +69,49 @@ final class SutraBuilder {
         return problems;
     }
 
-    Sutra build(PNode root, String domain) {
-        if (!root.isMap()) {
-            problem("RCH-2012", "a Sutra must be a mapping", root);
+    /** Whether the Sutra is read with the {@code analytic} profile (language level 1.6, SPEC 2.14): the host brings it and the Sutra declares 1.6. */
+    private boolean analyticOn() {
+        return grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME)
+                && SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE);
+    }
+
+    /** The words of a refusal of an analytic name: {@code RCH-2008} below 1.6 in a host that has the profile, {@code RCH-2060} (naming it) at 1.6 in one that has not; null otherwise. */
+    private String analyticRefusal(String what) {
+        boolean has = grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME);
+        boolean level = SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE);
+        if (has && !level) {
+            return "RCH-2008|" + what + " needs Rachana " + com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE + "; "
+                    + grammar.levelWords(com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE);
+        }
+        if (!has && level) {
+            return "RCH-2060|" + what + " belongs to the profile 'analytic' (a Sutra that reads a semantic model); this host has not loaded it";
+        }
+        return null;
+    }
+
+    private void refuse(String refusal, PNode at) {
+        problem(refusal.substring(0, refusal.indexOf('|')), refusal.substring(refusal.indexOf('|') + 1), at);
+    }
+
+    Sutra build(PNode source, String domain) {
+        if (!source.isMap()) {
+            problem("RCH-2012", "a Sutra must be a mapping", source);
             return null;
+        }
+        final com.ash.drishtiplatform.rachana.analytic.Prepass.Result pre = analyticOn()
+                ? com.ash.drishtiplatform.rachana.analytic.Prepass.run(source, this::problem) : null;      // SPEC 2.14.5: controls and effects of the profile
+        final PNode root = pre == null ? source : pre.root();
+        if (pre == null && !grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME)
+                && SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE)) {
+            com.ash.drishtiplatform.rachana.analytic.Prepass.refuse(source, this::problem);      // RCH-2060: the profile is not loaded
         }
         Map<String, PNode> m = root.map();
         m.forEach((k, v) -> {
             if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) != null) {    // a later level's key, used below it
                 problem("RCH-2008", "'" + k + "' needs Rachana " + com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) + "; "
                         + grammar.levelWords(com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k)), v);
+            } else if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.analytic.Analytic.TOP_KEYS.contains(k) && analyticRefusal("'" + k + "'") != null) {
+                refuse(analyticRefusal("'" + k + "'"), v);       // a name of the analytic profile in a host that has none
             } else if (!grammar.hasKey(k) && (k.equals("match") || k.equals("domain")) && SutraBlocks.atLeast(grammar.level(), "1.1")) {
                 problem("RCH-2060", "'" + k + "' belongs to the profile of a data platform; a Core screen reads its data from 'data:'", v);   // SPEC 2.2
             } else if (!grammar.hasKey(k)) {
@@ -134,11 +167,20 @@ final class SutraBuilder {
         Map<String, Object> extensions = new LinkedHashMap<>();             // the profiles' keys (split step A7)
         com.ash.drishtiplatform.rachana.profile.SutraKey.Context keyContext = keyContext(domain, root);
         grammar.keys().forEach((keyName, key) -> {
+            if (key.since() != null && !SutraBlocks.atLeast(grammar.level(), key.since())) {          // a key of a later level, written below it
+                if (m.get(keyName) != null) {
+                    problem("RCH-2008", "'" + keyName + "' needs Rachana " + key.since() + "; " + grammar.levelWords(key.since()), m.get(keyName));
+                }
+                return;
+            }
             Object value = key.read(m.get(keyName), keyContext);
             if (value != null) {
                 extensions.put(keyName, value);
             }
         });
+        if (pre != null && !pre.controls().isEmpty()) {
+            extensions.put(com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROLS, pre.controls());
+        }
         if (m.containsKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) {   // level 1.1 (D10)
             extensions.put(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, new DataReader(file, problems, grammar).read(m.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
         }
@@ -284,6 +326,10 @@ final class SutraBuilder {
         }
         if (!args.isEmpty()) {
             extensions.put(Sutra.ARGS, List.copyOf(args));
+        }
+        if (pre != null) {                                                      // SPEC 2.14.8: every page, bookmark, control and panel a name refers to exists
+            com.ash.drishtiplatform.rachana.analytic.Checks.run(extensions, com.ash.drishtiplatform.rachana.analytic.Lowering.flatten(panels), pre.controls(), pre.refs(),
+                    controls.stream().map(com.ash.drishtiplatform.rachana.model.Control::id).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new)), root, this::problem);
         }
         if (!problems.isEmpty()) {
             return null;
@@ -591,6 +637,25 @@ final class SutraBuilder {
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
                     return;
                 }
+                if (analyticOn() && com.ash.drishtiplatform.rachana.analytic.PanelKeys.owns(opt, kind, m.containsKey("wells"))) {   // SPEC 2.14.3
+                    com.ash.drishtiplatform.rachana.analytic.PanelKeys.read(opt, val, kind, id, nested, m, options, this::problem);
+                    return;
+                }
+                if (com.ash.drishtiplatform.rachana.analytic.Analytic.PANEL_KEYS.contains(opt) && !kind.accepts(opt) && analyticRefusal("'" + opt + "' on a panel") != null) {
+                    refuse(analyticRefusal("'" + opt + "' on a panel"), val);
+                    return;
+                }
+                if (analyticOn() && kind == PanelKind.CHART && "type".equals(opt) && val.value() != null
+                        && com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES.contains(String.valueOf(val.value()))) {   // SPEC 2.14.4: combo, funnel, box, calendar
+                    options.put(opt, val.value());
+                    return;
+                }
+                if (kind == PanelKind.CHART && "type".equals(opt) && val.value() != null
+                        && com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES.contains(String.valueOf(val.value()))
+                        && analyticRefusal("the chart type '" + val.value() + "'") != null) {
+                    refuse(analyticRefusal("the chart type '" + val.value() + "'"), val);
+                    return;
+                }
                 if (com.ash.drishtiplatform.rachana.model.Effects.ROW_ACTIONS.equals(opt) && SutraBlocks.atLeast(grammar.level(), "1.4")) {   // SPEC 2.11.10
                     if (nested || inEach) {
                         problem("RCH-2023", nested ? "a panel inside a tab cannot have row-actions; put the table in a panel of its own"
@@ -634,7 +699,7 @@ final class SutraBuilder {
                         + (options.containsKey("children") ? "'children' (a tree)" : "Pivot (the pivot screen)"), m.get("levels"));
             }
             for (String req : kind.required()) {
-                if (!m.containsKey(req)) {
+                if (!m.containsKey(req) && !(analyticOn() && m.containsKey("wells"))) {       // wells supply the rows and the fields
                     problem("RCH-2022", "'" + kind.id() + "' panel '" + id + "' needs option '" + req + "'", n);
                 }
             }

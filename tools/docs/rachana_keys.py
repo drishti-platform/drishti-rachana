@@ -99,6 +99,14 @@ def build():
         ("panel", "Panel keys", rows(defs["panel"]["properties"], since, "panel", defs)),
         ("column", "Column keys", rows(defs["column"]["properties"], since, "column", defs)),
     ]
+    profile = SPEC / "analytic.schema.json"
+    if profile.exists():                                    # language 1.6: what the analytic profile adds to Core (SPEC 2.14): the keys Core's schema does not have
+        an = json.loads(profile.read_text(encoding="utf-8"))
+        adefs = an.get("$defs", {})
+        new_top = {k: v for k, v in an["properties"].items() if k not in schema["properties"]}
+        new_panel = {k: v for k, v in adefs["panel"]["properties"].items() if k not in defs["panel"]["properties"]}
+        sections += [("analytic", "The analytic profile: top-level keys (host profile `analytic`, language 1.6; `RCH-2060` in a host without it)", rows(new_top, {}, "analytic", adefs, "1.6")),
+                     ("analytic.panel", "The analytic profile: panel keys", rows(new_panel, {}, "analytic.panel", adefs, "1.6"))]
     kinds = [{"kind": k["name"], "since": k["since"], "required": k.get("required", []), "optional": k.get("optional", [])} for k in lang["panelKinds"]]
     return lang["language"], sections, kinds
 

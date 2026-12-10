@@ -306,6 +306,7 @@
 [stable] com.ash.drishtiplatform.rachana.model.SourceLocation :: public static final com.ash.drishtiplatform.rachana.model.SourceLocation com.ash.drishtiplatform.rachana.model.SourceLocation.UNKNOWN
 [experimental] class public abstract @interface com.ash.drishtiplatform.rachana.view.Include
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.agg.Aggregate<S>
+[experimental] class public abstract interface com.ash.drishtiplatform.rachana.analytic.Report
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.api.NodeFactory
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.bind.BindRunner
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.bind.ImageResolver
@@ -358,6 +359,12 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.Holistics
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.Moments
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.MoreAggregates
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Analytic
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.AnalyticProfile
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Checks
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Lowering
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.PanelKeys
+[experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Prepass
 [experimental] class public final class com.ash.drishtiplatform.rachana.bind.Binder
 [experimental] class public final class com.ash.drishtiplatform.rachana.bind.MapSupport
 [experimental] class public final class com.ash.drishtiplatform.rachana.bind.Markdown
@@ -482,6 +489,7 @@
 [experimental] class public final enum com.ash.drishtiplatform.rachana.model.PanelKind
 [experimental] class public final record com.ash.drishtiplatform.rachana.agg.Batch
 [experimental] class public final record com.ash.drishtiplatform.rachana.agg.Final
+[experimental] class public final record com.ash.drishtiplatform.rachana.analytic.AnalyticPages
 [experimental] class public final record com.ash.drishtiplatform.rachana.bind.AsOf
 [experimental] class public final record com.ash.drishtiplatform.rachana.bind.BindContext
 [experimental] class public final record com.ash.drishtiplatform.rachana.bind.BindHooks
@@ -598,6 +606,9 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraStore$Change
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraText$Blocks
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraWiring$Node
+[experimental] class public static final record com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page
+[experimental] class public static final record com.ash.drishtiplatform.rachana.analytic.Prepass$Ref
+[experimental] class public static final record com.ash.drishtiplatform.rachana.analytic.Prepass$Result
 [experimental] class public static final record com.ash.drishtiplatform.rachana.bind.Entity$Origin
 [experimental] class public static final record com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup
 [experimental] class public static final record com.ash.drishtiplatform.rachana.bind.PivotBinder$Records
@@ -1185,6 +1196,87 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.resultUnit()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.sqlState(java.util.List<java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final int com.ash.drishtiplatform.rachana.analytic.Analytic.MAX_PAGES
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final int com.ash.drishtiplatform.rachana.analytic.Analytic.MAX_WELL
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROLS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.MISSING
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.NAME
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.RELATIVE_DATE
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.INTERACTIONS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.OPS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.PAGE_LAYOUTS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.SCOPES
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.SELECTIONS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.STYLES
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.TOP_KEYS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.WELLS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Map<java.lang.String, java.util.List<java.lang.String>> com.ash.drishtiplatform.rachana.analytic.Analytic.KIND_WELLS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROL_KEYS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.EFFECTS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.FIELD_WELLS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.NO_VALUE_OPS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.PANEL_KEYS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.QUERY_KEYS
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.ISO_DATE
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.LABEL
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.MODEL
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.PAGE_ID
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.RELATIVE
+[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.WINDOW
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page com.ash.drishtiplatform.rachana.analytic.AnalyticPages.page(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page com.ash.drishtiplatform.rachana.analytic.AnalyticPages.pageOf(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages(java.util.List<com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page>)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public final boolean com.ash.drishtiplatform.rachana.analytic.AnalyticPages.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public final int com.ash.drishtiplatform.rachana.analytic.AnalyticPages.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public final java.lang.String com.ash.drishtiplatform.rachana.analytic.AnalyticPages.toString()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public java.util.List<com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page> com.ash.drishtiplatform.rachana.analytic.AnalyticPages.pages()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public java.util.List<com.ash.drishtiplatform.rachana.parse.PNode> com.ash.drishtiplatform.rachana.analytic.AnalyticPages.nodes()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public boolean com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.placed()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public boolean com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.tooltip()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page(java.lang.String,java.lang.String,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,java.lang.Object,boolean,java.util.List<java.lang.String>,java.lang.Object,java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.lang.String>>,java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.parse.PNode>)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public final boolean com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public final int com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public final java.lang.String com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.toString()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.lang.Object com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.args()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.lang.Object com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.layout()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.lang.String com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.id()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.lang.String com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.title()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.List<com.ash.drishtiplatform.rachana.parse.PNode> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.nodes()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.drillTarget()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.panels()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.filters()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.phone()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.tablet()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page :: public java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.lang.String>> com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page.interactions()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticProfile :: public static com.ash.drishtiplatform.rachana.profile.Profile com.ash.drishtiplatform.rachana.analytic.AnalyticProfile.profile()
+[experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticProfile :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.analytic.AnalyticProfile.panelProperties()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Checks :: public static void com.ash.drishtiplatform.rachana.analytic.Checks.run(java.util.Map<java.lang.String, java.lang.Object>,java.util.List<com.ash.drishtiplatform.rachana.model.Panel>,java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<com.ash.drishtiplatform.rachana.analytic.Prepass$Ref>,java.util.Set<java.lang.String>,com.ash.drishtiplatform.rachana.parse.PNode,com.ash.drishtiplatform.rachana.analytic.Report)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Lowering :: public static java.util.List<com.ash.drishtiplatform.rachana.model.Panel> com.ash.drishtiplatform.rachana.analytic.Lowering.flatten(java.util.List<com.ash.drishtiplatform.rachana.model.Panel>)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Lowering :: public static java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.analytic.Lowering.queries(com.ash.drishtiplatform.rachana.model.Sutra)
+[experimental] com.ash.drishtiplatform.rachana.analytic.PanelKeys :: public static boolean com.ash.drishtiplatform.rachana.analytic.PanelKeys.owns(java.lang.String,com.ash.drishtiplatform.rachana.model.PanelKind,boolean)
+[experimental] com.ash.drishtiplatform.rachana.analytic.PanelKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.PanelKeys.QUERY_LIMIT
+[experimental] com.ash.drishtiplatform.rachana.analytic.PanelKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.PanelKeys.QUERY_SORT
+[experimental] com.ash.drishtiplatform.rachana.analytic.PanelKeys :: public static void com.ash.drishtiplatform.rachana.analytic.PanelKeys.read(java.lang.String,com.ash.drishtiplatform.rachana.parse.PNode,com.ash.drishtiplatform.rachana.model.PanelKind,java.lang.String,boolean,java.util.Map<java.lang.String, com.ash.drishtiplatform.rachana.parse.PNode>,java.util.Map<java.lang.String, java.lang.Object>,com.ash.drishtiplatform.rachana.analytic.Report)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass :: public static com.ash.drishtiplatform.rachana.analytic.Prepass$Result com.ash.drishtiplatform.rachana.analytic.Prepass.run(com.ash.drishtiplatform.rachana.parse.PNode,com.ash.drishtiplatform.rachana.analytic.Report)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass :: public static void com.ash.drishtiplatform.rachana.analytic.Prepass.refuse(com.ash.drishtiplatform.rachana.parse.PNode,com.ash.drishtiplatform.rachana.analytic.Report)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public com.ash.drishtiplatform.rachana.analytic.Prepass$Ref(java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.parse.PNode)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public com.ash.drishtiplatform.rachana.parse.PNode com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.at()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public final boolean com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public final int com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public final java.lang.String com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.toString()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public java.lang.String com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.kind()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Ref :: public java.lang.String com.ash.drishtiplatform.rachana.analytic.Prepass$Ref.name()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public com.ash.drishtiplatform.rachana.analytic.Prepass$Result(com.ash.drishtiplatform.rachana.parse.PNode,java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.lang.Object>>,java.util.List<com.ash.drishtiplatform.rachana.analytic.Prepass$Ref>)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public com.ash.drishtiplatform.rachana.parse.PNode com.ash.drishtiplatform.rachana.analytic.Prepass$Result.root()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public final boolean com.ash.drishtiplatform.rachana.analytic.Prepass$Result.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public final int com.ash.drishtiplatform.rachana.analytic.Prepass$Result.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public final java.lang.String com.ash.drishtiplatform.rachana.analytic.Prepass$Result.toString()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public java.util.List<com.ash.drishtiplatform.rachana.analytic.Prepass$Ref> com.ash.drishtiplatform.rachana.analytic.Prepass$Result.refs()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Prepass$Result :: public java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.analytic.Prepass$Result.controls()
+[experimental] com.ash.drishtiplatform.rachana.analytic.Report :: public abstract void com.ash.drishtiplatform.rachana.analytic.Report.problem(java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.parse.PNode)
 [experimental] com.ash.drishtiplatform.rachana.api.Node$Kind :: public boolean com.ash.drishtiplatform.rachana.api.Node$Kind.isScalar()
 [experimental] com.ash.drishtiplatform.rachana.api.Node$Kind :: public static com.ash.drishtiplatform.rachana.api.Node$Kind com.ash.drishtiplatform.rachana.api.Node$Kind.valueOf(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.api.Node$Kind :: public static com.ash.drishtiplatform.rachana.api.Node$Kind[] com.ash.drishtiplatform.rachana.api.Node$Kind.values()
@@ -3989,6 +4081,7 @@
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.declaredBelowHost()
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.formSave()
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.hasKey(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.hasProfile(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.known(com.ash.drishtiplatform.rachana.model.PanelKind)
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public boolean com.ash.drishtiplatform.rachana.profile.Grammar.sourceForm(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.profile.Grammar :: public com.ash.drishtiplatform.rachana.lib.LibrarySet com.ash.drishtiplatform.rachana.profile.Grammar.libraries()
@@ -4044,6 +4137,7 @@
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey :: public abstract java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.profile.SutraKey.schema()
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey :: public default boolean com.ash.drishtiplatform.rachana.profile.SutraKey.required()
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey :: public default java.lang.String com.ash.drishtiplatform.rachana.profile.SutraKey.after()
+[experimental] com.ash.drishtiplatform.rachana.profile.SutraKey :: public default java.lang.String com.ash.drishtiplatform.rachana.profile.SutraKey.since()
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey :: public default java.util.List<com.ash.drishtiplatform.rachana.parse.PNode> com.ash.drishtiplatform.rachana.profile.SutraKey.panels(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey$Context :: public abstract com.ash.drishtiplatform.rachana.parse.PNode com.ash.drishtiplatform.rachana.profile.SutraKey$Context.root()
 [experimental] com.ash.drishtiplatform.rachana.profile.SutraKey$Context :: public abstract java.lang.String com.ash.drishtiplatform.rachana.profile.SutraKey$Context.file()

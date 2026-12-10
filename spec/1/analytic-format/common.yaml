@@ -1,0 +1,162 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+# The format schema of the analytic profile (SPEC 2.14.3, panel key format), moved unchanged from the report format files; the Format pane of a designer is generated from it.
+
+
+$id: common
+$defs:
+  colour:
+    type: string
+    pattern: "^#[0-9a-fA-F]{6}$"
+    x-control: colour
+  numberFormat:
+    type: string
+    enum: [amount0, signed0, signed2, compact, pct, share]
+    x-label: Number format
+    x-hint: "Else the measure's own format from the model."
+    x-hook: format-number
+    x-group: Values
+  frame:
+    type: object
+    properties:
+      subtitle:
+        type: string
+        maxLength: 200
+        x-label: Subtitle
+        x-hint: A line under the title.
+        x-group: Title
+      titleSize:
+        type: integer
+        minimum: 10
+        maximum: 32
+        x-label: Title size (px)
+        x-group: Title
+      border:
+        type: boolean
+        x-label: Border
+        x-group: Frame
+      shadow:
+        type: boolean
+        x-label: Shadow
+        x-group: Frame
+      background:
+        $ref: "#/$defs/colour"
+        x-label: Background
+        x-group: Frame
+      padding:
+        type: integer
+        minimum: 0
+        maximum: 32
+        x-label: Padding (px)
+        x-group: Frame
+  paged:
+    # a band of a statement page (layout: statement, 2.6.0): how it falls on paper (docs/guides/bi/README.md). Ignored on a grid or board page.
+    type: object
+    properties:
+      pageBreak:
+        type: string
+        enum: [none, before, after]
+        x-label: Page break
+        x-hint: "On a statement page: start this band on a new page, or start a new page after it."
+        x-group: Statement
+      keepTogether:
+        type: boolean
+        x-label: Keep together
+        x-hint: "On a statement page: never split this band across two pages (it moves to the next page whole when it fits on one)."
+        x-group: Statement
+      repeatHeader:
+        type: boolean
+        x-label: Repeat the column titles on every page
+        x-hint: "On a statement page (the default): a table that runs onto the next page starts it with its column titles."
+        x-group: Statement
+        x-types: [table, matrix, multirow-card]
+      groupBy:
+        type: string
+        maxLength: 200
+        x-label: Keep rows together by
+        x-hint: "On a statement page: the rows of one value of this field (a field the table shows) stay on one page when they fit, under a heading."
+        x-control: field
+        x-group: Statement
+        x-types: [table, matrix]
+  legacyConditional:
+    type: array
+    maxItems: 20
+    x-label: Conditional colours (short form)
+    x-hint: "The 2.1 form; Conditional formatting below holds every kind of rule."
+    x-control: conditional
+    x-group: Conditional formatting
+    items:
+      type: object
+      required: [measure, op, value]
+      properties:
+        measure: { type: string }
+        op: { type: string, enum: [lt, le, gt, ge, eq, ne] }
+        value: { type: number }
+        colour: { $ref: "#/$defs/colour" }
+  dataBars:
+    type: array
+    items: { type: string }
+    x-label: Data bars
+    x-hint: The measures drawn as a bar in their cells.
+    x-control: measures
+    x-group: Conditional formatting
+  rules:
+    type: array
+    maxItems: 30
+    x-label: Conditional formatting
+    x-hint: "Colour a measure (or a field's values) by a rule, a colour scale, icons or a colour per value."
+    x-control: rules
+    x-group: Conditional formatting
+    items:
+      type: object
+      x-discriminator: type
+      oneOf:
+        - type: object
+          required: [type, apply, op, value]
+          properties:
+            type: { const: rule }
+            apply: { type: string, x-label: Format }
+            "on": { type: string, x-label: "When (a measure; else the one formatted)" }
+            op: { type: string, enum: [lt, le, gt, ge, eq, ne, between] }
+            value: { type: number }
+            to: { type: number }
+            colour: { $ref: "#/$defs/colour" }
+            background: { $ref: "#/$defs/colour" }
+          additionalProperties: false
+        - type: object
+          required: [type, apply, min, max]
+          properties:
+            type: { const: gradient }
+            apply: { type: string }
+            min: { $ref: "#/$defs/colour" }
+            mid: { $ref: "#/$defs/colour" }
+            max: { $ref: "#/$defs/colour" }
+            minValue: { type: number }
+            midValue: { type: number }
+            maxValue: { type: number }
+            target: { type: string, enum: [background, font] }
+          additionalProperties: false
+        - type: object
+          required: [type, apply, thresholds]
+          properties:
+            type: { const: icons }
+            apply: { type: string }
+            "on": { type: string }
+            icons: { type: string, enum: [arrows, traffic, signs, flags] }
+            thresholds: { type: array, items: { type: number }, minItems: 1, maxItems: 2 }
+            reverse: { type: boolean }
+          additionalProperties: false
+        - type: object
+          required: [type, apply, colours]
+          properties:
+            type: { const: values }
+            apply: { type: string }
+            colours:
+              type: object
+              additionalProperties: { $ref: "#/$defs/colour" }
+            target: { type: string, enum: [background, font] }
+          additionalProperties: false
+  legend:
+    type: string
+    enum: [bottom, top, right, none]
+    x-label: Legend
+    x-group: Legend

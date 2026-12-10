@@ -31,7 +31,9 @@ import java.util.regex.Pattern;
  * Push-down rules: the entry's own {@code where} goes into {@code filter} when it is in the subset of section 7 and the table can
  * {@code filter}. A panel's {@code where} goes there too when that panel is the entry's only reader and reads it as its rows
  * ({@code rows: "$.sales"}): no other reader could see the rows it removes. {@code columns} is named only when every reader is such a
- * panel and its columns are plain fields; otherwise every column is read. Problems: {@code RCH-2070} a table the host does not have,
+ * panel and its columns are plain fields; otherwise every column is read.
+ * A Sutra of the analytic profile (language 1.6) adds {@code "queries"}: the model query template of each panel with {@code wells}
+ * ({@link com.ash.drishtiplatform.rachana.analytic.Lowering}); a Sutra without such panels has none, and the plan is as before. Problems: {@code RCH-2070} a table the host does not have,
  * {@code RCH-2071} a column the table lacks (with {@code expected}).
  */
 public final class DataPlan {
@@ -182,6 +184,10 @@ public final class DataPlan {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("tables", tables);
+        List<Map<String, Object>> queries = com.ash.drishtiplatform.rachana.analytic.Lowering.queries(sutra);   // language 1.6, analytic profile: one model query per panel with wells
+        if (!queries.isEmpty()) {
+            out.put("queries", queries);
+        }
         out.put("problems", problems);
         return out;
     }

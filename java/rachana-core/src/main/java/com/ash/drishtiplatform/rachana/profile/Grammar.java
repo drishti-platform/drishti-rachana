@@ -46,7 +46,7 @@ public final class Grammar {
     public static final String MAJOR_ONLY = LEVEL;
 
     /** The language levels this runtime implements, oldest first. */
-    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5");
+    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6");
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a
@@ -61,7 +61,7 @@ public final class Grammar {
     public static final Set<String> SOURCE_FORMS = Set.of("kind");
 
     private static final Grammar CORE = new Grammar(Map.of(), EnumSet.noneOf(PanelKind.class), Set.of(), false, FragmentResolver.none(), LEVEL,
-            com.ash.drishtiplatform.rachana.lib.LibrarySet.none(), Map.of());
+            com.ash.drishtiplatform.rachana.lib.LibrarySet.none(), Map.of(), Set.of());
 
     private final Map<String, SutraKey> keys;
     private final Set<PanelKind> profileKinds;
@@ -72,11 +72,15 @@ public final class Grammar {
     private final com.ash.drishtiplatform.rachana.lib.LibrarySet libraries;
     /** The host kinds its profiles bring (language level 1.4, SPEC 2.11.14), by name. */
     private final Map<String, com.ash.drishtiplatform.rachana.model.HostKind> hostKinds;
+    /** The names of the profiles it was made from (not {@code core}), in order. */
+    private final Set<String> profileNames;
     /** True when the level is the one a Sutra declares ({@code rachana: 1.N}) below its host's: refusals then name the Sutra's level. */
     private boolean declared;
 
     private Grammar(Map<String, SutraKey> keys, Set<PanelKind> profileKinds, Set<String> sourceForms, boolean formSave, FragmentResolver fragments,
-            String level, com.ash.drishtiplatform.rachana.lib.LibrarySet libraries, Map<String, com.ash.drishtiplatform.rachana.model.HostKind> hostKinds) {
+            String level, com.ash.drishtiplatform.rachana.lib.LibrarySet libraries, Map<String, com.ash.drishtiplatform.rachana.model.HostKind> hostKinds,
+            Set<String> profileNames) {
+        this.profileNames = Ordered.copySet(profileNames);
         this.level = level;
         this.hostKinds = Collections.unmodifiableMap(new LinkedHashMap<>(hostKinds));
         this.libraries = libraries;
@@ -103,10 +107,14 @@ public final class Grammar {
         Set<PanelKind> kinds = EnumSet.noneOf(PanelKind.class);
         Map<String, com.ash.drishtiplatform.rachana.model.HostKind> hosts = new LinkedHashMap<>();
         Set<String> forms = new LinkedHashSet<>();
+        Set<String> names = new LinkedHashSet<>();
         boolean save = false;
         FragmentResolver fragments = null;
         String fragmentsFrom = null;
         for (Profile p : profiles) {
+            if (!p.isCore()) {
+                names.add(p.name());
+            }
             for (SutraKey k : p.keys()) {
                 if (CORE_KEYS.contains(k.name()) || LEVEL_KEYS.containsKey(k.name())) {
                     throw new IllegalArgumentException("the profile '" + p.name() + "' cannot add the key '" + k.name() + "': Core reads it");
@@ -131,11 +139,11 @@ public final class Grammar {
                 fragmentsFrom = p.name();
             }
         }
-        if (keys.isEmpty() && kinds.isEmpty() && forms.isEmpty() && !save && fragments == null && hosts.isEmpty()) {
+        if (keys.isEmpty() && kinds.isEmpty() && forms.isEmpty() && !save && fragments == null && hosts.isEmpty() && names.isEmpty()) {
             return CORE;
         }
         return new Grammar(keys, kinds, forms, save, fragments == null ? FragmentResolver.none() : fragments, LEVEL,
-                com.ash.drishtiplatform.rachana.lib.LibrarySet.none(), hosts);
+                com.ash.drishtiplatform.rachana.lib.LibrarySet.none(), hosts, names);
     }
 
     /**
@@ -148,7 +156,7 @@ public final class Grammar {
         if (!LEVELS.contains(next)) {
             throw new IllegalArgumentException("language level '" + next + "' is not one of " + String.join(", ", LEVELS));
         }
-        return next.equals(level) ? this : new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries, hostKinds);
+        return next.equals(level) ? this : new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries, hostKinds, profileNames);
     }
 
     /**
@@ -163,7 +171,7 @@ public final class Grammar {
             return this;
         }
         Grammar g = atLevel(fileLevel);
-        Grammar out = new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries, g.hostKinds);
+        Grammar out = new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries, g.hostKinds, g.profileNames);
         out.declared = true;
         return out;
     }
@@ -184,7 +192,7 @@ public final class Grammar {
 
     /** This grammar with another fragment resolver in place of its profile's (a test, a tool reading a folder of fragments). */
     public Grammar withFragments(FragmentResolver resolver) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries, hostKinds);
+        return new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries, hostKinds, profileNames);
     }
 
     /**
@@ -192,12 +200,17 @@ public final class Grammar {
      * find their library, the lock that pins it and the signatures it trusts. Read from level 1.2.
      */
     public Grammar withLibraries(com.ash.drishtiplatform.rachana.lib.LibrarySet set) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.drishtiplatform.rachana.lib.LibrarySet.none() : set, hostKinds);
+        return new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.drishtiplatform.rachana.lib.LibrarySet.none() : set, hostKinds, profileNames);
     }
 
     /** The libraries it reads from ({@link com.ash.drishtiplatform.rachana.lib.LibrarySet#none()} unless a host gives some). */
     public com.ash.drishtiplatform.rachana.lib.LibrarySet libraries() {
         return libraries;
+    }
+
+    /** Whether the profile named {@code name} is one of the profiles this grammar was made from ({@code analytic}). */
+    public boolean hasProfile(String name) {
+        return profileNames.contains(name);
     }
 
     /** The level a later Core key needs, or null for a key of every level (or none). */
@@ -229,7 +242,7 @@ public final class Grammar {
     public Grammar withHostKinds(java.util.Collection<com.ash.drishtiplatform.rachana.model.HostKind> add) {
         Map<String, com.ash.drishtiplatform.rachana.model.HostKind> next = new LinkedHashMap<>(hostKinds);
         add.forEach(h -> next.put(h.kind(), h));
-        Grammar out = new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, next);
+        Grammar out = new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, next, profileNames);
         out.declared = declared;
         return out;
     }

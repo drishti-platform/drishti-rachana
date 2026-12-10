@@ -64,7 +64,7 @@ codes:
 - {code: "RCH-2057", profile: core, since: "1.0", raisedBy: [SutraWiring, parse.SutraBuilder, parse.WiringReader]}
 - {code: "RCH-2058", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2059", profile: core, since: "1.0", raisedBy: [parse.LayoutReader, parse.PhoneReader, parse.SutraBuilder]}
-- {code: "RCH-2060", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}
+- {code: "RCH-2060", profile: core, since: "1.1", raisedBy: [analytic.Prepass, parse.SutraBuilder, table.LiveTableSpec]}
 - {code: "RCH-2070", profile: core, since: "1.1", raisedBy: [data.TableClient, table.DataPlan]}
 - {code: "RCH-2071", profile: core, since: "1.1", raisedBy: [table.DataPlan, table.LiveTableSpec]}
 - {code: "RCH-2072", profile: core, since: "1.1", raisedBy: [parse.DataReader, table.LiveTableSpec]}
@@ -98,6 +98,19 @@ codes:
 - {code: "RCH-2136", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
 - {code: "RCH-2137", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
 - {code: "RCH-2138", profile: core, since: "1.4", raisedBy: [parse.SutraBuilder]}
+- {code: "RCH-2300", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages]}
+- {code: "RCH-2301", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages]}
+- {code: "RCH-2302", profile: analytic, since: "1.6", raisedBy: [analytic.Filters]}
+- {code: "RCH-2303", profile: analytic, since: "1.6", raisedBy: [analytic.Checks, analytic.PanelKeys, analytic.Wells]}
+- {code: "RCH-2304", profile: analytic, since: "1.6", raisedBy: [analytic.Checks]}
+- {code: "RCH-2305", profile: analytic, since: "1.6", raisedBy: [analytic.Checks, analytic.PanelKeys]}
+- {code: "RCH-2306", profile: analytic, since: "1.6", raisedBy: [analytic.PanelKeys]}
+- {code: "RCH-2307", profile: analytic, since: "1.6", raisedBy: [analytic.Document]}
+- {code: "RCH-2308", profile: analytic, since: "1.6", raisedBy: [analytic.Prepass]}
+- {code: "RCH-2309", profile: analytic, since: "1.6", raisedBy: [analytic.Prepass]}
+- {code: "RCH-2310", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks, analytic.Document]}
+- {code: "RCH-2311", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks]}
+- {code: "RCH-2312", profile: analytic, since: "1.6", raisedBy: [analytic.PanelKeys]}
 - {code: "RCH-5003", profile: core, since: "1.2", raisedBy: [control.Fire]}
 - {code: "RCH-5020", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.Bind, design.ops.Move, design.ops.OpChecks, design.ops.OpException, design.ops.SetControls, design.ops.SetKeys, design.ops.SetMatch, design.ops.SetStrip, design.ops.SetTitle, design.ops.Text]}
 - {code: "RCH-5021", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.OpException, design.ops.SutraDoc]}

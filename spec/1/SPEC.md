@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.5 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.6 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -10,6 +10,7 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | this text | meaning: document model, evaluation, functions, errors, versions; then the translation rules (Sutra + data to ViewModel) and the ViewModel contract |
 | [LEVEL-1.4.md](LEVEL-1.4.md) | sections 2.11 and 2.12 of this text: language level 1.4 and what a generated Sutra may write |
 | [LEVEL-1.5.md](LEVEL-1.5.md) | section 2.13 of this text: language level 1.5, how a live entry is shown and how a grid holds its rows |
+| [LEVEL-1.6.md](LEVEL-1.6.md) | section 2.14 of this text: language level 1.6, the `analytic` profile (a Sutra that reads a semantic model: pages, wells, filters, the lowering to model queries) |
 | [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
@@ -652,6 +653,13 @@ The syntax is [rachana-el.ebnf](rachana-el.ebnf). This section gives the meaning
 
 The text of level 1.5 is in [LEVEL-1.5.md](LEVEL-1.5.md), normative as this text: 2.13.1 `live:` as a mapping (`every`, `flash`, `tail`,
 `stale-after`), 2.13.2 the state of the feed and 2.13.3 a grid's `row-model`. A Sutra still names a live table and nothing else: no tool, topic, address or argument.
+
+### 2.14 Level 1.6: the `analytic` profile [since 1.6]
+
+The text of level 1.6 is in [LEVEL-1.6.md](LEVEL-1.6.md), normative as this text: a host profile named `analytic` (2.14.1 document keys, 2.14.2
+`pages:`, 2.14.3 panel keys and wells, 2.14.4 filters, 2.14.5 controls and effects, 2.14.7 the lowering of each panel's wells to a model query,
+2.14.8 its errors `RCH-2300` to `2312`). A host without the profile answers `RCH-2060`, naming it; a Sutra below 1.6 that writes one of its names
+is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
 
 ### 4.1 Principles
 
@@ -1313,6 +1321,7 @@ Core keeps the reference's numbers with the prefix `RCH-` (decision D8; Drishti 
 | `RCH-2010`..`2039` | structure | `2010` missing key, `2011` unknown key, `2012` wrong shape, `2020` bad name or value, `2021` unknown kind, `2022` missing option, `2023` invalid option, `2024` duplicate id, `2029` bad option value, `2030` span/height, `2031` pivot, `2033` strict YAML, `2034`..`2039` controls |
 | `RCH-2048`..`2059` | reuse, docstring, wiring, forms, layout | `2048` fragment not found, `2055` docstring, `2056` children depth, `2057` event or source read, `2058` form, `2059` layout |
 | `RCH-2060`..`2069` | profiles | `2060` key, kind or function of a profile not loaded, `2061` profile claimed but unused, `2062` unknown profile |
+| `RCH-2300`..`2312` | the `analytic` profile (since 1.6; 2.14) | `2300` `pages:` with `panels:`, `2301` a page, `2302` a filter, `2303` wells, `2304` a reference to a page, bookmark or control, `2305` `at:`, `2306` `format:`, `2307` a document key, `2308` a control key or kind, `2309` an effect, `2310` a phone or tablet tier, `2311` interactions, `2312` another panel key |
 | `RCH-2070`..`2079` | data | `2070` unknown table, `2071` unknown column (`expected`), `2072` key missing for a live table, `2073` source shape, a data name that is not a field name, or a name clash, `2074` not push-down-able over a server table |
 | `RCH-2090`..`2099` | deprecation, style (warnings) | `2090` deprecated spelling, `2091` a sign before a `**` power without parentheses (level 1.1, checked mode: `-x ** n` is `-(x ** n)`; EL1-2; `-x ^ n` does not compile), `2092` a declared name a later level reserves (the local one wins; 2.7), `2093` a doc block missing or too thin (2.9; an error in a library's gate) |
 | `RCH-2110`..`2119` | libraries and typed fragments (since 1.2) | `2110` library not found, `2111` not in the lock or another major, `2112` invalid library, `2113` integrity, `2114` unknown parameter or slot, `2115` required parameter missing, `2116` wrong type or constraint, `2117` reads outside its scope, `2118` slot content; `2119` reserved (a library needs a profile or level the host lacks); `2120` advisory (warning): a column mapping the fragment never reads (L-21) |

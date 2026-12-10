@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+# The format schema of the analytic profile (SPEC 2.14.3, panel key format), moved unchanged from the report format files; the Format pane of a designer is generated from it.
+
+
+$id: card
+x-types: [card, multirow-card, kpi, gauge]
+x-order: [Title, Values, Callout, Target, Conditional formatting, Frame, Statement]
+allOf:
+  - $ref: "common#/$defs/frame"
+  - $ref: "common#/$defs/paged"
+type: object
+additionalProperties: false
+properties:
+  numberFormat:
+    $ref: "common#/$defs/numberFormat"
+  calloutSize:
+    type: integer
+    minimum: 12
+    maximum: 72
+    x-label: Number size (px)
+    x-group: Callout
+    x-types: [card, kpi]
+  showLabel:
+    type: boolean
+    x-label: Show the measure's name
+    x-group: Callout
+    x-types: [card]
+  goodWhen:
+    type: string
+    enum: [higher, lower]
+    x-label: Better when
+    x-hint: Whether above the target is good (higher) or bad (lower).
+    x-group: Target
+    x-types: [kpi]
+  min:
+    type: number
+    x-label: Minimum
+    x-group: Target
+    x-types: [gauge]
+  max:
+    type: number
+    x-label: Maximum
+    x-group: Target
+    x-types: [gauge]
+  conditional:
+    $ref: "common#/$defs/legacyConditional"
+  rules:
+    $ref: "common#/$defs/rules"

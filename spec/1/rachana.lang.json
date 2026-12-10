@@ -208,7 +208,7 @@
   }, {
     "code" : "RCH-2060",
     "profile" : "core",
-    "raisedBy" : [ "table.LiveTableSpec" ],
+    "raisedBy" : [ "analytic.Prepass", "parse.SutraBuilder", "table.LiveTableSpec" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2070",
@@ -375,6 +375,71 @@
     "profile" : "core",
     "raisedBy" : [ "parse.SutraBuilder" ],
     "since" : "1.4"
+  }, {
+    "code" : "RCH-2300",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.AnalyticPages" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2301",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.AnalyticPages" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2302",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Filters" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2303",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Checks", "analytic.PanelKeys", "analytic.Wells" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2304",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Checks" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2305",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Checks", "analytic.PanelKeys" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2306",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.PanelKeys" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2307",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Document" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2308",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Prepass" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2309",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.Prepass" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2310",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.AnalyticPages", "analytic.Checks", "analytic.Document" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2311",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.AnalyticPages", "analytic.Checks" ],
+    "since" : "1.6"
+  }, {
+    "code" : "RCH-2312",
+    "profile" : "analytic",
+    "raisedBy" : [ "analytic.PanelKeys" ],
+    "since" : "1.6"
   }, {
     "code" : "RCH-5003",
     "profile" : "core",
@@ -3632,7 +3697,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.5",
+  "language" : "1.6",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -4557,7 +4622,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.5",
+  "reference" : "Drishti Rachana language 1.6",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",
