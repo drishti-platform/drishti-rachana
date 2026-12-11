@@ -989,7 +989,7 @@ final class SutraBuilder {
             } else if ("kind".equals(k)) {
                 rest.put(k, new PNode("host", v.line(), v.column()));
             } else if (!"alt".equals(k) && !com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(k)) {
-                if (!PANEL.contains(k) && !Panel.WHEN.equals(k)) {
+                if (!PANEL.contains(k) && !Panel.WHEN.equals(k) && !(analyticOn() && com.ash.drishtiplatform.rachana.analytic.PanelKeys.owns(k, PanelKind.HOST, m.containsKey("wells")))) {
                     problem("RCH-2011", "unknown key '" + k + "' in a '" + host.kind() + "' panel; it takes " + String.join(", ", host.options().keySet())
                             + (host.options().isEmpty() ? "" : ", ") + "alt, on and the keys of every panel", v);
                 } else {
