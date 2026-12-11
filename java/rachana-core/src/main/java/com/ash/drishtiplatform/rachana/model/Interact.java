@@ -55,7 +55,10 @@ public final class Interact {
     /** The panel option under which the parser keeps the panel's base entry (the view's {@code entry}, contract 1.7). */
     public static final String ENTRY = "$entry";
 
-    /** Kinds that never join linked brushing by default: they hold or describe other panels, or show no data of their own. */
+    /**
+     * Kinds that never join linked brushing by default: they hold or describe other panels, or show no data of their own. A host kind's panel
+     * (SPEC 2.14.6) is not here: on a linked page it takes a brush, and gives one only when its own {@code interact} writes {@code by} (SPEC 2.15.6).
+     */
     public static final java.util.Set<PanelKind> NOT_LINKED = java.util.EnumSet.of(PanelKind.GROUP, PanelKind.PROSE, PanelKind.IMAGE, PanelKind.ALERT,
-            PanelKind.HOST, PanelKind.FORM, PanelKind.TABS, PanelKind.LINKS, PanelKind.PROVENANCE);
+            PanelKind.FORM, PanelKind.TABS, PanelKind.LINKS, PanelKind.PROVENANCE);
 }

@@ -98,6 +98,15 @@ final class SutraBuilder {
             problem("RCH-2012", "a Sutra must be a mapping", source);
             return null;
         }
+        if (analyticOn() && !SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE) && source.map().get("controls") != null
+                && source.map().get("controls").isList()) {
+            for (PNode c : source.map().get("controls").list()) {      // SPEC 2.14.5: page on a control is level 1.7
+                if (c.isMap() && c.map().get("page") != null) {
+                    problem("RCH-2008", "'page' on a control needs Rachana " + com.ash.drishtiplatform.rachana.model.Interact.SINCE + "; "
+                            + grammar.levelWords(com.ash.drishtiplatform.rachana.model.Interact.SINCE), c.map().get("page"));
+                }
+            }
+        }
         final com.ash.drishtiplatform.rachana.analytic.Prepass.Result pre = analyticOn()
                 ? com.ash.drishtiplatform.rachana.analytic.Prepass.run(source, this::problem) : null;      // SPEC 2.14.5: controls and effects of the profile
         final PNode root = pre == null ? source : pre.root();

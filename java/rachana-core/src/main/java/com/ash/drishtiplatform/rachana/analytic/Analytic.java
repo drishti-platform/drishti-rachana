@@ -45,7 +45,7 @@ public final class Analytic {
     public static final String RELATIVE_DATE = "relative-date";
 
     /** The control keys the profile adds. */
-    public static final Set<String> CONTROL_KEYS = Ordered.set("field", "style", "scope", "sync", "field-parameter", "windows");
+    public static final Set<String> CONTROL_KEYS = Ordered.set("field", "style", "scope", "sync", "field-parameter", "windows", "page");
 
     /** The effects the profile adds: go to a page of the same Sutra, apply a bookmark. */
     public static final Set<String> EFFECTS = Ordered.set("goto-page", "apply-bookmark");

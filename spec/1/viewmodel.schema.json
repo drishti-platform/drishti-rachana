@@ -838,6 +838,11 @@
           },
           "description": "the control's effect lists (I1): change to the effects a painter runs when the reader picks a new value, evaluated over the screen; an effect that reads the event (event) takes the new value; absent when it has none (contract 1.2)",
           "x-since": "1.2"
+        },
+        "page": {
+          "type": "string",
+          "description": "the one page the control belongs to (language 1.7, SPEC 2.14.5): it reaches that page's panels only and is shown on that page only; absent for a control of every page (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,

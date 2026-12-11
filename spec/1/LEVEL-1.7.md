@@ -80,10 +80,11 @@ A panel with `wells` always follows (its `time` is already in its lowered query)
 #### 2.15.4 Contract 1.7
 
 Appended to 1.6 by the same rules (optional, after the fields of its record, left out when unused). `PanelView.interact` (after `landmark`) and
-`PanelView.asOf` (after `interact`) and `PanelView.entry` (after `asOf`): the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for
+`PanelView.asOf` (after `interact`) and `PanelView.entry` (after `asOf`) and, on a control, `ControlView.page` (after `on`; the page the control belongs to,
+2.14.5; written only on a control with a `page`; `contract` is `"1.7"` for it too): the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for
 a panel with `wells`, its own lowered entry, the panel's id), written only on a panel that carries `interact` or `asOf`. `contract` is `"1.7"` only when a
 panel carries one of them. A build for a painter that speaks 1.6
-(`Request.forPainter("1.6")`) **cuts** all three and refuses nothing: the panels are then drawn unlinked, on today's rows, as before.
+(`Request.forPainter("1.6")`) **cuts** all four and refuses nothing: the panels are then drawn unlinked, on today's rows, and every control on every page, as before.
 
 #### 2.15.5 One way: `interacts`, `interactions` and `selection` [since 1.7]
 
@@ -96,3 +97,10 @@ top of the page, or of each page, to keep its linking).
 
 `selection: single | crossfilter` (a document key of the analytic profile) stays and says how brushes combine: absent, every brush combines (crossfilter);
 `single`, one brush at a time, and then each joined panel's resolved mapping carries `combine: "single"`.
+
+#### 2.15.6 A host kind's panel in a linked page [since 1.7]
+
+A host kind's panel (2.14.6) is a panel of the page like any other, and the compiler cannot know the marks a host kind draws. So, on a page that links (2.15.1):
+it **takes** a brush by default (its query reads the `select.<panel>` slots of the others), and it **gives** one only when its own `interact` writes `by`
+(the fields its marks carry); the resolved mapping is written for it as for every panel. `interact: none` leaves it out of both. The refusals of 2.15.5 hold for
+a host kind's panel too (`RCH-2312` for `interacts`).

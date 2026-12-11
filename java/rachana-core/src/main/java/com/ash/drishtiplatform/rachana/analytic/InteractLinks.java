@@ -6,6 +6,7 @@ package com.ash.drishtiplatform.rachana.analytic;
 
 import com.ash.drishtiplatform.rachana.model.Interact;
 import com.ash.drishtiplatform.rachana.model.Panel;
+import com.ash.drishtiplatform.rachana.model.PanelKind;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import java.util.Map;
 
@@ -41,6 +42,9 @@ final class InteractLinks {
         if (!(source.options().get(Interact.KEY) instanceof Map<?, ?> from) || !(target.options().get(Interact.KEY) instanceof Map<?, ?> to)
                 || "none".equals(from.get("as")) || "none".equals(to.get("as"))) {
             return null;                                   // a page that links nothing writes no mapping; a panel left out neither gives nor takes
+        }
+        if (source.kind() == PanelKind.HOST && from.get("by") == null) {
+            return null;                                   // a host kind's panel takes by default and gives only when it says by (SPEC 2.15.6): its marks are the host's
         }
         String mode = from.get("to") instanceof Map<?, ?> pairs && pairs.get(target.id()) instanceof String w ? w : String.valueOf(from.get("as"));
         return "none".equals(mode) ? null : mode;

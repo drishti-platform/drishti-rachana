@@ -148,8 +148,10 @@ public final class ControlResolver {
             default -> { }
         }
         List<String> reads = new ArrayList<>(ControlReads.affected(s, c.id()));
+        String page = s.extension(com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROLS) instanceof Map<?, ?> extras
+                && extras.get(c.id()) instanceof Map<?, ?> x && x.get("page") instanceof String only ? only : null;      // language 1.7: the control's page
         return new ControlView(c.id(), c.kind().id(), c.display(), c.placement().id(), c.panel(), c.parent(), options, value,
-                multi.isEmpty() ? null : multi, c.required(), c.remember(), min, max, step, c.range(), reads, truncated);
+                multi.isEmpty() ? null : multi, c.required(), c.remember(), min, max, step, c.range(), reads, truncated, null, page);
     }
 
     /**

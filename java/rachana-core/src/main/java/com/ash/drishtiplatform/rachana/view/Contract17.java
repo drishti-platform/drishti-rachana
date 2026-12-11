@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}. The stamp is 1.7 only when a
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, and a control's {@code page} (SPEC 2.14.5). The stamp is 1.7 only when a
  * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {
@@ -37,6 +37,23 @@ public final class Contract17 {
     /** Whether an overlay of {@code overlays} holds a panel that carries {@code interact}, {@code asOf} or {@code entry}. */
     public static boolean usesOverlays(List<ViewModel.OverlayView> overlays) {
         return overlays != null && overlays.stream().anyMatch(o -> o != null && uses(o.panels()));
+    }
+
+    /** Whether a control of {@code controls} belongs to one page ({@code page}, SPEC 2.14.5). */
+    public static boolean usesControls(List<ViewModel.ControlView> controls) {
+        return controls != null && controls.stream().anyMatch(c -> c != null && c.page() != null);
+    }
+
+    /** The controls as a painter of contract 1.6 gets them: no {@code page} (every control is then shown on every page). */
+    public static List<ViewModel.ControlView> controlsForPainter16(List<ViewModel.ControlView> controls) {
+        if (!usesControls(controls)) {
+            return controls;
+        }
+        List<ViewModel.ControlView> out = new ArrayList<>(controls.size());
+        for (ViewModel.ControlView c : controls) {
+            out.add(c == null ? null : c.withPage(null));
+        }
+        return out;
     }
 
     /** The panels as a painter of contract 1.6 gets them: no {@code interact}, no {@code asOf} and no {@code entry}, at any depth. */

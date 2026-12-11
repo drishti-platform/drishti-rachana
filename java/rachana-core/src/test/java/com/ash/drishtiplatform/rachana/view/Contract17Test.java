@@ -61,4 +61,26 @@ class Contract17Test {
         assertThat(linked.contract()).isEqualTo("1.7");
         assertThat(linked.withPanels(Contract17.forPainter16(linked.panels())).withStamp(ViewModel.CONTRACT).contract()).isNotEqualTo("1.7");
     }
+
+    private static ViewModel.ControlView control(String id, String page) {
+        return new ViewModel.ControlView(id, "dropdown", id, "strip", null, null, List.of(), "", null, false, false, null, null, null, false, List.of(), false, null, page);
+    }
+
+    @Test
+    void aControlOfOnePageIsStampedAndCutForAPainterOf16() {
+        ViewModel.ControlView one = control("a", "overview");
+        ViewModel.ControlView all = control("b", null);
+        assertThat(Contract17.usesControls(List.of(all))).isFalse();
+        assertThat(Contract17.usesControls(List.of(all, one))).isTrue();
+        List<ViewModel.ControlView> cut = Contract17.controlsForPainter16(List.of(all, one));
+        assertThat(cut).extracting(ViewModel.ControlView::page).containsOnlyNulls();
+        assertThat(cut).extracting(ViewModel.ControlView::id).containsExactly("b", "a");
+        ViewModel plain = new ViewModel(null, null, null, List.of(), List.of(panel("a", null, null)), List.of(), null, null, List.of(all), List.of());
+        ViewModel paged = new ViewModel(null, null, null, List.of(), List.of(panel("a", null, null)), List.of(), null, null, List.of(one), List.of());
+        assertThat(plain.contract()).isNotEqualTo("1.7");
+        assertThat(paged.contract()).isEqualTo("1.7");
+        assertThat(paged.withControls(cut, List.of()).withStamp(ViewModel.CONTRACT).contract()).isNotEqualTo("1.7");
+        assertThat(ViewJson.write(paged)).contains("\"page\":\"overview\"");
+        assertThat(ViewJson.write(plain)).doesNotContain("\"page\"");
+    }
 }

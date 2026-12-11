@@ -180,6 +180,9 @@ public record ViewModel(
         if (Contract17.uses(panels) || Contract17.usesOverlays(overlays)) {
             contract = raised(contract, 7);                                  // contract 1.7: a panel's interact and asOf (language level 1.7, SPEC 2.15)
         }
+        if (controls.stream().anyMatch(c -> c != null && c.page() != null)) {
+            contract = raised(contract, 7);                                  // contract 1.7: a control of one page (language level 1.7, SPEC 2.14.5)
+        }
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
         }
@@ -452,6 +455,8 @@ public record ViewModel(
      * @param range a slider with two handles (its value is {@code from..to})
      * @param reads ids of the panels (and {@code strip} or {@code title}) whose expressions read it
      * @param truncated whether the options were cut at the limit
+     * @param page the one page the control belongs to (contract 1.7, language level 1.7, SPEC 2.14.5): it reaches that page's panels only and is shown on
+     *     that page only; null for a control of every page (cut for a painter of contract 1.6)
      * @param on its effect lists (contract 1.2, I1): {@code change} to the effects a painter runs when the reader picks a new value
      *     (EffectView entries, VIEWMODEL contract 1.2, evaluated over the screen; a value read from the event says so, {@code event}: the new value); null
      *     when it has none
@@ -459,7 +464,14 @@ public record ViewModel(
     @Include(Include.Rule.NON_EMPTY)
     public record ControlView(String id, String kind, String label, String placement, String panel, String parent, List<Opt> options,
             String value, List<String> values, boolean required, boolean remember, String min, String max, String step, boolean range,
-            List<String> reads, boolean truncated, Map<String, Object> on) {
+            List<String> reads, boolean truncated, Map<String, Object> on, String page) {
+
+        /** A control of contract 1.6 and below: no page. */
+        public ControlView(String id, String kind, String label, String placement, String panel, String parent, List<Opt> options,
+                String value, List<String> values, boolean required, boolean remember, String min, String max, String step, boolean range,
+                List<String> reads, boolean truncated, Map<String, Object> on) {
+            this(id, kind, label, placement, panel, parent, options, value, values, required, remember, min, max, step, range, reads, truncated, on, null);
+        }
 
         /** A control without effects. */
         public ControlView(String id, String kind, String label, String placement, String panel, String parent, List<Opt> options,
@@ -471,7 +483,13 @@ public record ViewModel(
         /** The same control with its effect lists (contract 1.2), or none (null or empty). */
         public ControlView withOn(Map<String, Object> next) {
             return new ControlView(id, kind, label, placement, panel, parent, options, value, values, required, remember, min, max, step, range, reads,
-                    truncated, next == null || next.isEmpty() ? null : next);
+                    truncated, next == null || next.isEmpty() ? null : next, page);
+        }
+
+        /** The same control on one page (contract 1.7), or on every page (null). */
+        public ControlView withPage(String next) {
+            return new ControlView(id, kind, label, placement, panel, parent, options, value, values, required, remember, min, max, step, range, reads,
+                    truncated, on, next);
         }
     }
 
