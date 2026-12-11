@@ -60,7 +60,7 @@ class LibraryTrustTest {
     }
 
     private static Project open(Path dir, TrustSettings settings) throws IOException {
-        return new Project(new ServerConfig.Project(dir, "1.3", false), List.of(), settings, new Log(new PrintStream(new java.io.ByteArrayOutputStream()), null));
+        return new Project(new ServerConfig.Project(dir, com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL, false), List.of(), settings, new Log(new PrintStream(new java.io.ByteArrayOutputStream()), null));
     }
 
     private static KeyPair keys() throws Exception {

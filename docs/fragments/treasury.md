@@ -3,7 +3,7 @@
 
 Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data.
 
-Needs language 1.4, contract 1.0. 8 fragments. Use one as `use: treasury/<name>@1` after naming the library in `libraries: [treasury@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.6, contract 1.0. 8 fragments. Use one as `use: treasury/<name>@1` after naming the library in `libraries: [treasury@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/treasury/examples/alm-overview-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: alm-overview-page
 version: 1
 libraries: [core@1, treasury@1]
@@ -169,7 +169,7 @@ Panel kinds drawn: `tree`.
 Example (`libraries/treasury/examples/balance-sheet-tree.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: balance-sheet-tree-example
 version: 1
 libraries: [treasury@1]
@@ -235,7 +235,7 @@ Panel kinds drawn: `hbar`, `status`, `table`.
 Example (`libraries/treasury/examples/eve-scenario-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: eve-scenario-bars-example
 version: 1
 libraries: [treasury@1]
@@ -301,7 +301,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/treasury/examples/ftp-margin-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: ftp-margin-table-example
 version: 1
 libraries: [treasury@1]
@@ -363,7 +363,7 @@ Panel kinds drawn: `hbar`, `status`, `table`.
 Example (`libraries/treasury/examples/funding-maturity-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: funding-maturity-bars-example
 version: 1
 libraries: [treasury@1]
@@ -428,7 +428,7 @@ Panel kinds drawn: `hbar`, `table`.
 Example (`libraries/treasury/examples/nii-scenario-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: nii-scenario-table-example
 version: 1
 libraries: [treasury@1]
@@ -489,7 +489,7 @@ Panel kinds drawn: `line`, `status`.
 Example (`libraries/treasury/examples/nim-trend-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: nim-trend-chart-example
 version: 1
 libraries: [treasury@1]
@@ -551,7 +551,7 @@ Panel kinds drawn: `ladder`, `line`.
 Example (`libraries/treasury/examples/repricing-gap-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: repricing-gap-ladder-example
 version: 1
 libraries: [treasury@1]

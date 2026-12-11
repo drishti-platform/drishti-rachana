@@ -3,11 +3,35 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2026-12-11)
 
 - **Every library and every Sutra writer is at the newest language level (1.6; owner rule 2026-12-10)**: the ten bundled libraries (`core`, `finance`, `ops`, `ai`, `market-risk`, `credit-risk`, `liquidity`, `regulatory`, `treasury`, `genomics`: manifests, `needs.language`, every fragment and example) are written for `rachana: 1.6`, so a Sutra of the newest level mixes any of them (a Sutra of 1.4 or later uses fragments of its own level and below, a Sutra below 1.4 its own level only). Raising a fragment from 1.3 to 1.6 changes four things, and each is handled in the fragment so that every golden ViewModel is byte for byte as before: a `timeline` keeps the producer's order from 1.4 (`core/event-timeline` sorts `rows` by `date`, the order of the lower levels); a key whose whole value is an optional parameter left out is left out from 1.4, not written null (the guarded `value` and `bind` of `core/distribution`, `finance/addon-breakdown`, `instrument-header`, `pnl-tiles`, `var-path`, `var-tiles` and `what-if-shocks` read `if(is_blank(arg.x), null, arg.x)`); format names that no table knows are errors from 1.4, not advisories; control labels with `${...}` are rendered from 1.4. Levels 1.5 and 1.6 add names only. The gallery writes its index Sutra at the newest level and the SAJHA example takes the level of the fragments it uses; both read it from Rachana, never a literal. Guard: `python/tests/test_writers_no_level_literal.py` (no writer holds a level literal; every library is at the newest level). The JavaScript and Python bundles are rebuilt (conformance: 0 errors, 0 verified failing at 1.2 to 1.6, runtime = tools).
 
 - **The analytic profile of Sutra: pages, wells, filters and the lowering to model queries (language level 1.6, SPEC 2.14, LEVEL-1.6.md; additive; a Sutra of level 1.0 to 1.5 compiles byte for byte as before)**: a host profile named `analytic` (`AnalyticProfile.profile()`, `com.ash.drishtiplatform.rachana.analytic`) for a Sutra that reads a semantic model. A host without it answers `RCH-2060`, naming the profile; below 1.6 each name is `RCH-2008`. Document keys `model`, `links`, `perspective`, `measures`, `theme`, `dates`, `as-of`, `selection`, `filters`, `bookmarks`, `tablet`, `tests`, `board`, `statement` and `pages:` (a list of up to 30 pages, exclusive with `panels:`, each with its own `filters`, `layout`, `tooltip`, `drill-target`, `interactions`, `phone` and `tablet`); panel keys `wells`, `filters`, `hierarchy`, `drill-to`, `interacts`, `tooltip`, `format`, `at`, `model`, `alt` (and `sort` and `limit` in their query meaning on a panel with wells); chart types `combo`, `funnel`, `box`, `calendar`; control kind `relative-date` and control keys `field`, `style`, `scope`, `sync`, `field-parameter`, `windows`; effects `goto-page` and `apply-bookmark`. Each panel with `wells` lowers to one model query (the model query `mq: 1`, `2` with a perspective) in the data plan's new `queries`, with the run-time bindings as `slots`; the Sutra's text is never rewritten (`Lowering`). Codes `RCH-2300` to `RCH-2312`. The language level list gains 1.6, so `Grammar.DEFAULT_LEVEL` is 1.6; `spec/1/analytic.schema.json` is the schema of a host with the profile; the report format's eight display schemas move to `spec/1/analytic-format/` (checking `format:` against them comes with the painter proof).
+- Version 1.7.0 everywhere (poms, Facade, conformance runner, npm packages, Python package, uv.lock); the runtime and tools bundles and `SHA256SUMS` rebuilt with `tools/js/build_js.py` (runtime sha256 `721819c0e13e`, tools sha256 `de0e6db204a5`; conformance on both bundles at every level 1.2 to 1.6: 0 errors, 0 verified failing, runtime = tools).
+
+**Part of Drishti i10a, the structure release (2026-12-11).** The extension API, Drishti AI, the platform engines and Rūpaka are products of their own, the server is carved into capability jars, and every Maven coordinate is `com.ash.drishtiplatform.<product>`. The versions that go together (the index repository's `COMPATIBILITY.md`, row `i10a`):
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10a | `v2.9.11.i_10a` |
+| Drishti API | 0.9.0 | `v0.9.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.2.0 | `v0.2.0` |
+| Rachana | 1.7.0 | `v1.7.0` |
+| Drishti Elements | 3.8.1 | `v3.8.1` |
+| Drishti Lake | 0.9.5 | `v0.9.5` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.2.2 | `v1.2.2` |
+| Drishti Rūpaka | 0.9.0 | `v0.9.0` |
+| Drishti Banking | 1.1.0 | `v1.1.0` |
+| Drishti Risk | 0.2.5 | `v0.2.5` |
+| Drishti Genomics | 0.1.2 | `v0.1.2` |
+
+Known items of i10a (all products): some Python tools tests that start a JVM are load-sensitive (they pass alone); the Rūpaka standalone host is not in i10a (Rūpaka 0.9.0 is the `rupaka` module);
+twelve framework mechanisms are covered only through Banking's tests; the Analytics engine is off by default until measured; the cluster Net tests are parked for Drill B (the final i10).
+
+Upgrade: take the i10a tags with `python clone_all.py --release i10a` and `build_all.py` of the index repository; the steps are in the framework's [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md) (section 4.1) and, on Windows, [WINDOWS_DEPLOYMENT_i10a.md](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/WINDOWS_DEPLOYMENT_i10a.md).
 
 - **A host kind's panel takes the profile's panel keys (SPEC 2.14.6)**: with the `analytic` profile loaded, a panel of a host kind (`<module>.<name>`) may write `wells`, `filters`, `format`, `at`, `sort`, `limit`, `hierarchy`, `drill-to`, `interacts`, `tooltip` and `model`; its wells may be any well of 2.14.3 (the host checks what they name). Without the profile such a key is `RCH-2011` as before. This lets a module's visual (a Python or Vega-Lite chart, an entity view) carry its report keys as written.
 
