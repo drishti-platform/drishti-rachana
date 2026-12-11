@@ -1,6 +1,6 @@
 {
   "name": "drishti-rachana-electron",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "private": true,
   "description": "Host SDK for Electron apps: the in-process bridge for the Data Protocol",
   "license": "SEE LICENSE IN ../../../LICENSE",
