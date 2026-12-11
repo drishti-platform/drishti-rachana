@@ -40,6 +40,8 @@ twelve framework mechanisms are covered only through Banking's tests; the Analyt
 
 Upgrade: take the i10a tags with `python clone_all.py --release i10a` and `build_all.py` of the index repository; the steps are in the framework's [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md) (section 4.1) and, on Windows, [WINDOWS_DEPLOYMENT_i10a.md](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/WINDOWS_DEPLOYMENT_i10a.md).
 
+- **A host kind's panel takes the profile's panel keys (SPEC 2.14.6)**: with the `analytic` profile loaded, a panel of a host kind (`<module>.<name>`) may write `wells`, `filters`, `format`, `at`, `sort`, `limit`, `hierarchy`, `drill-to`, `interacts`, `tooltip` and `model`; its wells may be any well of 2.14.3 (the host checks what they name). Without the profile such a key is `RCH-2011` as before. This lets a module's visual (a Python or Vega-Lite chart, an entity view) carry its report keys as written.
+
 ## 1.6.1 (2026-12-07)
 
 - **Fixed: a resume could keep a row the uninterrupted stream removed.** A restricted reader's (a scope, masks) replay after

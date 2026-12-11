@@ -28,7 +28,7 @@ final class Wells {
      * @param kind the panel's kind word; {@code type} the chart's type word, or null
      */
     static Map<String, List<Object>> read(PNode n, String kind, String type, String id, Report report) {
-        List<String> allowed = Analytic.KIND_WELLS.get(kind);
+        List<String> allowed = "host".equals(kind) ? Analytic.WELLS : Analytic.KIND_WELLS.get(kind);   // a host kind's wells are the host's to check (SPEC 2.14.6)
         if (allowed == null) {
             report.problem(CODE, "panel '" + id + "': a " + kind + " panel takes no wells (wells go on " + String.join(", ", Analytic.KIND_WELLS.keySet()) + ")", n);
             return null;

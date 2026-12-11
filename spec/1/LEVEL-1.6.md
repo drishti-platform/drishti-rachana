@@ -123,6 +123,8 @@ The two effects reach the ViewModel as the host effect `analytic.goto-page` or `
 
 Kinds the profile does not interpret are carried by the host's own kind manifests (2.11.14): the decomposition tree, `python`, `vega-lite`,
 `entity-view`, `tile`, the Perspective chart. `board` and `statement` are carried as blocks and checked by the host.
+A host kind's panel (2.11.14) also takes the profile's panel keys (`wells`, `filters`, `format`, `at`, `sort`, `limit`, `hierarchy`, `drill-to`,
+`interacts`, `tooltip`, `model`): Core reads their shape, and the host checks what the wells name (any well of 2.14.3 may be written).
 
 #### 2.14.7 The lowering to model queries [since 1.6]
 
