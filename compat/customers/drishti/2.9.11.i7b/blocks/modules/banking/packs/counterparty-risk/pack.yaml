@@ -338,7 +338,7 @@ connectors:
             PEAK_PFE: number
     engine:
       type: java
-      class: com.ash.drishtiplatform.banking.exposure.ExposureResultEngine
+      class: com.ash.drishti.banking.exposure.ExposureResultEngine
       version: '1.0'
     triggers:
     - 'on': data-version
