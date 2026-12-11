@@ -63,3 +63,13 @@ def test_every_bundled_library_is_written_at_the_latest_level():
             elif "rachana" in top and str(top["rachana"]) != LATEST:
                 wrong.append(f"{p.relative_to(ROOT)}: rachana {top['rachana']}")
     assert not wrong, f"libraries not written at {LATEST}:\n" + "\n".join(wrong[:30])
+
+
+def test_every_example_sutra_is_written_at_the_latest_level():
+    """The Studio and the demos open these Sutras; at an older level a library fragment cannot be inserted (RCH-2008)."""
+    wrong = []
+    for p in sorted((ROOT / "examples").rglob("*.sutra.yaml")):
+        top = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        if str(top.get("rachana")) != LATEST:
+            wrong.append(f"{p.relative_to(ROOT)}: rachana {top.get('rachana')}")
+    assert not wrong, f"example Sutras not written at {LATEST}:\n" + "\n".join(wrong)
