@@ -67,6 +67,7 @@ public final class Catalogue {
             case "percent_rank_of" -> new MoreAggregates.PercentRankOf(numbers.isEmpty() ? Double.NaN : numbers.get(0),
                     numbers.size() > 1 ? numbers.get(1) : Double.NaN);
             case "mode_multi" -> new MoreAggregates.ModeMulti();
+            case "first", "last" -> new OrderedPick("last".equals(n));
             default -> null;
         };
         return Optional.ofNullable(f);
