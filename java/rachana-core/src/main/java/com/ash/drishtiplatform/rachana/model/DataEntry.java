@@ -28,17 +28,25 @@ import java.util.Map;
  * @param mode {@code auto}, {@code client} or {@code server}
  * @param fields declared field types {@code {name: {type, label?, fmt?}}} (plain values), empty when none
  * @param liveOptions how the live entry is shown (language 1.5, SPEC 2.13.1), or null: {@code live: true}, or the mapping not written
+ * @param asOf the page clock the entry follows (language 1.8, SPEC 2.15): {@code follow}, {@code fixed} or a date; null: not written
  * @param location where the entry is written
  */
 public record DataEntry(String name, Form form, String table, String url, String format, String path, List<Object> rows,
         Map<String, Object> record, List<String> key, String as, String where, Integer limit, Double refresh, boolean live, String mode,
-        Map<String, Object> fields, LiveOptions liveOptions, SourceLocation location) {
+        Map<String, Object> fields, LiveOptions liveOptions, String asOf, SourceLocation location) {
+
+    /** An entry without the page clock of language level 1.8. */
+    public DataEntry(String name, Form form, String table, String url, String format, String path, List<Object> rows,
+            Map<String, Object> record, List<String> key, String as, String where, Integer limit, Double refresh, boolean live, String mode,
+            Map<String, Object> fields, LiveOptions liveOptions, SourceLocation location) {
+        this(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, null, location);
+    }
 
     /** An entry without the live mapping of language level 1.5. */
     public DataEntry(String name, Form form, String table, String url, String format, String path, List<Object> rows, Map<String, Object> record,
             List<String> key, String as, String where, Integer limit, Double refresh, boolean live, String mode, Map<String, Object> fields,
             SourceLocation location) {
-        this(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, null, location);
+        this(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, null, null, location);
     }
 
     /** The key a Sutra writes the block under. */

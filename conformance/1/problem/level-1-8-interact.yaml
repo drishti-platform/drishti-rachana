@@ -1,0 +1,235 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-interact
+since: "1.8"
+profile: core
+verified: false
+description: "Linked brushing and the page clock (SPEC 2.15): below level 1.8 the keys are RCH-2008; an unknown brush or as, a by that names a field the panel's rows lack, a word that does not belong where it is written, an unknown key and a bad group are refused in words."
+cases:
+
+  - id: interact-needs-level-1-8-at-the-top
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.6
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      interact: filter
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'interact' needs Rachana 1.8; this Sutra is written for 1.6 (declare rachana: 1.8 or later at its top)", "path": "/interact", "range": {"start": {"line": 7, "column": 11, "offset": 218}, "end": {"line": 7, "column": 17, "offset": 224}}}]}
+
+  - id: interact-needs-level-1-8-on-a-panel
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.6
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: none }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "'interact' on a panel needs Rachana 1.8; this Sutra is written for 1.6 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/interact", "range": {"start": {"line": 8, "column": 87, "offset": 302}, "end": {"line": 8, "column": 91, "offset": 306}}}]}
+
+  - id: as-of-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.6
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ], as-of: follow }
+      panels:
+        - { id: t, kind: grid, rows: $.trades }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "as-of of data 'trades' needs Rachana 1.8; this Sutra is written for 1.6 (declare rachana: 1.8 or later at its top)", "path": "/data/trades/as-of", "range": {"start": {"line": 6, "column": 43, "offset": 112}, "end": {"line": 6, "column": 49, "offset": 118}}}]}
+
+  - id: an-unknown-brush
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: lasso, by: [desk] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "brush of panel 'by-desk' is pick or x, not 'lasso'", "path": "/panels/0/interact/brush", "range": {"start": {"line": 8, "column": 96, "offset": 311}, "end": {"line": 8, "column": 101, "offset": 316}}}]}
+
+  - id: an-unknown-as
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, as: dim } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "as of panel 'by-desk' is filter or highlight, not 'dim'", "path": "/panels/0/interact/as", "range": {"start": {"line": 8, "column": 106, "offset": 321}, "end": {"line": 8, "column": 109, "offset": 324}}}]}
+
+  - id: as-none-is-written-interact-none
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, as: none } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "as of panel 'by-desk' is filter or highlight, not 'none' (to leave the panel out of the linking write interact: none)", "path": "/panels/0/interact/as", "range": {"start": {"line": 8, "column": 106, "offset": 321}, "end": {"line": 8, "column": 110, "offset": 325}}}]}
+
+  - id: by-names-a-field-the-rows-lack
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, by: [region] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "by of panel 'by-desk' names 'region', which the panel's rows do not have (they have id, desk, qty)", "path": "/panels/0/interact/by", "range": {"start": {"line": 8, "column": 106, "offset": 321}, "end": {"line": 8, "column": 113, "offset": 328}}}]}
+
+  - id: by-is-not-empty
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, by: [] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "by of panel 'by-desk' is a field name, or a list of 1 to 8 field names", "path": "/panels/0/interact/by", "range": {"start": {"line": 8, "column": 106, "offset": 321}, "end": {"line": 8, "column": 108, "offset": 323}}}]}
+
+  - id: an-unknown-key-in-the-mapping
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, mode: filter } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "unknown key 'mode' in interact of panel 'by-desk'; it takes brush, by, group, as", "path": "/panels/0/interact/mode", "range": {"start": {"line": 8, "column": 108, "offset": 323}, "end": {"line": 8, "column": 114, "offset": 329}}}]}
+
+  - id: a-bad-group-name
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: { brush: pick, group: "Risk Group" } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "group of panel 'by-desk' is a name of lower-case letters, digits and -, starting with a letter, not 'Risk Group'", "path": "/panels/0/interact/group", "range": {"start": {"line": 8, "column": 109, "offset": 324}, "end": {"line": 8, "column": 121, "offset": 336}}}]}
+
+  - id: a-panel-word-that-is-a-page-word
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty, interact: filter }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "interact on panel 'by-desk' is none, or a mapping of brush (pick or x), by (the fields), group (a name) and as (filter or highlight); the words filter, highlight are written at the top of the page", "path": "/panels/0/interact", "range": {"start": {"line": 8, "column": 87, "offset": 302}, "end": {"line": 8, "column": 93, "offset": 308}}}]}
+
+  - id: a-mapping-at-the-top
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      interact: { brush: pick }
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "interact at the top of the page is one word: filter, highlight, none (a mapping of brush, by, group and as is written on a panel)", "path": "/interact", "range": {"start": {"line": 7, "column": 11, "offset": 218}, "end": {"line": 7, "column": 24, "offset": 231}}}]}
+
+  - id: an-unknown-page-word
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      interact: link
+      panels:
+        - { id: by-desk, kind: chart, type: bar, rows: $.trades, x: desk, y: qty }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "interact at the top of the page is filter, highlight, none, not 'link'", "path": "/interact", "range": {"start": {"line": 7, "column": 11, "offset": 218}, "end": {"line": 7, "column": 15, "offset": 222}}}]}
+
+  - id: a-panel-inside-a-tab
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1, desk: Rates, qty: 5 } ], fields: { id: { type: string }, desk: { type: string }, qty: { type: number } } }
+      panels:
+        - { id: tabbed, kind: tabs, each: $.trades, panels: [ { id: inner, kind: kv, interact: none } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "a panel inside a tab cannot have interact of its own: put it on the tabs panel", "path": "/panels/0/panels/0/interact", "range": {"start": {"line": 8, "column": 90, "offset": 305}, "end": {"line": 8, "column": 94, "offset": 309}}}]}
+
+  - id: an-unknown-as-of-word
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ], as-of: yesterday }
+      panels:
+        - { id: t, kind: grid, rows: $.trades }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "as-of of data 'trades' is follow (read again at each step of the page's clock), fixed, or a date such as 2026-12-01, not 'yesterday'", "path": "/data/trades/as-of", "range": {"start": {"line": 6, "column": 43, "offset": 112}, "end": {"line": 6, "column": 52, "offset": 121}}}]}
+
+  - id: a-date-that-is-not-a-day
+    kind: problem
+    source: "SPEC 2.15"
+    sutra: |
+      rachana: 1.8
+      sutra: desk-board
+      version: 1
+      match: { kind: demo }
+      data:
+        trades: { rows: [ { id: T-1 } ], as-of: 2026-02-31 }
+      panels:
+        - { id: t, kind: grid, rows: $.trades }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "as-of of data 'trades' is follow (read again at each step of the page's clock), fixed, or a date such as 2026-12-01, not '2026-02-31'", "path": "/data/trades/as-of", "range": {"start": {"line": 6, "column": 43, "offset": 112}, "end": {"line": 6, "column": 53, "offset": 122}}}]}
+

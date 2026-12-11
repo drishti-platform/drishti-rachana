@@ -3,7 +3,7 @@
 
 Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data.
 
-Needs language 1.6, contract 1.0. 9 fragments. Use one as `use: market-risk/<name>@1` after naming the library in `libraries: [market-risk@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.8, contract 1.0. 9 fragments. Use one as `use: market-risk/<name>@1` after naming the library in `libraries: [market-risk@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Panel kinds drawn: `status`, `table`.
 Example (`libraries/market-risk/examples/backtest-exceptions-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: backtest-exceptions-table-example
 version: 1
 libraries: [market-risk@1]
@@ -115,7 +115,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/market-risk/examples/desk-risk-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: desk-risk-page
 version: 1
 libraries: [core@1, finance@1, market-risk@1]
@@ -270,7 +270,7 @@ Panel kinds drawn: `status`, `table`.
 Example (`libraries/market-risk/examples/frtb-capital-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: frtb-capital-table-example
 version: 1
 libraries: [market-risk@1]
@@ -333,7 +333,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/market-risk/examples/pnl-explain-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: pnl-explain-table-example
 version: 1
 libraries: [market-risk@1]
@@ -397,7 +397,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/market-risk/examples/risk-factor-movers-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: risk-factor-movers-table-example
 version: 1
 libraries: [market-risk@1]
@@ -459,7 +459,7 @@ Panel kinds drawn: `metric`.
 Example (`libraries/market-risk/examples/risk-measures-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: risk-measures-tiles-example
 version: 1
 libraries: [market-risk@1]
@@ -521,7 +521,7 @@ Panel kinds drawn: `grid`, `status`.
 Example (`libraries/market-risk/examples/var-breakdown-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: var-breakdown-bars-example
 version: 1
 libraries: [market-risk@1]
@@ -585,7 +585,7 @@ Panel kinds drawn: `status`, `waterfall`.
 Example (`libraries/market-risk/examples/var-change-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: var-change-waterfall-example
 version: 1
 libraries: [market-risk@1]
@@ -646,7 +646,7 @@ Panel kinds drawn: `chart`, `status`.
 Example (`libraries/market-risk/examples/var-trend-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.8
 sutra: var-trend-chart-example
 version: 1
 libraries: [market-risk@1]

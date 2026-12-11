@@ -22,7 +22,7 @@ import java.util.*;
 public final class Cases {
     private Cases() { }
 
-    static final String VERSION = "1.7.0";
+    static final String VERSION = "1.8.0";
     static Formats formats;
     static ElCompiler EL;
     static com.ash.drishtiplatform.rachana.Rachana rachana;

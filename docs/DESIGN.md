@@ -1433,6 +1433,32 @@ vector `source-order` pins it. This applies to composing a board; a host's own p
 steps to run (`snapshot`, `read`) and what each must give (rows, patch, feed state, epoch). An adapter in any language replays them against a
 scripted client. The Python adapter runs them in `python/tests/test_mcp_stream.py`.
 
+## Linked brushing and the page clock: design (language level 1.8)
+
+The text is SPEC 2.15 ([LEVEL-1.8.md](../spec/1/LEVEL-1.8.md)); this is why it is shaped as it is.
+
+**The key is `interact`.** `link` is already a panel key (`table`, `map`), and the linking is a property of how a panel takes part, not of where it goes. One
+word at the page (`filter`, `highlight`, `none`; absent is none, so every earlier Sutra is untouched) and, on a panel, `none` or a mapping of what it publishes
+(`brush: pick | x`, `by`, `group`) and how the others take it (`as: filter | highlight`).
+
+**Opt-in per page, default filter.** A page that writes `interact: filter` makes every panel that shows data join one link group; a panel says `interact: none` to
+stay out; a mapping tunes one panel. Highlight on an aggregated panel needs a second figure per mark from the server, so it is never the default word.
+
+**The compiler resolves, the painter acts.** The compiler turns the page word and the panel's own words into one mapping per panel, `PanelView.interact`
+(`{as, brush?, by?, group?}`), so a painter reads one place and never has to merge a page word with a panel's. It also checks what it can: the words, and
+that a `by` names a field the panel's rows have (the declared `fields` or written rows of the entry, or the panel's own columns; a host table is the host's to
+answer). The coordinator in the frame (selection model, the combined filter, the re-ask of every figure, history and keys) belongs to the painter and the
+host: a brush never makes the browser add up the rows it holds. The Data Protocol carries the combined filter as a filter tree, and the server already refuses
+a filter, sort or group on a column the reader may not see, so a brush cannot probe a masked value through another panel's counts.
+
+**The page clock is a property of the data entry.** `as-of: follow | fixed | <date>` on an entry says which clock its table follows; the data plan tells the
+host, and each panel that reads the entry carries it as `asOf` for the painter (a past view is read-only; a table that cannot answer as-of shows "live only", the
+host's word). The analytic profile's own `interactions` matrix (a source panel to a target to `filter`, `highlight` or `none`) is the finer, per-pair form of
+the same idea and stays as it is; a page may carry both `interact` and `interactions`.
+
+**Contract 1.7 is two optional fields.** A view carries `interact` and `asOf` only when the Sutra said or implied them; a painter of 1.6 gets them cut and
+draws the panels unlinked on today's rows, as before.
+
 ## The GenUI boundary
 
 A model answers with a **Sutra**, and a Sutra is data. It cannot run code, fetch an address it invents, or reach data the host did not offer; the compiler checks it completely and returns problems a model can act on; the painter draws only what the compiled ViewModel says. Generative UI is built on Rachana, not inside it: the language has no AI key, the compiler calls no model, and no provider's name appears in the runtime.

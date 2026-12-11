@@ -41,9 +41,16 @@ public record AnalyticPages(List<Page> pages) {
      * @param tablet the page's tablet tier, or null
      * @param panels the ids of the panels written on the page (a panel brought by a {@code use:} names its id when expanded)
      * @param nodes the page's panel items as written, for the grammar to read (not part of a compile result)
+     * @param interact the page's linked brushing, {@code filter}, {@code highlight} or {@code none} (language level 1.8, SPEC 2.15), or null: the document's
      */
     public record Page(String id, String title, List<Map<String, Object>> filters, Object args, boolean tooltip, List<String> drillTarget, Object layout,
-            Map<String, Map<String, String>> interactions, Map<String, Object> phone, Map<String, Object> tablet, List<String> panels, List<PNode> nodes) {
+            Map<String, Map<String, String>> interactions, Map<String, Object> phone, Map<String, Object> tablet, List<String> panels, List<PNode> nodes, String interact) {
+
+        /** A page without its own {@code interact} (language level 1.8 adds it). */
+        public Page(String id, String title, List<Map<String, Object>> filters, Object args, boolean tooltip, List<String> drillTarget, Object layout,
+                Map<String, Map<String, String>> interactions, Map<String, Object> phone, Map<String, Object> tablet, List<String> panels, List<PNode> nodes) {
+            this(id, title, filters, args, tooltip, drillTarget, layout, interactions, phone, tablet, panels, nodes, null);
+        }
 
         /** Whether the layout asks for panels placed by {@code at:}. */
         public boolean placed() {
@@ -98,7 +105,7 @@ public record AnalyticPages(List<Page> pages) {
     }
 
     private static final List<String> KEYS = List.of("id", "title", "filters", "args", "tooltip", "drill-target", "layout", "interactions", "phone", "tablet",
-            "panels");
+            "panels", com.ash.drishtiplatform.rachana.model.Interact.KEY);
 
     private static Page page(PNode p, Report report) {
         if (!p.isMap()) {
@@ -163,6 +170,17 @@ public record AnalyticPages(List<Page> pages) {
         Map<String, Object> phone = m.get("phone") == null ? null : Document.tier(m.get("phone"), "phone", List.of("order", "default", "summary", "hide", "span", "wide"), report);
         Map<String, Object> tablet = m.get("tablet") == null ? null : Document.tier(m.get("tablet"), "tablet", List.of("order", "hide", "span", "wide"), report);
         ok &= (m.get("phone") == null || phone != null) && (m.get("tablet") == null || tablet != null);
+        String interact = null;
+        if (m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY) != null) {              // language 1.8, SPEC 2.15 (the level is checked by the builder)
+            PNode word = m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY);
+            if (word.text() != null && com.ash.drishtiplatform.rachana.model.Interact.MODES.contains(word.text())) {
+                interact = word.text();
+            } else {
+                report.problem(CODE, "a page's interact is one of " + String.join(", ", com.ash.drishtiplatform.rachana.model.Interact.MODES)
+                        + (word.text() == null ? "" : ", not '" + word.text() + "'"), word);
+                ok = false;
+            }
+        }
         PNode panels = m.get("panels");
         List<PNode> nodes = new ArrayList<>();
         List<String> panelIds = new ArrayList<>();
@@ -180,7 +198,7 @@ public record AnalyticPages(List<Page> pages) {
             }
         }
         return ok ? new Page(id.text(), title, filters == null ? List.of() : filters, args == null ? null : args.plain(), tooltip, List.copyOf(drill), layout,
-                interactions == null ? Map.of() : interactions, phone, tablet, List.copyOf(panelIds), List.copyOf(nodes)) : null;
+                interactions == null ? Map.of() : interactions, phone, tablet, List.copyOf(panelIds), List.copyOf(nodes), interact) : null;
     }
 
     private static Object layout(PNode n, Report report) {

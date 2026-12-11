@@ -9,7 +9,7 @@ from drishti_rachana_genui import boards, checker  # noqa: E402
 from test_framed import HEAD as FAKE_HEAD, PANEL as FAKE_PANEL, SRC  # noqa: E402
 
 # a fragment panel is named by `as:` (the real compiler: RCH-5045 otherwise; the double of the kit's own tests reads `id`)
-HEAD = {**FAKE_HEAD, "rachana": "1.6"}          # finance/limit-table@1 is written for 1.3: a Sutra uses fragments of its own level (RCH-2008)
+HEAD = {**FAKE_HEAD, "rachana": "1.8"}          # finance/limit-table@1 is written for 1.3: a Sutra uses fragments of its own level (RCH-2008)
 PANEL = {"as": FAKE_PANEL["id"], **{k: v for k, v in FAKE_PANEL.items() if k != "id"}}
 
 

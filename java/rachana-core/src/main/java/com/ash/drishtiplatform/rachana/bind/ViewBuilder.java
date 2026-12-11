@@ -510,6 +510,10 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 7 && (com.ash.drishtiplatform.rachana.view.Contract17.uses(view.panels()) || com.ash.drishtiplatform.rachana.view.Contract17.usesOverlays(view.overlays()))) {
+            view = view.withPanels(com.ash.drishtiplatform.rachana.view.Contract17.forPainter16(view.panels()))      // contract 1.7: interact and asOf only show; they are cut, never refused
+                    .withOverlays(com.ash.drishtiplatform.rachana.view.Contract17.overlaysForPainter16(view.overlays())).withStamp(ViewModel.CONTRACT);
+        }
         if (r.painter() != null && minor(r.painter()) < 6 && (com.ash.drishtiplatform.rachana.view.Contract16.uses(view.panels()) || com.ash.drishtiplatform.rachana.view.Contract16.usesOverlays(view.overlays()))) {
             view = view.withPanels(com.ash.drishtiplatform.rachana.view.Contract16.forPainter15(view.panels()))      // contract 1.6: a grid's row model only shows; it is cut, never refused
                     .withOverlays(com.ash.drishtiplatform.rachana.view.Contract16.overlaysForPainter15(view.overlays())).withStamp(ViewModel.CONTRACT);

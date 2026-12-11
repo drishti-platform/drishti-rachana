@@ -95,12 +95,12 @@ public final class LangFiles {
     /** {@code <level> <out dir>}: writes both files to the folder. */
     public static void main(String[] args) throws IOException {
         if (args.length != 2) {
-            System.err.println("usage: LangFiles <level> <out dir>");
+            System.err.println("usage: LangFiles <level | latest> <out dir>   (latest: Grammar.DEFAULT_LEVEL, the one place the newest level is written)");
             System.exit(2);
         }
         Path dir = Path.of(args[1]);
         Files.createDirectories(dir);
-        for (Map.Entry<String, String> f : generate(args[0]).entrySet()) {
+        for (Map.Entry<String, String> f : generate("latest".equals(args[0]) ? Grammar.DEFAULT_LEVEL : args[0]).entrySet()) {
             Files.writeString(dir.resolve(f.getKey()), f.getValue(), StandardCharsets.UTF_8);
         }
     }
@@ -156,7 +156,7 @@ public final class LangFiles {
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.drishtiplatform.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
             "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4",
-            "panel.row-model", "1.5", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
+            "panel.row-model", "1.5", "panel.interact", "1.8", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see LICENSE.
 """The "spec not stale" guard (plan R0 H4): spec/1/rachana.lang.json, spec/1/sutra.schema.json and (language 1.6) spec/1/analytic.schema.json are generated from the compiler's own
-tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL, 1.6) and committed.
+tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEFAULT_LEVEL) and committed.
 
     python3 tools/conformance/spec_files.py            check: exit 1 when stale
     python3 tools/conformance/spec_files.py --write    regenerate both files
@@ -25,7 +25,7 @@ def main(argv=None) -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--java", default=os.environ.get("RACHANA_JAVA", "java"))
     a = ap.parse_args(argv)
-    level = "1.6"
+    level = "latest"                                         # Grammar.DEFAULT_LEVEL, read by LangFiles: no level literal here
     classes = [ROOT / "java" / m / "target" / "classes" for m in ("rachana-tools", "rachana-core", "rachana-api")]
     if not all(c.is_dir() for c in classes):
         sys.exit("build first: cd java && ./mvnw clean package -DskipTests")
@@ -46,7 +46,7 @@ def main(argv=None) -> int:
             print(f"stale: {', '.join(stale)} (regenerate with --write and review the diff)", file=sys.stderr)
             return 1
     if not a.write:
-        print(f"spec/1: {', '.join(FILES)} are current (level {level})")
+        print(f"spec/1: {', '.join(FILES)} are current")
     return 0
 
 

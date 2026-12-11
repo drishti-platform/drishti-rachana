@@ -18,7 +18,7 @@
 # SECTOR, EXPOSURE, LIM), profile (DATE, EE, PFE), netting (a record: GROSS_POS, GROSS_NEG, NET, COLL) and tv (TRADE, TV), collateral
 # (ASSET, DIR, NOMINAL, CCY, HAIRCUT, VALUE), usage (DAY, USED), watch (NAME, REASON, SINCE, EXPOSURE, NEXT), trades (TRADE_ID, PRODUCT, BOOK,
 # NOTL, CCY, MAT, STATE). With no counterparty it shows the "needs data" state and nothing else.
-rachana: 1.6
+rachana: 1.8
 sutra: counterparty-360-page
 version: 1
 libraries: [core@1, finance@1, credit-risk@1]

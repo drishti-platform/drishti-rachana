@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+package com.ash.drishtiplatform.rachana.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** Contract 1.7, a panel's interact and asOf: found at any depth, stamped, and cut (never refused) for a painter of contract 1.6. */
+class Contract17Test {
+
+    private static ViewModel.PanelView panel(String id, Map<String, Object> interact, String asOf) {
+        return new ViewModel.PanelView(id, "grid", null, null, null, null, false, null, new PanelData.Grid("d", List.of(), List.of(), List.of(), null, true, null),
+                null, false, null, null, null, null, null, null, null, null, null, null, null, null, null, null).withInteract(interact).withAsOf(asOf);
+    }
+
+    @Test
+    void aPanelWithEitherIsFoundAndOneWithoutIsNot() {
+        assertThat(Contract17.uses(List.of(panel("a", null, null)))).isFalse();
+        assertThat(Contract17.uses(List.of(panel("a", Map.of("as", "filter"), null)))).isTrue();
+        assertThat(Contract17.uses(List.of(panel("a", null, "follow")))).isTrue();
+    }
+
+    @Test
+    void aGroupHoldingOneIsFound() {
+        ViewModel.PanelView group = new ViewModel.PanelView("g", "group", null, null, null, null, false, null,
+                new PanelData.Group("stack", List.of(new PanelData.GroupItem(null, List.of(panel("a", Map.of("as", "none"), null)))), 0),
+                null, false, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        assertThat(Contract17.uses(List.of(group))).isTrue();
+        ViewModel.PanelView cut = Contract17.forPainter16(List.of(group)).get(0);
+        assertThat(Contract17.uses(List.of(cut))).isFalse();
+    }
+
+    @Test
+    void aPainterOf16GetsThePanelWithoutThem() {
+        ViewModel.PanelView cut = Contract17.forPainter16(List.of(panel("a", Map.of("as", "filter"), "2026-12-01"))).get(0);
+        assertThat(cut.interact()).isNull();
+        assertThat(cut.asOf()).isNull();
+        List<ViewModel.PanelView> same = List.of(panel("b", null, null));
+        assertThat(Contract17.forPainter16(same)).isSameAs(same);
+    }
+
+    @Test
+    void theViewIsStampedOnlyWhenItUsesThem() {
+        ViewModel plain = new ViewModel(null, null, null, List.of(), List.of(panel("a", null, null)), List.of(), null, null, List.of(), List.of());
+        ViewModel linked = new ViewModel(null, null, null, List.of(), List.of(panel("a", Map.of("as", "filter"), null)), List.of(), null, null, List.of(), List.of());
+        assertThat(plain.contract()).isNotEqualTo("1.7");
+        assertThat(linked.contract()).isEqualTo("1.7");
+        assertThat(linked.withPanels(Contract17.forPainter16(linked.panels())).withStamp(ViewModel.CONTRACT).contract()).isNotEqualTo("1.7");
+    }
+}

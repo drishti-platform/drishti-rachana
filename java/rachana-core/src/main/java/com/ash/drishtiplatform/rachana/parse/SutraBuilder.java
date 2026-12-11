@@ -41,7 +41,7 @@ final class SutraBuilder {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{1,63}");
     private static final Pattern FKEY = Pattern.compile("F([1-9]|1[0-2])");
     private static final int LANGUAGE = SutraParser.LANGUAGE;
-    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select", "icon", "landmark",
+    private static final Set<String> PANEL = Ordered.set("id", "kind", "title", "key", "code", "area", "infer", "columns", "body", "panels", "description", "doc", "load", "select", "icon", "landmark", com.ash.drishtiplatform.rachana.model.Interact.KEY,
             Panel.SPAN, Panel.HEIGHT, Panel.REQUIRES, com.ash.drishtiplatform.rachana.model.Refresh.KEY, Panel.ORDER, Panel.SECTION, Panel.COLLAPSIBLE, com.ash.drishtiplatform.rachana.model.Form.KEY,
             ScreenPhone.KEY);
     private static final Set<String> STRIP = Ordered.set("label", "bind", "fmt", "tone", "emphasis");
@@ -118,6 +118,15 @@ final class SutraBuilder {
                 problem("RCH-2011", "unknown key '" + k + "' in top level", v);
             }
         });
+        if (m.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY) != null && m.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY).isList()
+                && !SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
+            for (PNode page : m.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY).list()) {      // SPEC 2.15: interact on a page is level 1.8 too
+                if (page.isMap() && page.map().get(com.ash.drishtiplatform.rachana.model.Interact.KEY) != null) {
+                    problem("RCH-2008", "'interact' on a page needs Rachana " + com.ash.drishtiplatform.rachana.model.Interact.SINCE + "; "
+                            + grammar.levelWords(com.ash.drishtiplatform.rachana.model.Interact.SINCE), page.map().get(com.ash.drishtiplatform.rachana.model.Interact.KEY));
+                }
+            }
+        }
         List<com.ash.drishtiplatform.rachana.model.UsedLibrary> used = new ArrayList<>();
         Map<String, com.ash.drishtiplatform.rachana.el.Declarations.Function> libraryFunctions = new LinkedHashMap<>();
         fragments = SutraBlocks.atLeast(grammar.level(), TypedFragment.SINCE)     // level 1.2: libraries: and library uses (DESIGN.md (libraries) 7)
@@ -184,6 +193,8 @@ final class SutraBuilder {
         if (m.containsKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) {   // level 1.1 (D10)
             extensions.put(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, new DataReader(file, problems, grammar).read(m.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
         }
+        dataEntries = extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) instanceof List<?> de
+                ? de.stream().filter(com.ash.drishtiplatform.rachana.model.DataEntry.class::isInstance).map(com.ash.drishtiplatform.rachana.model.DataEntry.class::cast).toList() : List.of();
         calls = new SutraBlocks.Calls(callerColumns(extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
         calls.levelWords = grammar::levelWords;
         Title title = title(m.get("title"));
@@ -221,6 +232,9 @@ final class SutraBuilder {
             }
         }
         panels.replaceAll(p -> p.kind() == PanelKind.LIVE ? live(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) : p);
+        interactPass(panels, m.containsKey(com.ash.drishtiplatform.rachana.model.Interact.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.Interact.KEY)
+                ? InteractReader.page(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), "at the top of the page", this::problem) : null,
+                extensions.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY) instanceof com.ash.drishtiplatform.rachana.analytic.AnalyticPages ap ? ap : null);   // level 1.8, SPEC 2.15
         panels.forEach(p -> rowModelOfServerEntry(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
         if (screenRefresh != null) {
             panels.replaceAll(p -> p.options().containsKey(com.ash.drishtiplatform.rachana.model.Refresh.KEY) ? p : withOption(p, com.ash.drishtiplatform.rachana.model.Refresh.KEY, screenRefresh));
@@ -632,6 +646,7 @@ final class SutraBuilder {
             bulkActions(m, kind, options, nested);
             panelIcon(m.get("icon"), options);
             panelLandmark(m.get("landmark"), options);
+            panelInteract(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), id, m.get("rows"), columns, nested, options);
             m.forEach((opt, val) -> {
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
@@ -1247,6 +1262,76 @@ final class SutraBuilder {
             out.put("label", label.text());
             options.put("landmark", out);
         }
+    }
+
+    /** The entries of {@code data:} of the Sutra being read (empty below level 1.1). */
+    private List<com.ash.drishtiplatform.rachana.model.DataEntry> dataEntries = List.of();
+
+    /**
+     * A panel's {@code interact} (level 1.8, SPEC 2.15): {@code none}, or {@code {brush, by, group, as}}; kept with its options for {@link #interactPass}.
+     * Below 1.8 it is {@code RCH-2008}; on a panel inside a tab {@code RCH-2012}; a {@code by} naming a field the panel's rows lack {@code RCH-2029}.
+     */
+    private void panelInteract(PNode interact, String id, PNode rows, List<Column> columns, boolean nested, Map<String, Object> options) {
+        if (interact == null) {
+            return;
+        }
+        if (!SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
+            problem("RCH-2008", "'interact' on a panel needs Rachana " + com.ash.drishtiplatform.rachana.model.Interact.SINCE + "; "
+                    + grammar.levelWords(com.ash.drishtiplatform.rachana.model.Interact.SINCE), interact);
+            return;
+        }
+        if (nested) {
+            problem("RCH-2012", "a panel inside a tab cannot have interact of its own: put it on the tabs panel", interact);
+            return;
+        }
+        Object read = InteractReader.panel(interact, id, InteractReader.fields(rows == null ? null : rows.text(), dataEntries, columns), this::problem);
+        if (read != null) {
+            options.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, read);
+        }
+    }
+
+    /**
+     * Linked brushing and the page clock (level 1.8, SPEC 2.15): the panel's own {@code interact} (kept by {@link #panelInteract}) or, when the page says
+     * {@code interact: filter} or {@code highlight}, the page's, becomes the one resolved mapping {@code {as, brush?, by?, group?}} of the panel's
+     * options ({@code {as: none}} for {@code none}); a panel that reads {@code $.<entry>} of an entry with {@code as-of} keeps its clock. A Sutra that
+     * writes none of these gets its panels back untouched.
+     */
+    private void interactPass(List<Panel> panels, String document, com.ash.drishtiplatform.rachana.analytic.AnalyticPages pages) {
+        panels.replaceAll(p -> {
+            com.ash.drishtiplatform.rachana.analytic.AnalyticPages.Page own = pages == null ? null : pages.pageOf(p.id());   // a page of the analytic profile says its own
+            return interacted(p, own != null && own.interact() != null ? own.interact() : document);
+        });
+    }
+
+    private Panel interacted(Panel p, String page) {
+        Map<String, Object> o = new LinkedHashMap<>(p.options());
+        Object own = o.get(com.ash.drishtiplatform.rachana.model.Interact.KEY);
+        boolean changed = false;
+        if (own != null || page != null && !"none".equals(page) && !com.ash.drishtiplatform.rachana.model.Interact.NOT_LINKED.contains(p.kind())) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            if ("none".equals(own) || own == null && "none".equals(page)) {
+                out.put("as", "none");
+            } else {
+                Map<?, ?> mine = own instanceof Map<?, ?> mm ? mm : Map.of();
+                String as = mine.get("as") instanceof String a ? a : page != null && !"none".equals(page) ? page : "filter";   // linking is opt-in; the word is filter unless said
+                out.put("as", as);
+                for (String k : List.of("brush", "by", "group")) {
+                    if (mine.get(k) != null) {
+                        out.put(k, mine.get(k));
+                    }
+                }
+            }
+            o.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, out);
+            changed = true;
+        }
+        com.ash.drishtiplatform.rachana.model.DataEntry e = InteractReader.entryOf(p, dataEntries);
+        if (e != null && e.asOf() != null && !p.options().containsKey(com.ash.drishtiplatform.rachana.model.Interact.CLOCK)) {
+            o.put(com.ash.drishtiplatform.rachana.model.Interact.CLOCK, e.asOf());
+            changed = true;
+        }
+        List<Panel> parts = p.kind() == PanelKind.GROUP ? p.parts().stream().map(c -> interacted(c, page)).toList() : p.parts();
+        changed |= !parts.equals(p.parts());
+        return changed ? new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), parts, p.wiring()) : p;
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */

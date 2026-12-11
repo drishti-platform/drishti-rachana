@@ -42,7 +42,7 @@ class CoreLevel14FragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.6
+            rachana: 1.8
             sutra: level-14-fragments-test
             version: 1
             libraries: [core@1]
