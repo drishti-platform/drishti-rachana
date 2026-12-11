@@ -28,7 +28,7 @@ public final class MoreAggregates {
     private MoreAggregates() {}
 
     /** Base of the compensated sums: the state a {@link KSum}, merged exactly, SQL's {@code sum(...)} its parts. */
-    abstract static class SumOf implements Aggregate<Object> {
+    abstract static class SumOf implements SqlAggregate<Object> {
         @Override
         public Kind kind() {
             return Kind.MERGEABLE;
@@ -264,15 +264,6 @@ public final class MoreAggregates {
             return 56;
         }
 
-        @Override
-        public List<String> sqlState(List<String> in) {
-            return List.of();
-        }
-
-        @Override
-        public Object fromSql(Object[] p) {
-            throw new UnsupportedOperationException("product is computed from the cell's rows");
-        }
     }
 
     /** {@code avedev(x)}: the mean absolute deviation from the mean, Excel's AVEDEV. */

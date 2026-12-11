@@ -5,7 +5,6 @@
 package com.ash.drishtiplatform.rachana.agg;
 
 import java.nio.ByteBuffer;
-import java.util.List;
 
 /**
  * A holistic figure a provider finished itself (SPEC.md section 26.4: "a provider may also answer final figures for functions only it
@@ -104,15 +103,6 @@ public record Final(Double value) {
                 return plainSum;
             }
 
-            @Override
-            public List<String> sqlState(List<String> inputs) {
-                return List.of();
-            }
-
-            @Override
-            public Object fromSql(Object[] parts) {
-                throw new UnsupportedOperationException(name);
-            }
         };
     }
 }
