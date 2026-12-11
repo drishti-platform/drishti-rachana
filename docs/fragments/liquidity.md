@@ -3,7 +3,7 @@
 
 Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data.
 
-Needs language 1.4, contract 1.0. 7 fragments. Use one as `use: liquidity/<name>@1` after naming the library in `libraries: [liquidity@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.6, contract 1.0. 7 fragments. Use one as `use: liquidity/<name>@1` after naming the library in `libraries: [liquidity@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -52,7 +52,7 @@ Panel kinds drawn: `status`, `table`.
 Example (`libraries/liquidity/examples/early-warning-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: early-warning-table-example
 version: 1
 libraries: [liquidity@1]
@@ -116,7 +116,7 @@ Panel kinds drawn: `hbar`, `table`.
 Example (`libraries/liquidity/examples/funding-sources-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: funding-sources-table-example
 version: 1
 libraries: [liquidity@1]
@@ -179,7 +179,7 @@ Panel kinds drawn: `grid`.
 Example (`libraries/liquidity/examples/lcr-breakdown-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: lcr-breakdown-table-example
 version: 1
 libraries: [liquidity@1]
@@ -246,7 +246,7 @@ Panel kinds drawn: `ladder`, `line`.
 Example (`libraries/liquidity/examples/liquidity-gap-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: liquidity-gap-ladder-example
 version: 1
 libraries: [liquidity@1]
@@ -309,7 +309,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/liquidity/examples/liquidity-overview-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: liquidity-overview-page
 version: 1
 libraries: [core@1, liquidity@1]
@@ -424,7 +424,7 @@ Panel kinds drawn: `metric`, `table`.
 Example (`libraries/liquidity/examples/liquidity-ratio-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: liquidity-ratio-tiles-example
 version: 1
 libraries: [liquidity@1]
@@ -481,7 +481,7 @@ Panel kinds drawn: `line`, `table`.
 Example (`libraries/liquidity/examples/survival-horizon-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.4
+rachana: 1.6
 sutra: survival-horizon-chart-example
 version: 1
 libraries: [liquidity@1]
