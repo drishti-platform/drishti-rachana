@@ -11,7 +11,7 @@ site = Path(tempfile.mkdtemp(prefix="rachana-site-"))
 proj = Path(tempfile.mkdtemp(prefix="rachana-proj-")) / "sales"
 shutil.copytree(ROOT / "examples/static-sales", proj)
 # a page that uses a core fragment: the built site must carry the library and the page load it
-(proj / "ranked.sutra.yaml").write_text("""rachana: 1.6
+(proj / "ranked.sutra.yaml").write_text("""rachana: 1.7
 sutra: ranked
 version: 1
 libraries: [core@1]

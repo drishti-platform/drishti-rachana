@@ -4,7 +4,7 @@ library: treasury
 version: 1.0.0
 summary: Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data.
 fragments: 8
-language: "1.6"
+language: "1.7"
 licence: proprietary (see LICENSE)
 ---
 

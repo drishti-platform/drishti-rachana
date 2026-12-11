@@ -25,7 +25,7 @@ final class DataReader {
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Pattern TABLE = Pattern.compile("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*");
     private static final List<String> FORMS = List.of("table", "url", "rows", "record");
-    private static final List<String> COMMON = List.of("key", "fields", "as", "where", "limit", "refresh", "live", "mode", "format", "path");
+    private static final List<String> COMMON = List.of("key", "fields", "as", "where", "limit", "refresh", "live", "mode", "format", "path", "as-of");
     private static final Set<String> FORMATS = Ordered.set("json", "csv", "ndjson", "arrow");
     private static final Set<String> MODES = Ordered.set("auto", "client", "server");
 
@@ -166,6 +166,7 @@ final class DataReader {
         if (live && form != DataEntry.Form.TABLE) {
             problem("RCH-2073", "only a table can be live: data '" + name + "' is " + forms.get(0), lv);
         }
+        String asOf = asOf(m.get("as-of"), name);
         Map<String, Object> fields = null;
         PNode f = m.get("fields");
         if (f != null) {
@@ -178,7 +179,40 @@ final class DataReader {
         if (problems.size() > before) {
             return null;
         }
-        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, at);
+        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, asOf, at);
+    }
+
+    /**
+     * The page clock an entry follows (language level 1.7, SPEC 2.15): {@code follow} (read again at each step of the page's clock), {@code fixed} (stays
+     * where it is written), or a date {@code YYYY-MM-DD} (pinned to it). Below 1.7 it is {@code RCH-2008}; any other word {@code RCH-2012}; null when
+     * not written or wrong.
+     */
+    private String asOf(PNode n, String name) {
+        if (n == null) {
+            return null;
+        }
+        if (grammar.level() != null && !SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
+            problem("RCH-2008", "as-of of data '" + name + "' needs Rachana " + com.ash.drishtiplatform.rachana.model.Interact.SINCE + "; "
+                    + grammar.levelWords(com.ash.drishtiplatform.rachana.model.Interact.SINCE), n);
+            return null;
+        }
+        String w = n.value() instanceof String t ? t : null;
+        if (w != null && (com.ash.drishtiplatform.rachana.model.Interact.CLOCKS.contains(w) || realDate(w))) {
+            return w;
+        }
+        problem("RCH-2012", "as-of of data '" + name + "' is follow (read again at each step of the page's clock), fixed, or a date such as 2026-12-01, not '" + n.text() + "'", n);
+        return null;
+    }
+
+    private static boolean realDate(String w) {
+        if (!com.ash.drishtiplatform.rachana.model.Interact.DATE.matcher(w).matches()) {
+            return false;
+        }
+        try {
+            return java.time.LocalDate.parse(w).toString().equals(w);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private List<String> key(PNode k, String name) {

@@ -178,6 +178,17 @@ public final class Binder {
             landmark.put("label", landmarkLabel(String.valueOf(lm.get("label")), c));
             v = v.withLandmark(landmark);
         }
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.Interact.KEY) instanceof Map<?, ?> in) {   // contract 1.7, SPEC 2.15: how the panel joins linked brushing
+            Map<String, Object> interact = new java.util.LinkedHashMap<>();
+            in.forEach((k, val) -> interact.put(String.valueOf(k), val));
+            v = v.withInteract(interact);
+        }
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.Interact.CLOCK) instanceof String clock) {   // contract 1.7, SPEC 2.15: the page clock its table follows
+            v = v.withAsOf(clock);
+        }
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.Interact.ENTRY) instanceof String entry) {   // contract 1.7: the entry the panel's rows come from (R6)
+            v = v.withEntry(entry);
+        }
         if (v.data() instanceof PanelData.Table t) {                        // contract 1.5, SPEC 2.11.22: the caption and the declared row actions
             boolean declared = p.options().containsKey(com.ash.drishtiplatform.rachana.model.Effects.ROW_ACTIONS) && !t.rowsHaveActions();   // a row with actions shows the header itself
             String caption = p.option("caption").isPresent() ? landmarkLabel(p.option("caption").get(), c) : null;

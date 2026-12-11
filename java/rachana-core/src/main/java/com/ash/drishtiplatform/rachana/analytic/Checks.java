@@ -66,6 +66,11 @@ public final class Checks {
                 report.problem("RCH-2304", (page ? "goto-page names the page '" : "apply-bookmark names the bookmark '") + r.name() + "', which this Sutra does not have", r.at());
             }
         }
+        controls.forEach((id, c) -> {
+            if (c.get("page") instanceof String pg && !pageIds.contains(pg)) {
+                report.problem("RCH-2304", "control '" + id + "' reaches the page '" + pg + "', which this Sutra does not have", root);
+            }
+        });
         boolean model = ext.get("model") != null;
         for (Panel p : panels) {
             PNode at = new PNode(null, p.location().line(), p.location().column());

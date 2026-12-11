@@ -3,7 +3,7 @@
 
 Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments.
 
-Needs language 1.6, contract 1.0. 46 fragments. Use one as `use: core/<name>@1` after naming the library in `libraries: [core@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.0. 46 fragments. Use one as `use: core/<name>@1` after naming the library in `libraries: [core@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Panel kinds drawn: `status`.
 Example (`libraries/core/examples/alert-banner.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: alert-banner-example
 version: 1
 libraries: [core@1]
@@ -145,7 +145,7 @@ Panel kinds drawn: `area`.
 Example (`libraries/core/examples/area-stack.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: area-stack-example
 version: 1
 libraries: [core@1]
@@ -213,7 +213,7 @@ Panel kinds drawn: `prose`.
 Example (`libraries/core/examples/article.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: article-example
 version: 1
 libraries: [core@1]
@@ -267,7 +267,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/audit-trail.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: audit-trail-example
 version: 1
 libraries: [core@1]
@@ -327,7 +327,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/calendar-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: calendar-list-example
 version: 1
 libraries: [core@1]
@@ -388,7 +388,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/change-feed.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: change-feed-example
 version: 1
 libraries: [core@1]
@@ -440,7 +440,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/compare-ab.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: compare-ab-example
 version: 1
 libraries: [core@1]
@@ -525,7 +525,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/data-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: data-table-example
 version: 1
 libraries: [core@1]
@@ -580,7 +580,7 @@ Panel kinds drawn: `histogram`.
 Example (`libraries/core/examples/distribution.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: distribution-example
 version: 1
 libraries: [core@1]
@@ -641,7 +641,7 @@ Panel kinds drawn: `hbar`.
 Example (`libraries/core/examples/donut-breakdown.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: donut-breakdown-example
 version: 1
 libraries: [core@1]
@@ -694,7 +694,7 @@ Panel kinds drawn: `grid`.
 Example (`libraries/core/examples/drill-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: drill-table-example
 version: 1
 libraries: [core@1]
@@ -757,7 +757,7 @@ Panel kinds drawn: `form`.
 Example (`libraries/core/examples/entry-form.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: entry-form-example
 version: 1
 libraries: [core@1]
@@ -823,7 +823,7 @@ Panel kinds drawn: `timeline`.
 Example (`libraries/core/examples/event-timeline.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: event-timeline-example
 version: 1
 libraries: [core@1]
@@ -883,7 +883,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/exceptions-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: exceptions-list-example
 version: 1
 libraries: [core@1]
@@ -930,7 +930,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/core/examples/field-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: field-list-example
 version: 1
 libraries: [core@1]
@@ -981,7 +981,7 @@ Panel kinds drawn: `status`.
 Example (`libraries/core/examples/freshness-badge.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: freshness-badge-example
 version: 1
 libraries: [core@1]
@@ -1034,7 +1034,7 @@ Panel kinds drawn: `gauge`.
 Example (`libraries/core/examples/gauge-figure.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: gauge-figure-example
 version: 1
 libraries: [core@1]
@@ -1088,7 +1088,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/headline-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: headline-list-example
 version: 1
 libraries: [core@1]
@@ -1149,7 +1149,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/headline-rail.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: headline-rail-example
 version: 1
 libraries: [core@1]
@@ -1203,7 +1203,7 @@ Panel kinds drawn: `live`.
 Example (`libraries/core/examples/held-changes.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: held-changes-example
 version: 1
 libraries: [core@1]
@@ -1257,7 +1257,7 @@ Panel kinds drawn: `metric`.
 Example (`libraries/core/examples/key-figure.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: key-figure-example
 version: 1
 libraries: [core@1]
@@ -1315,7 +1315,7 @@ Panel kinds drawn: `line`, `metric`.
 Example (`libraries/core/examples/kpi-strip.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: kpi-strip-example
 version: 1
 libraries: [core@1]
@@ -1367,7 +1367,7 @@ Panel kinds drawn: `live`.
 Example (`libraries/core/examples/live-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: live-table-example
 version: 1
 libraries: [core@1]
@@ -1432,7 +1432,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/measure-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: measure-table-example
 version: 1
 libraries: [core@1]
@@ -1493,7 +1493,7 @@ Panel kinds drawn: `group`, `prose`.
 Example (`libraries/core/examples/nav-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: nav-tiles-example
 version: 1
 libraries: [core@1]
@@ -1554,7 +1554,7 @@ Panel kinds drawn: `graph`.
 Example (`libraries/core/examples/network-graph.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: network-graph-example
 version: 1
 libraries: [core@1]
@@ -1610,7 +1610,7 @@ Panel kinds drawn: `markdown`.
 Example (`libraries/core/examples/note.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: note-example
 version: 1
 libraries: [core@1]
@@ -1662,7 +1662,7 @@ Panel kinds drawn: `alert`.
 Example (`libraries/core/examples/page-state.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: page-state-example
 version: 1
 libraries: [core@1]
@@ -1721,7 +1721,7 @@ Panel kinds drawn: `alert`.
 Example (`libraries/core/examples/pager.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: pager-example
 version: 1
 libraries: [core@1]
@@ -1777,7 +1777,7 @@ Panel kinds drawn: `metric`.
 Example (`libraries/core/examples/period-compare.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: period-compare-example
 version: 1
 libraries: [core@1]
@@ -1837,7 +1837,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/core/examples/pivot-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: pivot-table-example
 version: 1
 libraries: [core@1]
@@ -1897,7 +1897,7 @@ Panel kinds drawn: `hbar`.
 Example (`libraries/core/examples/ranked-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: ranked-bars-example
 version: 1
 libraries: [core@1]
@@ -1961,7 +1961,7 @@ Panel kinds drawn: `kv`, `status`.
 Example (`libraries/core/examples/record-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: record-card-example
 version: 1
 libraries: [core@1]
@@ -2026,7 +2026,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/record-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: record-list-example
 version: 1
 libraries: [core@1]
@@ -2097,7 +2097,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/row-picker.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: row-picker-example
 version: 1
 libraries: [core@1]
@@ -2164,7 +2164,7 @@ Panel kinds drawn: `scatter`.
 Example (`libraries/core/examples/scatter-plot.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: scatter-plot-example
 version: 1
 libraries: [core@1]
@@ -2229,7 +2229,7 @@ Panel kinds drawn: `line`.
 Example (`libraries/core/examples/series-line.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: series-line-example
 version: 1
 libraries: [core@1]
@@ -2286,7 +2286,7 @@ Panel kinds drawn: `markdown`.
 Example (`libraries/core/examples/source-note.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: source-note-example
 version: 1
 libraries: [core@1]
@@ -2329,7 +2329,7 @@ Panel kinds drawn: `status`.
 Example (`libraries/core/examples/status-badges.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: status-badges-example
 version: 1
 libraries: [core@1]
@@ -2382,7 +2382,7 @@ Panel kinds drawn: `form`.
 Example (`libraries/core/examples/stepped-form.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: stepped-form-example
 version: 1
 libraries: [core@1]
@@ -2445,7 +2445,7 @@ Panel kinds drawn: `waterfall`.
 Example (`libraries/core/examples/steps-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: steps-waterfall-example
 version: 1
 libraries: [core@1]
@@ -2513,7 +2513,7 @@ Panel kinds drawn: `tabs`.
 Example (`libraries/core/examples/tabbed-views.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: tabbed-views-example
 version: 1
 libraries: [core@1]
@@ -2577,7 +2577,7 @@ Panel kinds drawn: `markdown`, `metric`.
 Example (`libraries/core/examples/tile-grid.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: tile-grid-example
 version: 1
 libraries: [core@1]
@@ -2637,7 +2637,7 @@ Panel kinds drawn: `tree`.
 Example (`libraries/core/examples/tree-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: tree-table-example
 version: 1
 libraries: [core@1]
@@ -2699,7 +2699,7 @@ Panel kinds drawn: `grid`.
 Example (`libraries/core/examples/use-bar-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: use-bar-table-example
 version: 1
 libraries: [core@1]
@@ -2750,7 +2750,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/core/examples/version-diff.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: version-diff-example
 version: 1
 libraries: [core@1]

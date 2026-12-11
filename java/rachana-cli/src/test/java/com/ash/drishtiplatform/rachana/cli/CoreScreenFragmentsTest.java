@@ -40,7 +40,7 @@ class CoreScreenFragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.6
+            rachana: 1.7
             sutra: screen-fragments-test
             version: 1
             libraries: [core@1]

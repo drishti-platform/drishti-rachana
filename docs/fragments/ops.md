@@ -3,7 +3,7 @@
 
 Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data.
 
-Needs language 1.6, contract 1.4. 7 fragments. Use one as `use: ops/<name>@1` after naming the library in `libraries: [ops@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.4. 7 fragments. Use one as `use: ops/<name>@1` after naming the library in `libraries: [ops@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -52,7 +52,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ops/examples/approval-queue.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: approval-queue-example
 version: 1
 libraries: [ops@1]
@@ -109,7 +109,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ops/examples/health-board.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: health-board-example
 version: 1
 libraries: [ops@1]
@@ -170,7 +170,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ops/examples/job-runs.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: job-runs-example
 version: 1
 libraries: [ops@1]
@@ -229,7 +229,7 @@ Panel kinds drawn: `spans`.
 Example (`libraries/ops/examples/plan-gantt.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: plan-gantt-example
 version: 1
 libraries: [ops@1]
@@ -289,7 +289,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ops/examples/problem-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: problem-list-example
 version: 1
 libraries: [ops@1]
@@ -347,7 +347,7 @@ Panel kinds drawn: `spans`.
 Example (`libraries/ops/examples/run-timeline.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: run-timeline-example
 version: 1
 libraries: [ops@1]
@@ -406,7 +406,7 @@ Panel kinds drawn: `board`.
 Example (`libraries/ops/examples/task-board.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: task-board-example
 version: 1
 libraries: [ops@1]

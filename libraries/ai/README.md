@@ -4,7 +4,7 @@ library: ai
 version: 1.0.1
 summary: Conversations, calls, evaluations, answers and their sources as typed fragments, with no product or framework named; every figure arrives as data.
 fragments: 5
-language: "1.6"
+language: "1.7"
 licence: proprietary (see LICENSE)
 ---
 

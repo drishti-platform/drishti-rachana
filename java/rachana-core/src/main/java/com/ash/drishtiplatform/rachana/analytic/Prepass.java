@@ -35,7 +35,7 @@ public final class Prepass {
      *
      * @param root the tree Core reads
      * @param controls the profile's reading of each control that has any: id to {@code kind}, {@code field}, {@code style}, {@code scope},
-     *     {@code sync}, {@code field-parameter}, {@code windows}, {@code default} (in this order)
+     *     {@code sync}, {@code page}, {@code field-parameter}, {@code windows}, {@code default} (in this order)
      * @param refs the pages and bookmarks the effects name
      */
     public record Result(PNode root, Map<String, Map<String, Object>> controls, List<Ref> refs) {}
@@ -105,7 +105,7 @@ public final class Prepass {
 
     // ---- controls ----------------------------------------------------------------------------------------------------
 
-    private static final List<String> KEYS = List.of("field", "style", "scope", "sync", "field-parameter", "windows");
+    private static final List<String> KEYS = List.of("field", "style", "scope", "sync", "field-parameter", "windows", "page");
 
     private static PNode control(PNode n, Map<String, Map<String, Object>> controls, Report report) {
         if (!n.isMap()) {
@@ -140,6 +140,18 @@ public final class Prepass {
                 ok = false;
             } else {
                 mine.put("sync", sync.text());
+            }
+        }
+        PNode page = m.remove("page");
+        if (page != null) {
+            if (page.text() == null || !Analytic.PAGE_ID.matcher(page.text()).matches()) {
+                report.problem("RCH-2308", "a control's page is the id of the one page its choice reaches and is shown on (lower-case kebab)", page);
+                ok = false;
+            } else if ("report".equals(mine.get("scope"))) {
+                report.problem("RCH-2308", "a control of scope report reaches every page: it takes no page", page);
+                ok = false;
+            } else {
+                mine.put("page", page.text());                // language 1.7, SPEC 2.14.5; Checks finds the page
             }
         }
         PNode param = m.remove("field-parameter");

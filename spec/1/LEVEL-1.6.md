@@ -54,7 +54,7 @@ drill-target, layout, interactions, phone, tablet, panels }`:
 | `tooltip` | `true`: the page is a tooltip, left out of the tabs and shown over a panel's marks (`tooltip: <page id>` on a panel) |
 | `drill-target` | the fields a drill-through carries into this page (empty: the page is no target) |
 | `layout` | `grid`, `board` or `statement`, or a mapping; `{ grid: placed }` makes `at:` valid on the page's panels |
-| `interactions` | `{ source panel: { target panel: filter \| highlight \| none } }`; the default is `filter` |
+| `interactions` | `{ source panel: { target panel: filter \| highlight \| none } }`; the default is `filter`; at level 1.7 and above it is `RCH-2311`: write `interact` on the source panel (LEVEL-1.7.md 2.15.5) |
 | `phone`, `tablet` | `{ order, hide, span, wide }` (and `default`, `summary` for the phone) |
 | `panels` | the page's panels. Their ids are unique **across the Sutra** |
 
@@ -69,7 +69,7 @@ Every page's panels are panels of the Sutra: a reference such as `drill-to` or `
 | `sort`, `limit` | **with `wells`**: the query's order (`field`, `{ by, desc }` or a list) and the most rows asked (1 to 100000) |
 | `hierarchy` | a hierarchy of the model: the panel drills down along it |
 | `drill-to` | `{ page, field? }`: a click opens that page, carrying the field |
-| `interacts` | `false`: the panel neither takes nor gives a selection |
+| `interacts` | `false`: the panel neither takes nor gives a selection; at level 1.7 and above it is `RCH-2312`: write `interact: none` (LEVEL-1.7.md 2.15.5) |
 | `tooltip` | the id of a tooltip page |
 | `format` | the display settings of the panel's visual (a mapping; its family's schema is `spec/1/analytic-format/`) |
 | `at` | `{ x: 0-11, y, w: 1-12, h }` on the 12-column grid; `x + w` at most 12; valid on a page whose layout is `{ grid: placed }` (`RCH-2305`) |
@@ -112,6 +112,7 @@ is the one word for the list at every level. `RCH-2302` is a malformed filter.
 | control `style` | `list`, `dropdown`, `tiles` |
 | control `scope` | `page` (the default) or `report` |
 | control `sync` | a group name: controls of one group keep one choice |
+| control `page` [since 1.7] | the id of the one page the control belongs to: its choice reaches that page's panels only and the control is shown on that page only; without it, the control is on every page, as at 1.6 |
 | control `field-parameter` | the model's parameter the choice sets; used in wells as `{ param: <control id> }` |
 | effect `goto-page: <page>` | opens a page of this Sutra |
 | effect `apply-bookmark: <name>` | applies a bookmark of this Sutra |
@@ -119,10 +120,18 @@ is the one word for the list at every level. `RCH-2302` is a malformed filter.
 The two effects reach the ViewModel as the host effect `analytic.goto-page` or `analytic.apply-bookmark` with the name as its argument (contract
 1.5, unchanged). A reference to a page or bookmark the Sutra does not hold is `RCH-2304`. A bad control key is `RCH-2308`, a bad effect `RCH-2309`.
 
+A control's `page` [since 1.7] is a page id (`RCH-2308` when it is not, and when the control has `scope: report`, which reaches every page); a page the Sutra does not
+hold is `RCH-2304`; below 1.7 it is `RCH-2008`. A control with a `page` is given as a `ctl.<id>` slot (2.14.7) to the panels of that page only, and the
+ViewModel's control carries `page` (contract 1.7, 2.15.4), so a painter shows the control on its page only. A synced group (`sync`) needs no further rule: the host keeps one choice
+per group, so the control of the group that sits on a panel's own page carries it.
+
 #### 2.14.6 What stays a host kind
 
 Kinds the profile does not interpret are carried by the host's own kind manifests (2.11.14): the decomposition tree, `python`, `vega-lite`,
 `entity-view`, `tile`, the Perspective chart. `board` and `statement` are carried as blocks and checked by the host.
+A host kind's panel (2.11.14) also takes the profile's panel keys (`wells`, `filters`, `format`, `at`, `sort`, `limit`, `hierarchy`, `drill-to`,
+`interacts`, `tooltip`, `model`): Core reads their shape, and the host checks what the wells name (any well of 2.14.3 may be written). At level 1.7 and
+above `interacts` is refused on a host kind's panel too (`RCH-2312`), as on every panel (2.15.5); a host kind's panel joins linked brushing by the rule of 2.15.6.
 
 #### 2.14.7 The lowering to model queries [since 1.6]
 
@@ -135,7 +144,7 @@ A pure step, the same in every runtime (conformance vectors); it runs nothing an
           "select": { "fields": [...], "measures": [...] },
           "where": [...], "having": [], "time"?, "sort": [...], "limit"?, "drill"?,
           "options": { "layer": "auto", "explain": false, "format": "json" } },
-  "slots": [...], "steps": [...], "classify": [...], "time-rules"? }
+  "slots": [...], "steps": [...], "classify": [...], "order"?: "rank" | "none", "time-rules"? }
 ```
 
 - `mq` is the model query (`mq: 1`; `2` when a perspective is named). `select.fields` takes the field wells and `select.measures` the measure wells,
@@ -144,14 +153,20 @@ A pure step, the same in every runtime (conformance vectors); it runs nothing an
 - `where` holds the filters **written** at document, page and panel level, in that order of authority. A filter on a measure is moved to `having` by
   the host's model checker (the compiler does not know a name's kind); so is the split of a `classify`'d well.
 - `slots` are what a person or a page supplies at run time, which the host fills: `ctl.<id>` (a control with a `field`; `op` `in`, `between`,
-  `relative`, `contains` or `eq`, with its `scope` and `sync`), `select.<panel>` (a mark chosen on another panel of the page, `mode` from the page's
+  `relative`, `contains` or `eq`, with its `scope` and `sync`; at 1.7 a control with a `page` is given to the panels of that page only), `select.<panel>` (a mark chosen on another panel of the page, `mode` from the page's
   `interactions`, left out for `none`), `arg.<field>` (a drill-through argument), `drill.<panel>` (the drill-down path of a `hierarchy`),
   `@param.<id>` (a field parameter used in a well).
-- `steps`: for each `top` filter `{ resolve: first, where: <index in where> }`: the host answers it first, in the context of the other filters, and
-  substitutes an `in` list.
+- `steps`: for each `top` filter `{ resolve: first, where: <index in where> }`: the host answers it first, in the context of the other filters (at 1.7:
+  those the host moves to `having` included, each applied at the top field's grain), and substitutes an `in` list.
 - The panel itself reads `rows: $.<panel id>`, the entry the host fills with the answer. A lowered panel applies no further aggregate to its rows.
-- The order of a query that writes no `sort`, and its limit when none is written, are the host's (a date axis in date order, else the first measure
-  descending).
+- The order of a query that writes no `sort`, and its limit when none is written, are the host's. **Below 1.7:** a date axis in date order, else the
+  first measure descending.
+- **Order by kind [since 1.7].** The query gains `"order": "rank" | "none"`, and a query that writes no `sort` is ordered by the host as follows: (1) the
+  first field is a date: that field ascending (every kind); (2) else `order` is `rank`: the first measure descending; (3) else no order is asked (the host's
+  own, stable for one snapshot, never a sort on a masked column). `order` is `none` for the panel kinds `table`, `grid`, `pivot`, `histogram` and `map` and
+  for a `chart` of type `box`, `heatmap` or `histogram`: the rows of those are not a ranking, and with a default limit the order decides which rows are
+  kept. Every other panel with a measure is `rank` (a host kind's panel included). An author who wants an order writes `sort`. The host never reads the
+  panel's kind for this, only the word. A Sutra below 1.7 has no `order` and its plan is byte for byte as before (the host keeps the 1.6 rule for it).
 
 #### 2.14.8 Errors
 

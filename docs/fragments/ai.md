@@ -3,7 +3,7 @@
 
 Conversations, calls, evaluations, answers and their sources as typed fragments, with no product or framework named; every figure arrives as data.
 
-Needs language 1.6, contract 1.4. 5 fragments. Use one as `use: ai/<name>@1` after naming the library in `libraries: [ai@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.4. 5 fragments. Use one as `use: ai/<name>@1` after naming the library in `libraries: [ai@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/ai/examples/answer-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: answer-card-example
 version: 1
 libraries: [ai@1]
@@ -99,7 +99,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ai/examples/call-log.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: call-log-example
 version: 1
 libraries: [ai@1]
@@ -157,7 +157,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ai/examples/citation-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: citation-list-example
 version: 1
 libraries: [ai@1]
@@ -214,7 +214,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/ai/examples/eval-scorecard.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: eval-scorecard-example
 version: 1
 libraries: [ai@1]
@@ -273,7 +273,7 @@ Panel kinds drawn: `thread`.
 Example (`libraries/ai/examples/transcript.sutra.yaml`):
 
 ```yaml
-rachana: 1.6
+rachana: 1.7
 sutra: transcript-example
 version: 1
 libraries: [ai@1]

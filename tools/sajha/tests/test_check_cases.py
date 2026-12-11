@@ -22,9 +22,9 @@ def test_the_source_checks(case):
 
 def test_the_catalogue_shows_the_level_of_a_fragment(tools):
     top = tools["search_fragments"].execute({"query": "problem list incidents severity", "limit": 3})["results"]
-    assert all(x["level"] == "1.6" for x in top)
-    assert tools["get_fragment"].execute({"id": "ops/problem-list@1"})["level"] == "1.6"
-    assert tools["get_fragment"].execute({"id": "core/ranked-bars@1"})["level"] == "1.6"
+    assert all(x["level"] == "1.7" for x in top)
+    assert tools["get_fragment"].execute({"id": "ops/problem-list@1"})["level"] == "1.7"
+    assert tools["get_fragment"].execute({"id": "core/ranked-bars@1"})["level"] == "1.7"
 
 
 PROSE = """rachana: 1.3

@@ -5,6 +5,8 @@
 package com.ash.drishtiplatform.rachana.analytic;
 
 import com.ash.drishtiplatform.rachana.model.Control;
+import com.ash.drishtiplatform.rachana.model.Interact;
+import com.ash.drishtiplatform.rachana.model.Ordered;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import java.util.ArrayList;
@@ -24,7 +26,7 @@ import java.util.Set;
  * { "panel": id, "page": id | null, "entry": id, "rows": "$.id",
  *   "mq": { "mq": 1 | 2, "model", "define"?, "perspective"?, "select": { "fields": [..], "measures": [..] }, "where": [..], "having": [],
  *           "time"?, "sort": [..], "limit"?, "drill"?, "options": { "layer", "explain", "format" } },
- *   "slots": [..], "steps": [..], "classify": [..], "time-rules"? }
+ *   "slots": [..], "steps": [..], "classify": [..], "order"? (1.7: "rank" or "none"), "time-rules"? }
  * </pre>
  * {@code mq} is the model query ({@code mq: 1}; {@code 2} when a perspective is named). The filters written at document, page and panel level are
  * in {@code where}, in the order of authority; those a person or a page supplies at run time are {@code slots} the host fills. A filter on a
@@ -33,6 +35,14 @@ import java.util.Set;
 public final class Lowering {
 
     private Lowering() {}
+
+    /** Kinds, and chart types, whose rows are not a ranking: with no {@code sort} they get no order (SPEC 2.14.7, language 1.7). */
+    private static final Set<String> UNRANKED_KINDS = Ordered.set("table", "grid", "pivot", "histogram", "map");
+    private static final Set<String> UNRANKED_TYPES = Ordered.set("box", "heatmap", "histogram");
+
+    private static boolean atLeast(Sutra s, String level) {
+        return s.level() != null && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), level);
+    }
 
     /** The queries of the Sutra in panel order; empty for a Sutra of Core. */
     public static List<Map<String, Object>> queries(Sutra s) {
@@ -157,6 +167,10 @@ public final class Lowering {
         q.put("slots", slots);
         q.put("steps", steps);
         q.put("classify", classify);
+        if (atLeast(s, Interact.SINCE)) {
+            q.put("order", UNRANKED_KINDS.contains(p.kind().id()) || p.kind().id().equals("chart") && UNRANKED_TYPES.contains(String.valueOf(p.options().get("type")))
+                    ? "none" : "rank");                      // language 1.7, SPEC 2.14.7: the default order by kind
+        }
         if (!rules.isEmpty()) {
             q.put("time-rules", rules);
         }
@@ -212,6 +226,9 @@ public final class Lowering {
             if (!(extras.get(c.id()) instanceof Map<?, ?> x) || x.get("field") == null) {
                 continue;
             }
+            if (x.get("page") instanceof String only && (page == null || !only.equals(page.id()))) {
+                continue;                                   // language 1.7: a control of one page reaches only that page's panels
+            }
             String kind = String.valueOf(x.get("kind"));
             Map<String, Object> slot = new LinkedHashMap<>();
             slot.put("slot", "ctl." + c.id());
@@ -233,22 +250,18 @@ public final class Lowering {
         }
     }
 
-    /** A mark selected on another panel of the page reaches this one ({@code mode} from the page's interactions, default {@code filter}). */
+    /** A mark selected on another panel of the page reaches this one: {@link InteractLinks} says whether it does, and how ({@code filter} or {@code highlight}). */
     private static void selectionSlots(Sutra s, AnalyticPages pages, AnalyticPages.Page page, Panel p, List<Object> slots) {
-        if (Boolean.FALSE.equals(p.options().get("interacts"))) {
-            return;
-        }
         for (Panel o : flatten(s.panels())) {
-            if (o == p || !(o.options().get("wells") instanceof Map<?, ?>) || Boolean.FALSE.equals(o.options().get("interacts"))) {
+            if (o == p || !(o.options().get("wells") instanceof Map<?, ?>)) {
                 continue;
             }
             AnalyticPages.Page op = pages == null ? null : pages.pageOf(o.id());
             if (page != op && (page == null || op == null || !page.id().equals(op.id()))) {
                 continue;
             }
-            String mode = page == null || page.interactions().get(o.id()) == null || page.interactions().get(o.id()).get(p.id()) == null
-                    ? "filter" : page.interactions().get(o.id()).get(p.id());
-            if ("none".equals(mode)) {
+            String mode = InteractLinks.mode(s, page, o, p);
+            if (mode == null) {
                 continue;
             }
             Map<String, Object> slot = new LinkedHashMap<>();

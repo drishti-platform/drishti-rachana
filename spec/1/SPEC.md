@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.6 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.7 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -11,6 +11,7 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | [LEVEL-1.4.md](LEVEL-1.4.md) | sections 2.11 and 2.12 of this text: language level 1.4 and what a generated Sutra may write |
 | [LEVEL-1.5.md](LEVEL-1.5.md) | section 2.13 of this text: language level 1.5, how a live entry is shown and how a grid holds its rows |
 | [LEVEL-1.6.md](LEVEL-1.6.md) | section 2.14 of this text: language level 1.6, the `analytic` profile (a Sutra that reads a semantic model: pages, wells, filters, the lowering to model queries) |
+| [LEVEL-1.7.md](LEVEL-1.7.md) | section 2.15 of this text: language level 1.7, linked brushing (`interact`) and the page clock (a data entry's `as-of`) |
 | [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
@@ -660,6 +661,12 @@ The text of level 1.6 is in [LEVEL-1.6.md](LEVEL-1.6.md), normative as this text
 `pages:`, 2.14.3 panel keys and wells, 2.14.4 filters, 2.14.5 controls and effects, 2.14.7 the lowering of each panel's wells to a model query,
 2.14.8 its errors `RCH-2300` to `2312`). A host without the profile answers `RCH-2060`, naming it; a Sutra below 1.6 that writes one of its names
 is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
+
+### 2.15 Level 1.7: linked brushing and the page clock [since 1.7]
+
+The text of level 1.7 is in [LEVEL-1.7.md](LEVEL-1.7.md), normative as this text: 2.15.1 `interact:` at the top of a Sutra and on a page, 2.15.2 `interact:`
+on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays). A Sutra of level 1.0 to 1.6
+compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the names gives the same view as at 1.6.
 
 ### 4.1 Principles
 
@@ -2142,6 +2149,21 @@ message.
 
 A build for a painter that speaks 1.5 (`Request.forPainter("1.5")`) **cuts** what 1.6 adds and refuses nothing: every addition only shows
 (a paint rate, a flash, a chip, how rows are held), so a painter that does not know it paints the table as contract 1.2 did.
+
+### Contract 1.7
+
+Appended to 1.6 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry `x-since: "1.7"`). It carries
+what language level 1.7 adds (SPEC 2.15). `contract` is `"1.7"` only when a panel has `interact` or `asOf`; otherwise as for 1.6. A document of a Sutra
+below level 1.7 never has either.
+
+| Addition | Where | What |
+|---|---|---|
+| `PanelView.interact` | after `landmark` | `{as, brush?, by?, group?, to?, combine?}`: how the panel joins the page's linked brushing (SPEC 2.15.2); `as` is `filter`, `highlight` or `none`; written only for a panel the page links or the Sutra names |
+| `PanelView.asOf` | after `interact` | `"follow"`, `"fixed"` or a date: the page clock the table the panel reads follows (SPEC 2.15.3); written only when the entry wrote `as-of` |
+| `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
+
+A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on
+today's rows, as before.
 
 ### Differences found (for N3)
 

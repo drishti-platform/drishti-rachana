@@ -9595,7 +9595,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "after", "alt", "area", "at", "body", "category", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "drill-to", "emits", "empty", "end", "filters", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interacts", "key", "kind", "label", "landmark", "limit", "load", "measures", "mode", "model", "on", "on-select", "order", "panels", "parent", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "start", "status", "title", "tones", "tooltip", "waits", "when", "where" ]
+            "enum" : [ "actions", "after", "alt", "area", "at", "body", "category", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "drill-to", "emits", "empty", "end", "filters", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interact", "interacts", "key", "kind", "label", "landmark", "limit", "load", "measures", "mode", "model", "on", "on-select", "order", "panels", "parent", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "start", "status", "title", "tones", "tooltip", "waits", "when", "where" ]
           },
           "required" : [ "label", "rowKey", "rows", "start" ],
           "x-rachana-options" : [ "after", "alt", "at", "category", "children", "dataset", "drill-to", "empty", "end", "filters", "format", "hierarchy", "interacts", "label", "limit", "measures", "mode", "model", "parent", "rowKey", "rows", "source", "start", "status", "tones", "tooltip", "waits", "when", "where" ]
@@ -9863,7 +9863,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "alt", "area", "at", "axis", "body", "category", "children", "code", "collapsible", "columns", "critical", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "form", "format", "from", "height", "hierarchy", "icon", "id", "infer", "interacts", "key", "kind", "label", "landmark", "limit", "load", "model", "on", "on-select", "order", "panels", "participants", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "status", "statuses", "title", "to", "tooltip", "waits", "when", "where" ]
+            "enum" : [ "actions", "alt", "area", "at", "axis", "body", "category", "children", "code", "collapsible", "columns", "critical", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "form", "format", "from", "height", "hierarchy", "icon", "id", "infer", "interact", "interacts", "key", "kind", "label", "landmark", "limit", "load", "model", "on", "on-select", "order", "panels", "participants", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "status", "statuses", "title", "to", "tooltip", "waits", "when", "where" ]
           },
           "required" : [ "at", "from", "label", "rowKey", "rows" ],
           "x-rachana-options" : [ "alt", "at", "axis", "category", "children", "critical", "dataset", "drill-to", "empty", "filters", "format", "from", "hierarchy", "interacts", "label", "limit", "model", "participants", "rowKey", "rows", "source", "status", "statuses", "to", "tooltip", "waits", "when", "where" ]
@@ -10106,7 +10106,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "alt", "area", "at", "author", "body", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interacts", "key", "kind", "labels", "landmark", "limit", "load", "markup", "message", "model", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "role", "rowKey", "rows", "section", "select", "source", "span", "state", "states", "thread", "title", "tooltip", "waits", "when", "where" ]
+            "enum" : [ "actions", "alt", "area", "at", "author", "body", "children", "code", "collapsible", "columns", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interact", "interacts", "key", "kind", "labels", "landmark", "limit", "load", "markup", "message", "model", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "role", "rowKey", "rows", "section", "select", "source", "span", "state", "states", "thread", "title", "tooltip", "waits", "when", "where" ]
           },
           "required" : [ "at", "author", "message", "rowKey", "rows" ],
           "x-rachana-options" : [ "alt", "at", "author", "children", "dataset", "drill-to", "empty", "filters", "format", "hierarchy", "interacts", "labels", "limit", "markup", "message", "model", "role", "rowKey", "rows", "source", "state", "states", "thread", "tooltip", "waits", "when", "where" ]
@@ -10390,7 +10390,7 @@
             }
           },
           "propertyNames" : {
-            "enum" : [ "actions", "alt", "area", "at", "body", "card", "children", "chips", "code", "collapsible", "column", "columns", "counts", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "fmt", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interacts", "key", "kind", "landmark", "lane", "limit", "load", "measure", "model", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "stages", "title", "tooltip", "waits", "when", "where" ]
+            "enum" : [ "actions", "alt", "area", "at", "body", "card", "children", "chips", "code", "collapsible", "column", "columns", "counts", "dataset", "description", "doc", "drill-to", "emits", "empty", "filters", "fmt", "form", "format", "height", "hierarchy", "icon", "id", "infer", "interact", "interacts", "key", "kind", "landmark", "lane", "limit", "load", "measure", "model", "on", "on-select", "order", "panels", "phone", "refresh", "requires", "rowKey", "rows", "section", "select", "source", "span", "stages", "title", "tooltip", "waits", "when", "where" ]
           },
           "required" : [ "card", "column", "rowKey", "rows", "stages" ],
           "x-rachana-options" : [ "alt", "at", "card", "children", "chips", "column", "counts", "dataset", "drill-to", "empty", "filters", "fmt", "format", "hierarchy", "interacts", "lane", "limit", "measure", "model", "rowKey", "rows", "source", "stages", "tooltip", "waits", "when", "where" ]
@@ -11971,6 +11971,53 @@
         "initial" : {
           "description" : "option of form panels"
         },
+        "interact" : {
+          "description" : "How the panel joins the page's linked brushing (language 1.7, SPEC 2.15): none, or { brush, by, group, as, to }",
+          "oneOf" : [ {
+            "const" : "none"
+          }, {
+            "additionalProperties" : false,
+            "properties" : {
+              "as" : {
+                "description" : "What the other panels of the group do with this panel's brush (default: the page's word, else filter)",
+                "enum" : [ "filter", "highlight" ]
+              },
+              "brush" : {
+                "description" : "pick: a mark or a row; x: a range along the x axis",
+                "enum" : [ "pick", "x" ]
+              },
+              "by" : {
+                "description" : "The fields of the panel's rows the brush is by",
+                "oneOf" : [ {
+                  "minLength" : 1,
+                  "type" : "string"
+                }, {
+                  "items" : {
+                    "minLength" : 1,
+                    "type" : "string"
+                  },
+                  "maxItems" : 8,
+                  "minItems" : 1,
+                  "type" : "array"
+                } ]
+              },
+              "group" : {
+                "description" : "The link group (default: the page's one group)",
+                "pattern" : "^[a-z][a-z0-9-]{0,63}$",
+                "type" : "string"
+              },
+              "to" : {
+                "additionalProperties" : {
+                  "enum" : [ "filter", "highlight", "none" ]
+                },
+                "description" : "Per target panel id: what this panel's brush does to that panel: filter, highlight or none",
+                "minProperties" : 1,
+                "type" : "object"
+              }
+            },
+            "type" : "object"
+          } ]
+        },
         "interacts" : {
           "description" : "false: the panel neither takes nor gives a selection (language 1.6, analytic profile)",
           "type" : "boolean"
@@ -13279,7 +13326,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
         }
       },
       "required" : [ "rachana" ]
@@ -13325,7 +13372,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
         }
       },
       "required" : [ "rachana" ]
@@ -13347,7 +13394,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
         }
       },
       "required" : [ "rachana" ]
@@ -13517,6 +13564,15 @@
           "properties" : {
             "as" : {
               "enum" : [ "rows", "record" ],
+              "type" : "string"
+            },
+            "as-of" : {
+              "anyOf" : [ {
+                "enum" : [ "follow", "fixed" ]
+              }, {
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}$"
+              } ],
+              "description" : "The page clock the entry follows (language 1.7, SPEC 2.15): follow (read again at each step of the clock), fixed, or a date it is pinned to",
               "type" : "string"
             },
             "fields" : {
@@ -13694,6 +13750,10 @@
       "description" : "Functions of this Sutra: name: { params, is, doc, returns, examples }",
       "maxProperties" : 200,
       "type" : "object"
+    },
+    "interact" : {
+      "description" : "Linked brushing of the page (language 1.7, SPEC 2.15): filter, highlight or none; absent is none. With filter or highlight every panel joins the one link group unless it says interact: none",
+      "enum" : [ "filter", "highlight", "none" ]
     },
     "keys" : {
       "additionalProperties" : false,
@@ -14310,11 +14370,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.6)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.7)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

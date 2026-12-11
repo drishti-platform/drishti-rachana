@@ -31,10 +31,11 @@ public final class Grammar {
      * The top-level keys a later language level brings, with that level: below it they are not offered and using one is
      * {@code RCH-2008}. {@code data} (SPEC 2.4, decision D10, level 1.1); {@code libraries} (the libraries a Sutra uses, each with its
      * major, {@code libraries: [finance@1]}, DESIGN.md (libraries) 7.1, level 1.2); {@code let}, {@code functions} (X41, S2) and {@code state}
-     * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), {@code page} (2.11.2) and {@code overlays} (2.11.5), level 1.4.
+     * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), {@code page} (2.11.2) and {@code overlays} (2.11.5), level 1.4; {@code interact}
+     * (linked brushing, SPEC 2.15), level 1.7.
      */
     public static final Map<String, String> LEVEL_KEYS = Ordered.map(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, "1.1", "libraries", "1.2",
-            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4");
+            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4", com.ash.drishtiplatform.rachana.model.Interact.KEY, com.ash.drishtiplatform.rachana.model.Interact.SINCE);
 
     /** The panel kinds of the grammar that a profile brings (the rest are Core's). */
     public static final Set<PanelKind> PROFILE_KINDS = Collections.unmodifiableSet(EnumSet.of(PanelKind.LINKS, PanelKind.PROVENANCE));
@@ -46,7 +47,7 @@ public final class Grammar {
     public static final String MAJOR_ONLY = LEVEL;
 
     /** The language levels this runtime implements, oldest first. */
-    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6");
+    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE);
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a

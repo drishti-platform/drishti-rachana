@@ -4,7 +4,7 @@ library: liquidity
 version: 1.0.0
 summary: Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data.
 fragments: 7
-language: "1.6"
+language: "1.7"
 licence: proprietary (see LICENSE)
 ---
 
