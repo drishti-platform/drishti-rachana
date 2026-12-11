@@ -35,6 +35,20 @@ DATA = {"table", "url", "rows", "record", "format", "path", "key", "fields", "as
 SOURCES = {"table", "url", "rows", "record"}
 COLUMN = {"label", "bind", "fmt", "tone", "link", "total", "emphasis"}
 
+def newest_level():
+    """The newest language level, from the language's own file (spec/1/rachana.lang.json, key `language`: Core's Grammar.DEFAULT_LEVEL); no literal here."""
+    return json.loads((SPEC / "rachana.lang.json").read_text())["language"]
+
+def level_tuple(level):
+    return tuple(int(n) for n in str(level).split("."))
+
+def declared_level(value, newest):
+    """A declared level is a dotted number from 1 up to the newest level the language has."""
+    try:
+        return (1,) <= level_tuple(value) <= level_tuple(newest)
+    except ValueError:
+        return False
+
 def functions():
     doc = yaml.safe_load((SPEC / "functions.yaml").read_text())
     return {f["name"] for f in doc["core"]}          # deprecated spellings are not for new Sutras
@@ -72,14 +86,15 @@ def check_looks(where, entry, fmts, bad):
     for k in ("tone", "deltaTone"):
         if k in entry and entry[k] not in TONES: bad(f"{where}: tone {entry[k]} is not a Core tone")
 
-def check_sutra(path, fns, errs, fmts=frozenset()):
+def check_sutra(path, fns, errs, fmts=frozenset(), newest=None):
+    newest = newest or newest_level()
     def bad(msg): errs.append(f"{path.name}: {msg}")
     try:
         doc = yaml.load(path.read_text(), Strict)
     except yaml.YAMLError as e:
         return bad(f"YAML: {e}")
     for k in set(doc) - TOP: bad(f"unknown top-level key {k}")
-    if str(doc.get("rachana")) not in ("1", "1.1", "1.2"): bad("rachana must be a declared level: 1, 1.1 or 1.2")
+    if not declared_level(doc.get("rachana"), newest): bad(f"rachana must be a declared level: 1 up to {newest} (spec/1/rachana.lang.json)")
     if not re.fullmatch(r"[a-z][a-z0-9-]{1,63}", str(doc.get("sutra", ""))): bad("bad sutra name")
     texts = [doc.get("title", {}).get("id", "")]
     for name, src in (doc.get("data") or {}).items():
