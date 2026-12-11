@@ -54,7 +54,7 @@ drill-target, layout, interactions, phone, tablet, panels }`:
 | `tooltip` | `true`: the page is a tooltip, left out of the tabs and shown over a panel's marks (`tooltip: <page id>` on a panel) |
 | `drill-target` | the fields a drill-through carries into this page (empty: the page is no target) |
 | `layout` | `grid`, `board` or `statement`, or a mapping; `{ grid: placed }` makes `at:` valid on the page's panels |
-| `interactions` | `{ source panel: { target panel: filter \| highlight \| none } }`; the default is `filter` |
+| `interactions` | `{ source panel: { target panel: filter \| highlight \| none } }`; the default is `filter`; at level 1.7 and above it is `RCH-2311`: write `interact` on the source panel (LEVEL-1.7.md 2.15.5) |
 | `phone`, `tablet` | `{ order, hide, span, wide }` (and `default`, `summary` for the phone) |
 | `panels` | the page's panels. Their ids are unique **across the Sutra** |
 
@@ -69,7 +69,7 @@ Every page's panels are panels of the Sutra: a reference such as `drill-to` or `
 | `sort`, `limit` | **with `wells`**: the query's order (`field`, `{ by, desc }` or a list) and the most rows asked (1 to 100000) |
 | `hierarchy` | a hierarchy of the model: the panel drills down along it |
 | `drill-to` | `{ page, field? }`: a click opens that page, carrying the field |
-| `interacts` | `false`: the panel neither takes nor gives a selection |
+| `interacts` | `false`: the panel neither takes nor gives a selection; at level 1.7 and above it is `RCH-2312`: write `interact: none` (LEVEL-1.7.md 2.15.5) |
 | `tooltip` | the id of a tooltip page |
 | `format` | the display settings of the panel's visual (a mapping; its family's schema is `spec/1/analytic-format/`) |
 | `at` | `{ x: 0-11, y, w: 1-12, h }` on the 12-column grid; `x + w` at most 12; valid on a page whose layout is `{ grid: placed }` (`RCH-2305`) |

@@ -186,7 +186,7 @@ public final class RachanaSchema {
         out.put("page", Level14Schema.page());                        // level 1.4 (SPEC 2.11.2)
         out.put("overlays", Level14Schema.overlays());                // level 1.4 (SPEC 2.11.5)
         out.put("submit", Level14Schema.submit());                    // level 1.4 (SPEC 2.11.22)
-        out.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, Level18Schema.page());   // level 1.8 (SPEC 2.15)
+        out.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, Level17Schema.page());   // level 1.7 (SPEC 2.15)
         out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
                 "additionalProperties", Ordered.map("oneOf", List.of(Map.of("type", "string"), dataEntry(grammar)))));
         // the grammar's own table says which level brings which key
@@ -214,7 +214,7 @@ public final class RachanaSchema {
         d.put("format", Ordered.map("type", "string", "enum", List.of("json", "csv", "ndjson", "arrow")));
         d.put("path", text("Where the rows are inside a wrapped JSON answer"));
         if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
-            d.put("as-of", Level18Schema.asOf());                      // level 1.8 (SPEC 2.15)
+            d.put("as-of", Level17Schema.asOf());                      // level 1.7 (SPEC 2.15)
         }
         return Ordered.map("type", "object", "properties", d, "additionalProperties", false, "description", "One data entry: exactly one of table, url, rows, record",
                 "oneOf", List.of(Map.of("required", List.of("table")), Map.of("required", List.of("url")), Map.of("required", List.of("rows")), Map.of("required", List.of("record"))));
@@ -406,7 +406,7 @@ public final class RachanaSchema {
                     "description", "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }", "items", Level14Schema.action(false)));
         }
         if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
-            common.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, Level18Schema.panel());   // language 1.8 (SPEC 2.15): how the panel joins the page's linked brushing
+            common.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, Level17Schema.panel());   // language 1.7 (SPEC 2.15): how the panel joins the page's linked brushing
         }
         boolean level13 = grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.3");
         if (level13) {                                      // language 1.3: a lazy panel and several selected rows (table, grid and live only: below)

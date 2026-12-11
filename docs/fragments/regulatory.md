@@ -3,7 +3,7 @@
 
 Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data.
 
-Needs language 1.8, contract 1.0. 8 fragments. Use one as `use: regulatory/<name>@1` after naming the library in `libraries: [regulatory@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.0. 8 fragments. Use one as `use: regulatory/<name>@1` after naming the library in `libraries: [regulatory@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/regulatory/examples/capital-overview-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: capital-overview-page
 version: 1
 libraries: [core@1, regulatory@1]
@@ -170,7 +170,7 @@ Panel kinds drawn: `metric`, `table`.
 Example (`libraries/regulatory/examples/capital-ratio-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: capital-ratio-tiles-example
 version: 1
 libraries: [regulatory@1]
@@ -228,7 +228,7 @@ Panel kinds drawn: `status`, `table`, `waterfall`.
 Example (`libraries/regulatory/examples/capital-requirement-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: capital-requirement-waterfall-example
 version: 1
 libraries: [regulatory@1]
@@ -296,7 +296,7 @@ Panel kinds drawn: `status`, `table`.
 Example (`libraries/regulatory/examples/large-exposure-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: large-exposure-table-example
 version: 1
 libraries: [regulatory@1]
@@ -366,7 +366,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/regulatory/examples/limit-breach-list.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: limit-breach-list-example
 version: 1
 libraries: [regulatory@1]
@@ -425,7 +425,7 @@ Panel kinds drawn: `pivot`, `status`.
 Example (`libraries/regulatory/examples/limit-usage-heatmap.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: limit-usage-heatmap-example
 version: 1
 libraries: [regulatory@1]
@@ -491,7 +491,7 @@ Panel kinds drawn: `hbar`, `table`.
 Example (`libraries/regulatory/examples/rwa-breakdown-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: rwa-breakdown-table-example
 version: 1
 libraries: [regulatory@1]
@@ -552,7 +552,7 @@ Panel kinds drawn: `status`, `waterfall`.
 Example (`libraries/regulatory/examples/rwa-movement-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: rwa-movement-waterfall-example
 version: 1
 libraries: [regulatory@1]

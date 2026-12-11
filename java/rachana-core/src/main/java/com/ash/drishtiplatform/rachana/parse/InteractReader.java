@@ -4,7 +4,6 @@
  */
 package com.ash.drishtiplatform.rachana.parse;
 
-import com.ash.drishtiplatform.rachana.model.Column;
 import com.ash.drishtiplatform.rachana.model.DataEntry;
 import com.ash.drishtiplatform.rachana.model.Interact;
 import com.ash.drishtiplatform.rachana.model.Panel;
@@ -18,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the keys of linked brushing and the page clock (language level 1.8, SPEC 2.15): {@code interact} at the top of a Sutra, on a page of the
+ * Reads the keys of linked brushing and the page clock (language level 1.7, SPEC 2.15): {@code interact} at the top of a Sutra, on a page of the
  * analytic profile and on a panel, and a data entry's {@code as-of}. Words only: {@code RCH-2011} an unknown key, {@code RCH-2012} a value that is
  * not one of the words, {@code RCH-2029} a {@code by} that names a field the panel's rows lack. The level check ({@code RCH-2008}) is the caller's.
  */
@@ -30,7 +29,6 @@ final class InteractReader {
     }
 
     private static final Pattern ROWS = Pattern.compile("\\$\\.([A-Za-z_][A-Za-z0-9_]*)");
-    private static final Pattern FIELD = Pattern.compile("@\\.([A-Za-z_][A-Za-z0-9_]*)");
 
     private InteractReader() {}
 
@@ -94,6 +92,14 @@ final class InteractReader {
                         ok = false;
                     }
                 }
+                case "to" -> {
+                    Map<String, String> to = to(v, id, out);
+                    if (to == null) {
+                        ok = false;
+                    } else {
+                        m.put(k, to);
+                    }
+                }
                 default -> {
                     List<String> by = by(v);
                     if (by == null || by.isEmpty() || by.size() > Interact.MAX_BY) {
@@ -112,6 +118,26 @@ final class InteractReader {
             }
         }
         return ok ? m : null;
+    }
+
+    /** The per-pair form: a mapping of target panel id to one of {@link Interact#MODES}; null (a problem raised) when anything is wrong. */
+    private static Map<String, String> to(PNode v, String id, Problems out) {
+        if (!v.isMap() || v.map().isEmpty()) {
+            out.add("RCH-2012", "to of panel '" + id + "' is a mapping of target panel ids to " + String.join(", ", Interact.MODES), v);
+            return null;
+        }
+        Map<String, String> to = new LinkedHashMap<>();
+        boolean ok = true;
+        for (Map.Entry<String, PNode> t : v.map().entrySet()) {
+            if (t.getValue().isScalar() && t.getValue().value() instanceof String w && Interact.MODES.contains(w)) {
+                to.put(t.getKey(), w);
+            } else {
+                out.add("RCH-2012", "to of panel '" + id + "' says for '" + t.getKey() + "' one of " + String.join(", ", Interact.MODES)
+                        + ", not '" + t.getValue().text() + "'", t.getValue());
+                ok = false;
+            }
+        }
+        return ok ? to : null;
     }
 
     private static List<String> by(PNode v) {
@@ -146,9 +172,10 @@ final class InteractReader {
 
     /**
      * The fields a panel's rows have, when the Sutra says: the declared {@code fields} of the entry the rows come from, else the keys of its written
-     * rows, else the fields the panel's own columns read ({@code @.field}); null when it does not say (rows of a host table, an expression).
+     * rows, else, for a panel with {@code wells}, the names in its field wells; null when it does not say (rows of a host table, an expression). The
+     * panel's own {@code columns} say what it shows, not what its rows have, so they are not read.
      */
-    static Set<String> fields(String rows, List<DataEntry> entries, List<Column> columns) {
+    static Set<String> fields(String rows, List<DataEntry> entries, PNode wells) {
         DataEntry e = entryOf(rows, entries);
         if (e != null && !e.fields().isEmpty()) {
             return new LinkedHashSet<>(e.fields().keySet());
@@ -162,16 +189,22 @@ final class InteractReader {
             }
             return out;
         }
-        if (e == null && !columns.isEmpty()) {
+        if (e == null && rows == null && wells != null && wells.isMap()) {
             Set<String> out = new LinkedHashSet<>();
-            for (Column c : columns) {
-                Matcher f = c.bind() == null ? null : FIELD.matcher(c.bind().trim());
-                if (f == null || !f.matches()) {
-                    return null;
+            for (Map.Entry<String, PNode> w : wells.map().entrySet()) {
+                if (com.ash.drishtiplatform.rachana.analytic.Analytic.FIELD_WELLS.contains(w.getKey()) && w.getValue().isList()) {
+                    for (PNode x : w.getValue().list()) {
+                        if (x.isScalar() && x.text() != null) {
+                            out.add(x.text());
+                        } else {
+                            return null;                 // a field parameter: the field is the viewer's choice, not known here
+                        }
+                    }
+                } else if (w.getValue().isScalar() && w.getValue().text() != null && com.ash.drishtiplatform.rachana.analytic.Analytic.FIELD_WELLS.contains(w.getKey())) {
+                    out.add(w.getValue().text());
                 }
-                out.add(f.group(1));
             }
-            return out;
+            return out.isEmpty() ? null : out;
         }
         return null;
     }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * The words of linked brushing and the page clock (language level 1.8, SPEC 2.15): the key {@code interact} at the top of a Sutra (or of a page of
+ * The words of linked brushing and the page clock (language level 1.7, SPEC 2.15): the key {@code interact} at the top of a Sutra (or of a page of
  * the analytic profile) and on a panel, and the data entry's {@code as-of}. Names and closed lists only; the reading is in the parser, the
  * writing in the binder.
  */
@@ -20,7 +20,7 @@ public final class Interact {
     public static final String KEY = "interact";
 
     /** The language level that brings the key and the entry's {@code as-of}. */
-    public static final String SINCE = "1.8";
+    public static final String SINCE = "1.7";
 
     /** What a page does with a brush on a panel: the others are filtered, or only highlighted; {@code none}: no linking (the default of an absent key). */
     public static final List<String> MODES = List.of("filter", "highlight", "none");
@@ -28,8 +28,11 @@ public final class Interact {
     /** What a panel publishes: {@code pick} (a mark or a row) or {@code x} (a range along the x axis). */
     public static final List<String> BRUSHES = List.of("pick", "x");
 
-    /** The keys of a panel's mapping. */
-    public static final List<String> PANEL_KEYS = List.of("brush", "by", "group", "as");
+    /** The keys of a panel's mapping: {@code to} is the per-pair form (target panel id to {@code filter}, {@code highlight} or {@code none}). */
+    public static final List<String> PANEL_KEYS = List.of("brush", "by", "group", "as", "to");
+
+    /** The value of {@code combine} the compiler writes in a resolved mapping when the Sutra says {@code selection: single}: one brush at a time. */
+    public static final String SINGLE = "single";
 
     /** The words of a panel's {@code as}: what the others do with this panel's brush ({@code filter} or {@code highlight}). */
     public static final List<String> AS = List.of("filter", "highlight");
@@ -48,6 +51,9 @@ public final class Interact {
 
     /** The panel option the parser leaves the clock of the panel's table under; the view's {@code asOf}. */
     public static final String CLOCK = "$asof";
+
+    /** The panel option under which the parser keeps the panel's base entry (the view's {@code entry}, contract 1.7). */
+    public static final String ENTRY = "$entry";
 
     /** Kinds that never join linked brushing by default: they hold or describe other panels, or show no data of their own. */
     public static final java.util.Set<PanelKind> NOT_LINKED = java.util.EnumSet.of(PanelKind.GROUP, PanelKind.PROSE, PanelKind.IMAGE, PanelKind.ALERT,

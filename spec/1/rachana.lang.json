@@ -3433,7 +3433,7 @@
     }, {
       "name" : "interact",
       "profile" : "core",
-      "since" : "1.8"
+      "since" : "1.7"
     }, {
       "name" : "key",
       "profile" : "core",
@@ -3630,7 +3630,7 @@
     }, {
       "name" : "interact",
       "profile" : "core",
-      "since" : "1.8"
+      "since" : "1.7"
     }, {
       "name" : "keys",
       "profile" : "core",
@@ -3705,7 +3705,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.8",
+  "language" : "1.7",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -4630,7 +4630,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.8",
+  "reference" : "Drishti Rachana language 1.7",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

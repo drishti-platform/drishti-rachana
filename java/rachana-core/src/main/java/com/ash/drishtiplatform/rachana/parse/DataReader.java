@@ -183,8 +183,8 @@ final class DataReader {
     }
 
     /**
-     * The page clock an entry follows (language level 1.8, SPEC 2.15): {@code follow} (read again at each step of the page's clock), {@code fixed} (stays
-     * where it is written), or a date {@code YYYY-MM-DD} (pinned to it). Below 1.8 it is {@code RCH-2008}; any other word {@code RCH-2012}; null when
+     * The page clock an entry follows (language level 1.7, SPEC 2.15): {@code follow} (read again at each step of the page's clock), {@code fixed} (stays
+     * where it is written), or a date {@code YYYY-MM-DD} (pinned to it). Below 1.7 it is {@code RCH-2008}; any other word {@code RCH-2012}; null when
      * not written or wrong.
      */
     private String asOf(PNode n, String name) {

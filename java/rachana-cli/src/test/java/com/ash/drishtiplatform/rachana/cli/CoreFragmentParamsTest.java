@@ -39,7 +39,7 @@ class CoreFragmentParamsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.8
+            rachana: 1.7
             sutra: params-test
             version: 1
             libraries: [core@1]

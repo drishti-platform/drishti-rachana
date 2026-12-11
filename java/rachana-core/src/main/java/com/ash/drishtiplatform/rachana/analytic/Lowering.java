@@ -233,22 +233,18 @@ public final class Lowering {
         }
     }
 
-    /** A mark selected on another panel of the page reaches this one ({@code mode} from the page's interactions, default {@code filter}). */
+    /** A mark selected on another panel of the page reaches this one: {@link InteractLinks} says whether it does, and how ({@code filter} or {@code highlight}). */
     private static void selectionSlots(Sutra s, AnalyticPages pages, AnalyticPages.Page page, Panel p, List<Object> slots) {
-        if (Boolean.FALSE.equals(p.options().get("interacts"))) {
-            return;
-        }
         for (Panel o : flatten(s.panels())) {
-            if (o == p || !(o.options().get("wells") instanceof Map<?, ?>) || Boolean.FALSE.equals(o.options().get("interacts"))) {
+            if (o == p || !(o.options().get("wells") instanceof Map<?, ?>)) {
                 continue;
             }
             AnalyticPages.Page op = pages == null ? null : pages.pageOf(o.id());
             if (page != op && (page == null || op == null || !page.id().equals(op.id()))) {
                 continue;
             }
-            String mode = page == null || page.interactions().get(o.id()) == null || page.interactions().get(o.id()).get(p.id()) == null
-                    ? "filter" : page.interactions().get(o.id()).get(p.id());
-            if ("none".equals(mode)) {
+            String mode = InteractLinks.mode(s, page, o, p);
+            if (mode == null) {
                 continue;
             }
             Map<String, Object> slot = new LinkedHashMap<>();

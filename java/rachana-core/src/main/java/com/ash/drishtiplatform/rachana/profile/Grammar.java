@@ -32,7 +32,7 @@ public final class Grammar {
      * {@code RCH-2008}. {@code data} (SPEC 2.4, decision D10, level 1.1); {@code libraries} (the libraries a Sutra uses, each with its
      * major, {@code libraries: [finance@1]}, DESIGN.md (libraries) 7.1, level 1.2); {@code let}, {@code functions} (X41, S2) and {@code state}
      * (S1), level 1.2; {@code args} (the page's arguments, SPEC 2.11.1), {@code page} (2.11.2) and {@code overlays} (2.11.5), level 1.4; {@code interact}
-     * (linked brushing, SPEC 2.15), level 1.8.
+     * (linked brushing, SPEC 2.15), level 1.7.
      */
     public static final Map<String, String> LEVEL_KEYS = Ordered.map(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, "1.1", "libraries", "1.2",
             "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4", com.ash.drishtiplatform.rachana.model.Interact.KEY, com.ash.drishtiplatform.rachana.model.Interact.SINCE);

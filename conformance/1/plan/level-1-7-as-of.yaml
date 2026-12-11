@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
-suite: plan/level-1-8-as-of
-since: "1.8"
+suite: plan/level-1-7-as-of
+since: "1.7"
 profile: core
 verified: false
-description: "The page clock of an entry (SPEC 2.15): the plan of a table entry with as-of carries it as asOf for the host; an entry without it has none."
+description: "The page clock of an entry (SPEC 2.15): the plan of a table entry with as-of carries it as asOf for the host; an entry without it says nothing, which means it follows the page clock."
 given:
   today: "2026-01-15"
   schemas:
@@ -19,7 +19,7 @@ cases:
     kind: plan
     source: "SPEC 2.15"
     sutra: |
-      rachana: 1.8
+      rachana: 1.7
       sutra: plan-clock
       version: 1
       data:
@@ -34,7 +34,7 @@ cases:
     kind: plan
     source: "SPEC 2.15"
     sutra: |
-      rachana: 1.8
+      rachana: 1.7
       sutra: plan-clock
       version: 1
       data:
@@ -45,11 +45,11 @@ cases:
       at:
         /tables/0/asOf: "2026-12-01"
 
-  - id: an-entry-without-it-has-none
+  - id: an-entry-without-it-writes-nothing
     kind: plan
     source: "SPEC 2.15"
     sutra: |
-      rachana: 1.8
+      rachana: 1.7
       sutra: plan-clock
       version: 1
       data:

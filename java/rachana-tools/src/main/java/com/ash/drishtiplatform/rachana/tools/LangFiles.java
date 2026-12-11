@@ -156,7 +156,7 @@ public final class LangFiles {
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.drishtiplatform.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
             "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4",
-            "panel.row-model", "1.5", "panel.interact", "1.8", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
+            "panel.row-model", "1.5", "panel.interact", "1.7", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {

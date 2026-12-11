@@ -4,7 +4,7 @@ library: genomics
 version: 1.0.0
 summary: Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data.
 fragments: 35
-language: "1.8"
+language: "1.7"
 licence: proprietary (see LICENSE)
 ---
 

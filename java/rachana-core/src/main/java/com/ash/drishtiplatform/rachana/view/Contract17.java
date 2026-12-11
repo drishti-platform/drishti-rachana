@@ -8,21 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC "Contract 1.6", language level 1.5): a grid's {@code rowModel}. The stamp is 1.6 only when a
- * document uses it; a painter of contract 1.6 gets the view with it cut, never refused (the grid then holds its rows as the painter's default
- * does). Looks inside tabs, groups and overlays. Stateless.
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}. The stamp is 1.7 only when a
+ * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {
 
     private Contract17() {}
 
-    /** Whether a panel of {@code panels}, or a panel nested in one, carries {@code interact} or {@code asOf}. */
+    /** Whether a panel of {@code panels}, or a panel nested in one, carries {@code interact}, {@code asOf} or {@code entry}. */
     public static boolean uses(List<ViewModel.PanelView> panels) {
         for (ViewModel.PanelView p : panels == null ? List.<ViewModel.PanelView>of() : panels) {
             if (p == null) {
                 continue;
             }
-            if (p.interact() != null || p.asOf() != null) {
+            if (p.interact() != null || p.asOf() != null || p.entry() != null) {
                 return true;
             }
             if (p.data() instanceof PanelData.Tabs t && t.tabs() != null && t.tabs().stream().anyMatch(x -> x != null && uses(x.panels()))) {
@@ -35,12 +34,12 @@ public final class Contract17 {
         return false;
     }
 
-    /** Whether an overlay of {@code overlays} holds a panel that carries {@code interact} or {@code asOf}. */
+    /** Whether an overlay of {@code overlays} holds a panel that carries {@code interact}, {@code asOf} or {@code entry}. */
     public static boolean usesOverlays(List<ViewModel.OverlayView> overlays) {
         return overlays != null && overlays.stream().anyMatch(o -> o != null && uses(o.panels()));
     }
 
-    /** The panels as a painter of contract 1.6 gets them: no {@code interact} and no {@code asOf}, at any depth. */
+    /** The panels as a painter of contract 1.6 gets them: no {@code interact}, no {@code asOf} and no {@code entry}, at any depth. */
     public static List<ViewModel.PanelView> forPainter16(List<ViewModel.PanelView> panels) {
         if (panels == null || !uses(panels)) {
             return panels;
@@ -66,7 +65,7 @@ public final class Contract17 {
 
     private static ViewModel.PanelView cut(ViewModel.PanelView p) {
         PanelData d = p.data();
-        p = p.withInteract(null).withAsOf(null);
+        p = p.withInteract(null).withAsOf(null).withEntry(null);
         if (d instanceof PanelData.Tabs t && t.tabs() != null) {
             List<PanelData.Tab> tabs = new ArrayList<>();
             for (PanelData.Tab tab : t.tabs()) {

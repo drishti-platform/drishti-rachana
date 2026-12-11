@@ -4,7 +4,7 @@ library: regulatory
 version: 1.0.0
 summary: Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data.
 fragments: 8
-language: "1.8"
+language: "1.7"
 licence: proprietary (see LICENSE)
 ---
 

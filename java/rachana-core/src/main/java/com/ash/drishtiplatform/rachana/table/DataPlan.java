@@ -159,7 +159,7 @@ public final class DataPlan {
             t.put("name", e.table());
             t.put("readers", readers.stream().map(Panel::id).toList());
             t.put("live", e.live());
-            if (e.asOf() != null) {                                  // level 1.8 (SPEC 2.15): the page clock the entry follows, for the host
+            if (e.asOf() != null) {                                  // level 1.7 (SPEC 2.15): the page clock the entry follows, for the host
                 t.put("asOf", e.asOf());
             }
             if (e.liveOptions() != null) {                           // level 1.5 (SPEC 2.13.1): what the host reads of how the entry is shown

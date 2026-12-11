@@ -37,11 +37,20 @@ class Contract17Test {
 
     @Test
     void aPainterOf16GetsThePanelWithoutThem() {
-        ViewModel.PanelView cut = Contract17.forPainter16(List.of(panel("a", Map.of("as", "filter"), "2026-12-01"))).get(0);
+        ViewModel.PanelView cut = Contract17.forPainter16(List.of(panel("a", Map.of("as", "filter"), "2026-12-01").withEntry("trades"))).get(0);
         assertThat(cut.interact()).isNull();
         assertThat(cut.asOf()).isNull();
+        assertThat(cut.entry()).isNull();
         List<ViewModel.PanelView> same = List.of(panel("b", null, null));
         assertThat(Contract17.forPainter16(same)).isSameAs(same);
+    }
+
+    @Test
+    void theBaseEntryIsWrittenAndCutWithTheOthers() {
+        ViewModel.PanelView p = panel("a", Map.of("as", "filter"), null).withEntry("trades");
+        assertThat(p.entry()).isEqualTo("trades");
+        assertThat(Contract17.uses(List.of(p))).isTrue();
+        assertThat(Contract17.forPainter16(List.of(p)).get(0).entry()).isNull();
     }
 
     @Test

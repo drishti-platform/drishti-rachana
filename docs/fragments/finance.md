@@ -3,7 +3,7 @@
 
 Trading, P&L, market risk, limits, counterparty and collateral, market data and funds as typed fragments, in generic terms; every figure arrives as data.
 
-Needs language 1.8, contract 1.0. 57 fragments. Use one as `use: finance/<name>@1` after naming the library in `libraries: [finance@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.0. 57 fragments. Use one as `use: finance/<name>@1` after naming the library in `libraries: [finance@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Panel kinds drawn: `metric`, `table`.
 Example (`libraries/finance/examples/addon-breakdown.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: addon-breakdown-example
 version: 1
 libraries: [finance@1]
@@ -152,7 +152,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/finance/examples/agreement-terms.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: agreement-terms-example
 version: 1
 libraries: [finance@1]
@@ -205,7 +205,7 @@ Panel kinds drawn: `hbar`.
 Example (`libraries/finance/examples/allocation-donut.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: allocation-donut-example
 version: 1
 libraries: [finance@1]
@@ -262,7 +262,7 @@ Panel kinds drawn: `line`, `status`.
 Example (`libraries/finance/examples/backtest-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: backtest-chart-example
 version: 1
 libraries: [finance@1]
@@ -318,7 +318,7 @@ Panel kinds drawn: `markdown`, `metric`, `status`.
 Example (`libraries/finance/examples/backtest-traffic-light.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: backtest-traffic-light-example
 version: 1
 libraries: [finance@1]
@@ -376,7 +376,7 @@ Panel kinds drawn: `ladder`.
 Example (`libraries/finance/examples/cashflow-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: cashflow-ladder-example
 version: 1
 libraries: [finance@1]
@@ -435,7 +435,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/collateral-ledger.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: collateral-ledger-example
 version: 1
 libraries: [finance@1]
@@ -495,7 +495,7 @@ Panel kinds drawn: `treemap`.
 Example (`libraries/finance/examples/concentration-treemap.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: concentration-treemap-example
 version: 1
 libraries: [finance@1]
@@ -551,7 +551,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/finance/examples/correlation-matrix.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: correlation-matrix-example
 version: 1
 libraries: [finance@1]
@@ -607,7 +607,7 @@ Panel kinds drawn: `gauge`, `kv`.
 Example (`libraries/finance/examples/counterparty-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: counterparty-card-example
 version: 1
 libraries: [finance@1]
@@ -662,7 +662,7 @@ Panel kinds drawn: `line`.
 Example (`libraries/finance/examples/curve-compare.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: curve-compare-example
 version: 1
 libraries: [finance@1]
@@ -721,7 +721,7 @@ Panel kinds drawn: `line`, `table`.
 Example (`libraries/finance/examples/curve-overview.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: curve-overview-example
 version: 1
 libraries: [finance@1]
@@ -781,7 +781,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/curve-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: curve-table-example
 version: 1
 libraries: [finance@1]
@@ -840,7 +840,7 @@ Panel kinds drawn: `grid`, `status`.
 Example (`libraries/finance/examples/depth-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: depth-ladder-example
 version: 1
 libraries: [finance@1]
@@ -898,7 +898,7 @@ Panel kinds drawn: `area`, `metric`.
 Example (`libraries/finance/examples/exposure-profile.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: exposure-profile-example
 version: 1
 libraries: [finance@1]
@@ -956,7 +956,7 @@ Panel kinds drawn: `metric`, `table`.
 Example (`libraries/finance/examples/fills-summary.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: fills-summary-example
 version: 1
 libraries: [finance@1]
@@ -1012,7 +1012,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/finance/examples/financials-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: financials-table-example
 version: 1
 libraries: [finance@1]
@@ -1068,7 +1068,7 @@ Panel kinds drawn: `ladder`.
 Example (`libraries/finance/examples/fixing-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: fixing-ladder-example
 version: 1
 libraries: [finance@1]
@@ -1126,7 +1126,7 @@ Panel kinds drawn: `line`, `table`.
 Example (`libraries/finance/examples/fx-scenario-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: fx-scenario-chart-example
 version: 1
 libraries: [finance@1]
@@ -1187,7 +1187,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/greeks-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: greeks-ladder-example
 version: 1
 libraries: [finance@1]
@@ -1249,7 +1249,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/holdings-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: holdings-table-example
 version: 1
 libraries: [finance@1]
@@ -1306,7 +1306,7 @@ Panel kinds drawn: `kv`, `table`.
 Example (`libraries/finance/examples/instrument-header.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: instrument-header-example
 version: 1
 libraries: [finance@1]
@@ -1363,7 +1363,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/leg-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: leg-table-example
 version: 1
 libraries: [finance@1]
@@ -1419,7 +1419,7 @@ Panel kinds drawn: `timeline`.
 Example (`libraries/finance/examples/lifecycle-events.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: lifecycle-events-example
 version: 1
 libraries: [finance@1]
@@ -1473,7 +1473,7 @@ Panel kinds drawn: `bullet`, `status`.
 Example (`libraries/finance/examples/limit-band.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: limit-band-example
 version: 1
 libraries: [finance@1]
@@ -1531,7 +1531,7 @@ Panel kinds drawn: `gauge`, `line`, `status`.
 Example (`libraries/finance/examples/limit-gauge.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: limit-gauge-example
 version: 1
 libraries: [finance@1]
@@ -1586,7 +1586,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/limit-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: limit-table-example
 version: 1
 libraries: [finance@1]
@@ -1642,7 +1642,7 @@ Panel kinds drawn: `live`.
 Example (`libraries/finance/examples/live-blotter.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: live-blotter-example
 version: 1
 libraries: [finance@1]
@@ -1697,7 +1697,7 @@ Panel kinds drawn: `ladder`, `metric`.
 Example (`libraries/finance/examples/margin-call-ladder.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: margin-call-ladder-example
 version: 1
 libraries: [finance@1]
@@ -1756,7 +1756,7 @@ Panel kinds drawn: `tree`.
 Example (`libraries/finance/examples/netting-set-tree.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: netting-set-tree-example
 version: 1
 libraries: [finance@1]
@@ -1816,7 +1816,7 @@ Panel kinds drawn: `hbar`, `metric`.
 Example (`libraries/finance/examples/netting-summary.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: netting-summary-example
 version: 1
 libraries: [finance@1]
@@ -1873,7 +1873,7 @@ Panel kinds drawn: `form`.
 Example (`libraries/finance/examples/order-ticket.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: order-ticket-example
 version: 1
 libraries: [finance@1]
@@ -1929,7 +1929,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/payment-schedule.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: payment-schedule-example
 version: 1
 libraries: [finance@1]
@@ -1985,7 +1985,7 @@ Panel kinds drawn: `line`, `metric`.
 Example (`libraries/finance/examples/performance-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: performance-chart-example
 version: 1
 libraries: [finance@1]
@@ -2042,7 +2042,7 @@ Panel kinds drawn: `hbar`.
 Example (`libraries/finance/examples/pnl-attribution-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pnl-attribution-bars-example
 version: 1
 libraries: [finance@1]
@@ -2099,7 +2099,7 @@ Panel kinds drawn: `line`, `metric`.
 Example (`libraries/finance/examples/pnl-history.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pnl-history-example
 version: 1
 libraries: [finance@1]
@@ -2153,7 +2153,7 @@ Panel kinds drawn: `metric`.
 Example (`libraries/finance/examples/pnl-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pnl-tiles-example
 version: 1
 libraries: [finance@1]
@@ -2206,7 +2206,7 @@ Panel kinds drawn: `waterfall`.
 Example (`libraries/finance/examples/pnl-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pnl-waterfall-example
 version: 1
 libraries: [finance@1]
@@ -2267,7 +2267,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/position-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: position-table-example
 version: 1
 libraries: [finance@1]
@@ -2328,7 +2328,7 @@ Panel kinds drawn: `candlestick`.
 Example (`libraries/finance/examples/price-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: price-bars-example
 version: 1
 libraries: [finance@1]
@@ -2384,7 +2384,7 @@ Panel kinds drawn: `line`, `metric`.
 Example (`libraries/finance/examples/price-history.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: price-history-example
 version: 1
 libraries: [finance@1]
@@ -2443,7 +2443,7 @@ Panel kinds drawn: `gauge`, `metric`, `status`.
 Example (`libraries/finance/examples/quote-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: quote-card-example
 version: 1
 libraries: [finance@1]
@@ -2496,7 +2496,7 @@ Panel kinds drawn: `tree`.
 Example (`libraries/finance/examples/risk-hierarchy-tree.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: risk-hierarchy-tree-example
 version: 1
 libraries: [finance@1]
@@ -2554,7 +2554,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/finance/examples/scenario-matrix.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: scenario-matrix-example
 version: 1
 libraries: [finance@1]
@@ -2612,7 +2612,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/finance/examples/sensitivity-heatmap.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sensitivity-heatmap-example
 version: 1
 libraries: [finance@1]
@@ -2668,7 +2668,7 @@ Panel kinds drawn: `metric`.
 Example (`libraries/finance/examples/settlement-figures.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: settlement-figures-example
 version: 1
 libraries: [finance@1]
@@ -2726,7 +2726,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/stress-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: stress-table-example
 version: 1
 libraries: [finance@1]
@@ -2787,7 +2787,7 @@ Panel kinds drawn: `line`.
 Example (`libraries/finance/examples/term-structure.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: term-structure-example
 version: 1
 libraries: [finance@1]
@@ -2851,7 +2851,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/trade-blotter.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: trade-blotter-example
 version: 1
 libraries: [finance@1]
@@ -2909,7 +2909,7 @@ Panel kinds drawn: `kv`, `status`.
 Example (`libraries/finance/examples/trade-ticket.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: trade-ticket-example
 version: 1
 libraries: [finance@1]
@@ -2964,7 +2964,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/valuation-adjustments.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: valuation-adjustments-example
 version: 1
 libraries: [finance@1]
@@ -3025,7 +3025,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/finance/examples/var-contributors.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: var-contributors-example
 version: 1
 libraries: [finance@1]
@@ -3082,7 +3082,7 @@ Panel kinds drawn: `histogram`.
 Example (`libraries/finance/examples/var-histogram.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: var-histogram-example
 version: 1
 libraries: [finance@1]
@@ -3139,7 +3139,7 @@ Panel kinds drawn: `line`, `metric`, `table`.
 Example (`libraries/finance/examples/var-path.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: var-path-example
 version: 1
 libraries: [finance@1]
@@ -3196,7 +3196,7 @@ Panel kinds drawn: `gauge`, `metric`.
 Example (`libraries/finance/examples/var-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: var-tiles-example
 version: 1
 libraries: [finance@1]
@@ -3248,7 +3248,7 @@ Panel kinds drawn: `surface`.
 Example (`libraries/finance/examples/vol-surface.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: vol-surface-example
 version: 1
 libraries: [finance@1]
@@ -3307,7 +3307,7 @@ Panel kinds drawn: `form`, `metric`, `table`.
 Example (`libraries/finance/examples/what-if-shocks.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: what-if-shocks-example
 version: 1
 libraries: [finance@1]

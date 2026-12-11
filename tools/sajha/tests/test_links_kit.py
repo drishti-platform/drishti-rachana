@@ -170,7 +170,7 @@ def test_describe_links_has_no_inputs_and_is_in_the_plugin():
 
 # --- check_sutra RGK-135: a model never writes a link, a kind or an address
 def sutra(panel_with):
-    return ("rachana: 1.8\nsutra: links\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'L'\" }\ndata:\n  t: { table: t }\npanels:\n"
+    return ("rachana: 1.7\nsutra: links\nversion: 1\nlibraries: [core@1]\ntitle: { id: \"'L'\" }\ndata:\n  t: { table: t }\npanels:\n"
             f"  - {{ use: core/data-table@1, with: {panel_with} }}\n")
 
 
@@ -211,7 +211,7 @@ def test_the_rule_is_documented_with_its_code():
 
 
 def checked_sutra(tools):
-    return ("rachana: 1.8\nsutra: limits-board\nversion: 1\nlibraries: [finance@1]\ntitle: { id: \"'Limits'\" }\ndata:\n"
+    return ("rachana: 1.7\nsutra: limits-board\nversion: 1\nlibraries: [finance@1]\ntitle: { id: \"'Limits'\" }\ndata:\n"
             "  limit_use: { table: limit_use }\npanels:\n  - use: finance/limit-table@1\n    with: { rows: { from: $.limit_use, "
             "columns: { name: LIMIT_NAME, limit: LIMIT_USD, used: USED_USD } } }\n")
 

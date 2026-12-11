@@ -3,7 +3,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
-  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact and asOf (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
+  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact, asOf and entry (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
   "x-contract": "1.7",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
@@ -2060,12 +2060,17 @@
         },
         "interact": {
           "type": "object",
-          "description": "how the panel joins the page's linked brushing ({as: filter|highlight|none, brush?: pick|x, by?: [fields], group?}, SPEC 2.15.2): the one resolved mapping of the page's word and the panel's own; left out for a panel the Sutra does not link (contract 1.7)",
+          "description": "how the panel joins the page's linked brushing ({as: filter|highlight|none, brush?: pick|x, by?: [fields], group?, to?: {panel id: filter|highlight|none}, combine?: single}, SPEC 2.15.2): the one resolved mapping of the page's word and the panel's own; left out for a panel the Sutra does not link (contract 1.7)",
           "x-since": "1.7"
         },
         "asOf": {
           "type": "string",
           "description": "the page clock the table the panel reads follows (SPEC 2.15.3): follow, fixed or a date; left out when the entry wrote no as-of (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "entry": {
+          "type": "string",
+          "description": "the name of the data: entry the panel's rows come from (rows: $.<entry>; for a panel with wells, its own lowered entry), SPEC 2.15.4; written only on a panel that carries interact or asOf (contract 1.7)",
           "x-since": "1.7"
         }
       },

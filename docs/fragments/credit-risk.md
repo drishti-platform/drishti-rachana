@@ -3,7 +3,7 @@
 
 Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data.
 
-Needs language 1.8, contract 1.0. 10 fragments. Use one as `use: credit-risk/<name>@1` after naming the library in `libraries: [credit-risk@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.0. 10 fragments. Use one as `use: credit-risk/<name>@1` after naming the library in `libraries: [credit-risk@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/credit-risk/examples/counterparty-360-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: counterparty-360-page
 version: 1
 libraries: [core@1, finance@1, credit-risk@1]
@@ -219,7 +219,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/credit-risk/examples/counterparty-exposure-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: counterparty-exposure-table-example
 version: 1
 libraries: [credit-risk@1]
@@ -284,7 +284,7 @@ Panel kinds drawn: `status`, `waterfall`.
 Example (`libraries/credit-risk/examples/ecl-movement-waterfall.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: ecl-movement-waterfall-example
 version: 1
 libraries: [credit-risk@1]
@@ -346,7 +346,7 @@ Panel kinds drawn: `hbar`, `status`.
 Example (`libraries/credit-risk/examples/exposure-breakdown-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: exposure-breakdown-bars-example
 version: 1
 libraries: [credit-risk@1]
@@ -406,7 +406,7 @@ Panel kinds drawn: `metric`, `status`.
 Example (`libraries/credit-risk/examples/impairment-stage-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: impairment-stage-tiles-example
 version: 1
 libraries: [credit-risk@1]
@@ -464,7 +464,7 @@ Panel kinds drawn: `chart`, `status`.
 Example (`libraries/credit-risk/examples/npl-trend-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: npl-trend-chart-example
 version: 1
 libraries: [credit-risk@1]
@@ -530,7 +530,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/credit-risk/examples/pd-lgd-ead-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pd-lgd-ead-table-example
 version: 1
 libraries: [credit-risk@1]
@@ -590,7 +590,7 @@ Panel kinds drawn: `hbar`, `status`.
 Example (`libraries/credit-risk/examples/rating-distribution-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: rating-distribution-bars-example
 version: 1
 libraries: [credit-risk@1]
@@ -655,7 +655,7 @@ Panel kinds drawn: `pivot`, `status`.
 Example (`libraries/credit-risk/examples/rating-migration-matrix.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: rating-migration-matrix-example
 version: 1
 libraries: [credit-risk@1]
@@ -726,7 +726,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/credit-risk/examples/watchlist-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: watchlist-table-example
 version: 1
 libraries: [credit-risk@1]

@@ -41,12 +41,12 @@ public record AnalyticPages(List<Page> pages) {
      * @param tablet the page's tablet tier, or null
      * @param panels the ids of the panels written on the page (a panel brought by a {@code use:} names its id when expanded)
      * @param nodes the page's panel items as written, for the grammar to read (not part of a compile result)
-     * @param interact the page's linked brushing, {@code filter}, {@code highlight} or {@code none} (language level 1.8, SPEC 2.15), or null: the document's
+     * @param interact the page's linked brushing, {@code filter}, {@code highlight} or {@code none} (language level 1.7, SPEC 2.15), or null: the document's
      */
     public record Page(String id, String title, List<Map<String, Object>> filters, Object args, boolean tooltip, List<String> drillTarget, Object layout,
             Map<String, Map<String, String>> interactions, Map<String, Object> phone, Map<String, Object> tablet, List<String> panels, List<PNode> nodes, String interact) {
 
-        /** A page without its own {@code interact} (language level 1.8 adds it). */
+        /** A page without its own {@code interact} (language level 1.7 adds it). */
         public Page(String id, String title, List<Map<String, Object>> filters, Object args, boolean tooltip, List<String> drillTarget, Object layout,
                 Map<String, Map<String, String>> interactions, Map<String, Object> phone, Map<String, Object> tablet, List<String> panels, List<PNode> nodes) {
             this(id, title, filters, args, tooltip, drillTarget, layout, interactions, phone, tablet, panels, nodes, null);
@@ -171,7 +171,7 @@ public record AnalyticPages(List<Page> pages) {
         Map<String, Object> tablet = m.get("tablet") == null ? null : Document.tier(m.get("tablet"), "tablet", List.of("order", "hide", "span", "wide"), report);
         ok &= (m.get("phone") == null || phone != null) && (m.get("tablet") == null || tablet != null);
         String interact = null;
-        if (m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY) != null) {              // language 1.8, SPEC 2.15 (the level is checked by the builder)
+        if (m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY) != null) {              // language 1.7, SPEC 2.15 (the level is checked by the builder)
             PNode word = m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY);
             if (word.text() != null && com.ash.drishtiplatform.rachana.model.Interact.MODES.contains(word.text())) {
                 interact = word.text();

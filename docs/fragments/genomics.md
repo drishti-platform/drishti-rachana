@@ -3,7 +3,7 @@
 
 Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data.
 
-Needs language 1.8, contract 1.0. 35 fragments. Use one as `use: genomics/<name>@1` after naming the library in `libraries: [genomics@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
+Needs language 1.7, contract 1.0. 35 fragments. Use one as `use: genomics/<name>@1` after naming the library in `libraries: [genomics@1]`; the grammar's keys are in [RACHANA_KEYS.md](../RACHANA_KEYS.md), the machine-readable form of this page is [fragment-catalogue.json](../fragment-catalogue.json).
 
 | Fragment | Kind | Category | What it is |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Panel kinds drawn: `histogram`, `metric`.
 Example (`libraries/genomics/examples/allele-frequency-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: allele-frequency-chart-example
 version: 1
 libraries: [genomics@1]
@@ -146,7 +146,7 @@ Panel kinds drawn: `metric`, `scatter`, `table`.
 Example (`libraries/genomics/examples/association-manhattan-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: association-manhattan-chart-example
 version: 1
 libraries: [genomics@1]
@@ -215,7 +215,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/association-study-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: association-study-page
 version: 1
 libraries: [genomics@1, core@1]
@@ -330,7 +330,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/association-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: association-table-example
 version: 1
 libraries: [genomics@1]
@@ -389,7 +389,7 @@ Panel kinds drawn: `histogram`, `metric`.
 Example (`libraries/genomics/examples/call-quality-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: call-quality-chart-example
 version: 1
 libraries: [genomics@1]
@@ -461,7 +461,7 @@ Panel kinds drawn: `markdown`, `metric`, `status`.
 Example (`libraries/genomics/examples/callset-qc-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: callset-qc-tiles-example
 version: 1
 libraries: [genomics@1]
@@ -522,7 +522,7 @@ Panel kinds drawn: `markdown`, `pivot`, `status`.
 Example (`libraries/genomics/examples/carrier-outcome-matrix.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: carrier-outcome-matrix-example
 version: 1
 libraries: [genomics@1]
@@ -584,7 +584,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/cohort-compare-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: cohort-compare-page
 version: 1
 libraries: [genomics@1]
@@ -689,7 +689,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/cohort-compare-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: cohort-compare-table-example
 version: 1
 libraries: [genomics@1]
@@ -750,7 +750,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/cohort-overview-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: cohort-overview-page
 version: 1
 libraries: [genomics@1]
@@ -828,7 +828,7 @@ Panel kinds drawn: `markdown`, `metric`.
 Example (`libraries/genomics/examples/cohort-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: cohort-tiles-example
 version: 1
 libraries: [genomics@1]
@@ -884,7 +884,7 @@ Panel kinds drawn: `hbar`, `table`.
 Example (`libraries/genomics/examples/copy-number-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: copy-number-chart-example
 version: 1
 libraries: [genomics@1]
@@ -945,7 +945,7 @@ Panel kinds drawn: `grid`, `markdown`.
 Example (`libraries/genomics/examples/coverage-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: coverage-table-example
 version: 1
 libraries: [genomics@1]
@@ -1007,7 +1007,7 @@ Panel kinds drawn: `grid`.
 Example (`libraries/genomics/examples/gene-burden-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: gene-burden-table-example
 version: 1
 libraries: [genomics@1]
@@ -1062,7 +1062,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/genomics/examples/gene-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: gene-card-example
 version: 1
 libraries: [genomics@1]
@@ -1112,7 +1112,7 @@ Panel kinds drawn: `pivot`.
 Example (`libraries/genomics/examples/gene-impact-matrix.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: gene-impact-matrix-example
 version: 1
 libraries: [genomics@1]
@@ -1177,7 +1177,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/gene-overview-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: gene-overview-page
 version: 1
 libraries: [genomics@1]
@@ -1286,7 +1286,7 @@ Panel kinds drawn: `histogram`, `metric`.
 Example (`libraries/genomics/examples/mutation-burden-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: mutation-burden-chart-example
 version: 1
 libraries: [genomics@1]
@@ -1351,7 +1351,7 @@ Panel kinds drawn: `hbar`, `table`.
 Example (`libraries/genomics/examples/pathway-burden-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: pathway-burden-bars-example
 version: 1
 libraries: [genomics@1]
@@ -1409,7 +1409,7 @@ Panel kinds drawn: `hbar`, `markdown`, `table`.
 Example (`libraries/genomics/examples/population-frequency-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: population-frequency-bars-example
 version: 1
 libraries: [genomics@1]
@@ -1477,7 +1477,7 @@ Panel kinds drawn: `scatter`, `table`.
 Example (`libraries/genomics/examples/protein-variants-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: protein-variants-chart-example
 version: 1
 libraries: [genomics@1]
@@ -1543,7 +1543,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/qc-report-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: qc-report-page
 version: 1
 libraries: [genomics@1]
@@ -1619,7 +1619,7 @@ Panel kinds drawn: `markdown`.
 Example (`libraries/genomics/examples/research-use-note.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: research-use-note-example
 version: 1
 libraries: [genomics@1]
@@ -1674,7 +1674,7 @@ Panel kinds drawn: `hbar`, `pivot`.
 Example (`libraries/genomics/examples/sample-breakdown-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sample-breakdown-bars-example
 version: 1
 libraries: [genomics@1]
@@ -1732,7 +1732,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/genomics/examples/sample-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sample-card-example
 version: 1
 libraries: [genomics@1]
@@ -1787,7 +1787,7 @@ Panel kinds drawn: `scatter`, `table`.
 Example (`libraries/genomics/examples/sample-embedding-chart.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sample-embedding-chart-example
 version: 1
 libraries: [genomics@1]
@@ -1857,7 +1857,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/sample-qc-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sample-qc-table-example
 version: 1
 libraries: [genomics@1]
@@ -1926,7 +1926,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/sample-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: sample-table-example
 version: 1
 libraries: [genomics@1]
@@ -1994,7 +1994,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/variant-calls-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-calls-table-example
 version: 1
 libraries: [genomics@1]
@@ -2049,7 +2049,7 @@ Panel kinds drawn: `kv`.
 Example (`libraries/genomics/examples/variant-card.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-card-example
 version: 1
 libraries: [genomics@1]
@@ -2101,7 +2101,7 @@ Panel kinds drawn: `timeline`.
 Example (`libraries/genomics/examples/variant-classification-timeline.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-classification-timeline-example
 version: 1
 libraries: [genomics@1]
@@ -2158,7 +2158,7 @@ Panel kinds drawn: `hbar`, `metric`.
 Example (`libraries/genomics/examples/variant-consequence-bars.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-consequence-bars-example
 version: 1
 libraries: [genomics@1]
@@ -2222,7 +2222,7 @@ Panel kinds drawn: none (slots only).
 Example (`libraries/genomics/examples/variant-detail-page.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-detail-page
 version: 1
 libraries: [genomics@1]
@@ -2312,7 +2312,7 @@ Panel kinds drawn: `markdown`, `metric`.
 Example (`libraries/genomics/examples/variant-significance-tiles.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-significance-tiles-example
 version: 1
 libraries: [genomics@1]
@@ -2389,7 +2389,7 @@ Panel kinds drawn: `table`.
 Example (`libraries/genomics/examples/variant-table.sutra.yaml`):
 
 ```yaml
-rachana: 1.8
+rachana: 1.7
 sutra: variant-table-example
 version: 1
 libraries: [genomics@1]
