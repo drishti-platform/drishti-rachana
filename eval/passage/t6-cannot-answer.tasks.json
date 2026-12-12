@@ -1,0 +1,55 @@
+[
+ {
+  "id": "t6-01-no-such-measure",
+  "tier": "T6",
+  "passage": "---\nmodel: world-economics\n---\n- bar: Profit by Region",
+  "expect": {
+   "decline": "none",
+   "absent": [
+    "Profit"
+   ]
+  }
+ },
+ {
+  "id": "t6-02-no-such-field",
+  "tier": "T6",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Moon",
+  "expect": {
+   "decline": "none",
+   "absent": [
+    "Moon"
+   ]
+  }
+ },
+ {
+  "id": "t6-03-unknown-word",
+  "tier": "T6",
+  "passage": "---\nmodel: world-economics\n---\n- speedometer: GDP (USD bn)",
+  "expect": {
+   "decline": "none",
+   "absent": [
+    "speedometer"
+   ]
+  }
+ },
+ {
+  "id": "t6-04-field-of-other-model",
+  "tier": "T6",
+  "passage": "---\nmodel: world-economics\n---\n- bar: Unemployment by District",
+  "expect": {
+   "decline": "none",
+   "absent": [
+    "Unemployment",
+    "District"
+   ]
+  }
+ },
+ {
+  "id": "t6-05-malformed",
+  "tier": "T6",
+  "passage": "---\nmodel: world-economics\n---\n- bar GDP (USD bn) by Region",
+  "expect": {
+   "decline": "none"
+  }
+ }
+]

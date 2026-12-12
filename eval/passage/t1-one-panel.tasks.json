@@ -1,0 +1,122 @@
+[
+ {
+  "id": "t1-01-card",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- card: Average growth",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-02-card",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- card: GDP (USD bn)",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-03-bar",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- bar: Average growth by Region",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-04-bar",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- bar: Average growth by Income group",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-05-line",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- line: Average growth by Year",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-06-pie",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- pie: GDP (USD bn) by Income group",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-07-table",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- table: Average growth by Country",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-08-table",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- table: GDP (USD bn) by Country",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-09-bar",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Region, top 3",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-10-bar",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Region, bottom 3",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-11-donut",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- donut: Average growth by Region",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-12-line",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- line: Average growth by Year split by Income group",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-13-bar",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- bar: Average growth by Country, where Region is Europe",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-14-card",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- card: Loans by sector and size",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t1-15-heatmap",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- heatmap: GDP (USD bn) by Region and Income group",
+  "expect": {
+   "panels": 1
+  }
+ }
+]

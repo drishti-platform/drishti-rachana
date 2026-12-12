@@ -49,3 +49,16 @@ cond    = field is value | field is not value | field in v, v | field > >= < <= 
 `java/rachana-brief/src/test/resources/vectors/strict/`: `offer.json` and, per case, `NAME.passage.md` and the `NAME.brief.json` it must read to, byte for byte.
 `freeze/names.txt` holds every name of the three contracts (properties by path, closed-list members, `RMK-` codes): names only grow within a major. Both are regenerated
 (never edited by hand) with `-Drachana.vectors.write=true`.
+
+## Evaluation (no model)
+
+`eval/passage/*.tasks.json` holds the strict tiers; `PassageEvalTest` (module `rachana-brief`) runs them through the pipeline against one Offer (`Fixtures.worldEconomics`) and scores them with plain assertions:
+
+| Tier | Tasks | A task passes when |
+|---|---|---|
+| T7 strict form | 20 | the passage composes with no model, the text compiles and has the panels it names |
+| T1 one panel | 15 | one line gives one composed, compiling panel |
+| T5 ambiguous | 5 | a name two things share (or a missing model) is a question with candidates and is never written into the text |
+| T6 cannot be answered | 5 | no such measure or field, an unknown word, a field of another model, a malformed line: no panel for it, never `ready`, and the line is said (a finding or a question) |
+
+Every task runs twice with the same bytes, and the report equals `eval/passage/results.json` (state and answer digest per task); regenerate it with `-Drachana.vectors.write=true`, so a changed line is a reviewed diff.

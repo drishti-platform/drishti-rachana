@@ -1,0 +1,188 @@
+[
+ {
+  "id": "t7-01-card",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- card: Average growth",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "wells:"
+   ]
+  }
+ },
+ {
+  "id": "t7-02-bar",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Region",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-03-bar-top",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Country, top 5",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-04-line-year",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- line: GDP (USD bn) by Year",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-05-line-split",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- line: GDP (USD bn) by Year split by Region as \"GDP over time\"",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "GDP over time"
+   ]
+  }
+ },
+ {
+  "id": "t7-06-pie",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- pie: Average growth by Income group",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-07-donut",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- donut: GDP (USD bn) by Region",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-08-table",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- table: GDP (USD bn) and Average growth by Country",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-09-where",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- table: GDP (USD bn) by Country, where Region is Asia",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "Asia"
+   ]
+  }
+ },
+ {
+  "id": "t7-10-sorted",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Country, sorted by GDP (USD bn) desc, top 10",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-11-two-panels",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- card: Average growth\n- bar: GDP (USD bn) by Region",
+  "expect": {
+   "panels": 2
+  }
+ },
+ {
+  "id": "t7-12-two-pages",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n# Size\n- card: GDP (USD bn)\n# Growth\n- line: Average growth by Year",
+  "expect": {
+   "panels": 2,
+   "contains": [
+    "Size",
+    "Growth"
+   ]
+  }
+ },
+ {
+  "id": "t7-13-sections",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n# World\n## Size\n- card: GDP (USD bn)\n## Where\n- bar: GDP (USD bn) by Region",
+  "expect": {
+   "panels": 2
+  }
+ },
+ {
+  "id": "t7-14-filter",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- bar: GDP (USD bn) by Region\n- filter: Income group",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "Income group"
+   ]
+  }
+ },
+ {
+  "id": "t7-15-prose",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- card: Average growth\nThese are the headline figures.",
+  "expect": {
+   "panels": 2
+  }
+ },
+ {
+  "id": "t7-16-fragment",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- fragment trend band: Average growth by Year as \"Growth band\"",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "trend-with-band",
+    "Growth band"
+   ]
+  }
+ },
+ {
+  "id": "t7-17-title",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\ntitle: World economy\n---\n- card: Average growth",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "World economy"
+   ]
+  }
+ },
+ {
+  "id": "t7-18-theme",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\ntheme: Dark\n---\n- card: Average growth",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "Dark"
+   ]
+  }
+ },
+ {
+  "id": "t7-19-case",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n- BAR: gdp (usd bn) by region",
+  "expect": {
+   "panels": 1
+  }
+ },
+ {
+  "id": "t7-20-mixed",
+  "tier": "T7",
+  "passage": "---\nmodel: world-economics\n---\n# World economy\n## Size and growth\n- card: Average growth\n- bar: GDP (USD bn) by Region, top 10\n- line: GDP (USD bn) by Year split by Region\n## Where\n- table: GDP (USD bn) and Average growth by Country and Income group, where Region is Asia\n- filter: Income group",
+  "expect": {
+   "panels": 4
+  }
+ }
+]
