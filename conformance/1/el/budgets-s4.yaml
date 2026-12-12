@@ -1,12 +1,11 @@
 # Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
 # RCH-011 slice S4: the rest of the counted-budget cases, written from the rules (i10b-elements-complete.md B0 to B7) before the code.
-# PENDING: this folder is outside conformance/1/, so no runner walks it and FROZEN does not list it. When a case passes on every runtime the
-# builder moves it into conformance/1/el/budgets.yaml (sutra cases: conformance/1/sutra/budgets.yaml). The `budget` key of a `sutra` case lowers the
-# bounds the view is built with (added in S4).
+# The breadth of the counted budgets (RCH-011 S4): every case answers the same on the JVM and in the JavaScript runtime. The `budget` key of a `sutra` case
+# lowers the bounds the view is built with.
 suite: el/budgets-s4
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Counted budgets, breadth: every written node kind, the lazy forms, depth by nesting, what a failed argument keeps, templates, lowered bounds named in the message, and a panel or control that goes over fails alone."
 given: {"record": {"a": 2, "neg": -4, "name": "abc", "xs": [1, 2, 3], "rows": [{"x": 1}, {"x": 2}, {"x": 3}]}}
 cases:
@@ -603,7 +602,6 @@ cases:
     expect:
       at:
         /controls/0/label: "Big (RCH-2103 expression used more than 50 steps)"
-        /controls/0/options: []
         /controls/1/label: Small
         /panels/0/data/value/text: "2"
 

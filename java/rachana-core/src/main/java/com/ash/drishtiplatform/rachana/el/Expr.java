@@ -990,13 +990,14 @@ public interface Expr {
         public Object run(EvalContext c) {
             Declarations.Scope scope = Declarations.current();
             if (scope == null || c == null) {
-                return value.eval(bare(c, null));
+                return value.eval(bare(c, c == null || c.budget() == null ? null : ElBudget.perEvaluation(c.budget().bounds())));
             }
             Object[] held = scope.memo.get(name);
             if (held != null && held[0] == c.root() && held[1] == c.ctl() && java.util.Objects.equals(held[2], c.today())) {
                 return held[3];
             }
-            Object v = value.eval(bare(c, null));          // its own evaluation, its own budget (SPEC 4.12 B6)
+            // its own evaluation, its own budget (SPEC 4.12 B6), under the bounds of the evaluation that reads it first (the options')
+            Object v = value.eval(bare(c, c.budget() == null ? null : ElBudget.perEvaluation(c.budget().bounds())));
             scope.memo.put(name, new Object[] {c.root(), c.ctl(), c.today(), v});
             return v;
         }

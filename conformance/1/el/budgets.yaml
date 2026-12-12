@@ -5,7 +5,7 @@
 suite: el/budgets
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Counted budgets: steps, cells, text and depth of one evaluation; each count may reach its bound and the evaluation fails when one would pass it; RCH-2103 is never caught by iferror, is_error, ?? or a template."
 given: {"record": {"a": 2, "neg": -4, "name": "abc", "xs": [1, 2, 3], "rows": [{"x": 1}, {"x": 2}, {"x": 3}]}}
 cases:

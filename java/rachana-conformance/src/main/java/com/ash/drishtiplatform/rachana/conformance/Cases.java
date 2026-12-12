@@ -339,6 +339,12 @@ public final class Cases {
     /** The instance at the case's language level. */
     static com.ash.drishtiplatform.rachana.Rachana at(Map<String, Object> c) {
         String l = level(c);
+        if (c.containsKey("budget") && !"expr".equals(text(c.get("kind")))) {          // a view case with a budget: the bounds of the options are lowered (FORMAT 5.2, SPEC 4.12 B7)
+            Map<String, Object> b = obj(c.get("budget"));
+            ElBudget.Bounds bounds = new ElBudget.Bounds(whole(b.get("steps"), (int) ElBudget.MAX_STEPS), whole(b.get("cells"), (int) ElBudget.MAX_CELLS),
+                    whole(b.get("text"), (int) ElBudget.MAX_TEXT), whole(b.get("depth"), ElBudget.MAX_DEPTH));
+            return AT.computeIfAbsent(bounds.toString(), k -> rachana.withBudget(bounds));
+        }
         return rachana;
     }
 
