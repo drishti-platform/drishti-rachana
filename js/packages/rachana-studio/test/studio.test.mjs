@@ -528,3 +528,17 @@ test("the fake painting host: ViewModel and marks with panels; the abort signal;
   const src = readFileSync(join(import.meta.dirname, "..", "src", "studio_host.js"), "utf8");
   for (const w of ["srcLine", "previewDelay", "signal", "NEW item"]) assert.ok(src.includes(w), `the port text names ${w}`);
 });
+
+test("a read-only writer refuses every change in words and writes nothing; a copy of the host makes a new item (the fake host's readOnly and copy)", async () => {
+  const w = new SutraWriter(deps, "sutra: 1\npanels: []\n");
+  w.readOnly = true;
+  const r = w.edit("sutra: 1\npanels: [x]\n", "Edit");
+  assert.match(r.error, /read-only \(a shipped sample\): Save a copy/);
+  assert.equal(w.text, "sutra: 1\npanels: []\n"); assert.equal(w.canUndo(), false);
+  w.readOnly = false; assert.equal(w.edit("sutra: 1\npanels: [x]\n", "Edit").changed, true);
+  const host = fakeHost({ readOnly: ["case.sutra.yaml"] });
+  assert.equal((await host.open("case.sutra.yaml")).readOnly, true);
+  await assert.rejects(host.save("case.sutra.yaml", "x", {}), /read-only/);
+  const c = await host.save("case.sutra.yaml", "x", { copy: true });
+  assert.equal(c.path, "case.sutra.yaml-copy"); assert.equal(host.documents.get(c.path), "x"); assert.equal(host.documents.get("case.sutra.yaml"), "sutra: 1\npanels: []\n");
+});

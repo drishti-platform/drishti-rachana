@@ -14,7 +14,7 @@
 //   offer(ctx)                   -> {modelHref?, hierarchies?: [name | {name, levels?}], tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?, reviewRequired?}                       version: an opaque token; migrated: the host converted an old report on open; reviewRequired: false = the workspace publishes without a second person (the button says Publish)
-//   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
+//   save(path, text, {version?, copy?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `copy`: the person asked for a copy (a read-only item: a shipped sample): the host writes a NEW item of the person's and answers its `path`; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
 //   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
 //                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
@@ -93,8 +93,13 @@ export function fakeHost(seed = {}) {
     async libraries() { return rec("libraries", { libraries: seed.libraries || [], problems: [] }); },
     async offer(ctx) { this.offerCtx = ctx; return rec("offer", { tables: tables.map((t) => ({ ...t })) }); },
     async list() { return rec("list", { documents: [...docs.keys()].map((path) => ({ path, label: path })) }); },
-    async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.migrated ? { migrated: true } : {}) }); },
+    async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.readOnly && seed.readOnly.includes(path) ? { readOnly: true } : {}), ...(seed.migrated ? { migrated: true } : {}) }); },
     async save(path, text, opts) {
+      if (opts && opts.copy) {                                                  // Save a copy: a NEW item whatever the document is
+        const fresh = `${path}-copy`; docs.set(fresh, text); versions.set(fresh, "v1");
+        return rec("save", { saved: fresh, path: fresh, version: "v1", bytes: text.length });
+      }
+      if (seed.readOnly && seed.readOnly.includes(path)) throw new Error(`${path} is read-only`);
       if (opts && opts.version !== undefined && opts.version !== versions.get(path)) throw new Error(`${path} changed since you opened it (version ${versions.get(path)}, yours ${opts.version}); open it again`);
       if (seed.saveAsNew) {                                                    // an old report is never rewritten: a NEW item holds the Sutra
         const fresh = `${path}-canvas`; docs.set(fresh, text); versions.set(fresh, "v1");

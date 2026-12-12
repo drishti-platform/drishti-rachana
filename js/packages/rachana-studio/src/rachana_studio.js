@@ -62,6 +62,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
       { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
+      { id: "save-copy", label: "Save a copy", title: "Save a copy of this Sutra as a new item of yours", attrs: { "data-rs": "save-copy" } },
       { id: "propose", label: "Propose", title: "Save, then ask a second person to review it (four eyes)", attrs: { "data-rs": "propose" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
@@ -191,7 +192,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "save-copy") save({ copy: true }); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -367,7 +368,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const dirty = () => writer.dirty;
   const refreshState = () => {
     const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
-    shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : dirty() ? true : "Nothing to save" });
+    shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : st.readOnly ? "Read-only: use Save a copy" : dirty() ? true : "Nothing to save",
+      "save-copy": !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : true });
     statusText.dataset.state = !st.path ? "" : dirty() ? "dirty" : "saved";
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
@@ -409,13 +411,23 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   async function openSutra(path) {
     if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; st.review = o.reviewRequired; st.proposed = false;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false;
     writer.load(o.text);
     await refreshOffer();
     showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  /** A read-only item (a shipped sample, a proposal being reviewed): nothing writes it (the writer refuses, the text pane is locked); Save a copy makes a new item that is the person's. */
+  function setReadOnly(flag) {
+    st.readOnly = flag; writer.readOnly = flag;
+    if (editor.cm) editor.cm.setOption("readOnly", flag);
+    readOnlyNote.hidden = !flag;
+    readOnlyNote.textContent = flag ? "This item is read-only (a shipped sample, or not yours to change). You can look at it and select in it; to change it, use Save a copy: that makes a new item of yours." : "";
+    root.dataset.readonly = flag ? "yes" : "no";
+  }
+  const readOnlyNote = h("div", { cls: "rs-note rs-readonly", data: { rs: "readonly-note" }, attrs: { role: "status", hidden: "" } });
+  shell.visual.append(readOnlyNote);
   const migratedNote = h("div", { cls: "rs-note rs-migrated", data: { rs: "migrated-note" }, attrs: { role: "status", hidden: "" } });
   const showMigrated = () => { migratedNote.hidden = !st.migrated; migratedNote.textContent = st.migrated ? "This was an older report. It is shown here as a Sutra and nothing is changed until you save; saving writes a NEW item and leaves the old report as it is." : ""; };
   const fileHost = h("div", { cls: "rs-file" });
@@ -424,10 +436,10 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
-  async function save() {
-    if (!st.path || !dirty() || !supports(host, "save")) return;
+  async function save(o = {}) {
+    if (!st.path || !supports(host, "save") || (o.copy ? false : st.readOnly || !dirty())) return;
     try {
-      const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
+      const r = await host.save(st.path, writer.text, { ...(st.version === undefined ? {} : { version: st.version }), ...(o.copy ? { copy: true } : {}) });
       writer.markSaved();
       if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
         st.path = r.path;
@@ -436,6 +448,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
       }
       if (r && r.version !== undefined) st.version = r.version;
       st.migrated = false; showMigrated();
+      if (o.copy || (r && r.path !== undefined)) setReadOnly(false);               // a new item is the person's own
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
