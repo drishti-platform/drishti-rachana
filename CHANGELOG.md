@@ -13,6 +13,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i10b)
 
+- **`OrderedPick` aggregate (`first` / `last` by an order) in `agg.Catalogue`.** Two inputs (value, order), mergeable, a `SqlAggregate`; equal orders give the smaller value, null order or value ignored. Not an EL function: Rachana's `first(list)` / `last(list)` stay the list's ends.
 - **`SqlAggregate` split (experimental API).** `sqlState`, `fromSql` and `sqlStateMergeable` leave `agg.Aggregate` for the new sub-interface `agg.SqlAggregate extends Aggregate`. The built-ins with a SQL form implement it; `Final.function`, `Product`, and the text aggregates (`mode`, `string_agg`, `mode_multi`) that never had one are plain `Aggregate`s. A caller that needs the SQL form checks `instanceof SqlAggregate`. No behaviour change.
 
 ## 1.7.0 (2026-12-11)
