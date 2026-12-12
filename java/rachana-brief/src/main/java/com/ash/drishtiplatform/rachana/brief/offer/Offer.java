@@ -55,27 +55,48 @@ public record Offer(int offer, List<ModelOffer> models, List<FragmentOffer> frag
                 objects(m, "themes").stream().map(ThemeOffer::fromMap).toList(), str(m, "digest"));
     }
 
-    /** A field: {@code type} from the value types; {@code hierarchy} the hierarchy it belongs to, or null. */
-    public record OfferField(String id, String name, String type, String folder, String hierarchy) implements Value {
+    /**
+     * A field: {@code type} from the value types; {@code hierarchy} the hierarchy it belongs to, or null; {@code ref} the name a Sutra writes for it
+     * ({@code table.column}), null when it is the name.
+     */
+    public record OfferField(String id, String name, String type, String folder, String hierarchy, String ref) implements Value {
+        public OfferField(String id, String name, String type, String folder, String hierarchy) {
+            this(id, name, type, folder, hierarchy, null);
+        }
+
+        /** What a Sutra writes in a well or a filter for this field. */
+        public String written() {
+            return ref == null ? name : ref;
+        }
+
         @Override
         public Map<String, Object> toMap() {
-            return map("id", id, "name", name, "type", type, "folder", folder, "hierarchy", hierarchy);
+            return map("id", id, "name", name, "type", type, "folder", folder, "hierarchy", hierarchy, "ref", ref);
         }
 
         static OfferField fromMap(Map<String, Object> m) {
-            return new OfferField(str(m, "id"), str(m, "name"), str(m, "type"), str(m, "folder"), str(m, "hierarchy"));
+            return new OfferField(str(m, "id"), str(m, "name"), str(m, "type"), str(m, "folder"), str(m, "hierarchy"), str(m, "ref"));
         }
     }
 
     /** A measure: {@code additive} is the model's mark (a sum over it is meaningful). */
-    public record OfferMeasure(String id, String name, String description, String format, boolean additive) implements Value {
+    public record OfferMeasure(String id, String name, String description, String format, boolean additive, String ref) implements Value {
+        public OfferMeasure(String id, String name, String description, String format, boolean additive) {
+            this(id, name, description, format, additive, null);
+        }
+
+        /** What a Sutra writes in a well for this measure (its name unless the model says otherwise). */
+        public String written() {
+            return ref == null ? name : ref;
+        }
+
         @Override
         public Map<String, Object> toMap() {
-            return map("id", id, "name", name, "description", description, "format", format, "additive", additive);
+            return map("id", id, "name", name, "description", description, "format", format, "additive", additive, "ref", ref);
         }
 
         static OfferMeasure fromMap(Map<String, Object> m) {
-            return new OfferMeasure(str(m, "id"), str(m, "name"), str(m, "description"), str(m, "format"), bool(m, "additive"));
+            return new OfferMeasure(str(m, "id"), str(m, "name"), str(m, "description"), str(m, "format"), bool(m, "additive"), str(m, "ref"));
         }
     }
 

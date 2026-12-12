@@ -25,6 +25,7 @@ final class Phrase {
         final List<String> measures = new ArrayList<>();
         final List<String> byFields = new ArrayList<>();
         String split;
+        boolean splitOpen;
         Integer top;
         boolean bottom;
         Brief.Order order;
@@ -35,7 +36,15 @@ final class Phrase {
     }
 
     /** A thing the phrase could not bind: its words, a code, a reason and up to three candidates. */
-    record Problem(String code, String subject, String why, List<Brief.Candidate> candidates) {}
+    record Problem(String code, String subject, String why, List<Brief.Candidate> candidates, String slot) {
+        Problem(String code, String subject, String why, List<Brief.Candidate> candidates) {
+            this(code, subject, why, candidates, null);
+        }
+
+        Problem at(String where) {
+            return new Problem(code, subject, why, candidates, where);
+        }
+    }
 
     private static final Pattern TITLE = Pattern.compile("\\s+as\\s+\"([^\"]*)\"\\s*$");
     private static final Pattern NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?");
@@ -73,14 +82,19 @@ final class Phrase {
             problems.add(new Problem(RmkCodes.MALFORMED_PHRASE, "", "the line has nothing after the word", List.of()));
             return r;
         }
-        names(MEASURE, r.measures);
+        names(MEASURE, r.measures, "measure");
         if (eat(" by ")) {
-            names(FIELD, r.byFields);
+            names(FIELD, r.byFields, "field");
         }
         if (eat(" split by ")) {
             List<String> one = new ArrayList<>();
-            names(FIELD, one);
+            int before = problems.size();
+            names(FIELD, one, "field");
             r.split = one.isEmpty() ? null : one.get(0);
+            r.splitOpen = one.size() == 1 && one.get(0) == null;
+            if (r.splitOpen) {
+                markOpen(before, "field:" + r.byFields.size());
+            }
         }
         while (true) {
             skipSpaces();
@@ -111,17 +125,26 @@ final class Phrase {
     // ---- names ----
 
     /** A list of names joined by " and ": appends the ids of the ones that bind; a tie or an unknown is a problem. */
-    private void names(List<String> kinds, List<String> out) {
+    private void names(List<String> kinds, List<String> out, String slot) {
         skipSpaces();
         while (pos < text.length()) {
+            int before = problems.size();
             String id = oneName(kinds, " by ", " split by ", " and ", ",");
             if (id != null) {
                 out.add(id);
+            } else if (problems.size() > before) {
+                markOpen(before, slot + ":" + out.size());
+                out.add(null);                                          // the place stays: a question holds it
             }
             if (!eat(" and ")) {
                 return;
             }
         }
+    }
+
+    /** The problem recorded since {@code before} names the slot an answer fills. */
+    private void markOpen(int before, String slot) {
+        problems.set(before, problems.get(before).at(slot));
     }
 
     /** One name at the cursor, or null (with a problem). {@code stops} end an unknown name's words. */
@@ -217,6 +240,7 @@ final class Phrase {
             }
         } else if (lower.startsWith("sorted by ")) {
             pos += 10;
+            int before = problems.size();
             String by = oneName(EITHER, " asc", " desc", ",");
             String dir = null;
             if (eat(" asc")) {
@@ -229,6 +253,9 @@ final class Phrase {
                     dir = "field".equals(kindOf(by)) ? "asc" : "desc";
                 }
                 r.order = new Brief.Order(by, dir);
+            } else if (problems.size() > before) {
+                markOpen(before, "order");
+                r.order = new Brief.Order(null, dir == null ? "desc" : dir);
             }
         } else if (lower.startsWith("where ")) {
             pos += 6;
@@ -265,7 +292,12 @@ final class Phrase {
 
     private void condition(Result r) {
         int startAt = pos;
+        int before = problems.size();
         String field = oneName(FIELD, " is ", " in ", " > ", " >= ", " < ", " <= ", " between ", ",");
+        boolean open = field == null && problems.size() > before;
+        if (open) {
+            markOpen(before, "filter:" + r.filters.size());
+        }
         String op = null;
         List<String> values = new ArrayList<>();
         skipSpaces();
@@ -307,12 +339,12 @@ final class Phrase {
             untilComma();
             return;
         }
-        if (field == null) {
-            return;                                                     // the field's problem is already recorded
+        if (field == null && !open) {
+            return;                                                     // nothing was written for the field
         }
-        String type = vocab.typeOf(field);
+        String type = field == null ? null : vocab.typeOf(field);
         for (String v : values) {
-            if (!fits(type, op, v)) {
+            if (field != null && !fits(type, op, v)) {
                 problems.add(new Problem(RmkCodes.LITERAL_TYPE, text.substring(startAt, pos).strip(), "the value does not fit the field's type (" + type + ")", List.of()));
                 return;
             }

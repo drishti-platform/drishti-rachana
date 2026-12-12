@@ -252,8 +252,10 @@ name brief-2#page.id
 name brief-2#page.sections
 name brief-2#page.title
 name brief-2#question.candidates
+name brief-2#question.code
 name brief-2#question.id
 name brief-2#question.intent
+name brief-2#question.slot
 name brief-2#question.subject
 name brief-2#question.why
 name brief-2#section.collapsed
@@ -277,6 +279,7 @@ name offer-2#measures[].description
 name offer-2#measures[].format
 name offer-2#measures[].id
 name offer-2#measures[].name
+name offer-2#measures[].ref
 name offer-2.digest
 name offer-2.fragments
 name offer-2.fragments[].aliases
@@ -295,6 +298,7 @@ name offer-2.models[].fields[].folder
 name offer-2.models[].fields[].hierarchy
 name offer-2.models[].fields[].id
 name offer-2.models[].fields[].name
+name offer-2.models[].fields[].ref
 name offer-2.models[].fields[].type
 name offer-2.models[].id
 name offer-2.models[].measures
