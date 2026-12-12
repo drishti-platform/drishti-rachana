@@ -9,7 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
-import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, panelFacts, fieldNodes } from "../src/rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes } from "../src/rachana_studio_model.js";
+import { SutraWriter, parseSutra, panelFacts, valueAt } from "../src/rachana_studio_writer.js";
+import { PACK } from "../../rachana/test/elements_pack.mjs";
 import { STUDIO_HOST_METHODS, STUDIO_HOST_PORT, portProblem, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
 import { spawnSync } from "node:child_process";
 import { createStudio, listen, within, tableInfo } from "../server/studio_server.js";
@@ -317,15 +319,6 @@ test("the static-files host maps the port onto Studio's local API", async () => 
   assert.equal(h.port, STUDIO_HOST_PORT);
 });
 
-test("the Properties facts of a selected panel: what is written, nothing interpreted", () => {
-  const text = "panels:\n  - id: p1\n    kind: table\n    title: Sales\n    cols: [a, b]\n    top: 5\n  - id: p2\n    kind: chart\n";
-  const f = panelFacts(text, "p1", yaml);
-  assert.deepEqual([f.id, f.index, f.kind, f.title], ["p1", 0, "table", "Sales"]);
-  assert.deepEqual(f.facts.map((x) => [x.key, x.value]), [["id", "p1"], ["kind", "table"], ["title", "Sales"], ["cols", "2 items"], ["top", "5"]]);
-  assert.equal(panelFacts(text, "nope", yaml), null);
-  assert.equal(panelFacts("not: [valid", "p1", yaml), null);
-});
-
 test("the Fields tree: tables with their columns, masked marked", () => {
   const n = fieldNodes({ tables: [{ name: "sales", columns: [{ name: "region", type: "text" }, { name: "ssn", type: "text", masked: true }] }] });
   assert.deepEqual(n.map((x) => [x.id, x.kind]), [["t:sales", "table"]]);
@@ -340,4 +333,101 @@ test("the one bundle for classic-script hosts is current, and exports what the m
   assert.doesNotMatch(src, /^\s*(import|export) /m);
   const g = {}; new Function("window", "globalThis", src.replace(/\(typeof window !== "undefined" \? window : globalThis\);\s*$/, "(window);"))(g, g);
   assert.equal(typeof g.Drishti.rachanaStudio.startStudio, "function");
+});
+
+// ---- S2: the ONE writer
+await import(PACK);
+const DD = globalThis.Drishti.elements.designer;
+const deps = { yaml, yamlRanges: DD.yamlRanges, pathAtLine: DD.pathAtLine, CommandStack: DD.CommandStack };
+const FRAGS = fragmentsOf(LIB, yaml).fragments;
+const INS = { rows: { from: "sales", columns: { label: "region", value: "revenue" } }, title: "T" };
+
+test("the Properties facts of a panel: a path of the writer's parse, what is written, nothing interpreted", () => {
+  const text = "panels:\n  - id: p1\n    kind: table\n    title: Sales\n    cols: [a, b]\n    top: 5\n  - id: p2\n    kind: chart\n";
+  const parse = parseSutra(text, deps), f = panelFacts(parse, "panels[0]");
+  assert.deepEqual([f.id, f.path, f.index, f.kind, f.title, f.line], ["p1", "panels[0]", 0, "table", "Sales", 2]);
+  assert.deepEqual(f.facts.map((x) => [x.key, x.value]), [["id", "p1"], ["kind", "table"], ["title", "Sales"], ["cols", "2 items"], ["top", "5"]]);
+  assert.equal(panelFacts(parse, "panels[7]"), null);
+  assert.equal(panelFacts(parse, "title"), null, "only panels");
+  const bad = parseSutra("not: [valid", deps);
+  assert.ok(bad.problem && bad.problem.line >= 1 && bad.doc === null);
+  assert.equal(panelFacts(bad, "panels[0]"), null);
+  assert.equal(valueAt(parse.doc, "panels[1].kind"), "chart");
+});
+
+test("the writer: one parse per text; selection is a path (by id, by `use:` for a fragment's panels, by line)", () => {
+  const w = new SutraWriter(deps, SUTRA);
+  assert.strictEqual(w.parse, w.parse, "one parse per text");
+  assert.equal(w.pathOfPanel("a"), "panels[0]");
+  assert.equal(w.pathOfPanel("zzz"), null);
+  assert.equal(w.idOf("panels[0]"), "a");
+  const t = "panels:\n  - { id: a, kind: metric }\n  - use: core/ranked-bars@2\n    id: rb\n    with: { x: 1 }\n";
+  w.load(t);
+  assert.equal(w.pathOfPanel("rb-bars"), "panels[1]", "a panel a fragment made selects its use: item (the id it was given is its prefix)");
+  assert.equal(w.pathOfPanel("other"), "panels[1]", "with one use: and no other match, the use: item");
+  assert.deepEqual(w.linesOf("panels[1]"), [3, 5]);
+  assert.equal(w.pathAt(4), "panels[1]");
+  assert.equal(w.pathAt(2), "panels[0]");
+  assert.equal(w.pathAt(1), null);
+});
+
+test("the writer: every change is a command; undo and redo give the bytes back; typing merges; a no-op is no command", () => {
+  const w = new SutraWriter(deps, SUTRA), seen = [];
+  w.on((e) => { if (e.type !== "history") seen.push(e.type); });
+  assert.equal(w.edit(SUTRA, "same"), false);
+  assert.equal(w.canUndo(), false, "a no-op is no command");
+  const frag = FRAGS[0], tables = tablesOf(w.text, PROJECT, yaml);
+  const r = w.insertFragment(frag, INS, tables);
+  assert.ok(!r.error);
+  assert.equal(w.text, r.text);
+  assert.ok(w.dirty);
+  w.undo();
+  assert.equal(w.text, SUTRA, "command + undo = the same bytes");
+  assert.equal(w.dirty, false);
+  w.redo();
+  assert.equal(w.text, r.text, "redo = the same bytes");
+  assert.deepEqual(seen, ["edit", "undo", "edit"]);
+  const t0 = w.text;
+  w.edit(t0 + "# a\n", "Edit text", { mergeKey: "advanced" }); w.edit(t0 + "# ab\n", "Edit text", { mergeKey: "advanced" });
+  w.undo();
+  assert.equal(w.text, t0, "strokes close in time are one command");
+  assert.match(w.insertFragment(frag, INS, tables).text, /core\/ranked-bars@2/);
+  assert.equal(w.insertFragment(frag, INS, tables).error, undefined);
+  const bad = new SutraWriter(deps, "panels: [ ]\n");
+  assert.match(bad.insertFragment(frag, INS, tables).error, /inline/);
+  assert.equal(bad.canUndo(), false, "a refused insert is no command");
+});
+
+test("the writer: a text that does not read keeps the last good parse", () => {
+  const w = new SutraWriter(deps, SUTRA);
+  const good = w.parse;
+  w.edit(SUTRA + "x: [unclosed\n", "Edit text");
+  assert.ok(w.parse.problem, "the problem is named");
+  assert.strictEqual(w.lastGood, good);
+  w.undo();
+  assert.strictEqual(w.parse.problem, null);
+});
+
+test("byte identity over the core examples: open, no-op, insert, undo, redo; the host's version token carries through open and save", async () => {
+  const dir = join(import.meta.dirname, "..", "..", "..", "..", "libraries", "core", "examples");
+  const files = readdirNames(dir).filter((f) => f.endsWith(".sutra.yaml"));
+  assert.ok(files.length >= 20, `the corpus (${files.length})`);
+  const docs = Object.fromEntries(files.map((f) => [f, readFileSync(join(dir, f), "utf8")]));
+  const host = fakeHost({ documents: docs, libraries: [LIB] });
+  const frag = FRAGS[0];
+  for (const f of files) {
+    const o = await host.open(f), w = new SutraWriter(deps, o.text);
+    assert.equal(w.text, docs[f], `${f}: open is the bytes`);
+    assert.equal(w.edit(o.text, "noop"), false);
+    const r = w.insertFragment(frag, INS, tablesOf(w.text, PROJECT, yaml));
+    if (!r.error) {
+      w.undo(); assert.equal(w.text, docs[f], `${f}: insert + undo = the same bytes`);
+      w.redo(); assert.equal(w.text, r.text, `${f}: redo`);
+      w.undo();
+    }
+    const saved = await host.save(f, w.text, { version: o.version });
+    assert.equal((await host.open(f)).text, docs[f], `${f}: open -> save with its version -> open: the same bytes`);
+    assert.notEqual(saved.version, o.version);
+    await assert.rejects(host.save(f, w.text, { version: o.version }), /changed since you opened it/, `${f}: a stale version is refused`);
+  }
 });

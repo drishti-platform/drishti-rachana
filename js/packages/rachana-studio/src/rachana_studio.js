@@ -7,7 +7,8 @@
 // form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
 // panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
 // (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
-import { fragmentsOf, tablesOf, formSpec, insertUse, proposeMapping, editorProblems, panelFacts, fieldNodes } from "./rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes } from "./rachana_studio_model.js";
+import { SutraWriter } from "./rachana_studio_writer.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
@@ -22,8 +23,7 @@ const fetchText = async (path) => { const r = await fetch(path); if (!r.ok) thro
 
 /** Starts Studio in `root` on a host (the static-files host by default). Answers the handle a host drives it with:
  * `open(path)` opens a document, `refreshOffer()` asks the host's offer again (after Add data, or when the person's rights changed),
- * `addData()` runs the host's Add data drawer and then asks the offer again, `destroy()` takes Studio down (its listeners are on `root`,
- * so a page can start and stop Studio any number of times). */
+ * `destroy()` takes Studio down (its listeners are on `root`, so a page can start and stop Studio any number of times). */
 export async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const bad = portProblem(host);
   if (bad) throw new Error(`not a StudioHost of this Studio: ${bad}`);
@@ -41,11 +41,14 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const libFiles = {};
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
-  const st = { path: null, saved: "", text: "", problems: [], frag: null, timer: null, checks: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null };
+  const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack }, "");
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null };
+  Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
   const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
-    actions: [{ id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
+    actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
+      { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
       { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
@@ -83,7 +86,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   // select only: a click on a panel selects it; Properties shows its facts
   view.addEventListener("click", (e) => {
     const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
-    selectPanel(n ? n.getAttribute("data-panel") : null);
+    const dom = n ? n.getAttribute("data-panel") : null;
+    select(dom ? writer.pathOfPanel(dom) : null, "page", dom);
   });
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
@@ -124,7 +128,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     tools.passage.setAttribute("aria-pressed", String(st.passage));
     board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
     root.dataset.arrangement = a; root.dataset.size = size;
-    if (st.advanced && editor.cm) setTimeout(() => editor.cm.refresh(), 0);
+    if (st.advanced) setTimeout(() => pane.refresh(), 0);
   }
   function toolClick(id) {
     if (id === "tab-passage") st.tab = "passage"; else if (id === "tab-page") st.tab = "page";
@@ -136,7 +140,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -176,56 +180,100 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (PANE_LABELS[w]) goTo(w); else shell.say(`Studio commands: ${Object.keys(PANE_LABELS).join(", ")}; layout A|B|C`, true);
   });
 
-  // ---- the selection (select only)
-  function selectPanel(id) {
-    st.selected = id;
+  // ---- the selection: a YAML path on the writer's parse ("panels[2]"); the page, Properties and the Advanced lines all follow it
+  /** Selects a panel path (null: nothing). `source` is where it came from (page, yaml, problem); `dom` is the id the page painted it as. */
+  function select(path, source, dom) {
+    if (path && !writer.parse.doc) path = null;
+    st.selected = path;
+    st.selectedDom = path ? (dom || writer.idOf(path)) : (dom || null);
     markSelected();
     factsHost.textContent = "";
-    const f = id ? panelFacts(st.text, id, yaml) : null;
-    root.dataset.selected = id || "";
-    if (!f) { factsHost.append(h("p", { cls: "rs-note", text: id ? `Panel ${id} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
+    const f = path ? writer.facts(path) : null;
+    root.dataset.selected = path || "";
+    if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
+    if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
+    if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
+      h("p", { cls: "rs-note", text: `${path}${f.line ? `, line ${f.line}` : ""}` }),
       h("dl", { cls: "rs-facts" }, f.facts.flatMap((x) => [h("dt", { text: x.key }), h("dd", { text: x.value })])));
   }
+  /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
-    const sr = view.querySelector("elements-view") && view.querySelector("elements-view").shadowRoot;
-    if (!sr) return;
-    sr.querySelectorAll("[data-panel]").forEach((n) => { const on = n.getAttribute("data-panel") === st.selected; n.toggleAttribute("data-rs-selected", on); n.style.outline = on ? "2px solid var(--d-accent, #4a90d9)" : ""; });
+    const painter = view.querySelector("elements-view");
+    if (!painter) return;
+    if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
   }
-  selectPanel(null);
 
-  // ---- the editor (Advanced), with the host's check as its live lint
-  const check = async (text) => {
-    const mine = ++st.checks;
-    const res = await host.check(text, st.path || "case.sutra.yaml");
-    if (mine === st.checks) { st.problems = editorProblems(res); root.dataset.problems = String(st.problems.length); refreshState(); }
-    return editorProblems(res);
-  };
-  const editor = new inputs.CodeEditor(srcHost, { mode: "yaml", value: "", height: 220, lint: check, lintDelay: 300, label: "Sutra source", keys: { "Ctrl-S": () => save(), "Cmd-S": () => save() } });
+  // ---- the editor (Advanced): Elements' YamlPane over the writer's text. An edit of it is read after a pause and becomes a command.
+  const commitTyped = () => { if (pane.getText() !== writer.text) writer.edit(pane.getText(), "Edit text", { mergeKey: "advanced" }); };
+  const undo = () => { commitTyped(); if (writer.undo() === null) core.toast({ text: "Nothing to undo" }); };
+  const redo = () => { commitTyped(); if (writer.redo() === null) core.toast({ text: "Nothing to redo" }); };
+  const pane = new D.YamlPane(srcHost, { height: 220, delay: 350, label: "Sutra source", toYaml: (m) => m.text, fromYaml: (t) => ({ text: t }), pathOf: (p) => p,
+    keys: { "Ctrl-S": () => save(), "Cmd-S": () => save(), "Ctrl-Z": undo, "Cmd-Z": undo, "Ctrl-Y": redo, "Shift-Ctrl-Z": redo, "Shift-Cmd-Z": redo } });
+  const editor = pane.editor;
+  pane.on("model", ({ model }) => { writer.edit(model.text, "Edit text", { mergeKey: "advanced" }); });
+  pane.on("cursor", ({ line }) => {
+    if (!editor.cm || !editor.cm.hasFocus()) return;
+    const path = writer.pathAt(line + 1);
+    if (path !== st.selected) select(path, "yaml");
+  });
+  select(null);
   const diff = new inputs.CodeDiff(diffHost, { original: "", value: "", mode: "yaml", layout: "unified", labels: ["Saved", "Editing"] });
 
-  const dirty = () => st.text !== st.saved;
+  // ---- the Problems dock: the host's check (the compiler bundle's), one line each; a click goes to the panel (or the line)
+  const problemsList = h("ul", { cls: "rs-problems-list", attrs: { "aria-label": "Problems" } });
+  const problemsBox = h("section", { cls: "rs-problems", attrs: { "aria-label": "Problems", hidden: "" }, data: { rs: "problems" } }, [h("h3", { text: "Problems" }), problemsList]);
+  shell.visual.append(problemsBox);
+  function drawProblems() {
+    problemsList.textContent = "";
+    st.problems.forEach((p) => problemsList.append(h("li", { cls: `rs-problem rs-problem-${p.severity}` }, [h("button", { cls: "di-btn di-link", text: `Line ${p.line}: ${p.message}`, attrs: { type: "button" }, data: { rs: "problem", line: String(p.line) }, on: { click: () => goToProblem(p) } })])));
+    problemsBox.hidden = !st.problems.length;
+  }
+  function goToProblem(p) {
+    const path = writer.pathAt(p.line);
+    select(path, "problem");
+    if (st.advanced && editor.cm) { editor.cm.setCursor({ line: p.line - 1, ch: p.from || 0 }); editor.cm.focus(); }
+    else if (path) goTo("properties");
+    else { st.advanced = true; shell.buttons.advanced.setAttribute("aria-pressed", "true"); relayout(); focusPane(board, "advanced"); if (editor.cm) editor.cm.setCursor({ line: p.line - 1, ch: p.from || 0 }); }
+  }
+
+  /** ONE debounce for the Check and the Page: after every change of the text (a load runs at once). Each answer has its own sequence number: a late answer never paints over a newer one. */
+  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : 300); }
+  function runBoth() {
+    const text = writer.text;
+    runCheck(text).catch(fail);
+    if (writer.parse.problem) { const pr = writer.parse.problem; previewNote.textContent = `The page shows the last text that read: line ${pr.line}: ${pr.message}`; return; }
+    paint(text).catch(fail);
+  }
+  async function runCheck(text) {
+    const mine = ++st.checks;
+    let res;
+    try { res = await host.check(text, st.path || "case.sutra.yaml"); } catch (e) { res = { problems: [{ severity: "error", code: "check", message: `the check could not run: ${e.message || e}` }] }; }
+    if (mine !== st.checks) return;
+    st.problems = editorProblems(res);
+    editor.setProblems(st.problems);
+    root.dataset.problems = String(st.problems.length);
+    drawProblems(); refreshState();
+  }
+
+  const dirty = () => writer.dirty;
   const refreshState = () => {
     const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
     shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : dirty() ? true : "Nothing to save" });
     statusText.dataset.state = !st.path ? "" : dirty() ? "dirty" : "saved";
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
-    diff.setTexts(st.saved, st.text);
+    diff.setTexts(writer.saved, writer.text);
+    shell.setActions({ undo: writer.canUndo() ? true : "Nothing to undo", redo: writer.canRedo() ? true : "Nothing to redo" });
     shell.setTitle(st.path || "");
     board.panes.page.heading.textContent = st.path ? `Page: ${st.path}` : "Page";
   };
-  editor.on("change", ({ value }) => {
-    st.text = value;
-    refreshState();
-    clearTimeout(st.timer);
-    st.timer = setTimeout(() => paint(st.text).catch(fail), 350);
-  });
-
-  /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). */
+  /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). A late answer is dropped. */
   async function paint(text) {
+    const mine = ++st.previews;
     const p = await host.preview(text, { path: st.path });
-    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; }
+    if (mine !== st.previews) return null;
+    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; }
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
       vmView.viewModel = p.viewModel;
@@ -234,16 +282,16 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
+  /** The question before text is thrown away, on an Elements dialog. */
+  const confirmDiscard = (path) => shell.confirm("Discard unsaved changes?", `${path} has changes that are not saved. Opening another Sutra throws them away.`, { yes: "Discard", no: "Keep editing" });
   async function openSutra(path) {
-    if (st.path && dirty() && !window.confirm("Discard the unsaved changes of " + st.path + "?")) { fileSelect.setValue(st.path); return; }
+    if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.saved = o.text; st.text = o.text; st.version = o.version; st.migrated = !!o.migrated;
-    editor.setValue(o.text);
-    refreshState();
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated;
+    writer.load(o.text);
     await refreshOffer();
-    await paint(o.text);
     if (st.migrated) core.toast({ text: `${path} was an older report; it is shown as a Sutra and saved as one` });
-    selectPanel(null);
+    select(null);
     if (st.frag) chooseFragment(st.frag);
   }
   const fileHost = h("div", { cls: "rs-file" });
@@ -254,15 +302,19 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   async function save() {
     if (!st.path || !dirty() || !supports(host, "save")) return;
     try {
-      const r = await host.save(st.path, st.text, st.version === undefined ? undefined : { version: st.version });
-      st.saved = st.text;
+      const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
+      writer.markSaved();
       if (r && r.version !== undefined) st.version = r.version;
       st.migrated = false;
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
   }
-  on("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
+  on("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.closest(".CodeMirror")) return;                 // inside the text the editor's own keys run the same functions
+    const k = e.key.toLowerCase();
+    if (k === "s") { e.preventDefault(); save(); } else if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+  });
   const fail = (e) => { statusText.dataset.state = "bad"; statusText.textContent = String(e.message || e); core.toast({ text: String(e.message || e) }); };
 
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
@@ -273,6 +325,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (st.frag) chooseFragment(st.frag);
     return o;
   }
+
   /** The host's Add data drawer; when it closes, what it added is on offer (the host answers {added: [names]}). */
   async function addData() {
     const r = await host.addData();
@@ -287,7 +340,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   function chooseFragment(frag, values = null) {
     st.frag = frag;
     drawPalette();
-    const tables = tablesOf(st.text, project.tables, yaml), spec = formSpec(frag, tables, values);
+    const tables = tablesOf(writer.text, project.tables, yaml), spec = formSpec(frag, tables, values);
     formTitle.textContent = `Insert a fragment - ${frag.library}/${frag.name}@${frag.major}`;
     formHost.textContent = "";
     formHost.append(h("p", { cls: "rs-note", text: frag.summary }));
@@ -298,19 +351,29 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     form.on("change", ({ path, values: v }) => {
       const m = path.match(/^([\w-]+)\.from$/);
       if (!m) return;
-      const t = tablesOf(st.text, project.tables, yaml).find((x) => x.name === v[m[1]].from);
+      const t = tablesOf(writer.text, project.tables, yaml).find((x) => x.name === v[m[1]].from);
       v[m[1]].columns = proposeMapping(frag.params[m[1]].columns || {}, t ? t.columns : []);
       chooseFragment(frag, v);
     });
     root.dataset.form = `${frag.library}/${frag.name}`;
   }
   function insert(frag, values) {
-    const r = insertUse(st.text, frag, values, tablesOf(st.text, project.tables, yaml), yaml);
+    const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml));
     if (r.error) { fail(new Error(r.error)); return; }
-    editor.setValue(r.text);
     if (editor.cm) editor.cm.setCursor({ line: editor.cm.lineCount() - 1, ch: 0 });
     core.toast({ text: `Inserted ${frag.name}` });
   }
+
+  // ---- the writer's changes: every one reaches the text pane, the state, the check and the page, and a selection that no longer exists is let go
+  writer.on((e) => {
+    if (e.type === "history") { refreshState(); return; }
+    if (pane.getText() !== e.text) pane.setText(e.text);
+    if (st.selected && !writer.facts(st.selected)) select(null);
+    else if (st.selected && e.type !== "edit") select(st.selected, "history");
+    refreshState();
+    schedule(e.type === "load");
+  });
+  pane.setText(writer.text);
 
   drawPalette();
   relayout();
@@ -320,9 +383,9 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   if (project.sutras.length) { fileSelect.setValue(project.sutras[0]); await openSutra(project.sutras[0]); }
   root.dataset.ready = "yes";
   const handle = { open: (path) => openSutra(path), refreshOffer, addData, destroy() {
-    clearTimeout(st.timer); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
+    clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }

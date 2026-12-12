@@ -35,3 +35,8 @@ html, body { margin: 0; height: 100%; background: var(--d-bg); color: var(--d-in
 .rs-board[data-size=phone] { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .rs-board[data-size=phone] .rs-pane { max-height: none; }
 .rs-board[data-size=phone] .rs-pane .rs-body { max-height: 60vh; }
+/* the Problems dock: the host's check, one line each, under the columns */
+.rs-problems { margin: 6px 0 0; padding: 4px 10px; border: 1px solid var(--d-border, currentColor); border-radius: var(--d-radius-control, 6px); }
+.rs-problems h3 { margin: 0 0 2px; font-size: 11px; color: var(--d-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.rs-problems-list { margin: 0; padding: 0; list-style: none; max-height: 120px; overflow: auto; }
+.rs-problem-warning .di-link { opacity: .85; }

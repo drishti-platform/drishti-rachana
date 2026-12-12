@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.9.0-dev.07e73f2, packed by tools/elements/cli.py pack: drishti-core 3.9.0-dev.07e73f2, drishti-views 3.9.0-dev.07e73f2, drishti-events 3.9.0-dev.07e73f2, drishti-inputs 3.9.0-dev.07e73f2, drishti-chart 3.9.0-dev.07e73f2, drishti-grid 3.9.0-dev.07e73f2, drishti-graph 3.9.0-dev.07e73f2, drishti-tree 3.9.0-dev.07e73f2, drishti-data 3.9.0-dev.07e73f2, drishti-designer 3.9.0-dev.07e73f2.
+/* Drishti Elements 3.9.0-dev.ba9a5f4, packed by tools/elements/cli.py pack: drishti-core 3.9.0-dev.ba9a5f4, drishti-views 3.9.0-dev.ba9a5f4, drishti-events 3.9.0-dev.ba9a5f4, drishti-inputs 3.9.0-dev.ba9a5f4, drishti-chart 3.9.0-dev.ba9a5f4, drishti-grid 3.9.0-dev.ba9a5f4, drishti-graph 3.9.0-dev.ba9a5f4, drishti-tree 3.9.0-dev.ba9a5f4, drishti-data 3.9.0-dev.ba9a5f4, drishti-designer 3.9.0-dev.ba9a5f4.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -1104,6 +1104,7 @@ a.drishti-toast:focus-visible, .drishti-toast button:focus-visible { outline: 2p
   background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-6); display: flex; flex-direction: column; }
 .dv-panel[hidden] { display: none; }
 .dv-panel:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dv-panel[data-selected] { outline: 2px solid var(--d-accent); outline-offset: 2px; }
 .dv-panel-h { display: flex; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-6) var(--dv-pad); border-bottom: 1px solid var(--d-border); min-width: 0; }
 .dv-sep { color: var(--d-faint); }
 .dv-panel-title { margin: 0; font-size: var(--d-fs-13); font-weight: 600; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
