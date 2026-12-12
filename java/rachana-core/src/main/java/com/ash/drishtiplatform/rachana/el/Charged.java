@@ -19,6 +19,11 @@ interface Charged {
         return 1;
     }
 
+    /** True when the node's result is charged to the cells and text counts as it returns (SPEC 4.12 B2, B3): every node that makes a value. */
+    default boolean makes() {
+        return false;
+    }
+
     /**
      * Evaluates {@code node}. The first expression evaluated over a context that has no budget opens one for that evaluation (a fresh one
      * with the default bounds), and every context derived inside it counts into it. The step is charged before anything of the node is
@@ -39,7 +44,18 @@ interface Charged {
         } else if (own > 0) {
             b.steps(own);
         }
-        return node.run(c);
+        Object v = node.run(c);
+        if (node.makes()) {
+            b.made(v);
+        }
+        return v;
+    }
+
+    /** Charges {@code v} (a node made it) to the budget of {@code c} as cells and text. */
+    static void made(EvalContext c, Object v) {
+        if (c != null && c.budget() != null) {
+            c.budget().made(v);
+        }
     }
 
     /** One step for a node a container evaluates by itself (a spread inside a list or a record), or for an element an iterating node walks. */

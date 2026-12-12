@@ -64,7 +64,9 @@ public final class Template {
         for (Object p : parts) {
             sb.append(p instanceof Expr e ? Values.text(e.eval(c)) : p);
         }
-        return sb.toString();
+        String out = sb.toString();
+        Charged.made(c, out);                                       // a template is charged for its whole result (SPEC 4.12 B3)
+        return out;
     }
 
     /** What {@link #renderLenient} produced: the text and how many expressions failed (each shown as the placeholder). */
@@ -93,7 +95,9 @@ public final class Template {
                 sb.append(p);
             }
         }
-        return new Lenient(sb.toString(), errors);
+        String out = sb.toString();
+        Charged.made(c, out);
+        return new Lenient(out, errors);
     }
 
     /** The expressions of the {@code ${...}} parts, in order (none for text without any). */
