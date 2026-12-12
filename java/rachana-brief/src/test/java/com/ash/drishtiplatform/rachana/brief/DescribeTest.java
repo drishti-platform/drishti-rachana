@@ -60,9 +60,12 @@ class DescribeTest {
                 }
                 described++;
                 assertTrue(l.ignored().isEmpty() || !l.ignored().contains("span"), "a composer-made panel keeps its default size: " + l);
-                // the passage made only of the described lines composes to the same panels
-                String back = "---\nmodels: " + docModel + ", " + (docModel.equals("world-economics") ? "region-economics" : "world-economics") + "\n---\n# P\n" + l.paragraph() + "\n";
-                var again = PassageServiceTest.compose(back, "");
+                // the passage made only of the described lines composes to the same panels: with the document's model, or both when the line is of the other one
+                String other = docModel.equals("world-economics") ? "region-economics" : "world-economics";
+                var again = PassageServiceTest.compose("---\nmodel: " + docModel + "\n---\n# P\n" + l.paragraph() + "\n", "");
+                if (again.text() == null || describe(again.text()).stream().noneMatch(x -> l.line().equals(x.line()))) {
+                    again = PassageServiceTest.compose("---\nmodels: " + docModel + ", " + other + "\n---\n# P\n" + l.paragraph() + "\n", "");
+                }
                 assertNotNull(again.text(), l.toString());
                 assertEquals(1, describe(again.text()).stream().filter(x -> x.line() != null && x.line().equals(l.line())).count(), l.line());
                 assertEquals(l.digest(), digestOf(again.text()), "the paragraph digest is the one a compose records: " + l.line());

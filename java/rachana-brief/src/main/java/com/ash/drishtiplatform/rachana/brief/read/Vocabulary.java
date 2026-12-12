@@ -16,8 +16,13 @@ import java.util.Locale;
  */
 public record Vocabulary(List<Name> names) {
 
-    /** {@code kind} is one of {@link Closed#NAME_KIND}; {@code type} one of {@link Closed#VALUE_TYPE} for a field, else null. */
-    public record Name(String id, String name, String kind, String type) {
+    /** {@code kind} is one of {@link Closed#NAME_KIND}; {@code type} one of {@link Closed#VALUE_TYPE} for a field, else null; {@code model} the id of the model a measure or field belongs to (else null). */
+    public record Name(String id, String name, String kind, String type, String model) {
+        /** A name with no model of its own (a model, a fragment, a theme). */
+        public Name(String id, String name, String kind, String type) {
+            this(id, name, kind, type, null);
+        }
+
         public Name {
             if (!Closed.has(Closed.NAME_KIND, kind)) {
                 throw new IllegalArgumentException("kind is not one of " + Closed.NAME_KIND + ": " + kind);
@@ -27,6 +32,17 @@ public record Vocabulary(List<Name> names) {
 
     public Vocabulary {
         names = List.copyOf(names);
+    }
+
+    /** The same names with a measure or field kept only when its model is one of {@code models} (names with no model stay): a name in two models is then no tie. */
+    public Vocabulary scopedTo(java.util.Collection<String> models) {
+        List<Name> out = new ArrayList<>();
+        for (Name n : names) {
+            if (n.model() == null || models.contains(n.model())) {
+                out.add(n);
+            }
+        }
+        return new Vocabulary(out);
     }
 
     /** Case ignored, surrounding space ignored, runs of space as one (architecture 2.4: nothing else). */

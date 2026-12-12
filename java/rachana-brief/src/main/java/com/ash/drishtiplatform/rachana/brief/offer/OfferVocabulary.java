@@ -20,13 +20,13 @@ public final class OfferVocabulary {
         for (Offer.ModelOffer m : offer.models()) {
             out.add(new Vocabulary.Name(m.id(), m.name(), "model", null));
             for (Offer.OfferMeasure x : m.measures()) {
-                out.add(new Vocabulary.Name(x.id(), x.name(), "measure", null));
+                out.add(new Vocabulary.Name(x.id(), x.name(), "measure", null, m.id()));
             }
             for (Offer.OfferMeasure x : m.ownMeasures()) {
-                out.add(new Vocabulary.Name(x.id(), x.name(), "measure", null));
+                out.add(new Vocabulary.Name(x.id(), x.name(), "measure", null, m.id()));
             }
             for (Offer.OfferField f : m.fields()) {
-                out.add(new Vocabulary.Name(f.id(), f.name(), "field", f.type() == null ? "unknown" : f.type()));
+                out.add(new Vocabulary.Name(f.id(), f.name(), "field", f.type() == null ? "unknown" : f.type(), m.id()));
             }
         }
         for (Offer.FragmentOffer f : offer.fragments()) {

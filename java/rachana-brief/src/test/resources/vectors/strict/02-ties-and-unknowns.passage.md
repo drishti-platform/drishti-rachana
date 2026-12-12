@@ -1,5 +1,5 @@
 ---
-model: world-economics
+models: world-economics, region-economics
 layout: B
 colour: red
 ---

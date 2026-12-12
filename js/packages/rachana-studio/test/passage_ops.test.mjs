@@ -27,7 +27,7 @@ const APPENDS = new Set(["add-a-page"]);
 const reason = have ? false : "the ops vectors arrive with W8c P2 (java/rachana-brief); set RACHANA_OPS_VECTORS to run them before";
 
 test("the ops vectors: base + ops through yaml-write is the expected bytes", { skip: reason }, () => {
-  assert.ok(vectors.length >= 7, "the seven vectors");
+  assert.ok(vectors.length >= 11, "the eleven vectors");
   for (const v of vectors) {
     const r = applyOps(v.base, v.ops, deps);
     assert.ok(!r.error, `${v.name}: ${r.error}`);
@@ -40,6 +40,7 @@ test("the ops vectors: base + ops through yaml-write is the expected bytes", { s
 
 test("the ops vectors as ONE writer command: one undo gives the base bytes back, one error makes no command", { skip: reason }, () => {
   for (const v of vectors) {
+    if (!v.ops.length) continue;                                         // nothing to apply: no command (the keep and conflict vectors)
     const w = new SutraWriter(deps, v.base), compose = composeProducer(deps);
     const r = w.change("Compose passage", compose, { ops: v.ops, base: v.base });
     assert.ok(!r.error, `${v.name}: ${r.error}`);
@@ -49,7 +50,7 @@ test("the ops vectors as ONE writer command: one undo gives the base bytes back,
     assert.equal(w.text, v.base, `${v.name}: undo`);
     assert.equal(w.stack.canUndo(), false, `${v.name}: one command`);
   }
-  const v = vectors[0], w = new SutraWriter(deps, v.base), before = w.text;
+  const v = vectors.find((x) => x.ops.length), w = new SutraWriter(deps, v.base), before = w.text;
   const bad = w.change("Compose passage", composeProducer(deps), { ops: [...v.ops, { op: "removeItem", path: "pages[0].nothing", at: 9 }], base: v.base });
   assert.ok(bad.error && /operation \d+ of \d+/.test(bad.error), bad.error);
   assert.equal(w.text, before, "any op error is no command");
@@ -88,6 +89,7 @@ test("panelHash of every panel of the vectors (base and result) is the body hash
       const doc = yaml.load(text);
       for (const page of doc.pages || []) for (const p of page.panels || []) {
         if (!p.doc || !p.doc.passage) continue;
+        if ((v.conflicts || []).some((c) => c.panel === p.id)) continue;      // changed on the canvas on purpose: its hash is meant to differ
         assert.equal(await panelHash(p), p.doc.passage.body, `${v.name}/${p.id}`);
         n++;
       }
