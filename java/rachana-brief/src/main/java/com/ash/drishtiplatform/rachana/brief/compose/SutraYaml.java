@@ -20,7 +20,7 @@ public final class SutraYaml {
     private SutraYaml() {}
 
     private static final Pattern PLAIN = Pattern.compile("[A-Za-z][A-Za-z0-9 ._/()@+-]*");
-    private static final Set<String> WORDS = Set.of("true", "false", "null", "yes", "no", "on", "off", "y", "n", "~");
+    private static final Set<String> WORDS = new java.util.LinkedHashSet<>(java.util.Arrays.asList("true", "false", "null", "yes", "no", "on", "off", "y", "n", "~"));
 
     /** The document as text. */
     public static String dump(Map<String, Object> doc) {

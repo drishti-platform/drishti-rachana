@@ -74,7 +74,7 @@ public final class Binder {
             row(entries.get(entries.size() - 1), q.why() == null ? RmkCodes.ALL.get(q.code()) : q.why() + (q.subject().isEmpty() ? "" : ": " + q.subject()));
         }
         Plan plan = new Plan(Plan.MAJOR, brief.digest(), index.offer().digest(), List.copyOf(entries), null).sealed();
-        return new Bound(brief, index.offer(), plan, List.copyOf(report), List.copyOf(models), Map.copyOf(intentModel));
+        return new Bound(brief, index.offer(), plan, List.copyOf(report), List.copyOf(models), com.ash.drishtiplatform.rachana.model.Ordered.copy(intentModel));
     }
 
     // ---- document level ----

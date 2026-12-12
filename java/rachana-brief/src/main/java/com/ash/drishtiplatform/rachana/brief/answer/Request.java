@@ -27,9 +27,9 @@ public record Request(String passage, String text, String textDigest, Offer offe
 
     public Request {
         text = text == null ? "" : text;
-        takeIds = takeIds == null ? Set.of() : Set.copyOf(takeIds);
+        takeIds = takeIds == null ? new java.util.LinkedHashSet<>() : com.ash.drishtiplatform.rachana.model.Ordered.copySet(takeIds);
         answers = answers == null ? List.of() : List.copyOf(answers);
-        confirm = confirm == null ? Set.of() : Set.copyOf(confirm);
+        confirm = confirm == null ? new java.util.LinkedHashSet<>() : com.ash.drishtiplatform.rachana.model.Ordered.copySet(confirm);
     }
 
     /** A first compose: no answers, nothing taken, nothing confirmed. */
