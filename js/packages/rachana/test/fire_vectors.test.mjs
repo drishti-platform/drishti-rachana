@@ -15,11 +15,11 @@ import { ROOT, PACK, data } from './elements_pack.mjs';
 void data;                                                        // loading the pack registers Drishti.elements on the global object
 const V = globalThis.Drishti.elements.views_core;
 const CONTRACT = globalThis.Drishti.elements.views_spec.CONTRACT;
-const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/4.0.0-dev.2662259/fixtures/fire_cases.json'), 'utf8'));
+const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/4.0.0-dev.f26754a/fixtures/fire_cases.json'), 'utf8'));
 const CASES = FIXTURE.cases;
 
 test('the pack ships the fire vectors, and they are the cases of conformance/1/fire', () => {
-  assert.ok(PACK.endsWith('/4.0.0-dev.2662259/drishti-elements.js'));
+  assert.ok(PACK.endsWith('/4.0.0-dev.f26754a/drishti-elements.js'));
   assert.ok(CASES.length > 0);
   const dir = resolve(ROOT, 'conformance/1/fire');
   const ids = new Set();
