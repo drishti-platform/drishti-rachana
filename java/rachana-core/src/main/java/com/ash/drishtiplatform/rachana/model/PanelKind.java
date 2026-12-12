@@ -72,7 +72,7 @@ public enum PanelKind {
     TREE(Ordered.set("rows", "node"), Ordered.set("parent", "path", "label", "mode", "open", "dataset", "rowKey", "limit", "fmt")),
     /** Language 1.1: a chart of the rows: {@code x}, the figures {@code y} (a field or a list), {@code by}, {@code agg}, {@code type}. */
     CHART(Ordered.set("rows", "x", "y"), Ordered.set("type", "by", "agg", "stack", "horizontal", "xLabel", "yLabel", "bins", "top", "fmt", "dataset",
-            "rowKey", "limit")),
+            "rowKey", "limit", "secondary", "split", "highlight", "tone", "selected")),
     /**
      * Language 1.2: a live table read a window at a time ({@code rows} names a {@code table} entry of {@code data:}). The view carries no
      * rows: the painter reads the first {@code window} rows (200; at most 5,000) in the panel's {@code sort} through the page's data client,
@@ -135,6 +135,7 @@ public enum PanelKind {
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
             GRID, Ordered.map("bars", "1.2", "row-model", "1.5"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
+            CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "tone", "1.7", "selected", "1.7"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */

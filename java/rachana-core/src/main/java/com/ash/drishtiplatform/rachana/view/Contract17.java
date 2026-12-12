@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, and a control's {@code page} (SPEC 2.14.5). The stamp is 1.7 only when a
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), and a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, tone, selected). The stamp is 1.7 only when a
  * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {
@@ -21,7 +21,7 @@ public final class Contract17 {
             if (p == null) {
                 continue;
             }
-            if (p.interact() != null || p.asOf() != null || p.entry() != null) {
+            if (p.interact() != null || p.asOf() != null || p.entry() != null || p.data() instanceof PanelData.DataChart c && c.uses17()) {
                 return true;
             }
             if (p.data() instanceof PanelData.Tabs t && t.tabs() != null && t.tabs().stream().anyMatch(x -> x != null && uses(x.panels()))) {
@@ -83,6 +83,9 @@ public final class Contract17 {
     private static ViewModel.PanelView cut(ViewModel.PanelView p) {
         PanelData d = p.data();
         p = p.withInteract(null).withAsOf(null).withEntry(null);
+        if (d instanceof PanelData.DataChart c) {
+            return p.withData(c.forPainter16());
+        }
         if (d instanceof PanelData.Tabs t && t.tabs() != null) {
             List<PanelData.Tab> tabs = new ArrayList<>();
             for (PanelData.Tab tab : t.tabs()) {

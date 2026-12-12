@@ -1285,6 +1285,14 @@
      "use": "false hides the table's filter"
     },
     {
+     "key": "secondary",
+     "since": "1.7",
+     "type": "string or list of string",
+     "allowed": "",
+     "default": "",
+     "use": "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)"
+    },
+    {
      "key": "section",
      "since": "1.0",
      "type": "string",
@@ -1299,6 +1307,14 @@
      "allowed": "",
      "default": "",
      "use": "multi: the reader may select several rows (table, grid and live panels; language 1.3)"
+    },
+    {
+     "key": "selected",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "The field that is true on each selected mark: the others fade (language 1.7)"
     },
     {
      "key": "series",
@@ -1355,6 +1371,14 @@
      "allowed": "from 1 to 12",
      "default": "the whole column",
      "use": "Width in columns of a 12-column grid (default: the whole column)"
+    },
+    {
+     "key": "split",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)"
     },
     {
      "key": "src",
@@ -1504,9 +1528,9 @@
      "key": "tone",
      "since": "1.0",
      "type": "string",
-     "allowed": "sign, status, pos, neg, link, accent, ok, warn, bad",
+     "allowed": "",
      "default": "",
-     "use": "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+     "use": "A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below"
     },
     {
      "key": "tones",
@@ -2050,10 +2074,15 @@
     "by",
     "dataset",
     "fmt",
+    "highlight",
     "horizontal",
     "limit",
     "rowKey",
+    "secondary",
+    "selected",
+    "split",
     "stack",
+    "tone",
     "top",
     "type",
     "xLabel",

@@ -5068,9 +5068,13 @@
             "pie",
             "donut",
             "heatmap",
-            "histogram"
+            "histogram",
+            "combo",
+            "funnel",
+            "box",
+            "calendar"
           ],
-          "description": "bar, line, area, scatter, pie, donut, heatmap or histogram"
+          "description": "bar, line, area, scatter, pie, donut, heatmap, histogram or, from contract 1.7, combo, funnel, box or calendar"
         },
         "x": {
           "type": "string",
@@ -5113,6 +5117,34 @@
         "limit": {
           "type": "integer",
           "description": "the most categories drawn, largest first"
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "description": "the figures drawn as lines on the second axis of a combo (language 1.7, SPEC 2.15.8); left out for the other types (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "split": {
+          "type": "string",
+          "description": "the field whose values each get a small chart, small multiples (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "highlight": {
+          "type": "string",
+          "description": "the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "tone": {
+          "type": "string",
+          "description": "the field that holds each mark's tone word, the server's conditional colour (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "selected": {
+          "type": "string",
+          "description": "the field that is true on each selected mark; the others fade (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [

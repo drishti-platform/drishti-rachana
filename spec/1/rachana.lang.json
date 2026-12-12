@@ -3475,6 +3475,10 @@
       "profile" : "core",
       "since" : "1.5"
     }, {
+      "name" : "secondary",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "section",
       "profile" : "core",
       "since" : "1.0"
@@ -3483,9 +3487,17 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "selected",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "span",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "split",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "title",
       "profile" : "core",
@@ -3747,7 +3759,7 @@
     "since" : "1.0"
   }, {
     "name" : "chart",
-    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "horizontal", "limit", "rowKey", "stack", "top", "type", "xLabel", "yLabel" ],
+    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "limit", "rowKey", "secondary", "selected", "split", "stack", "tone", "top", "type", "xLabel", "yLabel" ],
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
@@ -4179,7 +4191,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "ladder", "map", "table" ],
+    "kinds" : [ "chart", "ladder", "map", "table" ],
     "name" : "highlight",
     "profile" : "core",
     "since" : "1.0"
@@ -4404,6 +4416,16 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "chart" ],
+    "name" : "secondary",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "selected",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "area" ],
     "name" : "series",
     "profile" : "core",
@@ -4433,6 +4455,11 @@
     "name" : "source",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "split",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "image" ],
     "name" : "src",
@@ -4519,7 +4546,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "hbar", "metric", "pivot", "timeline" ],
+    "kinds" : [ "bullet", "chart", "hbar", "metric", "pivot", "timeline" ],
     "name" : "tone",
     "profile" : "core",
     "since" : "1.0"

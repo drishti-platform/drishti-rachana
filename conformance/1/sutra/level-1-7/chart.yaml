@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/chart
+since: "1.7"
+profile: core
+verified: false
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.8): the chart types combo, funnel, box and calendar and the chart keys secondary, split, highlight, tone and selected become the DataChart of the view (every key names a field of the rows; a painter adds nothing up); a chart that writes none of them is the 1.1 chart, byte for byte. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"months": [
+      {"month": "2026-01", "revenue": 120, "margin": 0.31, "lo": 80, "q1": 95, "med": 118, "q3": 140, "hi": 170, "part": 40, "tone": "pos", "pick": true, "region": "EU"},
+      {"month": "2026-02", "revenue": 135, "margin": 0.28, "lo": 90, "q1": 100, "med": 130, "q3": 150, "hi": 180, "part": 55, "tone": "warn", "pick": false, "region": "EU"},
+      {"month": "2026-03", "revenue": 98, "margin": 0.35, "lo": 70, "q1": 80, "med": 96, "q3": 120, "hi": 150, "part": 20, "tone": "bad", "pick": false, "region": "US"}],
+    "stages": [
+      {"stage": "Visit", "n": 1000}, {"stage": "Sign-up", "n": 420}, {"stage": "Trial", "n": 180}, {"stage": "Paid", "n": 60}],
+    "days": [
+      {"day": "2026-01-12", "cnt": 3}, {"day": "2026-01-13", "cnt": 8}, {"day": "2026-01-14", "cnt": 1}]}
+cases:
+
+  - id: combo-draws-bars-and-lines-on-two-axes
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: combo, rows: $.months, x: month, y: revenue, secondary: margin, agg: sum, fmt: compact }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "combo", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "compact"}], "secondary": [{"field": "margin", "agg": "sum", "fmt": "compact"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+
+  - id: combo-takes-several-lines-on-the-second-axis
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: combo, rows: $.months, x: month, y: [revenue, part], secondary: [margin], agg: sum }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "combo", "x": "month", "y": [{"field": "revenue", "agg": "sum"}, {"field": "part", "agg": "sum"}], "secondary": [{"field": "margin", "agg": "sum"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+
+  - id: funnel-is-one-figure-per-stage
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: f, kind: chart, type: funnel, rows: $.stages, x: stage, y: n }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "f", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "f", "type": "funnel", "x": "stage", "y": [{"field": "n"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"f": {"fields": [{"name": "stage", "type": "string"}, {"name": "n", "type": "number"}], "values": [["Visit", 1000], ["Sign-up", 420], ["Trial", 180], ["Paid", 60]]}}}}
+
+  - id: box-reads-the-five-figures-the-server-wrote
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: b, kind: chart, type: box, rows: $.months, x: month, y: [lo, q1, med, q3, hi] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "b", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "b", "type": "box", "x": "month", "y": [{"field": "lo"}, {"field": "q1"}, {"field": "med"}, {"field": "q3"}, {"field": "hi"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"b": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+
+  - id: calendar-shades-one-cell-per-day
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: d, kind: chart, type: calendar, rows: $.days, x: day, y: cnt }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "d", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "d", "type": "calendar", "x": "day", "y": [{"field": "cnt"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"d": {"fields": [{"name": "day", "type": "date"}, {"name": "cnt", "type": "number"}], "values": [["2026-01-12", 3], ["2026-01-13", 8], ["2026-01-14", 1]]}}}}
+
+  - id: the-four-keys-on-a-bar
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: k, kind: chart, type: bar, rows: $.months, x: month, y: revenue, split: region, highlight: part, tone: tone, selected: pick }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "k", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "k", "type": "bar", "x": "month", "y": [{"field": "revenue"}], "split": "region", "highlight": "part", "tone": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"k": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+
+  - id: a-pie-takes-tone-and-selected
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: p, kind: chart, type: pie, rows: $.months, x: month, y: revenue, tone: tone, selected: pick }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "p", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "p", "type": "pie", "x": "month", "y": [{"field": "revenue"}], "tone": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"p": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+
+  - id: a-chart-without-the-new-words-is-the-1-1-chart
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: charts
+      version: 1
+      panels:
+        - { id: plain, kind: chart, type: bar, rows: $.months, x: month, y: revenue }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "plain", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "plain", "type": "bar", "x": "month", "y": [{"field": "revenue"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"plain": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}

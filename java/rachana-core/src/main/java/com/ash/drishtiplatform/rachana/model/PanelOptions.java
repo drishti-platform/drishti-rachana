@@ -46,6 +46,8 @@ public final class PanelOptions {
     /** A field name of the rows (a dataset panel's word options). */
     private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Set<String> FIELD_OPTIONS = Ordered.set("node", "parent", "path", "label", "x", "by");
+    /** Language 1.7: the chart keys that name one field of the rows ({@link ChartKeys}); the other dataset kinds take these words for other things. */
+    private static final Set<String> CHART_FIELD_OPTIONS = Ordered.set("split", "highlight", "tone", "selected");
     private static final Set<String> FIELD_LISTS = Ordered.set("rowKey", "group", "y", "bars");
     /** Language 1.2: the rows a live panel reads and follows at a time, and the default. */
     public static final int MAX_WINDOW = 5_000;
@@ -96,6 +98,18 @@ public final class PanelOptions {
     /** The keys of a histogram marker (for the generated language files). */
     public static Set<String> markerKeys() {
         return MARKER_KEYS;
+    }
+
+    /** The words of a chart key of language level 1.7 (SPEC 2.15.8) as the schema and the key reference say them; null for any other option. */
+    public static String chartKeyText(String option) {
+        return switch (option) {
+            case "secondary" -> "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)";
+            case "split" -> "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)";
+            case "highlight" -> "The field that holds, per row, the part of the first y that belongs to the linked selection: it is drawn over the whole, the whole fades (language 1.7)";
+            case "tone" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
+            case "selected" -> "The field that is true on each selected mark: the others fade (language 1.7)";
+            default -> null;
+        };
     }
 
     private PanelOptions() {}
@@ -195,10 +209,10 @@ public final class PanelOptions {
 
     /** Language 1.1: the word options of the dataset kinds (grid, tree, chart). */
     private static Optional<String> datasetProblem(PanelKind kind, String what, String option, Object value) {
-        if (FIELD_OPTIONS.contains(option) && !(value instanceof String s && FIELD.matcher(s).matches())) {
+        if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option)) && !(value instanceof String s && FIELD.matcher(s).matches())) {
             return Optional.of(what + " is a field name of the rows (such as notional), not '" + value + "'");
         }
-        if (FIELD_LISTS.contains(option) && !fieldList(value)) {
+        if ((FIELD_LISTS.contains(option) || kind == PanelKind.CHART && ChartKeys.SECONDARY.equals(option)) && !fieldList(value)) {
             return Optional.of(what + " is a field name or a list of field names, not '" + value + "'");
         }
         if ("dataset".equals(option) && !(value instanceof String s && s.matches("[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}"))) {

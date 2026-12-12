@@ -181,8 +181,10 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `rowKey` | 1.0 | any | — | — | option of grid panels |
 | `rows` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `search` | 1.0 | boolean | — | — | false hides the table's filter |
+| `secondary` | 1.7 | string or list of string | — | — | combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7) |
 | `section` | 1.0 | string | — | — | The id of one of layout.sections this panel sits in |
 | `select` | 1.0 | any | — | — | multi: the reader may select several rows (table, grid and live panels; language 1.3) |
+| `selected` | 1.7 | string | — | — | The field that is true on each selected mark: the others fade (language 1.7) |
 | `series` | 1.0 | list of any | — | — | The series: { label, value, tone } |
 | `shade` | 1.0 | object | — | — | Shade each country by a field of every entity of a kind: { kind: economy, field: $.gdpUsdBn, by: $.iso3, fmt: amount0, label: GDP (USD bn) }. by defaults to $.iso3; the field is read as the caller may see it (a masked field shades nothing) |
 | `shape` | 1.0 | any | — | — | option of hbar panels |
@@ -190,6 +192,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `sort` | 1.0 | any | — | — | option of grid panels |
 | `source` | 1.0 | string or object | — | — | The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id \| where \| search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src) |
 | `span` | 1.0 | integer | from 1 to 12 | the whole column | Width in columns of a 12-column grid (default: the whole column) |
+| `split` | 1.7 | string | — | — | The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7) |
 | `src` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `stack` | 1.0 | any | — | — | option of chart panels |
 | `stages` | 1.0 | list of object | — | — | — |
@@ -208,7 +211,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `title` | 1.0 | string | — | — | The panel's heading (may hold ${…}) |
 | `to` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `toc` | 1.0 | boolean | — | — | A contents list of the headings |
-| `tone` | 1.0 | string | sign, status, pos, neg, link, accent, ok, warn, bad | — | Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one |
+| `tone` | 1.0 | string | — | — | A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below |
 | `tones` | 1.0 | object | — | — | — |
 | `top` | 1.0 | any | — | — | option of chart panels |
 | `total` | 1.0 | any | — | — | option of waterfall panels |
@@ -287,7 +290,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `horizontal`, `limit`, `rowKey`, `stack`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `tone`, `top`, `type`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |

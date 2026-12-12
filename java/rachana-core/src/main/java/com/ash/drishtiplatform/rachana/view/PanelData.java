@@ -777,7 +777,8 @@ public sealed interface PanelData {
      * each), {@code by} a field whose values split the series; with an {@code agg} the rows are combined per {@code x} and {@code by}.
      *
      * @param dataset the dataset it reads
-     * @param type {@code bar}, {@code line}, {@code area}, {@code scatter}, {@code pie}, {@code donut}, {@code heatmap} or {@code histogram}
+     * @param type {@code bar}, {@code line}, {@code area}, {@code scatter}, {@code pie}, {@code donut}, {@code heatmap}, {@code histogram} or, from contract 1.7,
+     *             {@code combo}, {@code funnel}, {@code box} or {@code calendar}
      * @param x the field along the horizontal axis (a pie's and a donut's category; a heatmap's columns)
      * @param y the figures (a heatmap's and a histogram's: the first)
      * @param by the field whose values split the series (a heatmap's rows), or none
@@ -787,10 +788,37 @@ public sealed interface PanelData {
      * @param yLabel the vertical axis's title, or none
      * @param bins a histogram's number of bins, or 0 (the painter's)
      * @param limit the most categories drawn, largest first (the rest left out), or 0 (all)
+     * @param secondary the figures drawn as lines on the second axis of a {@code combo} (contract 1.7), or none
+     * @param split the field whose values each get a small chart (small multiples; contract 1.7), or none
+     * @param highlight the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (contract 1.7), or none
+     * @param tone the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
+     * @param selected the field that is true on each selected mark: the others fade (contract 1.7), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
-            String yLabel, int bins, int limit) implements PanelData {}
+            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String tone, String selected) implements PanelData {
+        /** The chart as written before contract 1.7 (none of its words). */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null);
+        }
+
+        /** Whether it uses a word of contract 1.7: one of its four types or four keys. */
+        public boolean uses17() {
+            return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
+                    || highlight != null || tone != null || selected != null;
+        }
+
+        /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */
+        public DataChart forPainter16() {
+            if (!uses17()) {
+                return this;
+            }
+            boolean newType = com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type);
+            List<Measure> figures = y == null || !newType ? y : y.isEmpty() ? y : "box".equals(type) && y.size() > 2 ? List.of(y.get(2)) : List.of(y.get(0));
+            return new DataChart(dataset, newType ? "bar" : type, x, figures, by, stack, horizontal || "funnel".equals(type), xLabel, yLabel, bins, limit);
+        }
+    }
 
     /**
      * Language 1.2: a standalone form ({@code form} panel): the panel's {@code form} (PanelView.form) drawn as fields with Submit and
