@@ -81,39 +81,68 @@ export class SutraWriter {
 
   /**
    * THE write path. The text becomes `text` as one command (undo puts back the text as it was, byte for byte). Typing merges into one
-   * command while `o.mergeKey` is the same and the strokes are close in time. false when nothing changes.
-   * @param {string} text  @param {string} label  @param {{mergeKey?: string}} [o]
+   * command while `o.mergeKey` is the same and the strokes are close in time. With `o.base` (the text the caller worked from, for a
+   * producer that awaited something) the edit is refused in words when the text moved since. {changed} or {error}; changed is false
+   * when nothing changes.
+   * @param {string} text  @param {string} label  @param {{mergeKey?: string, base?: string}} [o]
    */
   edit(text, label, o = {}) {
     text = String(text);
-    if (text === this._text) return false;
+    if (o.base !== undefined && o.base !== this._text) return { error: "the text changed while this was being prepared; nothing was written" };
+    if (text === this._text) return { changed: false };
     const from = this._text;
     this.stack.run({ label, mergeKey: o.mergeKey, redo: () => this.apply(text, "edit", label), undo: () => this.apply(from, "undo", label) });
-    return true;
+    return { changed: true };
   }
+  /**
+   * A producer's change as one command: `producer(text, args)` runs on the text NOW and answers a text, `{text, select?}` or `{error}`.
+   * Every emitter (a fragment insert, a canvas command, the composer's ops) is a producer. {text, select?} or {error}.
+   */
+  change(label, producer, args) {
+    let r;
+    try { r = producer(this._text, args); } catch (e) { return { error: String((e && e.message) || e) }; }
+    if (typeof r === "string") r = { text: r };
+    if (!r || r.error || typeof r.text !== "string") return { error: (r && r.error) || "the change produced no text" };
+    const w = this.edit(r.text, label);
+    return w.error ? w : r.select !== undefined ? { text: r.text, select: r.select } : { text: r.text };
+  }
+  /** Text typed in a pane that shows `\n` and no BOM, in this document's own line ending and BOM (what the document had is kept). */
+  asDocument(typed) {
+    const bom = this._text.charCodeAt(0) === 0xFEFF && typed.charCodeAt(0) !== 0xFEFF ? "\uFEFF" : "";
+    return bom + (/\r\n/.test(this._text) ? typed.replace(/\r?\n/g, "\r\n") : typed);
+  }
+  /** The text as a pane shows it (`\n` endings, no BOM). */
+  get paneText() { return this._text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); }
+  /** Typed text from a pane, committed unless it is what the pane already shows (a CRLF document is no phantom command). */
+  commitTyped(typed) { return typed === this.paneText ? { changed: false } : this.edit(this.asDocument(typed), "Edit text", { mergeKey: "advanced" }); }
   apply(text, type, label) { this._text = text; this._parse = null; this.fire(type, label); }
   undo() { if (!this.stack.canUndo()) return null; return this.stack.undo(); }
   redo() { if (!this.stack.canRedo()) return null; const c = this.stack.redo(); return c; }
 
-  /** A fragment inserted: insertUse is the emitter; the result is one command. {text} or {error}. */
+  /** A fragment inserted: insertUse is the emitter, run through `change`. {text} or {error}. */
   insertFragment(frag, values, tables) {
-    const r = insertUse(this._text, frag, values, tables, this.deps.yaml);
-    if (r.error) return { error: r.error };
-    this.edit(r.text, `Insert ${frag.name}`);
-    return { text: r.text };
+    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml));
   }
 
   // ---- selection: a YAML path on this writer's parse
-  /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is its `use:` item. null when none. */
+  /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is painted
+   * `<as>-<inner>` (or `<id>-<inner>`), so a `use:` item matches by its `as` / given id on a `-` boundary, the longest wins. null when none. */
   pathOfPanel(id) {
     const doc = this.parse.doc, panels = doc && Array.isArray(doc.panels) ? doc.panels : [];
     if (id === null || id === undefined || id === "") return null;
-    const at = panels.findIndex((p) => p && typeof p === "object" && p.id !== undefined && String(p.id) === String(id));
-    if (at >= 0) return `panels[${at}]`;
-    const uses = panels.map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object" && p.use !== undefined);
-    const named = uses.find(([p]) => p.id !== undefined && String(id).startsWith(String(p.id)));
-    if (named) return `panels[${named[1]}]`;
-    return uses.length === 1 ? `panels[${uses[0][1]}]` : null;
+    const want = String(id), items = panels.map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object");
+    const exact = items.find(([p]) => p.id !== undefined && String(p.id) === want);
+    if (exact) return `panels[${exact[1]}]`;
+    let best = null, len = -1;
+    for (const [p, i] of items) {
+      if (p.use === undefined) continue;
+      for (const k of [p.as, p.id]) {
+        if (k === undefined || k === null) continue;
+        const key = String(k);
+        if (key && want.startsWith(key + "-") && key.length > len) { best = i; len = key.length; }
+      }
+    }
+    return best === null ? null : `panels[${best}]`;
   }
   /** The panel path whose lines hold a line (1-based), or null. */
   pathAt(line) { return this.deps.pathAtLine(this.parse.ranges, line - 1, (p) => PANEL_PATH.test(p)) || null; }

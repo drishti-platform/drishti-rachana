@@ -205,13 +205,13 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   }
 
   // ---- the editor (Advanced): Elements' YamlPane over the writer's text. An edit of it is read after a pause and becomes a command.
-  const commitTyped = () => { if (pane.getText() !== writer.text) writer.edit(pane.getText(), "Edit text", { mergeKey: "advanced" }); };
+  const commitTyped = () => { writer.commitTyped(pane.getText()); };
   const undo = () => { commitTyped(); if (writer.undo() === null) core.toast({ text: "Nothing to undo" }); };
   const redo = () => { commitTyped(); if (writer.redo() === null) core.toast({ text: "Nothing to redo" }); };
-  const pane = new D.YamlPane(srcHost, { height: 220, delay: 350, label: "Sutra source", toYaml: (m) => m.text, fromYaml: (t) => ({ text: t }), pathOf: (p) => p,
+  const pane = new D.YamlPane(srcHost, { height: 220, delay: 20, label: "Sutra source", toYaml: (m) => m.text, fromYaml: (t) => ({ text: t }), pathOf: (p) => p,
     keys: { "Ctrl-S": () => save(), "Cmd-S": () => save(), "Ctrl-Z": undo, "Cmd-Z": undo, "Ctrl-Y": redo, "Shift-Ctrl-Z": redo, "Shift-Cmd-Z": redo } });
   const editor = pane.editor;
-  pane.on("model", ({ model }) => { writer.edit(model.text, "Edit text", { mergeKey: "advanced" }); });
+  pane.on("model", ({ model }) => { writer.commitTyped(model.text); });
   pane.on("cursor", ({ line }) => {
     if (!editor.cm || !editor.cm.hasFocus()) return;
     const path = writer.pathAt(line + 1);
@@ -367,13 +367,13 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   // ---- the writer's changes: every one reaches the text pane, the state, the check and the page, and a selection that no longer exists is let go
   writer.on((e) => {
     if (e.type === "history") { refreshState(); return; }
-    if (pane.getText() !== e.text) pane.setText(e.text);
+    if (pane.getText() !== writer.paneText) pane.setText(writer.paneText);
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
     refreshState();
     schedule(e.type === "load");
   });
-  pane.setText(writer.text);
+  pane.setText(writer.paneText);
 
   drawPalette();
   relayout();

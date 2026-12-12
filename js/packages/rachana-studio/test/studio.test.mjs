@@ -361,10 +361,17 @@ test("the writer: one parse per text; selection is a path (by id, by `use:` for 
   assert.equal(w.pathOfPanel("a"), "panels[0]");
   assert.equal(w.pathOfPanel("zzz"), null);
   assert.equal(w.idOf("panels[0]"), "a");
-  const t = "panels:\n  - { id: a, kind: metric }\n  - use: core/ranked-bars@2\n    id: rb\n    with: { x: 1 }\n";
+  const t = "panels:\n  - { id: a, kind: metric }\n  - use: core/ranked-bars@2\n    as: rb\n    with: { x: 1 }\n";
   w.load(t);
-  assert.equal(w.pathOfPanel("rb-bars"), "panels[1]", "a panel a fragment made selects its use: item (the id it was given is its prefix)");
-  assert.equal(w.pathOfPanel("other"), "panels[1]", "with one use: and no other match, the use: item");
+  assert.equal(w.pathOfPanel("rb-bars"), "panels[1]", "a panel a fragment made selects its use: item (its `as` is the prefix on a - boundary)");
+  assert.equal(w.pathOfPanel("rb"), null, "no panel is painted with the bare as");
+  assert.equal(w.pathOfPanel("rbx-bars"), null, "a prefix is matched on a - boundary only");
+  assert.equal(w.pathOfPanel("other"), null, "no only-use: fallback: an unknown id selects nothing");
+  w.load("panels:\n  - use: f/x@1\n    as: rb\n  - use: f/x@1\n    as: rb-deep\n  - use: f/y@1\n    id: other\n");
+  assert.equal(w.pathOfPanel("rb-deep-bars"), "panels[1]", "the longest key wins");
+  assert.equal(w.pathOfPanel("rb-bars"), "panels[0]");
+  assert.equal(w.pathOfPanel("other-t"), "panels[2]", "the given id of a use: item counts too");
+  w.load(t);
   assert.deepEqual(w.linesOf("panels[1]"), [3, 5]);
   assert.equal(w.pathAt(4), "panels[1]");
   assert.equal(w.pathAt(2), "panels[0]");
@@ -374,7 +381,7 @@ test("the writer: one parse per text; selection is a path (by id, by `use:` for 
 test("the writer: every change is a command; undo and redo give the bytes back; typing merges; a no-op is no command", () => {
   const w = new SutraWriter(deps, SUTRA), seen = [];
   w.on((e) => { if (e.type !== "history") seen.push(e.type); });
-  assert.equal(w.edit(SUTRA, "same"), false);
+  assert.equal(w.edit(SUTRA, "same").changed, false);
   assert.equal(w.canUndo(), false, "a no-op is no command");
   const frag = FRAGS[0], tables = tablesOf(w.text, PROJECT, yaml);
   const r = w.insertFragment(frag, INS, tables);
@@ -418,7 +425,7 @@ test("byte identity over the core examples: open, no-op, insert, undo, redo; the
   for (const f of files) {
     const o = await host.open(f), w = new SutraWriter(deps, o.text);
     assert.equal(w.text, docs[f], `${f}: open is the bytes`);
-    assert.equal(w.edit(o.text, "noop"), false);
+    assert.equal(w.edit(o.text, "noop").changed, false);
     const r = w.insertFragment(frag, INS, tablesOf(w.text, PROJECT, yaml));
     if (!r.error) {
       w.undo(); assert.equal(w.text, docs[f], `${f}: insert + undo = the same bytes`);
@@ -430,4 +437,45 @@ test("byte identity over the core examples: open, no-op, insert, undo, redo; the
     assert.notEqual(saved.version, o.version);
     await assert.rejects(host.save(f, w.text, { version: o.version }), /changed since you opened it/, `${f}: a stale version is refused`);
   }
+});
+
+test("the writer: edit with `base` is refused when the text moved; change() runs a producer on the text now", () => {
+  const w = new SutraWriter(deps, SUTRA);
+  const base = w.text;
+  assert.equal(w.edit(base + "# one\n", "one").changed, true);
+  const r = w.edit(base + "# two\n", "two", { base });
+  assert.match(r.error, /changed while/);
+  assert.equal(w.text, base + "# one\n", "a refused edit writes nothing");
+  assert.equal(w.edit(w.text + "# three\n", "three", { base: w.text }).changed, true, "base = the text now is accepted");
+  const c = w.change("tag", (t, a) => ({ text: t + a.line, select: "panels[0]" }), { line: "# tag\n" });
+  assert.equal(c.select, "panels[0]");
+  assert.ok(w.text.endsWith("# tag\n"));
+  assert.match(w.change("bad", () => ({ error: "no" })).error, /no/);
+  assert.match(w.change("throws", () => { throw new Error("boom"); }).error, /boom/);
+  const n = w.text; w.undo(); w.undo(); w.undo(); w.undo();
+  assert.equal(w.text, SUTRA);
+  w.redo(); assert.notEqual(w.text, SUTRA); void n;
+});
+
+test("insertUse keeps the document's bytes: CRLF, no final newline, BOM; commitTyped makes no phantom command", () => {
+  const frag = FRAGS[0], tables = tablesOf(SUTRA, PROJECT, yaml);
+  const variants = { lf: (t) => t, crlf: (t) => t.replace(/\n/g, "\r\n"), noFinal: (t) => t.replace(/\n+$/, ""), bom: (t) => "\uFEFF" + t, all: (t) => "\uFEFF" + t.replace(/\n+$/, "").replace(/\n/g, "\r\n") };
+  for (const [name, f] of Object.entries(variants)) {
+    const src = f(SUTRA), r = insertUse(src, frag, INS, tables, yaml);
+    assert.ok(!r.error, name);
+    const ref = insertUse(SUTRA, frag, INS, tables, yaml).text;
+    assert.equal(r.text, f(ref), `${name}: the same change, in the document's own bytes`);
+    assert.equal(r.text.includes("\r\n"), /crlf|all/.test(name), `${name}: line endings kept`);
+    if (/crlf|all/.test(name)) assert.equal(/(^|[^\r])\n/.test(r.text), false, `${name}: no bare LF in a CRLF document`);
+    assert.equal(r.text.charCodeAt(0) === 0xFEFF, /bom|all/.test(name), `${name}: BOM kept`);
+    assert.equal(/\n$/.test(r.text), !/noFinal|all/.test(name), `${name}: final newline as found`);
+    const w = new SutraWriter(deps, src);
+    assert.ok(!w.insertFragment(frag, INS, tables).error);
+    w.undo(); assert.equal(w.text, src, `${name}: insert + undo = the bytes`);
+    assert.equal(w.commitTyped(w.paneText).changed, false, `${name}: the pane's own text is no phantom command`);
+    assert.equal(w.canUndo(), false, `${name}: nothing new on the stack`);
+  }
+  const w = new SutraWriter(deps, variants.all(SUTRA));
+  w.commitTyped(w.paneText + "# typed\n");
+  assert.ok(w.text.startsWith("\uFEFF") && w.text.endsWith("# typed\r\n") && !/(^|[^\r])\n/.test(w.text), "typed text takes the document's CRLF and BOM");
 });
