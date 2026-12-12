@@ -1,16 +1,16 @@
 {
-  "elements": "3.9.0-dev.d693086",
+  "elements": "3.9.0-dev.3197af9",
   "libraries": {
-    "drishti-core": "3.9.0-dev.d693086",
-    "drishti-views": "3.9.0-dev.d693086",
-    "drishti-events": "3.9.0-dev.d693086",
-    "drishti-inputs": "3.9.0-dev.d693086",
-    "drishti-chart": "3.9.0-dev.d693086",
-    "drishti-grid": "3.9.0-dev.d693086",
-    "drishti-graph": "3.9.0-dev.d693086",
-    "drishti-tree": "3.9.0-dev.d693086",
-    "drishti-data": "3.9.0-dev.d693086",
-    "drishti-designer": "3.9.0-dev.d693086"
+    "drishti-core": "3.9.0-dev.3197af9",
+    "drishti-views": "3.9.0-dev.3197af9",
+    "drishti-events": "3.9.0-dev.3197af9",
+    "drishti-inputs": "3.9.0-dev.3197af9",
+    "drishti-chart": "3.9.0-dev.3197af9",
+    "drishti-grid": "3.9.0-dev.3197af9",
+    "drishti-graph": "3.9.0-dev.3197af9",
+    "drishti-tree": "3.9.0-dev.3197af9",
+    "drishti-data": "3.9.0-dev.3197af9",
+    "drishti-designer": "3.9.0-dev.3197af9"
   },
   "requested": [
     "core",
@@ -31,20 +31,20 @@
   ],
   "files": {
     "data/formats.yaml": {
-      "bytes": 1759,
-      "integrity": "sha384-FVVMnL8eKQCBcdYL2nX1SNERkyiJA8HOOSWVwwD72iJll8TIhjihhxPsnqgSaSO3"
+      "bytes": 2415,
+      "integrity": "sha384-heDY2SQ/+8CZkGbSmzQD9jixmXPR7T6DBe8l35ENKS74OIOOMBeQ+mKkhtL9siVK"
     },
     "data/world-regions.yaml": {
       "bytes": 4304,
       "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
     },
     "drishti-elements.css": {
-      "bytes": 299807,
-      "integrity": "sha384-8gY8lgPJrtC8xBkhiSwOCtG23MUrkOWjJrCqNCEZhzT2QCmPcalYUQIDD4sw8071"
+      "bytes": 300915,
+      "integrity": "sha384-YhEUJkazjwEdnebB+WES8zmqRQ8l2sUS3DCnwIwdVtcPxXcVsJxiOk55vhA3MkB6"
     },
     "drishti-elements.js": {
-      "bytes": 3815475,
-      "integrity": "sha384-ou3OGkxcLa6ZKuBhr8qNHmpdNf361EHdjtNvVwThnzWyz6YygvC34BLh4IuC6hxo"
+      "bytes": 3826999,
+      "integrity": "sha384-Y3emKS9McW3nGiR4v6N5Nv5kLhgxcbKwbMt/vNbEDx3NhyS2aMW3ZVUiC2APRstp"
     },
     "elements/drishti-chart-report/drishti_chart_report.js": {
       "bytes": 78492,
@@ -59,8 +59,8 @@
       "integrity": "sha384-x9i1gEgk+X9GawiX1SPOg5DQ8fDm1E6d9OyB3y6EJ3TD+SgQ8zJIujnY8vyrwBSk"
     },
     "elements/drishti-core/drishti_core.js": {
-      "bytes": 279591,
-      "integrity": "sha384-jmg2ISjvAXXo1l5TOJRNFX39YavmVFFlg/DtOhD5O8iqSBluE1zyt5z8LA5GrmPw"
+      "bytes": 280741,
+      "integrity": "sha384-yv2bOLNIvOwY8A9xNISfpHu+P2c0xmPFGPmrV5AYj87E3KgjoGL2YDxXO8R17DKt"
     },
     "elements/drishti-data-core/drishti_data-worker.js": {
       "bytes": 4778,
@@ -151,8 +151,8 @@
       "integrity": "sha384-Juskum7WC4Kyh5wZ7I6TDnwPLu7pe+oFewPWAf4fXVWrNP5QuhgT5r1HbcUuQd+H"
     },
     "elements/drishti-kernel/drishti_kernel.js": {
-      "bytes": 102826,
-      "integrity": "sha384-yK0Bp8bCdek9uuvzL8o3XGPVvedTjDBQiLxfTZDSVt1RrcJ2Hka7qc+HCTtL8y2X"
+      "bytes": 102954,
+      "integrity": "sha384-hmbSDdAwETl+n4SinSEdv/AmvKYkrChEL89Lh1IZg3LC9uY+Tp33BqTl503Z/Dg/"
     },
     "elements/drishti-kernel/src/drishti_base.js": {
       "bytes": 4553,
@@ -167,8 +167,8 @@
       "integrity": "sha384-6OxuQiWGrKOc0WbHk1OPmFizfWbe5F9aEI/ptZh566LZm0SlM26BdchusBbDSbH0"
     },
     "elements/drishti-kernel/src/drishti_manifest.js": {
-      "bytes": 19383,
-      "integrity": "sha384-sw5/bP3L+GpHUXYNcgW++f5HHLWhYRoKqdV5d2gfWByAYEAv2KEYdrXgCrRWAA10"
+      "bytes": 19507,
+      "integrity": "sha384-KaSYP8rMWC/K2l2hS1Syci3Uq0LnCSydo943BPTSTiGQSNTbxPTCCArx3kOj9M1g"
     },
     "elements/drishti-kernel/src/drishti_theme-table.js": {
       "bytes": 23873,
@@ -195,8 +195,8 @@
       "integrity": "sha384-iClI1lX/Htgm+ox9o+34nMtJj2Yn+970mUj/2jyQ9TF4w0El21VS1CsHE7Ik033l"
     },
     "elements/drishti-values/drishti_values.js": {
-      "bytes": 59463,
-      "integrity": "sha384-+WLDpvhNZbRvoLbF+0oOgu28WZcYNb3SARQsQ8COBUvs3yYLpbtlDHgIn29I9iJg"
+      "bytes": 60485,
+      "integrity": "sha384-yImPCChTAoX3henoe/xQhIHZbVLbT3Bf5tLJgKYatiCkMA81+KakXZitYVLC3cAB"
     },
     "elements/drishti-values/src/drishti_index.js": {
       "bytes": 2421,
