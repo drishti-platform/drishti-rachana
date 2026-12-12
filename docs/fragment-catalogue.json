@@ -3160,10 +3160,10 @@
     {
      "key": "tests",
      "since": "1.6",
-     "type": "list of object",
+     "type": "list of any",
      "allowed": "",
      "default": "",
-     "use": "Expected values, run by check and publish (language 1.6, analytic profile)"
+     "use": "Expected values, run by check and publish; the host runs them (language 1.6; typed items 1.7: a Sutra below 1.7 takes any mapping)"
     },
     {
      "key": "theme",
