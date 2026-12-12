@@ -21,7 +21,7 @@ const num = (x) => (/^-?\d+(\.\d+)?$/.test(String(x).trim()) ? Number(x) : Strin
 export function buildProperties(c) {
   const { h, inputs, D, host } = c;
   const el = h("div", { cls: "rs-props", data: { rs: "props" } });
-  const names = ["visual", "wells", "top", "format", "filters", "controls", "links", "page", "measures"];
+  const names = ["id", "visual", "wells", "top", "format", "filters", "controls", "links", "page", "measures"];
   const slot = Object.fromEntries(names.map((n) => [n, h("details", { cls: "rs-prop", attrs: { open: "" }, data: { rs: `prop-${n}` } })]));
   el.append(...names.map((n) => slot[n]));
   const st = { visuals: null, families: null, words: {}, live: {} };
@@ -47,6 +47,21 @@ export function buildProperties(c) {
   const problemNote = (s) => { const p = h("p", { cls: "rs-note rs-bad", attrs: { role: "status" }, data: { rs: "prop-problem" } }); s.append(p); return (t) => { p.textContent = t || ""; }; };
   /** Runs a producer from a slot: the slot is not drawn again (its form keeps the focus); the others are. A refusal is said in the slot. */
   const go = (origin, say, label, cmd, args, mergeKey) => { const r = c.run(label, cmd, args, origin, mergeKey); say(r && r.error ? r.error : ""); return r; };
+
+  // ---- the id (C3 row 3): the name a panel or a page is known by; renaming it follows the places that name it (the phone and tablet lists, a brush's targets, a tooltip, a drill-through)
+  function drawId() {
+    const s = heading(slot.id, "Name (id)"), say = problemNote(s), pp = panelPath(), pg = pagePath(), d = doc();
+    if (!d || !analytic()) { note(s, "Renaming follows references in a Sutra of the analytic profile."); return; }
+    const one = (path, what) => {
+      const node = at(path); if (!isMap(node) || node.id === undefined) return;
+      const box = h("div", { data: { rs: `rename-${what}` } });
+      s.append(h("p", { cls: "rs-note", text: `${what === "panel" ? "Panel" : "Page"} ${node.id}` }), box);
+      new inputs.Form(box, { schema: { type: "object", properties: { id: { type: "string", title: `New id of the ${what}` } } }, value: { id: String(node.id) }, submitLabel: `Rename the ${what}`, resetButton: false, doneText: "",
+        onSubmit: (v) => { go(null, say, `Rename ${node.id}`, "renameId", { path, id: v.id }); } });
+    };
+    if (pp) one(pp, "panel");
+    if (pg) one(pg, "page");
+  }
 
   // ---- the visual (the picker; it asks before it drops wells or format settings)
   function drawVisual() {
@@ -95,7 +110,7 @@ export function buildProperties(c) {
   function drawWells() {
     const s = heading(slot.wells, "Fields"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
     if (!p) { note(s, "Select a panel on the page to set the fields it shows."); return; }
-    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); return; }
+    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); if (analytic()) drawDrill(s, path, p, problemNote(s)); return; }
     const say = problemNote(s), have = wellsOf(p);
     for (const well of v.wells) {
       const list = have[well] || [], param = isMap(p.wells && p.wells[well]);
@@ -115,6 +130,20 @@ export function buildProperties(c) {
       }
       s.append(row);
     }
+    drawDrill(s, path, p, say);
+  }
+  /** Drill (C3 row 4): the hierarchy the panel drills down along (the model's, from the offer's `hierarchies`; a name typed when the host lists none) and the page a click drills through to, with the field it carries. */
+  function drawDrill(s, path, p, say) {
+    const hs = (c.offer().hierarchies || []).map((x) => (typeof x === "string" ? x : x.name)).filter(Boolean), pages = (Array.isArray(doc().pages) ? doc().pages : []).filter(isMap).map((x) => String(x.id));
+    const cur = isMap(p["drill-to"]) ? p["drill-to"] : {}, box = h("div", { data: { rs: "drill" } });
+    s.append(h("h4", { text: "Drill" }), box);
+    const schema = { type: "object", properties: {
+      hierarchy: hs.length ? { type: "string", title: "Drill down along (a hierarchy of the model)", enum: hs, widget: "select", emptyLabel: "none" } : { type: "string", title: "Drill down along (a hierarchy of the model)" },
+      page: { type: "string", title: "A click drills through to the page", enum: pages, widget: "select", emptyLabel: "none" },
+      field: { type: "string", title: "carrying the field", ...(allFields().length ? { enum: allFields(), widget: "select", emptyLabel: "the clicked one" } : {}) } } };
+    live(box, schema, { hierarchy: typeof p.hierarchy === "string" ? p.hierarchy : "", page: cur.page || "", field: cur.field || "" }, (key, v) => {
+      go("wells", say, `Drill ${key}`, "setDrill", { path, [key]: v === undefined || v === null ? "" : String(v) });
+    });
   }
 
   // ---- Top N and sort
@@ -318,7 +347,7 @@ export function buildProperties(c) {
     return added.error ? added : { text: added.text };
   }
 
-  const draws = { visual: drawVisual, wells: drawWells, top: drawTop, format: drawFormat, filters: drawFilters, controls: drawControls, links: drawLinks, page: drawPage, measures: drawMeasures };
+  const draws = { id: drawId, visual: drawVisual, wells: drawWells, top: drawTop, format: drawFormat, filters: drawFilters, controls: drawControls, links: drawLinks, page: drawPage, measures: drawMeasures };
   /** Draws every section again, except the one named (the form a person is typing in). */
   function redraw(except) {
     for (const n of names) { if (n === except || (except && /^(filters|links)/.test(except) && n === except.split("-")[0])) continue; try { draws[n](); } catch (e) { slot[n].textContent = ""; slot[n].append(h("p", { cls: "rs-note rs-bad", text: `This section could not be drawn: ${e.message || e}` })); } }

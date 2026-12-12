@@ -849,6 +849,75 @@ function propertyCommands(deps) {
     return finish(set(text, path, "interact", Object.keys(m).length ? m : undefined), [path]);
   }
 
+  // ---- drill: the hierarchy a panel drills down along, and the page a click drills through to
+  /** `hierarchy` (a hierarchy of the model: "" removes it) and `drill-to` ({ page, field? }: `page` "" removes it) of a panel. Each argument left out (undefined) is left as it is. The page must be a page of this Sutra. */
+  function setDrill(text, { path, hierarchy, page, field }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    let out = { text };
+    if (hierarchy !== undefined) {
+      if (hierarchy !== "" && !/^[^\s:#]+(?: [^\s:#]+)*$/.test(String(hierarchy))) return { error: "a hierarchy is the name the model gives it" };
+      out = set(out.text, path, "hierarchy", hierarchy === "" ? undefined : String(hierarchy));
+      if (out.error) return out;
+    }
+    if (page !== undefined) {
+      const ids = (Array.isArray(r.doc.pages) ? r.doc.pages : []).filter(isMap).map((x) => String(x.id));
+      if (page !== "" && !ids.includes(String(page))) return { error: `${page} is no page of this Sutra (drill-to names a page id)` };
+      const m = page === "" ? undefined : { page: String(page), ...(field ? { field: String(field) } : {}) };
+      const text2 = typeof out.text === "string" ? out.text : text;
+      out = set(text2, path, "drill-to", m);
+      if (out.error) return out;
+    } else if (field !== undefined) {
+      const cur = p["drill-to"];
+      if (!isMap(cur)) return { error: "set the page a click opens first" };
+      out = set(typeof out.text === "string" ? out.text : text, path, "drill-to", { page: cur.page, ...(field ? { field: String(field) } : {}) });
+      if (out.error) return out;
+    }
+    return finish(out, [path]);
+  }
+
+  // ---- rename an id and follow its references
+  const ID_WORD = /^[a-z][a-z0-9-]{0,62}$/;
+  /** The ids of every page and panel of the document. */
+  const allIds = (doc) => { const ids = new Set(); (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isMap(v)) { if (v.id !== undefined && (v.kind !== undefined || v.panels !== undefined)) ids.add(String(v.id)); Object.values(v).forEach(walk); } })(doc); return ids; };
+  /** Every place that still says `old` (as a value, a key, or `$.old`), as paths: what the rename does not follow. */
+  const mentions = (doc, old) => { const out = []; (function walk(v, at) { if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`)); else if (isMap(v)) for (const [k, x] of Object.entries(v)) { if (k === old) out.push(`${at}.${k}`); walk(x, at ? `${at}.${k}` : k); } else if (typeof v === "string" && (v === old || v === `$.${old}`)) out.push(at); })(doc, ""); return out; };
+  /** Renames the id of a panel or a page and follows what names it: a page's phone and tablet lists (order, hide, wide, span), a panel's `interact.to`, a panel's `tooltip` and `drill-to.page` (page ids). Any other place that still says the old id stops the rename, in words: nothing is written. */
+  function renameId(text, { path, id }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const node = at(r.doc, path);
+    if (!isMap(node) || node.id === undefined) return { error: "nothing selected has an id to rename" };
+    const old = String(node.id), next = String(id || "").trim();
+    if (!ID_WORD.test(next)) return { error: "an id is lower case letters, digits and -, starting with a letter" };
+    if (next === old) return { text, select: [path] };
+    if (allIds(r.doc).has(next)) return { error: `${next} is already an id of this Sutra` };
+    const isPage = /^pages\[\d+\]$/.test(path), pages = Array.isArray(r.doc.pages) ? r.doc.pages : [];
+    const panelPaths = [...(Array.isArray(r.doc.panels) ? r.doc.panels.map((_, i) => `panels[${i}]`) : []), ...pages.flatMap((pg, i) => (isMap(pg) && Array.isArray(pg.panels) ? pg.panels.map((_, j) => `pages[${i}].panels[${j}]`) : []))];
+    let out = set(text, path, "id", next);
+    const put1 = (p, key, value) => { if (!out.error) out = set(out.text, p, key, value); };
+    if (!isPage) {
+      pages.forEach((pg, i) => { if (!isMap(pg)) return; for (const tier of ["phone", "tablet"]) { const t = pg[tier]; if (!isMap(t)) continue;
+        const was = (k) => Array.isArray(t[k]) && t[k].map(String).includes(old), spanned = isMap(t.span) && t.span[old] !== undefined;
+        if (!["order", "hide", "wide"].some(was) && !spanned) continue;
+        const n = { ...t };                                             // the tier is written whole under its page: a tier written inline stays one writable key
+        for (const k of ["order", "hide", "wide"]) if (was(k)) n[k] = t[k].map((x) => (String(x) === old ? next : x));
+        if (spanned) n.span = Object.fromEntries(Object.entries(t.span).map(([k, v]) => [k === old ? next : k, v]));
+        put1(`pages[${i}]`, tier, n); } });
+      panelPaths.forEach((pp) => { const p = at(r.doc, pp), it = isMap(p) ? p.interact : null; if (isMap(it) && isMap(it.to) && it.to[old] !== undefined) put1(pp, "interact", { ...it, to: Object.fromEntries(Object.entries(it.to).map(([k, v]) => [k === old ? next : k, v])) }); });
+    } else {
+      panelPaths.forEach((pp) => { const p = at(r.doc, pp); if (!isMap(p)) return; if (p.tooltip === old) put1(pp, "tooltip", next);
+        if (isMap(p["drill-to"]) && p["drill-to"].page === old) put1(pp, "drill-to", { ...p["drill-to"], page: next }); });
+    }
+    if (out.error) return out;
+    const again = read(out.text);
+    if (again.error) return again;
+    const left = mentions(again.doc, old);
+    if (left.length) return { error: `${old} is also named at ${left.slice(0, 3).join(", ")}${left.length > 3 ? " ..." : ""}: change those in Advanced first, then rename` };
+    return finish(out, [path]);
+  }
+
   // ---- page settings
   /** A page key (`title`, `layout`, `tooltip`, `drill-target`; undefined or "": the key goes). `id` is never changed here (a reference names it). */
   function setPageKey(text, { path, key, value }) {
@@ -909,7 +978,7 @@ function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setTier, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
 }
 
 /* ---- rachana_studio_props.js ---- */
@@ -934,7 +1003,7 @@ const num = (x) => (/^-?\d+(\.\d+)?$/.test(String(x).trim()) ? Number(x) : Strin
 function buildProperties(c) {
   const { h, inputs, D, host } = c;
   const el = h("div", { cls: "rs-props", data: { rs: "props" } });
-  const names = ["visual", "wells", "top", "format", "filters", "controls", "links", "page", "measures"];
+  const names = ["id", "visual", "wells", "top", "format", "filters", "controls", "links", "page", "measures"];
   const slot = Object.fromEntries(names.map((n) => [n, h("details", { cls: "rs-prop", attrs: { open: "" }, data: { rs: `prop-${n}` } })]));
   el.append(...names.map((n) => slot[n]));
   const st = { visuals: null, families: null, words: {}, live: {} };
@@ -960,6 +1029,21 @@ function buildProperties(c) {
   const problemNote = (s) => { const p = h("p", { cls: "rs-note rs-bad", attrs: { role: "status" }, data: { rs: "prop-problem" } }); s.append(p); return (t) => { p.textContent = t || ""; }; };
   /** Runs a producer from a slot: the slot is not drawn again (its form keeps the focus); the others are. A refusal is said in the slot. */
   const go = (origin, say, label, cmd, args, mergeKey) => { const r = c.run(label, cmd, args, origin, mergeKey); say(r && r.error ? r.error : ""); return r; };
+
+  // ---- the id (C3 row 3): the name a panel or a page is known by; renaming it follows the places that name it (the phone and tablet lists, a brush's targets, a tooltip, a drill-through)
+  function drawId() {
+    const s = heading(slot.id, "Name (id)"), say = problemNote(s), pp = panelPath(), pg = pagePath(), d = doc();
+    if (!d || !analytic()) { note(s, "Renaming follows references in a Sutra of the analytic profile."); return; }
+    const one = (path, what) => {
+      const node = at(path); if (!isMap(node) || node.id === undefined) return;
+      const box = h("div", { data: { rs: `rename-${what}` } });
+      s.append(h("p", { cls: "rs-note", text: `${what === "panel" ? "Panel" : "Page"} ${node.id}` }), box);
+      new inputs.Form(box, { schema: { type: "object", properties: { id: { type: "string", title: `New id of the ${what}` } } }, value: { id: String(node.id) }, submitLabel: `Rename the ${what}`, resetButton: false, doneText: "",
+        onSubmit: (v) => { go(null, say, `Rename ${node.id}`, "renameId", { path, id: v.id }); } });
+    };
+    if (pp) one(pp, "panel");
+    if (pg) one(pg, "page");
+  }
 
   // ---- the visual (the picker; it asks before it drops wells or format settings)
   function drawVisual() {
@@ -1008,7 +1092,7 @@ function buildProperties(c) {
   function drawWells() {
     const s = heading(slot.wells, "Fields"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
     if (!p) { note(s, "Select a panel on the page to set the fields it shows."); return; }
-    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); return; }
+    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); if (analytic()) drawDrill(s, path, p, problemNote(s)); return; }
     const say = problemNote(s), have = wellsOf(p);
     for (const well of v.wells) {
       const list = have[well] || [], param = isMap(p.wells && p.wells[well]);
@@ -1028,6 +1112,20 @@ function buildProperties(c) {
       }
       s.append(row);
     }
+    drawDrill(s, path, p, say);
+  }
+  /** Drill (C3 row 4): the hierarchy the panel drills down along (the model's, from the offer's `hierarchies`; a name typed when the host lists none) and the page a click drills through to, with the field it carries. */
+  function drawDrill(s, path, p, say) {
+    const hs = (c.offer().hierarchies || []).map((x) => (typeof x === "string" ? x : x.name)).filter(Boolean), pages = (Array.isArray(doc().pages) ? doc().pages : []).filter(isMap).map((x) => String(x.id));
+    const cur = isMap(p["drill-to"]) ? p["drill-to"] : {}, box = h("div", { data: { rs: "drill" } });
+    s.append(h("h4", { text: "Drill" }), box);
+    const schema = { type: "object", properties: {
+      hierarchy: hs.length ? { type: "string", title: "Drill down along (a hierarchy of the model)", enum: hs, widget: "select", emptyLabel: "none" } : { type: "string", title: "Drill down along (a hierarchy of the model)" },
+      page: { type: "string", title: "A click drills through to the page", enum: pages, widget: "select", emptyLabel: "none" },
+      field: { type: "string", title: "carrying the field", ...(allFields().length ? { enum: allFields(), widget: "select", emptyLabel: "the clicked one" } : {}) } } };
+    live(box, schema, { hierarchy: typeof p.hierarchy === "string" ? p.hierarchy : "", page: cur.page || "", field: cur.field || "" }, (key, v) => {
+      go("wells", say, `Drill ${key}`, "setDrill", { path, [key]: v === undefined || v === null ? "" : String(v) });
+    });
   }
 
   // ---- Top N and sort
@@ -1231,7 +1329,7 @@ function buildProperties(c) {
     return added.error ? added : { text: added.text };
   }
 
-  const draws = { visual: drawVisual, wells: drawWells, top: drawTop, format: drawFormat, filters: drawFilters, controls: drawControls, links: drawLinks, page: drawPage, measures: drawMeasures };
+  const draws = { id: drawId, visual: drawVisual, wells: drawWells, top: drawTop, format: drawFormat, filters: drawFilters, controls: drawControls, links: drawLinks, page: drawPage, measures: drawMeasures };
   /** Draws every section again, except the one named (the form a person is typing in). */
   function redraw(except) {
     for (const n of names) { if (n === except || (except && /^(filters|links)/.test(except) && n === except.split("-")[0])) continue; try { draws[n](); } catch (e) { slot[n].textContent = ""; slot[n].append(h("p", { cls: "rs-note rs-bad", text: `This section could not be drawn: ${e.message || e}` })); } }
@@ -1497,7 +1595,7 @@ function buildPassage(c) {
 // a missing optional method is a stated absence in the page, never a silent one. `ctx` is `{path}` (the document the call is for):
 // a server host answers per model, as the person. Unknown keys in any answer are ignored, never an error.
 //   libraries()                  -> {libraries: [{name, version, source, files}], problems: [text]}   the fragment libraries on offer
-//   offer(ctx)                   -> {modelHref?, tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
+//   offer(ctx)                   -> {modelHref?, hierarchies?: [name | {name, levels?}], tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?, reviewRequired?}                       version: an opaque token; migrated: the host converted an old report on open; reviewRequired: false = the workspace publishes without a second person (the button says Publish)
 //   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
@@ -1690,7 +1788,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
-  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, sutras: listed.documents.map((d) => d.path) };
+  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, hierarchies: offer.hierarchies, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -2099,7 +2197,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
-    project.tables = o.tables; project.modelHref = o.modelHref;
+    project.tables = o.tables; project.modelHref = o.modelHref; project.hierarchies = o.hierarchies;
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
@@ -2187,7 +2285,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   canvasReady = true;
   drawBar();
   // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
-  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref, hierarchies: project.hierarchies }), confirm: (t, x, o) => shell.confirm(t, x, o) });
   factsHost.after(props.el);
   props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
