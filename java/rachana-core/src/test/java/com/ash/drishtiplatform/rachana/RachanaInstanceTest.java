@@ -33,6 +33,16 @@ class RachanaInstanceTest {
     }
 
     @Test
+    void anInstanceAtALevelParsesWithThatLevelsFormatNames() {
+        String body = "sutra: level-names\nversion: 1\ndata:\n  vs: { rows: [ { a: 1, p: 0.5, s: 0.5 } ] }\npanels:\n"
+                + "  - { id: t, kind: table, rows: \"$.vs\", columns: [ { label: A, bind: \"@.a\", fmt: amount }, { label: P, bind: \"@.p\", fmt: pct }, { label: S, bind: \"@.s\", fmt: share } ] }\n";
+        Rachana at17 = Rachana.at("1.7", null);
+        assertThat(at17.parser().parse("rachana: 1.7\n" + body, "level-names.sutra.yaml", "f").id()).as("1.7 names are known to a 1.7 instance (no RCH-2020)").isEqualTo("level-names@1");
+        assertThat(at17.formats().has("amount")).isTrue();
+        assertThat(Rachana.at("1.3", null).formats().has("amount")).as("a lower level still does not know them").isFalse();
+    }
+
+    @Test
     void twoInstancesDoNotSeeEachOthersFunctions() {
         Rachana a = Rachana.with(RachanaOptions.DEFAULTS, Profile.core(), Profile.named("one").functions(provider("one", "greet", "hello")).build());
         Rachana b = Rachana.with(RachanaOptions.DEFAULTS, Profile.named("two").functions(provider("two", "greet", "bonjour")).build());

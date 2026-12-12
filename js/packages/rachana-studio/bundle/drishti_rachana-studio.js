@@ -1495,7 +1495,7 @@ function buildPassage(c) {
 //   libraries()                  -> {libraries: [{name, version, source, files}], problems: [text]}   the fragment libraries on offer
 //   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
-//   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
+//   open(path)                   -> {path, text, readOnly?, version?, migrated?, reviewRequired?}                       version: an opaque token; migrated: the host converted an old report on open; reviewRequired: false = the workspace publishes without a second person (the button says Publish)
 //   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
 //   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
@@ -1704,7 +1704,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
-      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } }] });
+      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
+      { id: "propose", label: "Propose", title: "Save, then ask a second person to review it (four eyes)", attrs: { "data-rs": "propose" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
 
@@ -1833,7 +1834,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "undo") undo(); else if (id === "redo") redo(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -2001,6 +2002,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
     diff.setTexts(writer.saved, writer.text);
+    shell.setLabel("propose", st.review === false ? "Publish" : "Propose");
+    shell.setActions({ propose: !st.path ? "Open a Sutra first" : !supports(host, "propose") ? "This host does not propose for review" : st.proposed ? "Already proposed: it waits for its reviewer" : true });
     shell.setActions({ undo: writer.canUndo() ? true : "Nothing to undo", redo: writer.canRedo() ? true : "Nothing to redo" });
     shell.setTitle(st.path || "");
     board.panes.page.heading.textContent = st.path ? `Page: ${st.path}` : "Page";
@@ -2034,7 +2037,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   async function openSutra(path) {
     if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; st.review = o.reviewRequired; st.proposed = false;
     writer.load(o.text);
     await refreshOffer();
     showMigrated();
@@ -2064,6 +2067,23 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
+  }
+  /** Four eyes: the unsaved changes are saved first (asked), then the host takes the proposal with the person's note for the reviewer (Elements' own dialog). */
+  async function propose() {
+    if (!st.path || !supports(host, "propose")) return;
+    const verb = st.review === false ? "Publish" : "Propose";
+    if (st.migrated) { core.toast({ text: "This is an older report shown as a Sutra: save it first (that writes a new item), then propose it." }); return; }
+    if (dirty()) {
+      if (!supports(host, "save") || !(await shell.confirm(`${verb} ${st.path}?`, `There are unsaved changes. Save them first, then ${verb.toLowerCase()}?`, { yes: "Save and continue", no: "Not now" }))) return;
+      await save();
+      if (dirty()) return;                                                      // the save was refused (said in words): nothing is proposed
+    }
+    shell.propose(st.path, async (note) => {
+      const r = await host.propose(st.path, writer.text, note);
+      st.proposed = !!(r && r.proposed !== false); refreshState();
+      core.toast({ text: st.review === false ? `Published ${st.path}` : `Proposed ${st.path} for review` });
+      return r;
+    });
   }
   on("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.target.closest(".CodeMirror")) return;                 // inside the text the editor's own keys run the same functions
@@ -2181,6 +2201,12 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     else if (e.altKey && !mod && k === "ArrowRight") acts.wider();
     else if (mod && !e.altKey && k.toLowerCase() === "d" && sel()) acts.duplicate();
     else if ((k === "Delete" || k === "Backspace") && !mod && !e.altKey && sel() && !e.target.closest("button")) acts.delete();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowLeft") acts.narrower();       // the old designer's keys: Shift+arrow resizes by one column or row, an arrow alone moves one place
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowRight") acts.wider();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowUp") acts.shorter();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowDown") acts.taller();
+    else if (!e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowLeft") acts["move-up"]();
+    else if (!e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowRight") acts["move-down"]();
     else if ((k === "ArrowUp" || k === "ArrowDown") && !mod && !e.altKey && !e.shiftKey) select(neighbour(k === "ArrowDown" ? 1 : -1), "key");
     else did = false;
     if (did) e.preventDefault();

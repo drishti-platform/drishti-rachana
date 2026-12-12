@@ -44,14 +44,13 @@ public final class Rachana {
     private Rachana(RachanaOptions options, List<Profile> profiles, FunctionTable functions, Formats formats, com.ash.drishtiplatform.rachana.profile.Grammar grammar) {
         this.grammar = grammar;
         this.parser = new com.ash.drishtiplatform.rachana.parse.SutraParser(grammar);
-        if (formats != null) {
-            this.parser.formats(formats::has, formats::names);           // SPEC 2.11.18 item 6: the live names (a pack's added at run time too)
-        }
+        Formats atLevel = formats.atLevel(grammar.level());       // a later level's bundled names are unknown below it
+        this.parser.formats(formats);                                // SPEC 2.11.18 item 6: the live names, at the level each Sutra declares (a pack's added at run time too)
         this.options = options;
         this.profiles = profiles;
         this.functions = functions;
         this.compiler = new ElCompiler(options.expressionCacheSize(), options.expressionLimits(), functions, grammar.level());
-        this.formats = formats.atLevel(grammar.level());          // a later level's bundled names are unknown below it
+        this.formats = atLevel;
     }
 
     /** The name of the library, from its internal banner. */

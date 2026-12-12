@@ -1,0 +1,42 @@
+[
+ {
+  "id": "t5-01-tie-measure",
+  "tier": "T5",
+  "passage": "---\nmodels: world-economics, region-economics\n---\n- card: Population",
+  "expect": {
+   "decline": "question"
+  }
+ },
+ {
+  "id": "t5-02-tie-table",
+  "tier": "T5",
+  "passage": "---\nmodels: world-economics, region-economics\n---\n- table: Population by Region",
+  "expect": {
+   "decline": "question"
+  }
+ },
+ {
+  "id": "t5-03-no-model",
+  "tier": "T5",
+  "passage": "- card: Average growth",
+  "expect": {
+   "decline": "question"
+  }
+ },
+ {
+  "id": "t5-04-tie-two-lines",
+  "tier": "T5",
+  "passage": "---\nmodels: world-economics, region-economics\n---\n- card: Population\n- bar: Population by Country",
+  "expect": {
+   "decline": "question"
+  }
+ },
+ {
+  "id": "t5-05-tie-bar",
+  "tier": "T5",
+  "passage": "---\nmodels: world-economics, region-economics\n---\n- bar: Population by Income group",
+  "expect": {
+   "decline": "question"
+  }
+ }
+]
