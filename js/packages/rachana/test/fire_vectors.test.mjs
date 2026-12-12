@@ -13,12 +13,13 @@ import { resolve } from 'node:path';
 import { ROOT, PACK, data } from './elements_pack.mjs';
 
 void data;                                                        // loading the pack registers Drishti.elements on the global object
-const V = globalThis.Drishti.elements.views;
-const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/3.9.0-dev.3197af9/fixtures/fire_cases.json'), 'utf8'));
+const V = globalThis.Drishti.elements.views_core;
+const CONTRACT = globalThis.Drishti.elements.views_spec.CONTRACT;
+const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/4.0.0-dev.f26754a/fixtures/fire_cases.json'), 'utf8'));
 const CASES = FIXTURE.cases;
 
 test('the pack ships the fire vectors, and they are the cases of conformance/1/fire', () => {
-  assert.ok(PACK.endsWith('/3.9.0-dev.3197af9/drishti-elements.js'));
+  assert.ok(PACK.endsWith('/4.0.0-dev.f26754a/drishti-elements.js'));
   assert.ok(CASES.length > 0);
   const dir = resolve(ROOT, 'conformance/1/fire');
   const ids = new Set();
@@ -26,7 +27,7 @@ test('the pack ships the fire vectors, and they are the cases of conformance/1/f
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.yaml'))) {
     const text = readFileSync(resolve(dir, f), 'utf8');
     const since = (text.match(/^since: "?([0-9.]+)"?/m) || [null, '1.0'])[1];
-    if (minor(since) >= 4 && minor(V.CONTRACT) < 5) { continue; }  // level 1.4 cases need a painter of contract 1.5: the pack's vectors come with it
+    if (minor(since) >= 4 && minor(CONTRACT) < 5) { continue; }  // level 1.4 cases need a painter of contract 1.5: the pack's vectors come with it
     for (const m of text.matchAll(/^  - id: (\S+)/gm)) ids.add('fire/' + f.replace(/\.yaml$/, '') + '/' + m[1]);
   }
   const have = new Set(CASES.map((c) => c.id));

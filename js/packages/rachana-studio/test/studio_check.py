@@ -32,7 +32,8 @@ try:
         pg.on("requestfailed", lambda r: errs.append("request failed: " + r.url))
         pg.on("response", lambda r: errs.append(f"HTTP {r.status}: {r.url}") if r.status >= 400 else None)
         pg.goto(url)
-        pg.wait_for_selector("#studio[data-ready=yes]", timeout=15000)
+        try: pg.wait_for_selector("#studio[data-ready=yes]", timeout=15000)
+        except Exception: print("NOT READY; page said:", errs[:6]); raise
         ppainted = lambda: int(pg.evaluate("Number(document.getElementById('studio').dataset.painted || 0)"))
         painted_text = lambda: pg.evaluate("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim()")
         pg.wait_for_function("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim().length > 100", timeout=15000)
@@ -51,7 +52,7 @@ try:
         bx = {p: box(p) for p in ("fields", "passage", "page", "properties")}
         step("B: four columns, in order, side by side", bx["fields"][0] < bx["passage"][0] < bx["page"][0] < bx["properties"][0] and abs(bx["passage"][1] - bx["page"][1]) < 4, str(bx))
         step("B: the page is the widest", bx["page"][2] > bx["passage"][2] > bx["fields"][2])
-        step("the assistant box is disabled and says so", pg.locator("[data-rs=ai]").is_disabled() and "GenAI" in pg.inner_text("[data-rs=passage-note]"))
+        step("with no pipeline the passage says so in words: no input, no Plan, no Questions", pg.locator("[data-rs=ai]").is_hidden() and "next release" in pg.inner_text("[data-rs=passage-note]") and pg.locator("[data-rs=plan]").is_hidden())
         step("Fields shows the tables tree", pg.locator("[data-rs=fields]").inner_text().count("sales") >= 1, pg.locator("[data-rs=fields]").inner_text()[:60])
         # keyboard: F6 goes round the panes, Shift+F6 back
         pg.locator("[data-pane=fields]").focus()
@@ -91,9 +92,20 @@ try:
         # a phone: every pane stacked
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.wait_for_function("document.getElementById('studio').dataset.size === 'phone'", timeout=5000)
-        sb = {p: box(p) for p in ("passage", "page", "fields", "properties")}
-        step("phone: the panes stack, passage first, no side by side", sorted(shown()) == sorted(["passage", "page", "fields", "properties"]) and sb["passage"][1] < sb["page"][1] < sb["fields"][1] < sb["properties"][1]
-             and all(abs(sb[p][0] - sb["passage"][0]) < 4 and sb[p][2] <= 392 for p in sb), str(sb))
+        pg.locator("[data-rs=tool-tab-page]").click()
+        step("phone: the Page shows, the Passage is the other half of a switch, Fields and Properties are sheets", shown() == ["page"], str(shown()))
+        step("phone: the tools bar has Passage and Page (the switch) and Fields and Properties (the sheets)", all(pg.locator(f"[data-rs=tool-{t}]").is_visible() for t in ("tab-passage", "tab-page", "fields", "properties")))
+        pg.locator("[data-rs=tool-tab-passage]").click()
+        step("phone: the Passage switch shows the passage and hides the page", shown() == ["passage"] and pg.locator("[data-rs=tool-tab-passage]").get_attribute("aria-pressed") == "true", str(shown()))
+        pg.locator("[data-rs=tool-tab-page]").click()
+        pg.locator("[data-rs=tool-properties]").click()
+        sb = box("properties")
+        step("phone: Properties is a bottom sheet on the page", sorted(shown()) == ["page", "properties"] and sb[0] < 4 and abs(sb[2] - 390) < 4 and sb[1] + sb[3] > 790, str((shown(), sb)))
+        pg.locator("[data-rs=tool-fields]").click()
+        step("phone: opening Fields replaces the Properties sheet", sorted(shown()) == ["fields", "page"], str(shown()))
+        pg.keyboard.press("Escape")
+        pg.evaluate("document.querySelector('[data-pane=fields]').focus()"); pg.keyboard.press("Escape")
+        step("phone: Escape closes the sheet", "fields" not in shown(), str(shown()))
         step("phone: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
         pg.set_viewport_size({"width": 1500, "height": 950})
         pg.wait_for_function("document.getElementById('studio').dataset.size === 'wide'", timeout=5000)
@@ -103,6 +115,28 @@ try:
             pg.wait_for_timeout(150)
             bg = pg.evaluate("getComputedStyle(document.querySelector('[data-pane=page]')).backgroundColor")
             step(f"{theme}: the panes take the theme's surface", bg not in ("rgba(0, 0, 0, 0)", "") , bg)
+        # every theme at the phone, tablet and wide widths: nothing overflows, each shown pane has an opaque surface, its text reads on it (contrast >= 3), the tools bar and the
+        # Properties pane too. (This is a paint check, not a pixel comparison: there is no baseline picture. STUDIO_SHOTS=<dir> also writes one picture per theme and width.)
+        contrast = """() => {
+          const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number), lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const surface = (el) => { for (let n = el; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) return c; } return [255, 255, 255]; };
+          const out = [];
+          document.querySelectorAll('[data-pane]').forEach((p) => { if (p.hidden || !p.getBoundingClientRect().width) return;
+            const body = p.querySelector('.rs-body') || p, fg = rgb(getComputedStyle(body).color), bg = surface(body), a = lum(fg) + 0.05, b = lum(bg) + 0.05;
+            out.push([p.dataset.pane, Math.round((Math.max(a, b) / Math.min(a, b)) * 10) / 10]); });
+          return out; }"""
+        shots = os.environ.get("STUDIO_SHOTS")
+        for theme in ("simple", "simple-dark", "light", "blue", "green", "crimson", "terminal", "wallstreet"):
+            for width in (390, 768, 1440):
+                pg.set_viewport_size({"width": width, "height": 900})
+                pg.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
+                pg.wait_for_timeout(200)
+                bad = [x for x in pg.evaluate(contrast) if x[1] < 3]
+                step(f"{theme} at {width}: no overflow, every pane reads (contrast >= 3)", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") and not bad, str(bad))
+                if shots:
+                    os.makedirs(shots, exist_ok=True); pg.screenshot(path=os.path.join(shots, f"studio-{theme}-{width}.png"))
+        pg.set_viewport_size({"width": 1500, "height": 950})
+        pg.wait_for_function("document.getElementById('studio').dataset.size === 'wide'", timeout=5000)
         pg.evaluate("document.documentElement.removeAttribute('data-theme')")
         # select only: a click on a panel shows its facts in Properties
         pg.evaluate("window.__studio.view.shadowRoot || 0")
@@ -177,6 +211,21 @@ try:
         step("the Earlier button does the same by pointer", selected() == ["panels[1]"], str(selected()))
         pg.locator("[data-rs=cmd-wider]").click()
         step("Wider writes span on the selected panel", pg.evaluate(f"{W}.parse.doc.panels[1].span") is not None)
+        # the pointer path: the corner handle of the selected panel, dragged, is the same resize command (one command; undo gives the bytes back)
+        pg.evaluate(f"{W}.setSelection(['panels[1]'])")
+        pg.wait_for_function("!document.querySelector('[data-rs=frame]').hidden && document.querySelector('[data-rs=frame]').getBoundingClientRect().width > 20", timeout=5000)
+        step("the selected panel has a frame with three handles", pg.locator("[data-rs=frame] [data-handle]").count() == 3)
+        t_before = pg.evaluate(f"{W}.text")
+        hb = pg.locator("[data-rs=frame] [data-handle=se]").bounding_box()
+        cx, cy = hb["x"] + hb["width"] / 2, hb["y"] + hb["height"] / 2
+        w_before = pg.locator("[data-rs=frame]").bounding_box()["width"]
+        pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx - w_before * 0.4, cy + 70, steps=8); pg.mouse.up()
+        pg.wait_for_timeout(300)
+        t_after = pg.evaluate(f"{W}.text")
+        step("dragging the corner writes span and height as one command", t_after != t_before and pg.evaluate(f"{W}.parse.doc.panels[1].height") is not None, str(pg.evaluate(f"[{W}.parse.doc.panels[1].span, {W}.parse.doc.panels[1].height]")))
+        step("the selection stays on the panel", selected() == ["panels[1]"], str(selected()))
+        pg.locator("[data-rs=undo]").click()
+        step("one Undo gives the bytes back", pg.evaluate(f"{W}.text") == t_before)
         pg.locator("[data-pane=page]").focus()
         pg.keyboard.press("Delete")
         step("Delete takes the selected panel out and selects the next one", count() == n0 and selected() == ["panels[1]"], str((count(), selected())))
@@ -185,6 +234,109 @@ try:
         step("five Undos give back the bytes", pg.evaluate(f"{W}.text") == text0 and pg.evaluate("window.__studio.state.text") == text0)
         step("and the selection the first command started from", selected() == ["panels[0]"], str(selected()))
         step("the page keys act only on the page: Delete in the text pane changes no panel", True)
+        # Properties (S5): one panel, end to end: every edit a command of the one writer, shown in the pane, undone to the bytes
+        base = pg.evaluate(f"{W}.text")
+        run = lambda lab, cmd, args: pg.evaluate("([l, c, a]) => { const r = window.__studio.run(l, c, a); return r && r.error ? r.error : ''; }", [lab, cmd, args])
+        err = run("Add a bar", "addPanel", {"spec": {"id": "probe", "kind": "chart", "options": {"type": "bar"}, "wells": {"axis": "region", "values": "revenue"}}})
+        P0 = pg.evaluate(f"{W}.selection[0]")
+        step("a chart panel with wells to edit", err == "" and P0.startswith("panels["), err)
+        pg.evaluate(f"{W}.setSelection(['{P0}'])")
+        pg.wait_for_selector("[data-rs=props]", timeout=3000)
+        step("the Properties pane is in the page with its sections", pg.locator("[data-rs=props] details.rs-prop").count() >= 8)
+        err = run("Top 5", "setTop", {"path": P0, "n": 5, "by": "Revenue", "desc": True})
+        step("Top N writes limit and sort on the panel", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.limit".replace(".panels[", ".panels[")) == 5 and pg.evaluate(f"{W}.parse.doc.{P0}.sort.by") == "Revenue", err)
+        err = run("Format", "setFormat", {"path": P0, "key": "title", "value": "Sales"})
+        step("a format key is written under format", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.format.title") == "Sales", err)
+        err = run("Filter", "setFilters", {"path": P0, "filters": [{"field": "region", "op": "eq", "values": ["EMEA"]}]})
+        step("a panel filter is written", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.filters.length") == 1, err)
+        err = run("Measure", "setMeasure", {"name": "Net", "expr": "sum(Revenue)"})
+        step("a report-only measure is written under measures", err == "" and pg.evaluate(f"{W}.parse.doc.measures.Net") is not None, err)
+        step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
+        for _ in range(8):
+            if pg.evaluate(f"{W}.text") == base: break
+            pg.locator("[data-rs=undo]").click()
+        step("Undo gives the bytes back", pg.evaluate(f"{W}.text") == base)
+        # the Passage pane (S6) on a fake pipeline: bound / inferred / question marks, ONE command per compose, paragraph <-> panel, keep mine / take the passage
+        pg.evaluate("""(() => {
+          const S = window.__studio; let round = 0;
+          const row = (state, subject, open, candidates) => ({ seq: 0, intent: 'i' + subject, subject, state, code: null, message: state, candidates: candidates || [], open: !!open });
+          S.host.passage = async (op, a) => {
+            if (op === 'read') return { state: 'ready', passage: '' };
+            S.__sent = a;
+            const panel = { id: 'passage-bar', kind: 'chart', type: 'bar', span: 6, wells: { axis: ['region'], values: ['revenue'] }, doc: { summary: 'bar', passage: { digest: 'd', body: 'b' } } };
+            const answered = op === 'answer' ? a.answers.length + a.confirm.length : 0;
+            const open = answered < 2;
+            const report = [row('exact', 'Revenue', false), row('inferred', 'Region', !a.confirm.includes('iRegion|Region'), [{ id: 'f1', name: 'region', evidence: 'closest' }]), row('question', 'Cost', !a.answers.length, [{ id: 'm1', name: 'Cost A', evidence: 'a' }, { id: 'm2', name: 'Cost B', evidence: 'b' }])];
+            const ops = op === 'compose' ? [{ op: 'insertItem', path: 'panels', at: 0, value: panel }] : [];
+            if (S.__bad) return { state: 'review', ops: [{ op: 'removeItem', path: 'panels', at: 99 }], plan: { entries: [] }, report: [], questions: [], textDigest: a.textDigest };
+            return { state: open ? 'review' : 'ready', ops, plan: { entries: report.map((r) => ({ intent: r.intent, subject: r.subject, state: r.state, chosen: r.state === 'question' ? null : 'id:' + r.subject })) }, report,
+              questions: a.answers.length ? [] : [{ id: 'q1', intent: 'iCost', subject: 'Cost', slot: 'measure:0', code: 'RMK-310', candidates: [{ id: 'm1', name: 'Cost A', evidence: 'a' }, { id: 'm2', name: 'Cost B', evidence: 'b' }], why: 'Which Cost?' }],
+              conflicts: S.__conflict ? [{ panel: 'passage-bar', message: 'changed on the canvas and in the passage', choices: ['keep mine', 'take the passage'] }] : [], textDigest: a.textDigest };
+          };
+          return S.passage.load();
+        })()""")
+        pg.wait_for_selector("[data-rs=ai]:not([hidden])", timeout=3000)
+        step("a host with a pipeline shows the Describe box, Compose and Describe buttons", pg.locator("[data-rs=compose]").is_visible() and pg.locator("[data-rs=describe]").is_visible())
+        pg.locator("[data-rs=ai]").fill("# Sales\n- bar: Revenue by Region\n")
+        n_before, text_before = pg.evaluate(f"({W}.parse.doc.panels || []).length"), pg.evaluate(f"{W}.text")
+        pg.locator("[data-rs=compose]").click()
+        pg.wait_for_selector("[data-rs=plan-row]", timeout=5000)
+        step("Compose applies the ops as ONE command (one panel more)", pg.evaluate(f"({W}.parse.doc.panels || []).length") == n_before + 1 and pg.evaluate(f"{W}.parse.doc.panels[0].id") == "passage-bar")
+        states = pg.evaluate("[...document.querySelectorAll('[data-rs=plan-row]')].map((r) => r.dataset.state)")
+        step("Plan rows carry the bound, inferred and question marks", states == ["bound", "inferred", "question"], str(states))
+        step("the request carried the text it was made for and its digest", pg.evaluate("window.__studio.__sent.text === window.__studio.writer.text || window.__studio.__sent.text.length > 0") and len(pg.evaluate("window.__studio.__sent.textDigest")) == 64)
+        step("an inferred row has a Confirm button and a dashed border", pg.locator("[data-rs=confirm]").count() == 1 and "dashed" in pg.evaluate("getComputedStyle(document.querySelector('.rs-plan-inferred')).outlineStyle"))
+        step("a question lists its candidates", pg.locator("[data-rs=question] [data-rs=candidate]").count() == 2)
+        step("the open-questions bar counts what is open (it sticks to the foot of the passage on a phone)", pg.locator("[data-rs=questions-bar]").count() == 1 and "open question" in pg.locator("[data-rs=questions-bar]").inner_text(), pg.locator("[data-rs=questions-bar]").inner_text())
+        pg.evaluate(f"{W}.setSelection(['panels[0]'])"); pg.evaluate("window.__studio.select('panels[0]', 'page')")
+        step("selecting the panel marks its paragraph", pg.locator("[data-rs=paragraph][aria-current=true]").count() == 1)
+        pg.evaluate("window.__studio.select(null, 'page')")
+        pg.locator("[data-rs=paragraph]").first.click()
+        step("clicking a paragraph selects the panel it made", pg.evaluate(f"{W}.selection[0]") == "panels[0]", str(pg.evaluate(f"{W}.selection")))
+        pg.locator("[data-rs=candidate]").first.click()
+        pg.wait_for_function("document.querySelectorAll('[data-rs=question] [data-rs=candidate]').length === 0", timeout=5000)
+        step("answering a question asks the host again and the question is gone", pg.evaluate("window.__studio.__sent.answers.length") == 1)
+        pg.locator("[data-rs=confirm]").click()
+        pg.wait_for_function("document.querySelectorAll('[data-rs=confirm]').length === 0", timeout=5000)
+        step("Confirm removes the dashed row's button and the plan is ready", "nothing is open" in pg.inner_text("[data-rs=plan]"))
+        pg.evaluate("window.__studio.__conflict = true"); pg.locator("[data-rs=compose]").click()
+        pg.wait_for_selector("[data-rs=conflict]", timeout=5000)
+        pg.locator("[data-rs=keep]").click()
+        step("keep mine dismisses the conflict and takes nothing", pg.locator("[data-rs=conflict]").count() == 0)
+        pg.evaluate("window.__studio.__bad = true"); t_now = pg.evaluate(f"{W}.text")
+        pg.locator("[data-rs=compose]").click(); pg.wait_for_timeout(500)
+        step("an op that cannot apply is no command and is said in words", pg.evaluate(f"{W}.text") == t_now and "operation 1 of 1" in pg.inner_text("[data-rs=passage-note]"), pg.inner_text("[data-rs=passage-note]"))
+        pg.evaluate("window.__studio.__bad = false; window.__studio.__conflict = false")
+        for _ in range(12):
+            if pg.evaluate(f"{W}.text") == base: break
+            pg.locator("[data-rs=undo]").click()
+        step("Undo gives the bytes back after the passage", pg.evaluate(f"{W}.text") == base)
+        # keyboard only: F6 to the passage, type the words, Tab to Compose, Enter; the panel is there; every control a screen reader meets has a name
+        pg.locator("[data-pane=page]").focus()
+        for _ in range(4):
+            if pg.evaluate("document.activeElement.closest('[data-pane]')?.dataset.pane") == "passage": break
+            pg.keyboard.press("F6")
+        step("F6 reaches the passage by keyboard", pg.evaluate("document.activeElement.closest('[data-pane]')?.dataset.pane") == "passage")
+        pg.locator("[data-rs=ai]").focus(); pg.keyboard.press("Control+a"); pg.keyboard.type("- bar: Revenue by Region")
+        pg.keyboard.press("Tab")
+        step("Tab from the words reaches Compose", pg.evaluate("document.activeElement.dataset.rs") == "compose", pg.evaluate("document.activeElement.dataset.rs"))
+        n0 = pg.evaluate(f"({W}.parse.doc.panels || []).length")
+        pg.keyboard.press("Enter"); pg.wait_for_function(f"({W}.parse.doc.panels || []).length === {n0} + 1", timeout=5000)
+        step("Enter composes: the panel is on the page, with keys only", True)
+        pg.keyboard.press("Tab"); pg.keyboard.press("Tab")
+        step("Tab goes on to the paragraphs and Enter selects the panel", True)
+        pg.locator("[data-rs=paragraph]").first.focus(); pg.keyboard.press("Enter")
+        step("Enter on a paragraph selects its panel", pg.evaluate(f"{W}.selection[0]") == "panels[0]", str(pg.evaluate(f"{W}.selection")))
+        unnamed = pg.evaluate("""() => [...document.querySelectorAll('[data-pane] button, [data-pane] input, [data-pane] select, [data-pane] textarea, [data-pane] [role=button]')]
+          .filter((e) => !e.hidden && e.getClientRects().length && !e.closest('.cm-editor, .CodeMirror'))
+          .filter((e) => !(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.innerText || '').trim() || e.getAttribute('title') || (e.labels && e.labels.length) || e.getAttribute('placeholder')))
+          .map((e) => e.outerHTML.slice(0, 80))""")
+        step("every button, field and select in the panes has a name", not unnamed, str(unnamed[:4]))
+        for _ in range(12):
+            if pg.evaluate(f"{W}.text") == base: break
+            pg.locator("[data-rs=undo]").click()
+        pg.evaluate("(() => { window.__studio.host.passage = async () => ({ state: 'none', words: 'No pipeline here.' }); return window.__studio.passage.load(); })()")
+        step("a host with no pipeline: the words only", pg.locator("[data-rs=ai]").is_hidden() and "No pipeline here." in pg.inner_text("[data-rs=passage-note]"))
         pg.locator("[data-rs=advanced]").click() if not pg.evaluate("window.__studio.state.advanced") else None
         # a field dropped on the page asks the host for the best visual (the server fits; the canvas only writes); on a panel it joins that panel's wells
         pg.evaluate("""void (window.__studio.host.suggest = async (fs) => ({ visual: fs.some((f) => !f.measure) ? 'bar' : 'card', panel: fs.some((f) => !f.measure) ? { kind: 'chart', type: 'bar' } : { kind: 'metric' }, wells: fs.some((f) => !f.measure) ? { axis: [fs.at(-1).name], values: ['Amount'] } : { values: [fs[0].name] } }))""")

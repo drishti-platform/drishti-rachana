@@ -21,7 +21,7 @@
   </dependencies>
   <properties>
     <!-- The vendored Drishti Elements pack the pages load (js/vendor/drishti-elements/<this>; the CLI's site.js names the same one). -->
-    <rachana.elements.pack>3.9.0-dev.3197af9</rachana.elements.pack>
+    <rachana.elements.pack>4.0.0-dev.f26754a</rachana.elements.pack>
     <rachana.arrow.opens>--add-opens=java.base/java.nio=org.apache.arrow.memory.core,ALL-UNNAMED</rachana.arrow.opens>
   </properties>
   <build>

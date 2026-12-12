@@ -17,6 +17,7 @@
     <module>rachana-tools</module>
     <module>rachana-data</module>
     <module>rachana-live</module>
+    <module>rachana-brief</module>
     <!-- rachana-js builds the runtime bundles into js/packages/rachana/dist (git-ignored): rachana-server puts rachana.runtime.js in its jar and its tests
          start servers with it, rachana-guards runs the Node suite on it. So it comes after the one module it needs (rachana-conformance) and before
          those two; the reactor keeps the declared order of modules that do not depend on each other (a parallel build, -T, may not). -->
@@ -35,7 +36,7 @@
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <junit.version>5.11.4</junit.version>
     <!-- The pinned Drishti Elements release whose data files (formats, world regions) Core bundles: js/vendor/drishti-elements/<this>/ -->
-    <drishti.elements.version>3.9.0-dev.3197af9</drishti.elements.version>
+    <drishti.elements.version>4.0.0-dev.f26754a</drishti.elements.version>
     <!-- The Drishti Tools release rachana-server uses (owner decision O6, G3 gate: the server only; Core and the other modules stay free of it). -->
     <drishti.tools.version>1.2.0</drishti.tools.version>
     <!-- SPLIT EXEMPTIONS (SPLIT_EXEMPTIONS.md): versions of the libraries the moved code still uses; each leaves at its step. -->

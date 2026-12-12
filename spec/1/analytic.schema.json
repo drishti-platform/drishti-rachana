@@ -5873,12 +5873,21 @@
         "then" : {
           "properties" : {
             "across" : {
-              "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
-              "type" : [ "string", "number", "boolean" ]
+              "description" : "The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 0,
+                "type" : "array"
+              } ]
             },
             "agg" : {
-              "description" : "How the pivot combines the values of a cell (default sum)",
-              "enum" : [ "sum", "count", "avg", "min", "max" ],
+              "description" : "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total",
+              "enum" : [ "sum", "count", "avg", "min", "max", "none" ],
               "type" : "string"
             },
             "alt" : {
@@ -5964,6 +5973,10 @@
                 "type" : "array"
               } ]
             },
+            "columnSubtotals" : {
+              "description" : "false: no Total column; default true: each row's total across the columns, written by the server (language 1.7)",
+              "type" : "boolean"
+            },
             "drill-to" : {
               "additionalProperties" : false,
               "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
@@ -6044,6 +6057,10 @@
               "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "rowSubtotals" : {
+              "description" : "false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7)",
+              "type" : "boolean"
+            },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
@@ -6073,6 +6090,10 @@
                 "type" : "object"
               } ]
             },
+            "stepped" : {
+              "description" : "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)",
+              "type" : "boolean"
+            },
             "tone" : {
               "anyOf" : [ {
                 "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
@@ -6091,9 +6112,43 @@
               "description" : "false hides the row and column totals",
               "type" : "boolean"
             },
+            "totalsFrom" : {
+              "description" : "An expression giving the totals rows the server worked out: a row names the by fields (and the across fields) of the group it totals, the others left out, and holds the figures; with agg: none and totals on it is required (language 1.7)",
+              "type" : "string"
+            },
             "value" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
+            },
+            "values" : {
+              "description" : "The figures of a cell, 1 to 8: { field, label, fmt }, each field read per row (in place of value); with several, the columns repeat for each (language 1.7)",
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "field" : {
+                    "description" : "The field of the rows",
+                    "type" : "string"
+                  },
+                  "fmt" : {
+                    "description" : "The format of the figure",
+                    "type" : "string"
+                  },
+                  "label" : {
+                    "description" : "The heading of the figure",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "field" ],
+                "type" : "object"
+              },
+              "maxItems" : 8,
+              "minItems" : 1,
+              "type" : "array"
+            },
+            "valuesOn" : {
+              "description" : "columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7)",
+              "enum" : [ "columns", "rows" ],
+              "type" : "string"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -6269,7 +6324,7 @@
             }
           },
           "required" : [ "across", "by", "rows" ],
-          "x-rachana-options" : [ "across", "agg", "alt", "at", "by", "children", "drill-to", "expand", "filters", "fmt", "format", "heat", "hierarchy", "interacts", "model", "rows", "source", "tone", "tooltip", "totals", "value", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "across", "agg", "alt", "at", "by", "children", "columnSubtotals", "drill-to", "expand", "filters", "fmt", "format", "heat", "hierarchy", "interacts", "model", "rowSubtotals", "rows", "source", "stepped", "tone", "tooltip", "totals", "totalsFrom", "value", "values", "valuesOn", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -11643,8 +11698,17 @@
       } ],
       "properties" : {
         "across" : {
-          "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
-          "type" : [ "string", "number", "boolean" ]
+          "description" : "The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first",
+          "oneOf" : [ {
+            "type" : "string"
+          }, {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          } ]
         },
         "actions" : {
           "description" : "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }",
@@ -11697,8 +11761,8 @@
           "type" : "string"
         },
         "agg" : {
-          "description" : "How the pivot combines the values of a cell (default sum)",
-          "enum" : [ "sum", "count", "avg", "min", "max" ],
+          "description" : "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total",
+          "enum" : [ "sum", "count", "avg", "min", "max", "none" ],
           "type" : "string"
         },
         "alt" : {
@@ -11851,6 +11915,10 @@
           "description" : "A field name of the rows",
           "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
           "type" : "string"
+        },
+        "columnSubtotals" : {
+          "description" : "false: no Total column; default true: each row's total across the columns, written by the server (language 1.7)",
+          "type" : "boolean"
         },
         "columns" : {
           "items" : {
@@ -12942,6 +13010,10 @@
         "rowKey" : {
           "description" : "option of grid panels"
         },
+        "rowSubtotals" : {
+          "description" : "false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7)",
+          "type" : "boolean"
+        },
         "rows" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
           "type" : "string"
@@ -13121,6 +13193,10 @@
         "step" : {
           "description" : "option of line panels"
         },
+        "stepped" : {
+          "description" : "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)",
+          "type" : "boolean"
+        },
         "submitLabel" : {
           "description" : "option of form panels"
         },
@@ -13205,6 +13281,10 @@
           "description" : "false hides the row and column totals",
           "type" : "boolean"
         },
+        "totalsFrom" : {
+          "description" : "An expression giving the totals rows the server worked out: a row names the by fields (and the across fields) of the group it totals, the others left out, and holds the figures; with agg: none and totals on it is required (language 1.7)",
+          "type" : "string"
+        },
         "type" : {
           "description" : "option of chart panels"
         },
@@ -13219,6 +13299,11 @@
         },
         "values" : {
           "description" : "option of line panels"
+        },
+        "valuesOn" : {
+          "description" : "columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7)",
+          "enum" : [ "columns", "rows" ],
+          "type" : "string"
         },
         "view" : {
           "description" : "option of surface panels"

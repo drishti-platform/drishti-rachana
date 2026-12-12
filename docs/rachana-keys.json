@@ -367,10 +367,10 @@
     {
      "key": "across",
      "since": "1.0",
-     "type": "string or number or boolean",
+     "type": "string or list of string",
      "allowed": "",
      "default": "",
-     "use": "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal"
+     "use": "The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first"
     },
     {
      "key": "actions",
@@ -392,9 +392,9 @@
      "key": "agg",
      "since": "1.0",
      "type": "string",
-     "allowed": "sum, count, avg, min, max",
+     "allowed": "sum, count, avg, min, max, none",
      "default": "sum",
-     "use": "How the pivot combines the values of a cell (default sum)"
+     "use": "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total"
     },
     {
      "key": "alt",
@@ -563,6 +563,14 @@
      "allowed": "pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$",
      "default": "",
      "use": "A field name of the rows"
+    },
+    {
+     "key": "columnSubtotals",
+     "since": "1.0",
+     "type": "boolean",
+     "allowed": "",
+     "default": "true: each row's total across the columns, written by the server (language 1.7",
+     "use": "false: no Total column; default true: each row's total across the columns, written by the server (language 1.7)"
     },
     {
      "key": "columns",
@@ -1293,6 +1301,14 @@
      "use": "option of grid panels"
     },
     {
+     "key": "rowSubtotals",
+     "since": "1.0",
+     "type": "boolean",
+     "allowed": "",
+     "default": "true: its subtotal, written by the server (language 1.7",
+     "use": "false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7)"
+    },
+    {
      "key": "rows",
      "since": "1.0",
      "type": "string",
@@ -1493,6 +1509,14 @@
      "use": "option of line panels"
     },
     {
+     "key": "stepped",
+     "since": "1.0",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)"
+    },
+    {
      "key": "submitLabel",
      "since": "1.0",
      "type": "any",
@@ -1629,6 +1653,14 @@
      "use": "false hides the row and column totals"
     },
     {
+     "key": "totalsFrom",
+     "since": "1.0",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "An expression giving the totals rows the server worked out: a row names the by fields (and the across fields) of the group it totals, the others left out, and holds the figures; with agg: none and totals on it is required (language 1.7)"
+    },
+    {
      "key": "type",
      "since": "1.0",
      "type": "any",
@@ -1667,6 +1699,14 @@
      "allowed": "",
      "default": "",
      "use": "option of line panels"
+    },
+    {
+     "key": "valuesOn",
+     "since": "1.0",
+     "type": "string",
+     "allowed": "columns, rows",
+     "default": "",
+     "use": "columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7)"
     },
     {
      "key": "view",
@@ -2413,12 +2453,18 @@
    ],
    "optional": [
     "agg",
+    "columnSubtotals",
     "expand",
     "fmt",
     "heat",
+    "rowSubtotals",
+    "stepped",
     "tone",
     "totals",
-    "value"
+    "totalsFrom",
+    "value",
+    "values",
+    "valuesOn"
    ]
   },
   {

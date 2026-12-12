@@ -1,0 +1,281 @@
+{
+  "elements": "4.0.0-dev.f26754a",
+  "libraries": {
+    "drishti-kernel": "4.0.0-dev.f26754a",
+    "drishti-values": "4.0.0-dev.f26754a",
+    "drishti-visual": "4.0.0-dev.f26754a",
+    "drishti-keys": "4.0.0-dev.f26754a",
+    "drishti-resize": "4.0.0-dev.f26754a",
+    "drishti-app": "4.0.0-dev.f26754a",
+    "drishti-views-spec": "4.0.0-dev.f26754a",
+    "drishti-views-core": "4.0.0-dev.f26754a",
+    "drishti-views-kinds": "4.0.0-dev.f26754a",
+    "drishti-events-core": "4.0.0-dev.f26754a",
+    "drishti-events-link": "4.0.0-dev.f26754a",
+    "drishti-inputs-core": "4.0.0-dev.f26754a",
+    "drishti-inputs-dates": "4.0.0-dev.f26754a",
+    "drishti-inputs-code": "4.0.0-dev.f26754a",
+    "drishti-inputs-forms": "4.0.0-dev.f26754a",
+    "drishti-inputs-filters": "4.0.0-dev.f26754a",
+    "drishti-chart-core": "4.0.0-dev.f26754a",
+    "drishti-chart-kinds": "4.0.0-dev.f26754a",
+    "drishti-chart-panels": "4.0.0-dev.f26754a",
+    "drishti-chart-vega": "4.0.0-dev.f26754a",
+    "drishti-maps": "4.0.0-dev.f26754a",
+    "drishti-chart-maps": "4.0.0-dev.f26754a",
+    "drishti-tables": "4.0.0-dev.f26754a",
+    "drishti-grid-model": "4.0.0-dev.f26754a",
+    "drishti-grid-window": "4.0.0-dev.f26754a",
+    "drishti-grid-view": "4.0.0-dev.f26754a",
+    "drishti-grid-ag": "4.0.0-dev.f26754a",
+    "drishti-grid-live": "4.0.0-dev.f26754a",
+    "drishti-graph-core": "4.0.0-dev.f26754a",
+    "drishti-graph-table": "4.0.0-dev.f26754a",
+    "drishti-tree-core": "4.0.0-dev.f26754a",
+    "drishti-tree-grid": "4.0.0-dev.f26754a",
+    "drishti-tree-spans": "4.0.0-dev.f26754a",
+    "drishti-tree-decomposition": "4.0.0-dev.f26754a",
+    "drishti-data-core": "4.0.0-dev.f26754a",
+    "drishti-data-rdp": "4.0.0-dev.f26754a",
+    "drishti-designer": "4.0.0-dev.f26754a",
+    "drishti-views-makers": "4.0.0-dev.f26754a",
+    "drishti-views-board": "4.0.0-dev.f26754a",
+    "drishti-views-dense": "4.0.0-dev.f26754a",
+    "drishti-views-overlays": "4.0.0-dev.f26754a",
+    "drishti-views-pages": "4.0.0-dev.f26754a",
+    "drishti-views-shell": "4.0.0-dev.f26754a",
+    "drishti-views-tabletools": "4.0.0-dev.f26754a",
+    "drishti-views-threads": "4.0.0-dev.f26754a",
+    "drishti-icons": "4.0.0-dev.f26754a",
+    "drishti-chart-report": "4.0.0-dev.f26754a",
+    "drishti-inputs-approval": "4.0.0-dev.f26754a",
+    "drishti-tree-sequence": "4.0.0-dev.f26754a",
+    "drishti-events-inspector": "4.0.0-dev.f26754a",
+    "drishti-events-mock": "4.0.0-dev.f26754a",
+    "drishti-tree-compare": "4.0.0-dev.f26754a",
+    "drishti-events-agui": "4.0.0-dev.f26754a",
+    "drishti-grid-export": "4.0.0-dev.f26754a",
+    "drishti-grid-groups": "4.0.0-dev.f26754a",
+    "drishti-grid-clipboard": "4.0.0-dev.f26754a",
+    "drishti-grid-fill": "4.0.0-dev.f26754a",
+    "drishti-grid-columnar": "4.0.0-dev.f26754a",
+    "drishti-linked": "4.0.0-dev.f26754a",
+    "drishti-linked-live": "4.0.0-dev.f26754a"
+  },
+  "requested": [
+    "kernel",
+    "values",
+    "visual",
+    "keys",
+    "resize",
+    "app",
+    "views-spec",
+    "views-core",
+    "views-kinds",
+    "events-core",
+    "events-link",
+    "inputs-core",
+    "inputs-dates",
+    "inputs-code",
+    "inputs-forms",
+    "inputs-filters",
+    "chart-core",
+    "chart-kinds",
+    "chart-panels",
+    "chart-vega",
+    "maps",
+    "chart-maps",
+    "tables",
+    "grid-model",
+    "grid-window",
+    "grid-view",
+    "grid-ag",
+    "grid-live",
+    "graph-core",
+    "graph-table",
+    "tree-core",
+    "tree-grid",
+    "tree-spans",
+    "tree-decomposition",
+    "data-core",
+    "data-rdp",
+    "designer",
+    "views-makers",
+    "views-board",
+    "views-dense",
+    "views-overlays",
+    "views-pages",
+    "views-shell",
+    "views-tabletools",
+    "views-threads",
+    "icons",
+    "chart-report",
+    "inputs-approval",
+    "tree-sequence",
+    "events-inspector",
+    "events-mock"
+  ],
+  "maps": "none",
+  "theme": "all",
+  "engines": [
+    "vendor/echarts/echarts.min.js"
+  ],
+  "files": {
+    "data/formats.yaml": {
+      "bytes": 2415,
+      "integrity": "sha384-heDY2SQ/+8CZkGbSmzQD9jixmXPR7T6DBe8l35ENKS74OIOOMBeQ+mKkhtL9siVK"
+    },
+    "data/world-regions.yaml": {
+      "bytes": 4304,
+      "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
+    },
+    "drishti-elements.css": {
+      "bytes": 333576,
+      "integrity": "sha384-afhRbkjKEkfwXz68cc98TJr4LgUSPND4D9Fgx0IdNyLqcWAEVBT9Tt7RSKwfPeQv"
+    },
+    "drishti-elements.js": {
+      "bytes": 4812171,
+      "integrity": "sha384-HqG+eu+GjESy5wcDLJ3ZF4TLO7IBb8uTTXP//fvcK5y3OVPEc+WbgnhI2cPABEPq"
+    },
+    "elements/drishti-data-core/drishti_data-worker.js": {
+      "bytes": 4778,
+      "integrity": "sha384-bQY8r0E7g6M4lP6k+wv+Cxw5N5t0MILJGriP3MsG8S9hrJRNKwFOJTO+tEM4ECk2"
+    },
+    "elements/drishti-data-core/src/drishti_arrow.js": {
+      "bytes": 17924,
+      "integrity": "sha384-NI1TnCptQfgt/OLLUT5//4ZmmmAGM4CXZ9AEy5qrdlmQF2H7puzrPFPJ5Fq69a8Q"
+    },
+    "elements/drishti-data-core/src/drishti_data-compute.js": {
+      "bytes": 1814,
+      "integrity": "sha384-15wJdJuCRd1yzjfA+KIwTq9UcryxQoHAGjvHO2OIW2c+3CeI5zO0F8xCQwxyn0gD"
+    },
+    "elements/drishti-data-core/src/drishti_kernels.js": {
+      "bytes": 6405,
+      "integrity": "sha384-uA/P/NvtMgjVjjflAq/h3C3bhkAdMuJDavSWQdH1yqwjj1hasWhcapmjDTbuyG8J"
+    },
+    "elements/drishti-data-core/src/drishti_query.js": {
+      "bytes": 9599,
+      "integrity": "sha384-LEO8j2uLLjXRA0mNKnBrG3o6UolkIp7qAM9TrJpKBEUiOymQacgqRgWe5ssEO6gt"
+    },
+    "elements/drishti-data-core/src/drishti_vectors.js": {
+      "bytes": 11609,
+      "integrity": "sha384-Z1LAGyBLGkBm/lrAXotuZpBVoee7O8hrSBs2WKTZfi0CUS3i5e+inOTLs0dIXAl3"
+    },
+    "elements/drishti-events-core/drishti_events_core.js": {
+      "bytes": 94341,
+      "integrity": "sha384-dU8GIS53+68Kh0XMX4Mbn5N3mdg0pJa84bmZZALinKpuktY+E9dLfnGZbIgKBOL3"
+    },
+    "elements/drishti-events-link/drishti_events-worker.js": {
+      "bytes": 2722,
+      "integrity": "sha384-obxEu/iKvXkGcGGhW8jnWV3Kylzpi6yZGpmq1RdMFGSofneFEmmNQM6w3GNvJl4k"
+    },
+    "elements/drishti-events-link/drishti_events_link.js": {
+      "bytes": 107874,
+      "integrity": "sha384-dzyVJj2oUqzWiOBgRkvl6cr0FVZX8+QiATpecIkmPCrxW/dk/4pJcGyB0P4u6jRv"
+    },
+    "elements/drishti-graph-core/drishti_graph-layout-worker.js": {
+      "bytes": 1322,
+      "integrity": "sha384-DzkO3OlzfvUb0wzlhKb/sY/ypUpSiEa4Epza4dvZYW4rSGVdkFvB/Ia9b9Wm+DFC"
+    },
+    "elements/drishti-graph-core/src/drishti_graph-algo.js": {
+      "bytes": 8825,
+      "integrity": "sha384-F8s92h4F6JKb6f1fgqrl4MBvyRZB+8BAR7vN9N7LRwe0cYgNCf5JOv8Q5A0LjF83"
+    },
+    "elements/drishti-graph-core/src/drishti_graph-force.js": {
+      "bytes": 9166,
+      "integrity": "sha384-y/uRjT/8aHewcFSJvWBtTyg6RyhmsMBSsgzHQbQiHeG4DP3OIec7P60aA6umefv2"
+    },
+    "elements/drishti-graph-core/src/drishti_graph-layout-solve.js": {
+      "bytes": 7793,
+      "integrity": "sha384-8dh5ZuT4waG+5ELb6UYyEmjL1N7Oir068aGE2/A5FvxWNNpvn1q2kMehus5LljYu"
+    },
+    "elements/drishti-graph-core/src/drishti_graph-layout.js": {
+      "bytes": 10866,
+      "integrity": "sha384-faiqM61DTQ4N5NY6D9maavT52k2HUK/adCbbeN9jhzxqVEmOu9D8OH+Sea8bwWHl"
+    },
+    "elements/drishti-kernel/drishti_kernel.js": {
+      "bytes": 98673,
+      "integrity": "sha384-79xMRGrbnuQGjQjQpL0xsYj/6/qT+3TgCiSIeeHqYEPBi2f2enkyEyvdKLmAZCyZ"
+    },
+    "elements/drishti-kernel/src/drishti_base.js": {
+      "bytes": 4553,
+      "integrity": "sha384-ZEt6Fjzev5e7apIP6l6nOcnMk6CNIxvzBBKnftHcVSMmpWp59Y64D1N/+EGEbrvF"
+    },
+    "elements/drishti-kernel/src/drishti_index.js": {
+      "bytes": 3718,
+      "integrity": "sha384-9FZhMGztw3VsT++PrvI4u/BmJElj6xqOAv2rcL/zpMTJ8AjEmlB4c5P0Hd/Qj8YS"
+    },
+    "elements/drishti-kernel/src/drishti_loader.js": {
+      "bytes": 18998,
+      "integrity": "sha384-GVmeGs7qI5enT4qW7s7h1t2n8SnttsNavwKY5zz0kk8Ybj1fA86ed/qHv5FWClRC"
+    },
+    "elements/drishti-kernel/src/drishti_manifest.js": {
+      "bytes": 15238,
+      "integrity": "sha384-nxce5tM9uyW8pZus4zg2THrwZKUJpJe66VMx2Cxe5axVGiyAUv96RLBifKbtpjhE"
+    },
+    "elements/drishti-kernel/src/drishti_theme-table.js": {
+      "bytes": 23873,
+      "integrity": "sha384-i7RDf3BmZWO1pNbmi/OEA34UlaKPc2O2w1zmvD/eozfSQ/r6OJXOQvIQJpCI973E"
+    },
+    "elements/drishti-kernel/src/drishti_theme.js": {
+      "bytes": 10904,
+      "integrity": "sha384-TTQi344Y0R0+7KNkSs1N+OUEgPHLxGhzTJ99OStskwE9ZdxucSxEmkYnklveUFM0"
+    },
+    "elements/drishti-kernel/src/drishti_trusted.js": {
+      "bytes": 2988,
+      "integrity": "sha384-urEdTqN9RGq7NRdY2Veo919HyhNm156kVIPjYUsfTathWyNVNi9HJBV2m/1nv95q"
+    },
+    "elements/drishti-values/drishti_values.js": {
+      "bytes": 64816,
+      "integrity": "sha384-Tv9phpr7BrYQ0KJxkNA8nM+WWGOxsPfliYgKeBXvu6XBuTp3V3GVd7JF8gRp9VsO"
+    },
+    "elements/drishti-values/src/drishti_index.js": {
+      "bytes": 2445,
+      "integrity": "sha384-aaduutDc8kmy+t2LR54aouRhYyyCMFXwxM6G10HmXmoKaXoZF5/EA4DJxvm5xfOo"
+    },
+    "fixtures/fire_cases.json": {
+      "bytes": 100314,
+      "integrity": "sha384-Ay8v+30d5wfzTEdNADDuG0jmTOBfMoWhTtSy4k04XiU8ZmuEL8BGygqTqmpyy/kF"
+    },
+    "vendor/apache-arrow/21.1.0/Arrow.es2015.min.js": {
+      "bytes": 178919,
+      "integrity": "sha384-/sB+7Bqllo41XprnaOUUav3D0S0nIpNlDHZPzhrgyGQYOz7LfbqdMgqRsgLwSPrb"
+    },
+    "vendor/apache-arrow/21.1.0/LICENSE": {
+      "bytes": 11358,
+      "integrity": "sha384-II9e1ieUDl5AxyiVq3/FflTua1Sr0kMJ25e6imG7rXg7SiAsA2VemsvEqVsLqM7/"
+    },
+    "vendor/apache-arrow/21.1.0/NOTICE": {
+      "bytes": 177,
+      "integrity": "sha384-RRrMx1X8P5O096UvtXwbg49XTaNhOqZetzzIeqXQmjRXHG6XkBDqaBnVg5DjYP/c"
+    },
+    "vendor/codemirror/LICENSE": {
+      "bytes": 1113,
+      "integrity": "sha384-z3Gj3i+PbcFqfwbydY1COdh4zqvLx2i/VAkUe4dXpfq5PcTWv4vQ6P22s3RpAGes"
+    },
+    "vendor/codemirror/codemirror.css": {
+      "bytes": 8720,
+      "integrity": "sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD"
+    },
+    "vendor/codemirror/codemirror.js": {
+      "bytes": 402008,
+      "integrity": "sha384-ICh4tcjRYngrTf3XWqnOncKoVxLkKTgIEh8q4FWWD4EeVI8zn3yUAZF4tVO9Jwso"
+    },
+    "vendor/codemirror/mode/python/python.js": {
+      "bytes": 14984,
+      "integrity": "sha384-HcVkwdWB4VAA451RvHXtgHgKx0HvmXKY5p1sOBHIK1IpkZJ4CnOzGULahXqEzcGX"
+    },
+    "vendor/echarts-gl/LICENSE": {
+      "bytes": 1510,
+      "integrity": "sha384-9GmrtEdzoOOL/Non6CIgKTL+kEXuXEdOHRdgyLcSSNPCFAHTwR/BcREaRW/A5hjj"
+    },
+    "vendor/echarts-gl/PATCHED.md": {
+      "bytes": 686,
+      "integrity": "sha384-vXAjv5mQjeGWYpZsmWgY2/xD4XcFrHr3MZIpsuU3aIiu+MS3rgkWgHrGdxdy3Ai/"
+    },
+    "vendor/echarts-gl/echarts-gl.min.js": {
+      "bytes": 640191,
+      "integrity": "sha384-NrvcoDCI6RdueP8vvkSqLKmsyczYlzVvUD3f1IdR3n3ZuP8/oZDQZc1TkFTPaxzf"
+    }
+  }
+}

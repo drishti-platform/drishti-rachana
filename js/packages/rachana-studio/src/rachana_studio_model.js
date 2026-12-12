@@ -155,12 +155,17 @@ function blockEnd(lines, i) {
 
 /** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`) by Elements' `insertItemText` (`patch`: the one patch primitive, it touches only its own
  * lines and keeps the document's bytes), the table declared when it is only a project data file, and the library added to the Sutra's `libraries:` (a written list, or a new
- * line after `version:`). {text, select} or {error}; `select` is the path of the new panel in the new text. */
-export function insertUse(text, frag, values, tables, yaml, patch) {
+ * line after `version:`). `at` says where, in the form of the canvas commands: `{list: "pages[1].panels", index}` (default: the end of the top-level `panels:`); the canvas
+ * puts a fragment after the selected panel or at the end of the page being edited. {text, select} or {error}; `select` is the path of the new panel in the new text. */
+export function insertUse(text, frag, values, tables, yaml, patch, at = {}) {
   let doc = null;
   try { doc = yaml.load(text.replace(/^\uFEFF/, "")); } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; }
-  const have = doc && Array.isArray(doc.panels) ? doc.panels.length : 0;
-  const placed = patch.insertItemText(text, "panels", have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
+  const list = at.list || "panels";
+  let held = doc;
+  for (const m of list.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) held = held == null || typeof held !== "object" ? undefined : m[2] !== undefined ? held[Number(m[2])] : held[m[1]];
+  if (at.list && !Array.isArray(held)) return { error: `there is no list ${list} to add the fragment to` };
+  const have = at.index !== undefined ? at.index : Array.isArray(held) ? held.length : 0;
+  const placed = patch.insertItemText(text, list, have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
   if (placed.error) return { error: /inline/.test(placed.error) ? "panels: is written inline; Studio adds to a block list (edit it in Advanced)" : placed.error };
   // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
   const bom = placed.text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
@@ -170,7 +175,7 @@ export function insertUse(text, frag, values, tables, yaml, patch) {
   raw.forEach((l, i) => { const cr = l.endsWith("\r"); lines.push(cr ? l.slice(0, -1) : l); eols.push(i === raw.length - 1 && noFinal ? "" : cr ? "\r\n" : "\n"); });
   const eol = eols.find((e) => e) || "\n";
   const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
-  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`panels[${have}]`] });
+  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`${list}[${have}]`] });
   const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
   const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
   if (declare.length) {
@@ -180,7 +185,7 @@ export function insertUse(text, frag, values, tables, yaml, patch) {
       const first = lines.slice(di + 1).find((l) => /^\s+\S/.test(l)), ind = first ? first.match(/^(\s*)/)[1] : "  ";
       put(blockEnd(lines, di), ...declare.map((n, k) => `${ind}${n}: ${entries[k]}`));
     } else {
-      const at = lines.findIndex((l) => /^panels:/.test(l));
+      const pi = lines.findIndex((l) => /^(panels|pages):/.test(l)), at = pi < 0 ? lines.length : pi;
       put(at, "data:", ...declare.map((n, k) => `  ${n}: ${entries[k]}`));
     }
   }

@@ -137,7 +137,7 @@ Elements version a platform release ships with is in the index repository's `COM
 | 1.5.0 | 1.5 | 1.5 | 3.5.1 |
 | 1.6.0 | 1.6 | 1.6 | 3.5.1 |
 | 1.7.0 | 1.6 | 1.6 | 3.5.1 (the i10a set pairs it with Elements 3.8.1) |
-| 1.8.0 (unreleased) | 1.7 | 1.7 | 3.9.0-dev.ba9a5f4 |
+| 1.8.0 (unreleased) | 1.7 | 1.7 | 4.0.0-dev.f26754a |
 
 A Sutra of an older level compiles byte for byte in a later release; a painter older than a view's contract refuses it (`RCH-5004`).
 

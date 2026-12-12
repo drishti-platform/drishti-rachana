@@ -674,7 +674,8 @@ public sealed interface PanelData {
      * @param by the row field's name (the corner heading)
      * @param columns the column keys, in first-seen order
      * @param rows one per row key, in first-seen order
-     * @param totals the column totals and the grand total (last), or null when totals are off
+     * @param totals the column totals and the grand total (last), or null when totals are off; with {@code measures}, one figure per column and measure
+     *     (column by column) and then the grand total of each measure
      * @param agg the aggregation
      * @param heat colour cells by value
      * @param min the smallest cell value (heat scale)
@@ -682,31 +683,89 @@ public sealed interface PanelData {
      * @param more row keys left out beyond the configured maximum
      * @param levels the fields the rows group by, outermost first; present only when there is more than one (nested groups)
      * @param expand levels shown open at first (Sutra {@code expand}); present only with {@code levels}
-     * @param across the column field's name; present only with {@code levels}
+     * @param across the column field's name; present only with {@code levels}; in the matrix, the across fields joined by " › "
+     * @param stepped the matrix layout of nested rows (contract 1.7, SPEC 2.15.10): true, one indented column; false, a column for each level; or none (the painter's choice)
+     * @param valuesOn where the figures of several measures go (contract 1.7): {@code columns} or {@code rows}, or none (columns)
+     * @param measures the heading of each figure of a cell (contract 1.7): the cells of a row are column by column, each with one cell per measure; none for the one figure of a pivot without {@code values}
+     * @param columnPaths with two across fields (contract 1.7), the keys of each column from the outermost down; none otherwise
      */
     @Include(Include.Rule.NON_NULL)
     record Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min, Double max,
-            int more, List<String> levels, Integer expand, String across) implements PanelData {
+            int more, List<String> levels, Integer expand, String across, Boolean stepped, String valuesOn, List<String> measures,
+            List<List<String>> columnPaths) implements PanelData {
+
+        public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
+                Double max, int more, List<String> levels, Integer expand, String across) {
+            this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, null, null, null, null);
+        }
 
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
                 Double max, int more) {
             this(by, columns, rows, totals, agg, heat, min, max, more, null, null, null);
         }
+
+        /** Whether it uses a word of contract 1.7: the matrix layout. */
+        public boolean uses17() {
+            return stepped != null || valuesOn != null || measures != null || columnPaths != null;
+        }
+
+        /** The pivot as a painter of contract 1.6 draws it: the figures of its first measure, the Total column as {@code total}, none of the layout words. */
+        public Pivot forPainter16() {
+            if (!uses17()) {
+                return this;
+            }
+            int m = measures == null || measures.isEmpty() ? 1 : measures.size();
+            List<PivotRow> cut = new java.util.ArrayList<>();
+            for (PivotRow r : rows == null ? List.<PivotRow>of() : rows) {
+                cut.add(r == null ? null : r.forPainter16(m));
+            }
+            List<Cell> foot = null;
+            if (totals != null) {
+                foot = new java.util.ArrayList<>();
+                int n = columns == null ? 0 : columns.size();
+                for (int c = 0; c < n && c * m < totals.size(); c++) {
+                    foot.add(totals.get(c * m));
+                }
+                if (totals.size() > n * m) {
+                    foot.add(totals.get(n * m));
+                }
+            }
+            return new Pivot(by, columns, cut, foot, agg, heat, min, max, more, levels, expand, across);
+        }
     }
 
     /**
      * @param label the row key
-     * @param cells one per column: the aggregate formatted and toned (text empty where no row falls)
+     * @param cells one per column: the aggregate formatted and toned (text empty where no row falls); with {@code measures}, one per column and measure, column by column
      * @param values the aggregates (null where no row falls), for the heat scale and export
      * @param total the row total, or null when totals are off
      * @param path in a nested pivot, the keys from the outermost level down to this row; null in a single-level pivot
      * @param group in a nested pivot, true for a group row (its cells are the subtotals of the rows after it that extend its path)
+     * @param rowTotals with {@code measures} (contract 1.7), the row's total of each measure, or none when the Total column is off or the group row shows no figures
      */
     @Include(Include.Rule.NON_NULL)
-    record PivotRow(String label, List<Cell> cells, List<Double> values, Cell total, List<String> path, Boolean group) {
+    record PivotRow(String label, List<Cell> cells, List<Double> values, Cell total, List<String> path, Boolean group, List<Cell> rowTotals) {
+
+        public PivotRow(String label, List<Cell> cells, List<Double> values, Cell total, List<String> path, Boolean group) {
+            this(label, cells, values, total, path, group, null);
+        }
 
         public PivotRow(String label, List<Cell> cells, List<Double> values, Cell total) {
-            this(label, cells, values, total, null, null);
+            this(label, cells, values, total, null, null, null);
+        }
+
+        /** The row as a painter of contract 1.6 draws it: the first measure of each column, and the first measure's total. */
+        PivotRow forPainter16(int measures) {
+            if (rowTotals == null && measures <= 1) {
+                return this;
+            }
+            List<Cell> first = new java.util.ArrayList<>();
+            List<Double> firstValues = new java.util.ArrayList<>();
+            for (int i = 0; cells != null && i < cells.size(); i += measures) {
+                first.add(cells.get(i));
+                firstValues.add(values != null && i < values.size() ? values.get(i) : null);
+            }
+            return new PivotRow(label, first, firstValues, rowTotals == null || rowTotals.isEmpty() ? total : rowTotals.get(0), path, group);
         }
     }
 

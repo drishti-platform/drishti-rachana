@@ -4,7 +4,7 @@
 the page (test/view.html) compiles and binds a Sutra with the runtime bundle and paints it with Drishti Elements' <elements-view>; a
 patch published to the table must reach the painted view through the change stream.
 
-The Sutra has a line panel: drishti-chart (in the vendored Elements pack) must draw it.
+The Sutra has a line panel: the chart libraries (in the vendored Elements pack) must draw it.
 
 Usage: uv run --with playwright==1.64.0 python js/packages/rachana/runners/view_browser.py [--browsers chromium,firefox,webkit]
 Needs: cd java && ./mvnw clean package -DskipTests; python3 tools/js/build_js.py; the browsers:
@@ -26,7 +26,7 @@ TABLE = {"schema": {"name": "sales", "key": ["region", "desk"], "columns": [{"na
          "rows": [{"region": "North", "desk": "A", "revenue": "100"}, {"region": "South", "desk": "B", "revenue": "50"}]}
 
 
-# a drawn chart under <rachana-view>, through open shadow roots: drishti-chart's line (an svg with its paths) or an ECharts canvas
+# a drawn chart under <rachana-view>, through open shadow roots: the chart library's line (an svg with its paths) or an ECharts canvas
 DEEP_CHART = """() => { const walk = (n) => { for (const e of n.querySelectorAll('*')) {
   if (e.tagName === 'CANVAS' || (e.classList && e.classList.contains('dv-chart') && e.querySelector('svg path'))) return true;
   if (e.shadowRoot && walk(e.shadowRoot)) return true; } return false; }; return walk(document.querySelector('rachana-view')); }"""
@@ -59,7 +59,7 @@ def main(argv):
                 try:
                     page.wait_for_function("window.__events.some(e => e.name === 'ready' || e.name === 'error')", timeout=30000)
                     page.get_by_text("150", exact=True).first.wait_for(timeout=10000)
-                    # the line panel is drawn by drishti-chart (in the vendored pack)
+                    # the line panel is drawn by the chart libraries (in the vendored pack)
                     page.wait_for_function(DEEP_CHART, timeout=15000)
                     post(base, "/_test/patch", {"table": "sales", "update": [{"region": "North", "desk": "A", "revenue": "120"}]})
                     page.get_by_text("170", exact=True).first.wait_for(timeout=10000)
