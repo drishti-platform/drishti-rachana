@@ -235,20 +235,26 @@ function fieldNodes(offer) {
 // a project folder over a small local API) and a fake host for tests. Rūpaka implements the port on its server (a later slice); the
 // port is defined here and needs no module import in the host: every method is a plain function answering plain data (a promise).
 //
-// The port (every method may be missing; `supports` says which; a missing optional method is a stated absence in the page, never a
-// silent one):
+// The port (version `STUDIO_HOST_PORT` = 1; a host says `port: 1`, and Studio refuses a host of another port in words: the bundle is
+// vendored in the console and the host ships in Rūpaka, on different release clocks). Every method may be missing; `supports` says which;
+// a missing optional method is a stated absence in the page, never a silent one. `ctx` is `{path}` (the document the call is for):
+// a server host answers per model, as the person. Unknown keys in any answer are ignored, never an error.
 //   libraries()                  -> {libraries: [{name, version, source, files}], problems: [text]}   the fragment libraries on offer
-//   offer()                      -> {tables: [{name, label?, columns: [{name, type, masked?}], declared?}]}   the fields the person may use
+//   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
-//   open(path)                   -> {path, text, readOnly?}
-//   save(path, text)             -> {saved, bytes?}
+//   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
+//   save(path, text, {version?}) -> {saved, version?, bytes?}                                          a refused save (changed since opened) throws with words
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
-//   preview(text)                -> {sutra: text} (a host that paints itself answers {viewModel})      what the Page pane paints
-//   fit(fields)                  -> {visual: name|null}                                                the best visual for fields (palette only: null)
+//   preview(text, ctx)           -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks)
+//   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
-//   addData()                    -> {opened: boolean}                                                  the host's Add data drawer
+//   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
-// `data` (the base URL of the preview's tables) and `runtime` (the runtime bundle's URL) are plain properties of the host.
+// `data` (the base URL of the preview's tables) and `runtime` (the runtime bundle's URL) are plain properties of a host that answers
+// `{sutra}`; a host that answers `{viewModel}` needs neither.
+
+/** The port's number: a host built for another number is refused. */
+const STUDIO_HOST_PORT = 1;
 
 /** The port's methods: {name: {required, words}}. */
 const STUDIO_HOST_METHODS = Object.freeze({
@@ -259,7 +265,7 @@ const STUDIO_HOST_METHODS = Object.freeze({
   save: { required: false, words: "save a document" },
   check: { required: true, words: "check a Sutra" },
   preview: { required: true, words: "what the Page paints" },
-  fit: { required: false, words: "the best visual for fields" },
+  suggest: { required: false, words: "a visual for dropped fields" },
   propose: { required: false, words: "propose for review" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
@@ -268,6 +274,12 @@ const STUDIO_HOST_METHODS = Object.freeze({
 /** The required methods a host lacks (an empty list: it is a StudioHost). */
 function missingMethods(host) {
   return Object.keys(STUDIO_HOST_METHODS).filter((m) => STUDIO_HOST_METHODS[m].required && typeof (host && host[m]) !== "function");
+}
+
+/** Why a host cannot be used (null: its port is this one). */
+function portProblem(host) {
+  const p = host && host.port;
+  return p === STUDIO_HOST_PORT ? null : `this Studio speaks StudioHost port ${STUDIO_HOST_PORT}; the host says ${p === undefined ? "nothing" : `port ${p}`}`;
 }
 
 /** Whether the host implements a method. */
@@ -281,33 +293,39 @@ function staticFilesHost(call, fetchText) {
   let project = null;
   const proj = async () => (project ??= await call("/api/project"));
   return {
-    kind: "static-files", data: "/data", runtime: "/rachana/rachana.runtime.js",
+    kind: "static-files", port: STUDIO_HOST_PORT, data: "/data", runtime: "/rachana/rachana.runtime.js",
     async libraries() { const p = await proj(); return { libraries: p.libraries, problems: p.problems }; },
-    async offer() { const p = await proj(); return { tables: p.tables.map((t) => ({ name: t.name, columns: t.columns, rows: t.rows, declared: false })) }; },
+    async offer(ctx) { const p = await proj(); return { tables: p.tables.map((t) => ({ name: t.name, columns: t.columns, rows: t.rows, declared: false })) }; },
     async list() { const p = await proj(); return { documents: p.sutras.map((path) => ({ path, label: path })) }; },
-    async open(path) { return { path, text: await fetchText(`/api/file?path=${encodeURIComponent(path)}`) }; },
-    async save(path, text) { return call("/api/save", { path, text }); },
+    async open(path) { return { path, text: await fetchText(`/api/file?path=${encodeURIComponent(path)}`) }; },   // no version: this host has no second writer
+    async save(path, text, opts) { return call("/api/save", { path, text }); },
     async check(text, file) { return call("/api/check", { sutra: text, file: file || "case.sutra.yaml" }); },
-    async preview(text) { return { sutra: text }; },
-    async fit() { return { visual: null }; },
+    async preview(text, ctx) { return { sutra: text }; },
     async passage() { return { state: "none", words: "Describing a page in words arrives with the GenAI release; until then, write in the Advanced text." }; }
   };
 }
 
-/** A fake host for tests: in memory, every call recorded in `calls`. */
+/** A fake host for tests: in memory, every call recorded in `calls`. `seed.painting` answers preview as a ViewModel with marks;
+ * a document has a version that moves with every save, and a save made on a stale version is refused (the opaque token). */
 function fakeHost(seed = {}) {
-  const docs = new Map(Object.entries(seed.documents || { "case.sutra.yaml": "sutra: 1\npanels: []\n" })), calls = [];
+  const docs = new Map(Object.entries(seed.documents || { "case.sutra.yaml": "sutra: 1\npanels: []\n" })), calls = [], versions = new Map([...docs.keys()].map((k) => [k, "v1"]));
+  const tables = seed.tables || [{ name: "sales", columns: [{ name: "region", type: "text" }, { name: "revenue", type: "number" }] }];
   const rec = (name, v) => { calls.push(name); return v; };
   return {
-    kind: "fake", calls, data: "/data", runtime: "/rachana/rachana.runtime.js", documents: docs,
+    kind: "fake", port: seed.port === undefined ? STUDIO_HOST_PORT : seed.port, calls, data: "/data", runtime: "/rachana/rachana.runtime.js", documents: docs, versions, tables,
     async libraries() { return rec("libraries", { libraries: seed.libraries || [], problems: [] }); },
-    async offer() { return rec("offer", { tables: seed.tables || [{ name: "sales", columns: [{ name: "region", type: "text" }, { name: "revenue", type: "number" }] }] }); },
+    async offer(ctx) { this.offerCtx = ctx; return rec("offer", { tables: tables.map((t) => ({ ...t })) }); },
     async list() { return rec("list", { documents: [...docs.keys()].map((path) => ({ path, label: path })) }); },
-    async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path) }); },
-    async save(path, text) { docs.set(path, text); return rec("save", { saved: path, bytes: text.length }); },
+    async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.migrated ? { migrated: true } : {}) }); },
+    async save(path, text, opts) {
+      if (opts && opts.version !== undefined && opts.version !== versions.get(path)) throw new Error(`${path} changed since you opened it (version ${versions.get(path)}, yours ${opts.version}); open it again`);
+      docs.set(path, text); const v = `v${Number(String(versions.get(path) || "v0").slice(1)) + 1}`; versions.set(path, v);
+      return rec("save", { saved: path, version: v, bytes: text.length });
+    },
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
-    async preview(text) { return rec("preview", { sutra: text }); },
-    async fit(fields) { return rec("fit", { visual: fields && fields.length > 1 ? "bar" : null }); },
+    async preview(text, ctx) { this.previewCtx = ctx; return rec("preview", seed.painting ? { viewModel: { panels: [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
+    async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
+    async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
   };
 }
@@ -386,22 +404,28 @@ async function call(path, body) {
 }
 const fetchText = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
 
-/** The arrangement of each shell layout (Elements' designer shell: studio = A, side-by-side = B, terminal = C). */
-const ARRANGEMENT_OF = { studio: "A", "side-by-side": "B", terminal: "C" };
-
+/** Starts Studio in `root` on a host (the static-files host by default). Answers the handle a host drives it with:
+ * `open(path)` opens a document, `refreshOffer()` asks the host's offer again (after Add data, or when the person's rights changed),
+ * `addData()` runs the host's Add data drawer and then asks the offer again, `destroy()` takes Studio down (its listeners are on `root`,
+ * so a page can start and stop Studio any number of times). */
 async function startStudio(root, host = staticFilesHost(call, fetchText)) {
+  const bad = portProblem(host);
+  if (bad) throw new Error(`not a StudioHost of this Studio: ${bad}`);
   const lacking = missingMethods(host);
   if (lacking.length) throw new Error(`not a StudioHost: missing ${lacking.join(", ")}`);
   const E = window.Drishti.elements, core = E.core, inputs = E.inputs, D = E.designer, yaml = window.jsyaml, doc = root.ownerDocument;
+  /** The arrangement of each shell layout, from Elements' rows (the shell names them: studio = A, side-by-side = B, terminal = C). */
+  const ARRANGEMENT_OF = Object.fromEntries(Object.values(D.PANE_ARRANGEMENTS).map((a) => [a.shell, a.id]));
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
-  const [{ libraries, problems: libProblems }, offer, listed] = await Promise.all([host.libraries(), host.offer(), host.list()]);
+  const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
+  const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
   const project = { libraries, problems: libProblems, tables: offer.tables, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
-  const st = { path: null, saved: "", text: "", problems: [], frag: null, timer: null, checks: 0, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null };
+  const st = { path: null, saved: "", text: "", problems: [], frag: null, timer: null, checks: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null };
 
   // ---- the shell: header, layout picker, command line (C), status bar
   const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
@@ -415,6 +439,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const nodes = fieldNodes(offer);
   const Outline = (E.tree && E.tree.TreeOutline) || D.Outline;
   const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12 });
+  const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
   const count = h("div", { cls: "rs-count", text: `${items.length} fragments from ${libs.map((l) => `${l.name} ${l.version}`).join(", ") || "no library"}` });
@@ -430,11 +455,13 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 
   // ---- Page: the live preview
   const view = doc.createElement("rachana-view");
-  view.setAttribute("data", host.data);
-  view.setAttribute("runtime", host.runtime);
+  if (host.data) view.setAttribute("data", host.data);
+  if (host.runtime) view.setAttribute("runtime", host.runtime);
   view.setAttribute("complete", "");
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
+  const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
+  vmView.hidden = true;
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
   // select only: a click on a panel selects it; Properties shows its facts
@@ -454,9 +481,9 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const diffTitle = h("h3", { text: "Changes" });
 
   const board = makeBoard(h, {
-    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, h("h3", { text: "Fragments" }), count, palBody] },
+    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [previewNote, view] },
+    page: { title: "Page", body: [previewNote, view, vmView] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -486,12 +513,16 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   function toolClick(id) {
     if (id === "tab-passage") st.tab = "passage"; else if (id === "tab-page") st.tab = "page";
     else if (id === "passage") st.passage = !st.passage;
-    else st.drawers = st.drawers.includes(id) ? st.drawers.filter((x) => x !== id) : [...st.drawers, id];
+    else if (st.drawers.includes(id)) closeDrawer(); else openDrawer(id);
     relayout();
   }
+  /** At most one drawer is open (two would cover a tablet): opening one replaces the other; the focus goes back to where it was. */
+  function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
+  function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
   shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); });
-  new ResizeObserver(() => relayout()).observe(root);
+  const resizer = new ResizeObserver(() => relayout());
+  resizer.observe(root);
 
   /** Reaches a pane: opens what must open (a tab, a dock, a drawer), then focuses it. */
   function goTo(id) {
@@ -500,19 +531,30 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (row.place === "tab") st.tab = id;
     else if (row.place === "dock" && id === "passage") st.passage = true;
     else if (row.place === "dock" && id === "advanced") { st.advanced = true; shell.buttons.advanced.setAttribute("aria-pressed", "true"); }
-    else if (row.place === "drawer" && !st.drawers.includes(id)) st.drawers = [...st.drawers, id];
+    else if (row.place === "drawer") { if (!st.drawers.includes(id)) openDrawer(id); }
+    if (row.place !== "drawer" && st.drawers.length) closeDrawer();           // F6 leaving a drawer closes it
     relayout();
     st.pane = id;
     return focusPane(board, id);
   }
-  doc.addEventListener("keydown", (e) => {
+  const offs = [];
+  const on = (type, fn) => { root.addEventListener(type, fn); offs.push(() => root.removeEventListener(type, fn)); };
+  on("keydown", (e) => {
     if (e.key !== "F6") return;
     e.preventDefault();
     const from = paneOf(board, doc.activeElement) || st.pane;
     const to = D.nextPane(layout, from, e.shiftKey ? -1 : 1);
     if (to) goTo(to);
   });
-  root.addEventListener("focusin", () => { const p = paneOf(board, doc.activeElement); if (p) st.pane = p; });
+  on("focusin", () => { const p = paneOf(board, doc.activeElement); if (p) st.pane = p; });
+  on("keydown", (e) => {
+    if (e.key !== "Escape" || !st.drawers.length || e.defaultPrevented) return;
+    e.preventDefault();
+    const back = closeDrawer();
+    relayout();
+    const target = back && !layout.panes.find((p) => p.id === back && p.place === "drawer") ? back : "page";
+    st.pane = target; focusPane(board, target);
+  });
   shell.on("command", ({ text }) => {
     const w = text.toLowerCase().replace(/^(focus|show|go)\s+/, "").trim();
     if (PANE_LABELS[w]) goTo(w); else shell.say(`Studio commands: ${Object.keys(PANE_LABELS).join(", ")}; layout A|B|C`, true);
@@ -561,16 +603,30 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     st.text = value;
     refreshState();
     clearTimeout(st.timer);
-    st.timer = setTimeout(() => host.preview(st.text).then((p) => { if (p.sutra !== undefined) view.sutra = p.sutra; }, fail), 350);
+    st.timer = setTimeout(() => paint(st.text).catch(fail), 350);
   });
 
+  /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). */
+  async function paint(text) {
+    const p = await host.preview(text, { path: st.path });
+    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; }
+    else if (p && p.viewModel) {
+      view.hidden = true; vmView.hidden = false;
+      vmView.viewModel = p.viewModel;
+      if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
+      root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
+    } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
+    return p;
+  }
   async function openSutra(path) {
     if (st.path && dirty() && !window.confirm("Discard the unsaved changes of " + st.path + "?")) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.saved = o.text; st.text = o.text;
+    st.path = path; st.saved = o.text; st.text = o.text; st.version = o.version; st.migrated = !!o.migrated;
     editor.setValue(o.text);
     refreshState();
-    view.sutra = (await host.preview(o.text)).sutra;
+    await refreshOffer();
+    await paint(o.text);
+    if (st.migrated) core.toast({ text: `${path} was an older report; it is shown as a Sutra and saved as one` });
     selectPanel(null);
     if (st.frag) chooseFragment(st.frag);
   }
@@ -582,14 +638,33 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   async function save() {
     if (!st.path || !dirty() || !supports(host, "save")) return;
     try {
-      await host.save(st.path, st.text);
+      const r = await host.save(st.path, st.text, st.version === undefined ? undefined : { version: st.version });
       st.saved = st.text;
+      if (r && r.version !== undefined) st.version = r.version;
+      st.migrated = false;
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
   }
-  doc.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
+  on("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
   const fail = (e) => { statusText.dataset.state = "bad"; statusText.textContent = String(e.message || e); core.toast({ text: String(e.message || e) }); };
+
+  /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
+  async function refreshOffer() {
+    const o = await host.offer({ path: st.path });
+    project.tables = o.tables;
+    outline.setNodes(fieldNodes(o));
+    if (st.frag) chooseFragment(st.frag);
+    return o;
+  }
+  /** The host's Add data drawer; when it closes, what it added is on offer (the host answers {added: [names]}). */
+  async function addData() {
+    const r = await host.addData();
+    await refreshOffer();
+    const n = (r && r.added ? r.added : []).length;
+    core.toast({ text: n ? `Added ${r.added.join(", ")}` : "No data was added" });
+    return r;
+  }
 
   // ---- the fragment's form
   let form = null;
@@ -628,9 +703,14 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   if (project.problems.length) previewNote.textContent = `Libraries not loaded: ${project.problems.join("; ")}`;
   if (project.sutras.length) { fileSelect.setValue(project.sutras[0]); await openSutra(project.sutras[0]); }
   root.dataset.ready = "yes";
-  window.__studio = { state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  const handle = { open: (path) => openSutra(path), refreshOffer, addData, destroy() {
+    clearTimeout(st.timer); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
+    if (window.__studio && window.__studio.state === st) delete window.__studio;
+  } };
+  window.__studio = { handle, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  return handle;
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, panelFacts, fieldNodes, STUDIO_HOST_METHODS, missingMethods, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, panelFacts, fieldNodes, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

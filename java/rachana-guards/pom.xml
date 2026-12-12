@@ -40,6 +40,7 @@
           <systemPropertyVariables>
             <rachana.java.root>${rachana.java.root}</rachana.java.root>
             <rachana.repo.root>${rachana.repo.root}</rachana.repo.root>
+            <rachana.release>${rachana.release}</rachana.release>
           </systemPropertyVariables>
         </configuration>
       </plugin>

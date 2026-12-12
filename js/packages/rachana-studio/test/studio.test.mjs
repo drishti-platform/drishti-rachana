@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
 import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, panelFacts, fieldNodes } from "../src/rachana_studio_model.js";
-import { STUDIO_HOST_METHODS, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
+import { STUDIO_HOST_METHODS, STUDIO_HOST_PORT, portProblem, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
 import { spawnSync } from "node:child_process";
 import { createStudio, listen, within, tableInfo } from "../server/studio_server.js";
 import { readZip, readLibrary, findLibraries, projectLibraries, bundleFiles } from "../server/library_files.js";
@@ -243,6 +243,7 @@ function readdirNames(d) { return readdirSync(d); }
 // ---- the canvas: the StudioHost port, the Properties facts, the Fields tree, the one bundle
 test("the StudioHost port: the fake host and the static-files host both carry every required method; a lacking host is named", async () => {
   const required = Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => m.required).map(([n]) => n);
+  assert.deepEqual(Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => !m.required).map(([n]) => n).sort(), ["addData", "passage", "propose", "save", "suggest"]);
   assert.deepEqual(required.sort(), ["check", "libraries", "list", "offer", "open", "preview"]);
   const fake = fakeHost();
   assert.deepEqual(missingMethods(fake), []);
@@ -263,9 +264,44 @@ test("the fake host answers the port's shapes and records its calls", async () =
   assert.equal((await f.open("a.sutra.yaml")).text, "x");
   assert.equal((await f.check("broken")).problems.length, 1);
   assert.deepEqual(await f.preview("t"), { sutra: "t" });
-  assert.equal((await f.fit(["a", "b"])).visual, "bar");
+  assert.equal((await f.suggest(["a", "b"])).visual, "bar");
   assert.equal((await f.passage("read")).state, "none");
   assert.deepEqual(f.calls.slice(0, 3), ["offer", "list", "open"]);
+});
+
+test("the port number: a host of another port is refused in words", () => {
+  assert.equal(STUDIO_HOST_PORT, 1);
+  assert.equal(portProblem(fakeHost()), null);
+  assert.equal(portProblem(staticFilesHost(async () => ({}), async () => "")), null);
+  assert.match(portProblem(fakeHost({ port: 2 })), /port 1; the host says port 2/);
+  assert.match(portProblem({ offer() {} }), /says nothing/);
+});
+
+test("offer(ctx) and preview(text, ctx) get the document; preview answers {sutra} or {viewModel, marks}", async () => {
+  const f = fakeHost({ documents: { "a.sutra.yaml": "x" } });
+  await f.offer({ path: "a.sutra.yaml" }); assert.deepEqual(f.offerCtx, { path: "a.sutra.yaml" });
+  assert.deepEqual(await f.preview("t", { path: "a.sutra.yaml" }), { sutra: "t" }); assert.deepEqual(f.previewCtx, { path: "a.sutra.yaml" });
+  const p = await fakeHost({ painting: true }).preview("t", {});
+  assert.equal(p.sutra, undefined); assert.ok(p.viewModel); assert.equal(p.marks[0].name, "partial");
+});
+
+test("version: open answers an opaque token, save moves it, a save on a stale token is refused in words; migrated is carried", async () => {
+  const f = fakeHost({ documents: { "a.sutra.yaml": "one" }, migrated: true });
+  const o = await f.open("a.sutra.yaml");
+  assert.equal(o.version, "v1"); assert.equal(o.migrated, true);
+  const s1 = await f.save("a.sutra.yaml", "two", { version: o.version });
+  assert.equal(s1.version, "v2");
+  await assert.rejects(f.save("a.sutra.yaml", "three", { version: o.version }), /changed since you opened it/);
+  assert.equal((await f.open("a.sutra.yaml")).text, "two", "the refused save wrote nothing");
+  assert.equal((await f.save("a.sutra.yaml", "four")).version, "v3", "a host that sends no token is not refused");
+});
+
+test("addData answers {added[]}; the next offer(ctx) has the new table", async () => {
+  const f = fakeHost();
+  const before = (await f.offer({ path: "case.sutra.yaml" })).tables.length;
+  const r = await f.addData();
+  assert.deepEqual(r.added, ["added1"]);
+  assert.equal((await f.offer({ path: "case.sutra.yaml" })).tables.length, before + 1);
 });
 
 test("the static-files host maps the port onto Studio's local API", async () => {
@@ -277,7 +313,8 @@ test("the static-files host maps the port onto Studio's local API", async () => 
   assert.match((await h.open("a b.sutra.yaml")).text, /api\/file\?path=a%20b\.sutra\.yaml/);
   await h.check("t", "f"); await h.save("p", "t");
   assert.deepEqual(seen.filter(([p]) => p !== "/api/project"), [["/api/check", "sutra,file"], ["/api/save", "path,text"]]);
-  assert.equal((await h.fit()).visual, null);
+  assert.equal(h.suggest, undefined, "a standalone Studio offers the palette only: no suggest");
+  assert.equal(h.port, STUDIO_HOST_PORT);
 });
 
 test("the Properties facts of a selected panel: what is written, nothing interpreted", () => {

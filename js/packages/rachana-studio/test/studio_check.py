@@ -82,7 +82,12 @@ try:
         pg.locator("[data-rs=tool-fields]").click()
         pg.locator("[data-pane=page]").focus(); pg.keyboard.press("F6")
         step("tablet: F6 reaches the closed Properties drawer and opens it", active() == "properties" and "properties" in shown(), str((active(), shown())))
-        pg.locator("[data-rs=tool-properties]").click()
+        step("tablet: opening Properties closed the Fields drawer (at most one drawer)", "fields" not in shown(), str(shown()))
+        pg.locator("[data-rs=tool-fields]").click()
+        step("tablet: opening Fields replaced Properties", "fields" in shown() and "properties" not in shown(), str(shown()))
+        pg.locator("[data-pane=page]").focus(); pg.locator("[data-rs=tool-fields]").focus()
+        pg.locator("[data-pane=fields]").focus(); pg.keyboard.press("Escape")
+        step("tablet: Escape closes the drawer and the focus leaves it", "fields" not in shown() and active() != "fields", str((shown(), active())))
         # a phone: every pane stacked
         pg.set_viewport_size({"width": 390, "height": 800})
         pg.wait_for_function("document.getElementById('studio').dataset.size === 'phone'", timeout=5000)
