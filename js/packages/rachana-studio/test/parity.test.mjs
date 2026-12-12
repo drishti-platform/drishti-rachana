@@ -16,7 +16,7 @@ const rows = table.rows;
 const read = (f) => readFileSync(join(HERE, f), "utf8");
 
 // The M rows that still have a gap, in words (shrink-only: delete the number when the gap is closed and its proof is named).
-const EXPECTED_GAPS = [1, 2, 3, 4, 5, 9, 10, 11, 13, 14, 15, 18, 25, 26];
+const EXPECTED_GAPS = [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 18, 25, 26];
 
 test("the table has the 28 rows of C3 section 6, once each", () => {
   assert.deepEqual(rows.map((r) => r.n).sort((a, b) => a - b), Array.from({ length: 28 }, (_, i) => i + 1));
@@ -35,7 +35,7 @@ test("every proof a row names is a test that exists (file and exact words)", () 
 
 test("every M row has at least one proof, or says in words that it has none and why", () => {
   for (const r of rows.filter((x) => x.rank === "M")) assert.ok(r.proof.length || r.gap, `row ${r.n} has neither a proof nor a gap`);
-  assert.deepEqual(rows.filter((r) => r.rank === "M" && !r.proof.length).map((r) => r.n), [14, 26], "the M rows with no proof at all: Propose with a note, and the start page of drafts");
+  assert.deepEqual(rows.filter((r) => r.rank === "M" && !r.proof.length).map((r) => r.n), [26], "the M rows with no proof at all: the start page of drafts");
 });
 
 test("the M rows that still have a gap are exactly the expected ones (the list only shrinks)", () => {
