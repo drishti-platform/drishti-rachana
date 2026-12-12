@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// The tables of a view, over Drishti Elements' rdpSource (drishti-data, vendored under js/vendor/drishti-elements): the ONE Data Protocol wire
+// The tables of a view, over Drishti Elements' rdpSource (drishti-data-rdp, vendored under js/vendor/drishti-elements): the ONE Data Protocol wire
 // client. This file holds no wire code (no HTTP, Arrow, NDJSON, SSE or bridge reader: those are Elements'); it keeps one rdpSource per table
 // and gives Screen the few calls it needs (schema, read every page, follow, write) and the painter its live tables (liveTables).
 // Every meaning (the plan, the filter tree, decoding cells, keyed patches, binding, frames) is Core's, in the runtime bundle.
@@ -9,15 +9,15 @@
 // Addresses: rdpSource calls only its `base` and the origins on `allow` (default: the page's own origin; PROTOCOL 9).
 
 /**
- * Elements' drishti-data library (`Drishti.elements.data`): the one the page loaded with drishti-elements.js; in a worker (or in Node) the
+ * Elements' drishti-data-rdp library (`Drishti.elements.data_rdp`): the one the page loaded with drishti-elements.js; in a worker (or in Node) the
  * pack at `url` is imported first, which registers it on the global object the same way.
  * @param {string} [url] the address of drishti-elements.js, for a context that did not load it
  */
 export async function elementsData(url) {
-  const have = () => globalThis.Drishti && globalThis.Drishti.elements && globalThis.Drishti.elements.data;
+  const have = () => globalThis.Drishti && globalThis.Drishti.elements && globalThis.Drishti.elements.data_rdp;
   if (!have() && url) await import(url);
   const data = have();
-  if (!data || typeof data.rdpSource !== 'function') throw new Error('Drishti Elements (drishti-data) is not loaded: load drishti-elements.js before this module');
+  if (!data || typeof data.rdpSource !== 'function') throw new Error('Drishti Elements (drishti-data-rdp) is not loaded: load drishti-elements.js before this module');
   return data;
 }
 
@@ -46,7 +46,7 @@ function shared(ch) {
 
 export class RdpTables {
   /**
-   * @param {Object} data Elements' drishti-data library (elementsData())
+   * @param {Object} data Elements' drishti-data-rdp library (elementsData())
    * @param {Object} o rdpSource's options but `table`: base, origin, allow, fetch, headers, form, arrow, csrf, asOf, bridge, subscribe, everyMs
    */
   constructor(data, o) {

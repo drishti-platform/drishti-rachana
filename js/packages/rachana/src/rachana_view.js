@@ -2,10 +2,10 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // <rachana-view>: a Sutra compiled and bound in the page and painted by Drishti Elements' painter (<elements-view>, Elements 3.5 (tag v3.5.1),
-// vendored under js/vendor/drishti-elements/3.9.0-dev.ba9a5f4: load drishti-elements.js before this module). The element holds no meaning of its own:
+// vendored under js/vendor/drishti-elements/4.0.0-dev.f5080ae: load drishti-elements.js before this module). The element holds no meaning of its own:
 // the bundle compiles, plans, binds and diffs; Elements' rdpSource (the one Data Protocol client) fetches; the painter paints.
 //
-//   <script src="/vendor/drishti-elements/3.9.0-dev.ba9a5f4/drishti-elements.js"></script>
+//   <script src="/vendor/drishti-elements/4.0.0-dev.f5080ae/drishti-elements.js"></script>
 //   <script type="module" src="/rachana/src/rachana_view.js"></script>
 //   <rachana-view src="/sutras/sales.sutra.yaml" data="/rdp/v1" runtime="/rachana/dist/rachana.runtime.js"
 //                 formats="/spec/1/formats.yaml" live></rachana-view>
@@ -219,9 +219,9 @@ export function defineRachanaView(o) {
   return true;
 }
 
-/** A host's own panel kind for the painter: Elements' registerKind (drishti-views), passed through; throws when Elements is not loaded. */
+/** A host's own panel kind for the painter: Elements' registerKind (drishti-views-core), passed through; throws when Elements is not loaded. */
 export function registerKind(name, def, o) {
-  const v = typeof window !== 'undefined' && window.Drishti && window.Drishti.elements && window.Drishti.elements.views;
+  const v = typeof window !== 'undefined' && window.Drishti && window.Drishti.elements && window.Drishti.elements.views_core;
   if (!v || typeof v.registerKind !== 'function') throw new Error('registerKind: load drishti-elements.js before it');
   return v.registerKind(name, def, o);
 }
