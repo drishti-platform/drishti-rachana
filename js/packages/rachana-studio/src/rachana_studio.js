@@ -537,6 +537,12 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     else if (e.altKey && !mod && k === "ArrowRight") acts.wider();
     else if (mod && !e.altKey && k.toLowerCase() === "d" && sel()) acts.duplicate();
     else if ((k === "Delete" || k === "Backspace") && !mod && !e.altKey && sel() && !e.target.closest("button")) acts.delete();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowLeft") acts.narrower();       // the old designer's keys: Shift+arrow resizes by one column or row, an arrow alone moves one place
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowRight") acts.wider();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowUp") acts.shorter();
+    else if (e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowDown") acts.taller();
+    else if (!e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowLeft") acts["move-up"]();
+    else if (!e.shiftKey && !mod && !e.altKey && sel() && k === "ArrowRight") acts["move-down"]();
     else if ((k === "ArrowUp" || k === "ArrowDown") && !mod && !e.altKey && !e.shiftKey) select(neighbour(k === "ArrowDown" ? 1 : -1), "key");
     else did = false;
     if (did) e.preventDefault();
