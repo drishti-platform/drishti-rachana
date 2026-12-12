@@ -140,6 +140,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `labels` | 1.0 | any | — | — | option of line panels |
 | `landmark` | 1.4 | object | — | — | A named region of the page for assistive technology (SPEC 2.11.22): the role, and the accessible name as a template over the panel's context |
 | `lane` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
+| `last` | 1.0 | object | — | 1m } (language 1.7 | The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field) |
 | `layers` | 1.0 | any | — | — | option of line panels |
 | `layout` | 1.0 | any | — | — | option of tabs panels |
 | `level` | 1.0 | integer | from 1 to 4 | — | The heading level a # is drawn at |
@@ -299,11 +300,11 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `last`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max`, `min`, `show`, `tone` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |
-| `grid` | 1.1 | `rows` | `bars`, `dataset`, `empty`, `group`, `limit`, `row-model`, `rowKey`, `search`, `sort` |
+| `grid` | 1.1 | `rows` | `bars`, `dataset`, `empty`, `group`, `limit`, `pivot`, `row-model`, `rowKey`, `search`, `sort` |
 | `group` | 1.4 | `panels` | `each`, `empty`, `groupTitle`, `layout`, `limit` |
 | `hbar` | 1.0 | `rows` | `fmt`, `label`, `shape`, `tone`, `value` |
 | `histogram` | 1.0 | `rows` | `bins`, `count`, `fmt`, `from`, `markers`, `to`, `unit`, `value` |
@@ -312,7 +313,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `ladder` | 1.0 | `rows` | `caption`, `children`, `crumb`, `empty`, `expand`, `highlight`, `levels`, `pivot`, `root`, `row-actions`, `search`, `totalLabel` |
 | `line` | 1.0 | — | `by`, `fmt`, `footer`, `labels`, `layers`, `mark`, `rows`, `source`, `step`, `unit`, `values`, `x`, `y` |
 | `links` | 1.0 | — | — |
-| `live` | 1.2 | `rows` | `bars`, `dataset`, `edit`, `empty`, `group`, `rowKey`, `search`, `sort`, `top`, `window` |
+| `live` | 1.2 | `rows` | `bars`, `dataset`, `edit`, `empty`, `group`, `pivot`, `rowKey`, `search`, `sort`, `top`, `window` |
 | `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
 | `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit` |

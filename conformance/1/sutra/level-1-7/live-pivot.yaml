@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/live-pivot
+since: "1.7"
+profile: core
+verified: false
+description: "The key pivot of a live or grid panel (SPEC 2.15.8, language 1.7): the arrangement a reader may regroup, lowered to Grid.pivot {rows, columns, values, fields?, chart?, heat?}; pivot: true offers every field; a live panel pivots the window it follows. Contract 1.6 painters get no pivot. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    orders:
+      schema:
+        name: orders
+        key: [id]
+        columns:
+          - { name: id, type: string }
+          - { name: book, type: string }
+          - { name: side, type: string }
+          - { name: qty, type: integer }
+        can: [page, sort, filter, changes, changes.window]
+      rows:
+        - { id: O-1, book: RATES-EU, side: B, qty: 500 }
+        - { id: O-2, book: FX-G10, side: S, qty: 50 }
+cases:
+
+  - id: a-live-panel-lowers-pivot-to-the-grid
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      data:
+        orders: { table: orders, key: id, live: { tail: 500 } }
+      panels:
+        - { id: x, kind: live, rows: $.orders, columns: [ { label: Book, bind: "@.book" }, { label: Side, bind: "@.side" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [book], columns: [side], values: [{ field: qty }], chart: bar, heat: true } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "x", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "x", "columns": [{"field": "book"}, {"field": "side"}, {"field": "qty"}], "pivot": {"rows": ["book"], "columns": ["side"], "values": [{"field": "qty", "agg": "sum"}], "chart": "bar", "heat": true}, "search": true}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"x": {"key": ["id"], "fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}], "live": {"table": "orders", "window": 200, "tail": 500}}}}}
+
+  - id: pivot-true-offers-every-field
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      data:
+        orders: { table: orders, key: id }
+      panels:
+        - { id: x, kind: live, rows: $.orders, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ], pivot: true }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "x", "kind": "live", "area": "main", "inferred": false, "data": {"dataset": "x", "columns": [{"field": "book"}, {"field": "qty"}], "pivot": {}, "search": true}, "empty": false}], "keys": [], "contract": "1.2", "datasets": {"x": {"key": ["id"], "fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "live": {"table": "orders", "window": 200}}}}}

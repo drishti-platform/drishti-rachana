@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: plan/level-1-7-chart-last
+since: "1.7"
+profile: core
+verified: false
+description: "A table read only by live panels and charts with last is planned a window at a time (SPEC 2.15.8): the entry's tail, at most 5,000."
+given:
+  today: "2026-01-15"
+  schemas:
+    ticks:
+      name: ticks
+      key: [id]
+      columns:
+        - { name: id, type: string }
+        - { name: at, type: timestamp }
+        - { name: px, type: number }
+      can: [page, sort, filter, changes, changes.window]
+cases:
+  - id: a-chart-with-last-reads-a-window
+    kind: plan
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { tail: 300 } }
+      panels:
+        - { id: c, kind: chart, rows: $.ticks, x: at, y: px, last: { choices: [1m] } }
+    expect:
+      at:
+        /tables/0/live: true
+        /tables/0/window: 300
