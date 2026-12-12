@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offer 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["offer", "models", "fragments", "themes"],
+  "properties": {
+    "offer": {"const": 2},
+    "digest": {"type": ["string", "null"]},
+    "models": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+      "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": ["string", "null"]},
+      "fields": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "type"], "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"}, "type": {"enum": ["string", "number", "date", "boolean", "unknown"]},
+        "folder": {"type": ["string", "null"]}, "hierarchy": {"type": ["string", "null"]}}}},
+      "measures": {"$ref": "#/$defs/measures"},
+      "own-measures": {"$ref": "#/$defs/measures"},
+      "perspectives": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"}}}}}}},
+    "fragments": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "ref"], "properties": {
+      "id": {"type": "string"}, "ref": {"type": "string"}, "doc": {"type": ["string", "null"]},
+      "aliases": {"type": "array", "items": {"type": "string"}},
+      "params": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["path", "type"], "properties": {
+        "path": {"type": "string"}, "type": {"type": "string"}, "required": {"type": "boolean"}, "doc": {"type": ["string", "null"]}}}}}}},
+    "themes": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+      "id": {"type": "string"}, "name": {"type": "string"}}}}
+  },
+  "$defs": {
+    "measures": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "additive"], "properties": {
+      "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": ["string", "null"]}, "format": {"type": ["string", "null"]},
+      "additive": {"type": "boolean"}}}}
+  }
+}
