@@ -24,7 +24,17 @@ import java.util.function.Supplier;
 final class FormatNames {
 
     /** The format names a host knows, and whether one is known. */
-    record Known(Predicate<String> has, Supplier<Collection<String>> names) { }
+    record Known(Predicate<String> has, Supplier<Collection<String>> names, java.util.function.Function<String, Known> atLevel) {
+
+        Known(Predicate<String> has, Supplier<Collection<String>> names) {
+            this(has, names, null);
+        }
+
+        /** The names a Sutra of this language level may write (a later level's bundled names are unknown below it), or these when the host's names have no levels. */
+        Known at(String level) {
+            return atLevel == null ? this : atLevel.apply(level);
+        }
+    }
 
     private FormatNames() {}
 

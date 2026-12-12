@@ -52,6 +52,18 @@ public final class SutraParser {
         return this;
     }
 
+    /**
+     * As {@link #formats(java.util.function.Predicate, java.util.function.Supplier)} over a format table: a Sutra is checked against the names of the language level it
+     * declares ({@link com.ash.drishtiplatform.rachana.format.Formats#atLevel}), whatever level the host runs. Returns this parser.
+     */
+    public SutraParser formats(com.ash.drishtiplatform.rachana.format.Formats table) {
+        this.formats = table == null ? null : new FormatNames.Known(table::has, table::names, level -> {
+            com.ash.drishtiplatform.rachana.format.Formats at = table.atLevel(level);
+            return new FormatNames.Known(at::has, at::names);
+        });
+        return this;
+    }
+
     /** The grammar it reads. */
     public com.ash.drishtiplatform.rachana.profile.Grammar grammar() {
         return grammar;

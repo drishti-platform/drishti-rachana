@@ -248,7 +248,7 @@ final class SutraBuilder {
                 }
                 panels.add(panel);
                 boolean l14 = SutraBlocks.atLeast(grammar.level(), "1.4");
-                FormatNames.check(panel, p, file, formats, l14, l14 ? problems : formatAdvisories);
+                FormatNames.check(panel, p, file, formats == null ? null : formats.at(grammar.level()), l14, l14 ? problems : formatAdvisories);
             } else if (SutraBlocks.atLeast(grammar.level(), "1.1") && p.isMap() && p.map().get("id") != null && p.map().get("id").isScalar()) {
                 if (!ids.add(p.map().get("id").text())) {     // level 1.1 (SPEC 6.1: all problems): a panel refused for its kind still holds its id
                     problem("RCH-2024", "duplicate panel id '" + p.map().get("id").text() + "'", idAt(p));
