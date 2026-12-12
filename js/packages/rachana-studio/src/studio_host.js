@@ -22,7 +22,8 @@
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   visuals(ctx)                 -> {visuals: [{id, label, panel: {kind, type?, horizontal?, mode?}, wells: [well names]}]}   the visuals of the host (the picker, and the wells each takes)
 //   formatSchemas(ctx)           -> {types: {visual id: family}, families: {family: {types, order, properties}}}   the format schemas resolved (every $ref followed): the Format pane is generated from them
-//   propose(path, text, note)    -> {proposed}                                                         four-eyes review
+//   propose(path, text, note)    -> {proposed}                                                         four-eyes review; `open` answers `proposed: true` for an item that already waits for its reviewer (the button then says so; a save is still decided by the host)
+//   create(kind, opts)            -> {path, label?} | {words, href?}  + New: a report is made (opens as a tab); other kinds answer in words with a link
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
 // `data` (the base URL of the preview's tables) and `runtime` (the runtime bundle's URL) are plain properties of a host that answers
@@ -44,6 +45,7 @@ export const STUDIO_HOST_METHODS = Object.freeze({
   visuals: { required: false, words: "the visuals and their wells" },
   formatSchemas: { required: false, words: "the format schemas" },
   propose: { required: false, words: "propose for review" },
+  create: { required: false, words: "make a new item" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
 });
