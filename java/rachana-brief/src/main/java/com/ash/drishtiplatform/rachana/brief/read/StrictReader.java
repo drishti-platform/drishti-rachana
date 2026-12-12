@@ -9,6 +9,7 @@ import com.ash.drishtiplatform.rachana.brief.Canon;
 import com.ash.drishtiplatform.rachana.brief.Closed;
 import com.ash.drishtiplatform.rachana.brief.RmkCodes;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -97,7 +98,7 @@ public final class StrictReader {
             out.add(new Brief.Page("page", frontTitle, List.of(), List.of()));
         }
         Brief.Origin origin = new Brief.Origin("passage", "strict/2", Canon.sha256(passage), null);
-        return new Brief(Brief.MAJOR, origin, List.copyOf(models), theme, List.copyOf(controls), out, List.copyOf(questions), List.copyOf(findings), null).sealed();
+        return new Brief(Brief.MAJOR, origin, Collections.unmodifiableList(new ArrayList<>(models)), theme, List.copyOf(controls), out, List.copyOf(questions), List.copyOf(findings), null).sealed();
     }
 
     // ---- front matter ----
@@ -119,19 +120,19 @@ public final class StrictReader {
                 case "model", "models" -> {
                     for (String one : value.split(",")) {
                         if (!one.isBlank()) {
-                            String id = one(vocab.exact(one, List.of("model")), one.strip(), "model", "front", k + 1);
+                            String id = one(vocab.exact(one, List.of("model")), one.strip(), "model", "front", "model:" + models.size(), k + 1);
                             if (id != null && models.contains(id)) {
                                 continue;                               // a model named twice is read once
                             }
-                            if (id != null && models.size() < Brief.MAX_MODELS) {
-                                models.add(id);
+                            if (models.size() < Brief.MAX_MODELS) {
+                                models.add(id);                         // null: a question holds the place
                             } else if (id != null) {
                                 finding(RmkCodes.TOO_MANY, "models", k + 1, "at most three models are read; " + one.strip() + " is left out");
                             }
                         }
                     }
                 }
-                case "theme" -> theme = one(vocab.exact(value, List.of("theme")), value, "theme", "front", k + 1);
+                case "theme" -> theme = one(vocab.exact(value, List.of("theme")), value, "theme", "front", "theme", k + 1);
                 case "title" -> frontTitle = Brief.cut(value, Brief.TITLE_CUT);
                 case "layout" -> finding(RmkCodes.LAYOUT_KEY, "layout", k + 1, RmkCodes.ALL.get(RmkCodes.LAYOUT_KEY));
                 default -> finding(RmkCodes.UNKNOWN_KEY, key, k + 1, "the front matter key " + key + " is ignored");
@@ -140,7 +141,7 @@ public final class StrictReader {
     }
 
     /** The id of the single name, or null with a question (none or a tie). */
-    private String one(List<Vocabulary.Name> hits, String written, String subject, String intent, int line) {
+    private String one(List<Vocabulary.Name> hits, String written, String subject, String intent, String slot, int line) {
         if (hits.size() == 1) {
             return hits.get(0).id();
         }
@@ -149,7 +150,7 @@ public final class StrictReader {
             c.add(new Brief.Candidate(n.id(), n.name(), n.kind()));
         }
         String code = hits.isEmpty() ? RmkCodes.NAME_UNKNOWN : RmkCodes.NAME_TIE;
-        problem(intent, new Phrase.Problem(code, written, hits.isEmpty() ? "no offered " + subject + " has this name" : "two or more offered names match equally", c), line);
+        problem(intent, new Phrase.Problem(code, written, hits.isEmpty() ? "no offered " + subject + " has this name" : "two or more offered names match equally", c, slot), line);
         return null;
     }
 
@@ -290,12 +291,13 @@ public final class StrictReader {
         for (int k = 0; k < r.byFields.size(); k++) {
             fields.add(new Brief.FieldRef(Words.role(word, k), r.byFields.get(k)));
         }
-        if (r.split != null) {
+        if (r.split != null || r.splitOpen) {
             fields.add(new Brief.FieldRef("split", r.split));
         }
-        boolean bad = !p.problems().isEmpty();
-        Brief.Want want = new Brief.Want(bad && r.measures.isEmpty() && r.byFields.isEmpty() ? "unknown" : "analytic", shape, word);
-        s.intents.add(new Brief.Intent(id, want, List.copyOf(r.measures), fields, List.copyOf(r.filters), order, r.top, r.period, r.periodN, null,
+        boolean empty = r.measures.isEmpty() && r.byFields.isEmpty() && r.split == null && !r.splitOpen;
+        Brief.Want want = new Brief.Want(empty ? "unknown" : "analytic", shape, word);
+        s.intents.add(new Brief.Intent(id, want, Collections.unmodifiableList(new ArrayList<>(r.measures)), fields, List.copyOf(r.filters), order, r.top,
+                r.period, r.periodN, null,
                 Brief.cut(r.title, Brief.TITLE_CUT), null, null, source(no, raw), Map.of()));
         for (Phrase.Problem pr : p.problems()) {
             problem(id, pr, no);
@@ -312,14 +314,14 @@ public final class StrictReader {
         for (String f : r.byFields) {
             fields.add(new Brief.FieldRef("axis", f));
         }
-        if (r.split != null) {
+        if (r.split != null || r.splitOpen) {
             fields.add(new Brief.FieldRef("split", r.split));
         }
-        s.intents.add(new Brief.Intent(id, new Brief.Want("fragment", null, null), List.copyOf(r.measures), fields, List.copyOf(r.filters), r.order, r.top,
+        s.intents.add(new Brief.Intent(id, new Brief.Want("fragment", null, null), Collections.unmodifiableList(new ArrayList<>(r.measures)), fields, List.copyOf(r.filters), r.order, r.top,
                 r.period, r.periodN, new Brief.FragmentUse(frag, Map.of()), Brief.cut(r.title, Brief.TITLE_CUT), null, null, source(no, raw), Map.of()));
         if (frag == null) {
             Phrase.Problem pr = new Phrase.Problem(hits.isEmpty() ? RmkCodes.NAME_UNKNOWN : RmkCodes.NAME_TIE, ref,
-                    hits.isEmpty() ? "no offered fragment has this name" : "two or more offered fragments match equally", candidates(hits));
+                    hits.isEmpty() ? "no offered fragment has this name" : "two or more offered fragments match equally", candidates(hits), "fragment");
             problem(id, pr, no);
         }
         for (Phrase.Problem pr : p.problems()) {
@@ -330,6 +332,10 @@ public final class StrictReader {
     private void filter(String phrase, int no) {
         Phrase p = new Phrase(vocab);
         String field = p.fieldOnly(phrase);
+        boolean fieldOpen = field == null && !p.problems().isEmpty();
+        if (fieldOpen) {
+            p.problems().set(0, p.problems().get(0).at("control"));
+        }
         String rest = p.rest();
         String kind = "multi-select";
         String ctl = unique("control", "control-" + slug(phrase, "filter"));
@@ -345,7 +351,7 @@ public final class StrictReader {
         for (Phrase.Problem pr : p.problems()) {
             problem(ctl, pr, no);
         }
-        if (field != null && kind != null) {
+        if ((field != null || fieldOpen) && kind != null) {
             PageB pg = sawPage && !pages.isEmpty() ? pages.get(pages.size() - 1) : null;
             controls.add(new Brief.Control(ctl, field, kind, pg == null ? "report" : "page", null, pg == null ? null : pg.id));
         }
@@ -363,7 +369,8 @@ public final class StrictReader {
     private void problem(String intent, Phrase.Problem p, int line) {
         findings.add(new Brief.Finding(p.code(), "line", "line " + line, Brief.cut(p.why(), 200)));
         int n = (int) questions.stream().filter(q -> q.intent().equals(intent)).count() + 1;
-        questions.add(new Brief.Question(intent + "." + n, intent, Brief.cut(p.subject(), Brief.TITLE_CUT), List.copyOf(p.candidates()), Brief.cut(p.why(), 200)));
+        questions.add(new Brief.Question(intent + "." + n, intent, Brief.cut(p.subject(), Brief.TITLE_CUT), p.slot(), p.code(), List.copyOf(p.candidates()),
+                Brief.cut(p.why(), 200)));
     }
 
     private void finding(String code, String feature, int line, String message) {
@@ -384,7 +391,9 @@ public final class StrictReader {
 
     /** The first measure's and the first field's names as offered, for an id (an id is the slug of the title, else of measure and field). */
     private String names(Phrase.Result r) {
-        return (r.measures.isEmpty() ? "" : vocab.nameOf(r.measures.get(0))) + " " + (r.byFields.isEmpty() ? "" : vocab.nameOf(r.byFields.get(0)));
+        String m = r.measures.stream().filter(x -> x != null).findFirst().map(vocab::nameOf).orElse("");
+        String f = r.byFields.stream().filter(x -> x != null).findFirst().map(vocab::nameOf).orElse("");
+        return m + " " + f;
     }
 
     /** A slug of the text, or the fallback; ids collide to {@code -2}, {@code -3} in reading order. */

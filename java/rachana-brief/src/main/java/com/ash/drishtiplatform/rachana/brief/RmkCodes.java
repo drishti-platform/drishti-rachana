@@ -33,6 +33,8 @@ public final class RmkCodes {
     public static final String PANEL_CHANGED = "RMK-810";
     public static final String UNREADABLE_ANSWER = "RMK-811";
     public static final String NOT_DESCRIBABLE = "RMK-812";
+    public static final String CANNOT_PATCH = "RMK-813";
+    public static final String TEXT_NOT_SEEN = "RMK-814";
 
     /** Code to its one sentence, in number order. */
     public static final Map<String, String> ALL = new LinkedHashMap<>();
@@ -57,5 +59,7 @@ public final class RmkCodes {
         ALL.put(PANEL_CHANGED, "the panel was changed on the canvas since the passage made it");
         ALL.put(UNREADABLE_ANSWER, "the answer names an id that was not offered as a candidate");
         ALL.put(NOT_DESCRIBABLE, "the panel has no line in the passage grammar");
+        ALL.put(CANNOT_PATCH, "the text cannot take a patch from a passage (it does not read, is below language 1.7, has a top-level panels list or another model)");
+        ALL.put(TEXT_NOT_SEEN, "the request holds a text but not the digest of the text it was read from; it is refused rather than guessed");
     }
 }

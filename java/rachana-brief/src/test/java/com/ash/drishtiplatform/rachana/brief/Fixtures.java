@@ -46,7 +46,8 @@ final class Fixtures {
     }
 
     private static Offer.OfferField f(String model, String name, String type) {
-        return new Offer.OfferField(OfferIds.field(model, name), name, type, null, null);
+        String table = model.startsWith("world") ? "world" : "region";
+        return new Offer.OfferField(OfferIds.field(model, name), name, type, null, null, table + "." + name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
     }
 
     private static Offer.OfferMeasure m(String model, String name) {

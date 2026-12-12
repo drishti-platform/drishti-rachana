@@ -64,24 +64,41 @@ class StrictReaderVectorTest {
         Set<String> intentIds = new HashSet<>();
         for (Brief.Intent i : brief.intents()) {
             assertTrue(intentIds.add(i.id()), name + ": duplicate intent id " + i.id());
-            i.measures().forEach(m -> assertTrue(ids.contains(m), name + ": " + m + " not in the Offer"));
-            i.fields().forEach(f -> assertTrue(ids.contains(f.ref()), name + ": " + f.ref()));
+            i.measures().forEach(m -> assertTrue(m == null || ids.contains(m), name + ": " + m + " not in the Offer"));
+            i.fields().forEach(f -> assertTrue(f.ref() == null || ids.contains(f.ref()), name + ": " + f.ref()));
             i.filters().forEach(f -> {
-                assertTrue(ids.contains(f.field()), name + ": " + f.field());
+                assertTrue(f.field() == null || ids.contains(f.field()), name + ": " + f.field());
                 f.values().forEach(v -> assertTrue(squashed.contains(v), name + ": value " + v + " is not in the passage"));
             });
             if (i.fragment() != null && i.fragment().ref() != null) {
                 assertTrue(ids.contains(i.fragment().ref()), name + ": " + i.fragment().ref());
             }
             if (i.order() != null) {
-                assertTrue(ids.contains(i.order().by()), name + ": " + i.order().by());
+                assertTrue(i.order().by() == null || ids.contains(i.order().by()), name + ": " + i.order().by());
             }
             assertTrue(i.source() != null && i.source().paragraph() > 0, name + ": every intent names its paragraph");
         }
-        brief.models().forEach(m -> assertTrue(ids.contains(m), name + ": " + m));
-        brief.controls().forEach(c -> assertTrue(ids.contains(c.field()), name + ": " + c.field()));
+        brief.models().forEach(m -> assertTrue(m == null || ids.contains(m), name + ": " + m));
+        brief.controls().forEach(c -> assertTrue(c.field() == null || ids.contains(c.field()), name + ": " + c.field()));
         brief.questions().forEach(q -> {
             assertTrue(q.candidates().size() <= 3, name);
+            assertNotNull(q.code(), name + ": every question carries its code");
+            assertTrue(RmkCodes.ALL.containsKey(q.code()), name);
+            if (q.slot() != null) {
+                Brief.Intent in = brief.intents().stream().filter(x -> x.id().equals(q.intent())).findFirst().orElse(null);
+                if (in != null) {
+                    String[] sl = q.slot().split(":");
+                    int k = sl.length > 1 ? Integer.parseInt(sl[1]) : 0;
+                    switch (sl[0]) {
+                        case "measure" -> assertNull(in.measures().get(k), name + ": " + q.id());
+                        case "field" -> assertNull(in.fields().get(k).ref(), name + ": " + q.id());
+                        case "filter" -> assertNull(in.filters().get(k).field(), name + ": " + q.id());
+                        case "order" -> assertNull(in.order().by(), name + ": " + q.id());
+                        case "fragment" -> assertNull(in.fragment().ref(), name + ": " + q.id());
+                        default -> fail(name + ": slot " + q.slot());
+                    }
+                }
+            }
             assertTrue(intentIds.contains(q.intent()) || q.intent().equals("front") || q.intent().startsWith("control-"), name + ": question of " + q.intent());
             q.candidates().forEach(c -> assertTrue(ids.contains(c.id()), name + ": candidate " + c.id()));
         });
@@ -95,7 +112,8 @@ class StrictReaderVectorTest {
         assertEquals(2, b.questions().size());
         assertEquals("RMK-804", b.findings().get(0).code());
         assertEquals(2, b.questions().get(0).candidates().size(), "both models offer Population: two candidates, none chosen");
-        assertTrue(b.intents().get(0).measures().isEmpty());
+        assertEquals(java.util.Arrays.asList((String) null), b.intents().get(0).measures(), "the place stays open: a question holds it");
+        assertEquals("measure:0", b.questions().get(0).slot());
         assertEquals("RMK-805", b.findings().get(1).code());
         assertEquals(List.of(), b.questions().get(1).candidates(), "no fuzzy search in the strict form");
         assertEquals(5, b.intents().get(2).top());

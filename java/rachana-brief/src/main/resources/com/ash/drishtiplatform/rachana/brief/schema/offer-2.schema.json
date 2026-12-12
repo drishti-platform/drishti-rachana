@@ -11,7 +11,7 @@
       "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": ["string", "null"]},
       "fields": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "type"], "properties": {
         "id": {"type": "string"}, "name": {"type": "string"}, "type": {"enum": ["string", "number", "date", "boolean", "unknown"]},
-        "folder": {"type": ["string", "null"]}, "hierarchy": {"type": ["string", "null"]}}}},
+        "folder": {"type": ["string", "null"]}, "hierarchy": {"type": ["string", "null"]}, "ref": {"type": ["string", "null"]}}}},
       "measures": {"$ref": "#/$defs/measures"},
       "own-measures": {"$ref": "#/$defs/measures"},
       "perspectives": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
@@ -27,6 +27,6 @@
   "$defs": {
     "measures": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "additive"], "properties": {
       "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": ["string", "null"]}, "format": {"type": ["string", "null"]},
-      "additive": {"type": "boolean"}}}}
+      "additive": {"type": "boolean"}, "ref": {"type": ["string", "null"]}}}}
   }
 }

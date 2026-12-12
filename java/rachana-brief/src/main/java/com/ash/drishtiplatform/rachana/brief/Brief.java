@@ -30,6 +30,11 @@ public record Brief(int brief, Origin origin, List<String> models, String theme,
         return new Brief(brief, origin, models, theme, controls, pages, questions, findings, Canon.digest(toMap()));
     }
 
+    /** The brief with these questions (an answer closes some), sealed again. */
+    public Brief withQuestions(List<Question> q) {
+        return new Brief(brief, origin, models, theme, controls, pages, q, findings, null).sealed();
+    }
+
     @Override
     public Map<String, Object> toMap() {
         return map("brief", brief, "origin", origin.toMap(), "models", models, "theme", theme, "controls", maps(controls), "pages", maps(pages),
@@ -42,7 +47,7 @@ public record Brief(int brief, Origin origin, List<String> models, String theme,
             throw new IllegalArgumentException("not a Design Brief 2");
         }
         Map<String, Object> o = obj(m, "origin");
-        return new Brief(v, o == null ? null : Origin.fromMap(o), strings(m, "models"), str(m, "theme"),
+        return new Brief(v, o == null ? null : Origin.fromMap(o), Fields.nullableStrings(m, "models"), str(m, "theme"),
                 objects(m, "controls").stream().map(Control::fromMap).toList(), objects(m, "pages").stream().map(Page::fromMap).toList(),
                 objects(m, "questions").stream().map(Question::fromMap).toList(), objects(m, "findings").stream().map(Finding::fromMap).toList(),
                 str(m, "digest"));
@@ -222,7 +227,7 @@ public record Brief(int brief, Origin origin, List<String> models, String theme,
             Map<String, Object> order = obj(m, "order");
             Map<String, Object> frag = obj(m, "fragment");
             Map<String, Object> src = obj(m, "source");
-            return new Intent(str(m, "id"), want == null ? new Want("unknown", null, null) : Want.fromMap(want), strings(m, "measures"),
+            return new Intent(str(m, "id"), want == null ? new Want("unknown", null, null) : Want.fromMap(want), Fields.nullableStrings(m, "measures"),
                     objects(m, "fields").stream().map(FieldRef::fromMap).toList(), objects(m, "filters").stream().map(Filter::fromMap).toList(),
                     order == null ? null : Order.fromMap(order), integer(m, "top"), str(m, "period"), integer(m, "periodN"),
                     frag == null ? null : FragmentUse.fromMap(frag), str(m, "title"), str(m, "text"), integer(m, "span"),
@@ -242,16 +247,20 @@ public record Brief(int brief, Origin origin, List<String> models, String theme,
         }
     }
 
-    /** What the reader could not bind: becomes a plan entry of state {@code question}. {@code subject} is the words as written. */
-    public record Question(String id, String intent, String subject, List<Candidate> candidates, String why) implements Value {
+    /**
+     * What the reader could not bind: becomes a plan entry of state {@code question}. {@code subject} is the words as written; {@code code} the
+     * {@code RMK-} code; {@code slot} where the answer goes ({@code measure:1}, {@code field:0}, {@code filter:0}, {@code order}, {@code fragment},
+     * {@code model:0}, {@code theme}, {@code control}: the position in the intent's list, which holds a null there), null when no answer can fill it.
+     */
+    public record Question(String id, String intent, String subject, String slot, String code, List<Candidate> candidates, String why) implements Value {
         @Override
         public Map<String, Object> toMap() {
-            return map("id", id, "intent", intent, "subject", subject, "candidates", maps(candidates), "why", why);
+            return map("id", id, "intent", intent, "subject", subject, "slot", slot, "code", code, "candidates", maps(candidates), "why", why);
         }
 
         static Question fromMap(Map<String, Object> m) {
-            return new Question(str(m, "id"), str(m, "intent"), str(m, "subject"), objects(m, "candidates").stream().map(Candidate::fromMap).toList(),
-                    str(m, "why"));
+            return new Question(str(m, "id"), str(m, "intent"), str(m, "subject"), str(m, "slot"), str(m, "code"),
+                    objects(m, "candidates").stream().map(Candidate::fromMap).toList(), str(m, "why"));
         }
     }
 

@@ -55,6 +55,17 @@ public final class Fields {
         return List.copyOf(out);
     }
 
+    /** A list of strings in which a null stands for a name that is still open (a question holds its place). */
+    public static List<String> nullableStrings(Map<?, ?> m, String key) {
+        List<String> out = new ArrayList<>();
+        if (m.get(key) instanceof List<?> l) {
+            for (Object o : l) {
+                out.add(o instanceof String s ? s : null);
+            }
+        }
+        return java.util.Collections.unmodifiableList(out);
+    }
+
     @SuppressWarnings("unchecked")
     public static Map<String, Object> obj(Map<?, ?> m, String key) {
         return m.get(key) instanceof Map<?, ?> o ? (Map<String, Object>) o : null;
