@@ -448,6 +448,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.FigureMarks
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.FlowOptions
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.FormExpr
+[experimental] class public final class com.ash.drishtiplatform.rachana.model.GridKeys
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.GridPivots
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Icons
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Interact
@@ -553,6 +554,7 @@
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.Control
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.DataEntry
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.Form
+[experimental] class public final record com.ash.drishtiplatform.rachana.model.GridWords
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.HostKind
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.LiveOptions
 [experimental] class public final record com.ash.drishtiplatform.rachana.model.Match
@@ -3140,6 +3142,8 @@
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public com.ash.drishtiplatform.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public com.ash.drishtiplatform.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public com.ash.drishtiplatform.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,boolean,boolean,java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.Column :: public com.ash.drishtiplatform.rachana.model.Column(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,boolean,boolean,java.lang.String,com.ash.drishtiplatform.rachana.model.GridWords)
+[experimental] com.ash.drishtiplatform.rachana.model.Column :: public com.ash.drishtiplatform.rachana.model.GridWords com.ash.drishtiplatform.rachana.model.Column.gw()
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public final boolean com.ash.drishtiplatform.rachana.model.Column.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public final int com.ash.drishtiplatform.rachana.model.Column.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.model.Column :: public final java.lang.String com.ash.drishtiplatform.rachana.model.Column.toString()
@@ -3444,9 +3448,43 @@
 [experimental] com.ash.drishtiplatform.rachana.model.FormExpr :: public static com.ash.drishtiplatform.rachana.model.FormExpr com.ash.drishtiplatform.rachana.model.FormExpr.parse(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.FormExpr :: public static final int com.ash.drishtiplatform.rachana.model.FormExpr.MAX_LENGTH
 [experimental] com.ash.drishtiplatform.rachana.model.FormExpr :: public static java.math.BigDecimal com.ash.drishtiplatform.rachana.model.FormExpr.number(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static boolean com.ash.drishtiplatform.rachana.model.GridKeys.grid(com.ash.drishtiplatform.rachana.model.PanelKind)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static com.ash.drishtiplatform.rachana.model.GridWords com.ash.drishtiplatform.rachana.model.GridKeys.read(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_KEY
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_TEXT
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.SINCE
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.DIR
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.FLAGS
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.GRAND_ROW
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.PANEL_KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.SIDE_PANES
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.STATUS_PANELS
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.lang.Object com.ash.drishtiplatform.rachana.model.GridKeys.withoutColumnTotals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.columnText(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.fieldName(com.ash.drishtiplatform.rachana.model.Column,int)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.lang.String com.ash.drishtiplatform.rachana.model.GridKeys.panelText(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.pivotProblems(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.sidePanes(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.statusPanels(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.List<java.lang.String[]> com.ash.drishtiplatform.rachana.model.GridKeys.columnProblems(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.List<java.lang.String[]> com.ash.drishtiplatform.rachana.model.GridKeys.problems(com.ash.drishtiplatform.rachana.model.PanelKind,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<com.ash.drishtiplatform.rachana.model.Column>)
+[experimental] com.ash.drishtiplatform.rachana.model.GridKeys :: public static java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.model.GridKeys.problem(java.lang.String,java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.model.GridPivots :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.GridPivots.TEXT
 [experimental] com.ash.drishtiplatform.rachana.model.GridPivots :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridPivots.KEYS
 [experimental] com.ash.drishtiplatform.rachana.model.GridPivots :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.GridPivots.problems(java.lang.Object,java.util.List<com.ash.drishtiplatform.rachana.model.Column>)
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public boolean com.ash.drishtiplatform.rachana.model.GridWords.lockPinned()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public boolean com.ash.drishtiplatform.rachana.model.GridWords.lockPosition()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public com.ash.drishtiplatform.rachana.model.GridWords(java.lang.String,java.lang.String,java.lang.Boolean,boolean,boolean,java.lang.String,java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public final boolean com.ash.drishtiplatform.rachana.model.GridWords.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public final int com.ash.drishtiplatform.rachana.model.GridWords.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public final java.lang.String com.ash.drishtiplatform.rachana.model.GridWords.toString()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public java.lang.Boolean com.ash.drishtiplatform.rachana.model.GridWords.movable()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public java.lang.String com.ash.drishtiplatform.rachana.model.GridWords.columnGroupShow()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public java.lang.String com.ash.drishtiplatform.rachana.model.GridWords.group()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public java.lang.String com.ash.drishtiplatform.rachana.model.GridWords.headerTooltip()
+[experimental] com.ash.drishtiplatform.rachana.model.GridWords :: public java.lang.String com.ash.drishtiplatform.rachana.model.GridWords.tooltipField()
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind :: public com.ash.drishtiplatform.rachana.model.HostKind(java.lang.String,java.lang.String,java.util.Map<java.lang.String, com.ash.drishtiplatform.rachana.model.HostKind$Option>,java.util.List<java.lang.String>,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind :: public final boolean com.ash.drishtiplatform.rachana.model.HostKind.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind :: public final int com.ash.drishtiplatform.rachana.model.HostKind.hashCode()
@@ -3476,7 +3514,6 @@
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.math.BigDecimal com.ash.drishtiplatform.rachana.model.HostKind$Option.max()
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.math.BigDecimal com.ash.drishtiplatform.rachana.model.HostKind$Option.min()
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.HostKind$Option.values()
-[experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static boolean com.ash.drishtiplatform.rachana.model.Icons.isExpression(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static boolean com.ash.drishtiplatform.rachana.model.Icons.known(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.Icons.IDS
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.Icons.NAMES
@@ -5150,42 +5187,66 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Graph :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Graph.layout()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Graph :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Edge> com.ash.drishtiplatform.rachana.view.PanelData$Graph.edges()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Graph :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Node> com.ash.drishtiplatform.rachana.view.PanelData$Graph.nodes()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.floatingFilters()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.groupFooters()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.pinRows()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.rowNumbers()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.search()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.uses17()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.usesLayout17()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public com.ash.drishtiplatform.rachana.view.PanelData$Grid com.ash.drishtiplatform.rachana.view.PanelData$Grid.forPainter16()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public com.ash.drishtiplatform.rachana.view.PanelData$Grid(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GridColumn>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$SortKey>,com.ash.drishtiplatform.rachana.view.PanelData$GridPivot,boolean,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public com.ash.drishtiplatform.rachana.view.PanelData$Grid(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GridColumn>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$SortKey>,com.ash.drishtiplatform.rachana.view.PanelData$GridPivot,boolean,java.lang.String,java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public com.ash.drishtiplatform.rachana.view.PanelData$Grid(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GridColumn>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$SortKey>,com.ash.drishtiplatform.rachana.view.PanelData$GridPivot,boolean,java.lang.String,java.lang.String,boolean,boolean,boolean,java.util.List<java.lang.String>,java.util.List<java.lang.String>,boolean,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public com.ash.drishtiplatform.rachana.view.PanelData$GridPivot com.ash.drishtiplatform.rachana.view.PanelData$Grid.pivot()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Grid.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Grid.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.toString()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.dataset()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.dir()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.emptyLabel()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.grandTotalRow()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Grid.rowModel()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GridColumn> com.ash.drishtiplatform.rachana.view.PanelData$Grid.columns()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$SortKey> com.ash.drishtiplatform.rachana.view.PanelData$Grid.sort()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Grid.group()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Grid.sideBar()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Grid :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Grid.statusPanels()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.bar()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.hidden()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.lockPinned()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.lockPosition()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.uses17()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public com.ash.drishtiplatform.rachana.view.PanelData$GridColumn com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.forPainter16()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public com.ash.drishtiplatform.rachana.view.PanelData$GridColumn(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,boolean)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public com.ash.drishtiplatform.rachana.view.PanelData$GridColumn(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,boolean,boolean)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public com.ash.drishtiplatform.rachana.view.PanelData$GridColumn(java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.lang.String,java.lang.Boolean,boolean,boolean,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public final int com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.toString()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public int com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.width()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.Boolean com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.movable()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.agg()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.columnGroupShow()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.field()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.fmt()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.group()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.headerTooltip()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.label()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.pinned()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.tone()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridColumn :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridColumn.tooltipField()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.heat()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.uses17()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public com.ash.drishtiplatform.rachana.view.PanelData$GridPivot com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.forPainter16()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public com.ash.drishtiplatform.rachana.view.PanelData$GridPivot(java.util.List<java.lang.String>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public com.ash.drishtiplatform.rachana.view.PanelData$GridPivot(java.util.List<java.lang.String>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.util.List<java.lang.String>,java.lang.String,boolean)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public com.ash.drishtiplatform.rachana.view.PanelData$GridPivot(java.util.List<java.lang.String>,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.util.List<java.lang.String>,java.lang.String,boolean,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public final int com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.toString()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.chart()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.columnTotals()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure> com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.values()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.columns()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GridPivot :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$GridPivot.fields()

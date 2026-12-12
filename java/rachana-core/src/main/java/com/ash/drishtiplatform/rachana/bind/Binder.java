@@ -187,7 +187,7 @@ public final class Binder {
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
         v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
         v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
-        String icon = p.kind() == PanelKind.ALERT || p.kind() == PanelKind.METRIC && com.ash.drishtiplatform.rachana.model.Icons.isExpression(p.options().get("icon") instanceof String w ? w : null) ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
+        String icon = p.kind() == PanelKind.ALERT ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
         v = icon != null ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
         if (p.options().get("landmark") instanceof Map<?, ?> lm) {          // contract 1.5, SPEC 2.11.22: a named landmark; the label a template over the panel's context
             Map<String, Object> landmark = new java.util.LinkedHashMap<>();
@@ -1316,7 +1316,7 @@ public final class Binder {
         String tone = p.option("tone").orElse(null);                         // level 1.4 (SPEC 2.11.18 item 5): a tone as a template
         tone = tone != null && tone.contains("${") ? (is14(p, c) ? rendered(tone, c.eval()) : null) : tone;
         Cell value = cell(text14(p.option("label").orElse(null), c.eval(), p, c), v, fmt, tone, true, pathOf(expr));
-        String icon = p.option("icon").filter(com.ash.drishtiplatform.rachana.model.Icons::isExpression).map(x -> iconName(x, c.eval())).orElse(null);                           // level 1.7: an icon beside the figure (Cell.icon of the value)
+        String icon = p.option("valueIcon").map(x -> iconName(x, c.eval())).orElse(null);                           // level 1.7: an icon beside the figure (Cell.icon of the value)
         if (icon != null) {
             value = value.with17(null, null, icon);
         }

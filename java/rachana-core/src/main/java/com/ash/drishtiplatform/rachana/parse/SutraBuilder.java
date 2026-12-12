@@ -707,7 +707,7 @@ final class SutraBuilder {
         if (kind != null) {
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
-            panelIcon(m.get("icon"), kind, options);
+            panelIcon(m.get("icon"), options);
             panelLandmark(m.get("landmark"), options);
             panelInteract(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), id, m.get("rows"), m.get("wells"), nested, options);
             if (m.get("interacts") != null && analyticOn() && SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
@@ -1561,20 +1561,12 @@ final class SutraBuilder {
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */
-    private void panelIcon(PNode icon, PanelKind kind, Map<String, Object> options) {
+    private void panelIcon(PNode icon, Map<String, Object> options) {
         if (icon == null) {
             return;
         }
         if (!SutraBlocks.atLeast(grammar.level(), "1.4")) {
             problem("RCH-2008", "'icon' on a panel needs Rachana 1.4; " + grammar.levelWords("1.4"), icon);
-            return;
-        }
-        if (kind == PanelKind.METRIC && SutraBlocks.atLeast(grammar.level(), "1.7") && icon.isScalar() && com.ash.drishtiplatform.rachana.model.Icons.isExpression(icon.text())) {
-            options.put("icon", icon.text());                                 // level 1.7, SPEC 2.15.9: an expression giving the icon of the figure
-            return;
-        }
-        if (kind == PanelKind.METRIC && icon.isScalar() && com.ash.drishtiplatform.rachana.model.Icons.isExpression(icon.text())) {
-            problem("RCH-2008", "an 'icon' that is an expression on a metric needs Rachana 1.7; " + grammar.levelWords("1.7"), icon);
             return;
         }
         String name = l14().icon(icon);

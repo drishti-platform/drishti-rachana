@@ -47,6 +47,7 @@ public final class Keys17 {
         return switch (kind) {
             case METRIC -> switch (option) {
                 case "goodWhen" -> "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)";
+                case "valueIcon" -> "An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon";
                 case "spark" -> "An expression giving a list of numbers: the line drawn small beside the figure (language 1.7)";
                 default -> null;
             };

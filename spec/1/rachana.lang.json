@@ -3959,7 +3959,7 @@
     "since" : "1.0"
   }, {
     "name" : "metric",
-    "optional" : [ "caption", "delta", "deltaFmt", "deltaTone", "fmt", "goodWhen", "label", "spark", "tone", "unit" ],
+    "optional" : [ "caption", "delta", "deltaFmt", "deltaTone", "fmt", "goodWhen", "label", "spark", "tone", "unit", "valueIcon" ],
     "profile" : "core",
     "required" : [ "value" ],
     "since" : "1.0"
@@ -4797,6 +4797,11 @@
   }, {
     "kinds" : [ "bullet", "gauge", "hbar", "histogram", "metric", "pivot", "treemap", "waterfall" ],
     "name" : "value",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "valueIcon",
     "profile" : "core",
     "since" : "1.0"
   }, {

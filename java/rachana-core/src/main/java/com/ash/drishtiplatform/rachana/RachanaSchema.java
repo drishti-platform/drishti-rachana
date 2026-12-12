@@ -784,6 +784,8 @@ public final class RachanaSchema {
         props.put("chart", Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.PivotSpec.CHARTS,
                 "description", "Open with a chart of the result"));
         props.put("totals", Ordered.map("type", "boolean", "description", "false hides subtotals and grand totals"));
+        props.put(com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_KEY, Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS,
+                "description", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_TEXT));
         props.put("mode", Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.PivotSpec.MODES, "description",
                 "How the pivot screen opens it: views (the View picker and the compact line, the default), compact or panes"));
         Map<String, Object> o = new LinkedHashMap<>();
