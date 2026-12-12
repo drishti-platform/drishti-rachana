@@ -285,6 +285,17 @@ try:
         step("a hierarchy chosen under Drill is written on the panel", pg.evaluate(f"{W}.parse.doc.{P0}.hierarchy") == "Desk and book")
         pg.locator("[data-rs=undo]").click()
         step("and one Undo takes it out again", pg.evaluate(f"{W}.parse.doc.{P0}.hierarchy") is None)
+        # Rename an id (C3 row 3): the id form of the panel writes the new id (the references are followed in the node tests); a taken id is said in words
+        pg.evaluate(f"{W}.setSelection(['{P0}'])")
+        pg.wait_for_selector("[data-rs=rename-panel] input", state="attached", timeout=5000)
+        pg.evaluate("document.querySelector('[data-rs=rename-panel]').closest('details').open = true")
+        old_id = pg.evaluate(f"{W}.parse.doc.{P0}.id")
+        pg.locator("[data-rs=rename-panel] input").fill("bars-by-region")
+        pg.get_by_role("button", name="Rename the panel").click()
+        pg.wait_for_function(f"{W}.parse.doc.{P0}.id === 'bars-by-region'", timeout=5000)
+        step("renaming a panel writes its new id and keeps it selected", pg.evaluate(f"{W}.parse.doc.{P0}.id") == "bars-by-region" and pg.evaluate(f"{W}.selection[0]") == P0, old_id)
+        pg.locator("[data-rs=undo]").click()
+        step("and one Undo gives the old id back", pg.evaluate(f"{W}.parse.doc.{P0}.id") == old_id)
         step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
         for _ in range(8):
             if pg.evaluate(f"{W}.text") == base: break

@@ -218,6 +218,51 @@ test("drill: a panel's hierarchy and its drill-to page and field; a page that is
   assert.equal(plainOf(w.text).pages[0].panels[0].hierarchy, undefined);
 });
 
+const RENAME_DOC = `rachana: 1.7
+profile: analytic
+sutra: demo
+version: 1
+model: sales
+pages:
+  - id: main
+    title: Main
+    phone: { order: [by-desk, total], hide: [total], wide: [by-desk], span: { total: 6 } }
+    panels:
+      - id: by-desk   # the bars
+        kind: chart
+        interact: { to: { total: highlight } }
+        drill-to: { page: detail }
+      - id: total
+        kind: metric
+        tooltip: detail
+  - id: detail
+    title: Detail
+    panels: []
+`;
+test("rename an id and follow it: the phone lists, a brush's targets, a tooltip and a drill-through; the comment on the line stays; one undo gives the bytes back", () => {
+  let { w, r } = run("renameId", { path: "pages[0].panels[1]", id: "figure" }, RENAME_DOC);
+  assert.ok(!r.error, r.error);
+  const d = plainOf(w.text).pages[0];
+  assert.equal(d.panels[1].id, "figure");
+  assert.deepEqual(d.phone, { order: ["by-desk", "figure"], hide: ["figure"], wide: ["by-desk"], span: { figure: 6 } });
+  assert.deepEqual(d.panels[0].interact, { to: { figure: "highlight" } });
+  assert.match(w.text, /- id: by-desk   # the bars/, "an untouched line keeps its comment");
+  w.undo(); assert.equal(w.text, RENAME_DOC);
+  ({ w, r } = run("renameId", { path: "pages[1]", id: "drill-page" }, RENAME_DOC));
+  assert.ok(!r.error, r.error);
+  const e = plainOf(w.text).pages;
+  assert.equal(e[1].id, "drill-page"); assert.deepEqual(e[0].panels[0]["drill-to"], { page: "drill-page" }); assert.equal(e[0].panels[1].tooltip, "drill-page");
+});
+
+test("rename an id: a taken or a badly written id, and a place the editor does not follow, are refused in words and nothing is written", () => {
+  assert.match(run("renameId", { path: "pages[0].panels[1]", id: "by-desk" }, RENAME_DOC).r.error, /by-desk is already an id/);
+  assert.match(run("renameId", { path: "pages[0].panels[1]", id: "Bad Id" }, RENAME_DOC).r.error, /lower case letters, digits and -/);
+  const odd = RENAME_DOC.replace("        tooltip: detail\n", "        tooltip: detail\n        on: { click: { effect: goto-page, to: total } }\n");
+  const { w, r } = run("renameId", { path: "pages[0].panels[1]", id: "figure" }, odd);
+  assert.match(r.error, /^total is also named at pages\[0\]\.panels\[1\]\.on\.click\.to.*change those in Advanced first/);
+  assert.equal(w.text, odd);
+});
+
 test("no key is invented: every key the producers write is a key of level 1.7 (rachana-keys.json, SPEC 2.14.2)", () => {
   const panelKeys = keysOf("panel", "analytic.panel"), docKeys = keysOf("sutra", "analytic");
   for (const k of ["wells", "sort", "limit", "format", "filters", "interact", "hierarchy", "drill-to"]) assert.ok(panelKeys.has(k), `panel key ${k}`);
