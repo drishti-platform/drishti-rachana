@@ -226,6 +226,8 @@ final class ViewRecords {
                 ViewJson.put(m, "toneBy", r.toneBy(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "selected", r.selected(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "last", r.last(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "labels", r.labels(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "smooth", r.smooth(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Edge r -> {

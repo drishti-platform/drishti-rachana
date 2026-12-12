@@ -126,6 +126,8 @@ them is the 1.1 chart, byte for byte. The analytic profile's chart types `combo`
 | `highlight` | a number field | per row, the part of the first `y` that belongs to the linked selection; drawn in full colour over the whole, which fades; on `bar`, `line`, `area`, `combo` |
 | `toneBy` | a text field | per row, the tone word of the mark (the ViewModel tones: `pos`, `neg`, `ok`, `warn`, `bad`, `muted`, ...), the server's conditional colour; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
 | `selected` | a boolean field | per row, whether the mark is selected; the others fade; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
+| `labels` | `true` or `false` (default) | each mark shows its figure; the painter owns where it sits (`DataChart.labels`); any chart type; not a boolean is `RCH-2029` |
+| `smooth` | `true` or `false` (default) | the line series are curved (`DataChart.smooth`); on `line`, `area` and `combo`, else `RCH-2023` |
 
 A key that does not name a field (a number, a list, an expression) is `RCH-2029`; a key the type does not take is `RCH-2023`. `funnel` and `calendar` refuse `by`, `stack` and
 `horizontal`; `combo` refuses `stack` and `horizontal`.

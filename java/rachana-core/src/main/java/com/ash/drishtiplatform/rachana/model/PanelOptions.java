@@ -84,7 +84,7 @@ public final class PanelOptions {
             PanelKind.METRIC, Map.of("goodWhen", Keys17.GOOD_WHEN), PanelKind.GAUGE, Map.of("show", Keys17.SHOW));
     private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals", "stepped", "rowSubtotals", "columnSubtotals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),
-            PanelKind.GRID, Set.of("search"), PanelKind.CHART, Set.of("horizontal"), PanelKind.LIVE, Ordered.set("search", "top"));
+            PanelKind.GRID, Set.of("search"), PanelKind.CHART, Ordered.set("horizontal", "labels", "smooth"), PanelKind.LIVE, Ordered.set("search", "top"));
     /** Options that name a list (or one object) by an expression: a number, a truth value or a YAML list never is one. */
     private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom", "totalsFrom");
     /** What {@code expand: all} stands for: levels of a tree shown open (more than any tree is deep). */
