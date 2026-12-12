@@ -590,6 +590,11 @@ public final class RachanaSchema {
                     "maxItems", com.ash.drishtiplatform.rachana.model.PanelOptions.MAX_BY, "items", Map.of("type", "string"))),
                     "description", "The field the rows group by, or a list of fields for nested groups with subtotals (▸/▾)");
         }
+        if (o.equals(com.ash.drishtiplatform.rachana.model.Panel.PIVOT) && (k == PanelKind.GRID || k == PanelKind.LIVE)) {                  // language 1.7, SPEC 2.15.8
+            Map<String, Object> g = pivot();
+            g.put("description", com.ash.drishtiplatform.rachana.model.GridPivots.TEXT);
+            return g;
+        }
         if (o.equals(com.ash.drishtiplatform.rachana.model.Panel.PIVOT)) {
             return pivot();
         }
@@ -625,6 +630,16 @@ public final class RachanaSchema {
         if ((k == PanelKind.METRIC || k == PanelKind.TABLE || k == PanelKind.LADDER) && (o.equals("unit") && k == PanelKind.METRIC || o.equals("caption"))) {
             return Ordered.map("type", "string", "description", o.equals("unit") ? "A short unit shown small beside the figure (USD, bp)"
                     : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)");
+        }
+        if (k == PanelKind.CHART && o.equals(com.ash.drishtiplatform.rachana.model.ChartLast.KEY)) {                                     // language 1.7, SPEC 2.15.8
+            Map<String, Object> duration = Ordered.map("type", "string", "pattern", com.ash.drishtiplatform.rachana.model.LiveOptions.DURATION_PATTERN);
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("choices", Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.ChartLast.MAX_CHOICES, "items", duration,
+                    "description", "The windows a reader may choose, shortest first (30s, 1m, 5m)"));
+            props.put("default", Ordered.map("type", "string", "pattern", com.ash.drishtiplatform.rachana.model.LiveOptions.DURATION_PATTERN,
+                    "description", "The window shown first: one of the choices (the first when left out)"));
+            return Ordered.map("type", "object", "description", com.ash.drishtiplatform.rachana.model.ChartLast.TEXT, "properties", props,
+                    "required", List.of("choices"), "additionalProperties", false);
         }
         if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null) {                     // language 1.7, SPEC 2.15.8
             Map<String, Object> field = Ordered.map("type", "string", "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));

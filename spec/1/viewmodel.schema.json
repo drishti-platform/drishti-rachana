@@ -2138,6 +2138,11 @@
           "type": "string",
           "description": "the name of the data: entry the panel's rows come from (rows: $.<entry>; for a panel with wells, its own lowered entry), SPEC 2.15.4; written only on a panel that carries interact or asOf (contract 1.7)",
           "x-since": "1.7"
+        },
+        "srcLine": {
+          "type": "integer",
+          "description": "design time, preview only (a design build of the canvas, never in a served view): the 1-based line, in the Sutra text, of the item that made the panel (the use: item for a fragment's panel); absent when unknown, never 0",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -5013,6 +5018,24 @@
             "$ref": "#/$defs/Measure"
           },
           "description": "the figures"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the fields the reader may regroup by; every field of the dataset when left out (language 1.7, SPEC 2.15.8a) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "chart": {
+          "type": "string",
+          "description": "bar, line or heatmap: the chart the pivot opens with (language 1.7, SPEC 2.15.8a) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "heat": {
+          "type": "boolean",
+          "description": "shade the figures by their size (language 1.7, SPEC 2.15.8a) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,
@@ -5206,6 +5229,15 @@
           "type": "string",
           "description": "the field that is true on each selected mark; the others fade (language 1.7, SPEC 2.15.8) (contract 1.7)",
           "x-since": "1.7"
+        },
+        "last": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/LastWindow"
+            }
+          ],
+          "description": "the time windows a reader may choose for a chart that follows a live table; its dataset then carries live (language 1.7, SPEC 2.15.8a) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -5216,6 +5248,44 @@
       "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#DataChart",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
+    },
+    "LastWindow": {
+      "description": "The time windows of a chart that follows a live table (contract 1.7, SPEC 2.15.8a)",
+      "type": "object",
+      "properties": {
+        "choicesMs": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the windows a reader may choose, in milliseconds, ascending"
+        },
+        "defaultMs": {
+          "type": "integer",
+          "description": "the one shown first, one of choicesMs"
+        }
+      },
+      "required": [
+        "choicesMs",
+        "defaultMs"
+      ],
+      "additionalProperties": false,
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#LastWindow",
+      "x-since": "1.7"
     },
     "GeoPoint": {
       "description": "A place drawn as a bubble over a map (contract 1.1)",

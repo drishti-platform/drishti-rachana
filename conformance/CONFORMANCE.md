@@ -228,6 +228,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `reading` | `{ position?, historical? }`: the view reads an earlier point of the data's history (contract 1.3: `asOf`, `historical`) | `sutra`, `patch` |
 | `painter` | the contract the painter speaks (`"1.2"`): reasons and the point read are left out, a view with notices is refused (`RCH-5004`) | `sutra`, `patch` |
 | `permissions` | the permissions the reader holds (a panel's `requires:`); absent: every one | `sutra`, `patch` |
+| `design` | `true`: a design build (the canvas of Rachana Studio): every panel of the ViewModel also says `srcLine`, the line in the Sutra's text of the item that made it (the `use:` item for a fragment's panel); absent: the key is not there | `sutra` |
 | `today` | the as-of date the host sets (`asof()`), ISO text; **required whenever the result could depend on it** (a case never reads a clock) | all but `grammar`, `edit`, `protocol` |
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |

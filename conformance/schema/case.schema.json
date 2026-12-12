@@ -201,6 +201,7 @@
           "properties": { "position": { "type": "string" }, "historical": { "type": "boolean" } } },
         "painter": { "description": "The ViewModel contract the painter speaks (contract 1.3): a view that would carry what only a newer contract holds and cannot be ignored is refused.", "$ref": "#/$defs/minor" },
         "permissions": { "description": "The permissions the reader holds (a panel's requires:); absent: every one.", "type": "array", "items": { "type": "string" } },
+        "design": { "description": "true: a design build; every panel of the ViewModel also says srcLine, the line of the item that made it. Absent: no such key.", "type": "boolean" },
         "args": { "description": "The page's arguments the request gives (language level 1.4, SPEC 2.11.1): text per argument id, a list for a list argument.", "type": "object", "additionalProperties": { "anyOf": [ { "type": ["string", "number", "boolean", "null"] }, { "type": "array", "items": { "type": "string" } } ] } },
         "chrome": { "description": "The chrome mode the host builds the view in (language level 1.4, SPEC 2.11.2); absent: the Sutra's.", "enum": ["full", "bare", "embed", "print"] },
         "overlay": { "description": "The overlay the bind request names (language level 1.4, SPEC 2.11.5): its panels are bound with their data.", "type": "string" },

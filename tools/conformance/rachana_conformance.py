@@ -321,7 +321,7 @@ def run(a) -> int:
             cid = f"{suite}#{c['id']}"
             if wanted(cid, only) and (not kinds or c["kind"] in kinds):
                 todo.append((p, suite, doc, merged(doc, c), cid))
-            if c["kind"] == "sutra" and not a.no_split and wanted(cid + SPLIT, only) and (not kinds or "stream" in kinds):
+            if c["kind"] == "sutra" and not (c.get("given") or {}).get("design") and not a.no_split and wanted(cid + SPLIT, only) and (not kinds or "stream" in kinds):
                 todo.append((p, suite, doc, split_case(merged(doc, c)), cid + SPLIT))
     proc = subprocess.Popen(shlex.split(a.cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=sys.stderr, text=True, encoding="utf-8")
     proc.stdin.write(json.dumps({"rachana-conformance": 1, "profiles": a.profiles.split(",")} | ({"language": a.language} if a.language else {})) + "\n")

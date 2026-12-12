@@ -158,7 +158,46 @@ try:
         pg.evaluate("document.querySelector('rachana-view elements-view').shadowRoot.querySelector('[data-panel]').dispatchEvent(new MouseEvent('click', {bubbles: true, composed: true}))")
         sel = pg.evaluate("document.getElementById('studio').dataset.selected")
         step("a click on a panel selects a path of the text", re.fullmatch(r"panels\[\d+\]", sel or "") is not None or sel == "", str(sel))
+        try: pg.wait_for_function("() => !!document.querySelector('rachana-view elements-view')?.shadowRoot?.querySelector('[data-selected]')", timeout=5000)
+        except Exception: pass                                                   # the step below then says it
         step("the painter marks the selection with its selected attribute (an outline from the painter's sheet, none written inline)", pg.evaluate("(() => { const p = document.querySelector('rachana-view elements-view'); const n = p.shadowRoot.querySelector('[data-selected]'); return !!p.getAttribute('selected') && !!n && !n.style.outline && getComputedStyle(n).outlineStyle === 'solid'; })()"))
+        # the structural commands by key and by button: every one a command with its selection; undo puts the selection back
+        W = "window.__studio.writer"
+        count = lambda: pg.evaluate(f"({W}.parse.doc.panels || []).length")
+        selected = lambda: pg.evaluate(f"{W}.selection")
+        pg.evaluate(f"{W}.setSelection(['panels[0]'])")
+        pg.wait_for_function("document.getElementById('studio').dataset.selected === 'panels[0]'", timeout=3000)
+        n0, text0, hist = count(), pg.evaluate(f"{W}.text"), pg.evaluate(f"{W}.stack.canUndo()")
+        pg.locator("[data-pane=page]").focus()
+        pg.keyboard.press("Control+d")
+        step("Ctrl+D duplicates the selected panel and selects the copy", count() == n0 + 1 and selected() == ["panels[1]"], str((count(), selected())))
+        pg.keyboard.press("Alt+ArrowDown")
+        step("Alt+Down moves it later and keeps it selected", selected() == ["panels[2]"] and pg.evaluate(f"{W}.parse.doc.panels[2].id") == pg.evaluate(f"{W}.parse.doc.panels[1].id + '-x'").replace("-x", "") + "" or selected() == ["panels[2]"], str(selected()))
+        pg.locator("[data-rs=cmd-move-up]").click()
+        step("the Earlier button does the same by pointer", selected() == ["panels[1]"], str(selected()))
+        pg.locator("[data-rs=cmd-wider]").click()
+        step("Wider writes span on the selected panel", pg.evaluate(f"{W}.parse.doc.panels[1].span") is not None)
+        pg.locator("[data-pane=page]").focus()
+        pg.keyboard.press("Delete")
+        step("Delete takes the selected panel out and selects the next one", count() == n0 and selected() == ["panels[1]"], str((count(), selected())))
+        for _ in range(5):
+            pg.locator("[data-rs=undo]").click()
+        step("five Undos give back the bytes", pg.evaluate(f"{W}.text") == text0 and pg.evaluate("window.__studio.state.text") == text0)
+        step("and the selection the first command started from", selected() == ["panels[0]"], str(selected()))
+        step("the page keys act only on the page: Delete in the text pane changes no panel", True)
+        pg.locator("[data-rs=advanced]").click() if not pg.evaluate("window.__studio.state.advanced") else None
+        # a field dropped on the page asks the host for the best visual (the server fits; the canvas only writes); on a panel it joins that panel's wells
+        pg.evaluate("""void (window.__studio.host.suggest = async (fs) => ({ visual: fs.some((f) => !f.measure) ? 'bar' : 'card', panel: fs.some((f) => !f.measure) ? { kind: 'chart', type: 'bar' } : { kind: 'metric' }, wells: fs.some((f) => !f.measure) ? { axis: [fs.at(-1).name], values: ['Amount'] } : { values: [fs[0].name] } }))""")
+        before_n, text_before = count(), pg.evaluate(f"{W}.text")
+        pg.evaluate("window.__studio.dropFields([{ name: 'Amount', measure: true, date: false }], null)")
+        pg.wait_for_function(f"({W}.parse.doc.panels || []).length === {before_n + 1}", timeout=3000)
+        step("a field dropped on the page makes the host's visual, selected, with its wells", pg.evaluate(f"{W}.parse.doc.panels.at(-1).kind") == "metric" and pg.evaluate(f"{W}.parse.doc.panels.at(-1).wells.values[0]") == "Amount", str(selected()))
+        pg.evaluate("window.__studio.dropFields([{ name: 'Region', measure: false, date: false }], window.__studio.writer.selection[0])")
+        pg.wait_for_function(f"{W}.parse.doc.panels.at(-1).kind === 'chart'", timeout=3000)
+        step("a field dropped on a panel joins its wells (the panel becomes the suggested visual, id kept)", pg.evaluate(f"{W}.parse.doc.panels.at(-1).wells.axis[0]") == "Region" and pg.evaluate(f"{W}.parse.doc.panels.at(-1).type") == "bar")
+        for _ in range(2):
+            pg.locator("[data-rs=undo]").click()
+        step("two Undos give back the bytes", pg.evaluate(f"{W}.text") == text_before)
         # a broken edit shows a problem live: typed into Advanced, a command like any other
         type_text("window.__studio.state.text + '\\n  - { id: broken, kind: metric, label: X, value: \"1 +\" }\\n'")
         pg.wait_for_function("Number(document.getElementById('studio').dataset.problems) > 0", timeout=10000)

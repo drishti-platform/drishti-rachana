@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/chart-last
+since: "1.7"
+profile: core
+verified: false
+description: "The key last of a chart (SPEC 2.15.8, language 1.7, ViewModel contract 1.7): the time windows a reader may choose for a chart that follows a live table. With last the chart's dataset follows the entry as a live panel's does (no rows) and DataChart carries last {choicesMs, defaultMs}; a chart without last is the 1.1 chart, byte for byte; a painter of contract 1.6 gets neither. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    ticks:
+      schema:
+        name: ticks
+        key: [id]
+        columns:
+          - { name: id, type: string }
+          - { name: at, type: timestamp }
+          - { name: px, type: number }
+          - { name: sym, type: string }
+        can: [page, sort, filter, changes, changes.window]
+      rows:
+        - { id: T-1, at: "2026-01-15T10:00:00Z", px: 101.5, sym: AAA }
+        - { id: T-2, at: "2026-01-15T10:00:30Z", px: 101.7, sym: AAA }
+cases:
+
+  - id: last-follows-the-entry-and-carries-its-choices
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.ticks, x: at, y: px, last: { choices: [30s, 1m, 5m], default: 1m } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "at", "y": [{"field": "px"}], "last": {"choicesMs": [30000, 60000, 300000], "defaultMs": 60000}}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}, {"name": "sym", "type": "string"}], "live": {"table": "ticks", "window": 600, "everyMs": 500, "tail": 600}}}}}
+
+  - id: default-left-out-is-the-first-choice
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 1s } }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.ticks, x: at, y: px, last: { choices: [30s, 5m] } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "at", "y": [{"field": "px"}], "last": {"choicesMs": [30000, 300000], "defaultMs": 30000}}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}, {"name": "sym", "type": "string"}], "live": {"table": "ticks", "window": 5000, "everyMs": 1000}}}}}
+
+  - id: a-window-is-the-entrys-tail-capped-at-5000
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { tail: 9000 } }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.ticks, x: at, y: px, last: { choices: [1m] } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "at", "y": [{"field": "px"}], "last": {"choicesMs": [60000], "defaultMs": 60000}}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}, {"name": "sym", "type": "string"}], "live": {"table": "ticks", "window": 5000, "tail": 9000}}}}}
+
+  - id: no-last-over-a-live-entry-is-the-view-of-today
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms } }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.ticks, x: at, y: px }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "at", "y": [{"field": "px"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}, {"name": "sym", "type": "string"}], "values": [["T-1", "2026-01-15T10:00:00Z", 101.5, "AAA"], ["T-2", "2026-01-15T10:00:30Z", 101.7, "AAA"]]}}}}
+
+  - id: a-painter-of-contract-1-6-gets-neither
+    kind: sutra
+    source: "SPEC 2.15.8"
+    given: { painter: "1.6" }
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms } }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.ticks, x: at, y: px, last: { choices: [30s, 1m] } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "at", "y": [{"field": "px"}]}, "empty": false}], "keys": [], "contract": "1.6", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}, {"name": "sym", "type": "string"}], "live": {"table": "ticks", "window": 5000, "everyMs": 500}}}}}

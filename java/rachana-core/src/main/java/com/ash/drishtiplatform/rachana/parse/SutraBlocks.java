@@ -339,6 +339,14 @@ public final class SutraBlocks {
             return fragments.contract(fragment, name).map(t -> parse(t, "contracts/" + name + ".json")).orElse(null);
         }
 
+        /** The line, in the root document, of the {@code use:} item each panel of a use came from (by identity: the panels are records that compare by value). */
+        private final java.util.IdentityHashMap<PNode, Integer> useLines = new java.util.IdentityHashMap<>();
+
+        /** The line of the {@code use:} item that made this panel, or null when it is not the product of a use of the root document. */
+        public Integer useLine(PNode panel) {
+            return useLines.get(panel);
+        }
+
         /** The advisories the uses gave ({@code RCH-2120}), in order. */
         public List<SutraProblem> advisories() {
             return advisories;
@@ -399,9 +407,23 @@ public final class SutraBlocks {
     public static List<PNode> expand(List<PNode> panels, String file, List<SutraProblem> problems, FragmentResolver fragments, String level, Calls calls) {
         calls.fragments = fragments;
         int from = problems.size();
-        List<PNode> out = expand(panels, file, problems, new ArrayList<>(), fragments, level, calls);
+        List<PNode> out = new ArrayList<>();
+        List<int[]> made = new ArrayList<>();                   // per written use: where its panels start in out, how many, the use's line
+        for (PNode p : panels) {
+            List<PNode> one = expand(List.of(p), file, problems, new ArrayList<>(), fragments, level, calls);
+            if (p.isMap() && p.map().containsKey("use")) {
+                made.add(new int[] {out.size(), one.size(), p.line()});
+            }
+            out.addAll(one);
+        }
         calls.placeIn(problems, from);
-        return calls.events.isEmpty() ? out : out.stream().map(p -> events(p, calls.events)).toList();
+        List<PNode> done = calls.events.isEmpty() ? out : out.stream().map(p -> events(p, calls.events)).toList();
+        for (int[] m : made) {
+            for (int i = m[0]; i < m[0] + m[1]; i++) {
+                calls.useLines.put(done.get(i), m[2]);
+            }
+        }
+        return done;
     }
 
     /** {@code @<as>.<event>} read as {@code @<panel>.<event>}, the panel of the use named {@code as} that raises it. */

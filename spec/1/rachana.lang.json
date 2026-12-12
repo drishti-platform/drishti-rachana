@@ -3803,7 +3803,7 @@
     "since" : "1.0"
   }, {
     "name" : "chart",
-    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "limit", "rowKey", "secondary", "selected", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
+    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "last", "limit", "rowKey", "secondary", "selected", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
@@ -3827,7 +3827,7 @@
     "since" : "1.0"
   }, {
     "name" : "grid",
-    "optional" : [ "bars", "dataset", "empty", "group", "limit", "row-model", "rowKey", "search", "sort" ],
+    "optional" : [ "bars", "dataset", "empty", "group", "limit", "pivot", "row-model", "rowKey", "search", "sort" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.1"
@@ -3881,7 +3881,7 @@
     "since" : "1.0"
   }, {
     "name" : "live",
-    "optional" : [ "bars", "dataset", "edit", "empty", "group", "rowKey", "search", "sort", "top", "window" ],
+    "optional" : [ "bars", "dataset", "edit", "empty", "group", "pivot", "rowKey", "search", "sort", "top", "window" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.2"
@@ -4285,6 +4285,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "chart" ],
+    "name" : "last",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "line" ],
     "name" : "layers",
     "profile" : "core",
@@ -4425,7 +4430,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "ladder", "table" ],
+    "kinds" : [ "grid", "ladder", "live", "table" ],
     "name" : "pivot",
     "profile" : "core",
     "since" : "1.0"

@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/grid-pivot
+since: "1.7"
+profile: core
+verified: false
+description: "The key pivot of a grid panel (a live one: live-pivot) (SPEC 2.15.8, language 1.7): the arrangement a reader may regroup, lowered to Grid.pivot {rows, columns, values, fields?, chart?, heat?}; pivot: true offers every field; a live panel pivots the window it follows. Contract 1.6 painters get no pivot. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"rows": [{"book": "A", "side": "B", "qty": 5}, {"book": "B", "side": "S", "qty": 7}]}
+cases:
+
+  - id: a-grid-over-fixed-rows-takes-it-too
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Side, bind: "@.side" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [book], values: [{ field: qty }] } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "side"}, {"field": "qty"}], "pivot": {"rows": ["book"], "values": [{"field": "qty", "agg": "sum"}]}, "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", "B", 5], ["B", "S", 7]]}}}}
+
+  - id: a-panel-without-pivot-is-the-view-of-today
+    kind: sutra
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty"}], "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
+
+  - id: a-painter-of-contract-1-6-gets-the-plain-pivot
+    kind: sutra
+    source: "SPEC 2.15.8"
+    given: { painter: "1.6" }
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [book], values: [{ field: qty }], chart: bar, heat: true } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty"}], "pivot": {"rows": ["book"], "values": [{"field": "qty", "agg": "sum"}]}, "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
