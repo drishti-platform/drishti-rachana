@@ -2077,6 +2077,11 @@
           "type": "string",
           "description": "the name of the data: entry the panel's rows come from (rows: $.<entry>; for a panel with wells, its own lowered entry), SPEC 2.15.4; written only on a panel that carries interact or asOf (contract 1.7)",
           "x-since": "1.7"
+        },
+        "srcLine": {
+          "type": "integer",
+          "description": "design time, preview only (a design build of the canvas, never in a served view): the 1-based line, in the Sutra text, of the item that made the panel (the use: item for a fragment's panel); absent when unknown, never 0",
+          "x-since": "1.7"
         }
       },
       "required": [

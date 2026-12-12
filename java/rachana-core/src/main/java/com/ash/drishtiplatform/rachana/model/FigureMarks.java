@@ -124,7 +124,7 @@ public final class FigureMarks {
             }
             String label = x.title() == null || x.title().isBlank() ? "" : x.title();
             return new Panel(x.id(), PanelKind.KV, x.title(), x.key(), x.code(), x.area(), false,
-                    List.of(new Column(label, LITERAL, null, TONE, false, false)), null, layoutOptions(x.options()), x.location());
+                    List.of(new Column(label, LITERAL, null, TONE, false, false)), null, layoutOptions(x.options()), x.location()).withSrcLine(x.srcLine());
         }
         List<Column> cols = new ArrayList<>();
         boolean changed = false;
@@ -148,7 +148,7 @@ public final class FigureMarks {
             }
         }
         return changed ? new Panel(x.id(), x.kind(), x.title(), x.key(), x.code(), x.area(), x.infer(), cols, x.body(), x.options(), x.location(),
-                parts, x.wiring()) : x;
+                parts, x.wiring(), x.srcLine()) : x;
     }
 
     /** The options that place a panel on the screen (its span, height, area, order, section), kept when its content is replaced. */

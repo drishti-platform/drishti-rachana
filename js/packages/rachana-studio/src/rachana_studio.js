@@ -7,8 +7,9 @@
 // form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
 // panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
 // (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
-import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
-import { SutraWriter } from "./rachana_studio_writer.js";
+import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
+import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
+import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
@@ -41,7 +42,10 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const libFiles = {};
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
-  const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack }, "");
+  const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack, setKey: D.setKey, setKeyText: D.setKeyText, removeKey: D.removeKey, insertItem: D.insertItem,
+    insertItemText: D.insertItemText, removeItem: D.removeItem, moveItem: D.moveItem, clampSpan: D.clampSpan, clampHeight: D.clampHeight, settle: D.settle, clampRect: D.clampRect }, "");
+  const cmds = structuralCommands(writer.deps);
+  let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
   const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
@@ -57,7 +61,11 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
   const nodes = fieldNodes(offer);
   const Outline = (E.tree && E.tree.TreeOutline) || D.Outline;
-  const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12 });
+  let fields = fieldIndex(offer);                                  // column node id -> {name, measure, date}: what the host's suggest is asked with
+  const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12,
+    button: (n) => (fields.has(n.id) ? { label: `Add ${n.label} to the page`, title: "Add to the page (Enter), or drag onto the page or onto a panel", attrs: { "data-field": n.id } } : null),
+    activate: (n) => { if (fields.has(n.id)) dropFields([fields.get(n.id)], sel()); },
+    wire: (n, line) => { if (fields.has(n.id)) { line.setAttribute("draggable", "true"); line.addEventListener("dragstart", (e) => { e.dataTransfer.setData("application/x-rachana-field", JSON.stringify(fields.get(n.id))); e.dataTransfer.setData("text/plain", n.label); e.dataTransfer.effectAllowed = "copy"; }); } } });
   const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
@@ -80,6 +88,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
   const marksNote = h("div", { cls: "rs-note", data: { rs: "marks-note" }, attrs: { role: "status" } });          // what the host says about the answers: masked, partial, stale ...
+  const canvasBar = h("div", { cls: "rs-canvasbar", attrs: { role: "toolbar", "aria-label": "Canvas" }, data: { rs: "canvasbar" } });
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
@@ -92,8 +101,26 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     const line = dom ? st.lineOf.get(dom) : null;
     select(dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null, "page", dom);
   };
-  view.addEventListener("click", onPanelClick);
-  vmView.addEventListener("click", onPanelClick);
+  let justDragged = false;                                         // a drag that ended on a panel is not a click on it
+  const pathOfEvent = (e) => {
+    const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
+    const dom = n ? n.getAttribute("data-panel") : null, line = dom ? st.lineOf.get(dom) : null;
+    return dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null;
+  };
+  for (const v of [view, vmView]) {
+    v.addEventListener("click", (e) => { if (justDragged) { justDragged = false; return; } onPanelClick(e); });
+    // a field dragged from Fields: onto a panel it joins that panel's wells, onto the page it makes the best visual
+    v.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("application/x-rachana-field")) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+    v.addEventListener("drop", (e) => { const raw = e.dataTransfer && e.dataTransfer.getData("application/x-rachana-field"); if (!raw) return; e.preventDefault(); dropFields([JSON.parse(raw)], pathOfEvent(e)); });
+    // a panel dragged onto another panel of the same list takes its place (the pointer path of Earlier/Later)
+    let from = null;
+    v.addEventListener("pointerdown", (e) => { from = e.button === 0 ? pathOfEvent(e) : null; });
+    v.addEventListener("pointerup", (e) => {
+      const to = from ? pathOfEvent(e) : null, a = from; from = null;
+      const la = a && listOf(a), lb = to && listOf(to);
+      if (la && lb && a !== to && la[0] === lb[0]) { justDragged = true; run("Move panel", "move", { path: a, to: lb[1] }); }
+    });
+  }
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
   const factsHost = h("div", { data: { rs: "facts" } });
@@ -108,7 +135,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [previewNote, view, vmView, marksNote] },
+    page: { title: "Page", body: [canvasBar, previewNote, view, vmView, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -189,6 +216,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** Selects a panel path (null: nothing). `source` is where it came from (page, yaml, problem); `dom` is the id the page painted it as. */
   function select(path, source, dom) {
     if (path && !writer.parse.doc) path = null;
+    writer.setSelection(path ? [path] : []);
+    path = writer.selection[0] || null;
     st.selected = path;
     st.selectedDom = path ? (dom || writer.idOf(path)) : (dom || null);
     markSelected();
@@ -197,6 +226,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     root.dataset.selected = path || "";
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
+    drawBar();
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
       h("p", { cls: "rs-note", text: `${path}${f.line ? `, line ${f.line}` : ""}` }),
@@ -344,6 +374,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
     project.tables = o.tables;
+    fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
     return o;
@@ -387,9 +418,74 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     core.toast({ text: `Inserted ${frag.name}` });
   }
 
+  // ---- the canvas: structural commands by button and by key. Each is a producer run through writer.change (one command, the selection after it, undo puts the selection back).
+  const sel = () => writer.selection[0] || null;
+  function run(label, cmd, args) {
+    const r = writer.change(label, cmds[cmd], args);
+    if (r.error) { core.toast({ text: r.error }); return r; }
+    if (r.select !== undefined) select(Array.isArray(r.select) ? r.select[0] || null : r.select, "command");
+    return r;
+  }
+  const pageOf = () => { const m = /^(pages\[\d+\])\./.exec(sel() || ""); return m ? m[1] : (writer.parse.doc && Array.isArray(writer.parse.doc.pages) && writer.parse.doc.pages.length ? "pages[0]" : ""); };
+  const acts = {
+    "move-up": () => run("Move earlier", "move", { path: sel(), by: -1 }), "move-down": () => run("Move later", "move", { path: sel(), by: 1 }),
+    duplicate: () => run("Duplicate", "duplicate", { path: sel() }), delete: () => run("Delete", "remove", { path: sel() }),
+    narrower: () => run("Narrower", "resize", { path: sel(), dSpan: -1 }), wider: () => run("Wider", "resize", { path: sel(), dSpan: 1 }),
+    shorter: () => run("Shorter", "resize", { path: sel(), dHeight: -1 }), taller: () => run("Taller", "resize", { path: sel(), dHeight: 1 }),
+    "add-page": () => run("Add page", "addPage", {}), "delete-page": () => { const m = /^(pages\[\d+\])/.exec(sel() || pageOf()); return m ? run("Delete page", "remove", { path: m[1] }) : null; }
+  };
+  const barBtns = {};
+  const BAR = [["move-up", "Earlier", "Move the panel earlier (Alt+Up)"], ["move-down", "Later", "Move the panel later (Alt+Down)"], ["narrower", "Narrower", "One column narrower (Alt+Left)"], ["wider", "Wider", "One column wider (Alt+Right)"],
+    ["shorter", "Shorter", "One row shorter (Alt+Shift+Up)"], ["taller", "Taller", "One row taller (Alt+Shift+Down)"], ["duplicate", "Duplicate", "Copy the panel (Ctrl+D)"], ["delete", "Delete", "Delete the panel (Delete)"], ["add-page", "Add page", "A new page"]];
+  for (const [id, label, title] of BAR) { barBtns[id] = h("button", { cls: "di-btn", text: label, attrs: { type: "button", title }, data: { rs: `cmd-${id}` }, on: { click: () => acts[id]() } }); canvasBar.append(barBtns[id]); }
+  const paletteHost = h("div", { cls: "rs-kinds", data: { rs: "kinds" } });
+  canvasBar.prepend(paletteHost);
+  const kindSelect = new inputs.Select(paletteHost, { options: VISUAL_KINDS.map((k, i) => ({ value: String(i), label: k.label })), label: "Add a panel", placeholder: "Add a panel...", search: "auto" });
+  kindSelect.on("change", ({ value }) => { if (value === "" || value === null || value === undefined) return; const k = VISUAL_KINDS[Number(value)]; run(`Add ${k.label}`, "addPanel", { page: pageOf(), spec: { kind: k.id, options: k.options, title: k.title } }); kindSelect.setValue(""); });
+  function drawBar() {
+    if (!canvasReady) return;
+    const path = sel(), l = path ? listOf(path) : null, have = l && writer.parse.doc ? (panelItems(writer.parse.doc).length ? true : false) : false;
+    for (const id of Object.keys(barBtns)) barBtns[id].disabled = id === "add-page" ? !writer.parse.doc : !(have && l);
+  }
+  canvasReady = true;
+  drawBar();
+  /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
+  function neighbour(by) {
+    const all = panelItems(writer.parse.doc).map(([, p]) => p), at = all.indexOf(sel());
+    return all[at < 0 ? (by > 0 ? 0 : all.length - 1) : at + by] || sel();
+  }
+  on("keydown", (e) => {
+    if (e.defaultPrevented || e.target.closest(".CodeMirror, input, textarea, select, [contenteditable]") || !writer.parse.doc || !(e.target.closest("[data-pane=page]") || e.target === doc.body)) return;   // the page is where these keys act
+    const mod = e.ctrlKey || e.metaKey, k = e.key;
+    let did = true;
+    if (e.altKey && !mod && k === "ArrowUp") (e.shiftKey ? acts.shorter : acts["move-up"])();
+    else if (e.altKey && !mod && k === "ArrowDown") (e.shiftKey ? acts.taller : acts["move-down"])();
+    else if (e.altKey && !mod && k === "ArrowLeft") acts.narrower();
+    else if (e.altKey && !mod && k === "ArrowRight") acts.wider();
+    else if (mod && !e.altKey && k.toLowerCase() === "d" && sel()) acts.duplicate();
+    else if ((k === "Delete" || k === "Backspace") && !mod && !e.altKey && sel() && !e.target.closest("button")) acts.delete();
+    else if ((k === "ArrowUp" || k === "ArrowDown") && !mod && !e.altKey && !e.shiftKey) select(neighbour(k === "ArrowDown" ? 1 : -1), "key");
+    else did = false;
+    if (did) e.preventDefault();
+  });
+
+  /** Fields dropped (or added by button or Enter): onto a panel they join its wells, else a new panel of the visual the host suggests. The host fits; Studio only writes. */
+  async function dropFields(dropped, target) {
+    if (!supports(host, "suggest")) { core.toast({ text: "This host suggests no visual for fields: add a panel from Add a panel." }); return; }
+    const byName = new Map([...fields.values()].map((f) => [f.name, f]));
+    const own = target ? (() => { const doc = writer.parse.doc; let v = doc; for (const m of String(target).matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { v = v == null ? v : m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; })() : null;
+    const held = own && own.wells ? Object.values(own.wells).flat().map((n) => byName.get(String(n))).filter(Boolean) : [];
+    const answer = await host.suggest([...held, ...dropped]);
+    if (!answer || !answer.visual || !answer.panel) { core.toast({ text: "No visual fits those fields together: nothing changed." }); return; }
+    const { kind, ...beside } = answer.panel;
+    if (own && own.kind) run("Add a field to the panel", "retype", { path: target, spec: { kind, ...beside, wells: answer.wells } });
+    else run("Add a visual for the fields", "addPanel", { page: pageOf(), spec: { kind, options: beside, wells: answer.wells, title: dropped.map((f) => f.name).join(", ") } });
+  }
+
   // ---- the writer's changes: every one reaches the text pane, the state, the check and the page, and a selection that no longer exists is let go
   writer.on((e) => {
     if (e.type === "history") { refreshState(); return; }
+    if (e.type === "select") { if ((writer.selection[0] || null) !== st.selected) select(writer.selection[0] || null, "command"); return; }
     if (pane.getText() !== writer.paneText) pane.setText(writer.paneText);
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
@@ -409,6 +505,6 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }

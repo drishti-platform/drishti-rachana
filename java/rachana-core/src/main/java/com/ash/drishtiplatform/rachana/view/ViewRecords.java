@@ -1041,6 +1041,7 @@ final class ViewRecords {
                 ViewJson.put(m, "interact", r.interact(), Rule.NON_EMPTY);
                 ViewJson.put(m, "asOf", r.asOf(), Rule.NON_NULL);
                 ViewJson.put(m, "entry", r.entry(), Rule.NON_NULL);
+                ViewJson.put(m, "srcLine", r.srcLine(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.Provenance r -> {
