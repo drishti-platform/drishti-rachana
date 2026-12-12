@@ -142,9 +142,9 @@ export class SutraWriter {
   /** Selects these paths (not a command: nothing goes on the history). Fires `select`. */
   setSelection(list) { const next = this.valid(toList(list)); if (next.join("\n") !== this.sel.join("\n")) { this.sel = next; this.fire("select"); } return this.sel.slice(); }
 
-  /** A fragment inserted: insertUse is the emitter, run through `change`. {text} or {error}. */
-  insertFragment(frag, values, tables) {
-    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps));
+  /** A fragment inserted (at the end, or `at` = {list, index}): insertUse is the emitter, run through `change`. {text, select} or {error}. */
+  insertFragment(frag, values, tables, at) {
+    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps, at));
   }
 
   // ---- selection: a YAML path on this writer's parse

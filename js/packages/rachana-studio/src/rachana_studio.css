@@ -40,3 +40,11 @@ html, body { margin: 0; height: 100%; background: var(--d-bg); color: var(--d-in
 .rs-problems h3 { margin: 0 0 2px; font-size: 11px; color: var(--d-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .rs-problems-list { margin: 0; padding: 0; list-style: none; max-height: 120px; overflow: auto; }
 .rs-problem-warning .di-link { opacity: .85; }
+.rs-stage { position: relative; }
+.rs-frame { position: absolute; pointer-events: none; outline: 2px solid var(--d-accent, #2563eb); outline-offset: -1px; z-index: 5; }
+.rs-frame[hidden] { display: none; }
+.rs-handle { position: absolute; pointer-events: auto; background: var(--d-accent, #2563eb); border: 2px solid var(--d-bg, #fff); border-radius: 3px; touch-action: none; }
+.rs-handle-e { right: -7px; top: calc(50% - 14px); width: 10px; height: 28px; cursor: ew-resize; }
+.rs-handle-s { bottom: -7px; left: calc(50% - 14px); width: 28px; height: 10px; cursor: ns-resize; }
+.rs-handle-se { right: -8px; bottom: -8px; width: 14px; height: 14px; cursor: nwse-resize; }
+.rs-frame[data-resizing] { outline-style: dashed; }

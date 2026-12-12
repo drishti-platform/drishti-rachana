@@ -10,6 +10,7 @@
 import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
+import { dragResize } from "./rachana_studio_drag.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
@@ -91,6 +92,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const canvasBar = h("div", { cls: "rs-canvasbar", attrs: { role: "toolbar", "aria-label": "Canvas" }, data: { rs: "canvasbar" } });
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
+  const frame = h("div", { cls: "rs-frame", attrs: { hidden: "", "aria-hidden": "true" }, data: { rs: "frame" } }, ["e", "s", "se"].map((edge) => h("span", { cls: `rs-handle rs-handle-${edge}`, attrs: { title: edge === "e" ? "Drag to change the width" : edge === "s" ? "Drag to change the height" : "Drag to change the width and the height" }, data: { handle: edge } })));
+  const stage = h("div", { cls: "rs-stage", data: { rs: "stage" } }, [view, vmView, frame]);       // the page and, over the selected panel, its three edges to drag
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
   // select only: a click on a panel selects it; Properties shows its facts. A painting host's panels carry the line of the item that made them
@@ -135,7 +138,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [canvasBar, previewNote, view, vmView, marksNote] },
+    page: { title: "Page", body: [canvasBar, previewNote, stage, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -160,6 +163,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     tools.passage.setAttribute("aria-pressed", String(st.passage));
     board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
     root.dataset.arrangement = a; root.dataset.size = size;
+    placeFrame();
     if (st.advanced) setTimeout(() => pane.refresh(), 0);
   }
   function toolClick(id) {
@@ -235,9 +239,48 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
     const painter = vmView.hidden ? view.querySelector("elements-view") : vmView;
-    if (!painter) return;
+    if (!painter) { placeFrame(); return; }
     if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
+    placeFrame();
+    requestAnimationFrame(placeFrame);                                      // the painter lays the panels out after it is told
   }
+  const painterOf = () => (vmView.hidden ? view.querySelector("elements-view") : vmView);
+  /** The painted element of a panel (the painter's shadow root holds it; the id is the one the page paints). */
+  const panelEl = (dom) => { const p = painterOf(), r = p && (p.shadowRoot || p); return r && dom ? r.querySelector(`[data-panel="${CSS.escape(dom)}"]`) : null; };
+  /** The three edges over the selected panel: a frame the size of the painted panel, in Studio's own layer (nothing is written into the painter). */
+  function placeFrame() {
+    const el = st.selected && st.selectedDom ? panelEl(st.selectedDom) : null;
+    if (!el || !listOf(st.selected || "")) { frame.hidden = true; return; }
+    const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+    frame.hidden = false;
+    Object.assign(frame.style, { left: `${a.left - b.left}px`, top: `${a.top - b.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+  }
+  /** The measure of the grid the selected panel sits in: one step is a column with its gap, a row. */
+  function gridGeometry(el, path) {
+    const grid = el.parentElement, cs = getComputedStyle(grid), gap = parseFloat(cs.columnGap) || 0, row = parseFloat(cs.getPropertyValue("--dv-row")) || 32;
+    const p = writer.parse.doc ? (({ span, height }) => ({ span: Number(span) || 12, height: Number(height) || 0 }))(valueAtPath(path) || {}) : { span: 12, height: 0 };
+    return { ...p, rows: D.rowsFromPixels(el.getBoundingClientRect().height, row, 24) || 1, colStep: (grid.clientWidth + gap) / 12, rowStep: row };
+  }
+  const valueAtPath = (path) => { let v = writer.parse.doc; for (const m of String(path || "").matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { v = v == null ? v : m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; };
+  frame.addEventListener("pointerdown", (e) => {
+    const edge = e.target.closest && e.target.closest("[data-handle]") && e.target.closest("[data-handle]").dataset.handle, path = sel(), el = path && st.selectedDom ? panelEl(st.selectedDom) : null;
+    if (!edge || !el || e.button !== 0) return;
+    e.preventDefault();
+    const g = gridGeometry(el, path), w0 = el.getBoundingClientRect().width, h0 = el.getBoundingClientRect().height;
+    let last = null;
+    core.trackPointer(e, {
+      start: () => { frame.dataset.resizing = edge; },
+      move: (ev) => {
+        last = dragResize(edge, ev.clientX - e.clientX, ev.clientY - e.clientY, g, D);
+        frame.style.width = `${w0 + (last.span - g.span) * g.colStep}px`; frame.style.height = `${h0 + (last.height || g.rows) * g.rowStep - (g.height || g.rows) * g.rowStep}px`;
+      },
+      end: (ev, committed) => {
+        delete frame.dataset.resizing;
+        if (committed && last && !last.same) run("Resize", "resize", { path, ...(last.span !== g.span ? { span: last.span } : {}), ...(last.height !== g.height ? { height: last.height } : {}) });
+        else placeFrame();
+      }
+    }, { capture: e.target });
+  });
 
   // ---- the editor (Advanced): Elements' YamlPane over the writer's text. An edit of it is read after a pause and becomes a command.
   const commitTyped = () => { writer.commitTyped(pane.getText()); };
@@ -412,14 +455,21 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     root.dataset.form = `${frag.library}/${frag.name}`;
   }
   function insert(frag, values) {
-    const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml));
+    const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml), insertPlace());
     if (r.error) { fail(new Error(r.error)); return; }
-    if (editor.cm) editor.cm.setCursor({ line: editor.cm.lineCount() - 1, ch: 0 });
+    if (r.select) select(r.select[0] || null, "command");
     core.toast({ text: `Inserted ${frag.name}` });
   }
 
   // ---- the canvas: structural commands by button and by key. Each is a producer run through writer.change (one command, the selection after it, undo puts the selection back).
   const sel = () => writer.selection[0] || null;
+  /** Where a fragment goes: right after the selected panel, else the end of the page being edited (the end of `panels:` when the Sutra has no pages). */
+  function insertPlace() {
+    const l = sel() ? listOf(sel()) : null;
+    if (l) return { list: l[0], index: l[1] + 1 };
+    const pg = pageOf();
+    return pg ? { list: `${pg}.panels` } : {};
+  }
   function run(label, cmd, args) {
     const r = writer.change(label, cmds[cmd], args);
     if (r.error) { core.toast({ text: r.error }); return r; }
