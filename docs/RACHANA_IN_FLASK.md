@@ -65,7 +65,7 @@ app.register_blueprint(rachana, url_prefix="/rachana")
 
 The blueprint serves, under its prefix: your Sutras, the Data Protocol (`/data`), and the assets the page loads: the compiler
 bundle (`/static/rachana/rachana.runtime.js`), `<rachana-view>` (`/static/rachana/src/rachana_view.js`) and Drishti Elements
-(`/static/vendor/drishti-elements/4.0.0-dev.f5080ae/`). Nothing comes from a CDN.
+(`/static/vendor/drishti-elements/4.0.0-dev.2662259/`). Nothing comes from a CDN.
 
 ## Step 3: the page, with a strict CSP
 
@@ -75,8 +75,8 @@ refuses inline script), write it with **external** scripts only:
 ```python
 PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Sales</title>
-<link rel=stylesheet href="/rachana/static/vendor/drishti-elements/4.0.0-dev.f5080ae/drishti-elements.css">
-<script src="/rachana/static/vendor/drishti-elements/4.0.0-dev.f5080ae/drishti-elements.js"></script>
+<link rel=stylesheet href="/rachana/static/vendor/drishti-elements/4.0.0-dev.2662259/drishti-elements.css">
+<script src="/rachana/static/vendor/drishti-elements/4.0.0-dev.2662259/drishti-elements.js"></script>
 <script type="module" src="/rachana/static/rachana/src/rachana_view.js"></script>
 <rachana-view src="/rachana/sutras/sales.sutra.yaml" data="/rachana/data"
               runtime="/rachana/static/rachana/rachana.runtime.js" live></rachana-view>"""

@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { RdpTables, elementsData } from '../src/index.js';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-export const PACK = pathToFileURL(resolve(ROOT, 'js/vendor/drishti-elements/4.0.0-dev.f5080ae/drishti-elements.js')).href;
+export const PACK = pathToFileURL(resolve(ROOT, 'js/vendor/drishti-elements/4.0.0-dev.2662259/drishti-elements.js')).href;
 export const data = await elementsData(PACK);
 /** The tables of a view over the vendored rdpSource; `welcomeMs: 1` keeps a test bridge from waiting for a host's welcome. */
 export const tables = (o) => new RdpTables(data, Object.assign({ welcomeMs: 1 }, o));

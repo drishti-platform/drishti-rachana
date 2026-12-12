@@ -1,43 +1,43 @@
 {
-  "elements": "4.0.0-dev.f5080ae",
+  "elements": "4.0.0-dev.2662259",
   "libraries": {
-    "drishti-kernel": "4.0.0-dev.f5080ae",
-    "drishti-values": "4.0.0-dev.f5080ae",
-    "drishti-visual": "4.0.0-dev.f5080ae",
-    "drishti-keys": "4.0.0-dev.f5080ae",
-    "drishti-resize": "4.0.0-dev.f5080ae",
-    "drishti-app": "4.0.0-dev.f5080ae",
-    "drishti-views-spec": "4.0.0-dev.f5080ae",
-    "drishti-views-core": "4.0.0-dev.f5080ae",
-    "drishti-views-kinds": "4.0.0-dev.f5080ae",
-    "drishti-events-core": "4.0.0-dev.f5080ae",
-    "drishti-events-link": "4.0.0-dev.f5080ae",
-    "drishti-inputs-core": "4.0.0-dev.f5080ae",
-    "drishti-inputs-dates": "4.0.0-dev.f5080ae",
-    "drishti-inputs-code": "4.0.0-dev.f5080ae",
-    "drishti-inputs-forms": "4.0.0-dev.f5080ae",
-    "drishti-inputs-filters": "4.0.0-dev.f5080ae",
-    "drishti-chart-core": "4.0.0-dev.f5080ae",
-    "drishti-chart-kinds": "4.0.0-dev.f5080ae",
-    "drishti-chart-panels": "4.0.0-dev.f5080ae",
-    "drishti-chart-vega": "4.0.0-dev.f5080ae",
-    "drishti-maps": "4.0.0-dev.f5080ae",
-    "drishti-chart-maps": "4.0.0-dev.f5080ae",
-    "drishti-tables": "4.0.0-dev.f5080ae",
-    "drishti-grid-model": "4.0.0-dev.f5080ae",
-    "drishti-grid-window": "4.0.0-dev.f5080ae",
-    "drishti-grid-view": "4.0.0-dev.f5080ae",
-    "drishti-grid-ag": "4.0.0-dev.f5080ae",
-    "drishti-grid-live": "4.0.0-dev.f5080ae",
-    "drishti-graph-core": "4.0.0-dev.f5080ae",
-    "drishti-graph-table": "4.0.0-dev.f5080ae",
-    "drishti-tree-core": "4.0.0-dev.f5080ae",
-    "drishti-tree-grid": "4.0.0-dev.f5080ae",
-    "drishti-tree-spans": "4.0.0-dev.f5080ae",
-    "drishti-tree-decomposition": "4.0.0-dev.f5080ae",
-    "drishti-data-core": "4.0.0-dev.f5080ae",
-    "drishti-data-rdp": "4.0.0-dev.f5080ae",
-    "drishti-designer": "4.0.0-dev.f5080ae"
+    "drishti-kernel": "4.0.0-dev.2662259",
+    "drishti-values": "4.0.0-dev.2662259",
+    "drishti-visual": "4.0.0-dev.2662259",
+    "drishti-keys": "4.0.0-dev.2662259",
+    "drishti-resize": "4.0.0-dev.2662259",
+    "drishti-app": "4.0.0-dev.2662259",
+    "drishti-views-spec": "4.0.0-dev.2662259",
+    "drishti-views-core": "4.0.0-dev.2662259",
+    "drishti-views-kinds": "4.0.0-dev.2662259",
+    "drishti-events-core": "4.0.0-dev.2662259",
+    "drishti-events-link": "4.0.0-dev.2662259",
+    "drishti-inputs-core": "4.0.0-dev.2662259",
+    "drishti-inputs-dates": "4.0.0-dev.2662259",
+    "drishti-inputs-code": "4.0.0-dev.2662259",
+    "drishti-inputs-forms": "4.0.0-dev.2662259",
+    "drishti-inputs-filters": "4.0.0-dev.2662259",
+    "drishti-chart-core": "4.0.0-dev.2662259",
+    "drishti-chart-kinds": "4.0.0-dev.2662259",
+    "drishti-chart-panels": "4.0.0-dev.2662259",
+    "drishti-chart-vega": "4.0.0-dev.2662259",
+    "drishti-maps": "4.0.0-dev.2662259",
+    "drishti-chart-maps": "4.0.0-dev.2662259",
+    "drishti-tables": "4.0.0-dev.2662259",
+    "drishti-grid-model": "4.0.0-dev.2662259",
+    "drishti-grid-window": "4.0.0-dev.2662259",
+    "drishti-grid-view": "4.0.0-dev.2662259",
+    "drishti-grid-ag": "4.0.0-dev.2662259",
+    "drishti-grid-live": "4.0.0-dev.2662259",
+    "drishti-graph-core": "4.0.0-dev.2662259",
+    "drishti-graph-table": "4.0.0-dev.2662259",
+    "drishti-tree-core": "4.0.0-dev.2662259",
+    "drishti-tree-grid": "4.0.0-dev.2662259",
+    "drishti-tree-spans": "4.0.0-dev.2662259",
+    "drishti-tree-decomposition": "4.0.0-dev.2662259",
+    "drishti-data-core": "4.0.0-dev.2662259",
+    "drishti-data-rdp": "4.0.0-dev.2662259",
+    "drishti-designer": "4.0.0-dev.2662259"
   },
   "requested": [
     "kernel",
@@ -93,12 +93,12 @@
       "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
     },
     "drishti-elements.css": {
-      "bytes": 255897,
-      "integrity": "sha384-w3+Bhqclg+e2LKg0rzwv3H0VdxeusuGeGZxpyO0CYA3O8cFA9lTsjm5asYvC38ur"
+      "bytes": 258415,
+      "integrity": "sha384-NYhRqRnz33j+AT1xYiD/qXuGRpKUrKVji1p4OEy5X+WcBEo1C2uYsM7SbWwIW8iX"
     },
     "drishti-elements.js": {
-      "bytes": 3883478,
-      "integrity": "sha384-nNnx1HMtPlxZ8dMM0aUiCaaGtMQIRwM//Qv8LBTXi2iE7pvlek6izF5c6pVDYtRk"
+      "bytes": 3903822,
+      "integrity": "sha384-cqf/vnk2OKKkl4YCu2uNTJXmc6MJVmXVSbdzwAezjmro+B5NCvY9v8kVIF57pHjf"
     },
     "elements/drishti-data-core/drishti_data-worker.js": {
       "bytes": 4778,
@@ -157,8 +157,8 @@
       "integrity": "sha384-faiqM61DTQ4N5NY6D9maavT52k2HUK/adCbbeN9jhzxqVEmOu9D8OH+Sea8bwWHl"
     },
     "elements/drishti-kernel/drishti_kernel.js": {
-      "bytes": 98139,
-      "integrity": "sha384-0KrCbxHJDmANC7lk3OkfTCZYOK19jM1I0BaIKxZUOhgE160gGCyofoF3QGtg3ywy"
+      "bytes": 98229,
+      "integrity": "sha384-WzLFH8LiCaNLlC36DraLtCRIUGAb50L6gyetUZjbfV6Ty9oIYsXzbZSz6wXGGa3z"
     },
     "elements/drishti-kernel/src/drishti_base.js": {
       "bytes": 4553,
@@ -173,8 +173,8 @@
       "integrity": "sha384-GVmeGs7qI5enT4qW7s7h1t2n8SnttsNavwKY5zz0kk8Ybj1fA86ed/qHv5FWClRC"
     },
     "elements/drishti-kernel/src/drishti_manifest.js": {
-      "bytes": 14712,
-      "integrity": "sha384-dOsb/c9dbZSWrSz2IIK5MCBL3jZSNlv1MbdlozjkfiFOKmiCUPoaxvYe739Z4vcL"
+      "bytes": 14802,
+      "integrity": "sha384-WI4CzMaGIriLJcZkA0s28s5kHp6xTaezmNTZRilMRDEx5kWVQX51oDYTE2R/g+OK"
     },
     "elements/drishti-kernel/src/drishti_theme-table.js": {
       "bytes": 23873,
@@ -189,12 +189,12 @@
       "integrity": "sha384-urEdTqN9RGq7NRdY2Veo919HyhNm156kVIPjYUsfTathWyNVNi9HJBV2m/1nv95q"
     },
     "elements/drishti-values/drishti_values.js": {
-      "bytes": 64708,
-      "integrity": "sha384-g/kMNYumm4AxXEY8k1ZZ1R0GxAxkFKZMsd9ZJFfbPbLlsptkjVJGdum1N9T90Z8H"
+      "bytes": 64816,
+      "integrity": "sha384-Tv9phpr7BrYQ0KJxkNA8nM+WWGOxsPfliYgKeBXvu6XBuTp3V3GVd7JF8gRp9VsO"
     },
     "elements/drishti-values/src/drishti_index.js": {
-      "bytes": 2435,
-      "integrity": "sha384-BlEIWBcIBdaGI9p05JT9RYRtOVP2ZlMpBpr1/H+38vAYF1tnR6WMnubMCNwuUr8N"
+      "bytes": 2445,
+      "integrity": "sha384-aaduutDc8kmy+t2LR54aouRhYyyCMFXwxM6G10HmXmoKaXoZF5/EA4DJxvm5xfOo"
     },
     "fixtures/fire_cases.json": {
       "bytes": 100314,
