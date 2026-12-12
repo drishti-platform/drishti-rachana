@@ -105,6 +105,8 @@ code RMK-809
 code RMK-810
 code RMK-811
 code RMK-812
+code RMK-813
+code RMK-814
 member brief-2#arg.type=boolean
 member brief-2#arg.type=date
 member brief-2#arg.type=number

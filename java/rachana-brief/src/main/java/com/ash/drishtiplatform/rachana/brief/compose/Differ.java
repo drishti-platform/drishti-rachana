@@ -84,9 +84,9 @@ final class Differ {
         if (!doc.containsKey("theme") && c.doc().get("theme") != null) {
             ops.add(Op.setKey("", "theme", c.doc().get("theme")));
         }
+        boolean sectionsOk = sections(doc);
         libraries(doc);
         controls(doc);
-        boolean sectionsOk = sections(doc);
         List<Object> pages = doc.get("pages") instanceof List<?> l ? (List<Object>) l : null;
         List<Object> wantPages = (List<Object>) c.doc().get("pages");
         if (pages == null) {

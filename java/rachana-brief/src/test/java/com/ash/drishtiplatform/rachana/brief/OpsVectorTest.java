@@ -41,7 +41,7 @@ class OpsVectorTest {
         CASES.put("edit-a-panel", BASE.replace("top 10", "top 5"));
         CASES.put("delete-a-panel", BASE.replace("- card: Average growth\n", ""));
         CASES.put("add-a-section", BASE + "## More\n- line: GDP (USD bn) by Year\n");
-        CASES.put("add-a-page", BASE + "# Second\n- card: Population, over month to date\n- filter: Region\n");
+        CASES.put("add-a-page", BASE + "# Second\n- card: Average growth\n- filter: Region\n");
         CASES.put("insert-in-the-middle", BASE.replace("- bar: GDP (USD bn) by Region, top 10", "- column: Average growth by Country\n- bar: GDP (USD bn) by Region, top 10"));
         CASES.put("a-prose-paragraph", BASE.replace("## Where", "Mind the scale.\n## Where"));
     }

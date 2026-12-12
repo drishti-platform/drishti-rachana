@@ -73,22 +73,17 @@ public final class Composer {
         for (Brief.Page p : b.brief().pages()) {
             pages.add(page(p, docModel, sections));
         }
-        if (!controls.isEmpty()) {
-            doc.put("controls", new ArrayList<Object>(controls.values()));
-        }
+        // The keys after pages are in the order the ops add them (sections, libraries, controls) and Elements' setKey appends a new top-level key at the end, so the
+        // whole text and the patched text are the same bytes.
+        doc.put("pages", pages);
         if (!sections.isEmpty()) {
             doc.put("layout", new LinkedHashMap<>(Map.of("sections", sections)));      // the sections are the Sutra's (layout.sections), a panel names one
         }
-        doc.put("pages", pages);
         if (!libraries.isEmpty()) {
-            Map<String, Object> ordered = new LinkedHashMap<>();
-            doc.forEach((k, v) -> {
-                ordered.put(k, v);
-                if (k.equals("description")) {
-                    ordered.put("libraries", new ArrayList<Object>(libraries));
-                }
-            });
-            doc = ordered;
+            doc.put("libraries", new ArrayList<Object>(libraries));
+        }
+        if (!controls.isEmpty()) {
+            doc.put("controls", new ArrayList<Object>(controls.values()));
         }
         return new Composition(doc, List.copyOf(panels), controls, used, List.copyOf(skipped), List.copyOf(findings));
     }
