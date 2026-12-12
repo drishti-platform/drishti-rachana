@@ -1453,6 +1453,14 @@
      "use": "option of scatter panels"
     },
     {
+     "key": "smooth",
+     "since": "1.0",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: the line series are curved (line, area and combo; language 1.7)"
+    },
+    {
      "key": "sort",
      "since": "1.0",
      "type": "any",
@@ -2332,11 +2340,13 @@
     "fmt",
     "highlight",
     "horizontal",
+    "labels",
     "last",
     "limit",
     "rowKey",
     "secondary",
     "selected",
+    "smooth",
     "split",
     "stack",
     "toneBy",

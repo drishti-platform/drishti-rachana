@@ -616,6 +616,10 @@ public final class RachanaSchema {
                 default -> Ordered.map("type", "boolean", "description", words);
             };
         }
+        if (k == PanelKind.CHART && (o.equals("labels") || o.equals("smooth"))) {                                                     // language 1.7, SPEC 2.15.8
+            return Ordered.map("type", "boolean", "description", o.equals("labels") ? "true: each mark shows its figure (the painter owns where; language 1.7)"
+                    : "true: the line series are curved (line, area and combo; language 1.7)");
+        }
         if (k == PanelKind.PIVOT && (o.equals("heat") || o.equals("totals"))) {
             return Ordered.map("type", "boolean", "description", o.equals("heat") ? "Colour each cell by its value" : "false hides the row and column totals");
         }

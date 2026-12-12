@@ -3863,7 +3863,7 @@
     "since" : "1.0"
   }, {
     "name" : "chart",
-    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "last", "limit", "rowKey", "secondary", "selected", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
+    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "labels", "last", "limit", "rowKey", "secondary", "selected", "smooth", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
@@ -4360,7 +4360,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "line", "thread" ],
+    "kinds" : [ "chart", "line", "thread" ],
     "name" : "labels",
     "profile" : "core",
     "since" : "1.0"
@@ -4612,6 +4612,11 @@
   }, {
     "kinds" : [ "scatter" ],
     "name" : "size",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "smooth",
     "profile" : "core",
     "since" : "1.0"
   }, {
