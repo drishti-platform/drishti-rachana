@@ -164,6 +164,12 @@ export function buildProperties(c) {
   }
 
   // ---- Format (the Inspector over the sections generated from the format schema)
+  /** What the rules editor of the Format pane offers (Elements' `formatSections` env): the panel's measures (what a rule colours), its fields (what a colour per value colours) and the measures a rule may be judged on (the panel's, the report's, the model's). */
+  function formatEnv(p) {
+    const have = wellsOf(p), pick = (wells) => [...new Set(wells.flatMap((w) => have[w] || []))];
+    const measures = pick(MEASURE_WELLS), report = isMap(at("").measures) ? Object.keys(at("").measures) : [];
+    return { measures, fields: pick(FIELD_WELLS), modelMeasures: [...new Set([...measures, ...report, ...modelMeasures()])] };
+  }
   function drawFormat() {
     const s = heading(slot.format, "Format"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
     if (!p) { note(s, "Select a panel on the page to format it."); return; }
@@ -172,7 +178,7 @@ export function buildProperties(c) {
     const fam = familyOf(v);
     if (!fam) { note(s, v ? `${v.label || v.id} has no format settings.` : "Choose a visual first: its format settings come from its type."); return; }
     const say = problemNote(s);
-    for (const sec of D.formatSections(fam, v.id)) {
+    for (const sec of D.formatSections(fam, v.id, formatEnv(p))) {
       const d = h("details", { cls: "rs-fmt", attrs: { ...(st.live[sec.id] ? { open: "" } : {}) }, data: { rs: "format-section", section: sec.id } }, [h("summary", { text: sec.title })]);
       d.addEventListener("toggle", () => { st.live[sec.id] = d.open; });
       s.append(d);

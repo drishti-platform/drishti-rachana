@@ -291,7 +291,9 @@ test("no key is invented: every key the producers write is a key of level 1.7 (r
 // ---- the Format pane over the eight schemas
 const families = formatFamilies(yaml, join(ROOT, "spec", "1", "analytic-format"));
 const sample = (f) => {
-  if (f["x-json"]) return /rules|conditional/i.test(f.title) ? "[]" : f.__type === "array" ? "[\"a\"]" : /series|Colour per/.test(f.title) ? "{\"Revenue\": \"#112233\"}" : "{}";
+  if (f["x-rules"] === "rules") return [{ type: "gradient", apply: "Revenue", min: "#112233", max: "#445566" }, { type: "icons", apply: "Revenue", icons: "traffic", thresholds: [1, 5] }, { type: "values", apply: "Region", colours: { EMEA: "#112233" } }];
+  if (f["x-rules"] === "conditional") return [{ measure: "Revenue", op: "lt", value: 1, colour: "#112233" }];
+  if (f["x-json"]) return f.__type === "array" ? "[\"a\"]" : /series|Colour per/.test(f.title) ? "{\"Revenue\": \"#112233\"}" : "{}";
   if (f.type === "boolean") return true;
   if (f.type === "object") { const k = Object.keys(f.properties)[0]; return { [k]: sample(f.properties[k]) }; }
   if (f.type === "array") return [f.items.enum[0]];
@@ -330,6 +332,37 @@ for (const [name, fam] of Object.entries(families)) {
     assert.ok(settings > 0);
   });
 }
+
+test("conditional formats (row 5): rules and conditional are drawn by Elements' rules editor, hold the list the key holds, and are written one command per change", () => {
+  const env = { measures: ["Revenue"], fields: ["Region"], modelMeasures: ["Revenue", "Margin"] };
+  for (const name of ["chart", "table", "matrix"]) {
+    const fam = families[name];
+    for (const type of fam.types) {
+      const secs = DD.formatSections(fam, type, env), sec = secs.find((x) => x.schema.properties.rules);
+      if (!sec) { assert.ok(name === "chart" && !["bar", "column"].includes(type), `${name}/${type} has the rules`); continue; }   // a chart takes them on bars and columns
+      const rules = sec.schema.properties.rules;
+      assert.equal(rules.widget, "drishti-rules");
+      assert.equal(rules.options.control, "rules");
+      assert.deepEqual(rules.options.measures, ["Revenue"]);
+      assert.deepEqual(rules.options.fields, ["Region"]);
+      assert.ok(!sec.json.includes("rules") && !sec.json.includes("conditional"), "neither is JSON text");
+      if (sec.schema.properties.conditional) assert.equal(sec.schema.properties.conditional.options.control, "conditional");
+    }
+  }
+  const sec = DD.formatSections(families.table, "table", env).find((x) => x.schema.properties.rules);
+  const list = [{ type: "rule", apply: "Revenue", op: "between", value: 1, to: 9, colour: "#b3261e", background: "#ffffff" }, { type: "icons", apply: "Revenue", icons: "arrows", thresholds: [0, 100], reverse: true }];
+  const ch = DD.formatChange(sec, "rules", list, { rules: list });
+  assert.deepEqual(ch, { key: "rules", value: list }, "the list in the editor is the value written");
+  const w = new SutraWriter(deps, DOC);
+  assert.ok(!w.change("Format rules", cmds.setFormat, { path: PANEL, key: ch.key, value: ch.value }).error);
+  assert.deepEqual(plainOf(w.text).pages[0].panels[0].format.rules, list);
+  assert.deepEqual(validAgainst(families.table, "table", plainOf(w.text).pages[0].panels[0].format), []);
+  assert.deepEqual(DD.formatValues(plainOf(w.text).pages[0].panels[0].format, sec).rules, list, "and it goes back into the editor as it is");
+  const removed = DD.formatChange(sec, "rules", [], { rules: [] });
+  assert.deepEqual(removed, { key: "rules", value: undefined });
+  assert.ok(!w.change("Format rules", cmds.setFormat, { path: PANEL, key: "rules", value: undefined }).error);
+  assert.equal(w.text, DOC, "the last rule removed takes the key away to the original bytes");
+});
 
 test("a format written inline `format: { a: 1 }` takes a new key (the one key is replaced whole); a setting of a nested object is merged into it", () => {
   const inline = DOC.replace("        span: 6\n", "        span: 6\n        format: { stacked: true }\n");

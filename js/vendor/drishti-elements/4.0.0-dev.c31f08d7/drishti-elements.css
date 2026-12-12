@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 4.0.0-dev.f26754a, packed by tools/elements/cli.py pack: drishti-kernel 4.0.0-dev.f26754a, drishti-values 4.0.0-dev.f26754a, drishti-visual 4.0.0-dev.f26754a, drishti-keys 4.0.0-dev.f26754a, drishti-resize 4.0.0-dev.f26754a, drishti-app 4.0.0-dev.f26754a, drishti-views-spec 4.0.0-dev.f26754a, drishti-views-core 4.0.0-dev.f26754a, drishti-views-kinds 4.0.0-dev.f26754a, drishti-events-core 4.0.0-dev.f26754a, drishti-events-link 4.0.0-dev.f26754a, drishti-inputs-core 4.0.0-dev.f26754a, drishti-inputs-dates 4.0.0-dev.f26754a, drishti-inputs-code 4.0.0-dev.f26754a, drishti-inputs-forms 4.0.0-dev.f26754a, drishti-inputs-filters 4.0.0-dev.f26754a, drishti-chart-core 4.0.0-dev.f26754a, drishti-chart-kinds 4.0.0-dev.f26754a, drishti-chart-panels 4.0.0-dev.f26754a, drishti-chart-vega 4.0.0-dev.f26754a, drishti-maps 4.0.0-dev.f26754a, drishti-chart-maps 4.0.0-dev.f26754a, drishti-tables 4.0.0-dev.f26754a, drishti-grid-model 4.0.0-dev.f26754a, drishti-grid-window 4.0.0-dev.f26754a, drishti-grid-view 4.0.0-dev.f26754a, drishti-grid-ag 4.0.0-dev.f26754a, drishti-grid-live 4.0.0-dev.f26754a, drishti-graph-core 4.0.0-dev.f26754a, drishti-graph-table 4.0.0-dev.f26754a, drishti-tree-core 4.0.0-dev.f26754a, drishti-tree-grid 4.0.0-dev.f26754a, drishti-tree-spans 4.0.0-dev.f26754a, drishti-tree-decomposition 4.0.0-dev.f26754a, drishti-data-core 4.0.0-dev.f26754a, drishti-data-rdp 4.0.0-dev.f26754a, drishti-designer 4.0.0-dev.f26754a, drishti-views-makers 4.0.0-dev.f26754a, drishti-views-board 4.0.0-dev.f26754a, drishti-views-dense 4.0.0-dev.f26754a, drishti-views-overlays 4.0.0-dev.f26754a, drishti-views-pages 4.0.0-dev.f26754a, drishti-views-shell 4.0.0-dev.f26754a, drishti-views-tabletools 4.0.0-dev.f26754a, drishti-views-threads 4.0.0-dev.f26754a, drishti-icons 4.0.0-dev.f26754a, drishti-chart-report 4.0.0-dev.f26754a, drishti-inputs-approval 4.0.0-dev.f26754a, drishti-tree-sequence 4.0.0-dev.f26754a, drishti-events-inspector 4.0.0-dev.f26754a, drishti-events-mock 4.0.0-dev.f26754a, drishti-tree-compare 4.0.0-dev.f26754a, drishti-events-agui 4.0.0-dev.f26754a, drishti-grid-export 4.0.0-dev.f26754a, drishti-grid-groups 4.0.0-dev.f26754a, drishti-grid-clipboard 4.0.0-dev.f26754a, drishti-grid-fill 4.0.0-dev.f26754a, drishti-grid-columnar 4.0.0-dev.f26754a, drishti-linked 4.0.0-dev.f26754a, drishti-linked-live 4.0.0-dev.f26754a.
+/* Drishti Elements 4.0.0-dev.c31f08d7, packed by tools/elements/cli.py pack: drishti-kernel 4.0.0-dev.c31f08d7, drishti-values 4.0.0-dev.c31f08d7, drishti-visual 4.0.0-dev.c31f08d7, drishti-keys 4.0.0-dev.c31f08d7, drishti-resize 4.0.0-dev.c31f08d7, drishti-app 4.0.0-dev.c31f08d7, drishti-views-spec 4.0.0-dev.c31f08d7, drishti-views-core 4.0.0-dev.c31f08d7, drishti-views-kinds 4.0.0-dev.c31f08d7, drishti-events-core 4.0.0-dev.c31f08d7, drishti-events-link 4.0.0-dev.c31f08d7, drishti-inputs-core 4.0.0-dev.c31f08d7, drishti-inputs-dates 4.0.0-dev.c31f08d7, drishti-inputs-code 4.0.0-dev.c31f08d7, drishti-inputs-forms 4.0.0-dev.c31f08d7, drishti-inputs-filters 4.0.0-dev.c31f08d7, drishti-chart-core 4.0.0-dev.c31f08d7, drishti-chart-kinds 4.0.0-dev.c31f08d7, drishti-chart-panels 4.0.0-dev.c31f08d7, drishti-chart-vega 4.0.0-dev.c31f08d7, drishti-maps 4.0.0-dev.c31f08d7, drishti-chart-maps 4.0.0-dev.c31f08d7, drishti-tables 4.0.0-dev.c31f08d7, drishti-grid-model 4.0.0-dev.c31f08d7, drishti-grid-window 4.0.0-dev.c31f08d7, drishti-grid-view 4.0.0-dev.c31f08d7, drishti-grid-ag 4.0.0-dev.c31f08d7, drishti-grid-live 4.0.0-dev.c31f08d7, drishti-graph-core 4.0.0-dev.c31f08d7, drishti-graph-table 4.0.0-dev.c31f08d7, drishti-tree-core 4.0.0-dev.c31f08d7, drishti-tree-grid 4.0.0-dev.c31f08d7, drishti-tree-spans 4.0.0-dev.c31f08d7, drishti-tree-decomposition 4.0.0-dev.c31f08d7, drishti-data-core 4.0.0-dev.c31f08d7, drishti-data-rdp 4.0.0-dev.c31f08d7, drishti-designer 4.0.0-dev.c31f08d7, drishti-views-makers 4.0.0-dev.c31f08d7, drishti-views-board 4.0.0-dev.c31f08d7, drishti-views-dense 4.0.0-dev.c31f08d7, drishti-views-overlays 4.0.0-dev.c31f08d7, drishti-views-pages 4.0.0-dev.c31f08d7, drishti-views-shell 4.0.0-dev.c31f08d7, drishti-views-tabletools 4.0.0-dev.c31f08d7, drishti-views-threads 4.0.0-dev.c31f08d7, drishti-icons 4.0.0-dev.c31f08d7, drishti-chart-report 4.0.0-dev.c31f08d7, drishti-inputs-approval 4.0.0-dev.c31f08d7, drishti-tree-sequence 4.0.0-dev.c31f08d7, drishti-events-inspector 4.0.0-dev.c31f08d7, drishti-events-mock 4.0.0-dev.c31f08d7, drishti-tree-compare 4.0.0-dev.c31f08d7, drishti-events-agui 4.0.0-dev.c31f08d7, drishti-grid-export 4.0.0-dev.c31f08d7, drishti-grid-formula 4.0.0-dev.c31f08d7, drishti-grid-groups 4.0.0-dev.c31f08d7, drishti-grid-charts 4.0.0-dev.c31f08d7, drishti-grid-clipboard 4.0.0-dev.c31f08d7, drishti-grid-detail 4.0.0-dev.c31f08d7, drishti-grid-fill 4.0.0-dev.c31f08d7, drishti-grid-headings 4.0.0-dev.c31f08d7, drishti-grid-chrome 4.0.0-dev.c31f08d7, drishti-grid-tools 4.0.0-dev.c31f08d7, drishti-designer-rules 4.0.0-dev.c31f08d7, drishti-grid-columnar 4.0.0-dev.c31f08d7, drishti-linked 4.0.0-dev.c31f08d7, drishti-linked-live 4.0.0-dev.c31f08d7.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -2218,6 +2218,7 @@ div.dc-lgq { cursor: default; }
 .dg-hlabel { overflow: hidden; text-overflow: ellipsis; }
 .dg-hwrap .dg-leaf .dg-hlabel { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--dg-heading-lines, 2); line-clamp: var(--dg-heading-lines, 2); line-height: 1.2; }
 .dg-sort { color: var(--d-accent); font-size: 0.8em; }
+.dg-sortn { color: var(--d-accent); font-size: 0.7em; font-weight: 700; margin-left: -2px; }
 .dg-hmenu { visibility: hidden; }
 .dg-hcell:hover .dg-hmenu, .dg-hmenu:focus-visible { visibility: visible; }
 .dg-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; }
@@ -2538,6 +2539,28 @@ div.dc-lgq { cursor: default; }
 .dg-chip[data-tone="good"] { border-color: var(--d-ok); }
 .dg-chip[data-tone="warn"] { border-color: var(--d-warn); }
 .dg-chip[data-tone="bad"] { border-color: var(--d-bad); }
+
+/* Right to left (E37): the grid root carries dir=rtl and the class dg-rtl; rows flow from the right, a pin at the start sticks to the right, and the physical
+   edges (the resize handle, the borders, the margins, the number alignment) mirror. */
+.dg-rtl .dg-scroll { direction: rtl; }
+.dg-rtl .dg-rows, .dg-rtl .dg-sticky-row, .dg-rtl .dg-sf-rows { left: auto; right: 0; }
+.dg-rtl .dg-hcell { border-right: 0; border-left: 1px solid var(--dg-col-line, color-mix(in srgb, var(--d-border) 60%, transparent)); }
+.dg-rtl .dg-resize { right: auto; left: 0; }
+.dg-rtl .dg-left { box-shadow: -1px 0 0 var(--d-border); }
+.dg-rtl .dg-num, .dg-rtl .dg-hcell.dg-num { text-align: left; }
+.dg-rtl .dg-editor-input.dg-num { text-align: left; }
+.dg-rtl .dg-side, .dg-rtl .dg-drawer { border-left: 0; border-right: 1px solid var(--d-border); }
+.dg-rtl .dg-build { border-right: 0; border-left: 1px solid var(--d-border); }
+.dg-rtl .dg-customize, .dg-rtl .dg-vp-badge, .dg-rtl .dg-vp-key, .dg-rtl .dg-pane-close, .dg-rtl .dg-fcount, .dg-rtl .dg-fin, .dg-rtl .dg-ftype, .dg-rtl .dg-menu-key, .dg-rtl .dg-dialog-close { margin-left: 0; margin-right: auto; }
+.dg-rtl .dg-menu-key { padding-left: 0; padding-right: 14px; }
+.dg-rtl .dg-find { right: auto; left: 18px; }
+.dg-rtl .dg-batch { left: auto; right: 12px; }
+.dg-rtl .dg-cell .dg-blank-q, .dg-rtl .dg-cell .dg-cell-btn, .dg-rtl .dg-le-btn { margin-left: 0; margin-right: 4px; }
+.dg-rtl .dg-fkey b { margin-right: 0; margin-left: 3px; }
+.dg-rtl .dg-ex-fig { float: left; }
+.dg-rtl .dg-ex-close { right: auto; left: 10px; }
+.dg-rtl .dg-editor-msg { left: auto; right: 0; }
+.dg-rtl .dg-field.dg-level { padding-left: 0; padding-right: 26px; }
 /* ---- elements/drishti-grid-live/drishti_grid-live.css (drishti-grid-live) ---- */
 /* the live mode (drishti_live-set.js): the bar, the grid beside its record panel, the tray. data-state of the chip: connecting, live,
    reconnecting, paused, ended, failed. Below 900 px the panel goes under the grid. */
@@ -3869,6 +3892,148 @@ body.dd-dragging, body.dd-dragging * { cursor: grabbing; user-select: none; }
 .dag-error { margin: 0; color: var(--d-bad); font-weight: 600; }
 .dag-status { margin: 0; color: var(--d-muted); min-height: 1.4em; }
 @media (max-width: 640px) { .dag { padding: 6px; font-size: 12.5px; } .dag-tool { margin-inline-start: 8px; } }
+/* ---- elements/drishti-grid-charts/drishti_grid-charts.css (drishti-grid-charts) ---- */
+/* The grid's charts (drishti_chart-dock.js): the grid and its chart in one dock, the chart beside (right) or under (bottom) the grid; a narrow page
+   always puts it under. Every colour is a drishti-core token. */
+.dgc-dock { display: flex; gap: 8px; align-items: stretch; width: 100%; }
+.dgc-dock[data-dock="right"] { flex-direction: row; }
+.dgc-dock[data-dock="bottom"] { flex-direction: column; }
+.dgc-dock > .dgc-grid { flex: 1 1 60%; min-width: 0; }
+.dgc-panel { flex: 1 1 40%; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-8); color: var(--d-ink); }
+.dgc-panel[hidden] { display: none; }
+.dgc-dock[data-dock="bottom"] > .dgc-panel { flex: 0 0 auto; }
+.dgc-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dgc-title { margin: 0; font-size: 14px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dgc-btn { font: inherit; font-size: 12px; padding: 3px 8px; color: var(--d-ink); background: var(--d-surface-2); border: 1px solid var(--d-border); border-radius: var(--d-radius-5); cursor: pointer; }
+.dgc-btn:hover { border-color: var(--d-accent); }
+.dgc-btn:focus-visible, .dgc-select:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dgc-settings { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--d-muted); }
+.dgc-field { display: inline-flex; align-items: center; gap: 4px; }
+.dgc-select { font: inherit; font-size: 12px; color: var(--d-ink); background: var(--d-surface-2); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); padding: 2px 4px; max-width: 160px; }
+.dgc-series { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.dgc-status { font-size: 12px; color: var(--d-muted); }
+.dgc-status[hidden], .dgc-chart[hidden] { display: none; }
+.dgc-chart { min-height: 120px; }
+@media (max-width: 640px) {
+  .dgc-dock[data-dock="right"] { flex-direction: column; }
+  .dgc-dock[data-dock="right"] > .dgc-panel { flex: 0 0 auto; }
+  .dgc-select { max-width: 110px; }
+}
+/* ---- elements/drishti-grid-headings/drishti_grid-headings.css (drishti-grid-headings) ---- */
+/* drishti-grid-headings: the heading drag's layers (ghost, drop mark, pin zones), the group well and its chips. Every colour a drishti-core token. */
+.dg-heading-dragging, .dg-heading-dragging * { cursor: grabbing !important; user-select: none; }
+.dg-hghost { padding: 3px 10px; border-radius: var(--d-radius-4); background: var(--d-accent-tint); border: 1px solid var(--d-accent); color: var(--d-accent); font: 650 12px var(--d-font-sans); white-space: nowrap; box-shadow: var(--d-shadow); }
+.dg-hghost.dg-refused { background: var(--d-surface-2); border-color: var(--d-bad); color: var(--d-bad); }
+.dg-hdrop { background: var(--d-accent); border-radius: var(--d-radius-2); }
+.dg-pinzone { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px dashed var(--d-accent); background: var(--d-accent-tint); color: var(--d-accent); font: 650 10px var(--d-font-sans); text-transform: uppercase; writing-mode: vertical-rl; opacity: 0.55; }
+.dg-pinzone.dg-over { opacity: 1; background: var(--d-accent); color: var(--d-surface); }
+.dg-groupwell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; box-sizing: border-box; padding: 3px 8px; border-bottom: 1px solid var(--d-border); background: var(--d-surface); color: var(--d-muted); font-size: 12px; }
+.dg-groupwell.dg-gw-over { background: var(--d-accent-tint); outline: 2px dashed var(--d-accent); outline-offset: -2px; }
+.dg-gw-hint { font-style: italic; }
+.dg-gw-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--d-radius-14); border: 1px solid var(--d-accent); background: var(--d-accent-tint); color: var(--d-ink); }
+.dg-gw-x { background: none; border: 0; padding: 0 2px; cursor: pointer; color: var(--d-faint); line-height: 1; font-size: 14px; }
+.dg-gw-x:hover, .dg-gw-x:focus-visible { color: var(--d-accent); }
+@media (forced-colors: active) { .dg-pinzone, .dg-gw-chip, .dg-hghost { border: 1px solid CanvasText; } .dg-hdrop { background: Highlight; } }
+/* ---- elements/drishti-grid-chrome/drishti_grid-chrome.css (drishti-grid-chrome) ---- */
+/* drishti-grid-chrome: the side bar, the status panels, the overlay, the cell tooltip and the note mark. Every colour a drishti-core token. */
+.dg-sidebar { display: flex; flex: none; border-left: 1px solid var(--d-border); background: var(--d-surface); color: var(--d-ink); min-height: 0; }
+.dg-sidebar .dg-sb-pane { width: 240px; display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: auto; box-sizing: border-box; border-right: 1px solid var(--d-border); }
+.dg-sidebar .dg-sb-pane[hidden] { display: none; }
+.dg-sb-tabs { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px; }
+.dg-sb-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 32px; padding: 6px 4px; background: none; border: 0; border-radius: var(--d-radius-4); color: var(--d-muted); cursor: pointer; font: 600 11px var(--d-font-sans); }
+.dg-sb-tab .dg-sb-label { writing-mode: vertical-rl; }
+.dg-sb-tab:hover, .dg-sb-tab:focus-visible { color: var(--d-accent); }
+.dg-sb-tab.on { background: var(--d-accent-tint); color: var(--d-accent); }
+.dg-sb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-sb-search { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); background: var(--d-surface-2); color: var(--d-ink); font: inherit; }
+.dg-sb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.dg-sb-item { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: var(--d-radius-4); }
+.dg-sb-item:hover { background: var(--d-surface-2); }
+.dg-sb-item label { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-sb-pin, .dg-sb-x { background: none; border: 0; padding: 0 4px; cursor: pointer; color: var(--d-faint); line-height: 1.4; }
+.dg-sb-pin.on, .dg-sb-pin:hover, .dg-sb-x:hover { color: var(--d-accent); }
+.dg-sb-pin:disabled { opacity: 0.35; cursor: not-allowed; }
+.dg-sb-empty { color: var(--d-faint); font-style: italic; padding: 4px; }
+.dg[data-phone] .dg-main { flex-direction: column; }
+.dg[data-phone] .dg-sidebar { flex-direction: column-reverse; border-left: 0; border-top: 1px solid var(--d-border); }
+.dg[data-phone] .dg-sb-tabs { flex-direction: row; justify-content: flex-start; }
+.dg[data-phone] .dg-sb-tab { flex-direction: row; gap: 6px; min-height: 44px; }
+.dg[data-phone] .dg-sb-tab .dg-sb-label { writing-mode: horizontal-tb; }
+.dg[data-phone] .dg-sidebar .dg-sb-pane { width: auto; max-height: 40vh; border-right: 0; }
+.dg-statuspanels { display: flex; gap: 14px; padding: 2px 8px; border-top: 1px solid var(--d-border); background: var(--d-surface-2); color: var(--d-muted); font-size: 12px; }
+.dg-spanel-right { margin-left: auto; }
+.dg-gridarea.dg-overlaid { position: relative; }
+.dg-overlay { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: color-mix(in srgb, var(--d-surface) 80%, transparent); color: var(--d-ink); }
+.dg-overlay-error { color: var(--d-bad); }
+.dg-spinner { width: 22px; height: 22px; box-sizing: border-box; border: 3px solid var(--d-border); border-top-color: var(--d-accent); border-radius: 50%; animation: dg-spin 0.9s linear infinite; }
+@keyframes dg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dg-spinner { animation: none; } }
+.dg-celltip { position: fixed; z-index: 40; max-width: 260px; padding: 4px 8px; border-radius: var(--d-radius-4); background: var(--d-ink); color: var(--d-surface); font: 12px var(--d-font-sans); white-space: pre-wrap; pointer-events: none; box-shadow: var(--d-shadow); }
+.dg-has-note { position: relative; }
+.dg-has-note::after { content: ''; position: absolute; top: 0; right: 0; border-top: 8px solid var(--d-accent); border-left: 8px solid transparent; }
+@media (forced-colors: active) { .dg-has-note::after { border-top-color: Highlight; } .dg-sb-tab.on { outline: 2px solid Highlight; } }
+
+/* the row drag: the grip, the ghost, the drop line, the drop zone and a tree row that takes the rows as children */
+.dg-rowdrag .dg-row { position: relative; }
+.dg-rowdrag .dg-row > .dg-cell:first-of-type { padding-left: 18px; }
+.dg-grip { position: absolute; left: 2px; top: 0; bottom: 0; z-index: 3; width: 14px; display: flex; align-items: center; justify-content: center; color: var(--d-faint); cursor: grab; touch-action: none; user-select: none; font-size: 10px; letter-spacing: -2px; }
+.dg-grip:hover { color: var(--d-accent); }
+.dg-rghost { padding: 3px 10px; border-radius: var(--d-radius-4); background: var(--d-accent-tint); border: 1px solid var(--d-accent); color: var(--d-accent); font: 650 12px var(--d-font-sans); white-space: nowrap; box-shadow: var(--d-shadow); }
+.dg-rghost.dg-refused { background: var(--d-surface-2); border-color: var(--d-bad); color: var(--d-bad); }
+.dg-rline { background: var(--d-accent); border-radius: var(--d-radius-2); }
+.dg-rzone-over { outline: 2px dashed var(--d-accent); outline-offset: -2px; background: var(--d-accent-tint); }
+.dg-rinto { outline: 2px solid var(--d-accent); outline-offset: -2px; background: var(--d-accent-tint); }
+/* ---- elements/drishti-grid-tools/drishti_grid-tools.css (drishti-grid-tools) ---- */
+/* drishti-grid-tools: a cell that spans rows takes the place of the cells it covers. Every colour a drishti-core token. */
+.dg-cell.dg-rspan { z-index: 2; align-items: flex-start; padding-top: 4px; background: var(--d-surface); border-bottom: 1px solid var(--d-border); box-sizing: border-box; }
+.dg-cell.dg-rspanned { visibility: hidden; }
+/* ---- elements/drishti-designer-rules/drishti_designer-rules.css (drishti-designer-rules) ---- */
+/* The rules editor of the Format pane. Every colour is a drishti-core token, so every theme draws it; a problem is words as well as a colour. Below 640 px a
+   card is one column and every control is finger-sized. */
+.dr-rules { border: 0; margin: 0; padding: 0; min-width: 0; color: var(--d-ink); }
+.dr-legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.dr-cards { display: flex; flex-direction: column; gap: 8px; }
+.dr-empty { margin: 0; color: var(--d-muted); font-size: 12px; }
+.dr-card { border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); padding: 8px; min-width: 0; }
+.dr-card:focus-within { border-color: var(--d-link); }
+.dr-card-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.dr-title { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.dr-title-words { flex: 1 1 100%; color: var(--d-muted); font-size: 12px; overflow-wrap: anywhere; order: 3; }
+.dr-chip { background: var(--d-surface-2); border: 1px solid var(--d-border); border-radius: var(--d-radius-pill); padding: 0 8px; font-size: 11px; font-weight: 400; }
+.dr-tools { display: inline-flex; gap: 4px; }
+.dr-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 8px; }
+.dr-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dr-field label { font-size: 12px; color: var(--d-muted); }
+.dr-field-tick { flex-direction: row; align-items: center; gap: 6px; grid-column: 1 / -1; }
+.dr-field-tick label { color: var(--d-ink); }
+.dr-control { box-sizing: border-box; width: 100%; min-height: 28px; background: var(--d-surface-2); border: 1px solid var(--d-border); color: var(--d-ink); border-radius: var(--d-radius-control); padding: 3px 6px; font-size: 12px; }
+.dr-colourbox { display: inline-flex; gap: 4px; align-items: center; }
+.dr-colour { width: 40px; height: 28px; padding: 0; border: 1px solid var(--d-border); border-radius: var(--d-radius-control); background: var(--d-surface-2); cursor: pointer; }
+.dr-colour-none { opacity: .45; }
+.dr-btn { background: var(--d-surface-2); border: 1px solid var(--d-border); color: var(--d-ink); border-radius: var(--d-radius-control); padding: 2px 8px; font-size: 12px; cursor: pointer; min-height: 28px; }
+.dr-btn:disabled, .dr-control:disabled, .dr-colour:disabled { opacity: .5; cursor: not-allowed; }
+.dr-btn:focus-visible, .dr-control:focus-visible, .dr-colour:focus-visible, .dr-field-tick input:focus-visible { outline: 2px solid var(--d-link); outline-offset: 1px; }
+.dr-map { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.dr-map-row, .dr-map-add { display: flex; gap: 6px; align-items: center; }
+.dr-map-name { flex: 1; overflow-wrap: anywhere; font-size: 12px; }
+.dr-map-add .dr-control { flex: 1; }
+.dr-preview { display: flex; gap: 4px; align-items: center; margin-top: 6px; min-height: 22px; }
+.dr-sample { border: 1px solid var(--d-border); border-radius: var(--d-radius-3); padding: 0 6px; font-size: 12px; min-width: 22px; text-align: center; background: var(--d-surface-2); }
+.dr-scale { display: inline-block; width: 120px; height: 14px; border-radius: var(--d-radius-3); border: 1px solid var(--d-border); }
+.dr-problem { margin: 6px 0 0; font-size: 12px; color: var(--d-bad); }
+.dr-problem::before { content: 'Check: '; font-weight: 700; }
+.dr-problem[hidden] { display: none; }
+.dr-add { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+.dr-add .dr-control { width: auto; flex: 1; }
+.dr-hint { display: block; margin-top: 6px; color: var(--d-muted); font-size: 12px; }
+@media (max-width: 640px) {
+  .dr-fields { grid-template-columns: 1fr; }
+  .dr-control, .dr-btn, .dr-colour { min-height: 44px; }
+  .dr-colour { width: 64px; }
+  .dr-card-head { flex-direction: column; align-items: stretch; }
+  .dr-tools { justify-content: flex-end; }
+  .dr-add { flex-direction: column; align-items: stretch; }
+}
 /* ---- elements/drishti-linked/drishti_linked.css (drishti-linked) ---- */
 /* The marks of a panel (drishti-linked): corner pills, the inline note of a partial list, the reason popover. Colour is never alone: every pill carries its
    glyph and its word. Tokens only, so every theme (Simple and Simple dark included) reads. */

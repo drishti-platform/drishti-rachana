@@ -261,6 +261,39 @@ try:
         step("Top N writes limit and sort on the panel", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.limit".replace(".panels[", ".panels[")) == 5 and pg.evaluate(f"{W}.parse.doc.{P0}.sort.by") == "Revenue", err)
         err = run("Format", "setFormat", {"path": P0, "key": "title", "value": "Sales"})
         step("a format key is written under format", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.format.title") == "Sales", err)
+        # Conditional formats (C3 row 5): the Format pane's rules are Elements' rules editor (a lazy part of the pack), every change one command through the writer
+        # the host here lists no visuals and no format schemas: give it the bar and the two rule properties of the chart family, as Rupaka's host does
+        pg.evaluate("""(() => { const h = window.__studio.host, g = 'Conditional formatting';
+          h.visuals = async () => ({ visuals: [{ id: 'bar', label: 'Bar', panel: { kind: 'chart', type: 'bar' }, wells: ['axis', 'values'] }] });
+          h.formatSchemas = async () => ({ types: { bar: 'chart' }, families: { chart: { types: ['bar'], order: [g], properties: {
+            conditional: { type: 'array', maxItems: 20, items: { type: 'object' }, 'x-label': 'Conditional colours (short form)', 'x-control': 'conditional', 'x-group': g },
+            rules: { type: 'array', maxItems: 30, items: { type: 'object' }, 'x-label': 'Conditional formatting', 'x-hint': 'Colour a measure by a rule, a colour scale, icons or a colour per value.', 'x-control': 'rules', 'x-group': g } } } } });
+          return window.__studio.props.load(); })().then(() => 0)""")
+        pg.evaluate(f"{W}.setSelection(['{P0}'])")
+        pg.wait_for_selector('[data-rs=format-section][data-section="Conditional formatting"]', state="attached", timeout=5000)
+        pg.evaluate("document.querySelector('[data-rs=format-section][data-section=\"Conditional formatting\"]').open = true")
+        pg.wait_for_selector('[data-rules="rules"]', timeout=5000)
+        step("the rules and the short form are the rules editor, not a code field", pg.locator('[data-rules="conditional"]').count() == 1 and pg.locator('[data-rs=format-section][data-section="Conditional formatting"] textarea').count() == 0)
+        t_rules = pg.evaluate(f"{W}.text")
+        pg.select_option('[data-rules="rules"] [data-add-rule-kind]', "gradient")
+        pg.locator('[data-rules="rules"] [data-add-rule]').click()
+        pg.wait_for_function(f"({W}.parse.doc.{P0}.format.rules || []).length === 1", timeout=5000)
+        r0 = pg.evaluate(f"{W}.parse.doc.{P0}.format.rules[0]")
+        step("Add a rule writes a colour scale on the panel's measure", r0.get("type") == "gradient" and r0.get("apply") == "revenue" and r0.get("min") and r0.get("max"), str(r0))
+        pg.select_option('[data-rules="rules"] [data-add-rule-kind]', "icons")
+        pg.locator('[data-rules="rules"] [data-add-rule]').click()
+        pg.locator('[data-rules="rules"] [data-rule="1"] [data-rule-field=t1]').fill("10")
+        pg.locator('[data-rules="rules"] [data-rule="1"] [data-rule-field=t1]').press("Enter")
+        pg.wait_for_function(f"({W}.parse.doc.{P0}.format.rules[1] || {{}}).thresholds && {W}.parse.doc.{P0}.format.rules[1].thresholds[0] === 10", timeout=5000)
+        step("an icon rule's number is written as the key holds it", pg.evaluate(f"{W}.parse.doc.{P0}.format.rules[1].thresholds") == [10, 1000000])
+        pg.locator('[data-rules="rules"] [data-rk="1.remove"]').click()
+        pg.locator('[data-rules="rules"] [data-rk="0.remove"]').click()
+        pg.wait_for_function(f"{W}.parse.doc.{P0}.format.rules === undefined", timeout=5000)
+        step("the last rule removed takes the key away", pg.evaluate(f"{W}.text") == t_rules, "the bytes are the ones before the first rule")
+        pg.locator('[data-rules="rules"] [data-add-rule]').click()
+        pg.wait_for_function(f"({W}.parse.doc.{P0}.format.rules || []).length === 1", timeout=5000)
+        pg.locator("[data-rs=undo]").click()
+        step("one Undo takes back the rule just added, to the bytes before it", pg.evaluate(f"{W}.text") == t_rules)
         err = run("Filter", "setFilters", {"path": P0, "filters": [{"field": "region", "op": "eq", "values": ["EMEA"]}]})
         step("a panel filter is written", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.filters.length") == 1, err)
         err = run("Measure", "setMeasure", {"name": "Net", "expr": "sum(Revenue)"})
