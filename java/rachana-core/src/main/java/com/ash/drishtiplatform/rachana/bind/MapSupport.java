@@ -144,7 +144,7 @@ public final class MapSupport {
         var fieldExpr = el.compile(field);
         var byExpr = el.compile(by);
         for (Entity d : docs.values()) {
-            EvalContext ctx = EvalContext.of(redact.apply(d.data()), formats);
+            EvalContext ctx = el.budgeted(EvalContext.of(redact.apply(d.data()), formats));
             try {
                 Object code = byExpr.eval(ctx);
                 Object v = fieldExpr.eval(ctx);

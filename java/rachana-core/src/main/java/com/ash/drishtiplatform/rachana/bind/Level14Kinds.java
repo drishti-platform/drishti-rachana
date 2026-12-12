@@ -69,8 +69,15 @@ final class Level14Kinds {
     private List<PanelView> inner(Panel group, BindContext c, EvalContext rc, String suffix) {
         List<PanelView> out = new ArrayList<>(group.parts().size());
         for (Panel part : group.parts()) {
-            if (binder.shown(part, rc)) {
-                out.add(binder.bind(suffix.isEmpty() ? part : renamed(part, suffix), c.withEval(rc)));
+            try {
+                if (binder.shown(part, rc)) {
+                    out.add(binder.bind(suffix.isEmpty() ? part : renamed(part, suffix), c.withEval(rc)));
+                }
+            } catch (RuntimeException e) {
+                if (!com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                    throw e;
+                }
+                out.add(binder.overBudget(part, c.withEval(rc), e));   // the part's own `when` went over its budget: that panel, not the group
             }
         }
         return out;

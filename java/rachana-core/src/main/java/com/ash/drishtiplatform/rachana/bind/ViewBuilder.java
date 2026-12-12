@@ -310,10 +310,10 @@ public final class ViewBuilder {
         AsOf at = r.asOf().businessDate() == null ? AsOf.of(dates.today(r.asOf())) : r.asOf();
         Map<String, Object> state = ScreenState.resolve(s, r.state());   // level 1.2, S1: each state at the request's value or its default
         var args = com.ash.drishtiplatform.rachana.control.ScreenArgs.resolve(s, r.args());   // level 1.4 (SPEC 2.11.1): the page's arguments
-        ControlResolver.Resolved resolved = controls.resolve(s, EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand()), r.values(),
+        ControlResolver.Resolved resolved = controls.resolve(s, el.budgeted(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand())), r.values(),
                 r.asOf(), viewer::mayOpen);
         LocalDate today = r.asOf().businessDate() != null ? r.asOf().businessDate() : dates.today(r.asOf());
-        EvalContext eval = resolved.apply(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand())).withToday(today);
+        EvalContext eval = resolved.apply(el.budgeted(EvalContext.of(seenData, formats).withState(state).withArgs(args.values()).withBrand(r.brand()))).withToday(today);
         Request.Linked given = r.linked();                               // i9d host seam 2: what the host already resolved
         Set<EntityRef> wanted = new LinkedHashSet<>();
         Set<EntityRef> denied = new LinkedHashSet<>();
@@ -389,7 +389,17 @@ public final class ViewBuilder {
         List<Supplier<PanelView>> work = new ArrayList<>();
         for (Panel p : s.panels()) {
             boolean wired = ScreenWire.wired(p);
-            if (r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval))) {
+            boolean in;
+            try {
+                in = r.values().builds(p.id()) && permitted(p, r.viewer()) && (wired ? wire.shown(screen, p) : binder.shown(p, eval));
+            } catch (RuntimeException e) {
+                if (!com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                    throw e;
+                }
+                (panels != null ? panels : slots).add(binder.overBudget(p, ctx, e));   // its `when` went over the budget: that panel, not the view (SPEC 4.12 B5)
+                continue;
+            }
+            if (in) {
                 if ("visible".equals(p.options().get("load")) && !r.values().named(p.id())) {     // contract 1.4: read when first on screen
                     (panels != null ? panels : slots).add(binder.lazy(p, ctx));
                     continue;

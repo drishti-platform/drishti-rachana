@@ -87,9 +87,24 @@ public final class ControlResolver {
         List<ControlView> views = new ArrayList<>();
         for (Control c : s.controls()) {
             EvalContext at = seen.withControls(ctl);
-            views.add(one(s, level14(s, c, seen), at, values.get(c.id()), today, cal, asOf, mayOpen, ctl));
+            try {
+                views.add(one(s, level14(s, c, seen), at, values.get(c.id()), today, cal, asOf, mayOpen, ctl));
+            } catch (RuntimeException e) {
+                if (!com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                    throw e;
+                }
+                views.add(overBudget(c, e));                      // this control's label, options or bounds went over the budget: that control, not the view
+                ctl.put(c.id(), "");
+            }
         }
         return new Resolved(ctl, views);
+    }
+
+    /** A control whose expressions went over the counted budget (SPEC 4.12 B5): its place, the error in its label, no options and no value. */
+    private static ControlView overBudget(Control c, RuntimeException e) {
+        String label = (c.label() == null ? c.id() : c.label()) + " (" + e.getMessage() + ")";
+        return new ControlView(c.id(), c.kind().id(), label, c.placement().id(), c.panel(), c.parent(), List.of(), "", null, c.required(), c.remember(),
+                null, null, null, c.range(), List.of(), false, null, null);
     }
 
     private ControlView one(Sutra s, Control c, EvalContext at, String raw, LocalDate today, BusinessCalendar cal, AsOf asOf,

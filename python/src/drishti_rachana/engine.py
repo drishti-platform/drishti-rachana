@@ -103,12 +103,23 @@ class Rachana:
         """``{"default": "...", "levels": [...]}``: the language levels the bundle reads and the default of the tools (Core's one constant)."""
         return json.loads(self._ctx.call("rachana.levels", timeout_sec=self._timeout))
 
-    def evaluate(self, expr: str, record: Any = None, **given: Any) -> dict[str, Any]:
-        """An expression over a record (``given`` may add ``row``, ``ctl``, ``today``, ``parents``, ``index``)."""
-        return self._call("evaluate", {"expr": expr, "given": {"record": record or {}, **given}})
+    def evaluate(self, expr: str, record: Any = None, budget: dict[str, int] | None = None, **given: Any) -> dict[str, Any]:
+        """An expression over a record (``given`` may add ``row``, ``ctl``, ``today``, ``parents``, ``index``).
 
-    def template(self, template: str, record: Any = None, **given: Any) -> dict[str, Any]:
-        return self._call("evaluate", {"template": template, "given": {"record": record or {}, **given}})
+        ``budget`` (SPEC 4.12) lowers the bounds of this evaluation, ``{"steps", "cells", "text", "depth"}`` (each optional, 1 to the
+        default: 1,000,000 / 1,000,000 / 1,000,000 / 64; a larger value is refused). An evaluation given a ``budget`` (``{}`` for the
+        defaults) answers ``used``: what it counted, the same four names, whether it passed or failed with ``RCH-2103``."""
+        req: dict[str, Any] = {"expr": expr, "given": {"record": record or {}, **given}}
+        if budget is not None:
+            req["budget"] = budget
+        return self._call("evaluate", req)
+
+    def template(self, template: str, record: Any = None, budget: dict[str, int] | None = None, **given: Any) -> dict[str, Any]:
+        """A template (``${...}`` parts) over a record; ``budget`` and ``used`` as :meth:`evaluate`."""
+        req: dict[str, Any] = {"template": template, "given": {"record": record or {}, **given}}
+        if budget is not None:
+            req["budget"] = budget
+        return self._call("evaluate", req)
 
     def check(self, sutra: str, file: str = "case.sutra.yaml", level: str | None = None, files: dict[str, str] | None = None) -> dict[str, Any]:
         """Compile and lint a Sutra, read at the level its ``rachana:`` key declares (SPEC 2.1), on a host of ``level`` (by default the

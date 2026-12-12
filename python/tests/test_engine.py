@@ -29,6 +29,15 @@ def test_evaluates_like_the_jvm(rachana):
     assert rachana.evaluate("5e-324 * 1")["text"] == "4.9E-324"     # Java's shortest text, not the engine's
 
 
+def test_a_budget_lowers_the_bounds_and_the_answer_says_what_was_used(rachana):
+    ok = rachana.evaluate("upper($.name)", record={"name": "abc"}, budget={})
+    assert ok["used"] == {"steps": 3, "cells": 0, "text": 3, "depth": 0}
+    over = rachana.evaluate("iferror(sum($.xs), 0)", record={"xs": [1, 2, 3]}, budget={"steps": 5})
+    assert over["error"]["code"] == "RCH-2103" and "used more than 5 steps" in over["error"]["message"]    # never the 0
+    tpl = rachana.template("n=${$.a}", record={"a": 2}, budget={})
+    assert tpl["used"]["text"] == 3 and tpl["used"]["steps"] == 2
+
+
 def test_compiles_and_lints(rachana):
     assert rachana.check(GOOD) == {"ok": True, "problems": []}
     bad = rachana.check(GOOD.replace("$.notional", "nosuch($.notional)"))

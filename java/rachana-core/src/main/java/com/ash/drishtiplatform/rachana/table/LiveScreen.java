@@ -339,7 +339,7 @@ public final class LiveScreen {
     private EvalContext context(Node root) {
         Map<String, Object> values = new LinkedHashMap<>();
         ctl.forEach((k, v) -> values.put(k, v instanceof List<?> ? Node.of(v) : v));
-        return EvalContext.of(root, rachana.formats()).withToday(today).withControls(values)
+        return rachana.compiler().budgeted(EvalContext.of(root, rachana.formats())).withToday(today).withControls(values)
                 .withState(com.ash.drishtiplatform.rachana.control.ScreenState.resolve(sutra, new com.ash.drishtiplatform.rachana.control.StateValues(state)))
                 .withArgs(com.ash.drishtiplatform.rachana.control.ScreenArgs.resolve(sutra, new com.ash.drishtiplatform.rachana.control.ArgValues(args)).values()).withBrand(brand);
     }
