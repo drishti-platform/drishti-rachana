@@ -7,6 +7,8 @@ package com.ash.drishtiplatform.rachana.parse;
 import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
 import com.ash.drishtiplatform.rachana.model.ChartKeys;
+import com.ash.drishtiplatform.rachana.model.ChartLast;
+import com.ash.drishtiplatform.rachana.model.GridPivots;
 import com.ash.drishtiplatform.rachana.model.Column;
 import com.ash.drishtiplatform.rachana.model.Keys17;
 import com.ash.drishtiplatform.rachana.model.Panel;
@@ -252,7 +254,8 @@ final class SutraBuilder {
                 }
             }
         }
-        panels.replaceAll(p -> p.kind() == PanelKind.LIVE ? live(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) : p);
+        panels.replaceAll(p -> p.kind() == PanelKind.LIVE || p.kind() == PanelKind.CHART && p.options().containsKey(ChartLast.KEY)
+                ? live(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) : p);
         interactPass(panels, m.containsKey(com.ash.drishtiplatform.rachana.model.Interact.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.Interact.KEY)
                 ? InteractReader.page(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), "at the top of the page", this::problem) : null,
                 extensions.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY) instanceof com.ash.drishtiplatform.rachana.analytic.AnalyticPages ap ? ap : null,
@@ -744,6 +747,25 @@ final class SutraBuilder {
                             options.put(opt, rows);
                         }
                     }
+                    return;
+                }
+                if (ChartLast.KEY.equals(opt) && (kind == PanelKind.LINE || kind == PanelKind.AREA) && SutraBlocks.atLeast(grammar.level(), ChartLast.SINCE)) {
+                    problem("RCH-2011", "panel '" + id + "': only the dataset chart follows a live table over a window of time; write kind: chart, type: "
+                            + kind.id() + " (a " + kind.id() + " panel is drawn from the rows the view holds)", val);                    // level 1.7, SPEC 2.15.8
+                    return;
+                }
+                if (ChartLast.KEY.equals(opt) && kind == PanelKind.CHART && SutraBlocks.atLeast(grammar.level(), ChartLast.SINCE)) {   // level 1.7, SPEC 2.15.8
+                    ChartLast.Read r = ChartLast.read(plain(val));
+                    r.problems().forEach(why -> problem(why[0], "panel '" + id + "': " + why[1], val));
+                    if (r.last() != null) {
+                        options.put(opt, r.last().toMap());
+                    }
+                    return;
+                }
+                if (Panel.PIVOT.equals(opt) && (kind == PanelKind.LIVE || kind == PanelKind.GRID) && SutraBlocks.atLeast(grammar.level(), "1.7")) {   // level 1.7, SPEC 2.15.8
+                    Object v = val.isScalar() ? val.value() : plain(val);
+                    GridPivots.problems(v, columns).forEach(why -> problem("RCH-2031", "panel '" + id + "': " + why, val));
+                    options.put(opt, v);
                     return;
                 }
                 if (PanelOptions.ROW_MODEL.equals(opt)) {                                  // level 1.5, SPEC 2.13.3: a grid's row model
@@ -1721,6 +1743,7 @@ final class SutraBuilder {
     }
 
     private Panel live(Panel p, Object entries) {
+        boolean chart = p.kind() == PanelKind.CHART;                                 // level 1.7: a chart with last follows the entry as a live panel does
         String rows = p.option("rows").map(String::trim).orElse("");
         java.util.regex.Matcher m = Pattern.compile("\\$\\.([A-Za-z_][A-Za-z0-9_]*)").matcher(rows);
         com.ash.drishtiplatform.rachana.model.DataEntry entry = null;
@@ -1732,14 +1755,20 @@ final class SutraBuilder {
             }
         }
         if (entry == null) {
-            problems.add(new SutraProblem("RCH-2029", "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '"
-                    + rows + "'", p.location()));
+            problems.add(new SutraProblem(chart ? "RCH-2023" : "RCH-2029", chart
+                    ? "option 'last' of chart '" + p.id() + "' follows a table entry of data: ($.<entry> with { table: <name> }), not '" + rows + "'"
+                    : "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '" + rows + "'", p.location()));
             return p;
+        }
+        if (chart && p.options().get("x") instanceof String x && entry.fields() != null && entry.fields().get(x) instanceof Map<?, ?> f
+                && !(String.valueOf(f.get("type")).matches("date|datetime|time|timestamp"))) {
+            problems.add(new SutraProblem("RCH-2029", "option 'x' of chart '" + p.id() + "' is a date or time field when the chart follows the last minutes of a live table; '"
+                    + x + "' is declared " + f.get("type"), p.location()));
         }
         List<String> key = p.options().get("rowKey") instanceof String k ? List.of(k)
                 : p.options().get("rowKey") instanceof List<?> kl ? kl.stream().map(String::valueOf).toList() : entry.key();
         if (key == null || key.isEmpty()) {
-            problems.add(new SutraProblem("RCH-2072", "live panel '" + p.id() + "' reads data '" + entry.name() + "', which has no key: a live table is "
+            problems.add(new SutraProblem("RCH-2072", (chart ? "chart '" : "live panel '") + p.id() + "' reads data '" + entry.name() + "', which has no key: a live table is "
                     + "followed by key (give the entry a key, or the panel a rowKey)", p.location()));
         }
         for (Column c : p.columns()) {

@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-live-pivot
+since: "1.7"
+profile: core
+verified: false
+description: "The key pivot of a live or grid panel (SPEC 2.15.8): below 1.7 it is RCH-2008; a field that is not a field of the rows, the table pivot's filters and mode, more than four levels and more than six values are RCH-2031."
+given:
+  today: "2026-01-15"
+  record: {"rows": [{"book": "A", "side": "B", "desk": "D", "ccy": "USD", "tr": "T", "q1": 1, "q2": 2, "q3": 3, "q4": 4, "q5": 5, "q6": 6, "q7": 7}]}
+cases:
+
+  - id: pivot-needs-level-1-7
+    kind: problem
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.6
+      sutra: explorer
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" } ], pivot: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'pivot' of 'grid' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 93, "offset": 164}, "end": {"line": 6, "column": 97, "offset": 168}}}]}
+
+  - id: a-field-that-is-not-a-field-of-the-rows
+    kind: problem
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [desk], values: [qty] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2031", "severity": "error", "message": "panel 'g': pivot rows name 'desk', which is not one of its fields (book, qty)", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 124, "offset": 195}, "end": {"line": 6, "column": 152, "offset": 223}}}]}
+
+  - id: filters-and-mode-belong-to-the-table
+    kind: problem
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [book], values: [qty], filters: [side], mode: tree } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2031", "severity": "error", "message": "panel 'g': 'filters' belongs to the pivot screen of a table, not to a live or grid pivot (which regroups the rows it holds); expected fields, rows, columns, values, chart, heat", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 124, "offset": 195}, "end": {"line": 6, "column": 182, "offset": 253}}}, {"code": "RCH-2031", "severity": "error", "message": "panel 'g': 'mode' belongs to the pivot screen of a table, not to a live or grid pivot (which regroups the rows it holds); expected fields, rows, columns, values, chart, heat", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 124, "offset": 195}, "end": {"line": 6, "column": 182, "offset": 253}}}, {"code": "RCH-2031", "severity": "error", "message": "panel 'g': pivot filters name 'side', which is not one of its fields (book, qty)", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 124, "offset": 195}, "end": {"line": 6, "column": 182, "offset": 253}}}, {"code": "RCH-2031", "severity": "error", "message": "panel 'g': pivot 'mode' must be one of views, compact, panes, not 'tree'", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 124, "offset": 195}, "end": {"line": 6, "column": 182, "offset": 253}}}]}
+
+  - id: more-than-four-levels
+    kind: problem
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Side, bind: "@.side" }, { label: Desk, bind: "@.desk" }, { label: Ccy, bind: "@.ccy" }, { label: Trader, bind: "@.tr" }, { label: Q, bind: "@.q1" } ], pivot: { rows: [book, side, desk, ccy, tr], values: [q1] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2031", "severity": "error", "message": "panel 'g': a pivot has at most 4 row fields and 4 column fields", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 251, "offset": 322}, "end": {"line": 6, "column": 299, "offset": 370}}}]}
+
+  - id: more-than-six-values
+    kind: problem
+    source: "SPEC 2.15.8"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Q1, bind: "@.q1" }, { label: Q2, bind: "@.q2" }, { label: Q3, bind: "@.q3" }, { label: Q4, bind: "@.q4" }, { label: Q5, bind: "@.q5" }, { label: Q6, bind: "@.q6" }, { label: Q7, bind: "@.q7" } ], pivot: { rows: [book], values: [q1, q2, q3, q4, q5, q6, q7] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2031", "severity": "error", "message": "panel 'g': a pivot shows at most 6 values, found 7", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 296, "offset": 367}, "end": {"line": 6, "column": 347, "offset": 418}}}]}

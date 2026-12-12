@@ -3421,6 +3421,118 @@
             "limit" : {
               "description" : "option of grid panels"
             },
+            "pivot" : {
+              "additionalProperties" : false,
+              "description" : "The arrangement a reader may regroup: true, or { fields, rows, columns, values, chart, heat } as the table's pivot (language 1.7). A live panel pivots the window it follows (at most 5,000 rows), never the whole table; filters, mode and totals belong to the table's pivot screen",
+              "properties" : {
+                "chart" : {
+                  "description" : "Open with a chart of the result",
+                  "enum" : [ "bar", "line", "heatmap" ],
+                  "type" : "string"
+                },
+                "columns" : {
+                  "description" : "Fields across the top, outermost first",
+                  "maxItems" : 4,
+                  "type" : "array"
+                },
+                "fields" : {
+                  "description" : "The fields a user may pivot by: row paths, or { field, bind, label, fmt } (default: the panel's columns)",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "bind" : {
+                        "description" : "Rachana-EL expression ($ is the document, @ the row) over the row (@), for a field that is not a plain path",
+                        "type" : "string"
+                      },
+                      "field" : {
+                        "description" : "The field's name (a row path, or any name with a bind)",
+                        "type" : "string"
+                      },
+                      "fmt" : {
+                        "description" : "A number or date format",
+                        "type" : "string"
+                      },
+                      "label" : {
+                        "description" : "Defaults to the field's name",
+                        "type" : "string"
+                      }
+                    },
+                    "type" : [ "string", "object" ]
+                  },
+                  "maxItems" : 40,
+                  "type" : "array"
+                },
+                "filters" : {
+                  "description" : "Fields to filter by: names, or { field, values } / { field, min, max }",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "field" : {
+                        "description" : "A field named in fields",
+                        "type" : "string"
+                      },
+                      "max" : {
+                        "description" : "Highest kept (a number or a date)"
+                      },
+                      "min" : {
+                        "description" : "Lowest kept (a number or a date)"
+                      },
+                      "values" : {
+                        "description" : "The values kept",
+                        "type" : "array"
+                      }
+                    },
+                    "type" : [ "string", "object" ]
+                  },
+                  "type" : "array"
+                },
+                "heat" : {
+                  "description" : "Shade each cell by its value",
+                  "type" : "boolean"
+                },
+                "mode" : {
+                  "description" : "How the pivot screen opens it: views (the View picker and the compact line, the default), compact or panes",
+                  "enum" : [ "views", "compact", "panes" ],
+                  "type" : "string"
+                },
+                "rows" : {
+                  "description" : "Fields down the side, outermost first",
+                  "maxItems" : 4,
+                  "type" : "array"
+                },
+                "totals" : {
+                  "description" : "false hides subtotals and grand totals",
+                  "type" : "boolean"
+                },
+                "values" : {
+                  "description" : "The numbers in the cells: { field, agg, show }",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "agg" : {
+                        "description" : "How a cell combines its rows (default sum)",
+                        "enum" : [ "sum", "count", "avg", "min", "max", "distinct" ],
+                        "type" : "string"
+                      },
+                      "field" : {
+                        "description" : "A field named in fields",
+                        "type" : "string"
+                      },
+                      "show" : {
+                        "description" : "As the value itself, or as a share of its row, column or the total",
+                        "enum" : [ "value", "pctRow", "pctColumn", "pctTotal" ],
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "field" ],
+                    "type" : "object"
+                  },
+                  "maxItems" : 6,
+                  "type" : "array"
+                }
+              },
+              "type" : [ "boolean", "object" ]
+            },
             "row-model" : {
               "description" : "How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live:",
               "enum" : [ "columnar", "client", "auto" ],
@@ -3478,7 +3590,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "bars", "children", "dataset", "empty", "group", "limit", "row-model", "rowKey", "rows", "search", "sort", "source", "waits", "when", "where" ]
+          "x-rachana-options" : [ "bars", "children", "dataset", "empty", "group", "limit", "pivot", "row-model", "rowKey", "rows", "search", "sort", "source", "waits", "when", "where" ]
         }
       }, {
         "if" : {
@@ -3687,6 +3799,29 @@
             "horizontal" : {
               "description" : "option of chart panels"
             },
+            "last" : {
+              "additionalProperties" : false,
+              "description" : "The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field)",
+              "properties" : {
+                "choices" : {
+                  "description" : "The windows a reader may choose, shortest first (30s, 1m, 5m)",
+                  "items" : {
+                    "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+                    "type" : "string"
+                  },
+                  "maxItems" : 6,
+                  "minItems" : 1,
+                  "type" : "array"
+                },
+                "default" : {
+                  "description" : "The window shown first: one of the choices (the first when left out)",
+                  "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+                  "type" : "string"
+                }
+              },
+              "required" : [ "choices" ],
+              "type" : "object"
+            },
             "limit" : {
               "description" : "option of chart panels"
             },
@@ -3786,7 +3921,7 @@
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "bins", "by", "children", "dataset", "fmt", "highlight", "horizontal", "limit", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "toneBy", "top", "type", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "bins", "by", "children", "dataset", "fmt", "highlight", "horizontal", "last", "limit", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "toneBy", "top", "type", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -3856,6 +3991,118 @@
             "group" : {
               "description" : "option of live panels"
             },
+            "pivot" : {
+              "additionalProperties" : false,
+              "description" : "The arrangement a reader may regroup: true, or { fields, rows, columns, values, chart, heat } as the table's pivot (language 1.7). A live panel pivots the window it follows (at most 5,000 rows), never the whole table; filters, mode and totals belong to the table's pivot screen",
+              "properties" : {
+                "chart" : {
+                  "description" : "Open with a chart of the result",
+                  "enum" : [ "bar", "line", "heatmap" ],
+                  "type" : "string"
+                },
+                "columns" : {
+                  "description" : "Fields across the top, outermost first",
+                  "maxItems" : 4,
+                  "type" : "array"
+                },
+                "fields" : {
+                  "description" : "The fields a user may pivot by: row paths, or { field, bind, label, fmt } (default: the panel's columns)",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "bind" : {
+                        "description" : "Rachana-EL expression ($ is the document, @ the row) over the row (@), for a field that is not a plain path",
+                        "type" : "string"
+                      },
+                      "field" : {
+                        "description" : "The field's name (a row path, or any name with a bind)",
+                        "type" : "string"
+                      },
+                      "fmt" : {
+                        "description" : "A number or date format",
+                        "type" : "string"
+                      },
+                      "label" : {
+                        "description" : "Defaults to the field's name",
+                        "type" : "string"
+                      }
+                    },
+                    "type" : [ "string", "object" ]
+                  },
+                  "maxItems" : 40,
+                  "type" : "array"
+                },
+                "filters" : {
+                  "description" : "Fields to filter by: names, or { field, values } / { field, min, max }",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "field" : {
+                        "description" : "A field named in fields",
+                        "type" : "string"
+                      },
+                      "max" : {
+                        "description" : "Highest kept (a number or a date)"
+                      },
+                      "min" : {
+                        "description" : "Lowest kept (a number or a date)"
+                      },
+                      "values" : {
+                        "description" : "The values kept",
+                        "type" : "array"
+                      }
+                    },
+                    "type" : [ "string", "object" ]
+                  },
+                  "type" : "array"
+                },
+                "heat" : {
+                  "description" : "Shade each cell by its value",
+                  "type" : "boolean"
+                },
+                "mode" : {
+                  "description" : "How the pivot screen opens it: views (the View picker and the compact line, the default), compact or panes",
+                  "enum" : [ "views", "compact", "panes" ],
+                  "type" : "string"
+                },
+                "rows" : {
+                  "description" : "Fields down the side, outermost first",
+                  "maxItems" : 4,
+                  "type" : "array"
+                },
+                "totals" : {
+                  "description" : "false hides subtotals and grand totals",
+                  "type" : "boolean"
+                },
+                "values" : {
+                  "description" : "The numbers in the cells: { field, agg, show }",
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "agg" : {
+                        "description" : "How a cell combines its rows (default sum)",
+                        "enum" : [ "sum", "count", "avg", "min", "max", "distinct" ],
+                        "type" : "string"
+                      },
+                      "field" : {
+                        "description" : "A field named in fields",
+                        "type" : "string"
+                      },
+                      "show" : {
+                        "description" : "As the value itself, or as a share of its row, column or the total",
+                        "enum" : [ "value", "pctRow", "pctColumn", "pctTotal" ],
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "field" ],
+                    "type" : "object"
+                  },
+                  "maxItems" : 6,
+                  "type" : "array"
+                }
+              },
+              "type" : [ "boolean", "object" ]
+            },
             "rowKey" : {
               "description" : "option of live panels"
             },
@@ -3912,7 +4159,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "bars", "children", "dataset", "edit", "empty", "group", "rowKey", "rows", "search", "sort", "source", "top", "waits", "when", "where", "window" ]
+          "x-rachana-options" : [ "bars", "children", "dataset", "edit", "empty", "group", "pivot", "rowKey", "rows", "search", "sort", "source", "top", "waits", "when", "where", "window" ]
         }
       }, {
         "if" : {
@@ -6207,6 +6454,29 @@
           "description" : "A field name of the rows",
           "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
           "type" : "string"
+        },
+        "last" : {
+          "additionalProperties" : false,
+          "description" : "The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field)",
+          "properties" : {
+            "choices" : {
+              "description" : "The windows a reader may choose, shortest first (30s, 1m, 5m)",
+              "items" : {
+                "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+                "type" : "string"
+              },
+              "maxItems" : 6,
+              "minItems" : 1,
+              "type" : "array"
+            },
+            "default" : {
+              "description" : "The window shown first: one of the choices (the first when left out)",
+              "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+              "type" : "string"
+            }
+          },
+          "required" : [ "choices" ],
+          "type" : "object"
         },
         "layers" : {
           "description" : "option of line panels"

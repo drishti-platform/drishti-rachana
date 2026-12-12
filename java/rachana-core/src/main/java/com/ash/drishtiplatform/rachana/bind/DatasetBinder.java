@@ -152,7 +152,7 @@ final class DatasetBinder {
             String label = labels.get(k) != null && !labels.get(k).equals(names.get(k)) ? labels.get(k) : null;
             fields.add(new ViewModel.DataField(names.get(k), type(values, k), label, fmts.get(k)));
         }
-        if (p.kind() == PanelKind.LIVE) {                               // language 1.2: the rows read only type the fields; the painter follows the table
+        if (p.kind() == PanelKind.LIVE || p.options().containsKey(com.ash.drishtiplatform.rachana.model.ChartLast.KEY)) {   // language 1.2: the rows read only type the fields; the painter follows the table (1.7: a chart with last follows it too)
             return new ViewModel.Dataset(liveKey(p, names), fields, null, null, 0, null, null, null, null, live(p, c));
         }
         return ViewModel.Dataset.of(key(p, names), fields, values, rows.size() - count);
@@ -180,7 +180,8 @@ final class DatasetBinder {
             filter.put("op", "&&");
             filter.put("args", trees);
         }
-        int window = p.options().get("window") instanceof Number n ? n.intValue() : PanelOptions.WINDOW;
+        int window = p.kind() == PanelKind.CHART ? Math.min(entry.get("tail") instanceof Number t ? t.intValue() : PanelOptions.MAX_WINDOW, PanelOptions.MAX_WINDOW)   // 1.7: a chart's window is the entry's tail
+                : p.options().get("window") instanceof Number n ? n.intValue() : PanelOptions.WINDOW;
         Object edit = p.options().get("edit");
         return new ViewModel.LiveRef(String.valueOf(entry.get("table")), window, Boolean.TRUE.equals(p.options().get("top")), filter,
                 edit == null || "none".equals(edit) ? null : String.valueOf(edit), entry.get("everyMs") instanceof Number n ? n.longValue() : null,
@@ -329,8 +330,19 @@ final class DatasetBinder {
             sort.add(new PanelData.SortKey(parts[0], parts.length > 1 && "desc".equals(parts[1])));
         }
         boolean search = !(p.options().get("search") instanceof Boolean b) || b;
-        return new PanelData.Grid(name, columns, words(p.options().get("group")), sort, null, search,
+        return new PanelData.Grid(name, columns, words(p.options().get("group")), sort, gridPivot(p), search,
                 p.options().get("empty") instanceof String e ? e : null, p.options().get(PanelOptions.ROW_MODEL) instanceof String r ? r : null);   // contract 1.6
+    }
+
+    /** Language 1.7, SPEC 2.15.8: the {@code pivot} of a live or grid panel as the grid carries it; none when the panel writes none (or {@code pivot: false}). */
+    private static PanelData.GridPivot gridPivot(Panel p) {
+        return p.pivot().map(spec -> {
+            List<PanelData.Measure> values = new ArrayList<>();
+            for (com.ash.drishtiplatform.rachana.model.PivotSpec.Value v : spec.values()) {
+                values.add(new PanelData.Measure(v.field(), v.agg(), null, null));
+            }
+            return new PanelData.GridPivot(spec.rows(), spec.columns(), values, spec.explicit() ? spec.names() : null, spec.chart(), spec.heat());
+        }).orElse(null);
     }
 
     private static PanelData.Tree tree(Panel p, String name, ViewModel.Dataset ds) {
@@ -368,7 +380,9 @@ final class DatasetBinder {
         return new PanelData.DataChart(name, o.get("type") instanceof String t ? t : "bar", (String) o.get("x"), y, (String) o.get("by"),
                 o.get("stack") instanceof String s ? s : null, Boolean.TRUE.equals(o.get("horizontal")), (String) o.get("xLabel"),
                 (String) o.get("yLabel"), o.get("bins") instanceof Number b ? b.intValue() : 0, o.get("top") instanceof Number t ? t.intValue() : 0,
-                secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"));   // contract 1.7
+                secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
+                com.ash.drishtiplatform.rachana.model.ChartLast.of(o.get("last")) instanceof com.ash.drishtiplatform.rachana.model.ChartLast l
+                        ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null);
     }
 
     /** A word or a list of words, as a list. */

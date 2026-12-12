@@ -498,6 +498,7 @@
     "fmt",
     "highlight",
     "horizontal",
+    "last",
     "limit",
     "rowKey",
     "secondary",
@@ -561,6 +562,7 @@
     "empty",
     "group",
     "limit",
+    "pivot",
     "row-model",
     "rowKey",
     "search",
@@ -695,6 +697,7 @@
     "edit",
     "empty",
     "group",
+    "pivot",
     "rowKey",
     "search",
     "sort",
@@ -1942,6 +1945,14 @@
      "allowed": "pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$",
      "default": "",
      "use": "A field name of the rows"
+    },
+    {
+     "key": "last",
+     "since": "1.0",
+     "type": "object",
+     "allowed": "",
+     "default": "1m } (language 1.7",
+     "use": "The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field)"
     },
     {
      "key": "layers",
