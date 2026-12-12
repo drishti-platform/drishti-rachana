@@ -350,6 +350,9 @@ test("conditional formats (row 5): rules and conditional are drawn by Elements' 
     }
   }
   const sec = DD.formatSections(families.table, "table", env).find((x) => x.schema.properties.rules);
+  const noShort = (f) => DD.formatSections(families.table, "table", { ...env, format: f }).flatMap((x) => Object.keys(x.schema.properties)).includes("conditional");
+  assert.equal(noShort({}), false, "the short form is not offered for a panel that has none");
+  assert.equal(noShort({ conditional: [{ measure: "Revenue", op: "lt", value: 0, colour: "#b3261e" }] }), true, "and is for a panel that has it");
   const list = [{ type: "rule", apply: "Revenue", op: "between", value: 1, to: 9, colour: "#b3261e", background: "#ffffff" }, { type: "icons", apply: "Revenue", icons: "arrows", thresholds: [0, 100], reverse: true }];
   const ch = DD.formatChange(sec, "rules", list, { rules: list });
   assert.deepEqual(ch, { key: "rules", value: list }, "the list in the editor is the value written");
