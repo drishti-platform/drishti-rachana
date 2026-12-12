@@ -35,7 +35,7 @@
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <junit.version>5.11.4</junit.version>
     <!-- The pinned Drishti Elements release whose data files (formats, world regions) Core bundles: js/vendor/drishti-elements/<this>/ -->
-    <drishti.elements.version>3.9.0-dev.ba9a5f4</drishti.elements.version>
+    <drishti.elements.version>3.9.0-dev.3197af9</drishti.elements.version>
     <!-- The Drishti Tools release rachana-server uses (owner decision O6, G3 gate: the server only; Core and the other modules stay free of it). -->
     <drishti.tools.version>1.2.0</drishti.tools.version>
     <!-- SPLIT EXEMPTIONS (SPLIT_EXEMPTIONS.md): versions of the libraries the moved code still uses; each leaves at its step. -->

@@ -354,7 +354,7 @@
         "drishti-grid-ag": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-grid-view"]},
         "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
         "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "provides": {"grid.rowModel": ["client", "server"]}},
-        "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"]},
+        "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band"]},
         "drishti-tables": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"]},
         "drishti-grid-columnar": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["columnar"]}},
         "drishti-grid-server": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["server-blocks"]}},
@@ -366,6 +366,7 @@
         "drishti-tree-sequence": {"entry": "drishti-tree-sequence/src/drishti_sequence.js", "requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-tree-core", "drishti-tree-spans"], "css": ["elements/drishti-tree-sequence/drishti_tree-sequence.css"], "provides": {"tree.part": ["sequence"]}},
         "drishti-tree-spans": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-tree-core"], "css": ["elements/drishti-tree-spans/drishti_tree-spans.css"]},
         "drishti-designer": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-inputs-core", "drishti-inputs-forms", "drishti-inputs-code", "drishti-tree-core"], "css": ["elements/drishti-designer/drishti_designer.css"]},
+        "drishti-grid-groups": {"requires": ["drishti-kernel"], "provides": {"grid.band": ["groups"]}},
         "drishti-linked": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"], "css": ["elements/drishti-linked/drishti_linked.css"]},
         "drishti-data": {"requires": ["drishti-core", "drishti-data-core", "drishti-data-rdp", "drishti-kernel", "drishti-values"], "legacy": ["drishti-data-core", "drishti-data-rdp"]},
         "drishti-data-core": {"requires": ["drishti-kernel", "drishti-values"]},
@@ -1940,6 +1941,17 @@
   /* ---- src/drishti_formats-table.js ---- */
   __m["src/drishti_formats-table.js"] = (function () {
     const SERVER_FORMATS = Object.freeze({
+      "amount": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 1.0,
+        "suffix": null,
+        "pattern": null,
+        "maxDecimals": 2,
+        "since": "1.7"
+      },
       "amount0": {
         "type": "number",
         "decimals": 0,
@@ -2005,6 +2017,18 @@
         "suffix": null,
         "pattern": "dd MMM yyyy"
       },
+      "pct": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 100.0,
+        "suffix": "%",
+        "pattern": null,
+        "maxDecimals": 2,
+        "scaleUpTo": 1.0,
+        "since": "1.7"
+      },
       "pct0": {
         "type": "number",
         "decimals": 0,
@@ -2051,6 +2075,17 @@
         "suffix": null,
         "pattern": null,
         "since": "1.2"
+      },
+      "share": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 100.0,
+        "suffix": "%",
+        "pattern": null,
+        "maxDecimals": 2,
+        "since": "1.7"
       },
       "signed0": {
         "type": "number",
@@ -2155,7 +2190,7 @@
       const n = typeof v === 'number' ? v : Number(v);
       if (typeof v !== 'number' && (typeof v !== 'string' || isNaN(n))) { return String(v); }
       if (!isFinite(n)) { return o.empty !== undefined ? o.empty : EMPTY; }
-      const d = n * (o.scale === undefined ? 1 : o.scale);
+      const d = n * (o.scale === undefined || (o.scaleUpTo && Math.abs(n) > o.scaleUpTo) ? 1 : o.scale);
       const decimals = o.maxDecimals !== undefined ? Math.max(o.maxDecimals, o.decimals || 0) : (o.decimals || 0);
       let digits = roundHalfUp(d, decimals);
       if (o.maxDecimals !== undefined) { digits = trimZeros(digits, o.decimals || 0); }
@@ -2213,7 +2248,8 @@
       Object.keys(table || {}).forEach((k) => {
         const f = table[k] || {};
         named[k] = { type: f.type || 'number', decimals: f.decimals | 0, grouping: f.grouping !== false, sign: f.sign || 'auto',
-          scale: f.scale === undefined ? 1 : Number(f.scale), suffix: f.suffix === undefined ? null : f.suffix, pattern: f.pattern === undefined ? null : f.pattern };
+          scale: f.scale === undefined ? 1 : Number(f.scale), suffix: f.suffix === undefined ? null : f.suffix, pattern: f.pattern === undefined ? null : f.pattern,
+          maxDecimals: f.maxDecimals === undefined ? undefined : f.maxDecimals | 0, scaleUpTo: f.scaleUpTo === undefined ? undefined : Number(f.scaleUpTo) };
       });
     }
     function hasFormat(name) { return Object.prototype.hasOwnProperty.call(named, name); }
@@ -2230,7 +2266,7 @@
         return isNaN(n) ? '' : formatCompact(n, { decimals: spec.decimals, sign: spec.sign, empty: '' });
       }
       if (isNaN(n)) { return String(v); }
-      return formatNumber(n, { decimals: spec.decimals, grouping: spec.grouping, sign: spec.sign, scale: spec.scale, suffix: spec.suffix || '', empty: '' });
+      return formatNumber(n, { decimals: spec.decimals, grouping: spec.grouping, sign: spec.sign, scale: spec.scale, scaleUpTo: spec.scaleUpTo, maxDecimals: spec.maxDecimals, suffix: spec.suffix || '', empty: '' });
     }
     function formatNamed(name, v) {
       const s = name ? named[name] : null;

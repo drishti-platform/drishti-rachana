@@ -84,7 +84,7 @@ final class Level14Kinds {
             o.put("dataset", d + suffix);
         }
         return new Panel(p.id() + suffix, p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), p.parts(),
-                p.wiring());
+                p.wiring(), p.srcLine());
     }
 
     private static int count(List<PanelData.GroupItem> items) {

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 3.9.0-dev.ba9a5f4, packed by tools/elements/cli.py pack: drishti-core 3.9.0-dev.ba9a5f4, drishti-views 3.9.0-dev.ba9a5f4, drishti-events 3.9.0-dev.ba9a5f4, drishti-inputs 3.9.0-dev.ba9a5f4, drishti-chart 3.9.0-dev.ba9a5f4, drishti-grid 3.9.0-dev.ba9a5f4, drishti-graph 3.9.0-dev.ba9a5f4, drishti-tree 3.9.0-dev.ba9a5f4, drishti-data 3.9.0-dev.ba9a5f4, drishti-designer 3.9.0-dev.ba9a5f4.
+/* Drishti Elements 3.9.0-dev.3197af9, packed by tools/elements/cli.py pack: drishti-core 3.9.0-dev.3197af9, drishti-views 3.9.0-dev.3197af9, drishti-events 3.9.0-dev.3197af9, drishti-inputs 3.9.0-dev.3197af9, drishti-chart 3.9.0-dev.3197af9, drishti-grid 3.9.0-dev.3197af9, drishti-graph 3.9.0-dev.3197af9, drishti-tree 3.9.0-dev.3197af9, drishti-data 3.9.0-dev.3197af9, drishti-designer 3.9.0-dev.3197af9.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -1070,6 +1070,9 @@ a.drishti-toast:focus-visible, .drishti-toast button:focus-visible { outline: 2p
 /* chips, cells, tones: a tone is a colour from the theme and never the only sign */
 .dv-chip { display: inline-block; padding: 0 var(--d-sp-6); border: 1px solid currentColor; border-radius: var(--d-radius-pill); font-size: var(--d-fs-11); line-height: 1.5; }
 .dv-cell { font-variant-numeric: tabular-nums; }
+.dv-cell-bar { background: linear-gradient(to right, var(--d-accent-tint) calc(var(--dv-bar, 0) * 100%), transparent 0); }
+.dv-cell-heat { background: color-mix(in srgb, var(--d-accent) calc(var(--dv-level, 0) * 45%), transparent); }
+.dv-metric-spark { display: block; margin-top: var(--d-sp-4); color: var(--d-muted); }
 .dv-emph { font-weight: 700; }
 .dv-t-pos { color: var(--d-pos); } .dv-t-neg { color: var(--d-neg); } .dv-t-link { color: var(--d-link); } .dv-t-accent { color: var(--d-accent); }
 .dv-t-ok { color: var(--d-ok); } .dv-t-warn { color: var(--d-warn); } .dv-t-bad { color: var(--d-bad); } .dv-t-muted { color: var(--d-muted); }
@@ -2640,6 +2643,15 @@ div.dc-lgq { cursor: default; }
 .dg-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--d-accent); }
 .dg-canvas { position: relative; min-width: 100%; }
 .dg-head { position: sticky; top: 0; z-index: 4; background: var(--d-surface-2); }
+.dg-sticky { position: sticky; z-index: 3; height: 0; overflow: visible; }
+.dg-sticky-row { position: absolute; left: 0; cursor: pointer; border-bottom: 1px solid var(--d-border); background: var(--d-surface-2); font-weight: 600; }
+.dg-sticky-row .dg-cell { background: var(--d-surface-2); }
+.dg-foot { position: sticky; bottom: 0; z-index: 4; background: var(--d-surface-2); border-top: 1px solid var(--d-border); }
+.dg-foot:empty { border-top: 0; }
+.dg-k-footer .dg-cell { border-top: 1px solid var(--d-border); }
+.dg-wide-row .dg-wide { box-shadow: none; overflow: hidden; text-overflow: ellipsis; }
+.dg-grand .dg-cell { font-weight: 700; border-top: 1px solid var(--d-border); }
+.dg-pinned-bottom .dg-cell { background: var(--d-surface-2); font-weight: 600; }
 .dg-hrow, .dg-row { display: flex; }
 .dg-gap { flex: none; }
 .dg-hcell { flex: none; position: relative; display: flex; align-items: center; gap: 4px; padding: 0 8px; overflow: hidden; white-space: nowrap; background: var(--d-surface-2);
@@ -2671,7 +2683,7 @@ div.dc-lgq { cursor: default; }
 .dg-cell.dg-wrap { align-items: flex-start; white-space: normal; padding-top: 4px; padding-bottom: 4px; }   /* a wrapping column: its words break, the row grows (measureWrapped) */
 .dg-cell.dg-wrap .dg-text { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .dg-row:hover .dg-cell { box-shadow: inset 0 0 0 9999px var(--d-highlight); }
-.dg-k-group .dg-cell, .dg-parent .dg-cell, .dg-k-total .dg-cell { background-color: color-mix(in srgb, var(--d-surface-2) 70%, var(--d-bg-2)); font-weight: 600; }
+.dg-k-group .dg-cell, .dg-parent .dg-cell, .dg-k-total .dg-cell, .dg-k-footer .dg-cell { background-color: color-mix(in srgb, var(--d-surface-2) 70%, var(--d-bg-2)); font-weight: 600; }
 .dg-k-header .dg-cell { color: var(--d-muted); font-weight: 600; }
 .dg-k-grand .dg-cell { background-color: var(--d-bg-2); font-weight: 700; border-top: 1px solid var(--d-faint); }
 .dg-cell.dg-total { font-weight: 600; }

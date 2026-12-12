@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: sutra/design-src-line
+since: "1.2"
+profile: core
+verified: true
+description: "A design build (the canvas of Rachana Studio): every panel of the ViewModel also says srcLine, the 1-based line, in the Sutra's text, of the item that made it (the use: item for a fragment's panel). Off by default: every other case of the suite, run without the option, has no such key (their bytes are unchanged)."
+cases:
+
+  - id: a-design-build-says-the-line-of-the-item-of-each-panel
+    kind: sutra
+    source: "ViewModel contract (srcLine, design time, preview)"
+    files:
+      desk-list.v1.fragment.yaml: |
+        rachana: 1.2
+        fragment: desk-list
+        version: 1
+        doc:
+          summary: Amounts by desk, one row each.
+        params:
+          rows:
+            type: table
+            required: true
+            doc: One row per desk
+            columns:
+              desk: { type: text, doc: The desk }
+              amount: { type: number, doc: The amount }
+        panels:
+          - id: list
+            kind: table
+            rows: arg.rows
+            columns: [ { label: Desk, bind: desk }, { label: Amount, bind: "@.amount", fmt: amount0 } ]
+          - id: note
+            kind: markdown
+            text: One more panel of the fragment
+    sutra: |
+      rachana: 1.2
+      sutra: design-demo
+      version: 1
+      title: { id: "'Demo'" }
+      data:
+        positions: { rows: [ { BOOK_DESK: FX, MTM_USD: 1200 } ] }
+      panels:
+        - id: first
+          kind: markdown
+          text: Written panel
+        - use: desk-list@1
+          with: { rows: { from: $.positions, columns: { desk: BOOK_DESK, amount: MTM_USD } } }
+        - id: last
+          kind: markdown
+          text: Written panel too
+    given:
+      design: true
+    expect:
+      at:
+        /panels/0/id: first
+        /panels/0/srcLine: 8
+        /panels/1/id: list
+        /panels/1/srcLine: 11
+        /panels/2/id: note
+        /panels/2/srcLine: 11
+        /panels/3/id: last
+        /panels/3/srcLine: 13

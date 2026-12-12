@@ -132,6 +132,7 @@ public final class LiveScreen {
     private final Map<String, String> maskReasons = new LinkedHashMap<>();
     private final Map<String, List<ViewModel.Notice>> notices = new LinkedHashMap<>();
     private ViewBuilder.Request.Reading reading;
+    private boolean design;
     private String painter;
     private java.util.Set<String> permissions;
 
@@ -188,6 +189,12 @@ public final class LiveScreen {
     public LiveScreen reasons(Map<String, String> words) {
         reasons.clear();
         reasons.putAll(words);
+        return this;
+    }
+
+    /** A design build (the canvas of Rachana Studio): every panel of the view also carries {@code srcLine}, the line of the item that made it. Off by default. */
+    public LiveScreen design(boolean on) {
+        design = on;
         return this;
     }
 
@@ -254,8 +261,9 @@ public final class LiveScreen {
     }
 
     private ViewModel built() {
-        var views = rachana.views(BindHooks.core().withImages(images), pivots, TableProvider.NONE,
+        var base = rachana.views(BindHooks.core().withImages(images), pivots, TableProvider.NONE,
                 BusinessDays.of(today, BusinessCalendar.of("WEEKENDS")), Duration.ofSeconds(2));
+        var views = design ? base.withDesign() : base;
         Map<String, String> texts = new LinkedHashMap<>();
         ctl.forEach((k, v) -> texts.put(k, v instanceof List<?> l ? String.join(",", l.stream().map(String::valueOf).toList()) : v == null ? "" : String.valueOf(v)));
         var doc = new Entity(EntityRef.of("record", "case"), record(true));

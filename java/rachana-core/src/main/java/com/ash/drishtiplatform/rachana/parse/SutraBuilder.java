@@ -501,7 +501,24 @@ final class SutraBuilder {
         return out;
     }
 
+    /** The line of the {@code use:} item whose panels are being built (0: the panel is written in the root document). */
+    private int inUse;
+
     private Panel panel(PNode n, boolean nested) {
+        Integer used = calls == null ? null : calls.useLine(n);
+        if (used == null) {
+            return panelAt(n, nested);
+        }
+        int outer = inUse;
+        inUse = used;
+        try {
+            return panelAt(n, nested);
+        } finally {
+            inUse = outer;
+        }
+    }
+
+    private Panel panelAt(PNode n, boolean nested) {
         if (!n.isMap()) {
             problem("RCH-2012", "a panel must be a mapping", n);
             return null;
@@ -806,7 +823,7 @@ final class SutraBuilder {
             options.put("code", text(m.get("code"), null));
         }
         return new Panel(id, kind, text(m.get("title"), null), key, kind == PanelKind.ALERT ? null : text(m.get("code"), null), area, bool(m.get("infer")),
-                columns, body, options, loc(n), parts, wiring);
+                columns, body, options, loc(n), parts, wiring, srcLineOf(n));
     }
 
     /**
@@ -1118,7 +1135,7 @@ final class SutraBuilder {
             o.put(com.ash.drishtiplatform.rachana.model.Effects.HOST_ON, Ordered.copy(on));
         }
         return new Panel(base.id(), base.kind(), base.title(), base.key(), base.code(), base.area(), base.infer(), base.columns(), base.body(), o, base.location(),
-                base.parts(), base.wiring());
+                base.parts(), base.wiring(), base.srcLine());
     }
 
     /** A host kind's option as written, checked against its type ({@code RCH-2029}); null when it has a problem (reported). */
@@ -1495,7 +1512,7 @@ final class SutraBuilder {
         }
         List<Panel> parts = p.kind() == PanelKind.GROUP ? p.parts().stream().map(c -> interacted(c, page, single)).toList() : p.parts();
         changed |= !parts.equals(p.parts());
-        return changed ? new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), parts, p.wiring()) : p;
+        return changed ? new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), parts, p.wiring(), p.srcLine()) : p;
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */
@@ -1787,7 +1804,7 @@ final class SutraBuilder {
     private static Panel withOption(Panel p, String key, Object value) {
         Map<String, Object> o = new LinkedHashMap<>(p.options());
         o.put(key, value);
-        return new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), p.parts(), p.wiring());
+        return new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), p.parts(), p.wiring(), p.srcLine());
     }
 
     private void size(Map<String, PNode> m, String key, int max, String unit, boolean nested, Map<String, Object> options) {
@@ -1956,6 +1973,11 @@ final class SutraBuilder {
             grammar.hostKinds().keySet().forEach(h -> sb.append(", ").append(h));   // the host's own kinds (SPEC 2.11.14)
         }
         return sb.toString();
+    }
+
+    /** The line, in the root document, of the item that made the panel at {@code n}: the {@code use:} item of a fragment's panel (and of every panel inside it), else its own line. */
+    private int srcLineOf(PNode n) {
+        return inUse > 0 ? inUse : Math.max(0, n.line());
     }
 
     private SourceLocation loc(PNode n) {

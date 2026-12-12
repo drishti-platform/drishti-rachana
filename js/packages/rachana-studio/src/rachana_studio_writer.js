@@ -11,13 +11,13 @@
 import { insertUse } from "./rachana_studio_model.js";
 
 /** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
-const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\]$/;
+const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
 
-/** Every panel item of a document with its path: the top-level `panels:` list, then each page's. [[item, path]] */
+/** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
 export function panelItems(doc) {
   const out = [];
   if (!doc || typeof doc !== "object") return out;
-  const list = (items, prefix) => { if (Array.isArray(items)) items.forEach((p, i) => { if (p && typeof p === "object") out.push([p, `${prefix}panels[${i}]`]); }); };
+  const list = (items, prefix) => { if (Array.isArray(items)) items.forEach((p, i) => { if (p && typeof p === "object") { out.push([p, `${prefix}panels[${i}]`]); list(p.panels, `${prefix}panels[${i}].`); } }); };
   list(doc.panels, "");
   if (Array.isArray(doc.pages)) doc.pages.forEach((pg, i) => { if (pg && typeof pg === "object") list(pg.panels, `pages[${i}].`); });
   return out;
@@ -59,6 +59,8 @@ export function panelFacts(parse, path) {
   return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]$/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
 }
 
+const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
+
 export class SutraWriter {
   /** @param {{yaml: Object, yamlRanges: function, pathAtLine: function, CommandStack: function}} deps  @param {string} [text] */
   constructor(deps, text = "") {
@@ -71,7 +73,7 @@ export class SutraWriter {
   load(text) {
     this.stack = new this.deps.CommandStack({ limit: 200 });
     this.stack.on("change", () => this.fire("history"));
-    this._text = String(text); this._parse = null; this._good = null; this.saved = this._text; this.origin = "load";
+    this._text = String(text); this._parse = null; this._good = null; this.saved = this._text; this.origin = "load"; this.sel = [];
     this.fire("load");
   }
 
@@ -94,14 +96,18 @@ export class SutraWriter {
    * command while `o.mergeKey` is the same and the strokes are close in time. With `o.base` (the text the caller worked from, for a
    * producer that awaited something) the edit is refused in words when the text moved since. {changed} or {error}; changed is false
    * when nothing changes.
-   * @param {string} text  @param {string} label  @param {{mergeKey?: string, base?: string}} [o]
+   * With `o.select` (a path or a list of paths in the NEW text) the command also selects: its history entry holds the selection it started from and the one it ends with, so undo
+   * puts back the first and redo the second (a path the text no longer has is let go, in silence).
+   * @param {string} text  @param {string} label  @param {{mergeKey?: string, base?: string, select?: (string|string[]|null)}} [o]
    */
   edit(text, label, o = {}) {
     text = String(text);
     if (o.base !== undefined && o.base !== this._text) return { error: "the text changed while this was being prepared; nothing was written" };
     if (text === this._text) return { changed: false };
-    const from = this._text;
-    this.stack.run({ label, mergeKey: o.mergeKey, redo: () => this.apply(text, "edit", label), undo: () => this.apply(from, "undo", label) });
+    const from = this._text, before = this.sel.slice(), after = o.select === undefined ? undefined : toList(o.select);
+    this.stack.run({ label, mergeKey: o.mergeKey,
+      redo: () => { this.apply(text, "edit", label); if (after !== undefined) this.setSelection(after); },
+      undo: () => { this.apply(from, "undo", label); this.setSelection(before); } });
     return { changed: true };
   }
   /**
@@ -113,7 +119,7 @@ export class SutraWriter {
     try { r = producer(this._text, args); } catch (e) { return { error: String((e && e.message) || e) }; }
     if (typeof r === "string") r = { text: r };
     if (!r || r.error || typeof r.text !== "string") return { error: (r && r.error) || "the change produced no text" };
-    const w = this.edit(r.text, label);
+    const w = this.edit(r.text, label, r.select !== undefined ? { select: r.select } : {});
     return w.error ? w : r.select !== undefined ? { text: r.text, select: r.select } : { text: r.text };
   }
   /** Text typed in a pane that shows `\n` and no BOM, in this document's own line ending and BOM (what the document had is kept). */
@@ -129,29 +135,24 @@ export class SutraWriter {
   undo() { if (!this.stack.canUndo()) return null; return this.stack.undo(); }
   redo() { if (!this.stack.canRedo()) return null; const c = this.stack.redo(); return c; }
 
+  // ---- selection: a LIST of paths on this writer's parse (one today; many when multi-select arrives)
+  get selection() { return this.sel.slice(); }
+  /** The paths of a list the text now has (a path the text lost is let go). */
+  valid(list) { const doc = this.parse.doc; return doc ? list.filter((p) => { const v = valueAt(doc, p); return v !== null && typeof v === "object"; }) : []; }
+  /** Selects these paths (not a command: nothing goes on the history). Fires `select`. */
+  setSelection(list) { const next = this.valid(toList(list)); if (next.join("\n") !== this.sel.join("\n")) { this.sel = next; this.fire("select"); } return this.sel.slice(); }
+
   /** A fragment inserted: insertUse is the emitter, run through `change`. {text} or {error}. */
   insertFragment(frag, values, tables) {
-    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml));
+    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps));
   }
 
   // ---- selection: a YAML path on this writer's parse
-  /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is painted
-   * `<as>-<inner>` (or `<id>-<inner>`), so a `use:` item matches by its `as` / given id on a `-` boundary, the longest wins. null when none. */
+  /** The path of the panel written with the id the page paints (a host that gives no line for it: a text host). null when none: a panel a fragment made carries the line of its `use:` item instead. */
   pathOfPanel(id) {
     if (id === null || id === undefined || id === "") return null;
-    const want = String(id), items = panelItems(this.parse.doc);
-    const exact = items.find(([p]) => p.id !== undefined && String(p.id) === want);
-    if (exact) return exact[1];
-    let best = null, len = -1;
-    for (const [p, path] of items) {
-      if (p.use === undefined) continue;
-      for (const k of [p.as, p.id]) {
-        if (k === undefined || k === null) continue;
-        const key = String(k);
-        if (key && want.startsWith(key + "-") && key.length > len) { best = path; len = key.length; }
-      }
-    }
-    return best;
+    const want = String(id), exact = panelItems(this.parse.doc).find(([p]) => p.id !== undefined && String(p.id) === want);
+    return exact ? exact[1] : null;
   }
   /** The panel path whose lines hold a line (1-based), or null. */
   pathAt(line) { return this.deps.pathAtLine(this.parse.ranges, line - 1, (p) => PANEL_PATH.test(p)) || null; }
