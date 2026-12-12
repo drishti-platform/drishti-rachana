@@ -27,6 +27,11 @@ final class Document {
     private Document() {}
 
     static Object read(String key, PNode n, Report report) {
+        return read(key, n, null, report);
+    }
+
+    /** As above; {@code level} is the language level the Sutra is read at (null: not known), for the keys that are typed from a later level ({@code tests}, 1.7). */
+    static Object read(String key, PNode n, String level, Report report) {
         if (n == null || n.value() == null) {
             return null;
         }
@@ -42,7 +47,7 @@ final class Document {
             case "filters" -> Filters.read(n, "the document's filters", report);
             case "bookmarks" -> bookmarks(n, report);
             case "tablet" -> tier(n, "tablet", List.of("order", "hide", "span", "wide"), report);
-            case "tests" -> tests(n, report);
+            case "tests" -> tests(n, level, report);
             case "board", "statement" -> hostBlock(n, key, report);
             default -> null;
         };
@@ -328,9 +333,12 @@ final class Document {
 
     // ---- tests and host blocks ---------------------------------------------------------------------------------------
 
-    private static List<Object> tests(PNode n, Report report) {
+    private static List<Object> tests(PNode n, String level, Report report) {
         if (!n.isList() || n.list().size() > 500 || n.list().stream().anyMatch(t -> !t.isMap())) {
             report.problem(CODE, "tests is a list (at most 500) of expected values, each a mapping", n);
+            return null;
+        }
+        if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(level, TestItems.SINCE) && !TestItems.check(n.list(), report)) {      // language 1.7 types the items (SPEC 2.15.12); 1.6 reads any mapping
             return null;
         }
         return new ArrayList<>(n.list().stream().map(PNode::plain).toList());

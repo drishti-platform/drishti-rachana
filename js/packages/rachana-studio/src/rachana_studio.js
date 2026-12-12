@@ -11,7 +11,7 @@ import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldN
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { dragResize } from "./rachana_studio_drag.js";
-import { designLint } from "./rachana_studio_lint.js";
+import { designLint, testFindings } from "./rachana_studio_lint.js";
 import { propertyCommands } from "./rachana_studio_edits.js";
 import { buildProperties } from "./rachana_studio_props.js";
 import { buildPassage } from "./rachana_studio_passage_pane.js";
@@ -56,7 +56,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const cmds = { ...structuralCommands(writer.deps), ...propertyCommands(writer.deps) };            // the producers of the canvas and of the Properties: every one runs through writer.change
   let props = null;                                              // the Properties sections (built after the canvas commands exist)
   let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, testRuns: 0, testFindings: [], previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -381,6 +381,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (mine !== st.checks) return;
     st.compiled = editorProblems(res);
     showProblems();
+    scheduleTests(text);
   }
 
   /** The design lint (A11Y, LAYOUT, PERF) as warnings after the compiler's problems: each on the line of its panel; a click goes to the panel like any problem. */
@@ -390,10 +391,27 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     return designLint(d, st.panelMs || {}).map((w) => { const panel = /^(?:panels|pages\[\d+\]\.panels)\[\d+\]/.exec(w.path), f = panel ? writer.facts(panel[0]) : null;
       return { line: Math.max(1, (f && f.line) || 1), severity: "warning", message: `${w.code}: ${w.message}`, code: w.code }; });
   }
+  /** The document's `tests:` run by the host (the optional port method `tests`), a little after the text rests: a failed test is an error on its panel's line, one that could not run a warning; a click goes to the panel. */
+  function testProblems() {
+    return (st.testFindings || []).map((f) => { const path = f.target ? writer.pathOfPanel(f.target) : null, facts = path ? writer.facts(path) : null, at = writer.linesOf("tests");
+      return { line: Math.max(1, (facts && facts.line) || (at && at[0]) || 1), severity: f.severity, message: f.message, code: f.code }; });
+  }
+  function scheduleTests(text) {
+    clearTimeout(st.testTimer);
+    const d = writer.lastGood ? writer.lastGood.doc : null;
+    if (!supports(host, "tests") || !d || !Array.isArray(d.tests) || !d.tests.length) { if (st.testFindings && st.testFindings.length) { st.testFindings = []; showProblems(); } return; }
+    st.testTimer = setTimeout(async () => {
+      const mine = ++st.testRuns;
+      let res;
+      try { res = await host.tests(text, { path: st.path }, host.testRole ? { role: host.testRole } : undefined); } catch (e) { res = { results: [{ name: "tests", status: "error", message: `the tests could not run: ${e.message || e}` }] }; }
+      if (mine !== st.testRuns) return;
+      st.testFindings = testFindings(res); showProblems();
+    }, Number(host.testsDelay) || 1200);
+  }
   /** The compiler's problems, then the design lint's warnings (`data-problems` counts the compiler's; `data-lint` the lint's). */
   function showProblems() {
     const lint = lintProblems();
-    st.problems = [...(st.compiled || []), ...lint];
+    st.problems = [...(st.compiled || []), ...testProblems(), ...lint];
     editor.setProblems(st.problems);
     root.dataset.problems = String((st.compiled || []).length); root.dataset.lint = String(lint.length);
     drawProblems(); refreshState();
@@ -469,7 +487,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     const o = await host.open(path);
     if (o && (o.label || o.title)) { labels.set(path, String(o.label || o.title)); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), path); }
     parkCurrent();
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null; st.testFindings = [];   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
     if (!order.includes(path)) order.push(path);
     await refreshOffer();

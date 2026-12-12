@@ -27,10 +27,14 @@ public final class Cases {
     static ElCompiler EL;
     static com.ash.drishtiplatform.rachana.Rachana rachana;
     static String profiles = "core";
+    private static List<String> formatFiles = List.of();
+    private static com.ash.drishtiplatform.rachana.Rachana withAnalytic;
 
     /** Builds the instance the cases run on: {@code profiles} as {@code core,drishti}; the format files as {@link #instance} reads them. */
     public static void init(String profileList, List<String> files) {
         profiles = profileList;
+        formatFiles = List.copyOf(files);
+        withAnalytic = null;
         rachana = instance(profileList, files).language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL);   // the newest level; each Sutra reads at its own
         formats = rachana.formats();
         EL = rachana.compiler();
@@ -38,7 +42,7 @@ public final class Cases {
 
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
-        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles)
+        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles.contains("analytic") ? profiles : profiles + ",analytic")
                 + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\"]}";
     }
 
@@ -344,6 +348,12 @@ public final class Cases {
             ElBudget.Bounds bounds = new ElBudget.Bounds(whole(b.get("steps"), (int) ElBudget.MAX_STEPS), whole(b.get("cells"), (int) ElBudget.MAX_CELLS),
                     whole(b.get("text"), (int) ElBudget.MAX_TEXT), whole(b.get("depth"), ElBudget.MAX_DEPTH));
             return AT.computeIfAbsent(bounds.toString(), k -> rachana.withBudget(bounds));
+        }
+        if (c.get("profile") instanceof List<?> ps && ps.contains("analytic") && !profiles.contains("analytic")) {     // a case that names the analytic profile (the language's own, 1.6): the same instance with it
+            if (withAnalytic == null) {
+                withAnalytic = instance(profiles + ",analytic", formatFiles).language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL);
+            }
+            return withAnalytic;
         }
         return rachana;
     }

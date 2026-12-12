@@ -298,7 +298,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `selection` | 1.6 | word | single, crossfilter | — | How a mark chosen on a panel reaches the others (language 1.6, analytic profile) |
 | `statement` | 1.6 | object | — | — | A printed statement's paper, margins, header and footer; checked by the host (language 1.6, analytic profile) |
 | `tablet` | 1.6 | object | — | — | The tablet display: order, hide, span, wide (language 1.6, analytic profile) |
-| `tests` | 1.6 | list of object | — | — | Expected values, run by check and publish (language 1.6, analytic profile) |
+| `tests` | 1.6 | list of any | — | — | Expected values, run by check and publish; the host runs them (language 1.6; typed items 1.7: a Sutra below 1.7 takes any mapping) |
 | `theme` | 1.6 | object | — | — | Colours of the document: { use } a named theme, or { palette, background } (language 1.6, analytic profile) |
 
 ## The analytic profile: panel keys

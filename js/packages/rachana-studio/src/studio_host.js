@@ -25,6 +25,7 @@
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review; `open` answers `proposed: true` for an item that already waits for its reviewer (the button then says so; a save is still decided by the host)
 //   create(kind, opts)            -> {path, label?} | {words, href?}  + New: a report is made (opens as a tab); other kinds answer in words with a link
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
+//   tests(text, ctx, {role?})    -> {total, passed, failed, errors, results: [{name, kind, target, expect, actual, status: pass|fail|error, message, role}]}   the document's `tests:` run by the host as the person (or the role): a failure is a finding in the Problems dock, a click goes to the panel
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
 // `data` (the base URL of the preview's tables) and `runtime` (the runtime bundle's URL) are plain properties of a host that answers
 // `{sutra}`; a host that answers `{viewModel}` needs neither.
@@ -46,6 +47,7 @@ export const STUDIO_HOST_METHODS = Object.freeze({
   formatSchemas: { required: false, words: "the format schemas" },
   propose: { required: false, words: "propose for review" },
   create: { required: false, words: "make a new item" },
+  tests: { required: false, words: "run the document's expected values" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
 });

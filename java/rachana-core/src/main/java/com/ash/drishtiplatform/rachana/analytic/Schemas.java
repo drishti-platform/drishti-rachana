@@ -65,12 +65,44 @@ final class Schemas {
                     "Named states of the controls and filters a reader can return to: { name, page, controls, filters }" + SINCE,
                     "items", Ordered.map("type", "object", "required", List.of("name")));
             case "tablet" -> tier("The tablet display: order, hide, span, wide", false);
-            case "tests" -> Ordered.map("type", "array", "items", Ordered.map("type", "object"), "description", "Expected values, run by check and publish" + SINCE);
+            case "tests" -> Ordered.map("type", "array", "maxItems", 500, "items", testItem(), "description",
+                    "Expected values, run by check and publish; the host runs them (language 1.6; typed items 1.7: a Sutra below 1.7 takes any mapping)");
             case "board" -> Ordered.map("type", "object", "description", "A board's rotation and alerts; checked by the host" + SINCE);
             case "statement" -> Ordered.map("type", "object", "description", "A printed statement's paper, margins, header and footer; checked by the host" + SINCE);
             case "pages" -> pages();
             default -> Ordered.map();
         };
+    }
+
+    /** The item of {@code tests} (language 1.7, SPEC 2.15.12): the report's own words, {@code visual} written {@code panel}. */
+    private static Map<String, Object> testItem() {
+        Map<String, Object> text = Ordered.map("type", "string", "minLength", 1);
+        Map<String, Object> scalar = Ordered.map("type", List.of("string", "number", "boolean"));
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("name", Ordered.map("type", "string", "minLength", 1, "maxLength", 120, "description", "What a result is called (default: the panel id or the measure)"));
+        p.put("panel", Ordered.map("type", "string", "minLength", 1, "maxLength", 64, "description", "A panel id of this Sutra: the test reads the figure the panel shows (one of panel and measure)"));
+        p.put("measure", Ordered.map("type", "string", "minLength", 1, "maxLength", 200, "description", "A measure of the model, asked with by, filters and date (one of panel and measure)"));
+        p.put("by", Ordered.map("oneOf", List.of(text, Ordered.map("type", "array", "minItems", 1, "maxItems", Analytic.MAX_WELL, "items", text)), "description", "The fields a measure test groups by"));
+        p.put("filters", Ordered.map("type", "array", "minItems", 1, "maxItems", TestItems.MAX_FILTERS, "description", "Conditions of the question: { field, op, values }", "items", Ordered.map("type", "object",
+                "required", List.of("field"), "additionalProperties", false, "properties", Ordered.map("field", text, "op", Ordered.map("enum", testOps()),
+                        "values", Ordered.map("oneOf", List.of(scalar, Ordered.map("type", "array", "items", scalar))), "value", scalar))));
+        p.put("date", Ordered.map("type", "string", "pattern", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description", "The day the answer is asked for (yyyy-mm-dd)"));
+        p.put("row", Ordered.map("type", "object", "minProperties", 1, "additionalProperties", scalar, "description", "Picks one row of the answer: { field: value }"));
+        p.put("column", Ordered.map("type", "string", "minLength", 1, "maxLength", 200, "description", "The column holding the figure (default: the first measure)"));
+        p.put("expect", Ordered.map("description", "The figure expected: a number, [low, high] or { min, max }", "oneOf", List.of(Ordered.map("type", "number"),
+                Ordered.map("type", "array", "minItems", 2, "maxItems", 2, "items", Ordered.map("type", "number")),
+                Ordered.map("type", "object", "minProperties", 1, "additionalProperties", false, "properties", Ordered.map("min", Ordered.map("type", "number"), "max", Ordered.map("type", "number"))))));
+        p.put("tolerance", Ordered.map("description", "How far the figure may be from expect: an amount, or a percentage ('0.5%')", "oneOf", List.of(Ordered.map("type", "number", "minimum", 0),
+                Ordered.map("type", "string", "pattern", "^\\s*[0-9]+(\\.[0-9]+)?\\s*%\\s*$"))));
+        p.put("role", Ordered.map("type", "string", "minLength", 1, "maxLength", 120, "description", "The role the test runs as (the host's)"));
+        return Ordered.map("type", "object", "required", List.of("expect"), "properties", p, "additionalProperties", false,
+                "oneOf", List.of(Ordered.map("required", List.of("panel")), Ordered.map("required", List.of("measure"))));
+    }
+
+    private static List<String> testOps() {
+        List<String> ops = new java.util.ArrayList<>(Analytic.OPS);
+        ops.remove("top");
+        return ops;
     }
 
     private static Map<String, Object> pages() {

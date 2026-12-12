@@ -249,3 +249,25 @@ writes none is the 1.6 panel, byte for byte. On any other panel kind a column wo
 | `pivot.columnTotals` | `before` or `after` | where a column group's total sits against its members; needs `columns` in the pivot (`RCH-2031`) |
 
 **Contract 1.7** carries them as the fields of the table above (`Grid`, `GridColumn`, `GridPivot`), each left out when unused; a build for a painter that speaks 1.6 cuts them and refuses nothing.
+
+#### 2.15.12 The items of `tests`: the expected values a host runs [since 1.7]
+
+`tests` is a key of the analytic profile since 1.6 (2.14.1) whose items were any mapping. At 1.7 each item is typed, in **the words the report's own tests already have** (a report's `visual` is written `panel`; the report migrator rewrites it). **Rachana only checks; the host runs the tests**
+(it asks the panel's or the measure's question as the person or the role the test names, and compares the figure). A Sutra below 1.7 keeps any mapping (nothing is `RCH-2008`: the key is the profile's own).
+
+| Key | Shape | Meaning |
+|---|---|---|
+| `name` | text, 1 to 120 characters | what a result is called (default: the panel id or the measure) |
+| `panel` | a panel id of this Sutra | the figure the panel shows; exactly one of `panel` and `measure` (none: `RCH-2022`; both: `RCH-2023`); an id the Sutra lacks is `RCH-2304` |
+| `measure` | a measure of the model | asked with `by`, `filters` and `date` |
+| `by` | a field, or a list of at most 12 | the grouping a measure test asks |
+| `filters` | a list of at most 20 of `{ field, op, values }` or `{ field, op, value }` | the conditions of the question; `op` one of the filter operators except `top` (`eq` when left out); `is-null` and `not-null` take no value |
+| `date` | `yyyy-mm-dd` | the day the answer is asked for |
+| `row` | `{ field: value }` | picks one row of the answer |
+| `column` | text | the column holding the figure (default: the first measure) |
+| `expect` | a number, `[low, high]` or `{ min, max }` (one of them may be left out) | required (`RCH-2022`); `min` above `max` is `RCH-2029` |
+| `tolerance` | a number of 0 or more, or a percentage text (`'0.5%'`) | how far the figure may be from `expect` |
+| `role` | text | the role the test runs as |
+
+Any other key is `RCH-2029` (an old report's `visual` says so in its words), and so is a value of the wrong shape. The schema (`analytic.schema.json`) types the items; the cases are `conformance/1/problem/level-1-7-tests`.
+

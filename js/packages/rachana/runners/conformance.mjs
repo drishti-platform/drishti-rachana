@@ -27,7 +27,7 @@ rachana.init(profiles, JSON.stringify(files.map((f) => readFileSync(f, "utf8")))
 // the runtime bundle has no harness entry: its facade answers each kind, and the line is put together here as the harness does
 const BY_KIND = { "expr": "evaluate", "expr-error": "evaluateError", "check": "checked", "grammar": "grammar", "format": "format", "problem": "check", "sutra": "view", "patch": "patch", "fire": "fire", "plan": "plan", "lib": "library", "stream": "streamCase" };
 const hello = rachana.hello ? (r) => rachana.hello(r) : (r) => JSON.stringify({ runtime: r, runtimeVersion: `rachana-${rachana.version()}`,
-  language: "1.0", profiles: profiles.split(","), kinds: Object.keys(BY_KIND) });
+  language: "1.0", profiles: [...new Set([...profiles.split(","), "analytic"])], kinds: Object.keys(BY_KIND) });
 const answer = rachana.answer ? (line) => rachana.answer(line) : (line) => {
   const c = JSON.parse(line);
   const fn = BY_KIND[c.kind];

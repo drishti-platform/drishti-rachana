@@ -463,6 +463,11 @@ final class SutraBuilder {
             }
 
             @Override
+            public String level() {
+                return grammar.level();
+            }
+
+            @Override
             public void problem(String code, String message, PNode at) {
                 SutraBuilder.this.problem(code, message, at);
             }

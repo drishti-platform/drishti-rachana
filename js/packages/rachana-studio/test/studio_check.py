@@ -371,6 +371,13 @@ try:
         pg.locator("[data-rs=undo]").click()
         pg.wait_for_function("!document.querySelector('[data-rs=problems]').textContent.includes('the table has no title')", timeout=8000)
         step("and the warning goes with the panel", True)
+        # the document's tests (C3 row 11, the expected values): a host with `tests` runs them; a failure is a TEST finding in the Problems dock
+        pg.evaluate("window.__studio.host.tests = async () => ({ results: [{ name: 'rev', kind: 'measure', target: 'Revenue', status: 'fail', message: 'expected 5, got 4' }] }); window.__studio.host.testsDelay = 50; const w = window.__studio.writer; w.edit(w.text.replace(/\\n*$/, '\\n') + 'tests:\\n  - { measure: Revenue, expect: 5 }\\n', 'Add a test'); 0")
+        pg.wait_for_function("document.querySelector('[data-rs=problems]').textContent.includes('TEST rev: expected 5, got 4')", timeout=8000)
+        step("the document's tests run by the host land in the Problems dock as TEST findings", True)
+        pg.locator("[data-rs=undo]").click()
+        pg.wait_for_function("!document.querySelector('[data-rs=problems]').textContent.includes('TEST rev')", timeout=8000)
+        step("and the finding goes with the test", True)
         step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
         for _ in range(8):
             if pg.evaluate(f"{W}.text") == base: break
