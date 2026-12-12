@@ -107,6 +107,13 @@ public final class SutraWriter {
                     y.append(", link: ").append(value(c.route()));          // level 1.4: a route link in the cell (SPEC 2.11.8)
                 }
                 opt(y, "sub", c.sub());                                    // level 1.4: the cell's second line
+                if (c.bar()) {
+                    y.append(", bar: true");                                 // level 1.7: a data bar in the cell
+                }
+                if (c.heat()) {
+                    y.append(", heat: true");                                // level 1.7: a colour scale
+                }
+                opt(y, "icon", c.icon());                                  // level 1.7: the icon's name, read per row
                 y.append(" }\n");
             }
         }

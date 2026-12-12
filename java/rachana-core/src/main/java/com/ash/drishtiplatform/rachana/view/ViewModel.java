@@ -530,10 +530,30 @@ public record ViewModel(
      *     the value is not masked or the host gave no reason
      * @param sub a second, quieter line under the text (contract 1.5, SPEC 2.11.11), or none
      * @param route the page of the host the text opens (contract 1.5, SPEC 2.11.8, a column's route link), or none
+     * @param bar a data bar in the cell, 0 to 1: the share of the column's largest absolute figure over the rows sent (contract 1.7, SPEC 2.15.9), or none
+     * @param level where the figure lies between the column's smallest and largest over the rows sent, 0 to 1: the cell's colour scale (contract 1.7), or none
+     * @param icon the name of an icon of {@code icons.yaml} the cell shows (contract 1.7), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
-            Map<String, Object> on, Masked masked, String sub, PanelData.RouteRef route) {
+            Map<String, Object> on, Masked masked, String sub, PanelData.RouteRef route, @Include(Include.Rule.NON_NULL) Double bar,
+            @Include(Include.Rule.NON_NULL) Double level, String icon) {
+
+        /** A cell of contract 1.6: no bar, no colour scale, no icon. */
+        public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
+                Map<String, Object> on, Masked masked, String sub, PanelData.RouteRef route) {
+            this(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, route, null, null, null);
+        }
+
+        /** Whether it uses a word of contract 1.7: a bar, a colour scale or an icon. */
+        public boolean uses17() {
+            return bar != null || level != null || icon != null;
+        }
+
+        /** This cell with its 1.7 words (null: none). */
+        public Cell with17(Double nextBar, Double nextLevel, String nextIcon) {
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, route, nextBar, nextLevel, nextIcon);
+        }
 
         /** A cell of contract 1.5 before route links in cells: no route. */
         public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path, String ev, Map<String, Object> set,
@@ -543,7 +563,7 @@ public record ViewModel(
 
         /** This cell opening a page of the host (contract 1.5, SPEC 2.11.8), or none (null). */
         public Cell withRoute(PanelData.RouteRef next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, next);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, next, bar, level, icon);
         }
 
         /** A cell of contract 1.4: no second line. */
@@ -554,7 +574,7 @@ public record ViewModel(
 
         /** This cell with a second line under its text (contract 1.5, SPEC 2.11.11), or none (null or empty). */
         public Cell withSub(String next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, next == null || next.isEmpty() ? null : next, route);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, next == null || next.isEmpty() ? null : next, route, bar, level, icon);
         }
 
         /** A cell of contract 1.2: no reason for a mask. */
@@ -573,12 +593,12 @@ public record ViewModel(
 
         /** This cell as a mark (contract 1.2): its place, and what a click on it writes or runs. */
         public Cell withMark(String ev, Map<String, Object> set, Map<String, Object> on) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, route);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, masked, sub, route, bar, level, icon);
         }
 
         /** This cell as a masked value with the host's reason (contract 1.3); the text stays the plain mask. */
         public Cell withMasked(Masked next) {
-            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next, sub, route);
+            return new Cell(label, text, tone, link, emphasis, path, ev, set, on, next, sub, route, bar, level, icon);
         }
     }
 

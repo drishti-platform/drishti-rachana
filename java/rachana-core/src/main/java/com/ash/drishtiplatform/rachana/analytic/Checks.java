@@ -94,6 +94,18 @@ public final class Checks {
                 report.problem("RCH-2304", "panel '" + p.id() + "' shows the tooltip page '" + t + "'"
                         + (pageIds.contains(t) ? ", which is not a tooltip page (write tooltip: true on it)" : ", which this Sutra does not have"), at);
             }
+            if (o.get(PanelKeys.QUERY_SORT) instanceof List<?> sorts) {                    // language 1.7: sort by a field parameter
+                for (Object e : sorts) {
+                    if (e instanceof Map<?, ?> one && one.get("by") instanceof Map<?, ?> param) {
+                        String id = String.valueOf(param.get("param"));
+                        if (!controlIds.contains(id)) {
+                            report.problem("RCH-2304", "panel '" + p.id() + "' sorts by the field parameter '" + id + "', which this Sutra does not have as a control", at);
+                        } else if (controls.get(id) == null || !controls.get(id).containsKey("field-parameter")) {
+                            report.problem("RCH-2308", "panel '" + p.id() + "' sorts by the control '" + id + "', which is not a field parameter (field-parameter: names the model's parameter)", at);
+                        }
+                    }
+                }
+            }
             if (o.get("wells") instanceof Map<?, ?> w) {
                 for (Object entries : w.values()) {
                     for (Object e : (List<?>) entries) {

@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/report-keys
+since: "1.7"
+profile: core
+verified: false
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.9): the report words a painter draws and the server writes: a metric's goodWhen (the delta's tone) and spark, a table column's bar, heat and icon (over the rows sent), a table's totalFrom, a gauge's min, show and tone, a histogram of bins the server computed. A document that writes none of them is the 1.6 view, byte for byte. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"kpi": {"rev": 120, "prev": 100, "cost": 80, "costPrev": 90, "history": [100, 104, 98, 110, 120], "util": 0.62},
+    "desk": [{"name": "Rates", "pnl": 120.5, "risk": 30, "ic": "trend-up"}, {"name": "FX", "pnl": -40, "risk": 10, "ic": "trend-down"}, {"name": "Credit", "pnl": 60, "risk": 20, "ic": "no-such-icon"}],
+    "totals": {"pnl": 140.5, "risk": 60},
+    "bins": [{"lo": 0, "hi": 10, "n": 3}, {"lo": 10, "hi": 20, "n": 7}, {"lo": 20, "hi": 30, "n": 2}]}
+cases:
+
+  - id: metric-good-when-lower-writes-ok-for-a-fall-and-the-spark
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: cost, kind: metric, value: $.kpi.cost, delta: "$.kpi.cost - $.kpi.costPrev", goodWhen: lower, spark: $.kpi.history, fmt: amount }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "cost", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "80", "emphasis": true, "path": "$.kpi.cost"}, "delta": {"text": "−10", "tone": "ok", "path": "$.kpi.cost"}, "unit": null, "caption": null, "spark": [100, 104, 98, 110, 120]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: metric-good-when-higher-is-the-default-and-a-fall-is-bad
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: rev, kind: metric, value: $.kpi.rev, delta: "$.kpi.rev - $.kpi.prev", goodWhen: higher }
+        - { id: dn, kind: metric, value: $.kpi.cost, delta: "$.kpi.cost - $.kpi.costPrev", goodWhen: higher }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "rev", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "120", "emphasis": true, "path": "$.kpi.rev"}, "delta": {"text": "20", "tone": "ok", "path": "$.kpi.rev"}, "unit": null, "caption": null}, "empty": false}, {"id": "dn", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "80", "emphasis": true, "path": "$.kpi.cost"}, "delta": {"text": "-10", "tone": "bad", "path": "$.kpi.cost"}, "unit": null, "caption": null}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: table-columns-write-bar-level-and-icon-over-the-rows-sent
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: t, kind: table, rows: $.desk, columns: [{ label: Desk, bind: "@.name", icon: "@.ic" }, { label: PnL, bind: "@.pnl", fmt: amount, bar: true }, { label: Risk, bind: "@.risk", fmt: amount, heat: true }] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "t", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Desk", "PnL", "Risk"], "numeric": [false, true, true], "rows": [{"cells": [{"label": "Desk", "text": "Rates", "icon": "trend-up"}, {"label": "PnL", "text": "120.5", "bar": 1}, {"label": "Risk", "text": "30", "level": 1}], "highlight": false, "path": "$.desk[0]"}, {"cells": [{"label": "Desk", "text": "FX", "icon": "trend-down"}, {"label": "PnL", "text": "−40", "bar": 0.33195020746887965}, {"label": "Risk", "text": "10", "level": 0}], "highlight": false, "path": "$.desk[1]"}, {"cells": [{"label": "Desk", "text": "Credit"}, {"label": "PnL", "text": "60", "bar": 0.4979253112033195}, {"label": "Risk", "text": "20", "level": 0.5}], "highlight": false, "path": "$.desk[2]"}], "search": true}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: table-total-from-is-the-row-the-server-wrote
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: t, kind: table, rows: $.desk, totalFrom: $.totals, columns: [{ label: Desk, bind: "@.name" }, { label: PnL, bind: "@.pnl", fmt: amount, total: true }, { label: Risk, bind: "@.risk", fmt: amount, total: true }] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "t", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["Desk", "PnL", "Risk"], "numeric": [false, true, true], "rows": [{"cells": [{"label": "Desk", "text": "Rates"}, {"label": "PnL", "text": "120.5"}, {"label": "Risk", "text": "30"}], "highlight": false, "path": "$.desk[0]"}, {"cells": [{"label": "Desk", "text": "FX"}, {"label": "PnL", "text": "−40"}, {"label": "Risk", "text": "10"}], "highlight": false, "path": "$.desk[1]"}, {"cells": [{"label": "Desk", "text": "Credit"}, {"label": "PnL", "text": "60"}, {"label": "Risk", "text": "20"}], "highlight": false, "path": "$.desk[2]"}], "total": {"cells": [{"text": "Total"}, {"text": "140.5"}, {"text": "60"}], "highlight": false, "path": null}, "search": true}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: gauge-min-show-and-tone
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: g, kind: gauge, value: $.kpi.rev, min: 50, max: 150, fmt: pct0, tone: warn }
+        - { id: gv, kind: gauge, value: $.kpi.rev, max: 150, show: value, fmt: amount, tone: ok }
+        - { id: g0, kind: gauge, value: $.kpi.util }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "gauge", "area": "main", "inferred": false, "data": {"value": 120, "max": 150, "text": "70%", "label": null, "min": 50, "tone": "warn"}, "empty": false}, {"id": "gv", "kind": "gauge", "area": "main", "inferred": false, "data": {"value": 120, "max": 150, "text": "120", "label": null, "tone": "ok"}, "empty": false}, {"id": "g0", "kind": "gauge", "area": "main", "inferred": false, "data": {"value": 0.62, "max": 1, "text": "62%", "label": null}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: histogram-of-bins-the-server-computed
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: h, kind: histogram, rows: $.bins, from: lo, to: hi, count: n, fmt: amount }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "h", "kind": "histogram", "area": "main", "inferred": false, "data": {"bins": [{"from": 0, "to": 10, "count": 3, "label": "0 to 10"}, {"from": 10, "to": 20, "count": 7, "label": "10 to 20"}, {"from": 20, "to": 30, "count": 2, "label": "20 to 30"}], "markers": [], "count": 12, "dropped": 0, "fmt": "amount"}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: a-1-7-sutra-without-the-words-is-the-1-6-view
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      panels:
+        - { id: m, kind: metric, value: $.kpi.rev, delta: "$.kpi.rev - $.kpi.prev" }
+        - { id: t, kind: table, rows: $.desk, columns: [{ label: PnL, bind: "@.pnl", fmt: amount, total: true }] }
+        - { id: g, kind: gauge, value: $.kpi.util }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "120", "emphasis": true, "path": "$.kpi.rev"}, "delta": {"text": "20", "tone": "pos", "path": "$.kpi.rev"}, "unit": null, "caption": null}, "empty": false}, {"id": "t", "kind": "table", "area": "main", "inferred": false, "data": {"columns": ["PnL"], "numeric": [true], "rows": [{"cells": [{"label": "PnL", "text": "120.5"}], "highlight": false, "path": "$.desk[0]"}, {"cells": [{"label": "PnL", "text": "−40"}], "highlight": false, "path": "$.desk[1]"}, {"cells": [{"label": "PnL", "text": "60"}], "highlight": false, "path": "$.desk[2]"}], "total": {"cells": [{"text": "Total"}], "highlight": false, "path": null}, "search": true}, "empty": false}, {"id": "g", "kind": "gauge", "area": "main", "inferred": false, "data": {"value": 0.62, "max": 1, "text": "62%", "label": null}, "empty": false}], "keys": [], "contract": "1.0"}}
+

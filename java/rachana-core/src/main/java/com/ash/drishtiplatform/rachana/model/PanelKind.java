@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public enum PanelKind {
     KV(Set.of(), Ordered.set("rows", "columns", "fields")),
-    TABLE(Set.of("rows"), Ordered.set("totalLabel", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty",
+    TABLE(Set.of("rows"), Ordered.set("totalLabel", "totalFrom", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty",
             "row-actions", "caption")),
     TABS(Set.of("each"), Ordered.set("tabTitle", "layout", "tabIcon")),
     LINE(Set.of(), Ordered.set("rows", "source", "x", "y", "mark", "footer", "unit", "fmt", "step", "values", "labels", "layers", "by")),
@@ -26,7 +26,7 @@ public enum PanelKind {
     STATUS(Set.of(), Set.of("fields")),
     PROVENANCE(Set.of(), Set.of()),
     MARKDOWN(Set.of("text"), Set.of()),
-    GAUGE(Set.of("value"), Ordered.set("max", "label", "fmt")),
+    GAUGE(Set.of("value"), Ordered.set("max", "label", "fmt", "min", "show", "tone")),
     /** A grid of values over two axes (volatility surfaces, correlation matrices): heatmap, or 3D on request. */
     SURFACE(Ordered.set("rows", "y"), Ordered.set("fmt", "unit", "view")),
     /**
@@ -36,7 +36,7 @@ public enum PanelKind {
      */
     WATERFALL(Set.of("rows"), Ordered.set("label", "value", "total", "sum", "fmt", "unit", "colors")),
     /** A distribution of numbers, binned on the server, with optional marker lines (VaR, ES, mean). */
-    HISTOGRAM(Set.of("rows"), Ordered.set("value", "bins", "markers", "fmt", "unit")),
+    HISTOGRAM(Set.of("rows"), Ordered.set("value", "bins", "markers", "fmt", "unit", "from", "to", "count")),
     /** Two measures per row as points (risk against return), optionally sized and coloured by a group. */
     SCATTER(Ordered.set("rows", "x", "y"), Ordered.set("size", "label", "group", "fmt", "xFmt", "xLabel", "yLabel")),
     /** Open, high, low and close by date, with optional volume bars. */
@@ -51,7 +51,7 @@ public enum PanelKind {
      * One large formatted, toned figure (a KPI tile), with an optional small change beside it ({@code delta}, with its own
      * format and tone), a {@code unit} and a {@code caption} under it.
      */
-    METRIC(Set.of("value"), Ordered.set("label", "fmt", "tone", "delta", "deltaFmt", "deltaTone", "unit", "caption")),
+    METRIC(Set.of("value"), Ordered.set("label", "fmt", "tone", "delta", "deltaFmt", "deltaTone", "unit", "caption", "goodWhen", "spark")),
     /**
      * A map of the world with a country highlighted ({@code highlight}) and a click on any country opening that country's entity
      * ({@code link}), optionally shaded by a field of every entity of a kind ({@code shade}); or, with {@code region}, the regions
@@ -136,7 +136,8 @@ public enum PanelKind {
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
             GRID, Ordered.map("bars", "1.2", "row-model", "1.5"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
             CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7"),
-            TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
+            TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4", "totalFrom", "1.7"), GAUGE, Ordered.map("min", "1.7", "show", "1.7", "tone", "1.7"),
+            HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
     public Set<String> optional(String level) {

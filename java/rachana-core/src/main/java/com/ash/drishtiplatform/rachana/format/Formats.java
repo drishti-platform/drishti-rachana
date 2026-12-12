@@ -194,7 +194,8 @@ public final class Formats {
             into.put(e.getKey(), new FormatSpec(Plain.text(Plain.path(f, "type"), "number"), Plain.asInt(Plain.path(f, "decimals"), 0),
                     Plain.asBoolean(Plain.path(f, "grouping"), true), Plain.text(Plain.path(f, "sign"), "auto"),
                     Plain.asDouble(Plain.path(f, "scale"), 1), Plain.hasNonNull(f, "suffix") ? Plain.text(Plain.path(f, "suffix")) : null,
-                    Plain.hasNonNull(f, "pattern") ? Plain.text(Plain.path(f, "pattern")) : null));
+                    Plain.hasNonNull(f, "pattern") ? Plain.text(Plain.path(f, "pattern")) : null,
+                    Plain.asInt(Plain.path(f, "maxDecimals"), Plain.asInt(Plain.path(f, "decimals"), 0)), Plain.asDouble(Plain.path(f, "scaleUpTo"), 0)));
         }
     }
 

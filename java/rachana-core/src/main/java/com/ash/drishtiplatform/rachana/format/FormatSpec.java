@@ -23,8 +23,17 @@ import java.time.LocalDate;
  * @param scale multiplier applied first (100 for percent of a fraction)
  * @param suffix appended text (for example {@code %})
  * @param pattern date pattern for {@code date}
+ * @param maxDecimals language 1.7: the most fraction digits; {@code decimals} is then the fewest (a figure is rounded half up to {@code maxDecimals} and its
+ *     trailing zeros dropped down to {@code decimals}); not above {@code decimals} (the default): exactly {@code decimals}
+ * @param scaleUpTo language 1.7: when above 0 the {@code scale} applies only to a figure whose absolute value is at most this ({@code pct}: 0.425 is 42.5 %,
+ *     a 12.5 is already a percent); 0 (the default): always
  */
-public record FormatSpec(String type, int decimals, boolean grouping, String sign, double scale, String suffix, String pattern) {
+public record FormatSpec(String type, int decimals, boolean grouping, String sign, double scale, String suffix, String pattern, int maxDecimals, double scaleUpTo) {
+
+    /** A format of language 1.6 and before: exactly {@code decimals} digits, the scale always. */
+    public FormatSpec(String type, int decimals, boolean grouping, String sign, double scale, String suffix, String pattern) {
+        this(type, decimals, grouping, sign, scale, suffix, pattern, decimals, 0);
+    }
 
     static final char MINUS = '−';
 
@@ -45,13 +54,17 @@ public record FormatSpec(String type, int decimals, boolean grouping, String sig
             case "compact" -> compact(Values.number(v));
             default -> {
                 double d = Values.number(v);
-                yield Double.isNaN(d) ? Values.text(v) : number(d * scale) + (suffix == null ? "" : suffix);
+                yield Double.isNaN(d) ? Values.text(v) : number(scaleUpTo > 0 && Math.abs(d) > scaleUpTo ? d : d * scale) + (suffix == null ? "" : suffix);
             }
         };
     }
 
     private String number(double d) {
-        BigDecimal b = NumberText.decimal(Math.abs(d)).setScale(decimals, RoundingMode.HALF_UP);
+        BigDecimal b = NumberText.decimal(Math.abs(d)).setScale(Math.max(decimals, maxDecimals), RoundingMode.HALF_UP);
+        if (maxDecimals > decimals) {                                      // language 1.7: up to maxDecimals, no trailing zero below decimals
+            BigDecimal t = b.stripTrailingZeros();
+            b = t.scale() < decimals ? t.setScale(decimals, RoundingMode.UNNECESSARY) : t;
+        }
         String digits = b.toPlainString();
         if (grouping) {
             digits = group(digits);

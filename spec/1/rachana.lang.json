@@ -576,6 +576,10 @@
     "since" : "1.0"
   } ],
   "formats" : [ {
+    "name" : "amount",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "name" : "amount0",
     "profile" : "core",
     "since" : "1.0"
@@ -604,6 +608,10 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "name" : "pct",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "name" : "pct0",
     "profile" : "core",
     "since" : "1.0"
@@ -623,6 +631,10 @@
     "name" : "price4",
     "profile" : "core",
     "since" : "1.2"
+  }, {
+    "name" : "share",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "name" : "signed0",
     "profile" : "core",
@@ -2953,6 +2965,10 @@
       "since" : "1.0"
     } ],
     "column" : [ {
+      "name" : "bar",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "bind",
       "profile" : "core",
       "since" : "1.0"
@@ -2960,6 +2976,14 @@
       "name" : "fmt",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "heat",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "icon",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "label",
       "profile" : "core",
@@ -3403,6 +3427,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "count",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "description",
       "profile" : "core",
       "since" : "1.0"
@@ -3414,6 +3442,10 @@
       "name" : "form",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "goodWhen",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "height",
       "profile" : "core",
@@ -3491,9 +3523,17 @@
       "profile" : "core",
       "since" : "1.7"
     }, {
+      "name" : "show",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "span",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "spark",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "split",
       "profile" : "core",
@@ -3502,6 +3542,10 @@
       "name" : "title",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "totalFrom",
+      "profile" : "core",
+      "since" : "1.7"
     } ],
     "panel.phone" : [ {
       "name" : "columns",
@@ -3771,7 +3815,7 @@
     "since" : "1.2"
   }, {
     "name" : "gauge",
-    "optional" : [ "fmt", "label", "max" ],
+    "optional" : [ "fmt", "label", "max", "min", "show", "tone" ],
     "profile" : "core",
     "required" : [ "value" ],
     "since" : "1.0"
@@ -3801,7 +3845,7 @@
     "since" : "1.0"
   }, {
     "name" : "histogram",
-    "optional" : [ "bins", "fmt", "markers", "unit", "value" ],
+    "optional" : [ "bins", "count", "fmt", "from", "markers", "to", "unit", "value" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.0"
@@ -3855,7 +3899,7 @@
     "since" : "1.0"
   }, {
     "name" : "metric",
-    "optional" : [ "caption", "delta", "deltaFmt", "deltaTone", "fmt", "label", "tone", "unit" ],
+    "optional" : [ "caption", "delta", "deltaFmt", "deltaTone", "fmt", "goodWhen", "label", "spark", "tone", "unit" ],
     "profile" : "core",
     "required" : [ "value" ],
     "since" : "1.0"
@@ -3909,7 +3953,7 @@
     "since" : "1.0"
   }, {
     "name" : "table",
-    "optional" : [ "caption", "children", "crumb", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "pivot", "root", "row-actions", "search", "totalLabel" ],
+    "optional" : [ "caption", "children", "crumb", "empty", "expand", "highlight", "levels", "limit", "link", "moreLabel", "pivot", "root", "row-actions", "search", "totalFrom", "totalLabel" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.0"
@@ -4061,6 +4105,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "histogram" ],
+    "name" : "count",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "board" ],
     "name" : "counts",
     "profile" : "core",
@@ -4161,10 +4210,15 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "sequence" ],
+    "kinds" : [ "histogram", "sequence" ],
     "name" : "from",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "goodWhen",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "graph", "grid", "live", "scatter", "treemap" ],
     "name" : "group",
@@ -4316,7 +4370,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet" ],
+    "kinds" : [ "bullet", "gauge" ],
     "name" : "min",
     "profile" : "core",
     "since" : "1.0"
@@ -4441,6 +4495,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "gauge" ],
+    "name" : "show",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "scatter" ],
     "name" : "size",
     "profile" : "core",
@@ -4455,6 +4514,11 @@
     "name" : "source",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "metric" ],
+    "name" : "spark",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "chart" ],
     "name" : "split",
@@ -4536,7 +4600,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "sequence" ],
+    "kinds" : [ "histogram", "sequence" ],
     "name" : "to",
     "profile" : "core",
     "since" : "1.0"
@@ -4546,7 +4610,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "hbar", "metric", "pivot", "timeline" ],
+    "kinds" : [ "bullet", "gauge", "hbar", "metric", "pivot", "timeline" ],
     "name" : "tone",
     "profile" : "core",
     "since" : "1.0"
@@ -4570,6 +4634,11 @@
     "name" : "total",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "table" ],
+    "name" : "totalFrom",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "ladder", "table" ],
     "name" : "totalLabel",

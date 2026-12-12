@@ -283,7 +283,7 @@ public final class Binder {
         }
         boolean l14 = is14(p, c);
         return cols.stream().map(x -> new Column(l14 && x.label() != null && x.label().contains("${") ? rendered(x.label(), c.eval()) : x.label(), x.bind(),
-                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub(), x.route())).toList();
+                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub(), x.route(), x.bar(), x.heat(), x.icon())).toList();
     }
 
     /** A label or a tone of a figure or a record at level 1.4 written as a template, rendered in {@code ctx}; otherwise as written. */
@@ -662,6 +662,7 @@ public final class Binder {
         boolean emits = p.wiring().emits().stream().anyMatch(e -> "row-click".equals(e.on()));
         List<com.ash.drishtiplatform.rachana.model.Effects.SetState> rowSets = com.ash.drishtiplatform.rachana.model.Effects.sets(p, "row-click");
         int[] budget = {limits.treeRows()};
+        ColumnLooks looks = childrenExpr == null && ColumnLooks.any(cols) ? new ColumnLooks(this, cols) : null;   // level 1.7: bar, heat and icon of the columns
         List<LevelSpec> levels = levelSpecs(p);
         if (!levels.isEmpty()) {
             return drillTable(p, c, rows, origin, rowsPath, limit, cols, headers, numeric, highlight, levels, budget);
@@ -691,14 +692,22 @@ public final class Binder {
             for (Column col : cols) {
                 cells.add(cell(col, rc, null));
             }
+            if (looks != null) {
+                looks.row(rc);
+            }
             boolean hl = highlight != null && Values.truthy(eval(highlight, rc));
             out.add(new PanelData.Row(cells, hl, rowPath, null, pick(rows.get(i), pickField), null, null,
                     emits ? String.valueOf(origin == null ? i : origin[i]) : null,     // a click sends the row's place in the data back
                     sets(rowSets, rc),                                                // level 1.2, I1: what a click writes into state
                     on(p, "row-click", rc)).withActions(level14.rowActions(p, rc)));  // ... or its whole effect list; level 1.4: the row's actions
         }
+        if (looks != null) {
+            out = looks.apply(out);
+        }
         PanelData.Row total = null;
-        if (cols.stream().anyMatch(Column::total)) {
+        if (p.options().get("totalFrom") instanceof String from) {                         // level 1.7 (SPEC 2.15.9): the row of totals the server wrote
+            total = totalFrom(p, c, from, cols);
+        } else if (cols.stream().anyMatch(Column::total)) {
             List<Cell> cells = new ArrayList<>();
             for (int k = 0; k < cols.size(); k++) {
                 Column col = cols.get(k);
@@ -717,6 +726,25 @@ public final class Binder {
         boolean search = !p.option("search").map(String::trim).filter(v -> v.equalsIgnoreCase("false") || v.equalsIgnoreCase("no")).isPresent();
         return new PanelData.Table(headers, numeric, out, total, more, search, pivots.view(p, c.doc() == null ? null : c.doc().ref()).orElse(null),
                 childrenExpr == null ? null : ChartBinder.expandLevels(p), null, null, p.option("empty").orElse(null));
+    }
+
+    /**
+     * The total row from the one row the server wrote ({@code totalFrom}, level 1.7): each column marked {@code total} shows its own figure of that row
+     * in its own format (a masked figure stays masked); the other cells are blank and the label sits in the first blank cell before the first figure.
+     * No row (the expression gives none, or not an object): no total row.
+     */
+    private PanelData.Row totalFrom(Panel p, BindContext c, String from, List<Column> cols) {
+        Object r = evalOrNull(from, c);
+        if (!(r instanceof Node row) || row.kind() != Node.Kind.OBJECT) {
+            return null;
+        }
+        EvalContext rc = c.eval().withRow(row, 0);
+        List<Cell> cells = new ArrayList<>();
+        for (Column col : cols) {
+            cells.add(col.total() ? cell(null, el.compile(col.bind()).eval(rc), col.fmt(), col.tone(), false, null) : Cell.of(null, ""));
+        }
+        cells.set(firstBlankBefore(cols), Cell.of(null, p.option("totalLabel").orElse("Total")));
+        return new PanelData.Row(cells, false, null);
     }
 
     /** One level of a drill table ({@code levels:}): the rows a row opens to, its title, its breadcrumb name and its columns. */
@@ -1255,7 +1283,8 @@ public final class Binder {
         if (dExpr.isPresent()) {
             Object d = evalOrNull(dExpr.get(), c);
             if (!Values.isNull(d) || Values.masked(d)) {
-                delta = cell(null, d, p.option("deltaFmt").orElse(fmt), p.option("deltaTone").orElse("sign"), false, pathOf(dExpr.get()));
+                String goodWhen = p.option("goodWhen").orElse(null);       // level 1.7 (SPEC 2.15.9): the server turns the sign into ok or bad
+                delta = cell(null, d, p.option("deltaFmt").orElse(fmt), goodWhen != null ? goodTone(d, goodWhen) : p.option("deltaTone").orElse("sign"), false, pathOf(dExpr.get()));
             }
         }
         String caption = p.option("caption").map(t -> {
@@ -1265,7 +1294,33 @@ public final class Binder {
                 return t;
             }
         }).orElse(null);
-        return new PanelData.Metric(value, delta, p.option("unit").orElse(null), caption, oneMark(p), oneSet(p, c), oneOn(p, c));
+        return new PanelData.Metric(value, delta, p.option("unit").orElse(null), caption, oneMark(p), oneSet(p, c), oneOn(p, c), p.option("spark").map(x -> series(x, c)).orElse(null));
+    }
+
+    /** The tone word of a change: {@code ok} when it moves the good way, {@code bad} the other, none for no change or a figure that is not a number. */
+    private static String goodTone(Object delta, String goodWhen) {
+        double d = Values.masked(delta) ? Double.NaN : Values.number(delta);
+        if (Double.isNaN(d) || d == 0) {
+            return null;
+        }
+        return (d > 0) == "higher".equals(goodWhen) ? "ok" : "bad";
+    }
+
+    /** A metric's {@code spark} (level 1.7): the numbers of the list the expression gives, in order, at most {@code maxPoints}; fewer than two draw no line. */
+    private List<Double> series(String expr, BindContext c) {
+        Object v = evalOrNull(expr, c);
+        if (!(v instanceof Node list) || list.kind() != Node.Kind.ARRAY) {
+            return null;
+        }
+        List<Double> out = new ArrayList<>();
+        for (int i = 0; i < list.size() && out.size() < limits.maxPoints(); i++) {
+            Node item = list.get(i);
+            double d = item.isMasked() ? Double.NaN : Values.number(item);
+            if (Double.isFinite(d)) {
+                out.add(d);
+            }
+        }
+        return out.size() < 2 ? null : out;
     }
 
     /** A value a document may lack: it shows as a dash, never as an error. */
@@ -1283,11 +1338,18 @@ public final class Binder {
         Object value = eval(p.option("value").orElseThrow(), c.eval());
         double v = Values.number(value);
         double max = p.option("max").map(m -> Values.number(eval(m, c.eval()))).filter(Double::isFinite).orElse(1.0);
-        String fmt = p.option("fmt").orElse("pct0");
+        Double min = p.option("min").map(m -> Values.number(eval(m, c.eval()))).filter(Double::isFinite).orElse(null);   // level 1.7 (SPEC 2.15.9)
+        boolean showValue = "value".equals(p.option("show").orElse("share"));
+        String fmt = p.option("fmt").orElse(showValue ? null : "pct0");
+        String toneWord = p.option("tone").orElse(null);
+        toneWord = toneWord != null && toneWord.contains("${") ? rendered(toneWord, c.eval()) : toneWord;
         if (!Double.isFinite(v)) {
-            return new PanelData.Gauge(Double.NaN, max, Values.masked(value) ? Node.MASK : "—", p.option("label").orElse(null), oneMark(p), oneSet(p, c), oneOn(p, c));
+            return new PanelData.Gauge(Double.NaN, max, Values.masked(value) ? Node.MASK : "—", p.option("label").orElse(null), oneMark(p), oneSet(p, c), oneOn(p, c), min,
+                    Tones.resolve(toneWord, value));
         }
-        return new PanelData.Gauge(v, max, formats.format(fmt, v / (max == 0 ? 1 : max)), p.option("label").orElse(null), oneMark(p), oneSet(p, c), oneOn(p, c));
+        double span = max - (min == null ? 0 : min);
+        String text = showValue ? formats.format(fmt, Values.normalise(v)) : formats.format(fmt, (v - (min == null ? 0 : min)) / (span == 0 ? 1 : span));
+        return new PanelData.Gauge(v, max, text, p.option("label").orElse(null), oneMark(p), oneSet(p, c), oneOn(p, c), min, Tones.resolve(toneWord, v));
     }
 
     @SuppressWarnings("unchecked")

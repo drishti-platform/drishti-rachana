@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), and a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, toneBy, selected). The stamp is 1.7 only when a
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, toneBy, selected), and the report words (SPEC 2.15.9: a cell's bar, level and icon, a metric's spark, a gauge's min and tone). The stamp is 1.7 only when a
  * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {
@@ -21,7 +21,7 @@ public final class Contract17 {
             if (p == null) {
                 continue;
             }
-            if (p.interact() != null || p.asOf() != null || p.entry() != null || p.data() instanceof PanelData.DataChart c && c.uses17()) {
+            if (p.interact() != null || p.asOf() != null || p.entry() != null || usesData(p.data())) {
                 return true;
             }
             if (p.data() instanceof PanelData.Tabs t && t.tabs() != null && t.tabs().stream().anyMatch(x -> x != null && uses(x.panels()))) {
@@ -32,6 +32,13 @@ public final class Contract17 {
             }
         }
         return false;
+    }
+
+    /** Whether a panel's data uses a word of 1.7: a chart's types and keys (SPEC 2.15.8), or the report words (SPEC 2.15.9: a table cell's bar, level, icon; a metric's spark; a gauge's min and tone). */
+    private static boolean usesData(PanelData d) {
+        return d instanceof PanelData.DataChart c && c.uses17() || d instanceof PanelData.Metric m && m.spark() != null && !m.spark().isEmpty()
+                || d instanceof PanelData.Gauge g && g.uses17() || d instanceof PanelData.Table t && t.rows() != null
+                && t.rows().stream().anyMatch(r -> r != null && r.cells() != null && r.cells().stream().anyMatch(x -> x != null && x.uses17()));
     }
 
     /** Whether an overlay of {@code overlays} holds a panel that carries {@code interact}, {@code asOf} or {@code entry}. */
@@ -85,6 +92,19 @@ public final class Contract17 {
         p = p.withInteract(null).withAsOf(null).withEntry(null);
         if (d instanceof PanelData.DataChart c) {
             return p.withData(c.forPainter16());
+        }
+        if (d instanceof PanelData.Metric m) {
+            return p.withData(m.forPainter16());
+        }
+        if (d instanceof PanelData.Gauge g) {
+            return p.withData(g.forPainter16());
+        }
+        if (d instanceof PanelData.Table t && t.rows() != null) {
+            List<PanelData.Row> rows = new ArrayList<>(t.rows().size());
+            for (PanelData.Row r : t.rows()) {
+                rows.add(r == null || r.cells() == null ? r : r.withCells(r.cells().stream().map(x -> x == null || !x.uses17() ? x : x.with17(null, null, null)).toList()));
+            }
+            return p.withData(t.withRows(rows));
         }
         if (d instanceof PanelData.Tabs t && t.tabs() != null) {
             List<PanelData.Tab> tabs = new ArrayList<>();

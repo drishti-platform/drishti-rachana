@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-report-keys
+since: "1.7"
+profile: core
+verified: false
+description: "The report words of language 1.7 (SPEC 2.15.9): below 1.7 they are RCH-2008; goodWhen takes higher or lower, needs a delta and excludes deltaTone; show takes value or share; totalFrom needs total columns and a flat table; a column's bar, heat and icon belong to a flat table or ladder; a histogram of bins takes from, to and count together, as field names, and no value or bins."
+given:
+  today: "2026-01-15"
+  record: {"kpi": {"rev": 120, "prev": 100, "cost": 80, "costPrev": 90, "history": [100, 104, 98, 110, 120], "util": 0.62},
+    "desk": [{"name": "Rates", "pnl": 120.5, "risk": 30, "ic": "trend-up"}, {"name": "FX", "pnl": -40, "risk": 10, "ic": "trend-down"}, {"name": "Credit", "pnl": 60, "risk": 20, "ic": "no-such-icon"}],
+    "totals": {"pnl": 140.5, "risk": 60},
+    "bins": [{"lo": 0, "hi": 10, "n": 3}, {"lo": 10, "hi": 20, "n": 7}, {"lo": 20, "hi": 30, "n": 2}]}
+cases:
+
+  - id: the-words-need-level-1-7-metric
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.6
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: metric, value: $.kpi.rev, delta: "$.kpi.rev - $.kpi.prev", goodWhen: lower, spark: $.kpi.history }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'goodWhen' of 'metric' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/goodWhen", "range": {"start": {"line": 6, "column": 89, "offset": 158}, "end": {"line": 6, "column": 94, "offset": 163}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'spark' of 'metric' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/spark", "range": {"start": {"line": 6, "column": 103, "offset": 172}, "end": {"line": 6, "column": 116, "offset": 185}}}]}
+
+  - id: the-words-need-level-1-7-table-and-columns
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.6
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: t, kind: table, rows: $.desk, totalFrom: $.totals, columns: [{ label: PnL, bind: "@.pnl", total: true, bar: true, heat: true, icon: "@.ic" }] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "column key 'bar' needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/columns/0/bar", "range": {"start": {"line": 6, "column": 119, "offset": 188}, "end": {"line": 6, "column": 123, "offset": 192}}}, {"code": "RCH-2008", "severity": "error", "message": "column key 'heat' needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/columns/0/heat", "range": {"start": {"line": 6, "column": 131, "offset": 200}, "end": {"line": 6, "column": 135, "offset": 204}}}, {"code": "RCH-2008", "severity": "error", "message": "column key 'icon' needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/columns/0/icon", "range": {"start": {"line": 6, "column": 143, "offset": 212}, "end": {"line": 6, "column": 149, "offset": 218}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'totalFrom' of 'table' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/totalFrom", "range": {"start": {"line": 6, "column": 52, "offset": 121}, "end": {"line": 6, "column": 60, "offset": 129}}}]}
+
+  - id: the-words-need-level-1-7-gauge-and-histogram
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.6
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: gauge, value: $.kpi.rev, min: 0, show: value, tone: ok }
+        - { id: h, kind: histogram, rows: $.bins, from: lo, to: hi, count: n }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'min' of 'gauge' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/min", "range": {"start": {"line": 6, "column": 50, "offset": 119}, "end": {"line": 6, "column": 51, "offset": 120}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'show' of 'gauge' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/show", "range": {"start": {"line": 6, "column": 59, "offset": 128}, "end": {"line": 6, "column": 64, "offset": 133}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'tone' of 'gauge' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/tone", "range": {"start": {"line": 6, "column": 72, "offset": 141}, "end": {"line": 6, "column": 74, "offset": 143}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'from' of 'histogram' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/1/from", "range": {"start": {"line": 7, "column": 51, "offset": 196}, "end": {"line": 7, "column": 53, "offset": 198}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'to' of 'histogram' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/1/to", "range": {"start": {"line": 7, "column": 59, "offset": 204}, "end": {"line": 7, "column": 61, "offset": 206}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'count' of 'histogram' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/1/count", "range": {"start": {"line": 7, "column": 70, "offset": 215}, "end": {"line": 7, "column": 71, "offset": 216}}}]}
+
+  - id: good-when-takes-higher-or-lower-and-needs-a-delta
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: a, kind: metric, value: $.kpi.rev, delta: "$.kpi.rev - $.kpi.prev", goodWhen: sideways }
+        - { id: b, kind: metric, value: $.kpi.rev, goodWhen: lower }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'goodWhen' of 'metric' panels must be one of higher, lower, not 'sideways'", "path": "/panels/0/goodWhen", "range": {"start": {"line": 6, "column": 89, "offset": 158}, "end": {"line": 6, "column": 97, "offset": 166}}}, {"code": "RCH-2022", "severity": "error", "message": "panel 'b': option 'goodWhen' says which direction of the delta is good: write 'delta' too", "path": "/panels/1/goodWhen", "range": {"start": {"line": 7, "column": 56, "offset": 224}, "end": {"line": 7, "column": 61, "offset": 229}}}]}
+
+  - id: good-when-and-delta-tone-are-one-way-not-two
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: a, kind: metric, value: $.kpi.rev, delta: "$.kpi.rev - $.kpi.prev", goodWhen: lower, deltaTone: sign }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'a': option 'deltaTone' and option 'goodWhen' both write the tone of the delta: write one", "path": "/panels/0/deltaTone", "range": {"start": {"line": 6, "column": 107, "offset": 176}, "end": {"line": 6, "column": 111, "offset": 180}}}]}
+
+  - id: gauge-show-takes-value-or-share
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: gauge, value: $.kpi.rev, show: percent }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'show' of 'gauge' panels must be one of value, share, not 'percent'", "path": "/panels/0/show", "range": {"start": {"line": 6, "column": 51, "offset": 120}, "end": {"line": 6, "column": 58, "offset": 127}}}]}
+
+  - id: total-from-needs-total-columns-and-a-flat-table
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: t, kind: table, rows: $.desk, totalFrom: $.totals, columns: [{ label: PnL, bind: "@.pnl" }] }
+        - { id: u, kind: table, rows: $.desk, children: "@.kids", totalFrom: $.totals, columns: [{ label: PnL, bind: "@.pnl", total: true }] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 't': option 'totalFrom' is the row of totals the server wrote: mark the columns that show a figure of it with total: true", "path": "/panels/0/totalFrom", "range": {"start": {"line": 6, "column": 52, "offset": 121}, "end": {"line": 6, "column": 60, "offset": 129}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'u': option 'totalFrom' is for a flat table, not one with 'children' or 'levels'", "path": "/panels/1/totalFrom", "range": {"start": {"line": 7, "column": 72, "offset": 245}, "end": {"line": 7, "column": 80, "offset": 253}}}]}
+
+  - id: bar-heat-and-icon-belong-to-a-table-or-ladder-column-and-a-flat-table
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: k, kind: kv, rows: $.kpi, columns: [{ label: Rev, bind: "@.rev", bar: true }] }
+        - { id: u, kind: table, rows: $.desk, children: "@.kids", columns: [{ label: PnL, bind: "@.pnl", heat: true }] }
+        - { id: w, kind: table, rows: $.desk, columns: [{ label: PnL, bind: "@.pnl", bar: sometimes, icon: [a] }] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'k': 'bar', 'heat' and 'icon' are keys of a table's or a ladder's columns, not of a 'kv' panel's", "path": "/panels/0/columns", "range": {"start": {"line": 6, "column": 46, "offset": 115}, "end": {"line": 6, "column": 85, "offset": 154}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'u': a column's 'bar', 'heat' and 'icon' are written over the rows of a flat table; this one has 'children'", "path": "/panels/1/columns", "range": {"start": {"line": 7, "column": 70, "offset": 229}, "end": {"line": 7, "column": 110, "offset": 269}}}, {"code": "RCH-2012", "severity": "error", "message": "a column's icon is an expression giving the name of an icon (such as @.statusIcon)", "path": "/panels/2/columns/0/icon", "range": {"start": {"line": 8, "column": 102, "offset": 376}, "end": {"line": 8, "column": 104, "offset": 378}}}, {"code": "RCH-2012", "severity": "error", "message": "a column's bar is true or false", "path": "/panels/2/columns/0/bar", "range": {"start": {"line": 8, "column": 85, "offset": 359}, "end": {"line": 8, "column": 94, "offset": 368}}}]}
+
+  - id: a-histogram-of-bins-needs-from-to-and-count-together-and-takes-no-value-or-bins
+    kind: problem
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: report
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: a, kind: histogram, rows: $.bins, from: lo, to: hi }
+        - { id: b, kind: histogram, rows: $.bins, from: lo, to: hi, count: n, value: n, bins: 5 }
+        - { id: c, kind: histogram, rows: $.bins, from: "lo + 1", to: hi, count: n }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'a': a histogram of bins the server computed needs 'from', 'to' and 'count' together", "path": "/panels/0/from", "range": {"start": {"line": 6, "column": 51, "offset": 120}, "end": {"line": 6, "column": 53, "offset": 122}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'b': option 'value' bins the rows in the painter's builder; with 'from', 'to' and 'count' the rows are already bins: write one way", "path": "/panels/1/value", "range": {"start": {"line": 7, "column": 80, "offset": 212}, "end": {"line": 7, "column": 81, "offset": 213}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'b': option 'bins' bins the rows in the painter's builder; with 'from', 'to' and 'count' the rows are already bins: write one way", "path": "/panels/1/bins", "range": {"start": {"line": 7, "column": 89, "offset": 221}, "end": {"line": 7, "column": 90, "offset": 222}}}, {"code": "RCH-2029", "severity": "error", "message": "panel 'c': option 'from' of 'histogram' panels is a field name of the rows (such as lo), not 'lo + 1'", "path": "/panels/2/from", "range": {"start": {"line": 8, "column": 51, "offset": 275}, "end": {"line": 8, "column": 59, "offset": 283}}}]}
+

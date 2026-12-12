@@ -139,6 +139,20 @@ public final class Lowering {
             mq.put("time", time);
         }
         mq.put("sort", p.options().get(PanelKeys.QUERY_SORT) instanceof List<?> l ? l : new ArrayList<>());
+        if (p.options().get(PanelKeys.QUERY_SORT) instanceof List<?> sorts) {                    // language 1.7: a sort by a field parameter fills its slot as a well's does
+            for (Object e : sorts) {
+                if (e instanceof Map<?, ?> one && one.get("by") instanceof Map<?, ?> param) {
+                    String name = "@param." + param.get("param");
+                    if (slots.stream().noneMatch(x -> x instanceof Map<?, ?> sm && name.equals(sm.get("slot")))) {
+                        Map<String, Object> slot = new LinkedHashMap<>();
+                        slot.put("slot", name);
+                        slot.put("kind", "field-parameter");
+                        slot.put("control", String.valueOf(param.get("param")));
+                        slots.add(slot);
+                    }
+                }
+            }
+        }
         if (p.options().get(PanelKeys.QUERY_LIMIT) != null) {
             mq.put("limit", p.options().get(PanelKeys.QUERY_LIMIT));
         }
