@@ -3,6 +3,7 @@
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
 language: "rachana: 1 (levels 1.0 to 1.7)"
+version: 1.8.0
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA]
 runtimes: [JVM (Java 21), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
@@ -44,7 +45,7 @@ panels:
 |---|---|---|
 | **Specification** | the language (`rachana: 1`, levels 1.0 to 1.7: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)), and linked brushing (`interact`) and the page clock of 1.7 ([LEVEL-1.7.md](spec/1/LEVEL-1.7.md)); framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
 | **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping, graph sampling and distinct values; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
-| **Conformance suite** | 2,951 cases (a Sutra plus data in, the exact expected result out), and a generated split run that streams each of the 208 `sutra` cases in frames, seven ways, and checks it against the whole compile; any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
+| **Conformance suite** | cases in thirteen areas under `conformance/1/` (a Sutra plus data in, the exact expected result out), and a generated split run that streams each `sutra` case in frames and checks it against the whole compile; any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
 | **Compiler** | one reference implementation in Java; built for JavaScript (TeaVM); Python runs that bundle on V8; byte-identical answers everywhere | [DESIGN.md](docs/DESIGN.md), [DEVELOPING.md](docs/DEVELOPING.md) |
 | **`<rachana-view>`** | compiles and binds a Sutra in the page and paints it with Drishti Elements | `js/packages/rachana` |
 | **Live tables, server, CLI, Studio, SDKs** | tables kept current by key and version with guarded edits and approvals; a server over files, JDBC and REST; `rachana new`, `lint`, `preview`, `build`, `studio`, `lib`, `serve`; a visual editor | [IN_YOUR_APP.md](docs/IN_YOUR_APP.md), [WRITING_SUTRAS.md](docs/WRITING_SUTRAS.md) |
@@ -98,6 +99,7 @@ Then [the tutorial](docs/TUTORIAL.md) writes a real dashboard, a library, a live
 |---|---|
 | [TUTORIAL.md](docs/TUTORIAL.md) | four hands-on parts: a dashboard from a CSV file, a typed library, a live table with approvals, a live board in Flask |
 | [WRITING_SUTRAS.md](docs/WRITING_SUTRAS.md) | the language (layout, controls, forms, recipes, expressions step by step, an annotated example, common mistakes), libraries and `rachana lib`, Studio |
+| [RACHANA_KEYS.md](docs/RACHANA_KEYS.md), [PASSAGE.md](docs/PASSAGE.md) | every Sutra key with its level and meaning (generated); the passage of words the Studio turns into a Sutra |
 | [PAGES_AT_LEVEL_1_4.md](docs/PAGES_AT_LEVEL_1_4.md) | writing whole pages at language level 1.4: arguments, the page's chrome, groups, documents, overlays, forms, route links, host kinds, reference links; every example checked with `rachana lint` |
 | [FRAGMENT_LIBRARIES.md](docs/FRAGMENT_LIBRARIES.md) | the ten libraries, the `doc` block, recipes, the search ranker and its gates, how SAJHA serves the libraries to agents |
 | [PANEL_KINDS.md](docs/PANEL_KINDS.md) | every panel kind: when to use it, when not, what each option does; row groups and totals |
@@ -109,7 +111,7 @@ Then [the tutorial](docs/TUTORIAL.md) writes a real dashboard, a library, a live
 | [GENUI_KIT.md](docs/GENUI_KIT.md), [GENUI_ARCHITECTURE.md](docs/GENUI_ARCHITECTURE.md), [AI_GENUI.md](docs/AI_GENUI.md) | the GenUI kit: the control path and the data path, the architecture, the grammar card for a model; the plug-in itself is [tools/sajha](tools/sajha/README.md) |
 | [DESIGN.md](docs/DESIGN.md) | the design as built: Core and profiles, compiler and runtimes, libraries, live tables, the GenUI boundary |
 | [DECISIONS.md](docs/DECISIONS.md) | the decisions behind it |
-| [ROADMAP.md](docs/ROADMAP.md) | what is planned |
+| [ROADMAP.md](docs/ROADMAP.md) | proposals for later language growth |
 | [DEVELOPING.md](docs/DEVELOPING.md) | build and test every runtime, the IDE launchers, the tools |
 | `libraries/<name>/README.md` | the fragments of each library, with their parameters |
 | [CHANGELOG.md](CHANGELOG.md), [LICENSE-SPEC.md](LICENSE-SPEC.md) | what changed when; the licence of the specification |
@@ -121,6 +123,8 @@ Every launcher is checked in under `run-configs/` at the repository root (`run-c
 ## Where it fits the Drishti platform
 
 Rachana is the second product of the platform build: Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, in that order, each built against the released tag of the one before, never a branch. Only `rachana-server` uses Drishti Tools (`tools-csv`); the other modules use nothing of it. The install steps are in [DEVELOPING.md](docs/DEVELOPING.md).
+
+Rachana paints with [Drishti Elements](https://github.com/drishti-platform/drishti-elements) 4.0.0 (vendored under `js/vendor/drishti-elements/`). Drishti, Drishti Rūpaka (which builds reports and its Studio on Rachana's `rachana-brief` module), the engine kit and the GenUI sample take Rachana 1.8.0. The pins of every product for a platform release are in the index repository's `COMPATIBILITY.md`.
 
 ## Versions that go together
 
@@ -177,13 +181,6 @@ The libraries here are one source among others, never the only one. Drop a libra
 `<project>/rachana_libs`. Nothing in Rachana is modified or rebuilt. A name found twice with different contents is refused with a
 problem, never silently shadowed (rename or remove one).
 
-### Notes on a few fragments
-
-- `core/entry-form`, `core/stepped-form`: no `initial` (a form panel's `initial:` names fields, which a list parameter cannot know) and no draft kept between visits; `stepped-form` takes `steps: list<record{id, label}>` and fields that each name their `step`. Both take `rules` and name both buttons.
-- `finance/order-ticket`: no `max-qty` (a form rule cannot read a parameter) and no slots; `side` is an expression (`"'BUY'"`); the ticket raises `submit {order}` with every field, `instrument` included.
-- `finance/curve-table`: `df-fmt` defaults to `df4`; `finance/order-ticket` and `finance/performance-chart` keep their own format parameters.
-- `finance/what-if-shocks`: a form of number fields (`shocks`, each `{id, label, type: number, min, max}`); `change {shocks}` hands the shocks to the screen, and the estimate is the host's (`estimate`), never computed by Rachana.
-
 ## JavaScript packages
 
 The npm workspace of Drishti Rachana's JavaScript packages (Node 20+). How to use them: [IN_YOUR_APP.md](docs/IN_YOUR_APP.md#command-line-and-sdks).
@@ -193,7 +190,6 @@ The npm workspace of Drishti Rachana's JavaScript packages (Node 20+). How to us
 | `packages/rachana` | `drishti-rachana` | the compiler bundles (`dist/`, built by `python3 tools/js/build_js.py`), the facade, `<rachana-view>`, the tables of a view over the vendored Elements `rdpSource` (the one Data Protocol wire client: HTTP and the in-process bridge; `src/rdp.js`), the static-files host |
 | `packages/rachana-cli` | `drishti-rachana-cli` | the `rachana` command: new, lint, preview, build, studio, lib, serve |
 | `packages/rachana-studio` | `drishti-rachana-studio` | Rachana Studio ([guide](docs/WRITING_SUTRAS.md#rachana-studio)) |
-| `packages/rachana-electron` | `drishti-rachana-electron` | placeholder for the Electron host SDK; no code yet |
 | `vendor/drishti-elements/<version>/` | (the pinned painter, copied unchanged) | Drishti Elements, with its SHA-384 manifest |
 
 **One compiler.** The JavaScript compiler is generated from the Java reference (`java/rachana-js`, TeaVM) into `packages/rachana/dist`;
@@ -204,7 +200,7 @@ Tests: `java/mvnw -f js/pom.xml exec:exec@node-tests` (every `packages/*/test/*.
 
 ## Python package
 
-**EXPERIMENTAL at Rachana 1.0 (gate 2, O9):** every module of `drishti_rachana` may change in a minor release; the frozen
+**Experimental:** every module of `drishti_rachana` may change in a minor release; the stable
 contract is the documents it carries (the ViewModel schemas, the Data Protocol, the conformance case format).
 
 Python package for Drishti Rachana; import name `drishti_rachana`: the engine on V8, `lint`, a Data Protocol host, the
@@ -216,8 +212,8 @@ formatter: compiling, linting and evaluating run the JavaScript bundle on V8 (`d
 |---|---|
 | `drishti_rachana.protocol` | Data Protocol v1 messages as dataclasses with `to_json` / `from_json`: table schema, rows page, query and filter tree, keyed patch, error. Standard library only. |
 | `drishti_rachana.conformance` | the runner of [the runner contract](conformance/CONFORMANCE.md#the-runner-contract): loads and validates case files, runs an `Adapter`, compares (FORMAT 6, 7), writes `results/<runtime>.jsonl` and the summary, exit codes 0/1/2/3. `NoneAdapter` marks every case `unsupported` |
-| `drishti_rachana.server`, `.rows_forms`, `.subscription`, `.bridge` | `DataHost`: a framework-neutral Data Protocol v1 host as the JVM reference is (schema, rows, query with the filter tree, sort, cursor paging, `group` with totals, keyed patches, declared schemas with `can` enforced, masked columns, key-ordered stable pages). Rows as JSON, as **Arrow IPC** (the official pyarrow, extra `arrow`; `406` when it is not installed or the table does not declare `arrow`) and as **NDJSON**; the SSE change stream (`GET` or `POST /changes`) with **filtered** (`changes.filter`, PROTOCOL 8.2) and **conflated** (`conflate: {everyMs}`, 8.4) subscriptions and gap frames; `Bridge` answers the in-process bridge incl. `sub`/`unsub`/`msg` and `res.arrow`. `drishti_rachana.testhost` serves it with the test adapter of PROTOCOL 15: `python tools/conformance/protocol_check.py --python` runs all 55 `protocol` cases against it as `--reference` does against the JVM (54 pass; the frozen `bridge-rows-request-answered-once` fails on both) |
-| `drishti_rachana.assets` | the browser assets of `<rachana-view>`: the element and modules, the vendored Drishti Elements 3.5 pack, the runtime bundle (and Apache Arrow JS), looked up in a fixed table (package data in a wheel, `js/` in a checkout; no path is joined from the caller) with their media types |
+| `drishti_rachana.server`, `.rows_forms`, `.subscription`, `.bridge` | `DataHost`: a framework-neutral Data Protocol v1 host as the JVM reference is (schema, rows, query with the filter tree, sort, cursor paging, `group` with totals, keyed patches, declared schemas with `can` enforced, masked columns, key-ordered stable pages). Rows as JSON, as **Arrow IPC** (the official pyarrow, extra `arrow`; `406` when it is not installed or the table does not declare `arrow`) and as **NDJSON**; the SSE change stream (`GET` or `POST /changes`) with **filtered** (`changes.filter`, PROTOCOL 8.2) and **conflated** (`conflate: {everyMs}`, 8.4) subscriptions and gap frames; `Bridge` answers the in-process bridge incl. `sub`/`unsub`/`msg` and `res.arrow`. `drishti_rachana.testhost` serves it with the test adapter of PROTOCOL 15: `python tools/conformance/protocol_check.py --python` runs the `protocol` cases against it as `--reference` does against the JVM |
+| `drishti_rachana.assets` | the browser assets of `<rachana-view>`: the element and modules, the vendored Drishti Elements pack, the runtime bundle (and Apache Arrow JS), looked up in a fixed table (package data in a wheel, `js/` in a checkout; no path is joined from the caller) with their media types |
 | `drishti_rachana.adapters.flask`, `.fastapi` | `RachanaBlueprint` / `RachanaRouter`: mount Sutras, `@table(..., schema=)`, `@live`; routes `/`, `/page/<name>` (the page with the real `<rachana-view>`), `/sutras/<name>.sutra.yaml`, `/static/...` (its assets), `/data/...` (the Data Protocol, `/data/changes` GET or POST) |
 | `python -m drishti_rachana lint` | compile and lint Sutras on V8 (install `python[v8]` from this checkout): `--format text\|json\|sarif`, `--strict`; each Sutra at the level its `rachana:` key declares (SPEC 2.1); exit 0, 1 on errors, 2 usage |
 | `drishti_rachana.cli` | `python -m drishti_rachana conformance run` (Python installs no `rachana` program: that name is the Node CLI) |
@@ -232,8 +228,6 @@ python3 tools/js/build_js.py                  # the bundles, into drishti_rachan
 pip install -e 'python[v8]'
 python -c "from drishti_rachana.engine import Rachana; print(Rachana().check(open('examples/static-sales/overview.sutra.yaml').read()))"
 ```
-
-Not yet: `--cmd` (cases on stdin, RUNNER 5), per-case timeouts, `--record` (JVM reference only).
 
 Optional extras: `flask`, `fastapi`, `arrow`, `polars`, `conformance`, `test`. Tests: `python -m pytest -q python/tests`. The live-orders board paints in Chromium: `python3 examples/live-orders/paint_check.py` (flask and playwright installed in your Python) (needs the runtime bundle, `python3 tools/js/build_js.py`).
 
