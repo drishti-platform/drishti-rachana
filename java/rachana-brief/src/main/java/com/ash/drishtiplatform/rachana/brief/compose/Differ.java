@@ -190,8 +190,19 @@ final class Differ {
             Object value = sectionsOk ? wantPanel : withoutSection(wantPanel);
             int at = ids.indexOf(id);
             if (at < 0) {
-                if (elsewhere(doc, have, id)) {
-                    conflicts.add(new Conflict(id, "the id " + id + " is used on another page; the panel is not added"));
+                Where there = elsewhere(doc, have, id);
+                if (there != null) {                                    // the paragraph moved to another page
+                    Map<String, Object> theirs = there.panel();
+                    if (passage(theirs) != null && (unchanged(theirs) || take.contains(id))) {
+                        ops.add(Op.removeItem(there.path(), there.at()));
+                        there.list().remove(there.at());
+                        int pos = ids.size();
+                        ops.add(Op.insertItem(pp, pos, value));
+                        ids.add(pos, id);
+                        list.add(pos, value);
+                    } else {
+                        conflicts.add(new Conflict(id, "the paragraph of " + id + " moved to another page but the panel was changed on the canvas, or is not the passage's: kept where it is (keep mine, or take the passage to move it)"));
+                    }
                     continue;
                 }
                 int pos = ids.size();
@@ -215,6 +226,7 @@ final class Differ {
             }
             replaceIfNeeded(pp, at, (Map<String, Object>) list.get(at), wantPanel, value);
         }
+        reorder(pp, ids, list, composedIds);
         for (int at = ids.size() - 1; at >= 0; at--) {                 // a panel of the passage whose paragraph is gone
             Object p = list.get(at);
             if (p instanceof Map<?, ?> m && passage(m) != null && !intents.contains(ids.get(at))) {
@@ -225,6 +237,31 @@ final class Differ {
                 } else {
                     conflicts.add(new Conflict(ids.get(at), "the paragraph of " + ids.get(at) + " is gone but the panel was changed on the canvas: kept"));
                 }
+            }
+        }
+    }
+
+    /** The passage's panels in the order of the passage: the places they occupy are kept and each is given the one the passage puts there (moveItem; others stay). */
+    private void reorder(String pp, List<String> ids, List<Object> list, List<String> composedIds) {
+        List<String> order = new ArrayList<>();
+        composedIds.forEach(x -> {
+            if (ids.contains(x)) {
+                order.add(x);
+            }
+        });
+        for (int i = 0; i < order.size(); i++) {
+            List<Integer> slots = new ArrayList<>();
+            for (int x = 0; x < ids.size(); x++) {
+                if (order.contains(ids.get(x))) {
+                    slots.add(x);
+                }
+            }
+            int from = ids.indexOf(order.get(i));
+            int to = slots.get(i);
+            if (from != to) {
+                ops.add(Op.moveItem(pp, from, to));
+                ids.add(to, ids.remove(from));
+                list.add(to, list.remove(from));
             }
         }
     }
@@ -273,20 +310,24 @@ final class Differ {
         return p != null && p.get("body") != null && p.get("body").equals(PanelHash.of(panel));
     }
 
+    /** Where a panel is on another page: the path of its list, its place in it, the live list and the panel. */
+    private record Where(String path, int at, List<Object> list, Map<String, Object> panel) {}
+
     @SuppressWarnings("unchecked")
-    private boolean elsewhere(Map<String, Object> doc, Map<String, Object> page, String id) {
+    private Where elsewhere(Map<String, Object> doc, Map<String, Object> page, String id) {
         if (doc.get("pages") instanceof List<?> pages) {
-            for (Object p : pages) {
+            for (int pi = 0; pi < pages.size(); pi++) {
+                Object p = pages.get(pi);
                 if (p != page && p instanceof Map<?, ?> m && m.get("panels") instanceof List<?> l) {
-                    for (Object x : l) {
-                        if (x instanceof Map<?, ?> pm && id.equals(pm.get("id"))) {
-                            return true;
+                    for (int k = 0; k < l.size(); k++) {
+                        if (l.get(k) instanceof Map<?, ?> pm && id.equals(pm.get("id"))) {
+                            return new Where("pages[" + pi + "].panels", k, (List<Object>) l, (Map<String, Object>) pm);
                         }
                     }
                 }
             }
         }
-        return false;
+        return null;
     }
 
     /** Adds the sections the passage names to the document's {@code layout.sections}; false when the layout is written in a way that cannot take them. */
