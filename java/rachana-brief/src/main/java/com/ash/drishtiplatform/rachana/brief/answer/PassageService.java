@@ -38,6 +38,9 @@ public final class PassageService {
     /** Compose, with the person's answers and confirmations of this request applied. */
     public static Answer compose(Request r) {
         String digest = Canon.sha256(r.text());
+        if (r.textDigest() == null && !r.text().isBlank()) {
+            return Answer.refused(RmkCodes.TEXT_NOT_SEEN, "The request holds a text but not its digest, so nothing says the pane read this text: send the digest of the text you read.", digest);
+        }
         if (r.textDigest() != null && !r.textDigest().equalsIgnoreCase(digest)) {
             return Answer.refused(RmkCodes.STALE_TEXT, "The text changed since the passage was read (it is not the text you asked about): compose again from the text as it is now.", digest);
         }
@@ -48,7 +51,7 @@ public final class PassageService {
         brief = apply(brief, r.answers(), person, findings, new OfferIndex(offer));
         Bound bound = Binder.bind(brief, offer, person);
         OfferIndex index = new OfferIndex(bound.offer());
-        List<Guard.Problem> bad = Guard.check(bound.plan(), bound.report(), index);
+        List<Guard.Problem> bad = Guard.check(bound.plan(), bound.report(), index, bound.intentModel());
         if (!bad.isEmpty()) {
             return Answer.refused(bad.get(0).code(), "Refused: " + bad.get(0).message() + ".", digest);
         }
@@ -69,7 +72,7 @@ public final class PassageService {
             brief.intents().forEach(i -> intents.add(i.id()));
             Patch p = Patch.of(r.text(), c, r.takeIds(), intents);
             if (p.refusal() != null) {
-                return Answer.refused(RmkCodes.PANEL_CHANGED, p.refusal() + ".", digest);
+                return Answer.refused(RmkCodes.CANNOT_PATCH, p.refusal() + ".", digest);
             }
             ops = p.ops();
             p.conflicts().forEach(x -> conflicts.add(new Answer.Conflict(x.panel(), x.message())));

@@ -83,7 +83,7 @@ class ZeroBarsTest {
         int mutated = 0;
         for (String passage : passages()) {
             Bound honest = Binder.bind(StrictReader.read(passage, OfferVocabulary.of(OFFER)), OFFER);
-            assertEquals(List.of(), Guard.check(honest.plan(), honest.report(), index), "an honest plan passes the guard");
+            assertEquals(List.of(), Guard.check(honest.plan(), honest.report(), index, honest.intentModel()), "an honest plan passes the guard");
             assertOnlyOfferNames(Composer.compose(honest, new Composer.Options("t", null)), "honest");
             for (int round = 0; round < 25; round++) {
                 List<Plan.Entry> entries = new ArrayList<>();
@@ -101,13 +101,46 @@ class ZeroBarsTest {
                 }
                 Plan altered = new Plan(1, honest.plan().brief(), honest.plan().offer(), entries, null).sealed();
                 Bound b = new Bound(honest.brief(), honest.offer(), altered, honest.report(), honest.models(), honest.intentModel());
-                List<Guard.Problem> problems = Guard.check(altered, honest.report(), index);
+                List<Guard.Problem> problems = Guard.check(altered, honest.report(), index, honest.intentModel());
                 assertEquals(outside, problems.stream().anyMatch(p -> p.code().equals("RMK-501")), "the guard refuses exactly the altered plans");
                 assertOnlyOfferNames(Composer.compose(b, new Composer.Options("t", null)), "altered round " + round);
                 mutated++;
             }
         }
         assertTrue(mutated >= 300, "mutations: " + mutated);
+    }
+
+    /** An id that IS the Offer's but of the wrong kind for its subject, or of another model, is refused as well (a swap across kinds and models). */
+    @Test
+    void aSwapAcrossKindsOrModelsIsRefused() throws Exception {
+        OfferIndex index = new OfferIndex(OFFER);
+        int swaps = 0;
+        for (String passage : passages()) {
+            Bound b = Binder.bind(StrictReader.read(passage, OfferVocabulary.of(OFFER)), OFFER);
+            for (int k = 0; k < b.plan().entries().size(); k++) {
+                Plan.Entry e = b.plan().entries().get(k);
+                if (e.chosen() == null || e.intent().equals("brief") && e.subject().equals("model")) {
+                    continue;
+                }
+                OfferIndex.Item have = index.get(e.chosen());
+                for (OfferIndex.Item other : index.all()) {
+                    boolean otherKind = !other.kind().equals(have.kind());
+                    boolean otherModel = other.kind().equals(have.kind()) && have.model() != null && other.model() != null && !other.model().equals(have.model());
+                    boolean dateless = e.subject().equals("period") && !"date".equals(other.type()) && other.kind().equals("field");
+                    boolean orderOrParam = e.subject().equals("order") || e.subject().startsWith("param:");
+                    if (!(otherKind || otherModel || dateless) || orderOrParam && !otherKind == false && (other.kind().equals("field") || other.kind().equals("measure"))) {
+                        continue;
+                    }
+                    List<Plan.Entry> entries = new ArrayList<>(b.plan().entries());
+                    entries.set(k, new Plan.Entry(e.intent(), e.subject(), "inferred", other.id(), "person", true, "strong", List.of(), null));
+                    Plan swapped = new Plan(1, b.plan().brief(), b.plan().offer(), entries, null).sealed();
+                    List<Guard.Problem> problems = Guard.check(swapped, b.report(), index, b.intentModel());
+                    assertTrue(problems.stream().anyMatch(p -> p.code().equals("RMK-501")), "have " + have + " model " + b.intentModel().get(e.intent()) + " other " + other + " " + e.subject() + " of " + e.intent() + " swapped for " + other.kind() + " " + other.name());
+                    swaps++;
+                }
+            }
+        }
+        assertTrue(swaps > 200, "swaps: " + swaps);
     }
 
     @Test
@@ -137,7 +170,7 @@ class ZeroBarsTest {
             // a plan that hides an inferred row is refused by the guard
             List<Row> hidden = b.report().stream().filter(r -> !r.state().equals("inferred")).toList();
             if (hidden.size() != b.report().size()) {
-                assertFalse(Guard.check(b.plan(), hidden, index).isEmpty(), "the guard refuses a plan with an inferred entry and no row");
+                assertFalse(Guard.check(b.plan(), hidden, index, b.intentModel()).isEmpty(), "the guard refuses a plan with an inferred entry and no row");
             }
             // every composed panel that rests on an unconfirmed inferred entry says so
             Composition c = Composer.compose(b, new Composer.Options("t", null));

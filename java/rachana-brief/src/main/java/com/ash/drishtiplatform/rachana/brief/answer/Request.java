@@ -32,8 +32,9 @@ public record Request(String passage, String text, String textDigest, Offer offe
         confirm = confirm == null ? new java.util.LinkedHashSet<>() : com.ash.drishtiplatform.rachana.model.Ordered.copySet(confirm);
     }
 
-    /** A first compose: no answers, nothing taken, nothing confirmed. */
+    /** A first compose over the text as the caller holds it (its digest is taken here): no answers, nothing taken, nothing confirmed. */
     public static Request of(String passage, String text, Offer offer) {
-        return new Request(passage, text, null, offer, null, false, null, null, null);
+        String t = text == null ? "" : text;
+        return new Request(passage, text, t.isBlank() ? null : com.ash.drishtiplatform.rachana.brief.Canon.sha256(t), offer, null, false, null, null, null);
     }
 }

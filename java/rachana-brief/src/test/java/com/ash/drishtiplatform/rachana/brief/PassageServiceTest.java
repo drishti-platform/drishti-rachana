@@ -136,7 +136,7 @@ class PassageServiceTest {
         assertEquals(1, clash.conflicts().size(), clash.conflicts().toString());
         assertEquals("keep mine", ((List<?>) clash.conflicts().get(0).toMap().get("choices")).get(0));
         assertTrue(clash.ops().stream().noneMatch(o -> o.op().equals("removeItem")), "kept: nothing removed");
-        Answer taken = PassageService.compose(new Request(edited, mine, null, OFFER, null, false, Set.of(clash.conflicts().get(0).panel()), null, null));
+        Answer taken = PassageService.compose(new Request(edited, mine, sha(mine), OFFER, null, false, Set.of(clash.conflicts().get(0).panel()), null, null));
         assertEquals(List.of("removeItem", "insertItem"), taken.ops().stream().map(o -> o.op()).toList());
         assertTrue(taken.conflicts().isEmpty());
     }
@@ -144,7 +144,7 @@ class PassageServiceTest {
     @Test
     void takeThePassageWritesTheWholeTextOverAnExistingOne() {
         String text = compose(PASSAGE, "").text();
-        Answer a = PassageService.compose(new Request(PASSAGE, text + "# my comment\n", null, OFFER, null, true, null, null, null));
+        Answer a = PassageService.compose(new Request(PASSAGE, text + "# my comment\n", sha(text + "# my comment\n"), OFFER, null, true, null, null, null));
         assertEquals(text, a.text());
         assertTrue(a.ops().isEmpty());
     }
@@ -160,6 +160,27 @@ class PassageServiceTest {
         assertTrue(a.ops().isEmpty());
         Answer fine = PassageService.compose(new Request(PASSAGE, text, sha(text), OFFER, null, false, null, null, null));
         assertNotEquals("refused", fine.state());
+    }
+
+    @Test
+    void aTextWithoutItsDigestIsRefused() {
+        String text = compose(PASSAGE, "").text();
+        Answer a = PassageService.compose(new Request(PASSAGE, text, null, OFFER, null, false, null, null, null));
+        assertEquals("refused", a.state());
+        assertEquals("RMK-814", a.code());
+        assertNull(a.text());
+        Answer take = PassageService.compose(new Request(PASSAGE, text, null, OFFER, null, true, null, null, null));
+        assertEquals("RMK-814", take.code(), "taking the passage overwrites a text nobody says was read");
+        assertNotEquals("refused", PassageService.compose(new Request(PASSAGE, "  \n", null, OFFER, null, false, null, null, null)).state());
+    }
+
+    @Test
+    void aPatchRefusalHasItsOwnCode() {
+        assertEquals("RMK-813", compose(PASSAGE, "rachana: 1.5\nsutra: x\nversion: 1\npanels: []\n").code());
+        assertEquals("RMK-813", compose(PASSAGE, "rachana: 1.7\nsutra: x\nversion: 1\npanels:\n  - { id: a, kind: markdown, text: hi }\n").code());
+        assertEquals("RMK-813", compose(PASSAGE, "rachana: 1.7\n  bad: [\n").code());
+        String other = compose(PASSAGE, "").text().replace("world-economics@1", "region-economics@1");
+        assertEquals("RMK-813", compose(PASSAGE, other).code());
     }
 
     @Test

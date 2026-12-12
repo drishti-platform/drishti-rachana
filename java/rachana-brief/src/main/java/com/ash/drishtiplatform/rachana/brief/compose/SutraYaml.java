@@ -30,7 +30,7 @@ public final class SutraYaml {
     }
 
     /** A value as one scalar or flow text (for a place that needs no block). */
-    public static String scalar(Object v) {
+    static String scalar(Object v) {
         if (v == null) {
             return "null";
         }
