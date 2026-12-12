@@ -1,0 +1,183 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+# RCH-011 counted budgets (SPEC 4.12 "Budgets"): the twelve hand-counted seeds of i10b-elements-complete.md B8, written before the code.
+# `budget` lowers the bounds of one evaluation (absent: the defaults 1,000,000 / 1,000,000 / 1,000,000 / 64); `used` is what the evaluation
+# counted, {steps, cells, text, depth}, whether it passed or failed with RCH-2103. `declared` holds a Sutra's functions: (level 1.2).
+suite: el/budgets
+since: "1.0"
+profile: core
+verified: false
+description: "Counted budgets: steps, cells, text and depth of one evaluation; each count may reach its bound and the evaluation fails when one would pass it; RCH-2103 is never caught by iferror, is_error, ?? or a template."
+given: {"record": {"a": 2, "neg": -4, "name": "abc", "xs": [1, 2, 3], "rows": [{"x": 1}, {"x": 2}, {"x": 3}]}}
+cases:
+
+  - id: "seed-01-base-rule"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 1"
+    note: "+, 1, 2: one step on entering each node."
+    budget: {}
+    expr: "1 + 2"
+    expect: {"value": 3, "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-02-path-steps"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 2"
+    note: "$, .rows, [ ], 1, .x: every path step counts; reads make no cells."
+    budget: {}
+    expr: "$.rows[1].x"
+    expect: {"value": 2, "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-03-short-circuit"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 3"
+    note: "&&, false: the right side is not evaluated and costs nothing; parentheses are free."
+    budget: {}
+    expr: "false && ($.a > 1)"
+    expect: {"value": false, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-04-branch-not-taken"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 4"
+    note: "?:, >, $, .a, 1, 'big': the branch not taken costs nothing; a text literal is no text."
+    budget: {}
+    expr: "$.a > 1 ? 'big' : upper('small')"
+    expect: {"value": "big", "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-05-text-on-return"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 5"
+    note: "call, $, .name = 3 steps; the result is 3 code points of text."
+    budget: {}
+    expr: "upper($.name)"
+    expect: {"value": "ABC", "used": {"steps": 3, "cells": 0, "text": 3, "depth": 0}}
+
+  - id: "seed-05-text-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 5, variant"
+    budget: {"text": 2}
+    expr: "upper($.name)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 characters of text"}}
+
+  - id: "seed-06-list-literal-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 6"
+    note: "[ ], 1, 2, $, .a = 5 steps; 3 elements."
+    budget: {}
+    expr: "[1, 2, $.a]"
+    expect: {"value": [1, 2, 2], "used": {"steps": 5, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "seed-06-cells-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 6, variant"
+    budget: {"cells": 2}
+    expr: "[1, 2, $.a]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 cells"}}
+
+  - id: "seed-07-element-charge-reaches-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 7"
+    note: "call, $, .xs, then 1 per element of the list argument: 6 steps; a count may reach its bound."
+    budget: {"steps": 6}
+    expr: "sum($.xs)"
+    expect: {"value": 6, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-08-filter"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 8"
+    note: "$, .rows, [? ] = 3; each of 3 elements: 1 + (>, @, .x, 1) = 5; cells are what is kept."
+    budget: {}
+    expr: "$.rows[?@.x > 1]"
+    expect: {"value": [{"x": 2}, {"x": 3}], "used": {"steps": 18, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "seed-09-iterating-form"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 9"
+    note: "map, $, .xs = 3; each of 3 elements: 1 + (*, @, 2) = 4; no eager element charge on top."
+    budget: {}
+    expr: "map($.xs, @ * 2)"
+    expect: {"value": [2, 4, 6], "used": {"steps": 15, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "seed-10-failed-argument-keeps-its-steps"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 10"
+    note: "iferror, sqrt, $, .neg, then RCH-2102 is caught, then 0: the steps of the failed argument stay used."
+    budget: {}
+    expr: "iferror(sqrt($.neg), 0)"
+    expect: {"value": 0, "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-11-the-budget-is-not-caught"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 11"
+    note: "iferror, sum, $, .xs, element 1 = 5; element 2 passes the bound: RCH-2103 at sum, never the answer 0."
+    budget: {"steps": 5}
+    expr: "iferror(sum($.xs), 0)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "seed-12-depth-is-nesting"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B8 seed 12"
+    note: "twice, $, .a = 3; body: outer inc 1, inner inc 1, x 1; each inc body (+, x, 1) = 3, twice. Depth is nesting (2), not the number of calls (3)."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "twice": {"params": {"x": "number"}, "is": "inc(inc(x))"}}
+    budget: {}
+    expr: "twice($.a)"
+    expect: {"value": 4, "used": {"steps": 12, "cells": 0, "text": 0, "depth": 2}}
+
+  - id: "seed-12-depth-over-the-bound"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B8 seed 12, variant"
+    note: "The inner inc is entered at depth 2 (its arguments are evaluated first, at the caller's depth)."
+    budget: {"depth": 1}
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "twice": {"params": {"x": "number"}, "is": "inc(inc(x))"}}
+    expr: "twice($.a)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 1 levels of calls deep"}}
+
+  # ---- the points B9 asks the builder to pin -------------------------------------------------------------------------------
+
+  - id: "unary-minus-before-a-number-is-two-nodes"
+    kind: "expr"
+    source: "i10b-elements-complete.md B9 trap 6"
+    note: "-4 is the unary minus and the literal 4: 2 steps (the tree the parser builds; a negative literal does not exist)."
+    budget: {}
+    expr: "-4"
+    expect: {"value": -4, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "bare-field-is-two-nodes"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 table, B9 trap 3"
+    note: "A bare field a is $.a (outside a row): 2 steps."
+    budget: {}
+    expr: "a"
+    expect: {"value": 2, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "record-entry-key-is-not-a-node"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0, B1 table"
+    note: "{ }, 1, $, .a = 4 steps: the entry's key is not a node; cells are the fields (S2)."
+    budget: {}
+    expr: "{k: 1, j: $.a}"
+    expect: {"value": {"k": 1, "j": 2}, "used": {"steps": 4, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "template-budget-is-the-nodes-of-its-parts"
+    kind: "expr"
+    since: "1.0"
+    source: "i10b-elements-complete.md B1 table: a template"
+    note: "Plain text is not a node: the two parts cost $, .a and $, .name = 4 steps."
+    budget: {}
+    template: "n=${$.a} s=${$.name}"
+    expect: {"value": "n=2 s=abc", "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "coalesce-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B5"
+    note: "??, sum, $, .xs, element 1 = 5 steps; element 2 passes the bound: RCH-2103, not the right side."
+    budget: {"steps": 5}
+    expr: "sum($.xs) ?? 0"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "is-error-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B5, B9 trap 2"
+    budget: {"steps": 5}
+    expr: "is_error(sum($.xs))"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}

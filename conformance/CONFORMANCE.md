@@ -246,6 +246,14 @@ Each call of one is expanded in the expression's text first; the expanded text i
 place in the expression's text: the offending token, or, for a problem in a function (its expression, a count of arguments, a call by
 name, a cycle), the call written in the expression.
 
+`declared` (optional, with `expr` or `template`; language 1.2): the functions a Sutra declares, `{ inc: { params: { x: number }, is: "x + 1" } }`, called by name; a body reads
+its parameters and the other functions.
+
+`budget` (optional): the evaluation's counted budget (SPEC 4.12 "Budgets"): `{ steps?, cells?, text?, depth? }`, a bound left out being the default
+(1,000,000 / 1,000,000 / 1,000,000 / 64); `{}` asks for the counts with the defaults. A case that has a `budget` is answered with `used`;
+every other case's answer is as before.
+
+- `used`: what the evaluation counted, whole, `{ steps, cells, text, depth }`, whether it passed or failed with `RCH-2103`.
 - `value`: the result as a value (section 4).
 - `type`: `empty`, `boolean`, `number`, `decimal`, `text`, `list`, `object`, `link` or `masked`. `number` is a
   double; `decimal` an exact decimal (SPEC 4.10 rule 7).
