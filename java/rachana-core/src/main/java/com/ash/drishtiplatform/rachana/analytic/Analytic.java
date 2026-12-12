@@ -39,7 +39,7 @@ public final class Analytic {
     public static final Set<String> QUERY_KEYS = Ordered.set("sort", "limit");
 
     /** The chart types the profile adds to Core's. */
-    public static final List<String> CHART_TYPES = List.of("combo", "funnel", "box", "calendar");
+    public static final List<String> CHART_TYPES = com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES;
 
     /** The control kind the profile adds (a window of the business calendar, computed by the host). */
     public static final String RELATIVE_DATE = "relative-date";

@@ -1,0 +1,137 @@
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+package com.ash.drishtiplatform.rachana.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The words a chart panel gains at language level 1.7 (SPEC 2.15.8): four chart types and four keys. Names and closed lists only; the reading is in the
+ * parser, the writing in the binder, the drawing in a painter. Every key names a <b>field of the rows</b> (the host or the data entry writes the
+ * figure; a painter adds nothing up).
+ *
+ * <ul>
+ *   <li>{@code combo}: bars of {@code y} on the first axis and lines of {@code secondary} on the second; {@code secondary} is required.</li>
+ *   <li>{@code funnel}: stages down the page, {@code x} the stage, one {@code y}, in the order of the rows.</li>
+ *   <li>{@code box}: one box per {@code x}; {@code y} is the five figures the server wrote, in the order {@link #BOX_FIGURES}.</li>
+ *   <li>{@code calendar}: one cell per day, {@code x} a date field, one {@code y} the cell's shade.</li>
+ *   <li>{@code split}: small multiples, one small chart per value of the field.</li>
+ *   <li>{@code highlight}: the part of {@code y} that belongs to the linked selection, drawn over the whole (the whole fades).</li>
+ *   <li>{@code toneBy}: the tone word of each mark (a field of text), the server's rule for a conditional colour.</li>
+ *   <li>{@code selected}: whether the mark is selected (a field of true or false); the others fade.</li>
+ * </ul>
+ */
+public final class ChartKeys {
+
+    private ChartKeys() {}
+
+    /** The language level that brought them. */
+    public static final String SINCE = "1.7";
+
+    /** The chart types of level 1.7 (also those the analytic profile has written since 1.6). */
+    public static final List<String> TYPES = List.of("combo", "funnel", "box", "calendar");
+
+    /** The five figures of a box, in the order of {@code y}. */
+    public static final List<String> BOX_FIGURES = List.of("min", "q1", "median", "q3", "max");
+
+    /** The keys of level 1.7 that name one field of the rows. */
+    public static final List<String> FIELD_KEYS = List.of("split", "highlight", "toneBy", "selected");
+
+    /** The key that names the fields of the second axis of a combo. */
+    public static final String SECONDARY = "secondary";
+
+    /** The most fields on the second axis. */
+    public static final int MAX_SECONDARY = 6;
+
+    private static final Set<String> SPLIT = Ordered.set("bar", "line", "area");
+    private static final Set<String> HIGHLIGHT = Ordered.set("bar", "line", "area", "combo");
+    private static final Set<String> TONE_BY = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
+    private static final Set<String> SELECTED = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
+
+    /**
+     * What is wrong with the 1.7 words of a chart panel that reads {@code rows} (no {@code wells}: the wells say the fields of the others).
+     * Each entry is {@code {code, key, words}}; empty when it is right.
+     *
+     * @param type the panel's {@code type} ({@code bar} when it writes none)
+     * @param options the panel's options as read
+     */
+    public static List<String[]> problems(String type, Map<String, Object> options) {
+        List<String[]> out = new ArrayList<>();
+        List<String> y = fields(options.get("y"));
+        boolean secondary = options.containsKey(SECONDARY);
+        if (secondary && !"combo".equals(type)) {
+            out.add(new String[] {"RCH-2023", SECONDARY, "option 'secondary' belongs to a chart of type combo (the fields drawn on the second axis), not '" + type + "'"});
+        }
+        switch (type) {
+            case "combo" -> {
+                if (!secondary) {
+                    out.add(new String[] {"RCH-2022", SECONDARY, "a chart of type combo needs option 'secondary' (the field or fields drawn as lines on the second axis)"});
+                }
+                if (fields(options.get(SECONDARY)).size() > MAX_SECONDARY) {
+                    out.add(new String[] {"RCH-2029", SECONDARY, "option 'secondary' of a combo chart holds at most " + MAX_SECONDARY + " fields"});
+                }
+                none(out, options, "stack", "a combo chart is not stacked");
+                none(out, options, "horizontal", "a combo chart keeps its axes (the second axis is on the right)");
+            }
+            case "funnel" -> {
+                one(out, y, "funnel", "the figure of each stage");
+                none(out, options, "by", "a funnel has one figure per stage");
+                none(out, options, "stack", "a funnel has one figure per stage");
+                none(out, options, "horizontal", "a funnel is drawn down the page");
+            }
+            case "box" -> {
+                if (y.size() != BOX_FIGURES.size()) {
+                    out.add(new String[] {"RCH-2029", "y", "option 'y' of a box chart is the five figures the server wrote, in the order " + String.join(", ", BOX_FIGURES)
+                            + " (" + y.size() + " given)"});
+                }
+                none(out, options, "by", "a box chart takes its figures from the rows; the server wrote them");
+                none(out, options, "stack", "a box chart is not stacked");
+                none(out, options, "agg", "a box chart takes the figures the server wrote; the painter combines no rows");
+            }
+            case "calendar" -> {
+                one(out, y, "calendar", "the figure that shades a day");
+                none(out, options, "by", "a calendar has one figure per day");
+                none(out, options, "stack", "a calendar has one figure per day");
+                none(out, options, "horizontal", "a calendar has its own layout");
+            }
+            default -> { }
+        }
+        allow(out, options, "split", SPLIT.contains(type), type);
+        allow(out, options, "highlight", HIGHLIGHT.contains(type), type);
+        allow(out, options, "toneBy", TONE_BY.contains(type), type);
+        allow(out, options, "selected", SELECTED.contains(type), type);
+        return out;
+    }
+
+    private static void one(List<String[]> out, List<String> y, String type, String what) {
+        if (y.size() != 1) {
+            out.add(new String[] {"RCH-2029", "y", "option 'y' of a " + type + " chart is one field: " + what + " (" + y.size() + " given)"});
+        }
+    }
+
+    private static void none(List<String[]> out, Map<String, Object> options, String key, String why) {
+        if (options.containsKey(key)) {
+            out.add(new String[] {"RCH-2023", key, "option '" + key + "' is not valid for this chart type: " + why});
+        }
+    }
+
+    private static void allow(List<String[]> out, Map<String, Object> options, String key, boolean ok, String type) {
+        if (!ok && options.containsKey(key)) {
+            out.add(new String[] {"RCH-2023", key, "option '" + key + "' is not valid for a chart of type " + type});
+        }
+    }
+
+    private static List<String> fields(Object v) {
+        if (v instanceof String s) {
+            return List.of(s);
+        }
+        if (v instanceof List<?> l) {
+            return l.stream().map(String::valueOf).toList();
+        }
+        return List.of();
+    }
+}

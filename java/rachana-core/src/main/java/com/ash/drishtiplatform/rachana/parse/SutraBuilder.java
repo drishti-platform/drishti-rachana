@@ -6,6 +6,7 @@ package com.ash.drishtiplatform.rachana.parse;
 
 import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
+import com.ash.drishtiplatform.rachana.model.ChartKeys;
 import com.ash.drishtiplatform.rachana.model.Column;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.PanelKind;
@@ -684,13 +685,18 @@ final class SutraBuilder {
                     refuse(analyticRefusal("'" + opt + "' on a panel"), val);
                     return;
                 }
-                if (analyticOn() && kind == PanelKind.CHART && "type".equals(opt) && val.value() != null
-                        && com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES.contains(String.valueOf(val.value()))) {   // SPEC 2.14.4: combo, funnel, box, calendar
+                if ((analyticOn() || SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) && kind == PanelKind.CHART && "type".equals(opt) && val.value() != null
+                        && ChartKeys.TYPES.contains(String.valueOf(val.value()))) {   // SPEC 2.14.4 and 2.15.8: combo, funnel, box, calendar
                     options.put(opt, val.value());
                     return;
                 }
+                if (kind == PanelKind.CHART && "type".equals(opt) && val.value() != null && ChartKeys.TYPES.contains(String.valueOf(val.value()))
+                        && !analyticOn() && !SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) {
+                    problem("RCH-2008", "the chart type '" + val.value() + "' needs Rachana " + ChartKeys.SINCE + "; " + grammar.levelWords(ChartKeys.SINCE), val);
+                    return;
+                }
                 if (kind == PanelKind.CHART && "type".equals(opt) && val.value() != null
-                        && com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES.contains(String.valueOf(val.value()))
+                        && ChartKeys.TYPES.contains(String.valueOf(val.value()))
                         && analyticRefusal("the chart type '" + val.value() + "'") != null) {
                     refuse(analyticRefusal("the chart type '" + val.value() + "'"), val);
                     return;
@@ -733,6 +739,10 @@ final class SutraBuilder {
                 formPanel(id, n, m, options);
             }
             level14Kind(kind, m, options);
+            if (kind == PanelKind.CHART && !m.containsKey("wells") && SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) {             // level 1.7, SPEC 2.15.8: the types and keys of a chart
+                String type = options.get("type") instanceof String t ? t : "bar";
+                ChartKeys.problems(type, options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], m.getOrDefault("type", n))));
+            }
             if (options.containsKey("levels") && (options.containsKey("children") || options.containsKey(Panel.PIVOT))) {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "
                         + (options.containsKey("children") ? "'children' (a tree)" : "Pivot (the pivot screen)"), m.get("levels"));

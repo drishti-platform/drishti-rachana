@@ -7900,6 +7900,10 @@
               "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "highlight" : {
+              "description" : "The field that holds, per row, the part of the first y that belongs to the linked selection: it is drawn over the whole, the whole fades (language 1.7)",
+              "type" : "string"
+            },
             "horizontal" : {
               "description" : "option of chart panels"
             },
@@ -7921,7 +7925,24 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
             },
+            "secondary" : {
+              "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "type" : "string"
+                },
+                "maxItems" : 6,
+                "minItems" : 1,
+                "type" : "array"
+              } ]
+            },
             "select" : false,
+            "selected" : {
+              "description" : "The field that is true on each selected mark: the others fade (language 1.7)",
+              "type" : "string"
+            },
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -7946,9 +7967,17 @@
                 "type" : "object"
               } ]
             },
+            "split" : {
+              "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)",
+              "type" : "string"
+            },
             "stack" : {
               "description" : "One of sum, percent (option of chart panels)",
               "enum" : [ "sum", "percent" ],
+              "type" : "string"
+            },
+            "toneBy" : {
+              "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
               "type" : "string"
             },
             "tooltip" : {
@@ -8149,7 +8178,7 @@
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "horizontal", "interacts", "limit", "model", "rowKey", "rows", "source", "stack", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "limit", "model", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -12587,6 +12616,19 @@
           "description" : "false hides the table's filter",
           "type" : "boolean"
         },
+        "secondary" : {
+          "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)",
+          "oneOf" : [ {
+            "type" : "string"
+          }, {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 6,
+            "minItems" : 1,
+            "type" : "array"
+          } ]
+        },
         "section" : {
           "description" : "The id of one of layout.sections this panel sits in",
           "type" : "string"
@@ -12594,6 +12636,10 @@
         "select" : {
           "const" : "multi",
           "description" : "multi: the reader may select several rows (table, grid and live panels; language 1.3)"
+        },
+        "selected" : {
+          "description" : "The field that is true on each selected mark: the others fade (language 1.7)",
+          "type" : "string"
         },
         "series" : {
           "description" : "The series: { label, value, tone }",
@@ -12641,6 +12687,10 @@
           "maximum" : 12,
           "minimum" : 1,
           "type" : "integer"
+        },
+        "split" : {
+          "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)",
+          "type" : "string"
         },
         "src" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
@@ -12778,6 +12828,10 @@
             "type" : "string"
           } ],
           "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+        },
+        "toneBy" : {
+          "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
+          "type" : "string"
         },
         "tones" : {
           "additionalProperties" : {

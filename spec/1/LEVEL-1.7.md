@@ -1,10 +1,10 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
-# The Rachana specification, `rachana: 1`: language level 1.7, linked brushing and the page clock
+# The Rachana specification, `rachana: 1`: language level 1.7, linked brushing, the page clock and the chart words
 
 **Normative.** This file is part of [the Rachana specification](SPEC.md): section 2.15 of its document model, kept in a file of its own so that
 each file stays readable. Every convention, section number and code of SPEC.md holds here. It ships in Rachana 1.8.0 (release 1.7.0 carried level 1.6).
 
-### 2.15 Level 1.7: linked brushing and the page clock [since 1.7]
+### 2.15 Level 1.7: linked brushing, the page clock and the chart words [since 1.7]
 
 Level 1.7 adds the words a Sutra uses to say **which panels of a page are linked** (a brush on one filters or highlights the others) and **which
 clock a table follows**. It adds names only; it never changes what a name of an earlier level means.
@@ -83,7 +83,7 @@ Appended to 1.6 by the same rules (optional, after the fields of its record, lef
 `PanelView.asOf` (after `interact`) and `PanelView.entry` (after `asOf`) and, on a control, `ControlView.page` (after `on`; the page the control belongs to,
 2.14.5; written only on a control with a `page`; `contract` is `"1.7"` for it too): the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for
 a panel with `wells`, its own lowered entry, the panel's id), written only on a panel that carries `interact` or `asOf`. `contract` is `"1.7"` only when a
-panel carries one of them. A build for a painter that speaks 1.6
+panel carries one of them (or a chart uses a word of 2.15.8). A build for a painter that speaks 1.6
 (`Request.forPainter("1.6")`) **cuts** all four and refuses nothing: the panels are then drawn unlinked, on today's rows, and every control on every page, as before.
 
 #### 2.15.5 One way: `interacts`, `interactions` and `selection` [since 1.7]
@@ -104,3 +104,43 @@ A host kind's panel (2.14.6) is a panel of the page like any other, and the comp
 it **takes** a brush by default (its query reads the `select.<panel>` slots of the others), and it **gives** one only when its own `interact` writes `by`
 (the fields its marks carry); the resolved mapping is written for it as for every panel. `interact: none` leaves it out of both. The refusals of 2.15.5 hold for
 a host kind's panel too (`RCH-2312` for `interacts`).
+
+#### 2.15.8 Chart types and chart keys [since 1.7]
+
+A `chart` panel (level 1.1) gains four types and five keys (the key is `toneBy`, not `tone`: on a chart it names a field, while `tone` on every other panel is a tone word, and a `tone` written on a chart stays unknown). **Every key names a field of the chart's rows**: the host or the data entry wrote the figure, the
+marks, the tones and the selection; a painter draws them and adds nothing up. A Sutra below 1.7 that writes one is `RCH-2008`; a 1.7 chart that writes none of
+them is the 1.1 chart, byte for byte. The analytic profile's chart types `combo`, `funnel`, `box` and `calendar` (2.14.4) are these types; with `wells` the wells say the fields
+(`secondary` and `split` are wells there) and the checks below do not apply.
+
+| Type | Reads | Draws |
+|---|---|---|
+| `combo` | `x`, `y` (one or more fields), `secondary` (required: a field or a list of at most 6) | `y` as bars on the first axis, `secondary` as lines on the second (right) axis; both axes carry their own scale and format |
+| `funnel` | `x` (the stage), `y` (exactly one field) | one bar per stage in the order of the rows, each as wide as its figure, the step to the next stage written beside it |
+| `box` | `x` (the group), `y` (exactly five fields, in the order min, q1, median, q3, max) | one box per group from the five figures the server wrote; `agg` and `by` are refused (nothing is combined in the browser) |
+| `calendar` | `x` (a date field), `y` (exactly one field) | one cell per day, shaded by the figure |
+
+| Key | Names | Meaning |
+|---|---|---|
+| `secondary` | a field or a list of fields | `combo` only (`RCH-2023` on another type, `RCH-2022` when a combo lacks it, `RCH-2029` over 6) |
+| `split` | a field | small multiples: one small chart per value of the field, in the order the values first appear in the rows; on `bar`, `line`, `area` |
+| `highlight` | a number field | per row, the part of the first `y` that belongs to the linked selection; drawn in full colour over the whole, which fades; on `bar`, `line`, `area`, `combo` |
+| `toneBy` | a text field | per row, the tone word of the mark (the ViewModel tones: `pos`, `neg`, `ok`, `warn`, `bad`, `muted`, ...), the server's conditional colour; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
+| `selected` | a boolean field | per row, whether the mark is selected; the others fade; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
+
+A key that does not name a field (a number, a list, an expression) is `RCH-2029`; a key the type does not take is `RCH-2023`. `funnel` and `calendar` refuse `by`, `stack` and
+`horizontal`; `combo` refuses `stack` and `horizontal`.
+
+**Contract 1.7** (2.15.4) carries them on `DataChart`: `type` gains the four words, and `secondary` (a list of measures, like `y`), `split`, `highlight`, `tone` and `selected`
+(fields) follow `limit`, each left out when unused. `contract` is `"1.7"` when a chart uses any of them. A build for a painter that speaks 1.6 cuts them and refuses nothing:
+the chart is drawn as bars of its first figure (a `funnel` horizontal, a `box` its median), without the keys, on the same rows.
+
+**Limits of 1.7, each lifted later by adding, never by changing a word.**
+- `bar` and `combo` may write both `highlight` and `selected`: `selected` fades the marks that are not selected (this panel's own selection), and `highlight` draws
+  over the whole of each mark the part of it that a brush from another panel selects; both show together.
+- `highlight` is read for the first `y` only (a later release may take a list aligned with `y`; the single word stays valid).
+- `box` draws the five figures and nothing else: no count and no outliers (a later release adds `outliers`, a list field, and `count`). Until then the report box
+  that shows them stays on the old painter.
+- `calendar` draws one continuous range of days, from the first to the last date of the rows; it has no breaks, no several years side by side and no week-start word.
+- `funnel` keeps the order of the rows (the server ranks); nothing is re-sorted in the browser.
+- When rows are combined under `agg` into one mark, `highlight` is combined as its `y` is (the same function), and `toneBy` and `selected` take the value of the
+  first row of the group, in the order of the rows.

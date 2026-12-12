@@ -220,6 +220,11 @@ final class ViewRecords {
                 ViewJson.put(m, "yLabel", r.yLabel(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "bins", r.bins(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "limit", r.limit(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "secondary", r.secondary(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "split", r.split(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "highlight", r.highlight(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "toneBy", r.toneBy(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "selected", r.selected(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Edge r -> {

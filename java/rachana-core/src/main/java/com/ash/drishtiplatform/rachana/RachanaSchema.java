@@ -480,6 +480,7 @@ public final class RachanaSchema {
             }
             for (String o : opts) {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
+                        : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
                         : o.equals("search") ? Ordered.map("type", "boolean", "description", "false hides the table's filter")
                         : expr.contains(o) && TEXT_ONLY_EXPRESSIONS.contains(o) ? text(EL + ", written as text (such as $.cashflows)")
@@ -503,6 +504,12 @@ public final class RachanaSchema {
                     types.addAll(com.ash.drishtiplatform.rachana.analytic.Analytic.CHART_TYPES);
                     props.put("type", Ordered.map("type", "string", "enum", types, "description", "One of " + String.join(", ", types) + " (option of chart panels)"));
                 }
+            }
+            if (k == PanelKind.CHART && !grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME) && grammar.level() != null
+                    && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ChartKeys.SINCE)) {
+                List<String> types = new ArrayList<>(com.ash.drishtiplatform.rachana.model.PanelOptions.CHART_TYPES);       // language 1.7, SPEC 2.15.8: the four chart types
+                types.addAll(com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES);
+                props.put("type", Ordered.map("type", "string", "enum", types, "description", "One of " + String.join(", ", types) + " (option of chart panels)"));
             }
             if (k == PanelKind.TABS) {
                 opts.add("body");       // the parser reads the panel drawn per tab as `body`, or several as `panels`; the workbench's editor must not call them unknown
@@ -606,6 +613,13 @@ public final class RachanaSchema {
         if ((k == PanelKind.METRIC || k == PanelKind.TABLE || k == PanelKind.LADDER) && (o.equals("unit") && k == PanelKind.METRIC || o.equals("caption"))) {
             return Ordered.map("type", "string", "description", o.equals("unit") ? "A short unit shown small beside the figure (USD, bp)"
                     : "Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22)");
+        }
+        if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null) {                     // language 1.7, SPEC 2.15.8
+            Map<String, Object> field = Ordered.map("type", "string", "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
+            return o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY)
+                    ? Ordered.map("oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "array", "minItems", 1,
+                            "maxItems", com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY, "items", Map.of("type", "string"))), "description", field.get("description"))
+                    : field;
         }
         if (k == PanelKind.MAP) {
             switch (o) {
