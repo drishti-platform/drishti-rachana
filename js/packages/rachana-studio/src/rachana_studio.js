@@ -158,16 +158,24 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     layout = D.layoutFor(st.arrangement, width, { tab: st.tab, advanced: st.advanced, passage: st.passage, drawers: st.drawers });
     applyLayout(board, layout);
     const size = layout.size, a = layout.arrangement;
-    tools.tabPassage.hidden = tools.tabPage.hidden = !(a === "A" && size !== "phone");
+    tools.tabPassage.hidden = tools.tabPage.hidden = !(a === "A" && size !== "phone") && size !== "phone";
     tools.tabPassage.setAttribute("aria-pressed", String(st.tab === "passage")); tools.tabPage.setAttribute("aria-pressed", String(st.tab === "page"));
-    tools.fields.hidden = tools.properties.hidden = size !== "tablet";
+    tools.fields.hidden = tools.properties.hidden = size === "wide";
     tools.fields.setAttribute("aria-pressed", String(st.drawers.includes("fields"))); tools.properties.setAttribute("aria-pressed", String(st.drawers.includes("properties")));
     tools.passage.hidden = !(a === "C" && size !== "phone");
     tools.passage.setAttribute("aria-pressed", String(st.passage));
     board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
+    if (size === "phone") phoneSheets(layout);
     root.dataset.arrangement = a; root.dataset.size = size;
     placeFrame();
     if (st.advanced) setTimeout(() => pane.refresh(), 0);
+  }
+  /** A phone (S7): Passage | Page is a switch (one of the two shows); Fields and Properties are bottom sheets opened from the tools bar, one at a time. */
+  function phoneSheets(l) {
+    const tab = st.tab === "passage" ? "passage" : "page";
+    board.panes.passage.hidden = tab !== "passage"; board.panes.page.hidden = tab !== "page";
+    ["fields", "properties"].forEach((id) => { const el = board.panes[id]; el.hidden = !st.drawers.includes(id); el.dataset.place = "sheet"; });
+    tools.tabPassage.setAttribute("aria-pressed", String(tab === "passage")); tools.tabPage.setAttribute("aria-pressed", String(tab === "page"));
   }
   function toolClick(id) {
     if (id === "tab-passage") st.tab = "passage"; else if (id === "tab-page") st.tab = "page";

@@ -61,3 +61,8 @@ html, body { margin: 0; height: 100%; background: var(--d-bg); color: var(--d-in
 .rs-plan-bound .rs-mark { color: var(--d-ok, #16a34a); }
 .rs-question, .rs-changed { margin: 6px 0; padding: 6px; border: 1px solid var(--d-border, #8884); border-radius: 6px; }
 .rs-question button, .rs-changed button { margin: 2px 4px 2px 0; }
+
+/* a phone (S7): Passage | Page is a switch; Fields and Properties are bottom sheets; the open-questions bar sticks to the foot of the passage */
+.rs-board[data-size=phone] .rs-pane[data-place=sheet] { position: fixed; left: 0; right: 0; bottom: 0; max-height: 70vh; z-index: 20; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); overflow: auto; }
+.rs-qbar { display: none; }
+.rs-board[data-size=phone] .rs-qbar:not([hidden]) { display: block; position: sticky; bottom: 0; width: 100%; z-index: 5; }

@@ -41,7 +41,10 @@ export function buildPassage(c) {
   const actions = h("div", { cls: "rs-actions" }, [compose, describe]);
   const words = h("div", { cls: "rs-paragraphs", attrs: { role: "list", "aria-label": "Paragraphs of the passage" }, data: { rs: "paragraphs" } });
   const plan = h("div", { data: { rs: "plan" } }), questions = h("div", { data: { rs: "questions" } }), changed = h("div", { data: { rs: "changed" } });
-  const sections = [h("h3", { text: "Describe in words" }), input, actions, note, words, h("h3", { text: "Plan" }), plan, h("h3", { text: "Questions" }), questions, changed];
+  const qbar = h("button", { cls: "di-btn rs-qbar", attrs: { type: "button", hidden: "" }, data: { rs: "questions-bar" } });
+  const qhead = h("h3", { text: "Questions" });
+  qbar.addEventListener("click", () => { questions.scrollIntoView && questions.scrollIntoView({ block: "nearest" }); const first = questions.querySelector("button"); if (first) first.focus(); });
+  const sections = [h("h3", { text: "Describe in words" }), input, actions, note, words, h("h3", { text: "Plan" }), plan, qhead, questions, changed, qbar];
   const has = () => c.supports(host, "passage");
   const say = (t) => { note.textContent = t || ""; };
 
@@ -50,6 +53,8 @@ export function buildPassage(c) {
     input.hidden = actions.hidden = !live; words.hidden = !live;
     sections.forEach((s) => { if (/^H3$/i.test(s.tagName)) s.hidden = !live; });
     plan.hidden = questions.hidden = changed.hidden = !live;
+    const open = live && st.answer ? (((st.answer.questions) || []).length + ((st.answer.report) || []).filter((r) => r.open && r.state === "inferred").length) : 0;
+    qbar.hidden = !open; qbar.textContent = open ? `${open} open ${open === 1 ? "question" : "questions"}: answer` : "";   // sticky at the foot of the pane on a phone (CSS)
     if (!live) { plan.textContent = questions.textContent = changed.textContent = words.textContent = ""; say(st.words || FALLBACK); return; }
     drawWords(); drawPlan(); drawQuestions(); drawChanged();
     describe.disabled = compose.disabled = st.busy;
