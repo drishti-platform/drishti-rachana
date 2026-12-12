@@ -104,6 +104,16 @@ final class Facade {
         return Cases.run(com.ash.drishtiplatform.rachana.conformance.StreamCases::run, json);
     }
 
+    /** The tone word nearest to a hex colour (ToneWords): {@code {"tone": "bad", "distance": 53.8}}, or {@code {"error": ...}} when it is not a hex colour. */
+    static String toneWord(String hex) {
+        try {
+            com.ash.drishtiplatform.rachana.format.ToneWords.Match m = com.ash.drishtiplatform.rachana.format.ToneWords.nearest(hex);
+            return Json.write(Ordered.map("tone", m.tone(), "distance", m.distance()));
+        } catch (IllegalArgumentException e) {
+            return Json.write(Ordered.map("error", e.getMessage()));
+        }
+    }
+
     /** The language levels this runtime reads and the default of the tools: {@code {"default": "1.2", "levels": ["1.0", ...]}} (Grammar.DEFAULT_LEVEL, the one place). */
     static String levels() {
         return Json.write(Ordered.map("default", com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL, "levels", com.ash.drishtiplatform.rachana.profile.Grammar.LEVELS));

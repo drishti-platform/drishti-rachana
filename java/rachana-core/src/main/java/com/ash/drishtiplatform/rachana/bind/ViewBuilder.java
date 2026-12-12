@@ -201,6 +201,7 @@ public final class ViewBuilder {
     private final MapSupport maps;
     private final ScreenWire wire;
     private final BindRunner binds;
+    private final boolean design;
 
     public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget) {
         this(el, formats, binder, tables, dates, budget, null);
@@ -223,9 +224,10 @@ public final class ViewBuilder {
         this.maps = new MapSupport(this.tables, el, formats, binder.limits());
         this.wire = wire != null ? wire : new ScreenWire(this.tables, binder, el, this.budget);
         this.binds = BindRunner.SERIAL;
+        this.design = false;
     }
 
-    private ViewBuilder(ViewBuilder from, BindRunner binds) {
+    private ViewBuilder(ViewBuilder from, BindRunner binds, boolean design) {
         this.el = from.el;
         this.formats = from.formats;
         this.binder = from.binder;
@@ -236,6 +238,7 @@ public final class ViewBuilder {
         this.maps = from.maps;
         this.wire = from.wire;
         this.binds = binds == null ? BindRunner.SERIAL : binds;
+        this.design = design;
     }
 
     /**
@@ -244,7 +247,31 @@ public final class ViewBuilder {
      * order on the calling thread (the default). Lazy panels and overlays are bound on the calling thread either way.
      */
     public ViewBuilder withBinds(BindRunner runner) {
-        return new ViewBuilder(this, runner);
+        return new ViewBuilder(this, runner, design);
+    }
+
+    /**
+     * This pipeline as a design tool builds a view (the canvas of Rachana Studio): every panel of the view also says {@code srcLine}, the line of the item of the Sutra's text that made it
+     * (the {@code use:} item for a fragment's panel). Off by default: a published view carries no such key, so its bytes do not change.
+     */
+    public ViewBuilder withDesign() {
+        return new ViewBuilder(this, binds, true);
+    }
+
+    /** The panels with the source line of the item that made each ({@link #withDesign}); a panel whose line is unknown keeps none. */
+    private static List<PanelView> sourced(Sutra s, List<PanelView> panels) {
+        Map<String, Integer> lines = new java.util.LinkedHashMap<>();
+        for (Panel p : s.panels()) {
+            if (p.srcLine() > 0) {
+                lines.put(p.id(), p.srcLine());
+            }
+        }
+        List<PanelView> out = new ArrayList<>(panels.size());
+        for (PanelView v : panels) {
+            Integer at = lines.get(v.id());
+            out.add(at == null ? v : v.withSrcLine(at));
+        }
+        return out;
     }
 
     /** The binder this pipeline binds with. */
@@ -378,6 +405,9 @@ public final class ViewBuilder {
         }
         if (panels == null) {
             panels = runBinds(s, work, slots, at);
+        }
+        if (design) {
+            panels = sourced(s, panels);
         }
         List<Cell> strip = new ArrayList<>();
         for (StripItem i : s.strip()) {

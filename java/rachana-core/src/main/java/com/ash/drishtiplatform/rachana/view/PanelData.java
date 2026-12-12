@@ -128,6 +128,11 @@ public sealed interface PanelData {
             this(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, null);
         }
 
+        /** The same row with other cells (a column's bar, colour scale or icon written into them, contract 1.7). */
+        public Row withCells(List<Cell> next) {
+            return new Row(next, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions);
+        }
+
         /** The same row with the actions kept for it (contract 1.5, SPEC 2.11.10: {@code row-actions}), or none (null or empty). */
         public Row withActions(List<Map<String, Object>> next) {
             return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, next == null || next.isEmpty() ? null : next);
@@ -333,9 +338,20 @@ public sealed interface PanelData {
      * @param delta the change against a previous value, or null
      * @param unit a short unit, or null
      * @param caption small text under the figure, or null
+     * @param spark the figure's series, in order, drawn as a small line beside it (Sutra {@code spark}, contract 1.7, SPEC 2.15.9), or none
      */
     record Metric(Cell value, Cell delta, String unit, String caption, @Include(Include.Rule.NON_NULL) String ev, @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on, @Include(Include.Rule.NON_EMPTY) List<Double> spark) implements PanelData {
+
+        /** A metric of contract 1.6: no series. */
+        public Metric(Cell value, Cell delta, String unit, String caption, String ev, Map<String, Object> set, Map<String, Object> on) {
+            this(value, delta, unit, caption, ev, set, on, null);
+        }
+
+        /** This metric as a painter of contract 1.6 draws it: no series. */
+        public Metric forPainter16() {
+            return spark == null || spark.isEmpty() ? this : new Metric(value, delta, unit, caption, ev, set, on, null);
+        }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
         public Metric(Cell value, Cell delta, String unit, String caption, String ev, Map<String, Object> set) {
@@ -412,9 +428,29 @@ public sealed interface PanelData {
     /** One place's figure: its code, the number and the formatted text. */
     record ShadeItem(String code, double value, String text) {}
 
-    /** {@code gauge}. */
+    /**
+     * {@code gauge}: one figure on a dial from {@code min} to {@code max}.
+     *
+     * @param min the figure at the start of the dial (Sutra {@code min}, contract 1.7, SPEC 2.15.9), or none (0)
+     * @param tone the dial's tone, as the server wrote it (Sutra {@code tone}, contract 1.7): a painter adds no threshold of its own when it is present; or none
+     */
     record Gauge(double value, double max, String text, String label, @Include(Include.Rule.NON_NULL) String ev, @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on, @Include(Include.Rule.NON_NULL) Double min, @Include(Include.Rule.NON_NULL) String tone) implements PanelData {
+
+        /** A gauge of contract 1.6: from 0, and the painter's own colour. */
+        public Gauge(double value, double max, String text, String label, String ev, Map<String, Object> set, Map<String, Object> on) {
+            this(value, max, text, label, ev, set, on, null, null);
+        }
+
+        /** Whether it uses a word of contract 1.7: a start of the dial or a tone. */
+        public boolean uses17() {
+            return min != null || tone != null;
+        }
+
+        /** This gauge as a painter of contract 1.6 draws it: from 0, in its own colour. */
+        public Gauge forPainter16() {
+            return uses17() ? new Gauge(value, max, text, label, ev, set, on, null, null) : this;
+        }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
         public Gauge(double value, double max, String text, String label, String ev, Map<String, Object> set) {
@@ -739,9 +775,28 @@ public sealed interface PanelData {
      * @param rows the fields down the side, outermost first
      * @param columns the fields across the top, outermost first
      * @param values the figures
+     * @param fields the fields the reader may regroup by (contract 1.7; a live or grid panel's {@code pivot}), or none: every field of the dataset
+     * @param chart {@code bar}, {@code line} or {@code heatmap}: the chart the pivot opens with (contract 1.7), or none
+     * @param heat whether the figures are shaded by their size (contract 1.7)
      */
     @Include(Include.Rule.NON_DEFAULT)
-    record GridPivot(List<String> rows, List<String> columns, List<Measure> values) {}
+    record GridPivot(List<String> rows, List<String> columns, List<Measure> values, List<String> fields, String chart, boolean heat) {
+
+        /** A pivot as written before contract 1.7 (no field list, chart or heat). */
+        public GridPivot(List<String> rows, List<String> columns, List<Measure> values) {
+            this(rows, columns, values, null, null, false);
+        }
+
+        /** Whether it uses a word of contract 1.7. */
+        public boolean uses17() {
+            return fields != null && !fields.isEmpty() || chart != null || heat;
+        }
+
+        /** The pivot as a painter of contract 1.6 reads it. */
+        public GridPivot forPainter16() {
+            return uses17() ? new GridPivot(rows, columns, values) : this;
+        }
+    }
 
     /**
      * A figure made of a field's values: a pivot's value, a tree's measure, a chart's series.
@@ -793,20 +848,28 @@ public sealed interface PanelData {
      * @param highlight the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (contract 1.7), or none
      * @param toneBy the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
      * @param selected the field that is true on each selected mark: the others fade (contract 1.7), or none
+     * @param last the time windows a reader may choose for a chart that follows a live table (contract 1.7; its dataset then carries {@code live}), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
-            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected) implements PanelData {
+            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
+            LastWindow last) implements PanelData {
         /** The chart as written before contract 1.7 (none of its words). */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit) {
-            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null);
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null, null);
+        }
+
+        /** The chart of contract 1.7 before the live window (no {@code last}). */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected, null);
         }
 
         /** Whether it uses a word of contract 1.7: one of its four types or four keys. */
         public boolean uses17() {
             return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
-                    || highlight != null || toneBy != null || selected != null;
+                    || highlight != null || toneBy != null || selected != null || last != null;
         }
 
         /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */
@@ -819,6 +882,14 @@ public sealed interface PanelData {
             return new DataChart(dataset, newType ? "bar" : type, x, figures, by, stack, horizontal || "funnel".equals(type), xLabel, yLabel, bins, limit);
         }
     }
+
+    /**
+     * The windows of time of a chart that follows a live table (contract 1.7, SPEC 2.15.8).
+     *
+     * @param choicesMs the windows a reader may choose, in milliseconds, ascending
+     * @param defaultMs the one shown first, one of {@code choicesMs}
+     */
+    record LastWindow(List<Long> choicesMs, long defaultMs) {}
 
     /**
      * Language 1.2: a standalone form ({@code form} panel): the panel's {@code form} (PanelView.form) drawn as fields with Submit and

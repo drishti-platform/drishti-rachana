@@ -157,16 +157,25 @@ public final class PanelKeys {
         List<Object> out = new ArrayList<>();
         for (PNode i : items) {
             Map<String, Object> one = new LinkedHashMap<>();
-            if (i.isMap() && i.map().get("by") != null && i.map().get("by").text() != null && !i.map().get("by").text().isBlank()
+            PNode by = i.isMap() ? i.map().get("by") : null;
+            boolean param = by != null && by.isMap() && by.map().size() == 1 && by.map().get("param") != null && by.map().get("param").text() != null
+                    && !by.map().get("param").text().isBlank();                       // language 1.7: { param: <field-parameter control id> }, the well's own form
+            if (i.isMap() && by != null && (by.text() != null && !by.text().isBlank() || param)
                     && i.map().keySet().stream().allMatch(k -> k.equals("by") || k.equals("desc"))
                     && (i.map().get("desc") == null || i.map().get("desc").value() instanceof Boolean)) {
-                one.put("by", i.map().get("by").text());
+                if (param) {
+                    Map<String, Object> ref = new LinkedHashMap<>();
+                    ref.put("param", by.map().get("param").text());
+                    one.put("by", ref);
+                } else {
+                    one.put("by", by.text());
+                }
                 one.put("desc", i.map().get("desc") != null && Boolean.TRUE.equals(i.map().get("desc").value()));
             } else if (!i.isMap() && i.text() != null && !i.text().isBlank()) {
                 one.put("by", i.text());
                 one.put("desc", false);
             } else {
-                report.problem(CODE, "with wells, sort is a field or measure, or { by, desc }, or a list of them", i);
+                report.problem(CODE, "with wells, sort is a field or measure, or { by, desc } (by a field or measure, or { param: <field parameter> }), or a list of them", i);
                 return;
             }
             out.add(one);

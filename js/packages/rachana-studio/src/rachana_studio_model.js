@@ -153,26 +153,26 @@ function blockEnd(lines, i) {
   return e;
 }
 
-/** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`), the table declared when it is only a project
- * data file, and the library added to the Sutra's `libraries:` (a written list, or a new line after `version:`). {text} or {error}. */
-export function insertUse(text, frag, values, tables, yaml) {
+/** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`) by Elements' `insertItemText` (`patch`: the one patch primitive, it touches only its own
+ * lines and keeps the document's bytes), the table declared when it is only a project data file, and the library added to the Sutra's `libraries:` (a written list, or a new
+ * line after `version:`). {text, select} or {error}; `select` is the path of the new panel in the new text. */
+export function insertUse(text, frag, values, tables, yaml, patch) {
+  let doc = null;
+  try { doc = yaml.load(text.replace(/^\uFEFF/, "")); } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; }
+  const have = doc && Array.isArray(doc.panels) ? doc.panels.length : 0;
+  const placed = patch.insertItemText(text, "panels", have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
+  if (placed.error) return { error: /inline/.test(placed.error) ? "panels: is written inline; Studio adds to a block list (edit it in Advanced)" : placed.error };
   // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
-  const bom = text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
-  const raw = text.slice(bom.length).split("\n"), noFinal = raw[raw.length - 1] !== "" && raw.length > 0 && text.length > bom.length;
+  const bom = placed.text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
+  const raw = placed.text.slice(bom.length).split("\n"), noFinal = raw[raw.length - 1] !== "" && raw.length > 0 && placed.text.length > bom.length;
   if (raw[raw.length - 1] === "") raw.pop();
   const lines = [], eols = [];
   raw.forEach((l, i) => { const cr = l.endsWith("\r"); lines.push(cr ? l.slice(0, -1) : l); eols.push(i === raw.length - 1 && noFinal ? "" : cr ? "\r\n" : "\n"); });
   const eol = eols.find((e) => e) || "\n";
   const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
-  const done = () => bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join("");
-  const pi = lines.findIndex((l) => /^panels:/.test(l));
-  if (pi >= 0 && !/^panels:\s*(#.*)?$/.test(lines[pi])) return { error: "panels: is written inline; Studio adds to a block list (panels: then - items)" };
-  let indent = "  ";
-  if (pi >= 0) { const first = lines.slice(pi + 1).find((l) => /^\s*- /.test(l)); if (first) indent = first.match(/^(\s*)- /)[1]; }
-  const item = useText(frag, values, yaml, indent).replace(/\n$/, "").split("\n");
+  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`panels[${have}]`] });
   const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
   const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
-  if (pi >= 0) put(blockEnd(lines, pi), ...item); else put(lines.length, "panels:", ...item);
   if (declare.length) {
     const di = lines.findIndex((l) => /^data:/.test(l)), entries = declare.map((n) => `{ table: ${n} }`);
     if (di >= 0 && !/^data:\s*(#.*)?$/.test(lines[di])) return { error: "data: is written inline; Studio adds to a block of entries" };
@@ -195,7 +195,7 @@ export function insertUse(text, frag, values, tables, yaml) {
     const e = blockEnd(lines, li), first = lines.slice(li + 1, e).find((l) => /^\s*- /.test(l)), ind = first ? first.match(/^(\s*)- /)[1] : "  ";
     if (!lines.slice(li + 1, e).some((l) => l.replace(/^\s*- /, "").trim().split("@")[0] === frag.library)) put(e, `${ind}- ${entry}`);
   }
-  return { text: done() };
+  return done();
 }
 
 /** The bundle's problems as the code editor's: {line, from?, severity, message}. */
@@ -206,6 +206,53 @@ export function editorProblems(result) {
 
 /** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
 export function fieldNodes(offer) {
+  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
   return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
     children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
+}
+
+/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with). */
+export function fieldIndex(offer) {
+  const out = new Map();
+  for (const t of offer.tables || []) {
+    for (const c of t.columns || []) out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: /^(date|timestamp|datetime)/i.test(String(c.type || "")) });
+  }
+  return out;
+}
+
+/** The line each painted panel of a ViewModel carries (`srcLine`, the line of the item that made it, in the posted text), by panel id: {id -> line}. The walk reaches the panels a
+ * container paints inside its own data (tabs, groups, overlays), so a child is selected by its own item. */
+export function lineMap(viewModel) {
+  const out = new Map();
+  const walk = (v, depth) => {
+    if (!v || typeof v !== "object" || depth > 12) return;
+    if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
+    if (v.id !== undefined && Number(v.srcLine) > 0 && !out.has(String(v.id))) out.set(String(v.id), Number(v.srcLine));
+    for (const x of Object.values(v)) if (x && typeof x === "object") walk(x, depth + 1);
+  };
+  walk(viewModel, 0);
+  return out;
+}
+
+/** What a host's marks say, in words (masked, partial, stale ...): "" when there is nothing to say. Each mark is `{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?, notes?}`. */
+export function marksWords(marks) {
+  const said = [];
+  for (const m of Array.isArray(marks) ? marks : []) {
+    const who = m.panel ? `${m.panel}: ` : "", bits = [];
+    if (m.name) bits.push(m.text || m.name);
+    if (Array.isArray(m.masked) && m.masked.length) bits.push(`masked ${m.masked.join(", ")}`);
+    if (Array.isArray(m.noAccess) && m.noAccess.length) bits.push(`no access to ${m.noAccess.join(", ")}`);
+    if (m.cut && typeof m.cut === "object") bits.push(`partial${m.cut.total ? `: first ${m.cut.rows ?? ""} of ${m.cut.total}`.replace(" first  of", " first of") : ""}`);
+    else if (m.cut) bits.push("partial");
+    if (m.dataAsOf && m.dataAsOf.stale) bits.push("stale");
+    for (const w of Array.isArray(m.warnings) ? m.warnings : []) bits.push(String(w));
+    if (bits.length) said.push(who + bits.join("; "));
+  }
+  return said.join(" | ");
+}
+
+/** The panels a host could not draw, in words: "" when all are drawn. */
+export function errorWords(viewModel) {
+  const bad = (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : []).filter((p) => p && p.error);
+  return bad.map((p) => `${p.id || p.title || "a panel"}: ${p.error}`).join(" | ");
 }

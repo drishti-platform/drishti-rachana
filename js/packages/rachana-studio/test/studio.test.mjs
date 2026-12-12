@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
-import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes } from "../src/rachana_studio_model.js";
-import { SutraWriter, parseSutra, panelFacts, valueAt } from "../src/rachana_studio_writer.js";
+import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes, lineMap, marksWords, errorWords } from "../src/rachana_studio_model.js";
+import { SutraWriter, parseSutra, panelFacts, valueAt, panelItems } from "../src/rachana_studio_writer.js";
 import { PACK } from "../../rachana/test/elements_pack.mjs";
 import { STUDIO_HOST_METHODS, STUDIO_HOST_PORT, portProblem, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
 import { spawnSync } from "node:child_process";
@@ -96,7 +96,7 @@ test("withOf: defaults left out, a mapping only where a name differs, columns as
 test("insertUse: appended to panels, comments kept, the data file declared, the library added", () => {
   const frag = fragmentsOf(LIB, yaml).fragments[0], values = { rows: { from: "sales", columns: { label: "region", value: "revenue" } }, title: "Rev $ by region" };
   const tables = tablesOf(SUTRA.replace("  other: { table: sales }\n", ""), PROJECT, yaml);
-  const r = insertUse(SUTRA.replace("  other: { table: sales }\n", ""), frag, values, tables, yaml);
+  const r = insertUse(SUTRA.replace("  other: { table: sales }\n", ""), frag, values, tables, yaml, deps);
   assert.ok(!r.error, r.error);
   const lines = r.text.split("\n");
   assert.equal(lines[3], "libraries: [core@2]");                       // after version:
@@ -108,15 +108,15 @@ test("insertUse: appended to panels, comments kept, the data file declared, the 
 
 test("insertUse: libraries list and block forms, a missing panels:, inline forms refused", () => {
   const frag = fragmentsOf(LIB, yaml).fragments[0], values = { rows: { from: "other", columns: { label: "region", value: "revenue" } } }, tables = tablesOf(SUTRA, PROJECT, yaml);
-  const a = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries: [other@1]\n"), frag, values, tables, yaml).text;
+  const a = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries: [other@1]\n"), frag, values, tables, yaml, deps).text;
   assert.ok(a.includes("libraries: [other@1, core@2]"));
-  const b = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries:\n  - other@1\n"), frag, values, tables, yaml).text;
+  const b = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries:\n  - other@1\n"), frag, values, tables, yaml, deps).text;
   assert.ok(b.includes("libraries:\n  - other@1\n  - core@2\n"));
-  const c = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries: [core@2]\n"), frag, values, tables, yaml).text;
+  const c = insertUse(SUTRA.replace("version: 1\n", "version: 1\nlibraries: [core@2]\n"), frag, values, tables, yaml, deps).text;
   assert.equal(c.match(/core@2/g).length, 1, "the library is not listed twice");
-  const d = insertUse("rachana: 1\nsutra: demo\nversion: 1\n", frag, values, [{ name: "other", columns: [], declared: true }], yaml).text;
+  const d = insertUse("rachana: 1\nsutra: demo\nversion: 1\n", frag, values, [{ name: "other", columns: [], declared: true }], yaml, deps).text;
   assert.ok(d.endsWith("panels:\n  - use: core/ranked-bars@2\n    with:\n      rows: { from: $.other, columns: { label: region, value: revenue } }\n"));
-  assert.match(insertUse("panels: [ ]\n", frag, values, tables, yaml).error, /inline/);
+  assert.match(insertUse("panels: [ { id: a } ]\n", frag, values, tables, yaml, deps).error, /inline/);
 });
 
 test("editorProblems: lines, columns, severities and codes", () => {
@@ -325,6 +325,12 @@ test("the Fields tree: tables with their columns, masked marked", () => {
   assert.deepEqual(n[0].children.map((c) => [c.id, c.kind]), [["c:sales.region", "text"], ["c:sales.ssn", "masked"]]);
 });
 
+test("a host that offers nothing says why in the Fields tree", () => {
+  const n = fieldNodes({ tables: [], words: "No fields on offer: the text names no model yet." });
+  assert.deepEqual(n.map((x) => [x.id, x.kind, x.label]), [["note", "note", "No fields on offer: the text names no model yet."]]);
+  assert.deepEqual(fieldNodes({ tables: [] }), []);
+});
+
 test("the one bundle for classic-script hosts is current, and exports what the modules do", () => {
   const run = spawnSync("python3", [join(import.meta.dirname, "..", "..", "..", "..", "tools", "js", "build_studio.py"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
@@ -338,7 +344,7 @@ test("the one bundle for classic-script hosts is current, and exports what the m
 // ---- S2: the ONE writer
 await import(PACK);
 const DD = globalThis.Drishti.elements.designer;
-const deps = { yaml, yamlRanges: DD.yamlRanges, pathAtLine: DD.pathAtLine, CommandStack: DD.CommandStack };
+const deps = { yaml, yamlRanges: DD.yamlRanges, pathAtLine: DD.pathAtLine, CommandStack: DD.CommandStack, setKey: DD.setKey, setKeyText: DD.setKeyText, removeKey: DD.removeKey, insertItem: DD.insertItem, insertItemText: DD.insertItemText, removeItem: DD.removeItem, moveItem: DD.moveItem, clampSpan: DD.clampSpan, clampHeight: DD.clampHeight, settle: DD.settle, clampRect: DD.clampRect };
 const FRAGS = fragmentsOf(LIB, yaml).fragments;
 const INS = { rows: { from: "sales", columns: { label: "region", value: "revenue" } }, title: "T" };
 
@@ -363,14 +369,9 @@ test("the writer: one parse per text; selection is a path (by id, by `use:` for 
   assert.equal(w.idOf("panels[0]"), "a");
   const t = "panels:\n  - { id: a, kind: metric }\n  - use: core/ranked-bars@2\n    as: rb\n    with: { x: 1 }\n";
   w.load(t);
-  assert.equal(w.pathOfPanel("rb-bars"), "panels[1]", "a panel a fragment made selects its use: item (its `as` is the prefix on a - boundary)");
-  assert.equal(w.pathOfPanel("rb"), null, "no panel is painted with the bare as");
-  assert.equal(w.pathOfPanel("rbx-bars"), null, "a prefix is matched on a - boundary only");
-  assert.equal(w.pathOfPanel("other"), null, "no only-use: fallback: an unknown id selects nothing");
-  w.load("panels:\n  - use: f/x@1\n    as: rb\n  - use: f/x@1\n    as: rb-deep\n  - use: f/y@1\n    id: other\n");
-  assert.equal(w.pathOfPanel("rb-deep-bars"), "panels[1]", "the longest key wins");
-  assert.equal(w.pathOfPanel("rb-bars"), "panels[0]");
-  assert.equal(w.pathOfPanel("other-t"), "panels[2]", "the given id of a use: item counts too");
+  assert.equal(w.pathOfPanel("rb-bars"), null, "a panel a fragment made is placed by the compiler's source line (srcLine), never guessed from its id");
+  assert.equal(w.pathOfPanel("a"), "panels[0]", "the exact written id stays for a host with no line");
+  assert.equal(w.pathOfPanel("other"), null, "an unknown id selects nothing");
   w.load(t);
   assert.deepEqual(w.linesOf("panels[1]"), [3, 5]);
   assert.equal(w.pathAt(4), "panels[1]");
@@ -393,14 +394,14 @@ test("the writer: every change is a command; undo and redo give the bytes back; 
   assert.equal(w.dirty, false);
   w.redo();
   assert.equal(w.text, r.text, "redo = the same bytes");
-  assert.deepEqual(seen, ["edit", "undo", "edit"]);
+  assert.deepEqual(seen.filter((x) => x !== "select"), ["edit", "undo", "edit"]);
   const t0 = w.text;
   w.edit(t0 + "# a\n", "Edit text", { mergeKey: "advanced" }); w.edit(t0 + "# ab\n", "Edit text", { mergeKey: "advanced" });
   w.undo();
   assert.equal(w.text, t0, "strokes close in time are one command");
   assert.match(w.insertFragment(frag, INS, tables).text, /core\/ranked-bars@2/);
   assert.equal(w.insertFragment(frag, INS, tables).error, undefined);
-  const bad = new SutraWriter(deps, "panels: [ ]\n");
+  const bad = new SutraWriter(deps, "panels: [ { id: a } ]\n");
   assert.match(bad.insertFragment(frag, INS, tables).error, /inline/);
   assert.equal(bad.canUndo(), false, "a refused insert is no command");
 });
@@ -461,9 +462,9 @@ test("insertUse keeps the document's bytes: CRLF, no final newline, BOM; commitT
   const frag = FRAGS[0], tables = tablesOf(SUTRA, PROJECT, yaml);
   const variants = { lf: (t) => t, crlf: (t) => t.replace(/\n/g, "\r\n"), noFinal: (t) => t.replace(/\n+$/, ""), bom: (t) => "\uFEFF" + t, all: (t) => "\uFEFF" + t.replace(/\n+$/, "").replace(/\n/g, "\r\n") };
   for (const [name, f] of Object.entries(variants)) {
-    const src = f(SUTRA), r = insertUse(src, frag, INS, tables, yaml);
+    const src = f(SUTRA), r = insertUse(src, frag, INS, tables, yaml, deps);
     assert.ok(!r.error, name);
-    const ref = insertUse(SUTRA, frag, INS, tables, yaml).text;
+    const ref = insertUse(SUTRA, frag, INS, tables, yaml, deps).text;
     assert.equal(r.text, f(ref), `${name}: the same change, in the document's own bytes`);
     assert.equal(r.text.includes("\r\n"), /crlf|all/.test(name), `${name}: line endings kept`);
     if (/crlf|all/.test(name)) assert.equal(/(^|[^\r])\n/.test(r.text), false, `${name}: no bare LF in a CRLF document`);
@@ -478,4 +479,52 @@ test("insertUse keeps the document's bytes: CRLF, no final newline, BOM; commitT
   const w = new SutraWriter(deps, variants.all(SUTRA));
   w.commitTyped(w.paneText + "# typed\n");
   assert.ok(w.text.startsWith("\uFEFF") && w.text.endsWith("# typed\r\n") && !/(^|[^\r])\n/.test(w.text), "typed text takes the document's CRLF and BOM");
+});
+
+// ---- S3: a painting host (Rūpaka): pages' panels, the source-line key, marks in words, save as a new item, abort
+const PAGES = "rachana: 1.7\nsutra: draft\nversion: 1\nmodel: trades\npages:\n  - id: one\n    panels:\n      - { id: bar, kind: chart, wells: { axis: [a], values: [b] } }\n      - id: tab\n        kind: table\n  - id: two\n    panels:\n      - { id: other, kind: chart }\n";
+
+test("the analytic profile: panels sit in pages; paths, lines and facts follow pages[n].panels[m]", () => {
+  const w = new SutraWriter(deps, PAGES);
+  assert.deepEqual(panelItems(w.parse.doc).map(([, p]) => p), ["pages[0].panels[0]", "pages[0].panels[1]", "pages[1].panels[0]"]);
+  assert.equal(w.pathOfPanel("tab"), "pages[0].panels[1]");
+  assert.equal(w.pathOfPanel("other"), "pages[1].panels[0]");
+  assert.equal(w.pathAt(8), "pages[0].panels[0]", "the line of the item selects it (the source-line key's road)");
+  assert.equal(w.pathAt(9), "pages[0].panels[1]");
+  assert.equal(w.pathAt(13), "pages[1].panels[0]");
+  assert.equal(w.pathAt(7), null, "the panels: line itself is no panel");
+  const f = w.facts("pages[0].panels[1]");
+  assert.deepEqual([f.id, f.kind, f.index, f.path], ["tab", "table", 1, "pages[0].panels[1]"]);
+  assert.deepEqual(w.linesOf("pages[1].panels[0]"), [13, 13]);
+});
+
+test("a host's ViewModel: the source-line key by panel id, the marks and the unpainted panels in words", () => {
+  const vm = { panels: [{ id: "bar", srcLine: 8 }, { id: "tab", srcLine: 9 }, { id: "x", kind: "table", error: "the canvas does not draw this yet" }, { id: "y", srcLine: 0 }] };
+  assert.deepEqual([...lineMap(vm)], [["bar", 8], ["tab", 9]]);
+  assert.equal(lineMap(null).size, 0);
+  const nested = { panels: [{ id: "t", kind: "tabs", srcLine: 4, data: { options: { parts: [{ id: "x", srcLine: 6 }, { id: "y", srcLine: 7, data: { overlays: [{ id: "o", srcLine: 9 }] } }] } } }, { id: "g", srcLine: 11 }] };
+  assert.deepEqual([...lineMap(nested)], [["t", 4], ["x", 6], ["y", 7], ["o", 9], ["g", 11]], "tabs, groups and overlays are walked");
+  assert.equal(marksWords([{ panel: "bar", masked: ["trade.CPTY"], cut: { rows: 500, total: 1200 } }, { panel: "tab" }, { panel: "z", noAccess: ["x"], dataAsOf: { stale: true } }]),
+    "bar: masked trade.CPTY; partial: first 500 of 1200 | z: no access to x; stale");
+  assert.equal(marksWords([{ name: "partial", panel: "p1" }]), "p1: partial");
+  assert.equal(marksWords(undefined), "");
+  assert.equal(errorWords(vm), "x: the canvas does not draw this yet");
+  assert.equal(errorWords({ panels: [] }), "");
+});
+
+test("the fake painting host: ViewModel and marks with panels; the abort signal; a save as a new item says its path; the port text names them", async () => {
+  const host = fakeHost({ painting: true, panels: [{ id: "a", srcLine: 3 }], documents: { "old-report": PAGES }, migrated: true, saveAsNew: true });
+  const ac = new AbortController();
+  const p = await host.preview(PAGES, { path: "old-report" }, { signal: ac.signal });
+  assert.deepEqual(p.viewModel.panels, [{ id: "a", srcLine: 3 }]);
+  assert.strictEqual(host.previewSignal, ac.signal, "the signal reaches the host");
+  const o = await host.open("old-report");
+  assert.equal(o.migrated, true);
+  const r = await host.save("old-report", PAGES + "# edited\n", { version: o.version });
+  assert.deepEqual([r.saved, r.path], ["old-report-canvas", "old-report-canvas"]);
+  assert.equal(host.documents.get("old-report"), PAGES, "the old item is never rewritten");
+  assert.equal(host.documents.get("old-report-canvas"), PAGES + "# edited\n", "bytes in = bytes out");
+  assert.equal((await host.open("old-report-canvas")).text, PAGES + "# edited\n");
+  const src = readFileSync(join(import.meta.dirname, "..", "src", "studio_host.js"), "utf8");
+  for (const w of ["srcLine", "previewDelay", "signal", "NEW item"]) assert.ok(src.includes(w), `the port text names ${w}`);
 });

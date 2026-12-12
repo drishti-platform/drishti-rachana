@@ -701,6 +701,9 @@ public final class Cases {
         if (g.containsKey("permissions")) {                                 // a panel's requires: the permissions the reader holds
             s.permissions(items(g.get("permissions")).stream().map(Cases::text).toList());
         }
+        if (Boolean.TRUE.equals(g.get("design"))) {                        // a design build: every panel also says srcLine (off by default: published bytes do not change)
+            s.design(true);
+        }
         if (g.containsKey("painter")) {                                     // contract 1.3: the painter's contract
             s.painter(text(g.get("painter")));
         }

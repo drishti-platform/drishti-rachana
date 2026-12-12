@@ -121,19 +121,19 @@ accepted ones in `expected`; a missing required option is `RCH-2022`.
 | Kind | Requires | Accepts |
 |---|---|---|
 | `kv` | | `rows`, `columns`, `fields` |
-| `table` | `rows` | `totalLabel`, `limit`, `moreLabel`, `link`, `highlight`, `search`, `pivot`, `children`, `expand`, `levels`, `crumb`, `root`, `empty` |
+| `table` | `rows` | `totalLabel`, `totalFrom` (1.7), `limit`, `moreLabel`, `link`, `highlight`, `search`, `pivot`, `children`, `expand`, `levels`, `crumb`, `root`, `empty` |
 | `ladder` | `rows` | as `table` without `limit`, `moreLabel`, `link` |
 | `tabs` | `each` | `tabTitle`, `layout`, `body` or `panels` |
 | `line` | | `rows`, `x`, `y`, `mark`, `footer`, `unit`, `fmt`, `step` |
 | `area` | `rows` | `x`, `series`, `limit`, `limitLabel`, `unit` |
 | `hbar` | `rows` | `label`, `value`, `fmt`, `tone`, `shape` (`bars`, `donut`) |
-| `metric` | `value` | `label`, `fmt`, `tone`, `delta`, `deltaFmt`, `deltaTone`, `unit`, `caption` |
-| `gauge` | `value` | `max`, `label`, `fmt` |
+| `metric` | `value` | `label`, `fmt`, `tone`, `delta`, `deltaFmt`, `deltaTone`, `unit`, `caption`, `goodWhen` (1.7), `spark` (1.7) |
+| `gauge` | `value` | `max`, `label`, `fmt`, `min` (1.7), `show` (1.7), `tone` (1.7) |
 | `status` | | `fields` |
 | `markdown` | `text` | |
 | `surface` | `rows`, `y` | `fmt`, `unit`, `view` |
 | `waterfall` | `rows` | `label`, `value`, `total`, `sum`, `fmt`, `unit`, `colors` |
-| `histogram` | `rows` | `value`, `bins`, `markers`, `fmt`, `unit` |
+| `histogram` | `rows` | `value`, `bins`, `markers`, `fmt`, `unit`, `from` (1.7), `to` (1.7), `count` (1.7) |
 | `scatter` | `rows`, `x`, `y` | `size`, `label`, `group`, `fmt`, `xFmt`, `xLabel`, `yLabel` |
 | `candlestick` | `rows` | `x`, `open`, `high`, `low`, `close`, `volume`, `fmt`, `unit` |
 | `graph` | `nodes` | `edges`, `label`, `group`, `layout` |
@@ -164,9 +164,9 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 
 | Kind | Requires | Accepts |
 |---|---|---|
-| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3) |
+| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3), `pivot` (1.7, 2.15.8a) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
-| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` (2.15.8) |
+| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a) |
 
 - The dataset's fields are the panel's `columns` (each column's `bind` read per row, raw; its name the field the bind
   reads, `@.notional` gives `notional`, else its label in letters and digits, else `c<n>`; its `label` and `fmt` kept), or,
@@ -614,6 +614,9 @@ a text that reads as a number is formatted as a number, any other text is shown 
 | `price4` (1.2) | 4 decimals, grouped | | `−0.0408` | `0.040829` → `0.0408` (a price per unit, not scaled) |
 | `bp1` (1.2) | 1 decimal, `+` on positives, ` bp` | | `0.0 bp` | `2.5` → `+2.5 bp` (no scaling: give it basis points) |
 | `df4` (1.2) | 4 decimals, grouped | | `−0.0408` | `0.991063` → `0.9911` |
+| `amount` (1.7) | up to 2 decimals (`maxDecimals`), none when whole, grouped | `1,234,567.89` | `−0.04` | `1234` → `1,234`, `1234.5` → `1,234.5` |
+| `share` (1.7) | × 100, up to 2 decimals, `%` | | `−4.08%` | `1.25` → `125%`, `0.4256` → `42.56%` |
+| `pct` (1.7) | × 100 when the figure is at most 1 in size (`scaleUpTo`), else as it is; up to 2 decimals, `%` | | `−4.08%` | `0.425` → `42.5%`, `12.5` → `12.5%` |
 
 ### 2.11 Level 1.4: pages, arguments, nesting, documents, overlays, pictures
 
@@ -665,7 +668,7 @@ is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
 ### 2.15 Level 1.7: linked brushing and the page clock [since 1.7]
 
 The text of level 1.7 is in [LEVEL-1.7.md](LEVEL-1.7.md), normative as this text: 2.15.1 `interact:` at the top of a Sutra and on a page, 2.15.2 `interact:`
-on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`. A Sutra of level 1.0 to 1.6
+on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`, 2.15.9 the report words (`goodWhen`, `spark`, `bar`, `heat`, `icon`, `totalFrom`, a gauge's `min`, `show` and `tone`, a histogram's `from`, `to`, `count`, the formats `amount`, `pct`, `share`) and a sort by a field parameter. A Sutra of level 1.0 to 1.6
 compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the names gives the same view as at 1.6.
 
 ### 4.1 Principles
@@ -2153,14 +2156,16 @@ A build for a painter that speaks 1.5 (`Request.forPainter("1.5")`) **cuts** wha
 ### Contract 1.7
 
 Appended to 1.6 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry `x-since: "1.7"`). It carries
-what language level 1.7 adds (SPEC 2.15). `contract` is `"1.7"` only when a panel has `interact` or `asOf`, or a chart uses a type or key of SPEC 2.15.8; otherwise as for 1.6. A document of a Sutra
+what language level 1.7 adds (SPEC 2.15). `contract` is `"1.7"` only when a panel has `interact` or `asOf`, a chart uses a type or key of SPEC 2.15.8, or a panel uses a field of SPEC 2.15.9 (`Cell.bar`, `.level`, `.icon`, `Metric.spark`, `Gauge.min`, `.tone`); otherwise as for 1.6. A document of a Sutra
 below level 1.7 never has either.
 
 | Addition | Where | What |
 |---|---|---|
 | `PanelView.interact` | after `landmark` | `{as, brush?, by?, group?, to?, combine?}`: how the panel joins the page's linked brushing (SPEC 2.15.2); `as` is `filter`, `highlight` or `none`; written only for a panel the page links or the Sutra names |
 | `PanelView.asOf` | after `interact` | `"follow"`, `"fixed"` or a date: the page clock the table the panel reads follows (SPEC 2.15.3); written only when the entry wrote `as-of` |
-| `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
+| `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected`, `.last` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8; `last` is `{choicesMs, defaultMs}`, 2.15.8a); `Grid.pivot` also takes `fields`, `chart` and `heat` (2.15.8a); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
+| `Cell.bar`, `.level`, `.icon` | after `route` | a table cell's data bar and colour scale (0 to 1, over the rows sent) and the icon it shows (SPEC 2.15.9); written only when the column asked |
+| `Metric.spark`, `Gauge.min`, `Gauge.tone` | after `on` | a metric's series, a gauge's start and tone (SPEC 2.15.9); written only when the Sutra wrote the key |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on

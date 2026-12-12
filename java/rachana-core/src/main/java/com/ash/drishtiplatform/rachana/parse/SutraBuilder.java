@@ -7,7 +7,10 @@ package com.ash.drishtiplatform.rachana.parse;
 import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
 import com.ash.drishtiplatform.rachana.model.ChartKeys;
+import com.ash.drishtiplatform.rachana.model.ChartLast;
+import com.ash.drishtiplatform.rachana.model.GridPivots;
 import com.ash.drishtiplatform.rachana.model.Column;
+import com.ash.drishtiplatform.rachana.model.Keys17;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.PanelKind;
 import com.ash.drishtiplatform.rachana.model.PanelOptions;
@@ -251,7 +254,8 @@ final class SutraBuilder {
                 }
             }
         }
-        panels.replaceAll(p -> p.kind() == PanelKind.LIVE ? live(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) : p);
+        panels.replaceAll(p -> p.kind() == PanelKind.LIVE || p.kind() == PanelKind.CHART && p.options().containsKey(ChartLast.KEY)
+                ? live(p, extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) : p);
         interactPass(panels, m.containsKey(com.ash.drishtiplatform.rachana.model.Interact.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.Interact.KEY)
                 ? InteractReader.page(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), "at the top of the page", this::problem) : null,
                 extensions.get(com.ash.drishtiplatform.rachana.analytic.AnalyticPages.KEY) instanceof com.ash.drishtiplatform.rachana.analytic.AnalyticPages ap ? ap : null,
@@ -497,7 +501,24 @@ final class SutraBuilder {
         return out;
     }
 
+    /** The line of the {@code use:} item whose panels are being built (0: the panel is written in the root document). */
+    private int inUse;
+
     private Panel panel(PNode n, boolean nested) {
+        Integer used = calls == null ? null : calls.useLine(n);
+        if (used == null) {
+            return panelAt(n, nested);
+        }
+        int outer = inUse;
+        inUse = used;
+        try {
+            return panelAt(n, nested);
+        } finally {
+            inUse = outer;
+        }
+    }
+
+    private Panel panelAt(PNode n, boolean nested) {
         if (!n.isMap()) {
             problem("RCH-2012", "a panel must be a mapping", n);
             return null;
@@ -557,12 +578,23 @@ final class SutraBuilder {
                 problem("RCH-2012", "a column must be a mapping (label, bind, fmt, tone, total, link)", c);
                 continue;
             }
-            unknownKeys(c.map(), SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13, "column");
+            boolean l17 = SutraBlocks.atLeast(grammar.level(), Keys17.SINCE);
+            Set<String> allowed = new java.util.LinkedHashSet<>(SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13);
+            allowed.addAll(Keys17.COLUMN_KEYS);                              // a 1.7 word below 1.7 is RCH-2008 (below), not an unknown key
+            unknownKeys(c.map(), allowed, "column");
+            for (String k : Keys17.COLUMN_KEYS) {
+                if (c.map().containsKey(k) && !l17) {
+                    problem("RCH-2008", "column key '" + k + "' needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), c.map().get(k));
+                }
+            }
             String sub = columnSub(c.map().get("sub"), kind);
             Map<String, Object> route = columnRoute(c.map().get("link"), kind);
+            String icon = l17 ? columnWord(c.map().get("icon"), "icon", "an expression giving the name of an icon (such as @.statusIcon)") : null;
+            boolean bar = l17 && columnFlag(c.map().get("bar"), "bar");
+            boolean heat = l17 && columnFlag(c.map().get("heat"), "heat");
             columns.add(new Column(text(c.map().get("label"), null), requiredText(c.map(), "bind", c),
                     text(c.map().get("fmt"), null), text(c.map().get("tone"), null), bool(c.map().get("total")),
-                    bool(c.map().get("link")), sub, route));
+                    bool(c.map().get("link")), sub, route, bar, heat, icon));
         }
         Panel body = null;
         if (m.containsKey("body")) {
@@ -677,6 +709,10 @@ final class SutraBuilder {
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
                     return;
                 }
+                if (analyticOn() && "sort".equals(opt) && m.containsKey("wells") && sortByParam(val) && !SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {
+                    problem("RCH-2008", "a sort by a field parameter ({ by: { param: <control> } }) needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), val);
+                    return;
+                }
                 if (analyticOn() && com.ash.drishtiplatform.rachana.analytic.PanelKeys.owns(opt, kind, m.containsKey("wells"))) {   // SPEC 2.14.3
                     com.ash.drishtiplatform.rachana.analytic.PanelKeys.read(opt, val, kind, id, nested, m, options, this::problem);
                     return;
@@ -713,6 +749,25 @@ final class SutraBuilder {
                     }
                     return;
                 }
+                if (ChartLast.KEY.equals(opt) && (kind == PanelKind.LINE || kind == PanelKind.AREA) && SutraBlocks.atLeast(grammar.level(), ChartLast.SINCE)) {
+                    problem("RCH-2011", "panel '" + id + "': only the dataset chart follows a live table over a window of time; write kind: chart, type: "
+                            + kind.id() + " (a " + kind.id() + " panel is drawn from the rows the view holds)", val);                    // level 1.7, SPEC 2.15.8
+                    return;
+                }
+                if (ChartLast.KEY.equals(opt) && kind == PanelKind.CHART && SutraBlocks.atLeast(grammar.level(), ChartLast.SINCE)) {   // level 1.7, SPEC 2.15.8
+                    ChartLast.Read r = ChartLast.read(plain(val));
+                    r.problems().forEach(why -> problem(why[0], "panel '" + id + "': " + why[1], val));
+                    if (r.last() != null) {
+                        options.put(opt, r.last().toMap());
+                    }
+                    return;
+                }
+                if (Panel.PIVOT.equals(opt) && (kind == PanelKind.LIVE || kind == PanelKind.GRID) && SutraBlocks.atLeast(grammar.level(), "1.7")) {   // level 1.7, SPEC 2.15.8
+                    Object v = val.isScalar() ? val.value() : plain(val);
+                    GridPivots.problems(v, columns).forEach(why -> problem("RCH-2031", "panel '" + id + "': " + why, val));
+                    options.put(opt, v);
+                    return;
+                }
                 if (PanelOptions.ROW_MODEL.equals(opt)) {                                  // level 1.5, SPEC 2.13.3: a grid's row model
                     rowModel(id, kind, m, val, options);
                     return;
@@ -743,6 +798,9 @@ final class SutraBuilder {
                 String type = options.get("type") instanceof String t ? t : "bar";
                 ChartKeys.problems(type, options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], m.getOrDefault("type", n))));
             }
+            if (SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {                                                                  // level 1.7, SPEC 2.15.9: the report words
+                Keys17.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
+            }
             if (options.containsKey("levels") && (options.containsKey("children") || options.containsKey(Panel.PIVOT))) {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "
                         + (options.containsKey("children") ? "'children' (a tree)" : "Pivot (the pivot screen)"), m.get("levels"));
@@ -765,7 +823,7 @@ final class SutraBuilder {
             options.put("code", text(m.get("code"), null));
         }
         return new Panel(id, kind, text(m.get("title"), null), key, kind == PanelKind.ALERT ? null : text(m.get("code"), null), area, bool(m.get("infer")),
-                columns, body, options, loc(n), parts, wiring);
+                columns, body, options, loc(n), parts, wiring, srcLineOf(n));
     }
 
     /**
@@ -1077,7 +1135,7 @@ final class SutraBuilder {
             o.put(com.ash.drishtiplatform.rachana.model.Effects.HOST_ON, Ordered.copy(on));
         }
         return new Panel(base.id(), base.kind(), base.title(), base.key(), base.code(), base.area(), base.infer(), base.columns(), base.body(), o, base.location(),
-                base.parts(), base.wiring());
+                base.parts(), base.wiring(), base.srcLine());
     }
 
     /** A host kind's option as written, checked against its type ({@code RCH-2029}); null when it has a problem (reported). */
@@ -1160,6 +1218,40 @@ final class SutraBuilder {
     }
 
     /** A column's {@code sub} (SPEC 2.11.11): the template of its second line, on a table's or a ladder's column; null for none. */
+    /** Whether a panel's {@code sort} names a field parameter ({@code by: { param }}), in one item or a list of them. */
+    private static boolean sortByParam(PNode val) {
+        for (PNode i : val.isList() ? val.list() : List.of(val)) {
+            if (i.isMap() && i.map().get("by") != null && i.map().get("by").isMap()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A column's {@code bar} or {@code heat} (level 1.7): true or false. */
+    private boolean columnFlag(PNode n, String key) {
+        if (n == null) {
+            return false;
+        }
+        if (!(n.value() instanceof Boolean b)) {
+            problem("RCH-2012", "a column's " + key + " is true or false", n);
+            return false;
+        }
+        return b;
+    }
+
+    /** A column's {@code icon} (level 1.7): an expression written as text. */
+    private String columnWord(PNode n, String key, String what) {
+        if (n == null) {
+            return null;
+        }
+        if (n.text() == null || !n.isScalar() || n.text().isBlank()) {
+            problem("RCH-2012", "a column's " + key + " is " + what, n);
+            return null;
+        }
+        return n.text();
+    }
+
     private String columnSub(PNode sub, PanelKind kind) {
         if (sub == null || !SutraBlocks.atLeast(grammar.level(), "1.4")) {
             return null;                                                 // below 1.4: an unknown key (reported with the column's keys)
@@ -1420,7 +1512,7 @@ final class SutraBuilder {
         }
         List<Panel> parts = p.kind() == PanelKind.GROUP ? p.parts().stream().map(c -> interacted(c, page, single)).toList() : p.parts();
         changed |= !parts.equals(p.parts());
-        return changed ? new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), parts, p.wiring()) : p;
+        return changed ? new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), parts, p.wiring(), p.srcLine()) : p;
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */
@@ -1651,6 +1743,7 @@ final class SutraBuilder {
     }
 
     private Panel live(Panel p, Object entries) {
+        boolean chart = p.kind() == PanelKind.CHART;                                 // level 1.7: a chart with last follows the entry as a live panel does
         String rows = p.option("rows").map(String::trim).orElse("");
         java.util.regex.Matcher m = Pattern.compile("\\$\\.([A-Za-z_][A-Za-z0-9_]*)").matcher(rows);
         com.ash.drishtiplatform.rachana.model.DataEntry entry = null;
@@ -1662,14 +1755,20 @@ final class SutraBuilder {
             }
         }
         if (entry == null) {
-            problems.add(new SutraProblem("RCH-2029", "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '"
-                    + rows + "'", p.location()));
+            problems.add(new SutraProblem(chart ? "RCH-2023" : "RCH-2029", chart
+                    ? "option 'last' of chart '" + p.id() + "' follows a table entry of data: ($.<entry> with { table: <name> }), not '" + rows + "'"
+                    : "option 'rows' of 'live' panels names a table entry of data: ($.<entry> with { table: <name> }), not '" + rows + "'", p.location()));
             return p;
+        }
+        if (chart && p.options().get("x") instanceof String x && entry.fields() != null && entry.fields().get(x) instanceof Map<?, ?> f
+                && !(String.valueOf(f.get("type")).matches("date|datetime|time|timestamp"))) {
+            problems.add(new SutraProblem("RCH-2029", "option 'x' of chart '" + p.id() + "' is a date or time field when the chart follows the last minutes of a live table; '"
+                    + x + "' is declared " + f.get("type"), p.location()));
         }
         List<String> key = p.options().get("rowKey") instanceof String k ? List.of(k)
                 : p.options().get("rowKey") instanceof List<?> kl ? kl.stream().map(String::valueOf).toList() : entry.key();
         if (key == null || key.isEmpty()) {
-            problems.add(new SutraProblem("RCH-2072", "live panel '" + p.id() + "' reads data '" + entry.name() + "', which has no key: a live table is "
+            problems.add(new SutraProblem("RCH-2072", (chart ? "chart '" : "live panel '") + p.id() + "' reads data '" + entry.name() + "', which has no key: a live table is "
                     + "followed by key (give the entry a key, or the panel a rowKey)", p.location()));
         }
         for (Column c : p.columns()) {
@@ -1705,7 +1804,7 @@ final class SutraBuilder {
     private static Panel withOption(Panel p, String key, Object value) {
         Map<String, Object> o = new LinkedHashMap<>(p.options());
         o.put(key, value);
-        return new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), p.parts(), p.wiring());
+        return new Panel(p.id(), p.kind(), p.title(), p.key(), p.code(), p.area(), p.infer(), p.columns(), p.body(), o, p.location(), p.parts(), p.wiring(), p.srcLine());
     }
 
     private void size(Map<String, PNode> m, String key, int max, String unit, boolean nested, Map<String, Object> options) {
@@ -1876,6 +1975,11 @@ final class SutraBuilder {
         return sb.toString();
     }
 
+    /** The line, in the root document, of the item that made the panel at {@code n}: the {@code use:} item of a fragment's panel (and of every panel inside it), else its own line. */
+    private int srcLineOf(PNode n) {
+        return inUse > 0 ? inUse : Math.max(0, n.line());
+    }
+
     private SourceLocation loc(PNode n) {
         return new SourceLocation(file, n.line(), n.column());
     }
@@ -1896,6 +2000,8 @@ final class SutraBuilder {
 
     /** For {@link KeyTables}. */
     static Set<String> columnKeys() {
-        return COLUMN;
+        Set<String> all = new java.util.LinkedHashSet<>(COLUMN);
+        all.addAll(Keys17.COLUMN_KEYS);                                  // level 1.7 (SPEC 2.15.9)
+        return all;
     }
 }

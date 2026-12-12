@@ -573,6 +573,14 @@
      "use": ""
     },
     {
+     "key": "count",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "The field that holds how many values fall in the bin (with from and to; language 1.7)"
+    },
+    {
      "key": "counts",
      "since": "1.0",
      "type": "object",
@@ -744,7 +752,7 @@
      "key": "fmt",
      "since": "1.0",
      "type": "string",
-     "allowed": "amount0, amount2, bp1, compact, date, df4, dmy, pct0, pct2, pct4, price2, price4, signed0, signed2, text",
+     "allowed": "amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text",
      "default": "",
      "use": "A number or date format"
     },
@@ -768,9 +776,17 @@
      "key": "from",
      "since": "1.0",
      "type": "string",
-     "allowed": "pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+     "allowed": "",
      "default": "",
-     "use": "A field name of the rows"
+     "use": "The field that holds a bin's lower edge: the rows are bins the server computed (with to and count; language 1.7)"
+    },
+    {
+     "key": "goodWhen",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)"
     },
     {
      "key": "group",
@@ -941,6 +957,14 @@
      "use": "A field name of the rows"
     },
     {
+     "key": "last",
+     "since": "1.0",
+     "type": "object",
+     "allowed": "",
+     "default": "1m } (language 1.7",
+     "use": "The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field)"
+    },
+    {
      "key": "layers",
      "since": "1.0",
      "type": "any",
@@ -1087,10 +1111,10 @@
     {
      "key": "min",
      "since": "1.0",
-     "type": "any",
+     "type": "string or number or boolean",
      "allowed": "",
-     "default": "",
-     "use": "option of bullet panels"
+     "default": "0",
+     "use": "An expression for the figure at the start of the dial (default 0); the dial spans min to max (language 1.7)"
     },
     {
      "key": "mode",
@@ -1341,6 +1365,14 @@
      "use": "option of hbar panels"
     },
     {
+     "key": "show",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7)"
+    },
+    {
      "key": "size",
      "since": "1.0",
      "type": "any",
@@ -1371,6 +1403,14 @@
      "allowed": "from 1 to 12",
      "default": "the whole column",
      "use": "Width in columns of a 12-column grid (default: the whole column)"
+    },
+    {
+     "key": "spark",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "An expression giving a list of numbers: the line drawn small beside the figure (language 1.7)"
     },
     {
      "key": "split",
@@ -1512,9 +1552,9 @@
      "key": "to",
      "since": "1.0",
      "type": "string",
-     "allowed": "pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+     "allowed": "",
      "default": "",
-     "use": "A field name of the rows"
+     "use": "The field that holds a bin's upper edge (with from and count; language 1.7)"
     },
     {
      "key": "toc",
@@ -1563,6 +1603,14 @@
      "allowed": "",
      "default": "",
      "use": "option of waterfall panels"
+    },
+    {
+     "key": "totalFrom",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7)"
     },
     {
      "key": "totalLabel",
@@ -1722,6 +1770,14 @@
    "title": "Column keys",
    "keys": [
     {
+     "key": "bar",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a data bar in the cell, the share of the column's largest absolute figure (the server writes it; table and ladder; language 1.7)"
+    },
+    {
      "key": "bind",
      "since": "1.0",
      "type": "string",
@@ -1741,9 +1797,25 @@
      "key": "fmt",
      "since": "1.0",
      "type": "string",
-     "allowed": "amount0, amount2, bp1, compact, date, df4, dmy, pct0, pct2, pct4, price2, price4, signed0, signed2, text",
+     "allowed": "amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text",
      "default": "",
      "use": "A number or date format"
+    },
+    {
+     "key": "heat",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a colour scale, where the figure lies between the column's smallest and largest (the server writes it; table and ladder; language 1.7)"
+    },
+    {
+     "key": "icon",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "An expression giving the name of an icon (icons.yaml), read per row: the cell shows it (table and ladder; language 1.7)"
     },
     {
      "key": "label",
@@ -2084,6 +2156,7 @@
     "fmt",
     "highlight",
     "horizontal",
+    "last",
     "limit",
     "rowKey",
     "secondary",
@@ -2116,7 +2189,10 @@
    "optional": [
     "fmt",
     "label",
-    "max"
+    "max",
+    "min",
+    "show",
+    "tone"
    ]
   },
   {
@@ -2144,6 +2220,7 @@
     "empty",
     "group",
     "limit",
+    "pivot",
     "row-model",
     "rowKey",
     "search",
@@ -2186,8 +2263,11 @@
    ],
    "optional": [
     "bins",
+    "count",
     "fmt",
+    "from",
     "markers",
+    "to",
     "unit",
     "value"
    ]
@@ -2275,6 +2355,7 @@
     "edit",
     "empty",
     "group",
+    "pivot",
     "rowKey",
     "search",
     "sort",
@@ -2315,7 +2396,9 @@
     "deltaFmt",
     "deltaTone",
     "fmt",
+    "goodWhen",
     "label",
+    "spark",
     "tone",
     "unit"
    ]
@@ -2463,6 +2546,7 @@
     "root",
     "row-actions",
     "search",
+    "totalFrom",
     "totalLabel"
    ]
   },

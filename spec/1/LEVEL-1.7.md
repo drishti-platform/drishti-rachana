@@ -144,3 +144,49 @@ the chart is drawn as bars of its first figure (a `funnel` horizontal, a `box` i
 - `funnel` keeps the order of the rows (the server ranks); nothing is re-sorted in the browser.
 - When rows are combined under `agg` into one mark, `highlight` is combined as its `y` is (the same function), and `toneBy` and `selected` take the value of the
   first row of the group, in the order of the rows.
+
+#### 2.15.8a The key `last` of a chart and the key `pivot` of a live or grid panel [since 1.7]
+
+**`last`: the time windows of a chart that follows a live table.** `chart` panels only (`line` and `area` are lowered to points at bind and take none: `RCH-2011`, "write kind: chart, type: line").
+`last: { choices: [30s, 1m, 5m], default: 1m }` is a mapping, never a short form: `choices` is one to six durations written as `live.every` writes them, strictly ascending; `default`
+is one of them (the first when left out). Needs `rows: $.<a live data entry>` (`RCH-2023` otherwise) and `x` a date or time field of the entry's declared fields (`RCH-2029`); a bad duration, an order
+that does not rise, none, more than six or a default that is none of the choices is `RCH-2012`; an unknown key of the mapping is `RCH-2011`; below 1.7 the key is `RCH-2008`. The word is `last`, never `window`:
+`window` counts rows (a live panel's `window`, the plan's `window`). The throttle and the stale line stay the entry's (`live.every`, `live.stale-after`); pausing is the reader's, never a key.
+With `last` written, the chart's dataset follows the entry as a live panel's does (`datasets.<id>.live`: `table`, `filter`, `everyMs`, `flash`, and `window`, the entry's `tail` capped at 5,000, default
+5,000; no rows) and the plan reads the table a window at a time. `DataChart.last = { choicesMs: [...], defaultMs }` (contract 1.7, left out when not written). A chart without `last` is, byte for byte, the chart of today; a painter of contract 1.6 gets neither `last` nor a live dataset.
+
+**`pivot`: the arrangement a reader may regroup.** Kinds `live` and `grid`. `pivot: true`, or `{ fields, rows, columns, values, chart, heat }` read by the one `PivotSpec` of the `table` panel; `filters`, `mode` and `totals`
+belong to the pivot screen of a table and are `RCH-2031` here, as are a field that is not a field of the panel's rows (a pivot field is a field, never an expression, and a value is shown as itself), more than four
+row or column levels and more than six values. Below 1.7 the key is `RCH-2008`. It lowers to `Grid.pivot` = `{ rows, columns, values }` and, when written, `fields` (the fields the reader may regroup by; every field when left out),
+`chart` (`bar`, `line` or `heatmap`: the chart the explorer opens with) and `heat` (shade the figures by size), each `since 1.7`. **A live panel pivots the window it follows (at most 5,000 rows), never the whole table**;
+a whole-table pivot needs a host group query and is not part of 1.7. The server computes every number the pivot shows. Contract 1.7 is stamped only when `fields`, `chart` or `heat` is used; a painter of contract 1.6
+gets `{ rows, columns, values }` only.
+
+#### 2.15.9 The report words: what a painter draws of a figure, written by the server [since 1.7]
+
+Seven words of a report, each naming **one field or one word**; **the server writes the figure and the tone**, a painter draws them and adds up, colours and scales nothing.
+A Sutra below 1.7 that writes one is `RCH-2008`; a 1.7 Sutra that writes none of them is the 1.6 view, byte for byte.
+
+| Panel | Key | Words | Meaning |
+|---|---|---|---|
+| `metric` | `goodWhen` | `higher` (the default) or `lower` | which direction of `delta` is good: the server writes the delta's tone, `ok` or `bad` (none for no change); needs `delta`; with `deltaTone` it is `RCH-2023` (one way to tone a delta) |
+| `metric` | `spark` | an expression giving a list of numbers | the figure's series, in order, at most the panel limit of points; fewer than two numbers draw no line (`Metric.spark`) |
+| `table`, `ladder` column | `bar` | `true` | a data bar in the cell: `Cell.bar`, 0 to 1, the figure's absolute size over the largest absolute figure of the column, over the rows sent |
+| `table`, `ladder` column | `heat` | `true` | a colour scale: `Cell.level`, 0 to 1, where the figure lies between the column's smallest and largest over the rows sent (0.5 when they are equal) |
+| `table`, `ladder` column | `icon` | an expression giving an icon name | `Cell.icon`, the name of an icon of `icons.yaml` read per row (a name the table lacks writes none) |
+| `table` | `totalFrom` | an expression giving one row | the total row is that row (the engine's own), each column marked `total: true` showing its figure of it in its own format; no row, no total row; without the key the sum of the rows, as before. Needs a `total: true` column (`RCH-2022`) and a flat table (`RCH-2023`) |
+| `gauge` | `min`, `show`, `tone` | an expression; `value` or `share` (the default); a tone word or a template of one | the dial runs from `min` (default 0) to `max`; `show: share` prints `(value - min) / (max - min)` in `fmt` (default `pct0`), `show: value` prints the figure in `fmt`; `tone` is the dial's tone as the server resolved it: with it the painter adds no 80 and 100 per cent threshold of its own (`Gauge.min`, `Gauge.tone`) |
+| `histogram` | `from`, `to`, `count` | three field names of the rows | each row is one bin the server computed (`Histogram.bins`); all three together (`RCH-2022`); with `value` or `bins` it is `RCH-2023`; a row whose edges or count are not numbers is dropped and counted in `dropped` |
+
+`bar`, `heat` and `icon` belong to the columns of a flat `table` or `ladder` (`RCH-2023` on another kind, or on a table with `children` or `levels`); `bar` and `heat` are `true` or `false`
+(`RCH-2012`); `goodWhen` and `show` take their words only (`RCH-2029`). A column may write `bar` and `heat` together.
+
+**Formats of the same level** (`formats.yaml`): `amount` (a plain number: up to 2 decimals, none when whole), `share` (× 100) and `pct` (× 100 up to a size of 1, else the figure is already a percent), each up to 2 decimals and `%`. They use two fields a format
+may carry since 1.7: `maxDecimals` (`decimals` is then the fewest) and `scaleUpTo` (the scale applies only to a figure of at most that size). They are defined from the report builder's own formatter and pinned by `conformance/1/format/report-formats`.
+
+**A sort by a field parameter** (analytic profile): a sort's `by` may be `{ param: <control id> }`, the form a well takes (`sort: { by: { param: m }, desc: true }`, or a list of them with plain ones). The control must be a `field-parameter` control (`RCH-2308` when it is another, `RCH-2304` when the Sutra has no such control); below 1.7 `RCH-2008`. The lowered query's `sort` entry carries `{ "by": { "param": "<id>" } }` and the panel gains the `field-parameter` slot for the control, exactly as for a well (one resolver, the host's: it replaces `by` with the field or measure the choice names before the order rules apply). A host kind's panel (2.14.6) takes `{ param }` in its wells and in its sort alike. A bare string `by` stays a field name; a 1.6 plan is byte for byte as before. `by` is one field, measure or `{ param }` (a list of sorts is the list of `{ by, desc }` items), not a list of names.
+
+**The tone of a colour** (a report's hex colour becomes a tone word, never a colour in a view): `ToneWords.nearest(hex)` answers `{tone, distance}`, the tone of the default theme of Drishti Elements' token sheet nearest by CIE ΔE*ab on Lab; the palette is generated into Rachana (`tools/tones/gen_tones.py`), the function is the same on the JVM, in the bundles (`toneWord`) and in Python; the vectors are `spec/1/vectors/tone-words.yaml`.
+
+**Contract 1.7** (2.15.4) carries them: `Cell.bar`, `Cell.level` (numbers) and `Cell.icon` after `route`; `Metric.spark` (numbers) and `Gauge.min`, `Gauge.tone` after `on`; each left out when unused, `contract` is `"1.7"` when a panel uses one, and a build for a painter that speaks 1.6
+cuts them and refuses nothing (the same figures without the bar, the colour scale, the icon, the line, the dial's start and tone). `goodWhen` and `totalFrom` and the binned histogram add no field: they change a tone, a row and the bins of the existing fields.

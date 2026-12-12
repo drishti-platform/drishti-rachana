@@ -159,26 +159,26 @@ function blockEnd(lines, i) {
   return e;
 }
 
-/** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`), the table declared when it is only a project
- * data file, and the library added to the Sutra's `libraries:` (a written list, or a new line after `version:`). {text} or {error}. */
-function insertUse(text, frag, values, tables, yaml) {
+/** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`) by Elements' `insertItemText` (`patch`: the one patch primitive, it touches only its own
+ * lines and keeps the document's bytes), the table declared when it is only a project data file, and the library added to the Sutra's `libraries:` (a written list, or a new
+ * line after `version:`). {text, select} or {error}; `select` is the path of the new panel in the new text. */
+function insertUse(text, frag, values, tables, yaml, patch) {
+  let doc = null;
+  try { doc = yaml.load(text.replace(/^\uFEFF/, "")); } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; }
+  const have = doc && Array.isArray(doc.panels) ? doc.panels.length : 0;
+  const placed = patch.insertItemText(text, "panels", have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
+  if (placed.error) return { error: /inline/.test(placed.error) ? "panels: is written inline; Studio adds to a block list (edit it in Advanced)" : placed.error };
   // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
-  const bom = text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
-  const raw = text.slice(bom.length).split("\n"), noFinal = raw[raw.length - 1] !== "" && raw.length > 0 && text.length > bom.length;
+  const bom = placed.text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
+  const raw = placed.text.slice(bom.length).split("\n"), noFinal = raw[raw.length - 1] !== "" && raw.length > 0 && placed.text.length > bom.length;
   if (raw[raw.length - 1] === "") raw.pop();
   const lines = [], eols = [];
   raw.forEach((l, i) => { const cr = l.endsWith("\r"); lines.push(cr ? l.slice(0, -1) : l); eols.push(i === raw.length - 1 && noFinal ? "" : cr ? "\r\n" : "\n"); });
   const eol = eols.find((e) => e) || "\n";
   const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
-  const done = () => bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join("");
-  const pi = lines.findIndex((l) => /^panels:/.test(l));
-  if (pi >= 0 && !/^panels:\s*(#.*)?$/.test(lines[pi])) return { error: "panels: is written inline; Studio adds to a block list (panels: then - items)" };
-  let indent = "  ";
-  if (pi >= 0) { const first = lines.slice(pi + 1).find((l) => /^\s*- /.test(l)); if (first) indent = first.match(/^(\s*)- /)[1]; }
-  const item = useText(frag, values, yaml, indent).replace(/\n$/, "").split("\n");
+  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`panels[${have}]`] });
   const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
   const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
-  if (pi >= 0) put(blockEnd(lines, pi), ...item); else put(lines.length, "panels:", ...item);
   if (declare.length) {
     const di = lines.findIndex((l) => /^data:/.test(l)), entries = declare.map((n) => `{ table: ${n} }`);
     if (di >= 0 && !/^data:\s*(#.*)?$/.test(lines[di])) return { error: "data: is written inline; Studio adds to a block of entries" };
@@ -201,7 +201,7 @@ function insertUse(text, frag, values, tables, yaml) {
     const e = blockEnd(lines, li), first = lines.slice(li + 1, e).find((l) => /^\s*- /.test(l)), ind = first ? first.match(/^(\s*)- /)[1] : "  ";
     if (!lines.slice(li + 1, e).some((l) => l.replace(/^\s*- /, "").trim().split("@")[0] === frag.library)) put(e, `${ind}- ${entry}`);
   }
-  return { text: done() };
+  return done();
 }
 
 /** The bundle's problems as the code editor's: {line, from?, severity, message}. */
@@ -212,8 +212,55 @@ function editorProblems(result) {
 
 /** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
 function fieldNodes(offer) {
+  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
   return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
     children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
+}
+
+/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with). */
+function fieldIndex(offer) {
+  const out = new Map();
+  for (const t of offer.tables || []) {
+    for (const c of t.columns || []) out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: /^(date|timestamp|datetime)/i.test(String(c.type || "")) });
+  }
+  return out;
+}
+
+/** The line each painted panel of a ViewModel carries (`srcLine`, the line of the item that made it, in the posted text), by panel id: {id -> line}. The walk reaches the panels a
+ * container paints inside its own data (tabs, groups, overlays), so a child is selected by its own item. */
+function lineMap(viewModel) {
+  const out = new Map();
+  const walk = (v, depth) => {
+    if (!v || typeof v !== "object" || depth > 12) return;
+    if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
+    if (v.id !== undefined && Number(v.srcLine) > 0 && !out.has(String(v.id))) out.set(String(v.id), Number(v.srcLine));
+    for (const x of Object.values(v)) if (x && typeof x === "object") walk(x, depth + 1);
+  };
+  walk(viewModel, 0);
+  return out;
+}
+
+/** What a host's marks say, in words (masked, partial, stale ...): "" when there is nothing to say. Each mark is `{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?, notes?}`. */
+function marksWords(marks) {
+  const said = [];
+  for (const m of Array.isArray(marks) ? marks : []) {
+    const who = m.panel ? `${m.panel}: ` : "", bits = [];
+    if (m.name) bits.push(m.text || m.name);
+    if (Array.isArray(m.masked) && m.masked.length) bits.push(`masked ${m.masked.join(", ")}`);
+    if (Array.isArray(m.noAccess) && m.noAccess.length) bits.push(`no access to ${m.noAccess.join(", ")}`);
+    if (m.cut && typeof m.cut === "object") bits.push(`partial${m.cut.total ? `: first ${m.cut.rows ?? ""} of ${m.cut.total}`.replace(" first  of", " first of") : ""}`);
+    else if (m.cut) bits.push("partial");
+    if (m.dataAsOf && m.dataAsOf.stale) bits.push("stale");
+    for (const w of Array.isArray(m.warnings) ? m.warnings : []) bits.push(String(w));
+    if (bits.length) said.push(who + bits.join("; "));
+  }
+  return said.join(" | ");
+}
+
+/** The panels a host could not draw, in words: "" when all are drawn. */
+function errorWords(viewModel) {
+  const bad = (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : []).filter((p) => p && p.error);
+  return bad.map((p) => `${p.id || p.title || "a panel"}: ${p.error}`).join(" | ");
 }
 
 /* ---- rachana_studio_writer.js ---- */
@@ -228,8 +275,18 @@ function fieldNodes(offer) {
 // Elements' yamlRanges for the lines): the facts of the Properties pane, the lines of the Advanced text and the panel on the page all
 // come from it. The classes it needs from Elements are given in (`deps`), so this file imports nothing from a pack.
 
-/** The paths of the panels of a Sutra: panels[0], panels[1] ... */
-const PANEL_PATH = /^panels\[\d+\]$/;
+/** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
+const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
+
+/** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
+function panelItems(doc) {
+  const out = [];
+  if (!doc || typeof doc !== "object") return out;
+  const list = (items, prefix) => { if (Array.isArray(items)) items.forEach((p, i) => { if (p && typeof p === "object") { out.push([p, `${prefix}panels[${i}]`]); list(p.panels, `${prefix}panels[${i}].`); } }); };
+  list(doc.panels, "");
+  if (Array.isArray(doc.pages)) doc.pages.forEach((pg, i) => { if (pg && typeof pg === "object") list(pg.panels, `pages[${i}].`); });
+  return out;
+}
 
 /**
  * One parse of a Sutra text: {text, doc, problem, ranges}. `doc` is null when the text does not read (`problem` says where and why);
@@ -264,8 +321,10 @@ function panelFacts(parse, path) {
     else if (Array.isArray(v)) facts.push({ key: k, value: `${v.length} item${v.length === 1 ? "" : "s"}` });
     else facts.push({ key: k, value: "{ ... }" });
   }
-  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
+  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]$/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
 }
+
+const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
 
 class SutraWriter {
   /** @param {{yaml: Object, yamlRanges: function, pathAtLine: function, CommandStack: function}} deps  @param {string} [text] */
@@ -279,7 +338,7 @@ class SutraWriter {
   load(text) {
     this.stack = new this.deps.CommandStack({ limit: 200 });
     this.stack.on("change", () => this.fire("history"));
-    this._text = String(text); this._parse = null; this._good = null; this.saved = this._text; this.origin = "load";
+    this._text = String(text); this._parse = null; this._good = null; this.saved = this._text; this.origin = "load"; this.sel = [];
     this.fire("load");
   }
 
@@ -302,14 +361,18 @@ class SutraWriter {
    * command while `o.mergeKey` is the same and the strokes are close in time. With `o.base` (the text the caller worked from, for a
    * producer that awaited something) the edit is refused in words when the text moved since. {changed} or {error}; changed is false
    * when nothing changes.
-   * @param {string} text  @param {string} label  @param {{mergeKey?: string, base?: string}} [o]
+   * With `o.select` (a path or a list of paths in the NEW text) the command also selects: its history entry holds the selection it started from and the one it ends with, so undo
+   * puts back the first and redo the second (a path the text no longer has is let go, in silence).
+   * @param {string} text  @param {string} label  @param {{mergeKey?: string, base?: string, select?: (string|string[]|null)}} [o]
    */
   edit(text, label, o = {}) {
     text = String(text);
     if (o.base !== undefined && o.base !== this._text) return { error: "the text changed while this was being prepared; nothing was written" };
     if (text === this._text) return { changed: false };
-    const from = this._text;
-    this.stack.run({ label, mergeKey: o.mergeKey, redo: () => this.apply(text, "edit", label), undo: () => this.apply(from, "undo", label) });
+    const from = this._text, before = this.sel.slice(), after = o.select === undefined ? undefined : toList(o.select);
+    this.stack.run({ label, mergeKey: o.mergeKey,
+      redo: () => { this.apply(text, "edit", label); if (after !== undefined) this.setSelection(after); },
+      undo: () => { this.apply(from, "undo", label); this.setSelection(before); } });
     return { changed: true };
   }
   /**
@@ -321,7 +384,7 @@ class SutraWriter {
     try { r = producer(this._text, args); } catch (e) { return { error: String((e && e.message) || e) }; }
     if (typeof r === "string") r = { text: r };
     if (!r || r.error || typeof r.text !== "string") return { error: (r && r.error) || "the change produced no text" };
-    const w = this.edit(r.text, label);
+    const w = this.edit(r.text, label, r.select !== undefined ? { select: r.select } : {});
     return w.error ? w : r.select !== undefined ? { text: r.text, select: r.select } : { text: r.text };
   }
   /** Text typed in a pane that shows `\n` and no BOM, in this document's own line ending and BOM (what the document had is kept). */
@@ -337,30 +400,24 @@ class SutraWriter {
   undo() { if (!this.stack.canUndo()) return null; return this.stack.undo(); }
   redo() { if (!this.stack.canRedo()) return null; const c = this.stack.redo(); return c; }
 
+  // ---- selection: a LIST of paths on this writer's parse (one today; many when multi-select arrives)
+  get selection() { return this.sel.slice(); }
+  /** The paths of a list the text now has (a path the text lost is let go). */
+  valid(list) { const doc = this.parse.doc; return doc ? list.filter((p) => { const v = valueAt(doc, p); return v !== null && typeof v === "object"; }) : []; }
+  /** Selects these paths (not a command: nothing goes on the history). Fires `select`. */
+  setSelection(list) { const next = this.valid(toList(list)); if (next.join("\n") !== this.sel.join("\n")) { this.sel = next; this.fire("select"); } return this.sel.slice(); }
+
   /** A fragment inserted: insertUse is the emitter, run through `change`. {text} or {error}. */
   insertFragment(frag, values, tables) {
-    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml));
+    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps));
   }
 
   // ---- selection: a YAML path on this writer's parse
-  /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is painted
-   * `<as>-<inner>` (or `<id>-<inner>`), so a `use:` item matches by its `as` / given id on a `-` boundary, the longest wins. null when none. */
+  /** The path of the panel written with the id the page paints (a host that gives no line for it: a text host). null when none: a panel a fragment made carries the line of its `use:` item instead. */
   pathOfPanel(id) {
-    const doc = this.parse.doc, panels = doc && Array.isArray(doc.panels) ? doc.panels : [];
     if (id === null || id === undefined || id === "") return null;
-    const want = String(id), items = panels.map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object");
-    const exact = items.find(([p]) => p.id !== undefined && String(p.id) === want);
-    if (exact) return `panels[${exact[1]}]`;
-    let best = null, len = -1;
-    for (const [p, i] of items) {
-      if (p.use === undefined) continue;
-      for (const k of [p.as, p.id]) {
-        if (k === undefined || k === null) continue;
-        const key = String(k);
-        if (key && want.startsWith(key + "-") && key.length > len) { best = i; len = key.length; }
-      }
-    }
-    return best === null ? null : `panels[${best}]`;
+    const want = String(id), exact = panelItems(this.parse.doc).find(([p]) => p.id !== undefined && String(p.id) === want);
+    return exact ? exact[1] : null;
   }
   /** The panel path whose lines hold a line (1-based), or null. */
   pathAt(line) { return this.deps.pathAtLine(this.parse.ranges, line - 1, (p) => PANEL_PATH.test(p)) || null; }
@@ -369,6 +426,131 @@ class SutraWriter {
   /** The id the page paints a path as (the panel's written id), or null for a `use:` item without one. */
   idOf(path) { const v = this.parse.doc ? valueAt(this.parse.doc, path) : null; return v && typeof v === "object" && v.id !== undefined ? String(v.id) : null; }
   facts(path) { return panelFacts(this.parse, path); }
+}
+
+/* ---- rachana_studio_commands.js ---- */
+// Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+// Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+//
+// The structural commands of the canvas: move, resize, add, duplicate and delete a panel, and the same for pages. Each is a PRODUCER for the
+// writer (`writer.change(label, producer, args)`): it takes the text now and answers `{text, select}` (the path of what is selected in the
+// NEW text: an index path is good for one text only) or `{error}` in words. Each patches only the text range it touches, through Elements'
+// patch primitives (yaml-write), so every other line keeps its bytes; the new node is the only text written (dumpYaml). Nothing here
+// knows the Sutra's meaning beyond where the lists are: `panels:` (top level), `pages[n].panels` and `pages`.
+
+/** The list a path is an item of, and its index: "pages[0].panels[2]" -> ["pages[0].panels", 2]; null for a path that is no list item. */
+function listOf(path) {
+  const m = /^(.*)\[(\d+)\]$/.exec(String(path || ""));
+  return m ? [m[1], Number(m[2])] : null;
+}
+
+/** The visual kinds the palette offers: what a new panel of that kind starts as (an id and the kind; its title for the person to change). */
+const VISUAL_KINDS = [
+  { id: "metric", label: "Metric", title: "Figure" }, { id: "table", label: "Table", title: "Table" }, { id: "chart", label: "Bar chart", options: { type: "bar" }, title: "Bars" },
+  { id: "chart", label: "Line chart", options: { type: "line" }, title: "Line" }, { id: "chart", label: "Pie chart", options: { type: "pie" }, title: "Pie" },
+  { id: "markdown", label: "Text", title: "Notes", options: { text: "Write here." } }
+];
+
+/**
+ * The commands over one text, as producers. `deps` carries Elements' primitives and js-yaml: {yaml, setKey, insertItem, removeItem, moveItem, clampSpan, clampHeight, settle}.
+ * @returns {Object<string, function(string, Object): ({text: string, select: string[]}|{error: string})>}
+ */
+function structuralCommands(deps) {
+  const { yaml } = deps;
+  const read = (text) => { try { const d = yaml.load(text); return d && typeof d === "object" ? { doc: d } : { error: "the text is not a Sutra document" }; } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; } };
+  const at = (doc, path) => { let v = doc; for (const m of String(path || "").matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { if (v === null || typeof v !== "object") return undefined; v = m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; };
+  const ids = (doc) => { const out = new Set(); const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") { if (v.id !== undefined) out.add(String(v.id)); Object.values(v).forEach(walk); } }; walk(doc); return out; };
+  const unique = (doc, base) => { const have = ids(doc); let id = base, n = 1; while (have.has(id)) id = `${base}-${++n}`; return id; };
+  const done = (r, select) => (r.error ? r : { text: r.text, select });
+  const sizeOf = (list) => (Array.isArray(list) ? list.length : 0);
+
+  /** A panel (or page) moved by `by` places (-1 up, +1 down) or to `to`. */
+  function move(text, { path, by, to }) {
+    const l = listOf(path), r = read(text);
+    if (!l || r.error) return r.error ? r : { error: "nothing selected to move" };
+    const list = at(r.doc, l[0]), want = to !== undefined ? to : l[1] + (by || 0);
+    if (!Array.isArray(list) || want < 0 || want >= list.length) return { error: want < 0 ? "it is the first already" : "it is the last already" };
+    return done(deps.moveItem(text, l[0], l[1], want), [`${l[0]}[${want}]`]);
+  }
+  /** A copy of a panel (or page) right after it, with an id of its own. */
+  function duplicate(text, { path }) {
+    const l = listOf(path), r = read(text);
+    if (!l || r.error) return r.error ? r : { error: "nothing selected to duplicate" };
+    const item = at(r.doc, path);
+    if (!item || typeof item !== "object") return { error: "that item is not a mapping that can be copied" };
+    const copy = JSON.parse(JSON.stringify(item));
+    if (copy.id !== undefined) copy.id = unique(r.doc, `${copy.id}-copy`);
+    return done(deps.insertItem(text, l[0], l[1] + 1, copy), [`${l[0]}[${l[1] + 1}]`]);
+  }
+  /** A panel (or page) taken out; the next sibling (else the one before, else nothing) is selected. */
+  function remove(text, { path }) {
+    const l = listOf(path), r = read(text);
+    if (!l || r.error) return r.error ? r : { error: "nothing selected to delete" };
+    const n = sizeOf(at(r.doc, l[0]));
+    return done(deps.removeItem(text, l[0], l[1]), n <= 1 ? [] : [`${l[0]}[${l[1] < n - 1 ? l[1] : l[1] - 1}]`]);
+  }
+  /** A new panel of a visual kind ({kind, options, title}) on a page (`page` = "pages[0]", or "" for the top-level `panels:`), at index `index` (default: the end). */
+  function addPanel(text, { page = "", index, spec }) {
+    const r = read(text);
+    if (r.error) return r;
+    const list = page ? `${page}.panels` : "panels", have = at(r.doc, list);
+    if (page && !at(r.doc, page)) return { error: `there is no page ${page}` };
+    const where = index === undefined ? sizeOf(have) : index;
+    const item = { id: unique(r.doc, spec.id || spec.kind || "panel"), kind: spec.kind, ...(spec.options || {}), ...(spec.title ? { title: spec.title } : {}), ...(spec.wells ? { wells: spec.wells } : {}) };
+    return done(deps.insertItem(text, list, where, item), [`${list}[${where}]`]);
+  }
+  /** A new page (the analytic profile's `pages:`), at the end or at `index`. Nothing is selected on it (selection is a panel). */
+  function addPage(text, { index, title }) {
+    const r = read(text);
+    if (r.error) return r;
+    const where = index === undefined ? sizeOf(r.doc.pages) : index, id = unique(r.doc, "page");
+    return done(deps.insertItem(text, "pages", where, { id, ...(title ? { title } : {}), panels: [] }), []);
+  }
+  /** The width (`span`, 1 to 12) and height (`height`, 1 to 24 rows) of a panel, by `d` steps or to a value; clamped by Elements' rules. */
+  function resize(text, { path, dSpan = 0, dHeight = 0, span, height }) {
+    const r = read(text), p = r.error ? null : at(r.doc, path);
+    if (r.error) return r;
+    if (!p || typeof p !== "object") return { error: "nothing selected to resize" };
+    let out = { text };
+    if (span !== undefined || dSpan) { const next = deps.clampSpan(span !== undefined ? span : (Number(p.span) || 12) + dSpan, 1, 12); out = deps.setKey(out.text, path, "span", next); if (out.error) return out; }
+    if (height !== undefined || dHeight) { const next = deps.clampHeight(height !== undefined ? height : (Number(p.height) || 6) + dHeight, 24) || 1; out = deps.setKey(out.text, path, "height", next); if (out.error) return out; }
+    return { text: out.text, select: [path] };
+  }
+  /** A panel placed on the page grid (`at: { x, y, w, h }`): snapped to whole cells, kept inside 12 columns, and the panels it now covers pushed down (Elements' settle). */
+  function place(text, { path, rect }) {
+    const l = listOf(path), r = read(text);
+    if (!l || r.error) return r.error ? r : { error: "nothing selected to place" };
+    const list = at(r.doc, l[0]);
+    const cell = deps.clampRect ? deps.clampRect({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) }, { cols: 12, maxH: 24, minW: 1, minH: 1 })
+      : { x: Math.max(0, Math.round(rect.x)), y: Math.max(0, Math.round(rect.y)), w: Math.max(1, Math.round(rect.w)), h: Math.max(1, Math.round(rect.h)) };
+    const items = list.map((p, i) => (p && p.at && typeof p.at === "object" && i !== l[1] ? { id: String(i), x: p.at.x | 0, y: p.at.y | 0, w: p.at.w | 0, h: p.at.h | 0 } : null)).filter(Boolean);
+    const was = new Map(items.map((i) => [i.id, { ...i }])), moved = { id: String(l[1]), ...cell };
+    items.push(moved);
+    const down = deps.settle(items, moved);                                          // the ids that went down; the rectangles changed in place
+    let cur = text;
+    for (const it of [moved, ...items.filter((x) => down.includes(x.id))]) {
+      const w = deps.setKey(cur, `${l[0]}[${it.id}]`, "at", { x: it.x, y: it.y, w: it.w, h: it.h });
+      if (w.error) return w;
+      cur = w.text;
+    }
+    return { text: cur, select: [path] };
+  }
+  /** A panel becomes the visual the host suggested for its fields: kind, the options beside it (`type`, `horizontal`, `mode`) and its wells; id, title, place and the rest stay. */
+  function retype(text, { path, spec }) {
+    const r = read(text), p = r.error ? null : at(r.doc, path);
+    if (r.error) return r;
+    if (!p || typeof p !== "object") return { error: "nothing selected to change" };
+    let out = { text };
+    const step = (res) => { if (res.error) return false; out = res; return true; };
+    if (!step(deps.setKey(out.text, path, "kind", spec.kind))) return out;
+    for (const k of ["type", "horizontal", "mode"]) {
+      if (spec[k] !== undefined) { if (!step(deps.setKey(out.text, path, k, spec[k]))) return out; }
+      else if (p[k] !== undefined && !step(deps.removeKey(out.text, path, k))) return out;
+    }
+    if (!step(deps.setKey(out.text, path, "wells", spec.wells))) return out;
+    return { text: out.text, select: [path] };
+  }
+  return { move, duplicate, remove, addPanel, addPage, resize, place, retype };
 }
 
 /* ---- studio_host.js ---- */
@@ -388,9 +570,11 @@ class SutraWriter {
 //   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
-//   save(path, text, {version?}) -> {saved, version?, bytes?}                                          a refused save (changed since opened) throws with words
+//   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
-//   preview(text, ctx)           -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks)
+//   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
+//                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
+//                                   the signal aborts a superseded request; a host that paints real data says `previewDelay` (ms of quiet before the draft is asked; default 300)
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
@@ -464,11 +648,15 @@ function fakeHost(seed = {}) {
     async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.migrated ? { migrated: true } : {}) }); },
     async save(path, text, opts) {
       if (opts && opts.version !== undefined && opts.version !== versions.get(path)) throw new Error(`${path} changed since you opened it (version ${versions.get(path)}, yours ${opts.version}); open it again`);
+      if (seed.saveAsNew) {                                                    // an old report is never rewritten: a NEW item holds the Sutra
+        const fresh = `${path}-canvas`; docs.set(fresh, text); versions.set(fresh, "v1");
+        return rec("save", { saved: fresh, path: fresh, version: "v1", bytes: text.length });
+      }
       docs.set(path, text); const v = `v${Number(String(versions.get(path) || "v0").slice(1)) + 1}`; versions.set(path, v);
       return rec("save", { saved: path, version: v, bytes: text.length });
     },
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
-    async preview(text, ctx) { this.previewCtx = ctx; return rec("preview", seed.painting ? { viewModel: { panels: [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
+    async preview(text, ctx, o) { this.previewCtx = ctx; this.previewSignal = o && o.signal; return rec("preview", seed.painting ? { viewModel: { panels: seed.panels || [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
     async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
@@ -569,8 +757,11 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const libFiles = {};
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
-  const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack }, "");
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null };
+  const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack, setKey: D.setKey, setKeyText: D.setKeyText, removeKey: D.removeKey, insertItem: D.insertItem,
+    insertItemText: D.insertItemText, removeItem: D.removeItem, moveItem: D.moveItem, clampSpan: D.clampSpan, clampHeight: D.clampHeight, settle: D.settle, clampRect: D.clampRect }, "");
+  const cmds = structuralCommands(writer.deps);
+  let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -585,7 +776,11 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
   const nodes = fieldNodes(offer);
   const Outline = (E.tree && E.tree.TreeOutline) || D.Outline;
-  const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12 });
+  let fields = fieldIndex(offer);                                  // column node id -> {name, measure, date}: what the host's suggest is asked with
+  const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12,
+    button: (n) => (fields.has(n.id) ? { label: `Add ${n.label} to the page`, title: "Add to the page (Enter), or drag onto the page or onto a panel", attrs: { "data-field": n.id } } : null),
+    activate: (n) => { if (fields.has(n.id)) dropFields([fields.get(n.id)], sel()); },
+    wire: (n, line) => { if (fields.has(n.id)) { line.setAttribute("draggable", "true"); line.addEventListener("dragstart", (e) => { e.dataTransfer.setData("application/x-rachana-field", JSON.stringify(fields.get(n.id))); e.dataTransfer.setData("text/plain", n.label); e.dataTransfer.effectAllowed = "copy"; }); } } });
   const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
@@ -607,16 +802,40 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   view.setAttribute("complete", "");
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
+  const marksNote = h("div", { cls: "rs-note", data: { rs: "marks-note" }, attrs: { role: "status" } });          // what the host says about the answers: masked, partial, stale ...
+  const canvasBar = h("div", { cls: "rs-canvasbar", attrs: { role: "toolbar", "aria-label": "Canvas" }, data: { rs: "canvasbar" } });
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
-  // select only: a click on a panel selects it; Properties shows its facts
-  view.addEventListener("click", (e) => {
+  // select only: a click on a panel selects it; Properties shows its facts. A painting host's panels carry the line of the item that made them
+  // (`srcLine`): the item is `pathAt(line)`, the road the Problems dock takes; with no line the panel's written id is the way (a text host).
+  const onPanelClick = (e) => {
     const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
     const dom = n ? n.getAttribute("data-panel") : null;
-    select(dom ? writer.pathOfPanel(dom) : null, "page", dom);
-  });
+    const line = dom ? st.lineOf.get(dom) : null;
+    select(dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null, "page", dom);
+  };
+  let justDragged = false;                                         // a drag that ended on a panel is not a click on it
+  const pathOfEvent = (e) => {
+    const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
+    const dom = n ? n.getAttribute("data-panel") : null, line = dom ? st.lineOf.get(dom) : null;
+    return dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null;
+  };
+  for (const v of [view, vmView]) {
+    v.addEventListener("click", (e) => { if (justDragged) { justDragged = false; return; } onPanelClick(e); });
+    // a field dragged from Fields: onto a panel it joins that panel's wells, onto the page it makes the best visual
+    v.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("application/x-rachana-field")) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+    v.addEventListener("drop", (e) => { const raw = e.dataTransfer && e.dataTransfer.getData("application/x-rachana-field"); if (!raw) return; e.preventDefault(); dropFields([JSON.parse(raw)], pathOfEvent(e)); });
+    // a panel dragged onto another panel of the same list takes its place (the pointer path of Earlier/Later)
+    let from = null;
+    v.addEventListener("pointerdown", (e) => { from = e.button === 0 ? pathOfEvent(e) : null; });
+    v.addEventListener("pointerup", (e) => {
+      const to = from ? pathOfEvent(e) : null, a = from; from = null;
+      const la = a && listOf(a), lb = to && listOf(to);
+      if (la && lb && a !== to && la[0] === lb[0]) { justDragged = true; run("Move panel", "move", { path: a, to: lb[1] }); }
+    });
+  }
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
   const factsHost = h("div", { data: { rs: "facts" } });
@@ -631,7 +850,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [previewNote, view, vmView] },
+    page: { title: "Page", body: [canvasBar, previewNote, view, vmView, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -712,6 +931,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** Selects a panel path (null: nothing). `source` is where it came from (page, yaml, problem); `dom` is the id the page painted it as. */
   function select(path, source, dom) {
     if (path && !writer.parse.doc) path = null;
+    writer.setSelection(path ? [path] : []);
+    path = writer.selection[0] || null;
     st.selected = path;
     st.selectedDom = path ? (dom || writer.idOf(path)) : (dom || null);
     markSelected();
@@ -720,6 +941,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     root.dataset.selected = path || "";
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
+    drawBar();
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
       h("p", { cls: "rs-note", text: `${path}${f.line ? `, line ${f.line}` : ""}` }),
@@ -727,7 +949,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   }
   /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
-    const painter = view.querySelector("elements-view");
+    const painter = vmView.hidden ? view.querySelector("elements-view") : vmView;
     if (!painter) return;
     if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
   }
@@ -766,7 +988,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   }
 
   /** ONE debounce for the Check and the Page: after every change of the text (a load runs at once). Each answer has its own sequence number: a late answer never paints over a newer one. */
-  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : 300); }
+  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : (Number(host.previewDelay) || 300)); }
   function runBoth() {
     const text = writer.text;
     runCheck(text).catch(fail);
@@ -799,14 +1021,24 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). A late answer is dropped. */
   async function paint(text) {
     const mine = ++st.previews;
-    const p = await host.preview(text, { path: st.path });
+    if (st.abort) st.abort.abort();                                              // a superseded request costs a real query: it is told to stop
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    st.abort = ac;
+    let p;
+    try { p = await host.preview(text, { path: st.path }, ac ? { signal: ac.signal } : undefined); }
+    catch (e) { if ((e && e.name === "AbortError") || mine !== st.previews) return null; throw e; }
     if (mine !== st.previews) return null;
-    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; }
+    if (st.abort === ac) st.abort = null;
+    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; marksNote.textContent = ""; st.lineOf = new Map(); }
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
+      st.lineOf = lineMap(p.viewModel);
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
+      marksNote.textContent = marksWords(p.marks);
+      previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
+      markSelected();
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
@@ -818,12 +1050,15 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     st.path = path; st.version = o.version; st.migrated = !!o.migrated;
     writer.load(o.text);
     await refreshOffer();
-    if (st.migrated) core.toast({ text: `${path} was an older report; it is shown as a Sutra and saved as one` });
+    showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  const migratedNote = h("div", { cls: "rs-note rs-migrated", data: { rs: "migrated-note" }, attrs: { role: "status", hidden: "" } });
+  const showMigrated = () => { migratedNote.hidden = !st.migrated; migratedNote.textContent = st.migrated ? "This was an older report. It is shown here as a Sutra and nothing is changed until you save; saving writes a NEW item and leaves the old report as it is." : ""; };
   const fileHost = h("div", { cls: "rs-file" });
   shell.crumbEl.after(fileHost);
+  shell.visual.append(migratedNote);
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
@@ -832,8 +1067,13 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     try {
       const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
       writer.markSaved();
+      if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
+        st.path = r.path;
+        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
+        project.sutras.push(r.path);
+      }
       if (r && r.version !== undefined) st.version = r.version;
-      st.migrated = false;
+      st.migrated = false; showMigrated();
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
@@ -849,6 +1089,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
     project.tables = o.tables;
+    fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
     return o;
@@ -892,9 +1133,74 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     core.toast({ text: `Inserted ${frag.name}` });
   }
 
+  // ---- the canvas: structural commands by button and by key. Each is a producer run through writer.change (one command, the selection after it, undo puts the selection back).
+  const sel = () => writer.selection[0] || null;
+  function run(label, cmd, args) {
+    const r = writer.change(label, cmds[cmd], args);
+    if (r.error) { core.toast({ text: r.error }); return r; }
+    if (r.select !== undefined) select(Array.isArray(r.select) ? r.select[0] || null : r.select, "command");
+    return r;
+  }
+  const pageOf = () => { const m = /^(pages\[\d+\])\./.exec(sel() || ""); return m ? m[1] : (writer.parse.doc && Array.isArray(writer.parse.doc.pages) && writer.parse.doc.pages.length ? "pages[0]" : ""); };
+  const acts = {
+    "move-up": () => run("Move earlier", "move", { path: sel(), by: -1 }), "move-down": () => run("Move later", "move", { path: sel(), by: 1 }),
+    duplicate: () => run("Duplicate", "duplicate", { path: sel() }), delete: () => run("Delete", "remove", { path: sel() }),
+    narrower: () => run("Narrower", "resize", { path: sel(), dSpan: -1 }), wider: () => run("Wider", "resize", { path: sel(), dSpan: 1 }),
+    shorter: () => run("Shorter", "resize", { path: sel(), dHeight: -1 }), taller: () => run("Taller", "resize", { path: sel(), dHeight: 1 }),
+    "add-page": () => run("Add page", "addPage", {}), "delete-page": () => { const m = /^(pages\[\d+\])/.exec(sel() || pageOf()); return m ? run("Delete page", "remove", { path: m[1] }) : null; }
+  };
+  const barBtns = {};
+  const BAR = [["move-up", "Earlier", "Move the panel earlier (Alt+Up)"], ["move-down", "Later", "Move the panel later (Alt+Down)"], ["narrower", "Narrower", "One column narrower (Alt+Left)"], ["wider", "Wider", "One column wider (Alt+Right)"],
+    ["shorter", "Shorter", "One row shorter (Alt+Shift+Up)"], ["taller", "Taller", "One row taller (Alt+Shift+Down)"], ["duplicate", "Duplicate", "Copy the panel (Ctrl+D)"], ["delete", "Delete", "Delete the panel (Delete)"], ["add-page", "Add page", "A new page"]];
+  for (const [id, label, title] of BAR) { barBtns[id] = h("button", { cls: "di-btn", text: label, attrs: { type: "button", title }, data: { rs: `cmd-${id}` }, on: { click: () => acts[id]() } }); canvasBar.append(barBtns[id]); }
+  const paletteHost = h("div", { cls: "rs-kinds", data: { rs: "kinds" } });
+  canvasBar.prepend(paletteHost);
+  const kindSelect = new inputs.Select(paletteHost, { options: VISUAL_KINDS.map((k, i) => ({ value: String(i), label: k.label })), label: "Add a panel", placeholder: "Add a panel...", search: "auto" });
+  kindSelect.on("change", ({ value }) => { if (value === "" || value === null || value === undefined) return; const k = VISUAL_KINDS[Number(value)]; run(`Add ${k.label}`, "addPanel", { page: pageOf(), spec: { kind: k.id, options: k.options, title: k.title } }); kindSelect.setValue(""); });
+  function drawBar() {
+    if (!canvasReady) return;
+    const path = sel(), l = path ? listOf(path) : null, have = l && writer.parse.doc ? (panelItems(writer.parse.doc).length ? true : false) : false;
+    for (const id of Object.keys(barBtns)) barBtns[id].disabled = id === "add-page" ? !writer.parse.doc : !(have && l);
+  }
+  canvasReady = true;
+  drawBar();
+  /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
+  function neighbour(by) {
+    const all = panelItems(writer.parse.doc).map(([, p]) => p), at = all.indexOf(sel());
+    return all[at < 0 ? (by > 0 ? 0 : all.length - 1) : at + by] || sel();
+  }
+  on("keydown", (e) => {
+    if (e.defaultPrevented || e.target.closest(".CodeMirror, input, textarea, select, [contenteditable]") || !writer.parse.doc || !(e.target.closest("[data-pane=page]") || e.target === doc.body)) return;   // the page is where these keys act
+    const mod = e.ctrlKey || e.metaKey, k = e.key;
+    let did = true;
+    if (e.altKey && !mod && k === "ArrowUp") (e.shiftKey ? acts.shorter : acts["move-up"])();
+    else if (e.altKey && !mod && k === "ArrowDown") (e.shiftKey ? acts.taller : acts["move-down"])();
+    else if (e.altKey && !mod && k === "ArrowLeft") acts.narrower();
+    else if (e.altKey && !mod && k === "ArrowRight") acts.wider();
+    else if (mod && !e.altKey && k.toLowerCase() === "d" && sel()) acts.duplicate();
+    else if ((k === "Delete" || k === "Backspace") && !mod && !e.altKey && sel() && !e.target.closest("button")) acts.delete();
+    else if ((k === "ArrowUp" || k === "ArrowDown") && !mod && !e.altKey && !e.shiftKey) select(neighbour(k === "ArrowDown" ? 1 : -1), "key");
+    else did = false;
+    if (did) e.preventDefault();
+  });
+
+  /** Fields dropped (or added by button or Enter): onto a panel they join its wells, else a new panel of the visual the host suggests. The host fits; Studio only writes. */
+  async function dropFields(dropped, target) {
+    if (!supports(host, "suggest")) { core.toast({ text: "This host suggests no visual for fields: add a panel from Add a panel." }); return; }
+    const byName = new Map([...fields.values()].map((f) => [f.name, f]));
+    const own = target ? (() => { const doc = writer.parse.doc; let v = doc; for (const m of String(target).matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { v = v == null ? v : m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; })() : null;
+    const held = own && own.wells ? Object.values(own.wells).flat().map((n) => byName.get(String(n))).filter(Boolean) : [];
+    const answer = await host.suggest([...held, ...dropped]);
+    if (!answer || !answer.visual || !answer.panel) { core.toast({ text: "No visual fits those fields together: nothing changed." }); return; }
+    const { kind, ...beside } = answer.panel;
+    if (own && own.kind) run("Add a field to the panel", "retype", { path: target, spec: { kind, ...beside, wells: answer.wells } });
+    else run("Add a visual for the fields", "addPanel", { page: pageOf(), spec: { kind, options: beside, wells: answer.wells, title: dropped.map((f) => f.name).join(", ") } });
+  }
+
   // ---- the writer's changes: every one reaches the text pane, the state, the check and the page, and a selection that no longer exists is let go
   writer.on((e) => {
     if (e.type === "history") { refreshState(); return; }
+    if (e.type === "select") { if ((writer.selection[0] || null) !== st.selected) select(writer.selection[0] || null, "command"); return; }
     if (pane.getText() !== writer.paneText) pane.setText(writer.paneText);
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
@@ -914,10 +1220,10 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, parseSutra, valueAt, panelFacts, SutraWriter, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

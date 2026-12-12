@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+# Test vectors of ToneWords.nearest (language 1.7): a hex colour, the tone word nearest to it by CIE ΔE*ab on Lab against the tone colours of the default
+# theme of Drishti Elements' token sheet, and the distance to one decimal. Every implementation (the JVM, the JavaScript bundles, Python) gives these.
+vectors:
+  - { hex: "#7fb2ff", tone: pos, distance: 0.0 }
+  - { hex: "#ff0000", tone: bad, distance: 53.8 }
+  - { hex: "#00b050", tone: ok, distance: 27.5 }
+  - { hex: "#808080", tone: muted, distance: 18.4 }

@@ -203,7 +203,38 @@ final class ChartBinder {
 
     // ---- histogram ----------------------------------------------------------------------------
 
+    /**
+     * A histogram of bins the server computed (level 1.7, SPEC 2.15.9): each row is one bin, {@code from}, {@code to} and {@code count} fields of it; a
+     * row whose edges or count are not numbers is dropped (counted in {@code dropped}); nothing is binned here.
+     */
+    private PanelData binnedHistogram(Panel p, BindContext c) {
+        Node rows = list(p, "rows", c);
+        String fmt = p.option("fmt").orElse(null);
+        String fromF = p.option("from").orElseThrow();
+        String toF = p.option("to").orElseThrow();
+        String countF = p.option("count").orElseThrow();
+        List<PanelData.Bin> bins = new ArrayList<>();
+        int total = 0;
+        int dropped = Math.max(0, rows.size() - limits.maxPoints());
+        for (int i = 0; i < Math.min(rows.size(), limits.maxPoints()); i++) {
+            Node row = rows.get(i);
+            double from = Values.number(field(fromF, row, i, c));
+            double to = Values.number(field(toF, row, i, c));
+            double n = Values.number(field(countF, row, i, c));
+            if (!Double.isFinite(from) || !Double.isFinite(to) || !Double.isFinite(n) || n < 0) {
+                dropped++;
+                continue;
+            }
+            bins.add(new PanelData.Bin(from, to, (int) Math.round(n), format(fmt, from) + " to " + format(fmt, to)));
+            total += (int) Math.round(n);
+        }
+        return new PanelData.Histogram(bins, markers(p, c, fmt), total, dropped, fmt, p.option("unit").orElse(null));
+    }
+
     PanelData histogram(Panel p, BindContext c) {
+        if (p.options().containsKey("from")) {
+            return binnedHistogram(p, c);
+        }
         Node rows = list(p, "rows", c);
         String value = p.option("value").orElse(null);
         String fmt = p.option("fmt").orElse(null);

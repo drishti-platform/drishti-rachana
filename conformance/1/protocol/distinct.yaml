@@ -2,7 +2,7 @@
 suite: protocol/distinct
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Distinct values of a column (PROTOCOL 6.6): ascending order with null last, search, limit with more, counts, a masked column refused, the combinations that are rdp.query.invalid, the capability absent. Run by tools/conformance/protocol_check.py; the cases need distinct (PROTOCOL 15)."
 cases:
   - id: distinct-lists-ascending-with-null-last

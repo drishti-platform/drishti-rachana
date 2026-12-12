@@ -24,6 +24,7 @@ import java.util.Optional;
  * @param options kind-specific options (strings are Rachana-EL where the kind says so), and the layout sizes
  *     {@code span} and {@code height} every top-level panel may set
  * @param location where it was declared
+ * @param srcLine the 1-based line, in the root document, of the item that made the panel: its own item when it is written there, the {@code use:} item when a fragment made it; 0 when unknown (design time only: the canvas selects by it)
  */
 public record Panel(
         String id,
@@ -38,7 +39,19 @@ public record Panel(
         Map<String, Object> options,
         SourceLocation location,
         List<Panel> parts,
-        Wiring wiring) {
+        Wiring wiring,
+        int srcLine) {
+
+    /** A panel whose root-document line is not known. */
+    public Panel(String id, PanelKind kind, String title, String key, String code, Area area, boolean infer, List<Column> columns,
+            Panel body, Map<String, Object> options, SourceLocation location, List<Panel> parts, Wiring wiring) {
+        this(id, kind, title, key, code, area, infer, columns, body, options, location, parts, wiring, 0);
+    }
+
+    /** The same panel made by the item at {@code line} of the root document. */
+    public Panel withSrcLine(int line) {
+        return new Panel(id, kind, title, key, code, area, infer, columns, body, options, location, parts, wiring, line);
+    }
 
     /** A panel without Sutra Next wiring ({@code wiring}: {@code source:} as a mapping, {@code emits:}, {@code waits:}, {@code children:} as a list). */
     public Panel(String id, PanelKind kind, String title, String key, String code, Area area, boolean infer, List<Column> columns,

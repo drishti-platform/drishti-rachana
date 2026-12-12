@@ -2,7 +2,7 @@
 suite: protocol/graph
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "A graph is two tables (PROTOCOL 6.5): sample (the heaviest edges, the kept ones first, never more than pageRows, with hidden: the count not sent), around (the neighbourhood of a node, 1 to 3 hops, in a direction), their combination, the checks on both, the capability absent. Run by tools/conformance/protocol_check.py; the cases need graph-sample (PROTOCOL 15)."
 cases:
   - id: sample-sends-the-heaviest-edges-and-counts-the-rest

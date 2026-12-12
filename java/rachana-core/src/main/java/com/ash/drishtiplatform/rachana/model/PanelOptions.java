@@ -78,12 +78,13 @@ public final class PanelOptions {
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
             PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS), PanelKind.GRID, Map.of(ROW_MODEL, ROW_MODELS),
-            PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS));
+            PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS),
+            PanelKind.METRIC, Map.of("goodWhen", Keys17.GOOD_WHEN), PanelKind.GAUGE, Map.of("show", Keys17.SHOW));
     private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),
             PanelKind.GRID, Set.of("search"), PanelKind.CHART, Set.of("horizontal"), PanelKind.LIVE, Ordered.set("search", "top"));
     /** Options that name a list (or one object) by an expression: a number, a truth value or a YAML list never is one. */
-    private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children");
+    private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom");
     /** What {@code expand: all} stands for: levels of a tree shown open (more than any tree is deep). */
     public static final int EXPAND_ALL = 99;
     /** The most fields a pivot panel may group its rows by. */
@@ -108,6 +109,7 @@ public final class PanelOptions {
             case "highlight" -> "The field that holds, per row, the part of the first y that belongs to the linked selection: it is drawn over the whole, the whole fades (language 1.7)";
             case "toneBy" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
             case "selected" -> "The field that is true on each selected mark: the others fade (language 1.7)";
+            case "last" -> ChartLast.TEXT;
             default -> null;
         };
     }
@@ -347,7 +349,7 @@ public final class PanelOptions {
 
     /** Whether {@code option} of {@code kind} panels is written as a list or a mapping (every other option is one value). */
     public static boolean takesContainer(PanelKind kind, String option) {
-        return "columns".equals(option) || Panel.PIVOT.equals(option) || "body".equals(option) || "panels".equals(option) || "by".equals(option) && kind == PanelKind.PIVOT
+        return "columns".equals(option) || Panel.PIVOT.equals(option) || kind == PanelKind.CHART && ChartLast.KEY.equals(option) || "body".equals(option) || "panels".equals(option) || "by".equals(option) && kind == PanelKind.PIVOT
                 || "markers".equals(option) && kind == PanelKind.HISTOGRAM
                 || kind == PanelKind.MAP && ("link".equals(option) || "shade".equals(option)) || LISTS.getOrDefault(kind, Map.of()).containsKey(option);
     }

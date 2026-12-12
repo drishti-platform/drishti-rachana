@@ -156,7 +156,8 @@ public final class LangFiles {
     /** The keys of a place other than the top level that a later level brought (the place and the key, to the level). */
     private static final Map<String, String> KEY_SINCE = com.ash.drishtiplatform.rachana.model.Ordered.map("panel.icon", "1.4", "column.sub", "1.4", "form.field.accept", "1.4",
             "form.field.language", "1.4", "form.field.initial", "1.4", "control.initial", "1.4", "panel.landmark", "1.4",
-            "panel.row-model", "1.5", "panel.interact", "1.7", "panel.secondary", "1.7", "panel.split", "1.7", "panel.selected", "1.7", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
+            "panel.row-model", "1.5", "panel.interact", "1.7", "panel.secondary", "1.7", "panel.split", "1.7", "panel.selected", "1.7", "panel.goodWhen", "1.7", "panel.spark", "1.7",
+            "panel.totalFrom", "1.7", "panel.show", "1.7", "panel.count", "1.7", "column.bar", "1.7", "column.heat", "1.7", "column.icon", "1.7", "data.live.every", "1.5", "data.live.flash", "1.5", "data.live.tail", "1.5", "data.live.stale-after", "1.5");
 
     /** Every key a parser reads, by the place it is read, each with its profile and the level that brought it. */
     private Map<String, Object> keys() {
@@ -167,7 +168,7 @@ public final class LangFiles {
         places.putAll(KeyTables.byPlace());
         Set<String> panelKeys = new TreeSet<>(places.getOrDefault("panel", Set.of()));
         panelKeys.add(com.ash.drishtiplatform.rachana.model.PanelOptions.ROW_MODEL);                  // SPEC 2.13.3: a grid's row model
-        panelKeys.addAll(List.of(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY, "split", "selected"));   // SPEC 2.15.8: the chart keys of language 1.7
+        panelKeys.addAll(List.of(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY, "split", "selected", "goodWhen", "spark", "totalFrom", "show", "count"));   // SPEC 2.15.8: the chart keys of language 1.7
         places.put("panel", panelKeys);
         places.put("data.live", new TreeSet<>(List.of(LiveOptions.EVERY, LiveOptions.FLASH, LiveOptions.TAIL, LiveOptions.STALE_AFTER)));   // SPEC 2.13.1
         Map<String, Object> out = new LinkedHashMap<>();
@@ -200,7 +201,7 @@ public final class LangFiles {
     }
 
     /** The panel options that a later level brought: their {@code since} is the level (every older option keeps {@code 1.0}, as released). */
-    private static final Set<String> LATER_PANEL_OPTIONS = com.ash.drishtiplatform.rachana.model.Ordered.set(com.ash.drishtiplatform.rachana.model.PanelOptions.ROW_MODEL, com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY, "split", "selected");
+    private static final Set<String> LATER_PANEL_OPTIONS = com.ash.drishtiplatform.rachana.model.Ordered.set(com.ash.drishtiplatform.rachana.model.PanelOptions.ROW_MODEL, com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY, "split", "selected", "goodWhen", "spark", "totalFrom", "show", "count");
 
     /** Every panel option with the kinds that accept it (where, when, on-select and source included). */
     private List<Object> panelOptions() {
