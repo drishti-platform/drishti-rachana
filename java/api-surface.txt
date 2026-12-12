@@ -4864,7 +4864,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.selected()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.split()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.stack()
-[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.tone()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.toneBy()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.type()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.x()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.xLabel()

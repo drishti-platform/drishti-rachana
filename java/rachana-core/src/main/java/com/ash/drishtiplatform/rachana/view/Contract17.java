@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), and a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, tone, selected). The stamp is 1.7 only when a
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), and a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, toneBy, selected). The stamp is 1.7 only when a
  * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {

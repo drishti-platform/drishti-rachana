@@ -21,7 +21,7 @@ import java.util.Set;
  *   <li>{@code calendar}: one cell per day, {@code x} a date field, one {@code y} the cell's shade.</li>
  *   <li>{@code split}: small multiples, one small chart per value of the field.</li>
  *   <li>{@code highlight}: the part of {@code y} that belongs to the linked selection, drawn over the whole (the whole fades).</li>
- *   <li>{@code tone}: the tone word of each mark (a field of text), the server's rule for a conditional colour.</li>
+ *   <li>{@code toneBy}: the tone word of each mark (a field of text), the server's rule for a conditional colour.</li>
  *   <li>{@code selected}: whether the mark is selected (a field of true or false); the others fade.</li>
  * </ul>
  */
@@ -39,7 +39,7 @@ public final class ChartKeys {
     public static final List<String> BOX_FIGURES = List.of("min", "q1", "median", "q3", "max");
 
     /** The keys of level 1.7 that name one field of the rows. */
-    public static final List<String> FIELD_KEYS = List.of("split", "highlight", "tone", "selected");
+    public static final List<String> FIELD_KEYS = List.of("split", "highlight", "toneBy", "selected");
 
     /** The key that names the fields of the second axis of a combo. */
     public static final String SECONDARY = "secondary";
@@ -49,7 +49,7 @@ public final class ChartKeys {
 
     private static final Set<String> SPLIT = Ordered.set("bar", "line", "area");
     private static final Set<String> HIGHLIGHT = Ordered.set("bar", "line", "area", "combo");
-    private static final Set<String> TONE = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
+    private static final Set<String> TONE_BY = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
     private static final Set<String> SELECTED = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
 
     /**
@@ -102,7 +102,7 @@ public final class ChartKeys {
         }
         allow(out, options, "split", SPLIT.contains(type), type);
         allow(out, options, "highlight", HIGHLIGHT.contains(type), type);
-        allow(out, options, "tone", TONE.contains(type), type);
+        allow(out, options, "toneBy", TONE_BY.contains(type), type);
         allow(out, options, "selected", SELECTED.contains(type), type);
         return out;
     }

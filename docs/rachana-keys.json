@@ -1528,9 +1528,17 @@
      "key": "tone",
      "since": "1.0",
      "type": "string",
+     "allowed": "sign, status, pos, neg, link, accent, ok, warn, bad",
+     "default": "",
+     "use": "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+    },
+    {
+     "key": "toneBy",
+     "since": "1.0",
+     "type": "string",
      "allowed": "",
      "default": "",
-     "use": "A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below"
+     "use": "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)"
     },
     {
      "key": "tones",
@@ -2082,7 +2090,7 @@
     "selected",
     "split",
     "stack",
-    "tone",
+    "toneBy",
     "top",
     "type",
     "xLabel",

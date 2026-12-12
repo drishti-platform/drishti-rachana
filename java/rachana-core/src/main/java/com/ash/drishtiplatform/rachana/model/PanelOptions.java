@@ -47,7 +47,7 @@ public final class PanelOptions {
     private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Set<String> FIELD_OPTIONS = Ordered.set("node", "parent", "path", "label", "x", "by");
     /** Language 1.7: the chart keys that name one field of the rows ({@link ChartKeys}); the other dataset kinds take these words for other things. */
-    private static final Set<String> CHART_FIELD_OPTIONS = Ordered.set("split", "highlight", "tone", "selected");
+    private static final Set<String> CHART_FIELD_OPTIONS = Ordered.set("split", "highlight", "toneBy", "selected");
     private static final Set<String> FIELD_LISTS = Ordered.set("rowKey", "group", "y", "bars");
     /** Language 1.2: the rows a live panel reads and follows at a time, and the default. */
     public static final int MAX_WINDOW = 5_000;
@@ -106,7 +106,7 @@ public final class PanelOptions {
             case "secondary" -> "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)";
             case "split" -> "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)";
             case "highlight" -> "The field that holds, per row, the part of the first y that belongs to the linked selection: it is drawn over the whole, the whole fades (language 1.7)";
-            case "tone" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
+            case "toneBy" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
             case "selected" -> "The field that is true on each selected mark: the others fade (language 1.7)";
             default -> null;
         };

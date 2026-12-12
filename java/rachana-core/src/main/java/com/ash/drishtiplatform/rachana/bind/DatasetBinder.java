@@ -368,7 +368,7 @@ final class DatasetBinder {
         return new PanelData.DataChart(name, o.get("type") instanceof String t ? t : "bar", (String) o.get("x"), y, (String) o.get("by"),
                 o.get("stack") instanceof String s ? s : null, Boolean.TRUE.equals(o.get("horizontal")), (String) o.get("xLabel"),
                 (String) o.get("yLabel"), o.get("bins") instanceof Number b ? b.intValue() : 0, o.get("top") instanceof Number t ? t.intValue() : 0,
-                secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("tone"), (String) o.get("selected"));   // contract 1.7
+                secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"));   // contract 1.7
     }
 
     /** A word or a list of words, as a list. */

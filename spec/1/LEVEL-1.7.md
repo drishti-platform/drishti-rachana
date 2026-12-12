@@ -107,7 +107,7 @@ a host kind's panel too (`RCH-2312` for `interacts`).
 
 #### 2.15.8 Chart types and chart keys [since 1.7]
 
-A `chart` panel (level 1.1) gains four types and five keys. **Every key names a field of the chart's rows**: the host or the data entry wrote the figure, the
+A `chart` panel (level 1.1) gains four types and five keys (the key is `toneBy`, not `tone`: on a chart it names a field, while `tone` on every other panel is a tone word, and a `tone` written on a chart stays unknown). **Every key names a field of the chart's rows**: the host or the data entry wrote the figure, the
 marks, the tones and the selection; a painter draws them and adds nothing up. A Sutra below 1.7 that writes one is `RCH-2008`; a 1.7 chart that writes none of
 them is the 1.1 chart, byte for byte. The analytic profile's chart types `combo`, `funnel`, `box` and `calendar` (2.14.4) are these types; with `wells` the wells say the fields
 (`secondary` and `split` are wells there) and the checks below do not apply.
@@ -124,7 +124,7 @@ them is the 1.1 chart, byte for byte. The analytic profile's chart types `combo`
 | `secondary` | a field or a list of fields | `combo` only (`RCH-2023` on another type, `RCH-2022` when a combo lacks it, `RCH-2029` over 6) |
 | `split` | a field | small multiples: one small chart per value of the field, in the order the values first appear in the rows; on `bar`, `line`, `area` |
 | `highlight` | a number field | per row, the part of the first `y` that belongs to the linked selection; drawn in full colour over the whole, which fades; on `bar`, `line`, `area`, `combo` |
-| `tone` | a text field | per row, the tone word of the mark (the ViewModel tones: `pos`, `neg`, `ok`, `warn`, `bad`, `muted`, ...), the server's conditional colour; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
+| `toneBy` | a text field | per row, the tone word of the mark (the ViewModel tones: `pos`, `neg`, `ok`, `warn`, `bad`, `muted`, ...), the server's conditional colour; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
 | `selected` | a boolean field | per row, whether the mark is selected; the others fade; on `bar`, `combo`, `pie`, `donut`, `funnel`, `box` |
 
 A key that does not name a field (a number, a list, an expression) is `RCH-2029`; a key the type does not take is `RCH-2023`. `funnel` and `calendar` refuse `by`, `stack` and
@@ -133,3 +133,14 @@ A key that does not name a field (a number, a list, an expression) is `RCH-2029`
 **Contract 1.7** (2.15.4) carries them on `DataChart`: `type` gains the four words, and `secondary` (a list of measures, like `y`), `split`, `highlight`, `tone` and `selected`
 (fields) follow `limit`, each left out when unused. `contract` is `"1.7"` when a chart uses any of them. A build for a painter that speaks 1.6 cuts them and refuses nothing:
 the chart is drawn as bars of its first figure (a `funnel` horizontal, a `box` its median), without the keys, on the same rows.
+
+**Limits of 1.7, each lifted later by adding, never by changing a word.**
+- `bar` and `combo` may write both `highlight` and `selected`: `selected` fades the marks that are not selected (this panel's own selection), and `highlight` draws
+  over the whole of each mark the part of it that a brush from another panel selects; both show together.
+- `highlight` is read for the first `y` only (a later release may take a list aligned with `y`; the single word stays valid).
+- `box` draws the five figures and nothing else: no count and no outliers (a later release adds `outliers`, a list field, and `count`). Until then the report box
+  that shows them stays on the old painter.
+- `calendar` draws one continuous range of days, from the first to the last date of the rows; it has no breaks, no several years side by side and no week-start word.
+- `funnel` keeps the order of the rows (the server ranks); nothing is re-sorted in the browser.
+- When rows are combined under `agg` into one mark, `highlight` is combined as its `y` is (the same function), and `toneBy` and `selected` take the value of the
+  first row of the group, in the order of the rows.

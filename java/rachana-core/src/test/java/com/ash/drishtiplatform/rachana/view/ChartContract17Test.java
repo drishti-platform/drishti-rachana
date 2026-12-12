@@ -55,6 +55,12 @@ class ChartContract17Test {
     }
 
     @Test
+    void theChartKeyIsToneByAndAToneWordIsNotAChartKey() {
+        assertThat(ChartKeys.FIELD_KEYS).contains("toneBy").doesNotContain("tone");
+        assertThat(com.ash.drishtiplatform.rachana.model.PanelKind.CHART.optional("1.7")).contains("toneBy").doesNotContain("tone");
+    }
+
+    @Test
     void aPainterOf16GetsABarOfTheFirstFigureAndNoKey() {
         PanelData.DataChart combo = chart("combo", List.of(m("a")), List.of(m("b")), "r", "h", "t", "s").forPainter16();
         assertThat(combo.type()).isEqualTo("bar");

@@ -3759,7 +3759,7 @@
     "since" : "1.0"
   }, {
     "name" : "chart",
-    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "limit", "rowKey", "secondary", "selected", "split", "stack", "tone", "top", "type", "xLabel", "yLabel" ],
+    "optional" : [ "agg", "bins", "by", "dataset", "fmt", "highlight", "horizontal", "limit", "rowKey", "secondary", "selected", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
@@ -4546,8 +4546,13 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "bullet", "chart", "hbar", "metric", "pivot", "timeline" ],
+    "kinds" : [ "bullet", "hbar", "metric", "pivot", "timeline" ],
     "name" : "tone",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "toneBy",
     "profile" : "core",
     "since" : "1.0"
   }, {

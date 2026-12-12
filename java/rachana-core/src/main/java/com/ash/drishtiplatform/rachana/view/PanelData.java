@@ -791,12 +791,12 @@ public sealed interface PanelData {
      * @param secondary the figures drawn as lines on the second axis of a {@code combo} (contract 1.7), or none
      * @param split the field whose values each get a small chart (small multiples; contract 1.7), or none
      * @param highlight the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (contract 1.7), or none
-     * @param tone the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
+     * @param toneBy the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
      * @param selected the field that is true on each selected mark: the others fade (contract 1.7), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
-            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String tone, String selected) implements PanelData {
+            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected) implements PanelData {
         /** The chart as written before contract 1.7 (none of its words). */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit) {
@@ -806,7 +806,7 @@ public sealed interface PanelData {
         /** Whether it uses a word of contract 1.7: one of its four types or four keys. */
         public boolean uses17() {
             return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
-                    || highlight != null || tone != null || selected != null;
+                    || highlight != null || toneBy != null || selected != null;
         }
 
         /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */

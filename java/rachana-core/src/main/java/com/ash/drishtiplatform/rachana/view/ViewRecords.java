@@ -223,7 +223,7 @@ final class ViewRecords {
                 ViewJson.put(m, "secondary", r.secondary(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "split", r.split(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "highlight", r.highlight(), Rule.NON_DEFAULT);
-                ViewJson.put(m, "tone", r.tone(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "toneBy", r.toneBy(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "selected", r.selected(), Rule.NON_DEFAULT);
                 yield m;
             }

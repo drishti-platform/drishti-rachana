@@ -5136,7 +5136,7 @@
           "description": "the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (language 1.7, SPEC 2.15.8) (contract 1.7)",
           "x-since": "1.7"
         },
-        "tone": {
+        "toneBy": {
           "type": "string",
           "description": "the field that holds each mark's tone word, the server's conditional colour (language 1.7, SPEC 2.15.8) (contract 1.7)",
           "x-since": "1.7"

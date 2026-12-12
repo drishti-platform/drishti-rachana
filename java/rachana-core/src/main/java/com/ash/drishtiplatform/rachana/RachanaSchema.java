@@ -480,7 +480,7 @@ public final class RachanaSchema {
             }
             for (String o : opts) {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
-                        : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's tone names a field, not a tone
+                        : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
                         : o.equals("search") ? Ordered.map("type", "boolean", "description", "false hides the table's filter")
                         : expr.contains(o) && TEXT_ONLY_EXPRESSIONS.contains(o) ? text(EL + ", written as text (such as $.cashflows)")
@@ -529,10 +529,6 @@ public final class RachanaSchema {
                 then.put("propertyNames", Ordered.map("enum", List.copyOf(known)));
             }
             perKind.add(Ordered.map("if", Ordered.map("required", List.of("kind"), "properties", Map.of("kind", Map.of("const", k.id()))), "then", then));
-        }
-        if (allOptions.containsKey("tone") && grammar.panelKinds().contains(PanelKind.CHART) && grammar.level() != null
-                && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ChartKeys.SINCE)) {
-            allOptions.put("tone", Ordered.map("type", "string", "description", "A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below"));
         }
         Map<String, Object> panel = new LinkedHashMap<>();
         panel.put("type", "object");

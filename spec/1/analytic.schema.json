@@ -7976,7 +7976,7 @@
               "enum" : [ "sum", "percent" ],
               "type" : "string"
             },
-            "tone" : {
+            "toneBy" : {
               "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
               "type" : "string"
             },
@@ -8178,7 +8178,7 @@
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "limit", "model", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "tone", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "limit", "model", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -12820,7 +12820,17 @@
           "type" : "boolean"
         },
         "tone" : {
-          "description" : "A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below",
+          "anyOf" : [ {
+            "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+            "type" : "string"
+          }, {
+            "pattern" : "\\$\\{",
+            "type" : "string"
+          } ],
+          "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+        },
+        "toneBy" : {
+          "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
           "type" : "string"
         },
         "tones" : {

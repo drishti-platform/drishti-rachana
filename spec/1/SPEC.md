@@ -166,7 +166,7 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 |---|---|---|
 | `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
-| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `tone`, `selected` (2.15.8) |
+| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` (2.15.8) |
 
 - The dataset's fields are the panel's `columns` (each column's `bind` read per row, raw; its name the field the bind
   reads, `@.notional` gives `notional`, else its label in letters and digits, else `c<n>`; its `label` and `fmt` kept), or,
@@ -665,7 +665,7 @@ is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
 ### 2.15 Level 1.7: linked brushing and the page clock [since 1.7]
 
 The text of level 1.7 is in [LEVEL-1.7.md](LEVEL-1.7.md), normative as this text: 2.15.1 `interact:` at the top of a Sutra and on a page, 2.15.2 `interact:`
-on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `tone`, `selected`. A Sutra of level 1.0 to 1.6
+on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`. A Sutra of level 1.0 to 1.6
 compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the names gives the same view as at 1.6.
 
 ### 4.1 Principles
@@ -2160,7 +2160,7 @@ below level 1.7 never has either.
 |---|---|---|
 | `PanelView.interact` | after `landmark` | `{as, brush?, by?, group?, to?, combine?}`: how the panel joins the page's linked brushing (SPEC 2.15.2); `as` is `filter`, `highlight` or `none`; written only for a panel the page links or the Sutra names |
 | `PanelView.asOf` | after `interact` | `"follow"`, `"fixed"` or a date: the page clock the table the panel reads follows (SPEC 2.15.3); written only when the entry wrote `as-of` |
-| `DataChart.secondary`, `.split`, `.highlight`, `.tone`, `.selected` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
+| `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on

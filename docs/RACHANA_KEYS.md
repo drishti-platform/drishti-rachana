@@ -211,7 +211,8 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `title` | 1.0 | string | — | — | The panel's heading (may hold ${…}) |
 | `to` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `toc` | 1.0 | boolean | — | — | A contents list of the headings |
-| `tone` | 1.0 | string | — | — | A tone name (the kinds that colour a value) or, on a chart, the field that holds each mark's tone word (language 1.7); each kind's own rule is in its branch below |
+| `tone` | 1.0 | string | sign, status, pos, neg, link, accent, ok, warn, bad | — | Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one |
+| `toneBy` | 1.0 | string | — | — | The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7) |
 | `tones` | 1.0 | object | — | — | — |
 | `top` | 1.0 | any | — | — | option of chart panels |
 | `total` | 1.0 | any | — | — | option of waterfall panels |
@@ -290,7 +291,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `tone`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |

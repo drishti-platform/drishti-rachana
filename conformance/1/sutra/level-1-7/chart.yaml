@@ -3,7 +3,7 @@ suite: sutra/level-1-7/chart
 since: "1.7"
 profile: core
 verified: false
-description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.8): the chart types combo, funnel, box and calendar and the chart keys secondary, split, highlight, tone and selected become the DataChart of the view (every key names a field of the rows; a painter adds nothing up); a chart that writes none of them is the 1.1 chart, byte for byte. Synthetic data only."
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.8): the chart types combo, funnel, box and calendar and the chart keys secondary, split, highlight, toneBy and selected become the DataChart of the view (every key names a field of the rows; a painter adds nothing up); a chart that writes none of them is the 1.1 chart, byte for byte. Synthetic data only."
 given:
   today: "2026-01-15"
   record: {"months": [
@@ -79,8 +79,8 @@ cases:
       sutra: charts
       version: 1
       panels:
-        - { id: k, kind: chart, type: bar, rows: $.months, x: month, y: revenue, split: region, highlight: part, tone: tone, selected: pick }
-    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "k", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "k", "type": "bar", "x": "month", "y": [{"field": "revenue"}], "split": "region", "highlight": "part", "tone": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"k": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+        - { id: k, kind: chart, type: bar, rows: $.months, x: month, y: revenue, split: region, highlight: part, toneBy: tone, selected: pick }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "k", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "k", "type": "bar", "x": "month", "y": [{"field": "revenue"}], "split": "region", "highlight": "part", "toneBy": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"k": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
 
   - id: a-pie-takes-tone-and-selected
     kind: sutra
@@ -90,8 +90,8 @@ cases:
       sutra: charts
       version: 1
       panels:
-        - { id: p, kind: chart, type: pie, rows: $.months, x: month, y: revenue, tone: tone, selected: pick }
-    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "p", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "p", "type": "pie", "x": "month", "y": [{"field": "revenue"}], "tone": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"p": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
+        - { id: p, kind: chart, type: pie, rows: $.months, x: month, y: revenue, toneBy: tone, selected: pick }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "p", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "p", "type": "pie", "x": "month", "y": [{"field": "revenue"}], "toneBy": "tone", "selected": "pick"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"p": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}, {"name": "lo", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "med", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "hi", "type": "number"}, {"name": "part", "type": "number"}, {"name": "tone", "type": "string"}, {"name": "pick", "type": "boolean"}, {"name": "region", "type": "string"}], "values": [["2026-01", 120, 0.31, 80, 95, 118, 140, 170, 40, "pos", true, "EU"], ["2026-02", 135, 0.28, 90, 100, 130, 150, 180, 55, "warn", false, "EU"], ["2026-03", 98, 0.35, 70, 80, 96, 120, 150, 20, "bad", false, "US"]]}}}}
 
   - id: a-chart-without-the-new-words-is-the-1-1-chart
     kind: sutra
