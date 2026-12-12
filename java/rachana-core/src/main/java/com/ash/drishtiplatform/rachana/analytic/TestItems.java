@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The items of the top-level key {@code tests} at language 1.7 (SPEC 2.15.11): the expected values a host runs, in the words the report's own tests have
+ * The items of the top-level key {@code tests} at language 1.7 (SPEC 2.15.12): the expected values a host runs, in the words the report's own tests have
  * ({@code name}, {@code measure}, {@code by}, {@code filters}, {@code date}, {@code row}, {@code column}, {@code expect}, {@code tolerance}, {@code role}); only
  * {@code visual} is {@code panel}. Rachana checks the shapes and the panel ids; the host runs them. Below 1.7 an item is any mapping (as at 1.6). Stateless.
  */
@@ -93,11 +93,19 @@ final class TestItems {
         }
         ok &= expect(m.get("expect"), item, report);
         PNode tol = m.get("tolerance");
-        if (tol != null && !(tol.value() instanceof Number n && n.doubleValue() >= 0 || tol.text() != null && tol.value() instanceof String && PERCENT.matcher(tol.text()).matches())) {
+        if (tol != null && !(isNumber(tol) && number(tol) >= 0 || tol.text() != null && tol.value() instanceof String && PERCENT.matcher(tol.text()).matches())) {
             report.problem("RCH-2029", "tolerance is an amount (0.01) or a percentage ('0.5%')", tol);
             ok = false;
         }
         return ok;
+    }
+
+    private static boolean isNumber(PNode n) {
+        return n.value() instanceof Long || n.value() instanceof Double;
+    }
+
+    private static double number(PNode n) {
+        return n.value() instanceof Long l ? (double) l : (Double) n.value();
     }
 
     private static boolean text(PNode n, String what, int max, Report report) {
@@ -162,16 +170,16 @@ final class TestItems {
         }
         boolean good;
         if (e.isList()) {
-            good = e.list().size() == 2 && e.list().stream().allMatch(x -> x.value() instanceof Number);
+            good = e.list().size() == 2 && e.list().stream().allMatch(x -> isNumber(x));
         } else if (e.isMap()) {
             Map<String, PNode> m = e.map();
-            good = !m.isEmpty() && m.keySet().stream().allMatch(k -> k.equals("min") || k.equals("max")) && m.values().stream().allMatch(x -> x.value() instanceof Number);
-            if (good && m.size() == 2 && ((Number) m.get("min").value()).doubleValue() > ((Number) m.get("max").value()).doubleValue()) {
+            good = !m.isEmpty() && m.keySet().stream().allMatch(k -> k.equals("min") || k.equals("max")) && m.values().stream().allMatch(x -> isNumber(x));
+            if (good && m.size() == 2 && number(m.get("min")) > number(m.get("max"))) {
                 report.problem("RCH-2029", "expect: min is above max", e);
                 return false;
             }
         } else {
-            good = e.value() instanceof Number;
+            good = isNumber(e);
         }
         if (!good) {
             report.problem("RCH-2029", "expect is a number, a range { min, max } or [low, high]", e);

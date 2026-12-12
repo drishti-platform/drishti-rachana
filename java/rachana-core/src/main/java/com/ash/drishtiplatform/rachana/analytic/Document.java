@@ -338,7 +338,7 @@ final class Document {
             report.problem(CODE, "tests is a list (at most 500) of expected values, each a mapping", n);
             return null;
         }
-        if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(level, TestItems.SINCE) && !TestItems.check(n.list(), report)) {      // language 1.7 types the items (SPEC 2.15.11); 1.6 reads any mapping
+        if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(level, TestItems.SINCE) && !TestItems.check(n.list(), report)) {      // language 1.7 types the items (SPEC 2.15.12); 1.6 reads any mapping
             return null;
         }
         return new ArrayList<>(n.list().stream().map(PNode::plain).toList());

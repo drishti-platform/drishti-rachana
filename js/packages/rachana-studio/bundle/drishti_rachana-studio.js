@@ -725,6 +725,21 @@ function designLint(doc, panelMs = {}) {
   return out;
 }
 
+/**
+ * The findings of the document's `tests:` as the host ran them (the optional port method `tests`): `{total, passed, failed, errors, results: [{name, kind, target, expect, actual, status, message, role}]}`.
+ * A failed test is an error (the figure is not what the document expects), a test that could not run a warning; a passing one says nothing. `target` is the panel id for a panel test.
+ */
+function testFindings(answer) {
+  const out = [];
+  for (const r of (answer && Array.isArray(answer.results) ? answer.results : [])) {
+    if (!r || r.status === "pass") continue;
+    const who = r.name || r.target || "a test";
+    out.push({ code: "TEST", severity: r.status === "fail" ? "error" : "warning", target: r.kind === "panel" || r.kind === "visual" ? String(r.target || "") : "",
+      message: `TEST ${who}${r.role ? ` (as ${r.role})` : ""}: ${r.message || (r.status === "fail" ? `expected ${r.expect}` : "could not run")}` });
+  }
+  return out;
+}
+
 /* ---- rachana_studio_edits.js ---- */
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
@@ -1760,6 +1775,7 @@ function buildPassage(c) {
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review; `open` answers `proposed: true` for an item that already waits for its reviewer (the button then says so; a save is still decided by the host)
 //   create(kind, opts)            -> {path, label?} | {words, href?}  + New: a report is made (opens as a tab); other kinds answer in words with a link
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
+//   tests(text, ctx, {role?})    -> {total, passed, failed, errors, results: [{name, kind, target, expect, actual, status: pass|fail|error, message, role}]}   the document's `tests:` run by the host as the person (or the role): a failure is a finding in the Problems dock, a click goes to the panel
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
 // `data` (the base URL of the preview's tables) and `runtime` (the runtime bundle's URL) are plain properties of a host that answers
 // `{sutra}`; a host that answers `{viewModel}` needs neither.
@@ -1781,6 +1797,7 @@ const STUDIO_HOST_METHODS = Object.freeze({
   formatSchemas: { required: false, words: "the format schemas" },
   propose: { required: false, words: "propose for review" },
   create: { required: false, words: "make a new item" },
+  tests: { required: false, words: "run the document's expected values" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
 });
@@ -1959,7 +1976,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const cmds = { ...structuralCommands(writer.deps), ...propertyCommands(writer.deps) };            // the producers of the canvas and of the Properties: every one runs through writer.change
   let props = null;                                              // the Properties sections (built after the canvas commands exist)
   let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, testRuns: 0, testFindings: [], previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -2284,6 +2301,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (mine !== st.checks) return;
     st.compiled = editorProblems(res);
     showProblems();
+    scheduleTests(text);
   }
 
   /** The design lint (A11Y, LAYOUT, PERF) as warnings after the compiler's problems: each on the line of its panel; a click goes to the panel like any problem. */
@@ -2293,10 +2311,27 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     return designLint(d, st.panelMs || {}).map((w) => { const panel = /^(?:panels|pages\[\d+\]\.panels)\[\d+\]/.exec(w.path), f = panel ? writer.facts(panel[0]) : null;
       return { line: Math.max(1, (f && f.line) || 1), severity: "warning", message: `${w.code}: ${w.message}`, code: w.code }; });
   }
+  /** The document's `tests:` run by the host (the optional port method `tests`), a little after the text rests: a failed test is an error on its panel's line, one that could not run a warning; a click goes to the panel. */
+  function testProblems() {
+    return (st.testFindings || []).map((f) => { const path = f.target ? writer.pathOfPanel(f.target) : null, facts = path ? writer.facts(path) : null, at = writer.linesOf("tests");
+      return { line: Math.max(1, (facts && facts.line) || (at && at[0]) || 1), severity: f.severity, message: f.message, code: f.code }; });
+  }
+  function scheduleTests(text) {
+    clearTimeout(st.testTimer);
+    const d = writer.lastGood ? writer.lastGood.doc : null;
+    if (!supports(host, "tests") || !d || !Array.isArray(d.tests) || !d.tests.length) { if (st.testFindings && st.testFindings.length) { st.testFindings = []; showProblems(); } return; }
+    st.testTimer = setTimeout(async () => {
+      const mine = ++st.testRuns;
+      let res;
+      try { res = await host.tests(text, { path: st.path }, host.testRole ? { role: host.testRole } : undefined); } catch (e) { res = { results: [{ name: "tests", status: "error", message: `the tests could not run: ${e.message || e}` }] }; }
+      if (mine !== st.testRuns) return;
+      st.testFindings = testFindings(res); showProblems();
+    }, Number(host.testsDelay) || 1200);
+  }
   /** The compiler's problems, then the design lint's warnings (`data-problems` counts the compiler's; `data-lint` the lint's). */
   function showProblems() {
     const lint = lintProblems();
-    st.problems = [...(st.compiled || []), ...lint];
+    st.problems = [...(st.compiled || []), ...testProblems(), ...lint];
     editor.setProblems(st.problems);
     root.dataset.problems = String((st.compiled || []).length); root.dataset.lint = String(lint.length);
     drawProblems(); refreshState();
@@ -2372,7 +2407,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     const o = await host.open(path);
     if (o && (o.label || o.title)) { labels.set(path, String(o.label || o.title)); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), path); }
     parkCurrent();
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null; st.testFindings = [];   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
     if (!order.includes(path)) order.push(path);
     await refreshOffer();
@@ -2630,5 +2665,5 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, DATE_PARTS, perspectiveOf, shown, fieldNodes, fieldIndex, wellAt, modelCompletions, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, contrast, panelsOf, designLint, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, DATE_PARTS, perspectiveOf, shown, fieldNodes, fieldIndex, wellAt, modelCompletions, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, contrast, panelsOf, designLint, testFindings, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

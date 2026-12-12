@@ -102,7 +102,7 @@ def refused(validator):
         except yaml.YAMLError:
             continue
         for c in (d.get("cases") or []) if isinstance(d, dict) else []:
-            if not (isinstance(c.get("sutra"), str) and expected_to_fail(c)):
+            if not (isinstance(c.get("sutra"), str) and expected_to_fail(c)) or names_analytic(d, c):
                 continue
             try:
                 doc = load(c["sutra"])
@@ -117,6 +117,12 @@ def refused(validator):
             yield f"{f.relative_to(ROOT)}#{c['id']}", not any(True for _ in validator.iter_errors(doc))
 
 
+def names_analytic(doc, case):
+    """A case of the analytic profile (language 1.6: top-level model, tests, pages...): the published schema checked here is Core's; analytic.schema.json is the profile's."""
+    p = case.get("profile", doc.get("profile"))
+    return "analytic" in (p if isinstance(p, list) else [p])
+
+
 def sutras():
     for f in sorted((ROOT / "conformance" / "1").rglob("*.yaml")):
         try:
@@ -124,7 +130,7 @@ def sutras():
         except yaml.YAMLError:
             continue
         for c in (d.get("cases") or []) if isinstance(d, dict) else []:
-            if isinstance(c.get("sutra"), str) and not expected_to_fail(c):
+            if isinstance(c.get("sutra"), str) and not expected_to_fail(c) and not names_analytic(d, c):
                 yield f"{f.relative_to(ROOT)}#{c['id']}", c["sutra"]
     for pattern in ("examples/**/*.sutra.yaml", "libraries/**/*.sutra.yaml"):
         for f in sorted(ROOT.glob(pattern)):

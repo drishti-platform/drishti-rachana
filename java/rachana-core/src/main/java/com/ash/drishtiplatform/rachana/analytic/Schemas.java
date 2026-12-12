@@ -74,7 +74,7 @@ final class Schemas {
         };
     }
 
-    /** The item of {@code tests} (language 1.7, SPEC 2.15.11): the report's own words, {@code visual} written {@code panel}. */
+    /** The item of {@code tests} (language 1.7, SPEC 2.15.12): the report's own words, {@code visual} written {@code panel}. */
     private static Map<String, Object> testItem() {
         Map<String, Object> text = Ordered.map("type", "string", "minLength", 1);
         Map<String, Object> scalar = Ordered.map("type", List.of("string", "number", "boolean"));

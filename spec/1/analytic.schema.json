@@ -15281,10 +15281,146 @@
       "type" : "object"
     },
     "tests" : {
-      "description" : "Expected values, run by check and publish (language 1.6, analytic profile)",
+      "description" : "Expected values, run by check and publish; the host runs them (language 1.6; typed items 1.7: a Sutra below 1.7 takes any mapping)",
       "items" : {
+        "additionalProperties" : false,
+        "oneOf" : [ {
+          "required" : [ "panel" ]
+        }, {
+          "required" : [ "measure" ]
+        } ],
+        "properties" : {
+          "by" : {
+            "description" : "The fields a measure test groups by",
+            "oneOf" : [ {
+              "minLength" : 1,
+              "type" : "string"
+            }, {
+              "items" : {
+                "minLength" : 1,
+                "type" : "string"
+              },
+              "maxItems" : 12,
+              "minItems" : 1,
+              "type" : "array"
+            } ]
+          },
+          "column" : {
+            "description" : "The column holding the figure (default: the first measure)",
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "date" : {
+            "description" : "The day the answer is asked for (yyyy-mm-dd)",
+            "pattern" : "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type" : "string"
+          },
+          "expect" : {
+            "description" : "The figure expected: a number, [low, high] or { min, max }",
+            "oneOf" : [ {
+              "type" : "number"
+            }, {
+              "items" : {
+                "type" : "number"
+              },
+              "maxItems" : 2,
+              "minItems" : 2,
+              "type" : "array"
+            }, {
+              "additionalProperties" : false,
+              "minProperties" : 1,
+              "properties" : {
+                "max" : {
+                  "type" : "number"
+                },
+                "min" : {
+                  "type" : "number"
+                }
+              },
+              "type" : "object"
+            } ]
+          },
+          "filters" : {
+            "description" : "Conditions of the question: { field, op, values }",
+            "items" : {
+              "additionalProperties" : false,
+              "properties" : {
+                "field" : {
+                  "minLength" : 1,
+                  "type" : "string"
+                },
+                "op" : {
+                  "enum" : [ "eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between", "contains", "starts-with", "has", "any-of", "all-of", "is-null", "not-null" ]
+                },
+                "value" : {
+                  "type" : [ "string", "number", "boolean" ]
+                },
+                "values" : {
+                  "oneOf" : [ {
+                    "type" : [ "string", "number", "boolean" ]
+                  }, {
+                    "items" : {
+                      "type" : [ "string", "number", "boolean" ]
+                    },
+                    "type" : "array"
+                  } ]
+                }
+              },
+              "required" : [ "field" ],
+              "type" : "object"
+            },
+            "maxItems" : 20,
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "measure" : {
+            "description" : "A measure of the model, asked with by, filters and date (one of panel and measure)",
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "What a result is called (default: the panel id or the measure)",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "panel" : {
+            "description" : "A panel id of this Sutra: the test reads the figure the panel shows (one of panel and measure)",
+            "maxLength" : 64,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "role" : {
+            "description" : "The role the test runs as (the host's)",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "row" : {
+            "additionalProperties" : {
+              "type" : [ "string", "number", "boolean" ]
+            },
+            "description" : "Picks one row of the answer: { field: value }",
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "tolerance" : {
+            "description" : "How far the figure may be from expect: an amount, or a percentage ('0.5%')",
+            "oneOf" : [ {
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "pattern" : "^\\s*[0-9]+(\\.[0-9]+)?\\s*%\\s*$",
+              "type" : "string"
+            } ]
+          }
+        },
+        "required" : [ "expect" ],
         "type" : "object"
       },
+      "maxItems" : 500,
       "type" : "array"
     },
     "theme" : {
