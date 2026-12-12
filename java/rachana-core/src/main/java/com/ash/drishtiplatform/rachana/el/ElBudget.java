@@ -4,6 +4,7 @@
  */
 package com.ash.drishtiplatform.rachana.el;
 
+import com.ash.drishtiplatform.rachana.api.Node;
 import com.ash.drishtiplatform.rachana.RachanaCode;
 
 /**
@@ -75,6 +76,61 @@ public final class ElBudget {
         steps += n;
         if (steps > maxSteps) {
             over("used more than " + maxSteps + " steps");
+        }
+    }
+
+    /** One level of calls entered (a declared function's, a library function's or a lambda's body); {@link #leave} when the body is done. */
+    void enter() {
+        if (++depth > maxDepth) {
+            depth--;
+            over("went more than " + maxDepth + " levels of calls deep");
+        }
+        if (depth > highDepth) {
+            highDepth = depth;
+        }
+    }
+
+    /** The body entered by {@link #enter} is left. */
+    void leave() {
+        depth--;
+    }
+
+    /** {@code n} cells made. */
+    void cells(long n) {
+        cells += n;
+        if (cells > maxCells) {
+            over("made more than " + maxCells + " cells");
+        }
+    }
+
+    /** {@code n} code points of text made. */
+    void text(long n) {
+        text += n;
+        if (text > maxText) {
+            over("made more than " + maxText + " characters of text");
+        }
+    }
+
+    /**
+     * What a node returned: the top-level size of a list or a record is cells, the length of text is code points of text (SPEC 4.12 B2,
+     * B3). A masked value, a number, a date, a boolean and nothing are free.
+     */
+    void made(Object v) {
+        if (v instanceof String s) {
+            text(s.codePointCount(0, s.length()));
+        } else if (v instanceof Node n) {
+            if (n.isMasked()) {
+                return;
+            }
+            switch (n.kind()) {
+                case ARRAY -> cells(n.size());
+                case OBJECT -> cells(n.fields().size());
+                case STRING -> {
+                    String s = n.asText();
+                    text(s.codePointCount(0, s.length()));
+                }
+                default -> { }
+            }
         }
     }
 
