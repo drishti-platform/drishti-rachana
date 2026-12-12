@@ -86,9 +86,28 @@ Rachana-EL is a small, side-effect-free expression language (SPEC 4; grammar in 
 - **Controls** are read as `ctl.<id>`; another panel's event as `@<panel>.<event>.<field>`.
 - **Checked mode** (SPEC 4.14) types every expression at compile time, so a misspelt field or a wrong argument is a problem in
   `rachana lint`, not a blank tile.
-- **Budgets** (SPEC 4.12, RCH-011): one evaluation may take at most 1,000,000 steps, make 1,000,000 cells and 1,000,000 characters of
-  text, and go 64 calls deep. A runaway expression stops with `RCH-2103` naming which bound it passed, the same in every runtime. A host
-  may only lower the bounds (settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text`, `rachana.max-call-depth`).
+- **Budgets** (SPEC 4.12, RCH-011): every evaluation counts four things and stops with `RCH-2103` when one would pass its bound. The bounds
+  are 1,000,000 steps, 1,000,000 cells, 1,000,000 characters of text and 64 levels of calls; a count may reach its bound, and the
+  message names the bound in force ("expression used more than N steps", "... made more than N cells", "... made more than N characters
+  of text", "... went more than N levels of calls deep").
+  - *Steps*: one for each node written, before it is evaluated (a literal, a name, a path step, an operator, a call); a bare field `x` is two
+    (it is `$.x`); an eager call adds one per element of each list argument; a form that works per element (`map`, `sort`, `reduce`,
+    `group`, a filter `[?p]`) adds one per element and the nodes of what it evaluates for it; the branch not taken, the right side of a
+    short-circuit and a literal key cost nothing. Parentheses, a record's keys and a template's plain text are not nodes.
+  - *Cells* (what a node makes: a list or record literal, a filter, a slice, a projecting path, an operator, any call) and *text* (the same
+    nodes, when they return text, in code points; a template for its whole result) are counted when the node returns. Reading is free.
+  - *Calls*: the depth is how many bodies (a declared function's, a library's, a lambda's) are entered and not left. A call written inside
+    the arguments of another is evaluated first, at the caller's depth, so it does not nest.
+  - *What is never refunded or caught*: the steps, cells and text of an argument that then fails stay counted; `iferror`, `is_error`, `??`,
+    a template and a Sutra's default or `empty` never turn `RCH-2103` into a value. A panel that goes over shows `error: "RCH-2103 ..."`
+    in its place, a control shows it in its label with no options, and the other panels and controls are built as before. A `let:` value
+    is its own evaluation with its own budget; reading its name is one step.
+  - *A host* may only lower the bounds: the settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text` and
+    `rachana.max-call-depth` (a value above the default or below 1 is refused). A host that evaluates for a request may hand one budget to
+    many evaluations, so their counts add up, and read `used = {steps, cells, text, depth}` from it afterwards in the Java, JavaScript and
+    Python facades.
+  - *In progress (RCH-011 S3 and S4, not in a release yet)*: the settings, the shared budget, `used` in the facades and the panel and
+    control rule above are being built; steps, cells, text and depth with `RCH-2103` are in.
 
 ### 5. Declared names: `let` and `functions`
 

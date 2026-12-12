@@ -67,7 +67,7 @@ functions on a pinned Unicode pack, plural and locale-aware formats from pinned 
 
 **Explanation, budgets, tooling.** `explain` returns a tree for any cell (source span, operation, value, rows read, a sentence from
 the function's template), bounded and deterministic, so it is a conformance kind: the painter offers "how was this computed" and a
-model gets ground truth instead of an invented narrative. Counted budgets with a cost model; an optimiser (constant folding, common
+model gets ground truth instead of an invented narrative. Counted budgets (steps, cells, text and depth, RCH-011) are built, with the host's lowered bounds and the shared budget in progress (S3, S4); a cost model over them is not; an optimiser (constant folding, common
 sub-expressions, vectorised execution) that must leave the whole suite passing with it on and off. `tests:` in a Sutra or library; a
 formatter and linter with one canonical style; a language server (diagnostics, completion over the real columns, hover) for editors; a
 few-shot catalogue of expression examples for assistants; translators from Excel formulas (`rachana from-excel "=IFERROR(VLOOKUP(...), 0)"`).
