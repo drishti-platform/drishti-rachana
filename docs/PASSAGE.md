@@ -40,6 +40,10 @@ cond    = field is value | field is not value | field in v, v | field > >= < <= 
 * There is no `layout` key: the arrangement of the panes is a per-user preference. The reader reports it (`RMK-803`) and ignores it. There are no coordinates: panel sizes
   are defaults by word, applied by the composer.
 
+## Binding, composing and answering
+
+`Binder` takes a Brief 2 and the Offer and gives a plan (one entry per slot: exact from the file, inferred by a rule, chosen by the person, a question, unbound or left out) and a report. `Guard` refuses a plan that names anything the Offer does not have (RMK-501) or that hides an inferred entry. `Composer` writes the analytic Sutra; `PassageService.compose` answers with either the whole text (empty document, or "take the passage") or one list of ops `{op, path, key?, at?, from?, to?, value?}` in the Elements yaml-write names, which the host applies as one change. A panel whose body no longer matches the hash in its `doc.passage` was changed on the canvas: it stays (keep mine) until the person takes the passage. A stale `textDigest` is refused with words. `PassageService.answer` takes the person's choices (a question id and a candidate id) and gives ready, review, questions or refused. Vectors for the ops are in `vectors/ops`.
+
 ## Conformance vectors and freeze
 
 `java/rachana-brief/src/test/resources/vectors/strict/`: `offer.json` and, per case, `NAME.passage.md` and the `NAME.brief.json` it must read to, byte for byte.
