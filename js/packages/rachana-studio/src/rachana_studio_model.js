@@ -209,3 +209,33 @@ export function fieldNodes(offer) {
   return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
     children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
 }
+
+/** The line each painted panel of a host's ViewModel carries (`srcLine`, the line of the item that made it), by panel id: {id -> line}. */
+export function lineMap(viewModel) {
+  const out = new Map();
+  for (const p of (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : [])) if (p && p.id !== undefined && Number(p.srcLine) > 0) out.set(String(p.id), Number(p.srcLine));
+  return out;
+}
+
+/** What a host's marks say, in words (masked, partial, stale ...): "" when there is nothing to say. Each mark is `{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?, notes?}`. */
+export function marksWords(marks) {
+  const said = [];
+  for (const m of Array.isArray(marks) ? marks : []) {
+    const who = m.panel ? `${m.panel}: ` : "", bits = [];
+    if (m.name) bits.push(m.text || m.name);
+    if (Array.isArray(m.masked) && m.masked.length) bits.push(`masked ${m.masked.join(", ")}`);
+    if (Array.isArray(m.noAccess) && m.noAccess.length) bits.push(`no access to ${m.noAccess.join(", ")}`);
+    if (m.cut && typeof m.cut === "object") bits.push(`partial${m.cut.total ? `: first ${m.cut.rows ?? ""} of ${m.cut.total}`.replace(" first  of", " first of") : ""}`);
+    else if (m.cut) bits.push("partial");
+    if (m.dataAsOf && m.dataAsOf.stale) bits.push("stale");
+    for (const w of Array.isArray(m.warnings) ? m.warnings : []) bits.push(String(w));
+    if (bits.length) said.push(who + bits.join("; "));
+  }
+  return said.join(" | ");
+}
+
+/** The panels a host could not draw, in words: "" when all are drawn. */
+export function errorWords(viewModel) {
+  const bad = (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : []).filter((p) => p && p.error);
+  return bad.map((p) => `${p.id || p.title || "a panel"}: ${p.error}`).join(" | ");
+}

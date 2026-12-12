@@ -7,7 +7,7 @@
 // form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
 // panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
 // (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
-import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes } from "./rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
 import { SutraWriter } from "./rachana_studio_writer.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
@@ -42,7 +42,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
   const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack }, "");
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -79,16 +79,21 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   view.setAttribute("complete", "");
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
+  const marksNote = h("div", { cls: "rs-note", data: { rs: "marks-note" }, attrs: { role: "status" } });          // what the host says about the answers: masked, partial, stale ...
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
-  // select only: a click on a panel selects it; Properties shows its facts
-  view.addEventListener("click", (e) => {
+  // select only: a click on a panel selects it; Properties shows its facts. A painting host's panels carry the line of the item that made them
+  // (`srcLine`): the item is `pathAt(line)`, the road the Problems dock takes; with no line the panel's written id is the way (a text host).
+  const onPanelClick = (e) => {
     const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
     const dom = n ? n.getAttribute("data-panel") : null;
-    select(dom ? writer.pathOfPanel(dom) : null, "page", dom);
-  });
+    const line = dom ? st.lineOf.get(dom) : null;
+    select(dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null, "page", dom);
+  };
+  view.addEventListener("click", onPanelClick);
+  vmView.addEventListener("click", onPanelClick);
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
   const factsHost = h("div", { data: { rs: "facts" } });
@@ -103,7 +108,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [previewNote, view, vmView] },
+    page: { title: "Page", body: [previewNote, view, vmView, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -199,7 +204,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   }
   /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
-    const painter = view.querySelector("elements-view");
+    const painter = vmView.hidden ? view.querySelector("elements-view") : vmView;
     if (!painter) return;
     if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
   }
@@ -238,7 +243,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   }
 
   /** ONE debounce for the Check and the Page: after every change of the text (a load runs at once). Each answer has its own sequence number: a late answer never paints over a newer one. */
-  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : 300); }
+  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : (Number(host.previewDelay) || 300)); }
   function runBoth() {
     const text = writer.text;
     runCheck(text).catch(fail);
@@ -271,14 +276,24 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). A late answer is dropped. */
   async function paint(text) {
     const mine = ++st.previews;
-    const p = await host.preview(text, { path: st.path });
+    if (st.abort) st.abort.abort();                                              // a superseded request costs a real query: it is told to stop
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    st.abort = ac;
+    let p;
+    try { p = await host.preview(text, { path: st.path }, ac ? { signal: ac.signal } : undefined); }
+    catch (e) { if ((e && e.name === "AbortError") || mine !== st.previews) return null; throw e; }
     if (mine !== st.previews) return null;
-    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; }
+    if (st.abort === ac) st.abort = null;
+    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; marksNote.textContent = ""; st.lineOf = new Map(); }
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
+      st.lineOf = lineMap(p.viewModel);
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
+      marksNote.textContent = marksWords(p.marks);
+      previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
+      markSelected();
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
@@ -290,12 +305,15 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     st.path = path; st.version = o.version; st.migrated = !!o.migrated;
     writer.load(o.text);
     await refreshOffer();
-    if (st.migrated) core.toast({ text: `${path} was an older report; it is shown as a Sutra and saved as one` });
+    showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  const migratedNote = h("div", { cls: "rs-note rs-migrated", data: { rs: "migrated-note" }, attrs: { role: "status", hidden: "" } });
+  const showMigrated = () => { migratedNote.hidden = !st.migrated; migratedNote.textContent = st.migrated ? "This was an older report. It is shown here as a Sutra and nothing is changed until you save; saving writes a NEW item and leaves the old report as it is." : ""; };
   const fileHost = h("div", { cls: "rs-file" });
   shell.crumbEl.after(fileHost);
+  shell.visual.append(migratedNote);
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
@@ -304,8 +322,13 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     try {
       const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
       writer.markSaved();
+      if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
+        st.path = r.path;
+        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
+        project.sutras.push(r.path);
+      }
       if (r && r.version !== undefined) st.version = r.version;
-      st.migrated = false;
+      st.migrated = false; showMigrated();
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
