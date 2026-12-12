@@ -1750,7 +1750,7 @@ function buildPassage(c) {
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   visuals(ctx)                 -> {visuals: [{id, label, panel: {kind, type?, horizontal?, mode?}, wells: [well names]}]}   the visuals of the host (the picker, and the wells each takes)
 //   formatSchemas(ctx)           -> {types: {visual id: family}, families: {family: {types, order, properties}}}   the format schemas resolved (every $ref followed): the Format pane is generated from them
-//   propose(path, text, note)    -> {proposed}                                                         four-eyes review
+//   propose(path, text, note)    -> {proposed}                                                         four-eyes review; `open` answers `proposed: true` for an item that already waits for its reviewer (the button then says so; a save is still decided by the host)
 //   create(kind, opts)            -> {path, label?} | {words, href?}  + New: a report is made (opens as a tab); other kinds answer in words with a link
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
@@ -2362,7 +2362,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (parked.has(path)) { parkCurrent(); resume(path); return; }
     const o = await host.open(path);
     parkCurrent();
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false; st.compiled = null;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
     if (!order.includes(path)) order.push(path);
     await refreshOffer();

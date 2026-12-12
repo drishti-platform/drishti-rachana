@@ -466,7 +466,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (parked.has(path)) { parkCurrent(); resume(path); return; }
     const o = await host.open(path);
     parkCurrent();
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false; st.compiled = null;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
     if (!order.includes(path)) order.push(path);
     await refreshOffer();
