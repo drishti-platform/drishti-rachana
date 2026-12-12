@@ -15,6 +15,7 @@ export const FILTER_OPS = ["eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "
 /** The control kinds of SPEC 2.5 (and the analytic profile's `relative-date`). */
 export const CONTROL_KINDS = ["dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search", "text", "relative-date"];
 /** The keys a page of the analytic profile takes (SPEC 2.14.2, 2.15.1). */
+export const TIER_KEYS = ["order", "hide", "span", "wide"];
 export const PAGE_KEYS = ["id", "title", "filters", "args", "tooltip", "drill-target", "layout", "interactions", "interact", "phone", "tablet", "panels"];
 /** The words of `interact` (2.15.1, 2.15.2) and of `selection` (2.14). */
 export const INTERACT_WORDS = ["filter", "highlight", "none"];
@@ -271,6 +272,33 @@ export function propertyCommands(deps) {
     return finish(set(text, path, key, gone ? undefined : value), [path]);
   }
 
+  /**
+   * A page's phone or tablet tier (SPEC 2.14.2: `{ order, hide, span, wide }`, and `default`, `summary` for the phone): `key` is set to `value` (undefined or empty takes the key out,
+   * and the tier with it when nothing is left). The ids must be panels of that page (RCH-2310); `span` maps an id to 1..12 columns.
+   */
+  function setTier(text, { path, tier, key, value }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const page = /^pages\[\d+\]$/.test(path || "") ? at(r.doc, path) : null;
+    if (!isMap(page)) return { error: `there is no page ${path}` };
+    const allowed = tier === "phone" ? [...TIER_KEYS, "default", "summary"] : tier === "tablet" ? TIER_KEYS : null;
+    if (!allowed) return { error: "a tier is phone or tablet" };
+    if (!allowed.includes(key)) return { error: `${key} is not a ${tier} setting (it takes ${allowed.join(", ")})` };
+    const ids = new Set((page.panels || []).filter(isMap).map((p) => String(p.id)));
+    const gone = value === undefined || value === "" || (Array.isArray(value) && !value.length) || (isMap(value) && !Object.keys(value).length);
+    if (!gone) {
+      if (key === "default" || key === "summary") { if (typeof value !== "string") return { error: `${key} is text` }; }
+      else if (key === "span") {
+        if (!isMap(value) || Object.values(value).some((n) => !Number.isInteger(n) || n < 1 || n > 12)) return { error: "span maps a panel id to 1 to 12 columns" };
+        const bad = Object.keys(value).find((i) => !ids.has(i)); if (bad) return { error: `${tier} names the panel '${bad}', which is not on the page` };
+      } else {
+        if (!Array.isArray(value) || value.some((i) => typeof i !== "string")) return { error: `${key} is a list of panel ids` };
+        const bad = value.find((i) => !ids.has(i)); if (bad) return { error: `${tier} names the panel '${bad}', which is not on the page` };
+      }
+    }
+    return finish(gone ? (isMap(page[tier]) && page[tier][key] !== undefined ? drop(text, r.doc, path, [tier, key]) : { text }) : put(text, r.doc, path, [tier, key], value), [path]);
+  }
+
   // ---- report-only measures
   /** A measure the document adds to the model: `name: expression`, or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
   function setMeasure(text, { name, expr, format, description }) {
@@ -289,5 +317,5 @@ export function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setTier, setMeasure, removeMeasure };
 }

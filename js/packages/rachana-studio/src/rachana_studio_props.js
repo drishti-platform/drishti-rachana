@@ -243,6 +243,31 @@ export function buildProperties(c) {
       const key = path === "target" ? "drill-target" : path;
       go("page", say, `Page ${key}`, "setPageKey", { path: pg, key, value: path === "target" ? fromCsv(v) : v }, `page-${key}`);
     });
+    ["phone", "tablet"].forEach((tier) => drawTier(s, pg, page, tier));
+  }
+
+  /** A page's phone or tablet display: the panels in their order, each can be hidden, made wide or given a span; Earlier and Later write `order`. One command per click. */
+  function drawTier(s, pg, page, tier) {
+    const panels = (Array.isArray(page.panels) ? page.panels : []).filter(isMap).map((p) => String(p.id)), t = isMap(page[tier]) ? page[tier] : {};
+    if (!panels.length) return;
+    const order = [...(Array.isArray(t.order) ? t.order.map(String).filter((i) => panels.includes(i)) : []), ...panels.filter((i) => !(t.order || []).map(String).includes(i))];
+    const hide = new Set((t.hide || []).map(String)), wide = new Set((t.wide || []).map(String)), span = isMap(t.span) ? t.span : {};
+    const say = problemNote(s), box = h("details", { cls: "rs-tier", data: { rs: `tier-${tier}` } }, [h("summary", { text: `${tier === "phone" ? "Phone" : "Tablet"} display (${tier}:)` })]);
+    const write = (key, value) => go(`tier-${tier}`, say, `${tier} ${key}`, "setTier", { path: pg, tier, key, value });
+    const list = (set) => panels.filter((i) => set.has(i));
+    order.forEach((id, n) => {
+      const btn = (txt, label, fn, off) => h("button", { cls: "di-btn rs-chip-btn", text: txt, attrs: { type: "button", "aria-label": `${label} ${id} on the ${tier}`, ...(off ? { disabled: "" } : {}) }, on: { click: fn } });
+      const hideBox = h("input", { attrs: { type: "checkbox", "aria-label": `Hide ${id} on the ${tier}`, ...(hide.has(id) ? { checked: "" } : {}) } });
+      hideBox.addEventListener("change", () => { const next = new Set(hide); hideBox.checked ? next.add(id) : next.delete(id); write("hide", list(next)); });
+      const wideBox = h("input", { attrs: { type: "checkbox", "aria-label": `${id} takes the whole width on the ${tier}`, ...(wide.has(id) ? { checked: "" } : {}) } });
+      wideBox.addEventListener("change", () => { const next = new Set(wide); wideBox.checked ? next.add(id) : next.delete(id); write("wide", list(next)); });
+      const sel = h("select", { cls: "di-field", attrs: { "aria-label": `Columns of ${id} on the ${tier}` } }, [h("option", { text: "span", attrs: { value: "" } }), ...Array.from({ length: 12 }, (_, i) => h("option", { text: String(i + 1), attrs: { value: String(i + 1), ...(span[id] === i + 1 ? { selected: "" } : {}) } }))]);
+      sel.addEventListener("change", () => { const next = { ...span }; if (sel.value) next[id] = Number(sel.value); else delete next[id]; write("span", next); });
+      const move = (d) => () => { const o = order.slice(); [o[n], o[n + d]] = [o[n + d], o[n]]; write("order", o); };
+      box.append(h("div", { cls: "rs-tier-row", data: { rs: "tier-row", panel: id } }, [h("span", { cls: "rs-well-name", text: id }), btn("Earlier", "Move earlier", move(-1), n === 0), btn("Later", "Move later", move(1), n === order.length - 1),
+        h("label", {}, [hideBox, h("span", { text: " hide" })]), h("label", {}, [wideBox, h("span", { text: " wide" })]), sel]));
+    });
+    s.append(box);
   }
 
   // ---- report-only measures, with Try it (the server's own check and its answer)

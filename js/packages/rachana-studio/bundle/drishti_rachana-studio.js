@@ -606,6 +606,7 @@ const FILTER_OPS = ["eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between
 /** The control kinds of SPEC 2.5 (and the analytic profile's `relative-date`). */
 const CONTROL_KINDS = ["dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search", "text", "relative-date"];
 /** The keys a page of the analytic profile takes (SPEC 2.14.2, 2.15.1). */
+const TIER_KEYS = ["order", "hide", "span", "wide"];
 const PAGE_KEYS = ["id", "title", "filters", "args", "tooltip", "drill-target", "layout", "interactions", "interact", "phone", "tablet", "panels"];
 /** The words of `interact` (2.15.1, 2.15.2) and of `selection` (2.14). */
 const INTERACT_WORDS = ["filter", "highlight", "none"];
@@ -862,6 +863,33 @@ function propertyCommands(deps) {
     return finish(set(text, path, key, gone ? undefined : value), [path]);
   }
 
+  /**
+   * A page's phone or tablet tier (SPEC 2.14.2: `{ order, hide, span, wide }`, and `default`, `summary` for the phone): `key` is set to `value` (undefined or empty takes the key out,
+   * and the tier with it when nothing is left). The ids must be panels of that page (RCH-2310); `span` maps an id to 1..12 columns.
+   */
+  function setTier(text, { path, tier, key, value }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const page = /^pages\[\d+\]$/.test(path || "") ? at(r.doc, path) : null;
+    if (!isMap(page)) return { error: `there is no page ${path}` };
+    const allowed = tier === "phone" ? [...TIER_KEYS, "default", "summary"] : tier === "tablet" ? TIER_KEYS : null;
+    if (!allowed) return { error: "a tier is phone or tablet" };
+    if (!allowed.includes(key)) return { error: `${key} is not a ${tier} setting (it takes ${allowed.join(", ")})` };
+    const ids = new Set((page.panels || []).filter(isMap).map((p) => String(p.id)));
+    const gone = value === undefined || value === "" || (Array.isArray(value) && !value.length) || (isMap(value) && !Object.keys(value).length);
+    if (!gone) {
+      if (key === "default" || key === "summary") { if (typeof value !== "string") return { error: `${key} is text` }; }
+      else if (key === "span") {
+        if (!isMap(value) || Object.values(value).some((n) => !Number.isInteger(n) || n < 1 || n > 12)) return { error: "span maps a panel id to 1 to 12 columns" };
+        const bad = Object.keys(value).find((i) => !ids.has(i)); if (bad) return { error: `${tier} names the panel '${bad}', which is not on the page` };
+      } else {
+        if (!Array.isArray(value) || value.some((i) => typeof i !== "string")) return { error: `${key} is a list of panel ids` };
+        const bad = value.find((i) => !ids.has(i)); if (bad) return { error: `${tier} names the panel '${bad}', which is not on the page` };
+      }
+    }
+    return finish(gone ? (isMap(page[tier]) && page[tier][key] !== undefined ? drop(text, r.doc, path, [tier, key]) : { text }) : put(text, r.doc, path, [tier, key], value), [path]);
+  }
+
   // ---- report-only measures
   /** A measure the document adds to the model: `name: expression`, or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
   function setMeasure(text, { name, expr, format, description }) {
@@ -880,7 +908,7 @@ function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setTier, setMeasure, removeMeasure };
 }
 
 /* ---- rachana_studio_props.js ---- */
@@ -1127,6 +1155,31 @@ function buildProperties(c) {
       const key = path === "target" ? "drill-target" : path;
       go("page", say, `Page ${key}`, "setPageKey", { path: pg, key, value: path === "target" ? fromCsv(v) : v }, `page-${key}`);
     });
+    ["phone", "tablet"].forEach((tier) => drawTier(s, pg, page, tier));
+  }
+
+  /** A page's phone or tablet display: the panels in their order, each can be hidden, made wide or given a span; Earlier and Later write `order`. One command per click. */
+  function drawTier(s, pg, page, tier) {
+    const panels = (Array.isArray(page.panels) ? page.panels : []).filter(isMap).map((p) => String(p.id)), t = isMap(page[tier]) ? page[tier] : {};
+    if (!panels.length) return;
+    const order = [...(Array.isArray(t.order) ? t.order.map(String).filter((i) => panels.includes(i)) : []), ...panels.filter((i) => !(t.order || []).map(String).includes(i))];
+    const hide = new Set((t.hide || []).map(String)), wide = new Set((t.wide || []).map(String)), span = isMap(t.span) ? t.span : {};
+    const say = problemNote(s), box = h("details", { cls: "rs-tier", data: { rs: `tier-${tier}` } }, [h("summary", { text: `${tier === "phone" ? "Phone" : "Tablet"} display (${tier}:)` })]);
+    const write = (key, value) => go(`tier-${tier}`, say, `${tier} ${key}`, "setTier", { path: pg, tier, key, value });
+    const list = (set) => panels.filter((i) => set.has(i));
+    order.forEach((id, n) => {
+      const btn = (txt, label, fn, off) => h("button", { cls: "di-btn rs-chip-btn", text: txt, attrs: { type: "button", "aria-label": `${label} ${id} on the ${tier}`, ...(off ? { disabled: "" } : {}) }, on: { click: fn } });
+      const hideBox = h("input", { attrs: { type: "checkbox", "aria-label": `Hide ${id} on the ${tier}`, ...(hide.has(id) ? { checked: "" } : {}) } });
+      hideBox.addEventListener("change", () => { const next = new Set(hide); hideBox.checked ? next.add(id) : next.delete(id); write("hide", list(next)); });
+      const wideBox = h("input", { attrs: { type: "checkbox", "aria-label": `${id} takes the whole width on the ${tier}`, ...(wide.has(id) ? { checked: "" } : {}) } });
+      wideBox.addEventListener("change", () => { const next = new Set(wide); wideBox.checked ? next.add(id) : next.delete(id); write("wide", list(next)); });
+      const sel = h("select", { cls: "di-field", attrs: { "aria-label": `Columns of ${id} on the ${tier}` } }, [h("option", { text: "span", attrs: { value: "" } }), ...Array.from({ length: 12 }, (_, i) => h("option", { text: String(i + 1), attrs: { value: String(i + 1), ...(span[id] === i + 1 ? { selected: "" } : {}) } }))]);
+      sel.addEventListener("change", () => { const next = { ...span }; if (sel.value) next[id] = Number(sel.value); else delete next[id]; write("span", next); });
+      const move = (d) => () => { const o = order.slice(); [o[n], o[n + d]] = [o[n + d], o[n]]; write("order", o); };
+      box.append(h("div", { cls: "rs-tier-row", data: { rs: "tier-row", panel: id } }, [h("span", { cls: "rs-well-name", text: id }), btn("Earlier", "Move earlier", move(-1), n === 0), btn("Later", "Move later", move(1), n === order.length - 1),
+        h("label", {}, [hideBox, h("span", { text: " hide" })]), h("label", {}, [wideBox, h("span", { text: " wide" })]), sel]));
+    });
+    s.append(box);
   }
 
   // ---- report-only measures, with Try it (the server's own check and its answer)
@@ -2172,5 +2225,5 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

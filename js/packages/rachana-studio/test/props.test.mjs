@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { propertyCommands, convertVisual, visualOf, wellsOf, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS } from "../src/rachana_studio_edits.js";
+import { TIER_KEYS, propertyCommands, convertVisual, visualOf, wellsOf, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS } from "../src/rachana_studio_edits.js";
 import { structuralCommands } from "../src/rachana_studio_commands.js";
 import { SutraWriter } from "../src/rachana_studio_writer.js";
 import { PACK } from "../../rachana/test/elements_pack.mjs";
@@ -257,4 +257,29 @@ test("a format written inline `format: { a: 1 }` takes a new key (the one key is
   ({ w, r } = run("setFormat", { path: PANEL, key: "valueAxis", value: { min: 1, log: true } }, nested));
   assert.deepEqual(plainOf(w.text).pages[0].panels[0].format, { valueAxis: { min: 1, log: true } });
   assert.ok(wellsOf(plainOf(DOC).pages[0].panels[0]).values.length === 2);
+});
+
+// ---- the phone and tablet tiers of a page (SPEC 2.14.2): order, hide, span, wide; default and summary for the phone
+test("tiers: every key of the phone and the tablet is written under the page, checked against the page's panels, and taken out again to the original bytes", () => {
+  const cases = [["phone", "order", ["total", "by-desk"]], ["phone", "hide", ["total"]], ["phone", "span", { "by-desk": 12 }], ["phone", "wide", ["by-desk"]], ["phone", "default", "by-desk"], ["phone", "summary", "Revenue"],
+    ["tablet", "order", ["total", "by-desk"]], ["tablet", "hide", ["by-desk"]], ["tablet", "span", { total: 6 }], ["tablet", "wide", ["total"]]];
+  for (const [tier, key, value] of cases) {
+    const { w, r } = run("setTier", { path: "pages[0]", tier, key, value });
+    assert.ok(!r.error, `${tier}.${key}: ${r.error}`);
+    assert.deepEqual(plainOf(w.text).pages[0][tier][key], value, `${tier}.${key}`);
+    assert.deepEqual(plainOf(w.text).pages[1], { id: "other", panels: [] }, "the other page is untouched");
+    assert.equal(w.change("Clear", cmds.setTier, { path: "pages[0]", tier, key, value: undefined }).error, undefined);
+    assert.equal(w.text, DOC, `${tier}.${key}: cleared, the original bytes (the empty tier goes with its last key)`);
+    w.undo(); w.undo(); assert.equal(w.text, DOC);
+  }
+  assert.deepEqual(TIER_KEYS, ["order", "hide", "span", "wide"]);
+  assert.match(run("setTier", { path: "pages[0]", tier: "phone", key: "hide", value: ["nope"] }).r.error, /which is not on the page/);
+  assert.match(run("setTier", { path: "pages[0]", tier: "phone", key: "span", value: { total: 13 } }).r.error, /1 to 12/);
+  assert.match(run("setTier", { path: "pages[0]", tier: "tablet", key: "default", value: "x" }).r.error, /not a tablet setting/);
+  assert.match(run("setTier", { path: "pages[0]", tier: "watch", key: "hide", value: [] }).r.error, /phone or tablet/);
+  assert.match(run("setTier", { path: "pages[5]", tier: "phone", key: "hide", value: [] }).r.error, /there is no page/);
+  // two keys of one tier share the one map
+  const w = new SutraWriter(deps, DOC);
+  w.change("a", cmds.setTier, { path: "pages[0]", tier: "phone", key: "hide", value: ["total"] }); w.change("b", cmds.setTier, { path: "pages[0]", tier: "phone", key: "wide", value: ["by-desk"] });
+  assert.deepEqual(plainOf(w.text).pages[0].phone, { hide: ["total"], wide: ["by-desk"] });
 });

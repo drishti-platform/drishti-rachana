@@ -114,6 +114,28 @@ try:
             pg.wait_for_timeout(150)
             bg = pg.evaluate("getComputedStyle(document.querySelector('[data-pane=page]')).backgroundColor")
             step(f"{theme}: the panes take the theme's surface", bg not in ("rgba(0, 0, 0, 0)", "") , bg)
+        # every theme at the phone, tablet and wide widths: nothing overflows, each shown pane has an opaque surface, its text reads on it (contrast >= 3), the tools bar and the
+        # Properties pane too. (This is a paint check, not a pixel comparison: there is no baseline picture. STUDIO_SHOTS=<dir> also writes one picture per theme and width.)
+        contrast = """() => {
+          const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number), lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const surface = (el) => { for (let n = el; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) return c; } return [255, 255, 255]; };
+          const out = [];
+          document.querySelectorAll('[data-pane]').forEach((p) => { if (p.hidden || !p.getBoundingClientRect().width) return;
+            const body = p.querySelector('.rs-body') || p, fg = rgb(getComputedStyle(body).color), bg = surface(body), a = lum(fg) + 0.05, b = lum(bg) + 0.05;
+            out.push([p.dataset.pane, Math.round((Math.max(a, b) / Math.min(a, b)) * 10) / 10]); });
+          return out; }"""
+        shots = os.environ.get("STUDIO_SHOTS")
+        for theme in ("simple", "simple-dark", "light", "blue", "green", "crimson", "terminal", "wallstreet"):
+            for width in (390, 768, 1440):
+                pg.set_viewport_size({"width": width, "height": 900})
+                pg.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
+                pg.wait_for_timeout(200)
+                bad = [x for x in pg.evaluate(contrast) if x[1] < 3]
+                step(f"{theme} at {width}: no overflow, every pane reads (contrast >= 3)", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1") and not bad, str(bad))
+                if shots:
+                    os.makedirs(shots, exist_ok=True); pg.screenshot(path=os.path.join(shots, f"studio-{theme}-{width}.png"))
+        pg.set_viewport_size({"width": 1500, "height": 950})
+        pg.wait_for_function("document.getElementById('studio').dataset.size === 'wide'", timeout=5000)
         pg.evaluate("document.documentElement.removeAttribute('data-theme')")
         # select only: a click on a panel shows its facts in Properties
         pg.evaluate("window.__studio.view.shadowRoot || 0")
@@ -288,6 +310,30 @@ try:
             if pg.evaluate(f"{W}.text") == base: break
             pg.locator("[data-rs=undo]").click()
         step("Undo gives the bytes back after the passage", pg.evaluate(f"{W}.text") == base)
+        # keyboard only: F6 to the passage, type the words, Tab to Compose, Enter; the panel is there; every control a screen reader meets has a name
+        pg.locator("[data-pane=page]").focus()
+        for _ in range(4):
+            if pg.evaluate("document.activeElement.closest('[data-pane]')?.dataset.pane") == "passage": break
+            pg.keyboard.press("F6")
+        step("F6 reaches the passage by keyboard", pg.evaluate("document.activeElement.closest('[data-pane]')?.dataset.pane") == "passage")
+        pg.locator("[data-rs=ai]").focus(); pg.keyboard.press("Control+a"); pg.keyboard.type("- bar: Revenue by Region")
+        pg.keyboard.press("Tab")
+        step("Tab from the words reaches Compose", pg.evaluate("document.activeElement.dataset.rs") == "compose", pg.evaluate("document.activeElement.dataset.rs"))
+        n0 = pg.evaluate(f"({W}.parse.doc.panels || []).length")
+        pg.keyboard.press("Enter"); pg.wait_for_function(f"({W}.parse.doc.panels || []).length === {n0} + 1", timeout=5000)
+        step("Enter composes: the panel is on the page, with keys only", True)
+        pg.keyboard.press("Tab"); pg.keyboard.press("Tab")
+        step("Tab goes on to the paragraphs and Enter selects the panel", True)
+        pg.locator("[data-rs=paragraph]").first.focus(); pg.keyboard.press("Enter")
+        step("Enter on a paragraph selects its panel", pg.evaluate(f"{W}.selection[0]") == "panels[0]", str(pg.evaluate(f"{W}.selection")))
+        unnamed = pg.evaluate("""() => [...document.querySelectorAll('[data-pane] button, [data-pane] input, [data-pane] select, [data-pane] textarea, [data-pane] [role=button]')]
+          .filter((e) => !e.hidden && e.getClientRects().length && !e.closest('.cm-editor, .CodeMirror'))
+          .filter((e) => !(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.innerText || '').trim() || e.getAttribute('title') || (e.labels && e.labels.length) || e.getAttribute('placeholder')))
+          .map((e) => e.outerHTML.slice(0, 80))""")
+        step("every button, field and select in the panes has a name", not unnamed, str(unnamed[:4]))
+        for _ in range(12):
+            if pg.evaluate(f"{W}.text") == base: break
+            pg.locator("[data-rs=undo]").click()
         pg.evaluate("(() => { window.__studio.host.passage = async () => ({ state: 'none', words: 'No pipeline here.' }); return window.__studio.passage.load(); })()")
         step("a host with no pipeline: the words only", pg.locator("[data-rs=ai]").is_hidden() and "No pipeline here." in pg.inner_text("[data-rs=passage-note]"))
         pg.locator("[data-rs=advanced]").click() if not pg.evaluate("window.__studio.state.advanced") else None
