@@ -273,7 +273,7 @@ try:
         pg.wait_for_selector('[data-rs=format-section][data-section="Conditional formatting"]', state="attached", timeout=5000)
         pg.evaluate("document.querySelector('[data-rs=format-section][data-section=\"Conditional formatting\"]').open = true")
         pg.wait_for_selector('[data-rules="rules"]', timeout=5000)
-        step("the rules and the short form are the rules editor, not a code field", pg.locator('[data-rules="conditional"]').count() == 1 and pg.locator('[data-rs=format-section][data-section="Conditional formatting"] textarea').count() == 0)
+        step("the rules are the rules editor, not a code field; the short form is not offered for a panel that has none", pg.locator('[data-rules="conditional"]').count() == 0 and pg.locator('[data-rs=format-section][data-section="Conditional formatting"] textarea').count() == 0)
         t_rules = pg.evaluate(f"{W}.text")
         pg.select_option('[data-rules="rules"] [data-add-rule-kind]', "gradient")
         pg.locator('[data-rules="rules"] [data-add-rule]').click()
