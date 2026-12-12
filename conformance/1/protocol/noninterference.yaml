@@ -2,7 +2,7 @@
 suite: protocol/noninterference
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Noninterference (PROTOCOL 9.1): a reader behind a row rule is sent the same answers and messages whether or not rows outside their scope exist or change: counts, totals, keys and the stream's numbering are the reader's own. The first two cases are the same reader with and without hidden rows and expect the same answers. Run against a host with live tables (protocol_check.py --live); POST /_test/as names the reader, POST /_test/stream changes the table (PROTOCOL 15)."
 cases:
   - id: hidden-changes-leave-no-trace-in-the-numbering

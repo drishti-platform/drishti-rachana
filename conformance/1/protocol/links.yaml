@@ -2,7 +2,7 @@
 suite: protocol/links
 since: "1.5"
 profile: core
-verified: false
+verified: true
 description: "The link map (PROTOCOL 4.1): GET {base}/links, its name in the base document and a column's ref (PROTOCOL 2). The ETag, Cache-Control and 304 are headers; the host tests of each reference host hold them (the case body compares status and body). Run by tools/conformance/protocol_check.py."
 cases:
   - id: the-link-map-is-published-and-named-in-the-base-document

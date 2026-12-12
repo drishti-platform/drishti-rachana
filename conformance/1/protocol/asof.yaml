@@ -2,7 +2,7 @@
 suite: protocol/asof
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Reading as of a time or a position (PROTOCOL 6.4): the capability asof, version.at on every answer, historical answers by a position the host handed out, a point the host does not keep (rdp.asof.unavailable), a subscription with asOf (rdp.asof.live). POST /_test/patch moves the table on (PROTOCOL 15). Run by tools/conformance/protocol_check.py; pending for a host that has not built the addition (tools/conformance/protocol_pending.yaml)."
 cases:
   - id: text-asof-without-the-capability-is-unsupported
