@@ -16,6 +16,8 @@ public enum RachanaCode {
     EL_SYNTAX("RCH-2101"),
     /** An expression could not be evaluated over the values given. */
     EL_EVAL("RCH-2102"),
+    /** An expression passed a counted budget (SPEC 4.12): steps, cells, text or levels of calls. Never an error value: nothing catches it. */
+    EL_BUDGET("RCH-2103"),
     /** A regular expression refused: too long, too large once expanded, or a feature the linear-time engine does not offer. */
     REGEX_REFUSED("RCH-4010"),
     /** A regular expression ran over its time budget on one value. */

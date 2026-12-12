@@ -109,6 +109,7 @@ public final class PivotBinder {
                 try {
                     v = Values.placed(exprs.get(k).eval(rc));
                 } catch (RuntimeException e) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                     v = null;                              // a row that cannot answer a field has no value for it
                 }
                 if (v instanceof Link l) {

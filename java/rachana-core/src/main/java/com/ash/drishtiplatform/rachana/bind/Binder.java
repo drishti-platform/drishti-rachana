@@ -96,6 +96,7 @@ public final class Binder {
         try {
             title = p.title() == null ? null : el.template(p.title()).render(c.eval());
         } catch (RuntimeException | StackOverflowError e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             title = p.title();
         }
         PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null, null,
@@ -105,15 +106,20 @@ public final class Binder {
 
     public PanelView bind(Panel p, BindContext c) {
         String title;
+        RuntimeException overBudget = null;
         try {
             title = p.title() == null ? null : el.template(p.title()).render(c.eval());
         } catch (RuntimeException | StackOverflowError e) {
+            overBudget = com.ash.drishtiplatform.rachana.el.ElBudget.is(e) ? (RuntimeException) e : null;   // the budget fails the panel below (SPEC 4.12 B5)
             title = p.title();   // a title that cannot be rendered from this document shows as written
         }
         String explanation = c.layout().explanations().get(p.id());
         String shown = title;
         BindContext given = c;
         try {
+            if (overBudget != null) {
+                throw overBudget;                                          // the panel's error, never a title as written
+            }
             // the stack guard: a starved host thread binds the panel again on one with the stack the depth bound needs
             return com.ash.drishtiplatform.rachana.internal.Deep.call(() -> panel(p, given, shown, explanation), () -> {
                 throw new StackOverflowError();
@@ -208,6 +214,7 @@ public final class Binder {
         try {
             return Values.text(el.template(p.code()).render(c.eval()));
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return p.code();
         }
     }
@@ -217,6 +224,7 @@ public final class Binder {
         try {
             return Values.text(el.template(template).render(c.eval()));
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return template;
         }
     }
@@ -343,6 +351,7 @@ public final class Binder {
             try {
                 ok = Values.truthy(cond.eval(ctx.withRow(all.get(i), i)));
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 ok = false;
             }
             if (ok) {
@@ -377,6 +386,7 @@ public final class Binder {
                 double d = Values.number(eval(s, ctx));
                 return Double.isNaN(d) || d < 1 ? Integer.MAX_VALUE : (int) Math.min(d, Integer.MAX_VALUE);
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 return Integer.MAX_VALUE;
             }
         }
@@ -410,6 +420,7 @@ public final class Binder {
             try {
                 out.put(st.state(), com.ash.drishtiplatform.rachana.el.StateTypes.json(com.ash.drishtiplatform.rachana.el.StateTypes.of(type, el.compile(st.to()).eval(rc))));
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 break;                                                     // effects stop at the first that fails (SUTRA_EXPANSION 3.4)
             }
         }
@@ -482,6 +493,7 @@ public final class Binder {
         try {
             return Values.text(el.template(template).render(rc));
         } catch (RuntimeException ex) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
             return template;
         }
     }
@@ -500,6 +512,7 @@ public final class Binder {
                 try {
                     ok = el.compile(w).eval(rc);
                 } catch (RuntimeException ex) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
                     ok = false;
                 }
                 if (!Values.truthy(ok)) {
@@ -525,6 +538,7 @@ public final class Binder {
                         v.put("state", e.get("state"));
                         v.put("value", com.ash.drishtiplatform.rachana.el.StateTypes.json(com.ash.drishtiplatform.rachana.el.StateTypes.of(type, el.compile(String.valueOf(e.get("to"))).eval(rc))));
                     } catch (RuntimeException ex) {
+                        com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
                         return out;                                         // effects stop at the first that fails (SUTRA_EXPANSION 3.4)
                     }
                 }
@@ -539,6 +553,7 @@ public final class Binder {
                     try {
                         t = el.template(String.valueOf(e.get("text"))).render(rc);
                     } catch (RuntimeException ex) {
+                        com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
                         t = e.get("text");
                     }
                     v.put("text", Values.text(t));
@@ -560,6 +575,7 @@ public final class Binder {
                             try {
                                 r = Values.simplify(el.compile(String.valueOf(x)).eval(rc));
                             } catch (RuntimeException ex) {
+                                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
                                 r = null;
                             }
                             w.put(String.valueOf(k), r instanceof com.ash.drishtiplatform.rachana.api.Node n ? (n.isMissing() ? null : n.unwrap()) : r);
@@ -808,6 +824,7 @@ public final class Binder {
             try {
                 root = Values.text(Values.simplify(eval(p.option("root").get(), c.eval())));
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 root = null;                                  // a breadcrumb that cannot be read starts at the panel's title
             }
         }
@@ -825,6 +842,7 @@ public final class Binder {
         try {
             crumb = Values.text(Values.simplify(eval(crumbExpr == null ? "'#' + (#index + 1)" : crumbExpr, rc)));
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             crumb = "#" + (rc.index() + 1);
         }
         List<PanelData.Row> kids = new ArrayList<>();
@@ -943,6 +961,7 @@ public final class Binder {
             try {
                 return Values.truthy(eval(w, c));
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 return false;
             }
         }).orElse(true);
@@ -1249,6 +1268,7 @@ public final class Binder {
             try {
                 v = Values.simplify(el.compile(String.valueOf(x)).eval(c.eval()));
             } catch (RuntimeException ex) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
                 v = null;
             }
             v = v instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : v;
@@ -1291,6 +1311,7 @@ public final class Binder {
             try {
                 return el.template(t).render(c.eval());
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 return t;
             }
         }).orElse(null);
@@ -1330,6 +1351,7 @@ public final class Binder {
         } catch (SourceDeniedException e) {
             throw e;
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }

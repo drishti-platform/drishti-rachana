@@ -118,6 +118,9 @@ final class ListFunctions {
         List<Object[]> keyed = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             Node e = list.get(i);
+            if (args.size() > 1) {
+                Charged.tick(c);                                              // an element whose key is evaluated: 1 (SPEC 4.12 B1)
+            }
             Object[] row = new Object[keys + 1];
             for (int j = 0; j < keys; j++) {
                 Object k = args.size() > 1 + 2 * j ? Closure.each(args.get(1 + 2 * j), c, e, i) : e;
@@ -249,6 +252,7 @@ final class ListFunctions {
         }
         List<Object> out = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
+            Charged.tick(c);                                                  // an element: 1, before the nodes evaluated for it (SPEC 4.12 B1)
             out.add(Closure.each(args.get(1), c, list.get(i), i));
         }
         return Args.list(out);
@@ -267,6 +271,7 @@ final class ListFunctions {
         Object acc = args.get(1).eval(c);
         Closure f = Closure.of(args.get(2), c);                    // level 1.1: reduce(l, init, lambda acc, x: ...)
         for (int i = 0; i < list.size(); i++) {
+            Charged.tick(c);
             acc = f != null ? f.call(java.util.Arrays.asList(acc, list.get(i)))
                     : args.get(2).eval(c.withRow(list.get(i), i).withLocal(ACC, acc));
         }

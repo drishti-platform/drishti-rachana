@@ -901,6 +901,48 @@ the translation rules say where.
 A host MAY lower the depth and length bounds (settings `rachana.max-expression-depth`, `rachana.max-expression-length`)
 and MUST report the bound in the message.
 
+#### Budgets (RCH-011)
+
+The bounds above are fixed by what is written. A **budget** bounds what an expression does when it runs, counted the same in every runtime.
+
+**Terms.** An *evaluation* is one top-level evaluation of one compiled expression or one template, with everything it calls. Each evaluation has four counts, `steps`, `cells`, `text` and `depth`. Bounds: 1,000,000 / 1,000,000 / 1,000,000 / 64. A count MAY reach its bound; the evaluation fails when a count would pass it (`used > bound`). Counts are defined on the expression **as written, after measure functions are put in (4.10 rule 9) and before any optimisation**: folding, caching, a shortcut or a faster algorithm MUST give the same counts. Parentheses, a record entry's key, a named argument's name and a template's plain text are not nodes.
+
+**Steps: 1 on entering each node, before anything of it is evaluated.**
+
+| Written | Steps |
+|---|---|
+| a literal; `$`; `@`; `^` (`^^` is one node); `#index`; a name (parameter, `let` name, Sutra let); `ctl.x`, `state.x`, `args.x`, `brand.name`, `$src`, `@panel.event` | 1 |
+| a bare field `x` | 2 (it is `$.x` or `@.x`) |
+| `.name`, `['name']`, `[e]`, `[*]`, a slice | 1, plus the nodes of `e` or of the slice's parts |
+| `.name` that projects over a list (after `[*]`, each one of the chain) | 1 + 1 per element |
+| `[?p]` | 1 + for each element: 1 + the nodes of `p` evaluated for it |
+| unary `-`, `!`, `not`; a spread `...e` | 1 + operand (`-4` is the `-` and the `4`: 2) |
+| binary arithmetic, comparison, `in` / `not in`, power, joining | 1 + both operands |
+| `&&`, `\|\|`, `??` (and `and`, `or`) | 1 + left, + right only when it is evaluated |
+| `c ? a : b`, `a if c else b`, `if(c, a, b)` | 1 + `c` + the chosen branch only; `ifs` counts as the nested conditionals it is |
+| `let(n = e, ..., body)` | 1 + each value + body |
+| a list literal, a record literal | 1 + its items (a record: its values) |
+| an eager built-in call | 1 + its arguments' nodes; then, after the arguments are evaluated and before the function runs, 1 per top-level element of each argument that is a list (masked, text, record: none) |
+| a lazy form: `switch`, `iferror`, `is_error`, `choose` | 1 + the nodes of the arguments it evaluates |
+| an iterating form: `map`, `sort`, `reduce`, `group`, and any form or lambda-taking function that evaluates an argument once per element | 1 + the list argument's nodes + for each element: 1 (charged before the element's expressions) + the nodes of each expression evaluated for it. No eager per-argument charge on top |
+| a call of a declared function (`functions:`, a library's) | 1 + arguments' nodes + the body's nodes |
+| a lambda written | 1; each call of it: 1 + arguments + its body's nodes |
+| a template | the nodes of each `${...}` part, left to right |
+
+A function's own work inside (a sort's comparisons, a root finder's iterations, a regular expression) is not counted: it is bounded by the element charge, the existing bounds (`sequence`, `range`, `group`, SafeRegex) and the cells and text counts.
+
+**Cells: charged when a node returns, by the top-level size of what it returns** (elements of a list, fields of a record; a nested list was charged by the node that made it; a masked value: none). Charged nodes: a list literal, a record literal, `[?p]`, a projecting `.name`, a slice, a binary operator, **every built-in call, eager or form, whether or not the value is new** (`iferror(list, y)` returning `list` is charged). Never charged: a reading node (literal, name, `$`, `@`, `.name` of a record, `[e]`, `[*]`), `?:`, `&&`, `||`, `??`, `let`, unary operators, a declared-function call and a lambda call (their bodies' nodes were charged).
+
+**Text: the same nodes as cells, when the value returned is text: its length in code points** (4.13); a template is charged for its whole result. A text literal and a text read from the context: none. A number, date or boolean: none, even when later printed.
+
+**Depth.** The number of bodies entered by a call and not yet left: a declared function's, a library function's, and a lambda's. Arguments are evaluated at the caller's depth. `used.depth` is the highest reached. Measure functions are text, not calls: no depth.
+
+**Lazy forms, `iferror`, the error.** Steps, cells and text used inside an argument that then raises stay used (no refund). Over a bound: `RCH-2103` at the node reached, with the bound in the words (the host's when lowered): "expression used more than N steps" / "expression made more than N cells" / "expression made more than N characters of text" / "expression went more than N levels of calls deep". **`RCH-2103` is not an error value**: `iferror`, `is_error`, `coalesce`, `??`, a form, a template and a Sutra's `empty` or default never catch it or turn it into empty; at bind it fails the panel with `RCH-2103` (the same state every implementation), never one empty cell. Order where two problems could arise: the step of a node is charged before its children; an element's step before its expression; an eager call's element charge before the function runs (so the budget beats the function's own `RCH-2102`); result charges when the node returns.
+
+**One budget, and the Sutra let.** One mutable budget per evaluation, shared by reference by every context derived in it. A Sutra `let:` value is its own evaluation with its own budget (it runs once per bind, whoever reads it first); reading the name is 1 step, nothing else. That keeps counts independent of bind order.
+
+**The host's fuel.** A host MAY only LOWER the bounds (settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text`, `rachana.max-call-depth`); a value above the default or below 1 is refused when the options are built. The evaluate API takes an optional budget; none given, a fresh one with the bounds of the options. A host may give ONE budget to many evaluations: counts add up across them and the evaluation that passes a bound fails with `RCH-2103`. A caller's budget never raises a bound above the options'. After an evaluation, pass or fail, the budget answers `used = {steps, cells, text, depth}`.
+
 ### 4.13 Characters
 
 Expressions and texts are sequences of Unicode characters, and a character is a **code point** (decision XD4, EL_EXPANSION

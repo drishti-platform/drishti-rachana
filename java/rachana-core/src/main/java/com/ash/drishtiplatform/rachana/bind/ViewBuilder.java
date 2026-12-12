@@ -385,6 +385,7 @@ public final class ViewBuilder {
             try {
                 v = el.compile(i.bind()).eval(eval);
             } catch (RuntimeException | StackOverflowError e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 v = null;
             }
             strip.add(binder.cell(i.label(), v, i.fmt(), i.tone(), i.emphasis(), binder.pathOf(i.bind())));
@@ -406,6 +407,7 @@ public final class ViewBuilder {
                 try {
                     words = Values.text(el.template(words).render(eval));
                 } catch (RuntimeException e) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                     // the words as written
                 }
                 one.put("label", words);
@@ -687,6 +689,7 @@ public final class ViewBuilder {
         try {
             return f.get();
         } catch (RuntimeException | StackOverflowError e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }
