@@ -42,7 +42,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
-  const project = { libraries, problems: libProblems, tables: offer.tables, sutras: listed.documents.map((d) => d.path) };
+  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -60,7 +60,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
-      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } }] });
+      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
+      { id: "propose", label: "Propose", title: "Save, then ask a second person to review it (four eyes)", attrs: { "data-rs": "propose" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
 
@@ -189,7 +190,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "undo") undo(); else if (id === "redo") redo(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -357,6 +358,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
     diff.setTexts(writer.saved, writer.text);
+    shell.setLabel("propose", st.review === false ? "Publish" : "Propose");
+    shell.setActions({ propose: !st.path ? "Open a Sutra first" : !supports(host, "propose") ? "This host does not propose for review" : st.proposed ? "Already proposed: it waits for its reviewer" : true });
     shell.setActions({ undo: writer.canUndo() ? true : "Nothing to undo", redo: writer.canRedo() ? true : "Nothing to redo" });
     shell.setTitle(st.path || "");
     board.panes.page.heading.textContent = st.path ? `Page: ${st.path}` : "Page";
@@ -390,7 +393,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   async function openSutra(path) {
     if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; st.review = o.reviewRequired; st.proposed = false;
     writer.load(o.text);
     await refreshOffer();
     showMigrated();
@@ -421,6 +424,23 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
   }
+  /** Four eyes: the unsaved changes are saved first (asked), then the host takes the proposal with the person's note for the reviewer (Elements' own dialog). */
+  async function propose() {
+    if (!st.path || !supports(host, "propose")) return;
+    const verb = st.review === false ? "Publish" : "Propose";
+    if (st.migrated) { core.toast({ text: "This is an older report shown as a Sutra: save it first (that writes a new item), then propose it." }); return; }
+    if (dirty()) {
+      if (!supports(host, "save") || !(await shell.confirm(`${verb} ${st.path}?`, `There are unsaved changes. Save them first, then ${verb.toLowerCase()}?`, { yes: "Save and continue", no: "Not now" }))) return;
+      await save();
+      if (dirty()) return;                                                      // the save was refused (said in words): nothing is proposed
+    }
+    shell.propose(st.path, async (note) => {
+      const r = await host.propose(st.path, writer.text, note);
+      st.proposed = !!(r && r.proposed !== false); refreshState();
+      core.toast({ text: st.review === false ? `Published ${st.path}` : `Proposed ${st.path} for review` });
+      return r;
+    });
+  }
   on("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.target.closest(".CodeMirror")) return;                 // inside the text the editor's own keys run the same functions
     const k = e.key.toLowerCase();
@@ -431,7 +451,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
-    project.tables = o.tables;
+    project.tables = o.tables; project.modelHref = o.modelHref;
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
@@ -519,7 +539,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   canvasReady = true;
   drawBar();
   // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
-  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref }), confirm: (t, x, o) => shell.confirm(t, x, o) });
   factsHost.after(props.el);
   props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */

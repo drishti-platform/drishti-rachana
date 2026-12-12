@@ -891,12 +891,13 @@ function propertyCommands(deps) {
   }
 
   // ---- report-only measures
-  /** A measure the document adds to the model: `name: expression`, or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
-  function setMeasure(text, { name, expr, format, description }) {
+  /** A measure the document adds to the model: `name: expression` (`modelMeasures`: the names the model has; the same name is refused, DRS-9154), or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
+  function setMeasure(text, { name, expr, format, description, modelMeasures }) {
     const r = needDoc(text);
     if (r.error) return r;
     if (!MEASURE_NAME.test(String(name || ""))) return { error: "a measure's name is a letter, then letters, digits, spaces, _ . or -" };
     if (!String(expr || "").trim()) return { error: "a measure needs its expression" };
+    if ((modelMeasures || []).some((m) => String(m) === String(name))) return { error: `DRS-9154: '${name}' is a measure of the model: a report's own measure takes another name` };
     const value = format || description ? { expr: String(expr).trim(), ...(format ? { format } : {}), ...(description ? { description } : {}) } : String(expr).trim();
     if (!isMap(r.doc.measures)) return finish(set(text, "", "measures", { [name]: value }), []);
     return finish(put(text, r.doc, "measures", [name], value), []);
@@ -1183,12 +1184,15 @@ function buildProperties(c) {
   }
 
   // ---- report-only measures, with Try it (the server's own check and its answer)
+  /** The measures the model itself has (the offer's columns of role measure): a report's own measure may not take one of these names (DRS-9154, the server's rule, said before it is written). */
+  const modelMeasures = () => (c.offer().tables || []).flatMap((t) => (t.columns || []).filter((col) => col.role === "measure").map((col) => col.name));
   function drawMeasures() {
     const s = heading(slot.measures, "Measures of this report");
     if (!doc() || !analytic()) { note(s, "Measures belong to a Sutra of the analytic profile."); return; }
     const say = problemNote(s), list = at("").measures, have = isMap(list) ? Object.entries(list) : [];
     for (const [name, def] of have) {
       s.append(h("div", { cls: "rs-measure", data: { rs: "measure", name } }, [h("strong", { text: name }), h("code", { text: isMap(def) ? def.expr : String(def) }),
+        ...(c.offer().modelHref ? [h("a", { cls: "di-btn di-link", text: "Move to the model", attrs: { href: c.offer().modelHref, title: `Open the model to add ${name} there (every report then has it); remove it here after`, "aria-label": `Move the measure ${name} to the model` }, data: { rs: "move-measure", name } })] : []),
         h("button", { cls: "di-btn", text: "Remove", attrs: { type: "button", "aria-label": `Remove the measure ${name}` }, on: { click: () => go(null, say, `Remove measure ${name}`, "removeMeasure", { name }) } })]));
     }
     if (!have.length) note(s, "No measure of its own: this report uses the model's.");
@@ -1200,7 +1204,7 @@ function buildProperties(c) {
     const btn = (text, fn, rs) => h("button", { cls: "di-btn", text, attrs: { type: "button" }, data: { rs }, on: { click: fn } });
     s.append(h("div", { cls: "rs-actions" }, [
       btn("Try it", () => tryIt(draft, out).catch((e) => { out.textContent = String(e.message || e); }), "try-measure"),
-      btn("Add the measure", () => { const r = go(null, say, `Add measure ${draft.name}`, "setMeasure", { name: draft.name, expr: draft.expr, format: draft.format || undefined, description: draft.description || undefined }); if (!r.error) out.textContent = ""; }, "add-measure")]));
+      btn("Add the measure", () => { const r = go(null, say, `Add measure ${draft.name}`, "setMeasure", { name: draft.name, modelMeasures: modelMeasures(), expr: draft.expr, format: draft.format || undefined, description: draft.description || undefined }); if (!r.error) out.textContent = ""; }, "add-measure")]));
   }
   /** Try it: the measure is put on a COPY of the text with a probe panel that shows it, and the host's own `check` (the compiler) and `preview` (the answer as the person) say what happens. Nothing is written. */
   async function tryIt(m, out) {
@@ -1219,7 +1223,7 @@ function buildProperties(c) {
   }
   /** The text with the measure and a probe panel `try-it` (a metric of it) added, through the same producers as every edit. */
   function probeText(m) {
-    let r = c.cmds.setMeasure(c.writer.text, { name: m.name, expr: m.expr, format: m.format || undefined, description: m.description || undefined });
+    let r = c.cmds.setMeasure(c.writer.text, { name: m.name, modelMeasures: modelMeasures(), expr: m.expr, format: m.format || undefined, description: m.description || undefined });
     if (r.error) return r;
     const d = (() => { try { return c.yaml.load(r.text.replace(/^﻿/, "")); } catch (e) { return null; } })();
     const page = d && Array.isArray(d.pages) && d.pages.length ? "pages[0]" : "";
@@ -1493,9 +1497,9 @@ function buildPassage(c) {
 // a missing optional method is a stated absence in the page, never a silent one. `ctx` is `{path}` (the document the call is for):
 // a server host answers per model, as the person. Unknown keys in any answer are ignored, never an error.
 //   libraries()                  -> {libraries: [{name, version, source, files}], problems: [text]}   the fragment libraries on offer
-//   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
+//   offer(ctx)                   -> {modelHref?, tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
-//   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
+//   open(path)                   -> {path, text, readOnly?, version?, migrated?, reviewRequired?}                       version: an opaque token; migrated: the host converted an old report on open; reviewRequired: false = the workspace publishes without a second person (the button says Publish)
 //   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
 //   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
@@ -1686,7 +1690,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
-  const project = { libraries, problems: libProblems, tables: offer.tables, sutras: listed.documents.map((d) => d.path) };
+  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -1704,7 +1708,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
-      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } }] });
+      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
+      { id: "propose", label: "Propose", title: "Save, then ask a second person to review it (four eyes)", attrs: { "data-rs": "propose" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
 
@@ -1833,7 +1838,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "undo") undo(); else if (id === "redo") redo(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -2001,6 +2006,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
     diff.setTexts(writer.saved, writer.text);
+    shell.setLabel("propose", st.review === false ? "Publish" : "Propose");
+    shell.setActions({ propose: !st.path ? "Open a Sutra first" : !supports(host, "propose") ? "This host does not propose for review" : st.proposed ? "Already proposed: it waits for its reviewer" : true });
     shell.setActions({ undo: writer.canUndo() ? true : "Nothing to undo", redo: writer.canRedo() ? true : "Nothing to redo" });
     shell.setTitle(st.path || "");
     board.panes.page.heading.textContent = st.path ? `Page: ${st.path}` : "Page";
@@ -2034,7 +2041,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   async function openSutra(path) {
     if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; st.review = o.reviewRequired; st.proposed = false;
     writer.load(o.text);
     await refreshOffer();
     showMigrated();
@@ -2065,6 +2072,23 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
   }
+  /** Four eyes: the unsaved changes are saved first (asked), then the host takes the proposal with the person's note for the reviewer (Elements' own dialog). */
+  async function propose() {
+    if (!st.path || !supports(host, "propose")) return;
+    const verb = st.review === false ? "Publish" : "Propose";
+    if (st.migrated) { core.toast({ text: "This is an older report shown as a Sutra: save it first (that writes a new item), then propose it." }); return; }
+    if (dirty()) {
+      if (!supports(host, "save") || !(await shell.confirm(`${verb} ${st.path}?`, `There are unsaved changes. Save them first, then ${verb.toLowerCase()}?`, { yes: "Save and continue", no: "Not now" }))) return;
+      await save();
+      if (dirty()) return;                                                      // the save was refused (said in words): nothing is proposed
+    }
+    shell.propose(st.path, async (note) => {
+      const r = await host.propose(st.path, writer.text, note);
+      st.proposed = !!(r && r.proposed !== false); refreshState();
+      core.toast({ text: st.review === false ? `Published ${st.path}` : `Proposed ${st.path} for review` });
+      return r;
+    });
+  }
   on("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.target.closest(".CodeMirror")) return;                 // inside the text the editor's own keys run the same functions
     const k = e.key.toLowerCase();
@@ -2075,7 +2099,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
-    project.tables = o.tables;
+    project.tables = o.tables; project.modelHref = o.modelHref;
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
@@ -2163,7 +2187,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   canvasReady = true;
   drawBar();
   // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
-  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref }), confirm: (t, x, o) => shell.confirm(t, x, o) });
   factsHost.after(props.el);
   props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */

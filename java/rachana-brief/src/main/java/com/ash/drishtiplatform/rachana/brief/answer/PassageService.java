@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -125,6 +126,27 @@ public final class PassageService {
             case "control" -> "control:" + q.intent();
             default -> q.slot();
         };
+    }
+
+    /**
+     * Describe over a whole Sutra text: every panel written as the strict line that composes back to it (or the stated absence). A text that does not read gives one
+     * stated absence (RMK-813) without a panel.
+     */
+    public static List<com.ash.drishtiplatform.rachana.brief.compose.Describe.Line> describe(String text, Offer offer) {
+        Map<String, Object> doc;
+        try {
+            Object plain = new com.ash.drishtiplatform.rachana.parse.PositionalYamlReader().read(text).plain();
+            if (!(plain instanceof Map<?, ?>)) {
+                throw new IllegalArgumentException("not a mapping");
+            }
+            @SuppressWarnings("unchecked")
+            Map<String, Object> m = (Map<String, Object>) plain;
+            doc = m;
+        } catch (RuntimeException e) {
+            return List.of(new com.ash.drishtiplatform.rachana.brief.compose.Describe.Line(null, null, null, null, RmkCodes.CANNOT_PATCH,
+                    "the text does not read as a Sutra, so no panel can be described", List.of()));
+        }
+        return com.ash.drishtiplatform.rachana.brief.compose.Describe.document(doc, offer.digest() == null ? offer.sealed() : offer);
     }
 
     private static String slugName(Brief brief) {

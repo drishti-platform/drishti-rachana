@@ -191,6 +191,13 @@ test("report-only measures: name: expression, a mapping when it has a format or 
   assert.deepEqual(plainOf(none.text).measures, { Net: "Revenue - Cost" });
 });
 
+test("a report measure may not take the name of a measure of the model: DRS-9154, in words, nothing written", () => {
+  const { w, r } = run("setMeasure", { name: "Total revenue", expr: "sum(Revenue)", modelMeasures: ["Total revenue", "Cost"] });
+  assert.match(r.error, /^DRS-9154: 'Total revenue' is a measure of the model: a report's own measure takes another name$/);
+  assert.equal(w.text, DOC, "a refused change writes nothing");
+  assert.ok(!run("setMeasure", { name: "Total revenue 2", expr: "sum(Revenue)", modelMeasures: ["Total revenue"] }).r.error, "another name is fine");
+});
+
 test("no key is invented: every key the producers write is a key of level 1.7 (rachana-keys.json, SPEC 2.14.2)", () => {
   const panelKeys = keysOf("panel", "analytic.panel"), docKeys = keysOf("sutra", "analytic");
   for (const k of ["wells", "sort", "limit", "format", "filters", "interact"]) assert.ok(panelKeys.has(k), `panel key ${k}`);

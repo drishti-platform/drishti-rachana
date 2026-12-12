@@ -271,12 +271,15 @@ export function buildProperties(c) {
   }
 
   // ---- report-only measures, with Try it (the server's own check and its answer)
+  /** The measures the model itself has (the offer's columns of role measure): a report's own measure may not take one of these names (DRS-9154, the server's rule, said before it is written). */
+  const modelMeasures = () => (c.offer().tables || []).flatMap((t) => (t.columns || []).filter((col) => col.role === "measure").map((col) => col.name));
   function drawMeasures() {
     const s = heading(slot.measures, "Measures of this report");
     if (!doc() || !analytic()) { note(s, "Measures belong to a Sutra of the analytic profile."); return; }
     const say = problemNote(s), list = at("").measures, have = isMap(list) ? Object.entries(list) : [];
     for (const [name, def] of have) {
       s.append(h("div", { cls: "rs-measure", data: { rs: "measure", name } }, [h("strong", { text: name }), h("code", { text: isMap(def) ? def.expr : String(def) }),
+        ...(c.offer().modelHref ? [h("a", { cls: "di-btn di-link", text: "Move to the model", attrs: { href: c.offer().modelHref, title: `Open the model to add ${name} there (every report then has it); remove it here after`, "aria-label": `Move the measure ${name} to the model` }, data: { rs: "move-measure", name } })] : []),
         h("button", { cls: "di-btn", text: "Remove", attrs: { type: "button", "aria-label": `Remove the measure ${name}` }, on: { click: () => go(null, say, `Remove measure ${name}`, "removeMeasure", { name }) } })]));
     }
     if (!have.length) note(s, "No measure of its own: this report uses the model's.");
@@ -288,7 +291,7 @@ export function buildProperties(c) {
     const btn = (text, fn, rs) => h("button", { cls: "di-btn", text, attrs: { type: "button" }, data: { rs }, on: { click: fn } });
     s.append(h("div", { cls: "rs-actions" }, [
       btn("Try it", () => tryIt(draft, out).catch((e) => { out.textContent = String(e.message || e); }), "try-measure"),
-      btn("Add the measure", () => { const r = go(null, say, `Add measure ${draft.name}`, "setMeasure", { name: draft.name, expr: draft.expr, format: draft.format || undefined, description: draft.description || undefined }); if (!r.error) out.textContent = ""; }, "add-measure")]));
+      btn("Add the measure", () => { const r = go(null, say, `Add measure ${draft.name}`, "setMeasure", { name: draft.name, modelMeasures: modelMeasures(), expr: draft.expr, format: draft.format || undefined, description: draft.description || undefined }); if (!r.error) out.textContent = ""; }, "add-measure")]));
   }
   /** Try it: the measure is put on a COPY of the text with a probe panel that shows it, and the host's own `check` (the compiler) and `preview` (the answer as the person) say what happens. Nothing is written. */
   async function tryIt(m, out) {
@@ -307,7 +310,7 @@ export function buildProperties(c) {
   }
   /** The text with the measure and a probe panel `try-it` (a metric of it) added, through the same producers as every edit. */
   function probeText(m) {
-    let r = c.cmds.setMeasure(c.writer.text, { name: m.name, expr: m.expr, format: m.format || undefined, description: m.description || undefined });
+    let r = c.cmds.setMeasure(c.writer.text, { name: m.name, modelMeasures: modelMeasures(), expr: m.expr, format: m.format || undefined, description: m.description || undefined });
     if (r.error) return r;
     const d = (() => { try { return c.yaml.load(r.text.replace(/^﻿/, "")); } catch (e) { return null; } })();
     const page = d && Array.isArray(d.pages) && d.pages.length ? "pages[0]" : "";
