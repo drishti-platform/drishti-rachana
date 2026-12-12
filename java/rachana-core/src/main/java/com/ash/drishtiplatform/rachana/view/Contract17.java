@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, toneBy, selected), and the report words (SPEC 2.15.9: a cell's bar, level and icon, a metric's spark, a gauge's min and tone). The stamp is 1.7 only when a
+ * What ViewModel contract 1.7 adds to panels (SPEC 2.15.4, language level 1.7): {@code interact}, {@code asOf} and {@code entry}, a control's {@code page} (SPEC 2.14.5), a chart's four types and keys (SPEC 2.15.8: combo, funnel, box, calendar, secondary, split, highlight, toneBy, selected, last) and a live or grid panel's pivot fields, chart and heat, and the report words (SPEC 2.15.9: a cell's bar, level and icon, a metric's spark, a gauge's min and tone). The stamp is 1.7 only when a
  * document uses it; a painter of contract 1.6 gets the view with them cut, never refused (the panels are then drawn unlinked). Looks inside tabs, groups and overlays. Stateless.
  */
 public final class Contract17 {
@@ -36,7 +36,7 @@ public final class Contract17 {
 
     /** Whether a panel's data uses a word of 1.7: a chart's types and keys (SPEC 2.15.8), or the report words (SPEC 2.15.9: a table cell's bar, level, icon; a metric's spark; a gauge's min and tone). */
     private static boolean usesData(PanelData d) {
-        return d instanceof PanelData.DataChart c && c.uses17() || d instanceof PanelData.Metric m && m.spark() != null && !m.spark().isEmpty()
+        return d instanceof PanelData.DataChart c && c.uses17() || d instanceof PanelData.Grid gr && gr.pivot() != null && gr.pivot().uses17() || d instanceof PanelData.Metric m && m.spark() != null && !m.spark().isEmpty()
                 || d instanceof PanelData.Gauge g && g.uses17() || d instanceof PanelData.Table t && t.rows() != null
                 && t.rows().stream().anyMatch(r -> r != null && r.cells() != null && r.cells().stream().anyMatch(x -> x != null && x.uses17()));
     }
@@ -92,6 +92,9 @@ public final class Contract17 {
         p = p.withInteract(null).withAsOf(null).withEntry(null);
         if (d instanceof PanelData.DataChart c) {
             return p.withData(c.forPainter16());
+        }
+        if (d instanceof PanelData.Grid gr && gr.pivot() != null && gr.pivot().uses17()) {                // SPEC 2.15.8: a live or grid pivot's fields, chart and heat
+            return p.withData(new PanelData.Grid(gr.dataset(), gr.columns(), gr.group(), gr.sort(), gr.pivot().forPainter16(), gr.search(), gr.emptyLabel(), gr.rowModel()));
         }
         if (d instanceof PanelData.Metric m) {
             return p.withData(m.forPainter16());

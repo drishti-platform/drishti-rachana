@@ -775,9 +775,28 @@ public sealed interface PanelData {
      * @param rows the fields down the side, outermost first
      * @param columns the fields across the top, outermost first
      * @param values the figures
+     * @param fields the fields the reader may regroup by (contract 1.7; a live or grid panel's {@code pivot}), or none: every field of the dataset
+     * @param chart {@code bar}, {@code line} or {@code heatmap}: the chart the pivot opens with (contract 1.7), or none
+     * @param heat whether the figures are shaded by their size (contract 1.7)
      */
     @Include(Include.Rule.NON_DEFAULT)
-    record GridPivot(List<String> rows, List<String> columns, List<Measure> values) {}
+    record GridPivot(List<String> rows, List<String> columns, List<Measure> values, List<String> fields, String chart, boolean heat) {
+
+        /** A pivot as written before contract 1.7 (no field list, chart or heat). */
+        public GridPivot(List<String> rows, List<String> columns, List<Measure> values) {
+            this(rows, columns, values, null, null, false);
+        }
+
+        /** Whether it uses a word of contract 1.7. */
+        public boolean uses17() {
+            return fields != null && !fields.isEmpty() || chart != null || heat;
+        }
+
+        /** The pivot as a painter of contract 1.6 reads it. */
+        public GridPivot forPainter16() {
+            return uses17() ? new GridPivot(rows, columns, values) : this;
+        }
+    }
 
     /**
      * A figure made of a field's values: a pivot's value, a tree's measure, a chart's series.
@@ -829,20 +848,28 @@ public sealed interface PanelData {
      * @param highlight the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (contract 1.7), or none
      * @param toneBy the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
      * @param selected the field that is true on each selected mark: the others fade (contract 1.7), or none
+     * @param last the time windows a reader may choose for a chart that follows a live table (contract 1.7; its dataset then carries {@code live}), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
-            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected) implements PanelData {
+            String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
+            LastWindow last) implements PanelData {
         /** The chart as written before contract 1.7 (none of its words). */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit) {
-            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null);
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null, null);
+        }
+
+        /** The chart of contract 1.7 before the live window (no {@code last}). */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected, null);
         }
 
         /** Whether it uses a word of contract 1.7: one of its four types or four keys. */
         public boolean uses17() {
             return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
-                    || highlight != null || toneBy != null || selected != null;
+                    || highlight != null || toneBy != null || selected != null || last != null;
         }
 
         /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */
@@ -855,6 +882,14 @@ public sealed interface PanelData {
             return new DataChart(dataset, newType ? "bar" : type, x, figures, by, stack, horizontal || "funnel".equals(type), xLabel, yLabel, bins, limit);
         }
     }
+
+    /**
+     * The windows of time of a chart that follows a live table (contract 1.7, SPEC 2.15.8).
+     *
+     * @param choicesMs the windows a reader may choose, in milliseconds, ascending
+     * @param defaultMs the one shown first, one of {@code choicesMs}
+     */
+    record LastWindow(List<Long> choicesMs, long defaultMs) {}
 
     /**
      * Language 1.2: a standalone form ({@code form} panel): the panel's {@code form} (PanelView.form) drawn as fields with Submit and

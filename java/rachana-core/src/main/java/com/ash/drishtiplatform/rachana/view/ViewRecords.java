@@ -225,6 +225,13 @@ final class ViewRecords {
                 ViewJson.put(m, "highlight", r.highlight(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "toneBy", r.toneBy(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "selected", r.selected(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "last", r.last(), Rule.NON_DEFAULT);
+                yield m;
+            }
+            case PanelData.LastWindow r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "choicesMs", r.choicesMs(), Rule.ALWAYS);
+                ViewJson.put(m, "defaultMs", r.defaultMs(), Rule.ALWAYS);
                 yield m;
             }
             case PanelData.Edge r -> {
@@ -351,6 +358,9 @@ final class ViewRecords {
                 ViewJson.put(m, "rows", r.rows(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "columns", r.columns(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "values", r.values(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "fields", r.fields(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "chart", r.chart(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "heat", r.heat(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Group r -> {

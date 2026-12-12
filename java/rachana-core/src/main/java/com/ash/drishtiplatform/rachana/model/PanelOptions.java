@@ -109,6 +109,7 @@ public final class PanelOptions {
             case "highlight" -> "The field that holds, per row, the part of the first y that belongs to the linked selection: it is drawn over the whole, the whole fades (language 1.7)";
             case "toneBy" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
             case "selected" -> "The field that is true on each selected mark: the others fade (language 1.7)";
+            case "last" -> ChartLast.TEXT;
             default -> null;
         };
     }
@@ -348,7 +349,7 @@ public final class PanelOptions {
 
     /** Whether {@code option} of {@code kind} panels is written as a list or a mapping (every other option is one value). */
     public static boolean takesContainer(PanelKind kind, String option) {
-        return "columns".equals(option) || Panel.PIVOT.equals(option) || "body".equals(option) || "panels".equals(option) || "by".equals(option) && kind == PanelKind.PIVOT
+        return "columns".equals(option) || Panel.PIVOT.equals(option) || kind == PanelKind.CHART && ChartLast.KEY.equals(option) || "body".equals(option) || "panels".equals(option) || "by".equals(option) && kind == PanelKind.PIVOT
                 || "markers".equals(option) && kind == PanelKind.HISTOGRAM
                 || kind == PanelKind.MAP && ("link".equals(option) || "shade".equals(option)) || LISTS.getOrDefault(kind, Map.of()).containsKey(option);
     }
