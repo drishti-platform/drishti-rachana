@@ -156,8 +156,15 @@ function blockEnd(lines, i) {
 /** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`), the table declared when it is only a project
  * data file, and the library added to the Sutra's `libraries:` (a written list, or a new line after `version:`). {text} or {error}. */
 export function insertUse(text, frag, values, tables, yaml) {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  if (lines[lines.length - 1] === "") lines.pop();
+  // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
+  const bom = text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
+  const raw = text.slice(bom.length).split("\n"), noFinal = raw[raw.length - 1] !== "" && raw.length > 0 && text.length > bom.length;
+  if (raw[raw.length - 1] === "") raw.pop();
+  const lines = [], eols = [];
+  raw.forEach((l, i) => { const cr = l.endsWith("\r"); lines.push(cr ? l.slice(0, -1) : l); eols.push(i === raw.length - 1 && noFinal ? "" : cr ? "\r\n" : "\n"); });
+  const eol = eols.find((e) => e) || "\n";
+  const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
+  const done = () => bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join("");
   const pi = lines.findIndex((l) => /^panels:/.test(l));
   if (pi >= 0 && !/^panels:\s*(#.*)?$/.test(lines[pi])) return { error: "panels: is written inline; Studio adds to a block list (panels: then - items)" };
   let indent = "  ";
@@ -165,34 +172,40 @@ export function insertUse(text, frag, values, tables, yaml) {
   const item = useText(frag, values, yaml, indent).replace(/\n$/, "").split("\n");
   const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
   const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
-  if (pi >= 0) lines.splice(blockEnd(lines, pi), 0, ...item); else lines.push("panels:", ...item);
+  if (pi >= 0) put(blockEnd(lines, pi), ...item); else put(lines.length, "panels:", ...item);
   if (declare.length) {
     const di = lines.findIndex((l) => /^data:/.test(l)), entries = declare.map((n) => `{ table: ${n} }`);
     if (di >= 0 && !/^data:\s*(#.*)?$/.test(lines[di])) return { error: "data: is written inline; Studio adds to a block of entries" };
     if (di >= 0) {
       const first = lines.slice(di + 1).find((l) => /^\s+\S/.test(l)), ind = first ? first.match(/^(\s*)/)[1] : "  ";
-      lines.splice(blockEnd(lines, di), 0, ...declare.map((n, k) => `${ind}${n}: ${entries[k]}`));
+      put(blockEnd(lines, di), ...declare.map((n, k) => `${ind}${n}: ${entries[k]}`));
     } else {
       const at = lines.findIndex((l) => /^panels:/.test(l));
-      lines.splice(at, 0, "data:", ...declare.map((n, k) => `  ${n}: ${entries[k]}`));
+      put(at, "data:", ...declare.map((n, k) => `  ${n}: ${entries[k]}`));
     }
   }
   const li = lines.findIndex((l) => /^libraries:/.test(l)), entry = `${frag.library}@${frag.major}`;
   if (li < 0) {
     const vi = lines.findIndex((l) => /^version:/.test(l)), si = lines.findIndex((l) => /^sutra:/.test(l));
-    lines.splice(Math.max(vi, si) + 1, 0, `libraries: [${entry}]`);
+    put(Math.max(vi, si) + 1, `libraries: [${entry}]`);
   } else if (/^libraries:\s*\[/.test(lines[li])) {
     const m = lines[li].match(/^libraries:\s*\[(.*)\](.*)$/), have = m[1].split(",").map((x) => x.trim()).filter(Boolean);
     if (!have.some((x) => x.split("@")[0] === frag.library)) lines[li] = `libraries: [${[...have, entry].join(", ")}]${m[2]}`;
   } else if (/^libraries:\s*(#.*)?$/.test(lines[li])) {
     const e = blockEnd(lines, li), first = lines.slice(li + 1, e).find((l) => /^\s*- /.test(l)), ind = first ? first.match(/^(\s*)- /)[1] : "  ";
-    if (!lines.slice(li + 1, e).some((l) => l.replace(/^\s*- /, "").trim().split("@")[0] === frag.library)) lines.splice(e, 0, `${ind}- ${entry}`);
+    if (!lines.slice(li + 1, e).some((l) => l.replace(/^\s*- /, "").trim().split("@")[0] === frag.library)) put(e, `${ind}- ${entry}`);
   }
-  return { text: lines.join("\n") + "\n" };
+  return { text: done() };
 }
 
 /** The bundle's problems as the code editor's: {line, from?, severity, message}. */
 export function editorProblems(result) {
   return (result.problems || []).map((p) => ({ line: Math.max(1, (p.range && p.range.start && p.range.start.line) || 1),
     ...(p.range && p.range.start && p.range.start.column ? { from: Math.max(0, p.range.start.column - 1) } : {}), severity: p.severity === "error" ? "error" : "warning", message: `${p.code}: ${String(p.message).split("\n")[0]}` }));
+}
+
+/** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
+export function fieldNodes(offer) {
+  return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
+    children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
 }

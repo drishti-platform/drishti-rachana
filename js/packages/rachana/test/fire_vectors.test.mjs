@@ -14,11 +14,11 @@ import { ROOT, PACK, data } from './elements_pack.mjs';
 
 void data;                                                        // loading the pack registers Drishti.elements on the global object
 const V = globalThis.Drishti.elements.views;
-const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/3.5.1/fixtures/fire_cases.json'), 'utf8'));
+const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, 'js/vendor/drishti-elements/3.9.0-dev.ba9a5f4/fixtures/fire_cases.json'), 'utf8'));
 const CASES = FIXTURE.cases;
 
 test('the pack ships the fire vectors, and they are the cases of conformance/1/fire', () => {
-  assert.ok(PACK.endsWith('/3.5.1/drishti-elements.js'));
+  assert.ok(PACK.endsWith('/3.9.0-dev.ba9a5f4/drishti-elements.js'));
   assert.ok(CASES.length > 0);
   const dir = resolve(ROOT, 'conformance/1/fire');
   const ids = new Set();
@@ -36,7 +36,7 @@ test('the pack ships the fire vectors, and they are the cases of conformance/1/f
 
 for (const c of CASES) {
   test('fire case ' + c.id + ' on the store', () => {
-    const store = new V.StateStore(), live = (vm) => new Map(vm.panels.map((p) => [p.id, p]));
+    const store = new V.StateStore(), live = (vm) => new Map([...vm.panels, ...(vm.overlays || []).flatMap((o) => o.panels || [])].map((p) => [p.id, p]));
     store.load(c.viewModel.state);
     let panels = live(c.viewModel), controls = c.viewModel.controls || [];
     c.steps.forEach((st, i) => {

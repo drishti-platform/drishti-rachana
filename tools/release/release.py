@@ -60,10 +60,12 @@ def main(argv):
     mvnw = str(JAVA / "mvnw")
     previous = re.search(r"<artifactId>rachana-parent</artifactId>\s*<version>([^<]+)</version>", (JAVA / "pom.xml").read_text()).group(1)
     elements = re.search(r"<drishti.elements.version>([^<]+)</drishti.elements.version>", (JAVA / "pom.xml").read_text()).group(1)
+    if "-dev" in elements:
+        sys.exit(f"refusing: a release pins a TAGGED Drishti Elements, this pins the dev pack {elements}: re-vendor the released Elements first")
     data = ROOT / "js" / "vendor" / "drishti-elements" / elements / "data"
     run(mvnw, "-B", "-Pjs", "versions:set", f"-DnewVersion={version}", "-DgenerateBackupPoms=false", "-DupdateBuildOutputTimestampPolicy=never", cwd=JAVA)
     try:
-        run(mvnw, "-B", "clean", "verify", cwd=JAVA)
+        run(mvnw, "-B", "-Drachana.release=true", "clean", "verify", cwd=JAVA)
         dist = ROOT / "dist"
         dist.mkdir(exist_ok=True)
         bundles = dist / "bundles.json"
