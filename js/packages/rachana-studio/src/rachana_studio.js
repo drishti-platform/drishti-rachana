@@ -7,10 +7,11 @@
 // form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
 // panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
 // (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
-import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, fieldIndex, modelCompletions, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { dragResize } from "./rachana_studio_drag.js";
+import { designLint } from "./rachana_studio_lint.js";
 import { propertyCommands } from "./rachana_studio_edits.js";
 import { buildProperties } from "./rachana_studio_props.js";
 import { buildPassage } from "./rachana_studio_passage_pane.js";
@@ -42,7 +43,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
-  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, sutras: listed.documents.map((d) => d.path) };
+  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, hierarchies: offer.hierarchies, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -61,19 +62,49 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
       { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
+      { id: "save-copy", label: "Save a copy", title: "Save a copy of this Sutra as a new item of yours", attrs: { "data-rs": "save-copy" } },
       { id: "propose", label: "Propose", title: "Save, then ask a second person to review it (four eyes)", attrs: { "data-rs": "propose" } }] });
   const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
   shell.statusBar.append(statusText);
 
   // ---- Fields: the tree of the host's offer, then the fragments of the libraries
   const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
-  const nodes = fieldNodes(offer);
+  const perspectiveNow = () => { const d = writer.parse && writer.parse.doc; return d && typeof d.perspective === "string" ? d.perspective : ""; };   // the perspective the text names ("" = every field)
+  let offered = offer;                                             // the host's last offer (Fields redraws from it when the perspective changes)
+  const nodes = fieldNodes(offer, { perspective: perspectiveNow() });
   const Outline = (E.tree_core && E.tree_core.TreeOutline) || D.Outline;
   let fields = fieldIndex(offer);                                  // column node id -> {name, measure, date}: what the host's suggest is asked with
   const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12,
+    text: (n) => `${n.label} ${n.data.words || ""} ${n.kind}`, marks: (n) => n.data.marks || [],            // search reads the names, the display names and the descriptions
     button: (n) => (fields.has(n.id) ? { label: `Add ${n.label} to the page`, title: "Add to the page (Enter), or drag onto the page or onto a panel", attrs: { "data-field": n.id } } : null),
     activate: (n) => { if (fields.has(n.id)) dropFields([fields.get(n.id)], sel()); },
     wire: (n, line) => { if (fields.has(n.id)) { line.setAttribute("draggable", "true"); line.addEventListener("dragstart", (e) => { e.dataTransfer.setData("application/x-rachana-field", JSON.stringify(fields.get(n.id))); e.dataTransfer.setData("text/plain", n.label); e.dataTransfer.effectAllowed = "copy"; }); } } });
+  // the Fields header: search over names, display names and descriptions; the perspective the document reads (the offer lists them; one is written as `perspective:`)
+  const searchBox = h("div", { cls: "rs-fsearch", data: { rs: "fields-search" } }), perspBox = h("div", { cls: "rs-fpersp", data: { rs: "perspective" }, attrs: { hidden: "" } });
+  const searchForm = new inputs.Form(searchBox, { schema: { type: "object", properties: { q: { type: "string", title: "Search fields", placeholder: "name, display name or description" } } }, value: { q: "" }, live: true, readOnly: false });
+  searchForm.on("change", (e) => { outline.filter(String((e.values && e.values.q) || "")); });
+  let perspSelect = null;
+  const drawPerspective = () => {
+    const names = (offered.perspectives || []).filter((x) => x && x.name);
+    perspBox.hidden = !names.length;
+    if (!names.length) { perspSelect = null; perspBox.textContent = ""; return; }
+    const now = perspectiveNow();
+    if (!perspSelect) {
+      perspBox.textContent = "";
+      perspSelect = new inputs.Select(perspBox, { options: [], label: "Perspective", value: now });
+      perspSelect.on("change", ({ value }) => { if ((value || "") !== perspectiveNow()) run(value ? `Perspective ${value}` : "Perspective: every field", "setPerspective", { name: value || "" }, "perspective"); });
+    }
+    perspSelect.setOptions([{ value: "", label: "every field" }, ...names.map((x) => ({ value: x.name, label: x.title || x.name }))], names.some((x) => x.name === now) ? now : "");
+  };
+  let shownPerspective = perspectiveNow();
+  /** Draws the Fields tree again from the last offer, for the perspective the text names now (the search stays). */
+  const drawFields = () => {
+    shownPerspective = perspectiveNow();
+    fields = fieldIndex(offered);
+    outline.setNodes(fieldNodes(offered, { perspective: shownPerspective }));
+    const q = searchForm.getField ? searchForm.getField("q") : ""; if (q) outline.filter(String(q));
+    drawPerspective();
+  };
   const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
@@ -142,7 +173,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const diffTitle = h("h3", { text: "Changes" });
 
   const board = makeBoard(h, {
-    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
+    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), perspBox, searchBox, treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
     page: { title: "Page", body: [canvasBar, previewNote, stage, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
@@ -190,7 +221,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   function openDrawer(id) { if (!st.drawers.length) st.back = st.pane; st.drawers = [id]; }
   function closeDrawer() { const back = st.back; st.drawers = []; st.back = null; return back; }
   shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
-  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); else if (id === "save-copy") save({ copy: true }); else if (id === "propose") propose().catch(fail); else if (id === "undo") undo(); else if (id === "redo") redo(); });
   const resizer = new ResizeObserver(() => relayout());
   resizer.observe(root);
 
@@ -303,6 +334,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const undo = () => { commitTyped(); if (writer.undo() === null) core.toast({ text: "Nothing to undo" }); };
   const redo = () => { commitTyped(); if (writer.redo() === null) core.toast({ text: "Nothing to redo" }); };
   const pane = new D.YamlPane(srcHost, { height: 220, delay: 20, label: "Sutra source", toYaml: (m) => m.text, fromYaml: (t) => ({ text: t }), pathOf: (p) => p,
+    complete: (ctx) => modelCompletions(offered, perspectiveNow(), ctx),                   // the model's fields and measures, inside a well
     keys: { "Ctrl-S": () => save(), "Cmd-S": () => save(), "Ctrl-Z": undo, "Cmd-Z": undo, "Ctrl-Y": redo, "Shift-Ctrl-Z": redo, "Shift-Cmd-Z": redo } });
   const editor = pane.editor;
   pane.on("model", ({ model }) => { writer.commitTyped(model.text); });
@@ -344,16 +376,30 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     let res;
     try { res = await host.check(text, st.path || "case.sutra.yaml"); } catch (e) { res = { problems: [{ severity: "error", code: "check", message: `the check could not run: ${e.message || e}` }] }; }
     if (mine !== st.checks) return;
-    st.problems = editorProblems(res);
-    editor.setProblems(st.problems);
-    root.dataset.problems = String(st.problems.length);
-    drawProblems(); refreshState();
+    st.compiled = editorProblems(res);
+    showProblems();
   }
 
+  /** The design lint (A11Y, LAYOUT, PERF) as warnings after the compiler's problems: each on the line of its panel; a click goes to the panel like any problem. */
+  function lintProblems() {
+    const d = writer.lastGood ? writer.lastGood.doc : null;
+    if (!d) return [];
+    return designLint(d, st.panelMs || {}).map((w) => { const panel = /^(?:panels|pages\[\d+\]\.panels)\[\d+\]/.exec(w.path), f = panel ? writer.facts(panel[0]) : null;
+      return { line: Math.max(1, (f && f.line) || 1), severity: "warning", message: `${w.code}: ${w.message}`, code: w.code }; });
+  }
+  /** The compiler's problems, then the design lint's warnings (`data-problems` counts the compiler's; `data-lint` the lint's). */
+  function showProblems() {
+    const lint = lintProblems();
+    st.problems = [...(st.compiled || []), ...lint];
+    editor.setProblems(st.problems);
+    root.dataset.problems = String((st.compiled || []).length); root.dataset.lint = String(lint.length);
+    drawProblems(); refreshState();
+  }
   const dirty = () => writer.dirty;
   const refreshState = () => {
     const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
-    shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : dirty() ? true : "Nothing to save" });
+    shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : st.readOnly ? "Read-only: use Save a copy" : dirty() ? true : "Nothing to save",
+      "save-copy": !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : true });
     statusText.dataset.state = !st.path ? "" : dirty() ? "dirty" : "saved";
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
@@ -379,12 +425,14 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
       st.lineOf = lineMap(p.viewModel);
+      st.panelMs = Object.fromEntries((p.viewModel.panels || []).filter((x) => x && Number(x.ms) > 0).map((x) => [String(x.id), Number(x.ms)]));
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
       marksNote.textContent = marksWords(p.marks);
       previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
       markSelected();
+      if (st.compiled) showProblems();                                           // the PERF warnings come from this answer
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
@@ -393,13 +441,23 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   async function openSutra(path) {
     if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; st.review = o.reviewRequired; st.proposed = false;
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false;
     writer.load(o.text);
     await refreshOffer();
     showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  /** A read-only item (a shipped sample, a proposal being reviewed): nothing writes it (the writer refuses, the text pane is locked); Save a copy makes a new item that is the person's. */
+  function setReadOnly(flag) {
+    st.readOnly = flag; writer.readOnly = flag;
+    if (editor.cm) editor.cm.setOption("readOnly", flag);
+    readOnlyNote.hidden = !flag;
+    readOnlyNote.textContent = flag ? "This item is read-only (a shipped sample, or not yours to change). You can look at it and select in it; to change it, use Save a copy: that makes a new item of yours." : "";
+    root.dataset.readonly = flag ? "yes" : "no";
+  }
+  const readOnlyNote = h("div", { cls: "rs-note rs-readonly", data: { rs: "readonly-note" }, attrs: { role: "status", hidden: "" } });
+  shell.visual.append(readOnlyNote);
   const migratedNote = h("div", { cls: "rs-note rs-migrated", data: { rs: "migrated-note" }, attrs: { role: "status", hidden: "" } });
   const showMigrated = () => { migratedNote.hidden = !st.migrated; migratedNote.textContent = st.migrated ? "This was an older report. It is shown here as a Sutra and nothing is changed until you save; saving writes a NEW item and leaves the old report as it is." : ""; };
   const fileHost = h("div", { cls: "rs-file" });
@@ -408,10 +466,10 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
-  async function save() {
-    if (!st.path || !dirty() || !supports(host, "save")) return;
+  async function save(o = {}) {
+    if (!st.path || !supports(host, "save") || (o.copy ? false : st.readOnly || !dirty())) return;
     try {
-      const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
+      const r = await host.save(st.path, writer.text, { ...(st.version === undefined ? {} : { version: st.version }), ...(o.copy ? { copy: true } : {}) });
       writer.markSaved();
       if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
         st.path = r.path;
@@ -420,6 +478,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
       }
       if (r && r.version !== undefined) st.version = r.version;
       st.migrated = false; showMigrated();
+      if (o.copy || (r && r.path !== undefined)) setReadOnly(false);               // a new item is the person's own
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
@@ -451,9 +510,9 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
-    project.tables = o.tables; project.modelHref = o.modelHref;
-    fields = fieldIndex(o);
-    outline.setNodes(fieldNodes(o));
+    project.tables = o.tables; project.modelHref = o.modelHref; project.hierarchies = o.hierarchies;
+    project.perspectives = o.perspectives; offered = o;
+    drawFields();
     if (st.frag) chooseFragment(st.frag);
     if (props) props.redraw(null);
     return o;
@@ -539,7 +598,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   canvasReady = true;
   drawBar();
   // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
-  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref, hierarchies: project.hierarchies }), confirm: (t, x, o) => shell.confirm(t, x, o) });
   factsHost.after(props.el);
   props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
@@ -589,6 +648,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
     if (props && e.type !== "load") props.redraw(st.origin);
+    if (perspectiveNow() !== shownPerspective) drawFields();               // a text that names another perspective (typed, undone, or chosen above): the tree follows
     refreshState();
     schedule(e.type === "load");
   });

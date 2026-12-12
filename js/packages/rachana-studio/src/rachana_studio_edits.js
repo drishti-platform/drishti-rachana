@@ -227,6 +227,13 @@ export function propertyCommands(deps) {
     if (word !== "" && word !== undefined && !INTERACT_WORDS.includes(word)) return { error: `interact is one of ${INTERACT_WORDS.join(", ")}` };
     return finish(set(text, path, "interact", word === "" || word === undefined ? undefined : word), path ? [path] : []);
   }
+  /** `perspective` of the document: the name of a perspective of the model ("" removes the key: every field). */
+  function setPerspective(text, { name }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (name && !/^[^\r\n]{1,64}$/.test(name)) return { error: "a perspective name is one line of 1 to 64 characters" };
+    return finish(set(text, "", "perspective", name === "" || name === undefined ? undefined : name), []);
+  }
   /** `selection` of the document: single or crossfilter ("" removes it). */
   function setSelectionMode(text, { word }) {
     const r = needDoc(text);
@@ -256,6 +263,75 @@ export function propertyCommands(deps) {
       m.to = { ...to };
     }
     return finish(set(text, path, "interact", Object.keys(m).length ? m : undefined), [path]);
+  }
+
+  // ---- drill: the hierarchy a panel drills down along, and the page a click drills through to
+  /** `hierarchy` (a hierarchy of the model: "" removes it) and `drill-to` ({ page, field? }: `page` "" removes it) of a panel. Each argument left out (undefined) is left as it is. The page must be a page of this Sutra. */
+  function setDrill(text, { path, hierarchy, page, field }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    let out = { text };
+    if (hierarchy !== undefined) {
+      if (hierarchy !== "" && !/^[^\s:#]+(?: [^\s:#]+)*$/.test(String(hierarchy))) return { error: "a hierarchy is the name the model gives it" };
+      out = set(out.text, path, "hierarchy", hierarchy === "" ? undefined : String(hierarchy));
+      if (out.error) return out;
+    }
+    if (page !== undefined) {
+      const ids = (Array.isArray(r.doc.pages) ? r.doc.pages : []).filter(isMap).map((x) => String(x.id));
+      if (page !== "" && !ids.includes(String(page))) return { error: `${page} is no page of this Sutra (drill-to names a page id)` };
+      const m = page === "" ? undefined : { page: String(page), ...(field ? { field: String(field) } : {}) };
+      const text2 = typeof out.text === "string" ? out.text : text;
+      out = set(text2, path, "drill-to", m);
+      if (out.error) return out;
+    } else if (field !== undefined) {
+      const cur = p["drill-to"];
+      if (!isMap(cur)) return { error: "set the page a click opens first" };
+      out = set(typeof out.text === "string" ? out.text : text, path, "drill-to", { page: cur.page, ...(field ? { field: String(field) } : {}) });
+      if (out.error) return out;
+    }
+    return finish(out, [path]);
+  }
+
+  // ---- rename an id and follow its references
+  const ID_WORD = /^[a-z][a-z0-9-]{0,62}$/;
+  /** The ids of every page and panel of the document. */
+  const allIds = (doc) => { const ids = new Set(); (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isMap(v)) { if (v.id !== undefined && (v.kind !== undefined || v.panels !== undefined)) ids.add(String(v.id)); Object.values(v).forEach(walk); } })(doc); return ids; };
+  /** Every place that still says `old` (as a value, a key, or `$.old`), as paths: what the rename does not follow. */
+  const mentions = (doc, old) => { const out = []; (function walk(v, at) { if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`)); else if (isMap(v)) for (const [k, x] of Object.entries(v)) { if (k === old) out.push(`${at}.${k}`); walk(x, at ? `${at}.${k}` : k); } else if (typeof v === "string" && (v === old || v === `$.${old}`)) out.push(at); })(doc, ""); return out; };
+  /** Renames the id of a panel or a page and follows what names it: a page's phone and tablet lists (order, hide, wide, span), a panel's `interact.to`, a panel's `tooltip` and `drill-to.page` (page ids). Any other place that still says the old id stops the rename, in words: nothing is written. */
+  function renameId(text, { path, id }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const node = at(r.doc, path);
+    if (!isMap(node) || node.id === undefined) return { error: "nothing selected has an id to rename" };
+    const old = String(node.id), next = String(id || "").trim();
+    if (!ID_WORD.test(next)) return { error: "an id is lower case letters, digits and -, starting with a letter" };
+    if (next === old) return { text, select: [path] };
+    if (allIds(r.doc).has(next)) return { error: `${next} is already an id of this Sutra` };
+    const isPage = /^pages\[\d+\]$/.test(path), pages = Array.isArray(r.doc.pages) ? r.doc.pages : [];
+    const panelPaths = [...(Array.isArray(r.doc.panels) ? r.doc.panels.map((_, i) => `panels[${i}]`) : []), ...pages.flatMap((pg, i) => (isMap(pg) && Array.isArray(pg.panels) ? pg.panels.map((_, j) => `pages[${i}].panels[${j}]`) : []))];
+    let out = set(text, path, "id", next);
+    const put1 = (p, key, value) => { if (!out.error) out = set(out.text, p, key, value); };
+    if (!isPage) {
+      pages.forEach((pg, i) => { if (!isMap(pg)) return; for (const tier of ["phone", "tablet"]) { const t = pg[tier]; if (!isMap(t)) continue;
+        const was = (k) => Array.isArray(t[k]) && t[k].map(String).includes(old), spanned = isMap(t.span) && t.span[old] !== undefined;
+        if (!["order", "hide", "wide"].some(was) && !spanned) continue;
+        const n = { ...t };                                             // the tier is written whole under its page: a tier written inline stays one writable key
+        for (const k of ["order", "hide", "wide"]) if (was(k)) n[k] = t[k].map((x) => (String(x) === old ? next : x));
+        if (spanned) n.span = Object.fromEntries(Object.entries(t.span).map(([k, v]) => [k === old ? next : k, v]));
+        put1(`pages[${i}]`, tier, n); } });
+      panelPaths.forEach((pp) => { const p = at(r.doc, pp), it = isMap(p) ? p.interact : null; if (isMap(it) && isMap(it.to) && it.to[old] !== undefined) put1(pp, "interact", { ...it, to: Object.fromEntries(Object.entries(it.to).map(([k, v]) => [k === old ? next : k, v])) }); });
+    } else {
+      panelPaths.forEach((pp) => { const p = at(r.doc, pp); if (!isMap(p)) return; if (p.tooltip === old) put1(pp, "tooltip", next);
+        if (isMap(p["drill-to"]) && p["drill-to"].page === old) put1(pp, "drill-to", { ...p["drill-to"], page: next }); });
+    }
+    if (out.error) return out;
+    const again = read(out.text);
+    if (again.error) return again;
+    const left = mentions(again.doc, old);
+    if (left.length) return { error: `${old} is also named at ${left.slice(0, 3).join(", ")}${left.length > 3 ? " ..." : ""}: change those in Advanced first, then rename` };
+    return finish(out, [path]);
   }
 
   // ---- page settings
@@ -318,5 +394,5 @@ export function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setTier, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setPerspective, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
 }

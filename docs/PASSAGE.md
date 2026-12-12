@@ -50,6 +50,34 @@ cond    = field is value | field is not value | field in v, v | field > >= < <= 
 
 A patch treats the pages like this: a page the passage no longer has stays as it is (the page and its panels are the person's to delete); a paragraph moved to another page moves its panel (remove, insert) when the panel is still as the passage made it, and is a conflict when the canvas changed it (taking the passage moves it); paragraphs in another order give `moveItem` ops, so the panels keep their place among those the canvas added.
 
+## The `RMK-` codes
+
+Codes are stable, never reused and only added (`RmkCodes` is the register; the 8xx are the strict reader's and the Studio's). Every refusal and finding carries one with its sentence.
+
+| Code | Meaning |
+|---|---|
+| RMK-305 | a text was cut at its length limit |
+| RMK-306 | an unknown key, table or column was ignored |
+| RMK-307 | more pages, sections or panels than the limit; the rest is left out |
+| RMK-401 | the name is not in your catalogue |
+| RMK-406 | a literal does not fit the field's type |
+| RMK-407 | the line is left out |
+| RMK-501 | a name in the Sutra or the plan is not in the Offer |
+| RMK-801 | the line starts with a word the passage grammar does not have |
+| RMK-802 | the phrase of the line does not follow the grammar |
+| RMK-803 | the passage front matter has no layout key (the arrangement is the person's preference); ignored |
+| RMK-804 | two offered names match equally; none is chosen |
+| RMK-805 | the name matches nothing the Offer has |
+| RMK-806 | the relative window is not one of the closed list |
+| RMK-807 | the passage names no model and the Offer has more than one |
+| RMK-808 | the text changed since the passage was read; read it again |
+| RMK-809 | an answer names a question that does not exist |
+| RMK-810 | the panel was changed on the canvas since the passage made it |
+| RMK-811 | the answer names an id that was not offered as a candidate |
+| RMK-812 | the panel has no line in the passage grammar |
+| RMK-813 | the text cannot take a patch from a passage (it does not read, is below language 1.7, has a top-level panels list or another model) |
+| RMK-814 | the request holds a text but not the digest of the text it was read from; it is refused rather than guessed |
+
 ## Conformance vectors and freeze
 
 `java/rachana-brief/src/test/resources/vectors/strict/`: `offer.json` and, per case, `NAME.passage.md` and the `NAME.brief.json` it must read to, byte for byte.

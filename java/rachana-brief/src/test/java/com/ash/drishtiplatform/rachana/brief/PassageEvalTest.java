@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The strict passage evaluation (C4, W8c P5), no model: the tiers of {@code eval/passage} run through the strict pipeline against one Offer and scored by plain
- * assertions. T7 (20 tasks) a strict passage composes, compiles and has the panels it names; T1 (15) one panel from one line; T5 (5) a name two things share is a
+ * assertions. T7 (20 tasks) a strict passage composes, compiles and has the panels it names; T1 (17) one panel from one line; T5 (6) a name two things share is a
  * question with candidates, never a guess; T6 (5) what cannot be answered (no such measure or field, an unknown word, a field of another model, a malformed line)
  * gets no panel and no "ready". The run is byte-stable: every task runs twice with the same bytes, and the report equals {@code eval/passage/results.json}
  * (regenerate with {@code -Drachana.vectors.write=true}; a changed line is a reviewed diff).
@@ -40,7 +40,7 @@ class PassageEvalTest {
     static final Offer OFFER = Fixtures.worldEconomics();
     /** A fragment's library is not installed in this check: its two "no library, no block" problems are the only ones let through (the fragment is the Offer's, not this test's). */
     static final List<String> FRAGMENT_LIBRARY = List.of("RCH-2110", "RCH-2048");
-    static final Map<String, Integer> SIZE = Map.of("T7", 20, "T1", 15, "T5", 5, "T6", 5);
+    static final Map<String, Integer> SIZE = Map.of("T7", 20, "T1", 17, "T5", 6, "T6", 5);
 
     static Path dir() {
         return Fixtures.root().resolve("../../eval/passage").normalize();

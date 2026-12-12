@@ -209,20 +209,95 @@ export function editorProblems(result) {
     ...(p.range && p.range.start && p.range.start.column ? { from: Math.max(0, p.range.start.column - 1) } : {}), severity: p.severity === "error" ? "error" : "warning", message: `${p.code}: ${String(p.message).split("\n")[0]}` }));
 }
 
-/** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
-export function fieldNodes(offer) {
-  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
-  return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
-    children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
+/** The date parts a date column opens into (the model's, as the old designer's Fields pane listed them). */
+export const DATE_PARTS = ["year", "quarter", "month", "week", "day"];
+const isDate = (type) => /^(date|timestamp|datetime)/i.test(String(type || ""));
+
+/** The perspective of the offer by name (`{name, title?, fields: ["table.column"], measures: [name]}`), or null when the offer lists none by that name or not its lists. */
+export function perspectiveOf(offer, name) {
+  const p = name ? (offer.perspectives || []).find((x) => x && x.name === name) : null;
+  return p && Array.isArray(p.fields) && Array.isArray(p.measures) ? p : null;
 }
 
-/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with). */
+/** Whether a column is on offer: a hidden column is left out, and a perspective keeps only the fields (and the measures) it names. */
+export function shown(offer, perspective, table, col) {
+  if (col.hidden) return false;
+  const p = perspectiveOf(offer, perspective);
+  if (!p) return true;
+  return col.role === "measure" ? p.measures.includes(col.name) || p.fields.includes(`${table.name}.${col.name}`) : p.fields.includes(`${table.name}.${col.name}`);
+}
+
+/** The tree of the Fields pane from the host's offer: the measures first, then each table with its columns (a date opens into its parts; a column the model files in a
+ * folder sits under the folder), display names for labels, descriptions as the row's mark, hidden columns left out, a perspective narrowing the list.
+ * `opts.perspective` names the perspective the document reads. [{id, label, kind, children, words?, marks?}] */
+export function fieldNodes(offer, opts = {}) {
+  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
+  const column = (t, c) => {
+    const node = { id: `c:${t.name}.${c.name}`, label: c.label || c.display || c.name, kind: c.masked ? "masked" : c.type || "column", words: [t.name, c.name, c.label || c.display, c.description].filter(Boolean).join(" "), children: [] };
+    if (c.description) node.marks = [{ text: String(c.description).length > 40 ? `${String(c.description).slice(0, 38)}...` : String(c.description), title: String(c.description), detail: true }];
+    if (isDate(c.type)) node.children = DATE_PARTS.map((part) => ({ id: `p:${t.name}.${c.name}.${part}`, label: part, kind: "part", words: `${t.name} ${c.name} ${part}`, children: [] }));
+    return node;
+  };
+  const tables = (offer.tables || []).map((t) => {
+    const cols = (t.columns || []).filter((c) => shown(offer, opts.perspective, t, c)), folders = new Map(), children = [];
+    for (const c of cols) {
+      const node = column(t, c);
+      if (c.folder) {
+        if (!folders.has(c.folder)) { const f = { id: `f:${t.name}/${c.folder}`, label: String(c.folder), kind: "folder", words: String(c.folder), children: [] }; folders.set(c.folder, f); children.push(f); }
+        folders.get(c.folder).children.push(node);
+      } else children.push(node);
+    }
+    return { t, node: { id: `t:${t.name}`, label: t.label || t.name, kind: "table", words: t.name, children }, measures: cols.length > 0 && cols.every((c) => c.role === "measure") };
+  }).filter((x) => x.node.children.length || !(x.t.columns || []).length);
+  const hs = (offer.hierarchies || []).map((x) => (typeof x === "string" ? { name: x } : x)).filter((x) => x && x.name);
+  const hierarchies = hs.length ? [{ id: "h:hierarchies", label: "Hierarchies", kind: "folder", words: "hierarchies", children: hs.map((x) => ({ id: `h:${x.name}`, label: String(x.name), kind: "hierarchy", words: `${x.name} ${(x.levels || []).join(" ")}`, children: [],
+    ...((x.levels || []).length ? { marks: [{ text: x.levels.join(" > "), title: `${x.name}: ${x.levels.join(" > ")}`, detail: true }] } : {}) })) }] : [];
+  return [...tables.filter((x) => x.measures), ...tables.filter((x) => !x.measures)].map((x) => x.node).concat(hierarchies);
+}
+
+/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with); a date's parts are fields of their own, named `column.part`. */
 export function fieldIndex(offer) {
   const out = new Map();
   for (const t of offer.tables || []) {
-    for (const c of t.columns || []) out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: /^(date|timestamp|datetime)/i.test(String(c.type || "")) });
+    for (const c of t.columns || []) {
+      out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: isDate(c.type) });
+      if (isDate(c.type)) for (const part of DATE_PARTS) out.set(`p:${t.name}.${c.name}.${part}`, { name: `${c.name}.${part}`, measure: false, date: false });
+    }
   }
   return out;
+}
+
+const WELL_KEYS = new Set(["axis", "legend", "split", "rows", "columns", "details", "location", "latitude", "longitude", "key", "values", "secondary", "target", "x", "y", "size", "colour", "field", "by"]);
+/** The well (or `field:`/`by:` key) the cursor is in, from the text: the key of the line when the cursor is after `key:` (a value or the start of a flow list), or the key of the block
+ * a list item `- name` belongs to. null when the cursor is somewhere else. `ctx` = {text, lineNo, ch}. */
+export function wellAt(ctx) {
+  const lines = String(ctx.text || "").split("\n"), line = lines[ctx.lineNo] || "", before = line.slice(0, ctx.ch);
+  let m = /^\s*(?:-\s+)?([\w-]+):\s*(?:\[(?:[^\]]*,)?[^\[\],{}#]*|[^\[\],{}#]*)$/.exec(before);
+  if (m && WELL_KEYS.has(m[1])) return m[1];
+  m = /^(\s*)-\s+[^\s:#]*$/.exec(before);
+  if (!m) return null;
+  for (let i = ctx.lineNo - 1; i >= 0; i--) {
+    const k = /^(\s*)([\w-]+):\s*$/.exec(lines[i]);
+    if (k && k[1].length <= m[1].length) return WELL_KEYS.has(k[2]) ? k[2] : null;
+    if (lines[i].trim() && !/^\s*-/.test(lines[i]) && !/^\s*#/.test(lines[i]) && (/^(\s*)/.exec(lines[i])[1].length < m[1].length)) return null;
+  }
+  return null;
+}
+
+/** The model's suggestions for the YAML pane (the code editor's `complete`): inside a well, a `field:` or a `by:` the fields and measures the offer shows (hidden left out, a perspective
+ * narrowing them), matched on the word typed; elsewhere nothing. Each is {name, kind, description, insert?}: `kind` is `measure` or `field`; a name YAML would read otherwise is quoted. */
+export function modelCompletions(offer, perspective, ctx) {
+  if (!wellAt(ctx)) return [];
+  const w = String(ctx.word || "").toLowerCase(), out = [];
+  for (const t of offer.tables || []) for (const c of t.columns || []) {
+    if (!shown(offer, perspective, t, c)) continue;
+    const names = w.includes(".") ? [`${t.name}.${c.name}`] : [c.name, `${t.name}.${c.name}`];
+    for (const name of names) {
+      if (w && !name.toLowerCase().includes(w)) continue;
+      out.push({ name, kind: c.role === "measure" ? "measure" : "field", description: [c.label || c.display, c.description, `${t.name}.${c.name}`].filter(Boolean).join(" - "), ...(/[,\[\]{}:#"']|^\s|\s$/.test(name) ? { insert: JSON.stringify(name) } : {}), s: name.toLowerCase().startsWith(w) ? 0 : 1 });
+    }
+  }
+  return out.sort((a, b) => a.s - b.s || a.name.localeCompare(b.name)).map(({ s, ...e }) => e);
 }
 
 /** The line each painted panel of a ViewModel carries (`srcLine`, the line of the item that made it, in the posted text), by panel id: {id -> line}. The walk reaches the panels a

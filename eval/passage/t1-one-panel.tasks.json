@@ -118,5 +118,28 @@
   "expect": {
    "panels": 1
   }
+ },
+ {
+  "id": "t1-16-shared-name-in-the-named-model",
+  "tier": "T1",
+  "passage": "---\nmodel: world-economics\n---\n- card: Population",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "Population"
+   ]
+  }
+ },
+ {
+  "id": "t1-17-shared-name-in-the-other-model",
+  "tier": "T1",
+  "passage": "---\nmodel: region-economics\n---\n- card: Population",
+  "expect": {
+   "panels": 1,
+   "contains": [
+    "Population",
+    "region-economics"
+   ]
+  }
  }
 ]

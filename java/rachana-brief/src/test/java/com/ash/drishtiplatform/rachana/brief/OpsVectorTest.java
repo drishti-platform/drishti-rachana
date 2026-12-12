@@ -99,7 +99,7 @@ class OpsVectorTest {
             a.ops().forEach(o -> ops.add(o.toMap()));
             List<Object> conflicts = new ArrayList<>();
             a.conflicts().forEach(x -> conflicts.add(x.toMap()));
-            Map<String, Object> v = Fields.map("name", c.getKey(), "base", base, "passage", k.passage(), "ops", ops, "conflicts", conflicts, "expected", k.kind().equals("KEEP") ? base : whole);
+            Map<String, Object> v = Fields.map("name", c.getKey(), "base", base, "passage", k.passage(), "ops", ops, "conflicts", conflicts, "expected", k.kind().equals("PATCH") ? whole : base, "whole", whole);
             String json = Json.write(v) + "\n";
             assertEquals(json, Fixtures.golden(Fixtures.root().resolve("src/test/resources/vectors/ops/" + c.getKey() + ".json"), json), c.getKey());
         }

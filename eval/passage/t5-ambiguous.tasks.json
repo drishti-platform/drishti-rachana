@@ -38,5 +38,13 @@
   "expect": {
    "decline": "question"
   }
+ },
+ {
+  "id": "t5-06-tie-with-no-model-named",
+  "tier": "T5",
+  "passage": "- card: Population",
+  "expect": {
+   "decline": "question"
+  }
  }
 ]

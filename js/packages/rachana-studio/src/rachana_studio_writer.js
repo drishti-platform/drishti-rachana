@@ -103,6 +103,7 @@ export class SutraWriter {
    */
   edit(text, label, o = {}) {
     text = String(text);
+    if (this.readOnly) return { error: "This item is read-only (a shipped sample): Save a copy, then change the copy" };
     if (o.base !== undefined && o.base !== this._text) return { error: "the text changed while this was being prepared; nothing was written" };
     if (text === this._text) return { changed: false };
     const from = this._text, before = this.sel.slice(), after = o.select === undefined ? undefined : toList(o.select);

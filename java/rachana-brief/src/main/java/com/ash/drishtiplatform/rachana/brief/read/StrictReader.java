@@ -31,7 +31,7 @@ public final class StrictReader {
     private static final Pattern FRONT_KEY = Pattern.compile("^([A-Za-z][A-Za-z-]*):\\s*(.*)$");
     private static final Pattern CONTROL_KIND = Pattern.compile("^\\(([A-Za-z-]+)\\)$");
 
-    private final Vocabulary vocab;
+    private Vocabulary vocab;
     private final List<Brief.Finding> findings = new ArrayList<>();
     private final List<Brief.Question> questions = new ArrayList<>();
     private final List<Brief.Control> controls = new ArrayList<>();
@@ -81,6 +81,10 @@ public final class StrictReader {
             } else {
                 front(lines, close);
                 i = close + 1;
+                List<String> named = models.stream().filter(x -> x != null).toList();
+                if (!named.isEmpty()) {
+                    vocab = vocab.scopedTo(named);                  // the passage names its model(s): a name in another model is no candidate
+                }
             }
         }
         for (; i < lines.length; i++) {

@@ -162,6 +162,24 @@ class PassageServiceTest {
         assertNotEquals("refused", fine.state());
     }
 
+    /** A name in two models is a tie only when the passage names both models, or none; with one model named it is that model's. */
+    @Test
+    void aNameInTwoModelsIsScopedToTheNamedModel() {
+        String body = "# P\n- card: Population\n";
+        Answer world = compose("---\nmodel: world-economics\n---\n" + body, "");
+        assertEquals("ready", world.state(), world.message() + world.questions());
+        assertTrue(world.questions().isEmpty());
+        assertTrue(world.text().contains("Population") && !world.text().contains("model: region"), world.text());
+        Answer region = compose("---\nmodel: region-economics\n---\n" + body, "");
+        assertEquals("ready", region.state());
+        assertNotEquals(world.text(), region.text());
+        Answer both = compose("---\nmodels: world-economics, region-economics\n---\n" + body, "");
+        assertEquals("questions", both.state());
+        assertEquals(2, both.questions().get(0).candidates().size());
+        Answer none = compose(body, "");
+        assertEquals("questions", none.state());
+    }
+
     @Test
     void aTextWithoutItsDigestIsRefused() {
         String text = compose(PASSAGE, "").text();
@@ -199,7 +217,7 @@ class PassageServiceTest {
 
     @Test
     void aQuestionIsAnsweredWithACandidateAndOnlyACandidate() {
-        String passage = "---\nmodel: world-economics\n---\n# P\n- card: Population\n- card: Average growth\n";
+        String passage = "---\nmodels: world-economics, region-economics\n---\n# P\n- card: Population\n- card: Average growth\n";
         Answer a = PassageService.compose(new Request(passage, "", null, OFFER, "pop", false, null, null, Set.of("brief|model")));
         assertEquals("questions", a.state());
         assertEquals(1, a.questions().size());

@@ -140,6 +140,17 @@ test("controls: at most 12, an id of letters, digits and _, unique, never ctl; t
   assert.ok(CONTROL_KINDS.includes("date-range"));
 });
 
+test("perspective: the document names the perspective of the model it reads; none removes it; undo gives the bytes", () => {
+  let { w, r } = run("setPerspective", { name: "Desk view" });
+  assert.equal(plainOf(w.text).perspective, "Desk view");
+  assert.ok(w.text.includes("# kept") && w.text.includes("# the figure"), "every other byte stays");
+  ({ w, r } = run("setPerspective", { name: "" }));
+  assert.equal(plainOf(w.text).perspective, undefined);
+  assert.match(run("setPerspective", { name: "a\nb" }).r.error, /one line of 1 to 64 characters/);
+  const off = new SutraWriter(deps, DOC); off.change("x", cmds.setPerspective, { name: "Desk view" }); off.undo();
+  assert.equal(off.text, DOC);
+});
+
 test("interactions: the page words, the way brushes combine, and a panel's interact (none, or brush/by/group/as/to)", () => {
   let { w, r } = run("setPageLink", { path: "", word: "filter" });
   assert.equal(plainOf(w.text).interact, "filter");
@@ -198,9 +209,74 @@ test("a report measure may not take the name of a measure of the model: DRS-9154
   assert.ok(!run("setMeasure", { name: "Total revenue 2", expr: "sum(Revenue)", modelMeasures: ["Total revenue"] }).r.error, "another name is fine");
 });
 
+test("drill: a panel's hierarchy and its drill-to page and field; a page that is not in the Sutra is refused; one undo gives the bytes back", () => {
+  let { w, r } = run("setDrill", { path: PANEL, hierarchy: "Desk and book" });
+  assert.ok(!r.error, r.error);
+  assert.equal(plainOf(w.text).pages[0].panels[0].hierarchy, "Desk and book");
+  sameOutside(DOC, w.text, ["hierarchy"]);
+  w.undo(); assert.equal(w.text, DOC);
+  ({ w, r } = run("setDrill", { path: PANEL, page: "other", field: "sales.desk" }));
+  assert.ok(!r.error, r.error);
+  assert.deepEqual(plainOf(w.text).pages[0].panels[0]["drill-to"], { page: "other", field: "sales.desk" });
+  ({ w, r } = run("setDrill", { path: PANEL, field: "sales.book" }, w.text));
+  assert.deepEqual(plainOf(w.text).pages[0].panels[0]["drill-to"], { page: "other", field: "sales.book" }, "the field changes, the page stays");
+  ({ w, r } = run("setDrill", { path: PANEL, page: "" }, w.text));
+  assert.equal(plainOf(w.text).pages[0].panels[0]["drill-to"], undefined, "no page: drill-to goes");
+  assert.match(run("setDrill", { path: PANEL, page: "nowhere" }).r.error, /nowhere is no page of this Sutra/);
+  assert.match(run("setDrill", { path: PANEL, field: "x" }).r.error, /set the page a click opens first/);
+  assert.match(run("setDrill", { path: PANEL, hierarchy: "a: b" }).r.error, /name the model gives it/);
+  ({ w } = run("setDrill", { path: PANEL, hierarchy: "H" })); ({ w } = run("setDrill", { path: PANEL, hierarchy: "" }, w.text));
+  assert.equal(plainOf(w.text).pages[0].panels[0].hierarchy, undefined);
+});
+
+const RENAME_DOC = `rachana: 1.7
+profile: analytic
+sutra: demo
+version: 1
+model: sales
+pages:
+  - id: main
+    title: Main
+    phone: { order: [by-desk, total], hide: [total], wide: [by-desk], span: { total: 6 } }
+    panels:
+      - id: by-desk   # the bars
+        kind: chart
+        interact: { to: { total: highlight } }
+        drill-to: { page: detail }
+      - id: total
+        kind: metric
+        tooltip: detail
+  - id: detail
+    title: Detail
+    panels: []
+`;
+test("rename an id and follow it: the phone lists, a brush's targets, a tooltip and a drill-through; the comment on the line stays; one undo gives the bytes back", () => {
+  let { w, r } = run("renameId", { path: "pages[0].panels[1]", id: "figure" }, RENAME_DOC);
+  assert.ok(!r.error, r.error);
+  const d = plainOf(w.text).pages[0];
+  assert.equal(d.panels[1].id, "figure");
+  assert.deepEqual(d.phone, { order: ["by-desk", "figure"], hide: ["figure"], wide: ["by-desk"], span: { figure: 6 } });
+  assert.deepEqual(d.panels[0].interact, { to: { figure: "highlight" } });
+  assert.match(w.text, /- id: by-desk   # the bars/, "an untouched line keeps its comment");
+  w.undo(); assert.equal(w.text, RENAME_DOC);
+  ({ w, r } = run("renameId", { path: "pages[1]", id: "drill-page" }, RENAME_DOC));
+  assert.ok(!r.error, r.error);
+  const e = plainOf(w.text).pages;
+  assert.equal(e[1].id, "drill-page"); assert.deepEqual(e[0].panels[0]["drill-to"], { page: "drill-page" }); assert.equal(e[0].panels[1].tooltip, "drill-page");
+});
+
+test("rename an id: a taken or a badly written id, and a place the editor does not follow, are refused in words and nothing is written", () => {
+  assert.match(run("renameId", { path: "pages[0].panels[1]", id: "by-desk" }, RENAME_DOC).r.error, /by-desk is already an id/);
+  assert.match(run("renameId", { path: "pages[0].panels[1]", id: "Bad Id" }, RENAME_DOC).r.error, /lower case letters, digits and -/);
+  const odd = RENAME_DOC.replace("        tooltip: detail\n", "        tooltip: detail\n        on: { click: { effect: goto-page, to: total } }\n");
+  const { w, r } = run("renameId", { path: "pages[0].panels[1]", id: "figure" }, odd);
+  assert.match(r.error, /^total is also named at pages\[0\]\.panels\[1\]\.on\.click\.to.*change those in Advanced first/);
+  assert.equal(w.text, odd);
+});
+
 test("no key is invented: every key the producers write is a key of level 1.7 (rachana-keys.json, SPEC 2.14.2)", () => {
   const panelKeys = keysOf("panel", "analytic.panel"), docKeys = keysOf("sutra", "analytic");
-  for (const k of ["wells", "sort", "limit", "format", "filters", "interact"]) assert.ok(panelKeys.has(k), `panel key ${k}`);
+  for (const k of ["wells", "sort", "limit", "format", "filters", "interact", "hierarchy", "drill-to"]) assert.ok(panelKeys.has(k), `panel key ${k}`);
   for (const k of ["filters", "controls", "interact", "selection", "measures", "pages"]) assert.ok(docKeys.has(k), `document key ${k}`);
   const spec = readFileSync(join(ROOT, "spec", "1", "LEVEL-1.6.md"), "utf8"), page = spec.slice(spec.indexOf("#### 2.14.2"), spec.indexOf("#### 2.14.3"));
   for (const k of ["title", "layout", "tooltip", "drill-target"]) assert.ok(page.includes(`| \`${k}\` |`) && PAGE_KEYS.includes(k), `page key ${k}`);
