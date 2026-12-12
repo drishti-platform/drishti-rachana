@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-grid-layout
+since: "1.7"
+profile: core
+verified: false
+description: "The layout words of a grid panel (SPEC 2.15.11): below 1.7 they are RCH-2008; a column word on another kind is RCH-2023; columnGroupShow, groupFooters and grandTotalRow need their partner (RCH-2022); a value outside its list, or a tooltipField that is no field, is RCH-2029; columnTotals needs the pivot's columns."
+given:
+  today: "2026-01-15"
+  record: {"rows": []}
+cases:
+
+  - id: a-panel-word-needs-level-1-7
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.6
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, rowNumbers: true, columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'rowNumbers' of 'grid' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/rowNumbers", "range": {"start": {"line": 6, "column": 52, "offset": 126}, "end": {"line": 6, "column": 56, "offset": 130}}}]}
+
+  - id: a-column-word-needs-level-1-7
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.6
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", group: Detail } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "column key 'group' needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/columns/0/group", "range": {"start": {"line": 6, "column": 89, "offset": 163}, "end": {"line": 6, "column": 95, "offset": 169}}}]}
+
+  - id: a-column-word-on-a-table-is-refused
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: t, kind: table, rows: $.rows, columns: [ { label: Book, bind: "@.book", movable: false } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 't': the column keys group, columnGroupShow, movable, lockPosition, lockPinned, tooltipField, headerTooltip are keys of a grid's or a live panel's columns, not of a 'table' panel's", "path": "/panels/0/columns", "range": {"start": {"line": 6, "column": 50, "offset": 124}, "end": {"line": 6, "column": 97, "offset": 171}}}]}
+
+  - id: column-group-show-needs-a-group
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", columnGroupShow: open } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'g': a column's columnGroupShow says when it shows within its group: write 'group' on the column too", "path": "/panels/0/columns", "range": {"start": {"line": 6, "column": 49, "offset": 123}, "end": {"line": 6, "column": 103, "offset": 177}}}]}
+
+  - id: group-footers-need-a-group
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, groupFooters: true, columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'g': option 'groupFooters' closes each open group: write 'group' too", "path": "/panels/0/groupFooters", "range": {"start": {"line": 6, "column": 54, "offset": 128}, "end": {"line": 6, "column": 58, "offset": 132}}}]}
+
+  - id: a-grand-row-needs-groups-or-a-total-column
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, grandTotalRow: top, columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'g': option 'grandTotalRow' shows the figures of the groups and of the columns marked total: write 'group' or mark a column with total: true", "path": "/panels/0/grandTotalRow", "range": {"start": {"line": 6, "column": 55, "offset": 129}, "end": {"line": 6, "column": 58, "offset": 132}}}]}
+
+  - id: a-word-outside-its-list-is-refused
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, dir: up, statusPanels: [rows, rows], columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'dir' of grid panels must be one of ltr, rtl, auto, not 'up'", "path": "/panels/0/dir", "range": {"start": {"line": 6, "column": 45, "offset": 119}, "end": {"line": 6, "column": 47, "offset": 121}}}, {"code": "RCH-2029", "severity": "error", "message": "option 'statusPanels' of grid panels is a list of rows, selected, filtered (each once), not '[rows, rows]'", "path": "/panels/0/statusPanels", "range": {"start": {"line": 6, "column": 63, "offset": 137}, "end": {"line": 6, "column": 74, "offset": 148}}}]}
+
+  - id: a-tooltip-field-is-a-field-of-the-panel
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", tooltipField: nothing } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'g': a column's tooltipField 'nothing' is not a field of this panel's columns (book)", "path": "/panels/0/columns", "range": {"start": {"line": 6, "column": 49, "offset": 123}, "end": {"line": 6, "column": 103, "offset": 177}}}]}
+
+  - id: column-totals-need-the-pivot-columns
+    kind: problem
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: grid-layout
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" } ], pivot: { rows: [book], values: [{ field: qty }], columnTotals: before } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2031", "severity": "error", "message": "panel 'g': 'columnTotals' places the total column of a column group: write 'columns' in the pivot too", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 93, "offset": 167}, "end": {"line": 6, "column": 155, "offset": 229}}}, {"code": "RCH-2031", "severity": "error", "message": "panel 'g': pivot values name 'qty', which is not one of its fields (book)", "path": "/panels/0/pivot", "range": {"start": {"line": 6, "column": 93, "offset": 167}, "end": {"line": 6, "column": 155, "offset": 229}}}]}

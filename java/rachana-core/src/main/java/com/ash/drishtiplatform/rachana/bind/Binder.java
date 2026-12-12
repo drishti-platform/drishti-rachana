@@ -302,7 +302,7 @@ public final class Binder {
         }
         boolean l14 = is14(p, c);
         return cols.stream().map(x -> new Column(l14 && x.label() != null && x.label().contains("${") ? rendered(x.label(), c.eval()) : x.label(), x.bind(),
-                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub(), x.route(), x.bar(), x.heat(), x.icon())).toList();
+                x.fmt(), x.tone() != null && x.tone().contains("${") && !l14 ? null : x.tone(), x.total(), x.link(), x.sub(), x.route(), x.bar(), x.heat(), x.icon(), x.gw())).toList();
     }
 
     /** A label or a tone of a figure or a record at level 1.4 written as a template, rendered in {@code ctx}; otherwise as written. */

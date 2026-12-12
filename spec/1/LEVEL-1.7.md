@@ -217,3 +217,33 @@ server already worked out every figure. **The server writes every cell, subtotal
 footer `Pivot.totals` is one figure for each column and measure, column by column, then the grand total of each measure. A build for a painter that speaks 1.6 cuts them: the first figure of each column, the Total column as `total`.
 
 **A tree's tone** (`tree.toneBy`, SPEC 2.15.10a): the field of the node rows that holds each node's tone word, the server's conditional colour; allowed where the tree draws marks (`mode: sunburst` or `icicle`), else `RCH-2023`. A word outside the tone list is treated as on a chart's `toneBy`; a row without a word gets no tone. Below 1.7 it is `RCH-2008`; `Tree.toneBy` (contract 1.7) names the field, and a build for a painter that speaks 1.6 leaves it out.
+
+#### 2.15.11 The layout words of a grid or live panel: where the columns sit, what the furniture shows [since 1.7]
+
+A `grid` or `live` panel draws in the Elements grid; level 1.7 names the grid's plain layout words, with the grid's own spelling (one word from Sutra to ViewModel to painter). **None of them computes, applies a rule or writes:**
+the grid's own model draws them, the server adds up no figure for them, and the objects of code (a host's pane, a status panel's `text`, a menu item) have no key. A Sutra below 1.7 that writes one is `RCH-2008`; a 1.7 panel that
+writes none is the 1.6 panel, byte for byte. On any other panel kind a column word is `RCH-2023`.
+
+| Column key | Words | Meaning (`GridColumn` field) |
+|---|---|---|
+| `group` | plain text | the heading the column sits under: columns of one text, side by side, share one spanning heading |
+| `columnGroupShow` | `open` or `closed` | shown only while its group is open (or closed); needs `group` (`RCH-2022`) |
+| `movable` | `false` | the heading cannot be dragged |
+| `lockPosition` | `true` | the column stays where it is: not moved, not pinned, no heading dropped across it |
+| `lockPinned` | `true` | the column keeps its pin |
+| `tooltipField` | a field of the panel's columns | that field's value is the cell's tooltip (`RCH-2029` when it is no field of the panel) |
+| `headerTooltip` | plain text, at most 200 characters, no `${` | the heading's tooltip |
+
+| Panel key | Words | Meaning (`Grid` field) |
+|---|---|---|
+| `rowNumbers` | `true` | a narrow pinned column of row numbers |
+| `floatingFilters` | `true` | a row of filter inputs under the headings |
+| `pinRows` | `true` | the reader may pin a row to the top or the bottom (the pinned rows are the reader's, never the Sutra's) |
+| `statusPanels` | a list of `rows`, `selected`, `filtered` | the built-in panels of the line under the grid |
+| `sideBar` | `true`, or a list of `columns`, `filters` | the built-in panes of the bar at the right edge; the view always carries the list (`true` is both) |
+| `groupFooters` | `true` | a footer row closes each open group, with the group's own figures; needs `group` (`RCH-2022`) |
+| `grandTotalRow` | `top` or `bottom` | the grand row, of the figures the grid's groups and the columns marked `total` carry; needs `group` or a `total` column (`RCH-2022`); the grid sums none of it |
+| `dir` | `ltr`, `rtl`, `auto` | the reading direction (default auto: the page's) |
+| `pivot.columnTotals` | `before` or `after` | where a column group's total sits against its members; needs `columns` in the pivot (`RCH-2031`) |
+
+**Contract 1.7** carries them as the fields of the table above (`Grid`, `GridColumn`, `GridPivot`), each left out when unused; a build for a painter that speaks 1.6 cuts them and refuses nothing.

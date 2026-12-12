@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/grid-layout
+since: "1.7"
+profile: core
+verified: false
+description: "The layout words of a grid panel (SPEC 2.15.11, language 1.7): a column's group, columnGroupShow, movable, lockPosition, lockPinned, tooltipField and headerTooltip; the panel's rowNumbers, floatingFilters, pinRows, statusPanels, sideBar, groupFooters, grandTotalRow and dir; a pivot's columnTotals. Lowered to the fields of Grid, GridColumn and GridPivot; a contract 1.6 painter gets none of them. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"rows": [{"book": "A", "side": "B", "qty": 5, "note": "first"}, {"book": "B", "side": "S", "qty": 7, "note": "second"}]}
+cases:
+
+  - id: the-column-words-lower-to-the-grid-column
+    kind: sutra
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", movable: false, lockPosition: true, tooltipField: note }, { label: Side, bind: "@.side", group: Detail, columnGroupShow: open, headerTooltip: "B is buy, S is sell" }, { label: Qty, bind: "@.qty", group: Detail, lockPinned: true }, { label: Note, bind: "@.note" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book", "movable": false, "lockPosition": true, "tooltipField": "note"}, {"field": "side", "group": "Detail", "columnGroupShow": "open", "headerTooltip": "B is buy, S is sell"}, {"field": "qty", "group": "Detail", "lockPinned": true}, {"field": "note"}], "search": true}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}, {"name": "note", "type": "string", "label": "Note"}], "values": [["A", "B", 5, "first"], ["B", "S", 7, "second"]]}}}}
+
+  - id: the-panel-words-lower-to-the-grid
+    kind: sutra
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, group: [book], rowNumbers: true, floatingFilters: true, pinRows: true, statusPanels: [rows, selected], sideBar: true, groupFooters: true, grandTotalRow: bottom, dir: rtl, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty", total: true } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty", "agg": "sum"}], "group": ["book"], "search": true, "rowNumbers": true, "floatingFilters": true, "pinRows": true, "statusPanels": ["rows", "selected"], "sideBar": ["columns", "filters"], "groupFooters": true, "grandTotalRow": "bottom", "dir": "rtl"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
+
+  - id: the-column-totals-word-lowers-to-the-grid-pivot
+    kind: sutra
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Side, bind: "@.side" }, { label: Qty, bind: "@.qty" } ], pivot: { rows: [book], columns: [side], values: [{ field: qty }], columnTotals: before } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "side"}, {"field": "qty"}], "pivot": {"rows": ["book"], "columns": ["side"], "values": [{"field": "qty", "agg": "sum"}], "columnTotals": "before"}, "search": true}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", "B", 5], ["B", "S", 7]]}}}}
+
+  - id: a-painter-of-contract-1-6-gets-none-of-the-words
+    kind: sutra
+    source: "SPEC 2.15.11"
+    given: { painter: "1.6" }
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, rowNumbers: true, sideBar: [columns], dir: rtl, columns: [ { label: Book, bind: "@.book", group: Detail, movable: false }, { label: Qty, bind: "@.qty" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty"}], "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
+
+  - id: a-panel-without-the-words-is-the-view-of-today
+    kind: sutra
+    source: "SPEC 2.15.11"
+    sutra: |
+      rachana: 1.7
+      sutra: explorer
+      version: 1
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty"}], "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}

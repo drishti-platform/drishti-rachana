@@ -332,6 +332,14 @@ final class ViewRecords {
                 ViewJson.put(m, "search", r.search(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "emptyLabel", r.emptyLabel(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "rowModel", r.rowModel(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "rowNumbers", r.rowNumbers(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "floatingFilters", r.floatingFilters(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "pinRows", r.pinRows(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "statusPanels", r.statusPanels(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "sideBar", r.sideBar(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "groupFooters", r.groupFooters(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "grandTotalRow", r.grandTotalRow(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "dir", r.dir(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GridColumn r -> {
@@ -345,6 +353,13 @@ final class ViewRecords {
                 ViewJson.put(m, "agg", r.agg(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "hidden", r.hidden(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "bar", r.bar(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "group", r.group(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "columnGroupShow", r.columnGroupShow(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "movable", r.movable(), Rule.NON_NULL);
+                ViewJson.put(m, "lockPosition", r.lockPosition(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "lockPinned", r.lockPinned(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "tooltipField", r.tooltipField(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "headerTooltip", r.headerTooltip(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GridPivot r -> {
@@ -355,6 +370,7 @@ final class ViewRecords {
                 ViewJson.put(m, "fields", r.fields(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "chart", r.chart(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "heat", r.heat(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "columnTotals", r.columnTotals(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Group r -> {

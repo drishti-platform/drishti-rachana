@@ -198,15 +198,7 @@ final class DatasetBinder {
 
     /** A column's field: the field its bind reads ({@code @.notional}), else its label in letters and digits, else {@code c<n>}. */
     static String fieldName(Column col, int index) {
-        Matcher m = col.bind() == null ? null : FIELD_BIND.matcher(com.ash.drishtiplatform.rachana.internal.CoreText.strip(col.bind()));
-        if (m != null && m.matches()) {
-            return m.group(1);
-        }
-        String label = col.label() == null ? "" : col.label().replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
-        if (!label.isEmpty() && (label.charAt(0) >= 'A' && label.charAt(0) <= 'Z' || label.charAt(0) >= 'a' && label.charAt(0) <= 'z')) {
-            return label.length() > 64 ? label.substring(0, 64) : label;
-        }
-        return "c" + (index + 1);
+        return com.ash.drishtiplatform.rachana.model.GridKeys.fieldName(col, index);
     }
 
     private static String unique(String name, Set<String> used) {
@@ -320,7 +312,10 @@ final class DatasetBinder {
             Column col = cols.get(i);
             String tone = col.tone() != null && col.tone().matches("[a-z]+") ? col.tone() : null;
             String field = ds.fields().size() > i ? ds.fields().get(i).name() : fieldName(col, i);
-            columns.add(new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field)));
+            com.ash.drishtiplatform.rachana.model.GridWords w = col.gw();
+            columns.add(w == null ? new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field))
+                    : new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field), w.group(), w.columnGroupShow(),
+                            w.movable(), w.lockPosition(), w.lockPinned(), w.tooltipField(), w.headerTooltip()));
         }
         if (cols.isEmpty() && !bars.isEmpty()) {                          // fields from the rows: each named, the barred ones marked
             ds.fields().forEach(f -> columns.add(new PanelData.GridColumn(f.name(), null, null, null, 0, null, null, false, bars.contains(f.name()))));
@@ -332,7 +327,10 @@ final class DatasetBinder {
         }
         boolean search = !(p.options().get("search") instanceof Boolean b) || b;
         return new PanelData.Grid(name, columns, words(p.options().get("group")), sort, gridPivot(p), search,
-                p.options().get("empty") instanceof String e ? e : null, p.options().get(PanelOptions.ROW_MODEL) instanceof String r ? r : null);   // contract 1.6
+                p.options().get("empty") instanceof String e ? e : null, p.options().get(PanelOptions.ROW_MODEL) instanceof String r ? r : null,   // contract 1.6
+                Boolean.TRUE.equals(p.options().get("rowNumbers")), Boolean.TRUE.equals(p.options().get("floatingFilters")), Boolean.TRUE.equals(p.options().get("pinRows")),   // contract 1.7
+                com.ash.drishtiplatform.rachana.model.GridKeys.statusPanels(p.options().get("statusPanels")), com.ash.drishtiplatform.rachana.model.GridKeys.sidePanes(p.options().get("sideBar")),
+                Boolean.TRUE.equals(p.options().get("groupFooters")), p.options().get("grandTotalRow") instanceof String g ? g : null, p.options().get("dir") instanceof String d ? d : null);
     }
 
     /** Language 1.7, SPEC 2.15.8: the {@code pivot} of a live or grid panel as the grid carries it; none when the panel writes none (or {@code pivot: false}). */
@@ -342,7 +340,8 @@ final class DatasetBinder {
             for (com.ash.drishtiplatform.rachana.model.PivotSpec.Value v : spec.values()) {
                 values.add(new PanelData.Measure(v.field(), v.agg(), null, null));
             }
-            return new PanelData.GridPivot(spec.rows(), spec.columns(), values, spec.explicit() ? spec.names() : null, spec.chart(), spec.heat());
+            return new PanelData.GridPivot(spec.rows(), spec.columns(), values, spec.explicit() ? spec.names() : null, spec.chart(), spec.heat(),
+                    p.options().get(Panel.PIVOT) instanceof Map<?, ?> m && m.get(com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_KEY) instanceof String t ? t : null);
         }).orElse(null);
     }
 

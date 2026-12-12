@@ -150,6 +150,15 @@ public final class RachanaSchema {
             cp.put("bar", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("bar")));
             cp.put("heat", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("heat")));
             cp.put("icon", text(com.ash.drishtiplatform.rachana.model.Keys17.columnText("icon")));
+            for (String k : com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_KEYS) {                                    // SPEC 2.15.11: the grid's column layout words
+                String words = com.ash.drishtiplatform.rachana.model.GridKeys.columnText(k);
+                cp.put(k, switch (k) {
+                    case "columnGroupShow" -> Ordered.map("type", "string", "enum", List.of("open", "closed"), "description", words);
+                    case "movable" -> Ordered.map("const", false, "description", words);
+                    case "lockPosition", "lockPinned" -> Ordered.map("type", "boolean", "description", words);
+                    default -> text(words);
+                });
+            }
             column = new LinkedHashMap<>(column);
             column.put("properties", cp);
         }
@@ -570,6 +579,18 @@ public final class RachanaSchema {
                             + "or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data "
                             + "entry's mode: server, a live table's window from live:");
         }
+        if (com.ash.drishtiplatform.rachana.model.GridKeys.grid(k) && com.ash.drishtiplatform.rachana.model.GridKeys.panelText(o) != null) {          // language 1.7, SPEC 2.15.11
+            String words = com.ash.drishtiplatform.rachana.model.GridKeys.panelText(o);
+            return switch (o) {
+                case "statusPanels" -> Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.GridKeys.STATUS_PANELS.size(), "uniqueItems", true,
+                        "items", Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.STATUS_PANELS), "description", words);
+                case "sideBar" -> Ordered.map("oneOf", List.of(Map.of("const", true), Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.GridKeys.SIDE_PANES.size(),
+                        "uniqueItems", true, "items", Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.SIDE_PANES))), "description", words);
+                case "grandTotalRow" -> Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.GRAND_ROW, "description", words);
+                case "dir" -> Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.DIR, "description", words);
+                default -> Ordered.map("type", "boolean", "description", words);
+            };
+        }
         if (k == PanelKind.PIVOT && o.equals("agg")) {
             return Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS,
                     "description", "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total");
@@ -615,6 +636,10 @@ public final class RachanaSchema {
         if (o.equals(com.ash.drishtiplatform.rachana.model.Panel.PIVOT) && (k == PanelKind.GRID || k == PanelKind.LIVE)) {                  // language 1.7, SPEC 2.15.8
             Map<String, Object> g = pivot();
             g.put("description", com.ash.drishtiplatform.rachana.model.GridPivots.TEXT);
+            @SuppressWarnings("unchecked")
+            Map<String, Object> gp = (Map<String, Object>) g.get("properties");                                                   // language 1.7, SPEC 2.15.11
+            gp.put(com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_KEY, Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS,
+                    "description", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS_TEXT));
             return g;
         }
         if (o.equals(com.ash.drishtiplatform.rachana.model.Panel.PIVOT)) {

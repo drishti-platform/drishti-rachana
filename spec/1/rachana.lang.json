@@ -2973,9 +2973,21 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "columnGroupShow",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "fmt",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "group",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "headerTooltip",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "heat",
       "profile" : "core",
@@ -2993,6 +3005,18 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "lockPinned",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "lockPosition",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "movable",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "sub",
       "profile" : "core",
       "since" : "1.4"
@@ -3000,6 +3024,10 @@
       "name" : "tone",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "tooltipField",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "total",
       "profile" : "core",
@@ -3435,15 +3463,31 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "dir",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "doc",
       "profile" : "core",
       "since" : "1.0"
+    }, {
+      "name" : "floatingFilters",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "form",
       "profile" : "core",
       "since" : "1.0"
     }, {
       "name" : "goodWhen",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "grandTotalRow",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "groupFooters",
       "profile" : "core",
       "since" : "1.7"
     }, {
@@ -3495,6 +3539,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "pinRows",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "refresh",
       "profile" : "core",
       "since" : "1.0"
@@ -3506,6 +3554,10 @@
       "name" : "row-model",
       "profile" : "core",
       "since" : "1.5"
+    }, {
+      "name" : "rowNumbers",
+      "profile" : "core",
+      "since" : "1.7"
     }, {
       "name" : "secondary",
       "profile" : "core",
@@ -3527,6 +3579,10 @@
       "profile" : "core",
       "since" : "1.7"
     }, {
+      "name" : "sideBar",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
       "name" : "span",
       "profile" : "core",
       "since" : "1.0"
@@ -3536,6 +3592,10 @@
       "since" : "1.7"
     }, {
       "name" : "split",
+      "profile" : "core",
+      "since" : "1.7"
+    }, {
+      "name" : "statusPanels",
       "profile" : "core",
       "since" : "1.7"
     }, {
@@ -3827,7 +3887,7 @@
     "since" : "1.0"
   }, {
     "name" : "grid",
-    "optional" : [ "bars", "dataset", "empty", "group", "limit", "pivot", "row-model", "rowKey", "search", "sort" ],
+    "optional" : [ "bars", "dataset", "dir", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "limit", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "search", "sideBar", "sort", "statusPanels" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.1"
@@ -3881,7 +3941,7 @@
     "since" : "1.0"
   }, {
     "name" : "live",
-    "optional" : [ "bars", "dataset", "edit", "empty", "group", "pivot", "rowKey", "search", "sort", "top", "window" ],
+    "optional" : [ "bars", "dataset", "dir", "edit", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "pinRows", "pivot", "rowKey", "rowNumbers", "search", "sideBar", "sort", "statusPanels", "top", "window" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.2"
@@ -4165,6 +4225,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "dir",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "group", "tabs" ],
     "name" : "each",
     "profile" : "core",
@@ -4205,6 +4270,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "floatingFilters",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "board", "bullet", "candlestick", "chart", "gauge", "hbar", "histogram", "line", "map", "metric", "pivot", "scatter", "surface", "tree", "treemap", "waterfall" ],
     "name" : "fmt",
     "profile" : "core",
@@ -4225,10 +4295,20 @@
     "profile" : "core",
     "since" : "1.7"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "grandTotalRow",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "graph", "grid", "live", "scatter", "treemap" ],
     "name" : "group",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "groupFooters",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "group" ],
     "name" : "groupTitle",
@@ -4435,6 +4515,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "pinRows",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
     "kinds" : [ "grid", "ladder", "live", "table" ],
     "name" : "pivot",
     "profile" : "core",
@@ -4469,6 +4554,11 @@
     "name" : "rowKey",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "rowNumbers",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "pivot" ],
     "name" : "rowSubtotals",
@@ -4512,6 +4602,11 @@
   }, {
     "kinds" : [ "gauge" ],
     "name" : "show",
+    "profile" : "core",
+    "since" : "1.7"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "sideBar",
     "profile" : "core",
     "since" : "1.7"
   }, {
@@ -4574,6 +4669,11 @@
     "name" : "status",
     "profile" : "core",
     "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "statusPanels",
+    "profile" : "core",
+    "since" : "1.7"
   }, {
     "kinds" : [ "sequence" ],
     "name" : "statuses",

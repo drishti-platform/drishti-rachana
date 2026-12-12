@@ -105,6 +105,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `deltaTone` | 1.0 | string | — | positive green, negative red | The change's tone: sign (default: positive green, negative red), status, or a fixed tone such as neg, warn or accent |
 | `description` | 1.0 | string | — | — | What the panel answers, for authors and reviewers |
 | `detail` | 1.0 | any | — | — | option of timeline panels |
+| `dir` | 1.7 | string | ltr, rtl, auto | — | ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7) |
 | `doc` | 1.0 | docLooseOf | — | — | — |
 | `each` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edges` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
@@ -115,12 +116,15 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `expand` | 1.0 | integer or any | — | 1: only the top level | Levels of the tree shown open at first (default 1: only the top level); all opens every level |
 | `fields` | 1.0 | list of any | — | — | The fields: { label, bind, fmt, tone } |
 | `fit` | 1.0 | word | contain, cover, none | — | — |
+| `floatingFilters` | 1.7 | boolean | — | — | true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7) |
 | `fmt` | 1.0 | string | amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text | — | A number or date format |
 | `footer` | 1.0 | any | — | — | option of line panels |
 | `form` | 1.0 | object | — | — | How people edit this panel's records or start new ones: drafts, and with save: changes submitted through write-back |
 | `from` | 1.0 | string | — | — | The field that holds a bin's lower edge: the rows are bins the server computed (with to and count; language 1.7) |
 | `goodWhen` | 1.7 | string | — | — | Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7) |
+| `grandTotalRow` | 1.7 | string | top, bottom | — | top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7) |
 | `group` | 1.0 | any | — | — | option of scatter panels |
+| `groupFooters` | 1.7 | boolean | — | — | true: a footer row closes each open group, with the group's own figures; needs group (grid and live; language 1.7) |
 | `groupTitle` | 1.0 | string | — | — | A template per element |
 | `heading` | 1.0 | any | — | — | option of alert panels |
 | `heat` | 1.0 | boolean | — | — | Colour each cell by its value |
@@ -174,6 +178,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `participants` | 1.0 | object | — | — | — |
 | `path` | 1.0 | any | — | — | option of tree panels |
 | `phone` | 1.0 | string or object | — | — | The panel's phone tier: must, glance, more or desk, or { tier, rows, columns, sort, series, figures, tab } (docs/guides/BUILD_GUIDE.md 5) |
+| `pinRows` | 1.7 | boolean | — | — | true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7) |
 | `pivot` | 1.0 | boolean or object | — | — | Offer Pivot (the pivot screen): true (by the panel's columns), or { fields, rows, columns, values, filters, heat, chart } |
 | `refresh` | 1.0 | integer or object | — | — | Fetch this panel again on an interval; the reader may slow it down or pause it, never speed it up |
 | `region` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
@@ -183,6 +188,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `row-actions` | 1.0 | list of object | — | — | Actions on each row (SPEC 2.11.10): read once per row (@), when per row; no bulk, no menu |
 | `row-model` | 1.5 | string | columnar, client, auto | columnar | How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live: |
 | `rowKey` | 1.0 | any | — | — | option of grid panels |
+| `rowNumbers` | 1.7 | boolean | — | — | true: a narrow pinned column of row numbers (grid and live; language 1.7) |
 | `rowSubtotals` | 1.0 | boolean | — | true: its subtotal, written by the server (language 1.7 | false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7) |
 | `rows` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `search` | 1.0 | boolean | — | — | false hides the table's filter |
@@ -194,6 +200,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `shade` | 1.0 | object | — | — | Shade each country by a field of every entity of a kind: { kind: economy, field: $.gdpUsdBn, by: $.iso3, fmt: amount0, label: GDP (USD bn) }. by defaults to $.iso3; the field is read as the caller may see it (a masked field shades nothing) |
 | `shape` | 1.0 | any | — | — | option of hbar panels |
 | `show` | 1.7 | string | — | — | What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7) |
+| `sideBar` | 1.7 | any or list of string | — | — | true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7) |
 | `size` | 1.0 | any | — | — | option of scatter panels |
 | `sort` | 1.0 | any | — | — | option of grid panels |
 | `source` | 1.0 | string or object | — | — | The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id \| where \| search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src) |
@@ -207,6 +214,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `state` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `states` | 1.0 | object | — | — | — |
 | `status` | 1.0 | any | — | — | option of timeline panels |
+| `statusPanels` | 1.7 | list of string | — | — | A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7) |
 | `statuses` | 1.0 | object | — | — | — |
 | `step` | 1.0 | any | — | — | option of line panels |
 | `stepped` | 1.0 | boolean | — | — | true (default): the nested rows are one indented column; false: a column for each level (language 1.7) |
@@ -254,14 +262,21 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 |---|---|---|---|---|---|
 | `bar` | 1.7 | boolean | — | — | true: a data bar in the cell, the share of the column's largest absolute figure (the server writes it; table and ladder; language 1.7) |
 | `bind` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row) over the row (@) |
+| `columnGroupShow` | 1.7 | string | open, closed | — | open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7) |
 | `description` | 1.0 | string | — | — | What the column shows |
 | `fmt` | 1.0 | string | amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text | — | A number or date format |
+| `group` | 1.7 | string | — | — | A heading text: columns of the same text, side by side, sit under one spanning heading (grid and live; language 1.7) |
+| `headerTooltip` | 1.7 | string | — | — | Plain text shown on hover over the column's heading (grid and live; language 1.7) |
 | `heat` | 1.7 | boolean | — | — | true: a colour scale, where the figure lies between the column's smallest and largest (the server writes it; table and ladder; language 1.7) |
 | `icon` | 1.7 | string | — | — | An expression giving the name of an icon (icons.yaml), read per row: the cell shows it (table and ladder; language 1.7) |
 | `label` | 1.0 | string | — | — | Defaults to the field's name |
 | `link` | 1.0 | boolean or any | — | — | true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4) |
+| `lockPinned` | 1.7 | boolean | — | — | true: the column keeps its pin (grid and live; language 1.7) |
+| `lockPosition` | 1.7 | boolean | — | — | true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.7) |
+| `movable` | 1.7 | any | — | — | false: the column's heading cannot be dragged to another place (grid and live; language 1.7) |
 | `sub` | 1.4 | string | — | — | A template: the cell's second line (table and ladder; language 1.4) |
 | `tone` | 1.0 | string | sign, status, pos, neg, link, accent, ok, warn, bad | — | Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one |
+| `tooltipField` | 1.7 | string | — | — | A field of the rows (another column's field) whose value is the cell's tooltip (grid and live; language 1.7) |
 | `total` | 1.0 | boolean | — | — | Sum it in the total row |
 
 ## The analytic profile: top-level keys (host profile `analytic`, language 1.6; `RCH-2060` in a host without it)
@@ -310,7 +325,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max`, `min`, `show`, `tone` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |
-| `grid` | 1.1 | `rows` | `bars`, `dataset`, `empty`, `group`, `limit`, `pivot`, `row-model`, `rowKey`, `search`, `sort` |
+| `grid` | 1.1 | `rows` | `bars`, `dataset`, `dir`, `empty`, `floatingFilters`, `grandTotalRow`, `group`, `groupFooters`, `limit`, `pinRows`, `pivot`, `row-model`, `rowKey`, `rowNumbers`, `search`, `sideBar`, `sort`, `statusPanels` |
 | `group` | 1.4 | `panels` | `each`, `empty`, `groupTitle`, `layout`, `limit` |
 | `hbar` | 1.0 | `rows` | `fmt`, `label`, `shape`, `tone`, `value` |
 | `histogram` | 1.0 | `rows` | `bins`, `count`, `fmt`, `from`, `markers`, `to`, `unit`, `value` |
@@ -319,7 +334,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `ladder` | 1.0 | `rows` | `caption`, `children`, `crumb`, `empty`, `expand`, `highlight`, `levels`, `pivot`, `root`, `row-actions`, `search`, `totalLabel` |
 | `line` | 1.0 | — | `by`, `fmt`, `footer`, `labels`, `layers`, `mark`, `rows`, `source`, `step`, `unit`, `values`, `x`, `y` |
 | `links` | 1.0 | — | — |
-| `live` | 1.2 | `rows` | `bars`, `dataset`, `edit`, `empty`, `group`, `pivot`, `rowKey`, `search`, `sort`, `top`, `window` |
+| `live` | 1.2 | `rows` | `bars`, `dataset`, `dir`, `edit`, `empty`, `floatingFilters`, `grandTotalRow`, `group`, `groupFooters`, `pinRows`, `pivot`, `rowKey`, `rowNumbers`, `search`, `sideBar`, `sort`, `statusPanels`, `top`, `window` |
 | `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
 | `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit` |

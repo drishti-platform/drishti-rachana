@@ -12,6 +12,11 @@
           "description" : "Rachana-EL expression ($ is the document, @ the row) over the row (@)",
           "type" : "string"
         },
+        "columnGroupShow" : {
+          "description" : "open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7)",
+          "enum" : [ "open", "closed" ],
+          "type" : "string"
+        },
         "description" : {
           "description" : "What the column shows",
           "type" : "string"
@@ -19,6 +24,14 @@
         "fmt" : {
           "description" : "A number or date format",
           "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
+          "type" : "string"
+        },
+        "group" : {
+          "description" : "A heading text: columns of the same text, side by side, sit under one spanning heading (grid and live; language 1.7)",
+          "type" : "string"
+        },
+        "headerTooltip" : {
+          "description" : "Plain text shown on hover over the column's heading (grid and live; language 1.7)",
           "type" : "string"
         },
         "heat" : {
@@ -68,6 +81,18 @@
           } ],
           "description" : "true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4)"
         },
+        "lockPinned" : {
+          "description" : "true: the column keeps its pin (grid and live; language 1.7)",
+          "type" : "boolean"
+        },
+        "lockPosition" : {
+          "description" : "true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.7)",
+          "type" : "boolean"
+        },
+        "movable" : {
+          "const" : false,
+          "description" : "false: the column's heading cannot be dragged to another place (grid and live; language 1.7)"
+        },
         "sub" : {
           "description" : "A template: the cell's second line (table and ladder; language 1.4)",
           "type" : "string"
@@ -81,6 +106,10 @@
             "type" : "string"
           } ],
           "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+        },
+        "tooltipField" : {
+          "description" : "A field of the rows (another column's field) whose value is the cell's tooltip (grid and live; language 1.7)",
+          "type" : "string"
         },
         "total" : {
           "description" : "Sum it in the total row",
@@ -7198,6 +7227,11 @@
             "dataset" : {
               "description" : "option of grid panels"
             },
+            "dir" : {
+              "description" : "ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7)",
+              "enum" : [ "ltr", "rtl", "auto" ],
+              "type" : "string"
+            },
             "drill-to" : {
               "additionalProperties" : false,
               "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
@@ -7247,12 +7281,25 @@
               "maxItems" : 100,
               "type" : "array"
             },
+            "floatingFilters" : {
+              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "format" : {
               "description" : "Display settings of the panel's visual (its family's schema, spec/1/analytic-format) (language 1.6, analytic profile)",
               "type" : "object"
             },
+            "grandTotalRow" : {
+              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+              "enum" : [ "top", "bottom" ],
+              "type" : "string"
+            },
             "group" : {
               "description" : "option of grid panels"
+            },
+            "groupFooters" : {
+              "description" : "true: a footer row closes each open group, with the group's own figures; needs group (grid and live; language 1.7)",
+              "type" : "boolean"
             },
             "hierarchy" : {
               "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
@@ -7269,6 +7316,10 @@
               "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "pinRows" : {
+              "description" : "true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "pivot" : {
               "additionalProperties" : false,
               "description" : "The arrangement a reader may regroup: true, or { fields, rows, columns, values, chart, heat } as the table's pivot (language 1.7). A live panel pivots the window it follows (at most 5,000 rows), never the whole table; filters, mode and totals belong to the table's pivot screen",
@@ -7276,6 +7327,11 @@
                 "chart" : {
                   "description" : "Open with a chart of the result",
                   "enum" : [ "bar", "line", "heatmap" ],
+                  "type" : "string"
+                },
+                "columnTotals" : {
+                  "description" : "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)",
+                  "enum" : [ "before", "after" ],
                   "type" : "string"
                 },
                 "columns" : {
@@ -7389,6 +7445,10 @@
             "rowKey" : {
               "description" : "option of grid panels"
             },
+            "rowNumbers" : {
+              "description" : "true: a narrow pinned column of row numbers (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "rows" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
               "type" : "string"
@@ -7396,6 +7456,21 @@
             "search" : {
               "description" : "false hides the table's filter",
               "type" : "boolean"
+            },
+            "sideBar" : {
+              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "oneOf" : [ {
+                "const" : true
+              }, {
+                "items" : {
+                  "enum" : [ "columns", "filters" ],
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 1,
+                "type" : "array",
+                "uniqueItems" : true
+              } ]
             },
             "sort" : {
               "description" : "option of grid panels"
@@ -7423,6 +7498,17 @@
                 "required" : [ "table" ],
                 "type" : "object"
               } ]
+            },
+            "statusPanels" : {
+              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+              "items" : {
+                "enum" : [ "rows", "selected", "filtered" ],
+                "type" : "string"
+              },
+              "maxItems" : 3,
+              "minItems" : 1,
+              "type" : "array",
+              "uniqueItems" : true
             },
             "tooltip" : {
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
@@ -7602,7 +7688,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "alt", "at", "bars", "children", "dataset", "drill-to", "empty", "filters", "format", "group", "hierarchy", "interacts", "limit", "model", "pivot", "row-model", "rowKey", "rows", "search", "sort", "source", "tooltip", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "alt", "at", "bars", "children", "dataset", "dir", "drill-to", "empty", "filters", "floatingFilters", "format", "grandTotalRow", "group", "groupFooters", "hierarchy", "interacts", "limit", "model", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sort", "source", "statusPanels", "tooltip", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -8538,6 +8624,11 @@
             "dataset" : {
               "description" : "option of live panels"
             },
+            "dir" : {
+              "description" : "ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7)",
+              "enum" : [ "ltr", "rtl", "auto" ],
+              "type" : "string"
+            },
             "drill-to" : {
               "additionalProperties" : false,
               "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
@@ -8592,12 +8683,25 @@
               "maxItems" : 100,
               "type" : "array"
             },
+            "floatingFilters" : {
+              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "format" : {
               "description" : "Display settings of the panel's visual (its family's schema, spec/1/analytic-format) (language 1.6, analytic profile)",
               "type" : "object"
             },
+            "grandTotalRow" : {
+              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+              "enum" : [ "top", "bottom" ],
+              "type" : "string"
+            },
             "group" : {
               "description" : "option of live panels"
+            },
+            "groupFooters" : {
+              "description" : "true: a footer row closes each open group, with the group's own figures; needs group (grid and live; language 1.7)",
+              "type" : "boolean"
             },
             "hierarchy" : {
               "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
@@ -8611,6 +8715,10 @@
               "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "pinRows" : {
+              "description" : "true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "pivot" : {
               "additionalProperties" : false,
               "description" : "The arrangement a reader may regroup: true, or { fields, rows, columns, values, chart, heat } as the table's pivot (language 1.7). A live panel pivots the window it follows (at most 5,000 rows), never the whole table; filters, mode and totals belong to the table's pivot screen",
@@ -8618,6 +8726,11 @@
                 "chart" : {
                   "description" : "Open with a chart of the result",
                   "enum" : [ "bar", "line", "heatmap" ],
+                  "type" : "string"
+                },
+                "columnTotals" : {
+                  "description" : "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)",
+                  "enum" : [ "before", "after" ],
                   "type" : "string"
                 },
                 "columns" : {
@@ -8726,12 +8839,31 @@
             "rowKey" : {
               "description" : "option of live panels"
             },
+            "rowNumbers" : {
+              "description" : "true: a narrow pinned column of row numbers (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
             "rows" : {
               "description" : "option of live panels"
             },
             "search" : {
               "description" : "false hides the table's filter",
               "type" : "boolean"
+            },
+            "sideBar" : {
+              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "oneOf" : [ {
+                "const" : true
+              }, {
+                "items" : {
+                  "enum" : [ "columns", "filters" ],
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 1,
+                "type" : "array",
+                "uniqueItems" : true
+              } ]
             },
             "sort" : {
               "description" : "option of live panels"
@@ -8760,6 +8892,17 @@
                 "type" : "object"
               } ]
             },
+            "statusPanels" : {
+              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+              "items" : {
+                "enum" : [ "rows", "selected", "filtered" ],
+                "type" : "string"
+              },
+              "maxItems" : 3,
+              "minItems" : 1,
+              "type" : "array",
+              "uniqueItems" : true
+            },
             "tooltip" : {
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
               "type" : "string"
@@ -8783,7 +8926,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "alt", "at", "bars", "children", "dataset", "drill-to", "edit", "empty", "filters", "format", "group", "hierarchy", "interacts", "model", "pivot", "rowKey", "rows", "search", "sort", "source", "tooltip", "top", "waits", "when", "where", "window" ]
+          "x-rachana-options" : [ "alt", "at", "bars", "children", "dataset", "dir", "drill-to", "edit", "empty", "filters", "floatingFilters", "format", "grandTotalRow", "group", "groupFooters", "hierarchy", "interacts", "model", "pinRows", "pivot", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sort", "source", "statusPanels", "tooltip", "top", "waits", "when", "where", "window" ]
         }
       }, {
         "if" : {
@@ -12011,6 +12154,11 @@
         "detail" : {
           "description" : "option of timeline panels"
         },
+        "dir" : {
+          "description" : "ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7)",
+          "enum" : [ "ltr", "rtl", "auto" ],
+          "type" : "string"
+        },
         "doc" : {
           "$ref" : "#/$defs/docLooseOf"
         },
@@ -12117,6 +12265,10 @@
         },
         "fit" : {
           "enum" : [ "contain", "cover", "none" ]
+        },
+        "floatingFilters" : {
+          "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+          "type" : "boolean"
         },
         "fmt" : {
           "description" : "A number or date format",
@@ -12346,8 +12498,17 @@
           "description" : "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)",
           "type" : "string"
         },
+        "grandTotalRow" : {
+          "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+          "enum" : [ "top", "bottom" ],
+          "type" : "string"
+        },
         "group" : {
           "description" : "option of scatter panels"
+        },
+        "groupFooters" : {
+          "description" : "true: a footer row closes each open group, with the group's own figures; needs group (grid and live; language 1.7)",
+          "type" : "boolean"
         },
         "groupTitle" : {
           "description" : "A template per element",
@@ -12827,6 +12988,10 @@
           "description" : "The panel's phone tier: must, glance, more or desk, or { tier, rows, columns, sort, series, figures, tab } (docs/guides/BUILD_GUIDE.md 5)",
           "type" : [ "string", "object" ]
         },
+        "pinRows" : {
+          "description" : "true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7)",
+          "type" : "boolean"
+        },
         "pivot" : {
           "additionalProperties" : false,
           "description" : "Offer Pivot (the pivot screen): true (by the panel's columns), or { fields, rows, columns, values, filters, heat, chart }",
@@ -13035,6 +13200,10 @@
         "rowKey" : {
           "description" : "option of grid panels"
         },
+        "rowNumbers" : {
+          "description" : "true: a narrow pinned column of row numbers (grid and live; language 1.7)",
+          "type" : "boolean"
+        },
         "rowSubtotals" : {
           "description" : "false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7)",
           "type" : "boolean"
@@ -13086,6 +13255,21 @@
         "show" : {
           "description" : "What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7)",
           "type" : "string"
+        },
+        "sideBar" : {
+          "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+          "oneOf" : [ {
+            "const" : true
+          }, {
+            "items" : {
+              "enum" : [ "columns", "filters" ],
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          } ]
         },
         "size" : {
           "description" : "option of scatter panels"
@@ -13188,6 +13372,17 @@
         },
         "status" : {
           "description" : "option of timeline panels"
+        },
+        "statusPanels" : {
+          "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+          "items" : {
+            "enum" : [ "rows", "selected", "filtered" ],
+            "type" : "string"
+          },
+          "maxItems" : 3,
+          "minItems" : 1,
+          "type" : "array",
+          "uniqueItems" : true
         },
         "statuses" : {
           "additionalProperties" : {

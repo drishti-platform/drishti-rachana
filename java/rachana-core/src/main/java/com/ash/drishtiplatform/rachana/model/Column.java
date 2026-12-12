@@ -19,9 +19,16 @@ package com.ash.drishtiplatform.rachana.model;
  * @param bar a data bar in the cell: the server writes {@code Cell.bar}, 0 to 1, the share of the column's largest absolute figure (language level 1.7, SPEC 2.15.9)
  * @param heat a colour scale: the server writes {@code Cell.level}, 0 to 1, where the figure lies between the column's smallest and largest (language level 1.7)
  * @param icon an expression giving the name of an icon of {@code icons.yaml}, read per row: the server writes {@code Cell.icon} (language level 1.7), or null
+ * @param gw the plain layout words of a grid or live column (language level 1.7, SPEC 2.15.11), or null
  */
 public record Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route,
-        boolean bar, boolean heat, String icon) {
+        boolean bar, boolean heat, String icon, GridWords gw) {
+
+    /** A column without the grid layout words. */
+    public Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route,
+            boolean bar, boolean heat, String icon) {
+        this(label, bind, fmt, tone, total, link, sub, route, bar, heat, icon, null);
+    }
 
     /** A column of level 1.6 and before: no bar, no heat, no icon. */
     public Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route) {

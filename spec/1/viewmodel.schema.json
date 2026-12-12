@@ -4950,6 +4950,59 @@
           ],
           "description": "how the grid holds its rows (the panel's row-model, SPEC 2.13.3): columnar, client or auto; written only when the Sutra wrote the key; absent: the painter's default (columnar) (contract 1.6)",
           "x-since": "1.6"
+        },
+        "rowNumbers": {
+          "type": "boolean",
+          "description": "a narrow pinned column of row numbers (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "floatingFilters": {
+          "type": "boolean",
+          "description": "a row of filter inputs under the headings (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "pinRows": {
+          "type": "boolean",
+          "description": "the reader may pin a row to the top or the bottom (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "statusPanels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the built-in panels of the line under the grid (language 1.7, SPEC 2.15.11) (contract 1.7); rows, selected or filtered",
+          "x-since": "1.7"
+        },
+        "sideBar": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the built-in panes of the bar at the right edge (language 1.7, SPEC 2.15.11) (contract 1.7); columns or filters",
+          "x-since": "1.7"
+        },
+        "groupFooters": {
+          "type": "boolean",
+          "description": "a footer row closes each open group (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "grandTotalRow": {
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "description": "the grand row: top or bottom (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "dir": {
+          "enum": [
+            "ltr",
+            "rtl",
+            "auto"
+          ],
+          "description": "the reading direction (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -5012,6 +5065,44 @@
           "type": "boolean",
           "x-since": "1.2",
           "description": "each number drawn with a bar in its cell against the column's largest (contract 1.2); the text still says the value"
+        },
+        "group": {
+          "type": "string",
+          "description": "the heading the column sits under (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "columnGroupShow": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "description": "shown only while its group is open (or closed) (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "movable": {
+          "type": "boolean",
+          "description": "false: the heading cannot be dragged; absent: movable (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "lockPosition": {
+          "type": "boolean",
+          "description": "the column stays where it is (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "lockPinned": {
+          "type": "boolean",
+          "description": "the column keeps its pin (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "tooltipField": {
+          "type": "string",
+          "description": "a field of the rows whose value is the cell's tooltip (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "headerTooltip": {
+          "type": "string",
+          "description": "the heading's tooltip (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -5084,6 +5175,14 @@
         "heat": {
           "type": "boolean",
           "description": "shade the figures by their size (language 1.7, SPEC 2.15.8a) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "columnTotals": {
+          "enum": [
+            "before",
+            "after"
+          ],
+          "description": "where a column group's total sits against its members; absent: after (language 1.7, SPEC 2.15.11) (contract 1.7)",
           "x-since": "1.7"
         }
       },

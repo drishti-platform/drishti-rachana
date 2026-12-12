@@ -804,14 +804,46 @@ public sealed interface PanelData {
      * @param emptyLabel the words shown when the dataset has no rows, or none
      * @param rowModel how the grid holds its rows ({@code columnar}, {@code client} or {@code auto}), written only when the Sutra wrote {@code row-model}
      *     (contract 1.6, SPEC 2.13.3); none: the painter's default
+     * @param rowNumbers a narrow pinned column of row numbers (contract 1.7, SPEC 2.15.11)
+     * @param floatingFilters a row of filter inputs under the headings (contract 1.7)
+     * @param pinRows the reader may pin a row to the top or the bottom (contract 1.7)
+     * @param statusPanels the built-in panels of the line under the grid: {@code rows}, {@code selected}, {@code filtered} (contract 1.7), or none
+     * @param sideBar the built-in panes of the bar at the right edge: {@code columns}, {@code filters} (contract 1.7), or none
+     * @param groupFooters a footer row closes each open group (contract 1.7)
+     * @param grandTotalRow {@code top} or {@code bottom}: the grand row (contract 1.7), or none
+     * @param dir {@code ltr}, {@code rtl} or {@code auto}: the reading direction (contract 1.7), or none (auto)
      */
     @Include(Include.Rule.NON_DEFAULT)
     record Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search,
-            String emptyLabel, String rowModel) implements PanelData {
+            String emptyLabel, String rowModel, boolean rowNumbers, boolean floatingFilters, boolean pinRows, List<String> statusPanels,
+            List<String> sideBar, boolean groupFooters, String grandTotalRow, String dir) implements PanelData {
 
         /** A grid with no row model (contract 1.1 to 1.5). */
         public Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search, String emptyLabel) {
             this(dataset, columns, group, sort, pivot, search, emptyLabel, null);
+        }
+
+        /** A grid as written before contract 1.7: none of the layout words. */
+        public Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search, String emptyLabel,
+                String rowModel) {
+            this(dataset, columns, group, sort, pivot, search, emptyLabel, rowModel, false, false, false, null, null, false, null, null);
+        }
+
+        /** Whether the grid's own layout words (not its pivot's) use contract 1.7. */
+        public boolean usesLayout17() {
+            return rowNumbers || floatingFilters || pinRows || statusPanels != null || sideBar != null || groupFooters || grandTotalRow != null || dir != null
+                    || columns != null && columns.stream().anyMatch(c -> c != null && c.uses17());
+        }
+
+        /** Whether it uses a word of contract 1.7: the layout words, or a pivot's. */
+        public boolean uses17() {
+            return usesLayout17() || pivot != null && pivot.uses17();
+        }
+
+        /** The grid as a painter of contract 1.6 reads it: none of the layout words, the plain pivot. */
+        public Grid forPainter16() {
+            return new Grid(dataset, columns == null ? null : columns.stream().map(c -> c == null ? null : c.forPainter16()).toList(), group, sort,
+                    pivot == null ? null : pivot.forPainter16(), search, emptyLabel, rowModel);
         }
     }
 
@@ -829,9 +861,32 @@ public sealed interface PanelData {
      * @param hidden whether it starts hidden
      * @param bar whether each number is drawn with a bar in its cell, as long as the value is large against the column's largest (contract
      *     1.2; the text still says the value)
+     * @param group the heading the column sits under (contract 1.7, SPEC 2.15.11)
+     * @param columnGroupShow {@code open} or {@code closed}: shown only while its group is open (or closed) (contract 1.7)
+     * @param movable false: the heading cannot be dragged (contract 1.7); none: movable
+     * @param lockPosition the column stays where it is (contract 1.7)
+     * @param lockPinned the column keeps its pin (contract 1.7)
+     * @param tooltipField a field of the rows whose value is the cell's tooltip (contract 1.7)
+     * @param headerTooltip the heading's tooltip (contract 1.7)
      */
     @Include(Include.Rule.NON_DEFAULT)
-    record GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar) {
+    record GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar,
+            String group, String columnGroupShow, @Include(Include.Rule.NON_NULL) Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip) {
+
+        /** A column as written before contract 1.7: none of the layout words. */
+        public GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar) {
+            this(field, label, fmt, tone, width, pinned, agg, hidden, bar, null, null, null, false, false, null, null);
+        }
+
+        /** Whether it uses a layout word of contract 1.7. */
+        public boolean uses17() {
+            return group != null || columnGroupShow != null || movable != null || lockPosition || lockPinned || tooltipField != null || headerTooltip != null;
+        }
+
+        /** The column as a painter of contract 1.6 reads it. */
+        public GridColumn forPainter16() {
+            return uses17() ? new GridColumn(field, label, fmt, tone, width, pinned, agg, hidden, bar) : this;
+        }
 
         /** A column without a bar (contract 1.1). */
         public GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden) {
@@ -857,9 +912,15 @@ public sealed interface PanelData {
      * @param fields the fields the reader may regroup by (contract 1.7; a live or grid panel's {@code pivot}), or none: every field of the dataset
      * @param chart {@code bar}, {@code line} or {@code heatmap}: the chart the pivot opens with (contract 1.7), or none
      * @param heat whether the figures are shaded by their size (contract 1.7)
+     * @param columnTotals {@code before} or {@code after}: where a column group's total sits against its members (contract 1.7, SPEC 2.15.11), or none (after)
      */
     @Include(Include.Rule.NON_DEFAULT)
-    record GridPivot(List<String> rows, List<String> columns, List<Measure> values, List<String> fields, String chart, boolean heat) {
+    record GridPivot(List<String> rows, List<String> columns, List<Measure> values, List<String> fields, String chart, boolean heat, String columnTotals) {
+
+        /** A pivot as written before the column totals. */
+        public GridPivot(List<String> rows, List<String> columns, List<Measure> values, List<String> fields, String chart, boolean heat) {
+            this(rows, columns, values, fields, chart, heat, null);
+        }
 
         /** A pivot as written before contract 1.7 (no field list, chart or heat). */
         public GridPivot(List<String> rows, List<String> columns, List<Measure> values) {
@@ -868,7 +929,7 @@ public sealed interface PanelData {
 
         /** Whether it uses a word of contract 1.7. */
         public boolean uses17() {
-            return fields != null && !fields.isEmpty() || chart != null || heat;
+            return fields != null && !fields.isEmpty() || chart != null || heat || columnTotals != null;
         }
 
         /** The pivot as a painter of contract 1.6 reads it. */

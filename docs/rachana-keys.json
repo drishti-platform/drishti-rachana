@@ -677,6 +677,14 @@
      "use": "option of timeline panels"
     },
     {
+     "key": "dir",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "ltr, rtl, auto",
+     "default": "",
+     "use": "ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7)"
+    },
+    {
      "key": "doc",
      "since": "1.0",
      "type": "docLooseOf",
@@ -757,6 +765,14 @@
      "use": ""
     },
     {
+     "key": "floatingFilters",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)"
+    },
+    {
      "key": "fmt",
      "since": "1.0",
      "type": "string",
@@ -797,12 +813,28 @@
      "use": "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)"
     },
     {
+     "key": "grandTotalRow",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "top, bottom",
+     "default": "",
+     "use": "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)"
+    },
+    {
      "key": "group",
      "since": "1.0",
      "type": "any",
      "allowed": "",
      "default": "",
      "use": "option of scatter panels"
+    },
+    {
+     "key": "groupFooters",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a footer row closes each open group, with the group's own figures; needs group (grid and live; language 1.7)"
     },
     {
      "key": "groupTitle",
@@ -1229,6 +1261,14 @@
      "use": "The panel's phone tier: must, glance, more or desk, or { tier, rows, columns, sort, series, figures, tab } (docs/guides/BUILD_GUIDE.md 5)"
     },
     {
+     "key": "pinRows",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7)"
+    },
+    {
      "key": "pivot",
      "since": "1.0",
      "type": "boolean or object",
@@ -1299,6 +1339,14 @@
      "allowed": "",
      "default": "",
      "use": "option of grid panels"
+    },
+    {
+     "key": "rowNumbers",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a narrow pinned column of row numbers (grid and live; language 1.7)"
     },
     {
      "key": "rowSubtotals",
@@ -1387,6 +1435,14 @@
      "allowed": "",
      "default": "",
      "use": "What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7)"
+    },
+    {
+     "key": "sideBar",
+     "since": "1.7",
+     "type": "any or list of string",
+     "allowed": "",
+     "default": "",
+     "use": "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)"
     },
     {
      "key": "size",
@@ -1491,6 +1547,14 @@
      "allowed": "",
      "default": "",
      "use": "option of timeline panels"
+    },
+    {
+     "key": "statusPanels",
+     "since": "1.7",
+     "type": "list of string",
+     "allowed": "",
+     "default": "",
+     "use": "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)"
     },
     {
      "key": "statuses",
@@ -1834,6 +1898,14 @@
      "use": "Rachana-EL expression ($ is the document, @ the row) over the row (@)"
     },
     {
+     "key": "columnGroupShow",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "open, closed",
+     "default": "",
+     "use": "open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7)"
+    },
+    {
      "key": "description",
      "since": "1.0",
      "type": "string",
@@ -1848,6 +1920,22 @@
      "allowed": "amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text",
      "default": "",
      "use": "A number or date format"
+    },
+    {
+     "key": "group",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "A heading text: columns of the same text, side by side, sit under one spanning heading (grid and live; language 1.7)"
+    },
+    {
+     "key": "headerTooltip",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "Plain text shown on hover over the column's heading (grid and live; language 1.7)"
     },
     {
      "key": "heat",
@@ -1882,6 +1970,30 @@
      "use": "true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4)"
     },
     {
+     "key": "lockPinned",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: the column keeps its pin (grid and live; language 1.7)"
+    },
+    {
+     "key": "lockPosition",
+     "since": "1.7",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.7)"
+    },
+    {
+     "key": "movable",
+     "since": "1.7",
+     "type": "any",
+     "allowed": "",
+     "default": "",
+     "use": "false: the column's heading cannot be dragged to another place (grid and live; language 1.7)"
+    },
+    {
      "key": "sub",
      "since": "1.4",
      "type": "string",
@@ -1896,6 +2008,14 @@
      "allowed": "sign, status, pos, neg, link, accent, ok, warn, bad",
      "default": "",
      "use": "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
+    },
+    {
+     "key": "tooltipField",
+     "since": "1.7",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "A field of the rows (another column's field) whose value is the cell's tooltip (grid and live; language 1.7)"
     },
     {
      "key": "total",
@@ -2265,14 +2385,22 @@
    "optional": [
     "bars",
     "dataset",
+    "dir",
     "empty",
+    "floatingFilters",
+    "grandTotalRow",
     "group",
+    "groupFooters",
     "limit",
+    "pinRows",
     "pivot",
     "row-model",
     "rowKey",
+    "rowNumbers",
     "search",
-    "sort"
+    "sideBar",
+    "sort",
+    "statusPanels"
    ]
   },
   {
@@ -2400,13 +2528,21 @@
    "optional": [
     "bars",
     "dataset",
+    "dir",
     "edit",
     "empty",
+    "floatingFilters",
+    "grandTotalRow",
     "group",
+    "groupFooters",
+    "pinRows",
     "pivot",
     "rowKey",
+    "rowNumbers",
     "search",
+    "sideBar",
     "sort",
+    "statusPanels",
     "top",
     "window"
    ]

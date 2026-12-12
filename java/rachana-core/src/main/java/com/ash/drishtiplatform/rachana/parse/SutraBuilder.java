@@ -7,6 +7,8 @@ package com.ash.drishtiplatform.rachana.parse;
 import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
 import com.ash.drishtiplatform.rachana.model.ChartKeys;
+import com.ash.drishtiplatform.rachana.model.GridKeys;
+import com.ash.drishtiplatform.rachana.model.GridWords;
 import com.ash.drishtiplatform.rachana.model.ChartLast;
 import com.ash.drishtiplatform.rachana.model.GridPivots;
 import com.ash.drishtiplatform.rachana.model.Column;
@@ -582,12 +584,19 @@ final class SutraBuilder {
             boolean l17 = SutraBlocks.atLeast(grammar.level(), Keys17.SINCE);
             Set<String> allowed = new java.util.LinkedHashSet<>(SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13);
             allowed.addAll(Keys17.COLUMN_KEYS);                              // a 1.7 word below 1.7 is RCH-2008 (below), not an unknown key
+            allowed.addAll(GridKeys.COLUMN_KEYS);
             unknownKeys(c.map(), allowed, "column");
             for (String k : Keys17.COLUMN_KEYS) {
                 if (c.map().containsKey(k) && !l17) {
                     problem("RCH-2008", "column key '" + k + "' needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), c.map().get(k));
                 }
             }
+            for (String k : GridKeys.COLUMN_KEYS) {
+                if (c.map().containsKey(k) && !l17) {
+                    problem("RCH-2008", "column key '" + k + "' needs Rachana " + GridKeys.SINCE + "; " + grammar.levelWords(GridKeys.SINCE), c.map().get(k));
+                }
+            }
+            GridWords gw = l17 ? gridWords(c) : null;
             String sub = columnSub(c.map().get("sub"), kind);
             Map<String, Object> route = columnRoute(c.map().get("link"), kind);
             String icon = l17 ? columnWord(c.map().get("icon"), "icon", "an expression giving the name of an icon (such as @.statusIcon)") : null;
@@ -595,7 +604,7 @@ final class SutraBuilder {
             boolean heat = l17 && columnFlag(c.map().get("heat"), "heat");
             columns.add(new Column(text(c.map().get("label"), null), requiredText(c.map(), "bind", c),
                     text(c.map().get("fmt"), null), text(c.map().get("tone"), null), bool(c.map().get("total")),
-                    bool(c.map().get("link")), sub, route, bar, heat, icon));
+                    bool(c.map().get("link")), sub, route, bar, heat, icon, gw));
         }
         Panel body = null;
         if (m.containsKey("body")) {
@@ -798,6 +807,9 @@ final class SutraBuilder {
             if (kind == PanelKind.CHART && !m.containsKey("wells") && SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) {             // level 1.7, SPEC 2.15.8: the types and keys of a chart
                 String type = options.get("type") instanceof String t ? t : "bar";
                 ChartKeys.problems(type, options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], m.getOrDefault("type", n))));
+            }
+            if (SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE)) {                                                                // level 1.7, SPEC 2.15.11: the grid's layout words
+                GridKeys.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
             }
             if (SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {                                                                  // level 1.7, SPEC 2.15.9: the report words
                 Keys17.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
@@ -1254,6 +1266,23 @@ final class SutraBuilder {
             return false;
         }
         return b;
+    }
+
+    /** The plain layout words of a grid or live column (level 1.7, SPEC 2.15.11), read and checked. */
+    private GridWords gridWords(PNode c) {
+        Map<String, Object> raw = new LinkedHashMap<>();
+        for (String k : GridKeys.COLUMN_KEYS) {
+            if (c.map().get(k) != null && c.map().get(k).isScalar()) {
+                raw.put(k, c.map().get(k).value());
+            } else if (c.map().get(k) != null) {
+                problem("RCH-2029", "a column's " + k + " is a single value, not a list or a mapping", c.map().get(k));
+            }
+        }
+        for (String[] why : GridKeys.columnProblems(raw)) {
+            String key = why[1].replaceFirst("^a column's (\\w+).*$", "$1");
+            problem(why[0], why[1], c.map().getOrDefault(key, c));
+        }
+        return GridKeys.read(raw);
     }
 
     /** A column's {@code icon} (level 1.7): an expression written as text. */
@@ -2026,6 +2055,7 @@ final class SutraBuilder {
     static Set<String> columnKeys() {
         Set<String> all = new java.util.LinkedHashSet<>(COLUMN);
         all.addAll(Keys17.COLUMN_KEYS);                                  // level 1.7 (SPEC 2.15.9)
+        all.addAll(GridKeys.COLUMN_KEYS);                                // level 1.7 (SPEC 2.15.11)
         return all;
     }
 }

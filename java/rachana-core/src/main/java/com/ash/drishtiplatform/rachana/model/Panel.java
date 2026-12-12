@@ -114,7 +114,7 @@ public record Panel(
         if (raw == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(PivotSpec.parse(raw, PivotSpec.Mode.PANEL, PivotSpec.fromColumns(columns)).spec());
+        return Optional.ofNullable(PivotSpec.parse(GridKeys.withoutColumnTotals(raw), PivotSpec.Mode.PANEL, PivotSpec.fromColumns(columns)).spec());
     }
 
     /** {@code span} when the Sutra sets it. */

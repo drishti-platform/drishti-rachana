@@ -20,7 +20,7 @@ public final class GridPivots {
     private GridPivots() {}
 
     /** The keys of the mapping. */
-    public static final List<String> KEYS = List.of("fields", "rows", "columns", "values", "chart", "heat");
+    public static final List<String> KEYS = List.of("fields", "rows", "columns", "values", "chart", "heat", GridKeys.COLUMN_TOTALS_KEY);
 
     /** The words of the key, for the schema and the key reference. */
     public static final String TEXT = "The arrangement a reader may regroup: true, or { fields, rows, columns, values, chart, heat } as the table's pivot (language 1.7). "
@@ -29,6 +29,7 @@ public final class GridPivots {
     /** What is wrong with a written {@code pivot} of a live or grid panel; empty when it is right. */
     public static List<String> problems(Object raw, List<Column> columns) {
         List<String> out = new ArrayList<>();
+        out.addAll(GridKeys.pivotProblems(raw));
         if (raw instanceof Map<?, ?> m) {
             for (Object k : m.keySet()) {
                 String key = String.valueOf(k);
@@ -37,7 +38,7 @@ public final class GridPivots {
                 }
             }
         }
-        PivotSpec.Parsed parsed = PivotSpec.parse(raw, PivotSpec.Mode.PANEL, PivotSpec.fromColumns(columns));
+        PivotSpec.Parsed parsed = PivotSpec.parse(GridKeys.withoutColumnTotals(raw), PivotSpec.Mode.PANEL, PivotSpec.fromColumns(columns));
         out.addAll(parsed.problems());
         PivotSpec spec = parsed.spec();
         if (spec != null) {
