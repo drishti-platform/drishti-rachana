@@ -9,7 +9,6 @@ import com.ash.drishtiplatform.rachana.brief.Canon;
 import com.ash.drishtiplatform.rachana.brief.Closed;
 import com.ash.drishtiplatform.rachana.brief.RmkCodes;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -36,7 +35,7 @@ public final class StrictReader {
     private final List<Brief.Question> questions = new ArrayList<>();
     private final List<Brief.Control> controls = new ArrayList<>();
     private final List<PageB> pages = new ArrayList<>();
-    private final Map<String, Integer> used = new HashMap<>();
+    private final Map<String, Integer> used = new LinkedHashMap<>();
     private final List<String> models = new ArrayList<>();
     private String theme;
     private String frontTitle;
