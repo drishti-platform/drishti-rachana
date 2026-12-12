@@ -86,6 +86,9 @@ Rachana-EL is a small, side-effect-free expression language (SPEC 4; grammar in 
 - **Controls** are read as `ctl.<id>`; another panel's event as `@<panel>.<event>.<field>`.
 - **Checked mode** (SPEC 4.14) types every expression at compile time, so a misspelt field or a wrong argument is a problem in
   `rachana lint`, not a blank tile.
+- **Budgets** (SPEC 4.12, RCH-011): one evaluation may take at most 1,000,000 steps, make 1,000,000 cells and 1,000,000 characters of
+  text, and go 64 calls deep. A runaway expression stops with `RCH-2103` naming which bound it passed, the same in every runtime. A host
+  may only lower the bounds (settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text`, `rachana.max-call-depth`).
 
 ### 5. Declared names: `let` and `functions`
 
@@ -1051,20 +1054,90 @@ the libraries it found (`studio http://127.0.0.1:4500/  (core 1.0.0, finance 1.0
 
 ### 2. The screen
 
-| Area | What it does |
+Studio is a canvas of five panes. Which of them show, and where, depends on the width of the window:
+
+| Pane | What it does |
 |---|---|
-| **Sutra** (top) | opens one of the folder's Sutras |
-| **Fragments** (left) | every fragment of every library found, by category, with a search box |
-| **Live preview** (middle) | the real `<rachana-view>` painting the Sutra over the folder's data, redrawn as you edit |
-| **Sutra source** (right) | the YAML in a code editor; the compiler checks it at the level its `rachana:` key declares, problems marked on their lines |
-| **Fragment properties** (right) | the chosen fragment's parameters as a form: typed fields, the tables of the folder's data files, and a column mapping that proposes your columns for the fragment's; **Insert into Sutra** adds the `use:` block |
-| **Changes** (right) | the unsaved changes as a diff |
-| **Save** | writes the Sutra back into the folder (Ctrl+S); nothing else is ever written |
+| **Fields** | the tables on offer as a tree (a model's fields, then the data files of the folder), then the fragments of every library found, by category, with a search box |
+| **Passage** | describe the screen in words, the Plan, the Questions ([the passage](#4-the-passage-pane)) |
+| **Page** | the live `<rachana-view>` painting the Sutra over the folder's data, redrawn as you edit; a click on a panel selects it |
+| **Properties** | what is written about the selection ([Properties](#3-properties)) |
+| **Advanced** | the Sutra source in a code editor, the compiler's problems (each on its line; a click goes to the panel or the line) and the unsaved changes as a diff |
 
-Save writes only a `*.sutra.yaml` path inside the opened folder. The assistant bar ("Describe a screen...") is reserved for AI
-authoring and does not generate yet.
+<!-- shot: studio-canvas-b -->
 
-### 3. A first edit
+Three arrangements, the person's own preference (never written into a Sutra): **A** passage and page as tabs, **B** passage beside the page
+(the default), **C** the command line. F6 and Shift+F6 go round the panes. On a tablet Fields and Properties are drawers (one open at a
+time, Escape closes it). On a phone one of Passage and Page shows, chosen by a two-button switch in the tools bar, Fields and Properties
+are bottom sheets opened from the tools bar, and the passage pane ends in a bar that counts the open questions and takes the focus to them.
+
+<!-- shot: studio-phone -->
+
+Every change to the document, whatever pane makes it (a fragment inserted, a Properties field, a drag on the page, a typed line), is one
+step of one undo history: Undo and Redo are in the header (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) and give the text back byte for byte, comments
+and key order included. **Save** (Ctrl+S) writes the Sutra back into the folder; nothing else is ever written. A Sutra the host marks
+read-only (a shipped sample) says so, has Save off and offers **Save a copy**. Where the host offers four-eyes review the header has
+**Propose**, which asks for a note to the reviewer before it files the change.
+
+On the page, with a panel selected:
+
+| Keys | Does |
+|---|---|
+| Up / Down | select the neighbouring panel |
+| Left / Right | move the panel one place earlier or later |
+| Shift + arrows | resize by one column or row (also by the three handles of the frame, snapping to whole columns and rows) |
+| Alt + arrows | move; Alt + Shift + Up / Down change the height |
+| Ctrl + D, Delete | duplicate, delete |
+
+A panel written in flow style (`{ ... }`) is never rewritten behind a drag; Studio says so and names Advanced.
+
+### 3. Properties
+
+The Properties pane edits the selected panel, its page and the document. Each change patches only the key it touches. Sections: **Name**
+(rename an id; every place that follows it, such as a page's phone and tablet lists, a brush's targets, a tooltip and a `drill-to`, is
+renamed with it, and a place Studio cannot follow stops the rename in words), **Visual** (the host's visuals; changing it asks before it
+drops wells or format keys the new visual does not take), **Wells** (chips per well: add, remove, reorder), **Top N and sort**,
+**Format** (generated from the visual's format family), **Drill** (`hierarchy` and `drill-to`), **Filters** at document, page and panel,
+**Controls**, **Interactions**, **Page** (title, layout, tooltip, and a page's `phone:` and `tablet:` display: order, hide, span, wide)
+and, for a report, its own **Measures** (with Try it: the measure is checked and previewed on a copy, nothing is written). A measure
+that the model already has is refused (DRS-9154) with a link to the model's page where the host gives one.
+
+<!-- shot: studio-properties -->
+
+Below the compiler's problems the dock lists design warnings, each on its panel: a data panel with no title, label or alt text, an image
+with no alt text, a colour that does not read against the theme (contrast under 3), two panels that overlap on the grid, and a panel the
+host took over a second to draw.
+
+### 4. The passage pane
+
+The Passage pane builds a screen from a short description in the strict form of [the passage](PASSAGE.md) (`word: measures by fields, ...`),
+with no model and no free prose: the same words always give the same screen. The flow:
+
+1. **Describe in words.** Write the lines in the box and press **Compose**. **Describe** goes the other way: it writes the panels of the
+   page back as passage lines (a panel the grammar cannot say is listed as such, RMK-812).
+2. **Plan.** One row per thing the passage said, each with a mark: *bound* (the name matched exactly), *inferred* (a rule chose, such as
+   the one model or a period; dashed border, with a **Confirm** button) and *question*.
+3. **Questions.** A name two things share, or that matches nothing, is a question with up to three candidates. Nothing is chosen for you.
+   Answer one and the plan recomposes.
+4. **Confirm.** The panels are written into the Sutra as one step ("Compose passage"), so one Undo takes them back.
+
+Select a paragraph and its panel is selected, and the other way round. When a panel was changed on the canvas after the passage made it,
+Studio asks, for that panel: **keep mine** or **take the passage**. A host without the pipeline says so in words and shows no input.
+
+What Studio refuses, in words and with the code, and what to do:
+
+| Code | Meaning | Do |
+|---|---|---|
+| RMK-808 | the text changed since the passage was read | press Compose again |
+| RMK-810 | the panel was changed on the canvas since the passage made it | choose keep mine or take the passage |
+| RMK-813 | the text cannot take a patch from a passage (it does not read, is below language 1.7, has a top-level `panels:` list or another model) | fix the text, or start from an empty document |
+| RMK-814 | the request holds a text but not the digest of the text it was read from | reload the page |
+
+The grammar and the full list of `RMK-` codes are in [PASSAGE.md](PASSAGE.md).
+
+<!-- shot: studio-passage-plan -->
+
+### 5. A first edit
 
 The tutorial [Your first dashboard](TUTORIAL.md#part-1-your-first-dashboard) (step 5) inserts a library fragment with Studio and shows the YAML
 it writes; [Build and use a library](TUTORIAL.md#part-2-build-and-use-a-library) shows your own library in the palette.
