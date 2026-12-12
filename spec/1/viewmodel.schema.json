@@ -3365,6 +3365,11 @@
           },
           "description": "with two across fields, the keys of each column from the outermost down, parallel to columns (language 1.7, SPEC 2.15.10) (contract 1.7)",
           "x-since": "1.7"
+        },
+        "subtotalsAt": {
+          "type": "string",
+          "description": "top or bottom: where a group's figures sit in the tabular layout: bottom, on a line under its rows; top (or absent): before them (language 1.7, SPEC 2.15.10; contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,
@@ -5168,6 +5173,11 @@
         "open": {
           "type": "integer",
           "description": "the depth open at first (-1: all; left out: the painter's)"
+        },
+        "toneBy": {
+          "type": "string",
+          "description": "the field of the node rows that holds each node's tone word (the server's conditional colour; sunburst and icicle; language 1.7, SPEC 2.15.10a; contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [

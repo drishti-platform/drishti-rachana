@@ -584,7 +584,12 @@ public final class RachanaSchema {
             return switch (o) {
                 case "values" -> Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_VALUES, "description", words,
                         "items", Ordered.map("type", "object", "required", List.of("field"), "additionalProperties", false,
-                                "properties", Ordered.map("field", text("The field of the rows"), "label", text("The heading of the figure"), "fmt", text("The format of the figure"))));
+                                "properties", Ordered.map("field", text("The field of the rows"), "label", text("The heading of the figure"), "fmt", text("The format of the figure"),
+                                        "tone", text("A tone word, or with agg none a template over the cell's own row whose words are one"),
+                                        "icon", text("With agg none: an expression over the cell's own row giving a name of icons.yaml"),
+                                        "bar", Ordered.map("type", "boolean", "description", "true: the data bar of this figure over its leaf cells"),
+                                        "heat", Ordered.map("type", "boolean", "description", "true: the colour scale of this figure over its leaf cells"))));
+                case "subtotalsAt" -> Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.MatrixKeys.SUBTOTALS_AT, "description", words);
                 case "valuesOn" -> Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUES_ON, "description", words);
                 case "totalsFrom" -> text(words);
                 default -> Ordered.map("type", "boolean", "description", words);

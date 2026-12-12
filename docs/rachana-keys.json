@@ -1525,6 +1525,14 @@
      "use": "option of form panels"
     },
     {
+     "key": "subtotalsAt",
+     "since": "1.0",
+     "type": "string",
+     "allowed": "top, bottom",
+     "default": "",
+     "use": "top (default): a group's figures sit on its own line before its rows; bottom: on a line under its rows (the tabular layout; language 1.7)"
+    },
+    {
      "key": "sum",
      "since": "1.0",
      "type": "any",
@@ -1602,7 +1610,7 @@
      "type": "string",
      "allowed": "",
      "default": "",
-     "use": "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)"
+     "use": "The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7)"
     },
     {
      "key": "tones",
@@ -2459,6 +2467,7 @@
     "heat",
     "rowSubtotals",
     "stepped",
+    "subtotalsAt",
     "tone",
     "totals",
     "totalsFrom",
@@ -2661,7 +2670,8 @@
     "open",
     "parent",
     "path",
-    "rowKey"
+    "rowKey",
+    "toneBy"
    ]
   },
   {

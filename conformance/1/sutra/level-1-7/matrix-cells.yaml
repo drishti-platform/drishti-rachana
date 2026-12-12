@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/matrix-cells
+since: "1.7"
+profile: core
+verified: false
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.10): the cell words of a pivot figure (tone, icon, bar, heat), the server's, written into Cell.tone, Cell.icon, Cell.bar and Cell.level; subtotalsAt. Synthetic data."
+given:
+  today: "2026-01-15"
+  record: {"cells": [{"book": "A", "ccy": "USD", "mtm": 10, "dv": -4, "flag": "warn", "ic": "trend-up", "z": 0}, {"book": "A", "ccy": "EUR", "mtm": 5, "dv": 2, "flag": "ok", "ic": "no-such-icon", "z": 0}, {"book": "B", "ccy": "USD", "mtm": -20, "dv": 8, "flag": "bad", "ic": "trend-down", "z": 0}], "tot": [{"book": "A", "mtm": 15, "dv": -2, "flag": "bad", "ic": "alert-triangle", "z": 0}, {"book": "B", "mtm": -20, "dv": 8, "flag": "ok", "ic": "trend-down", "z": 0}, {"ccy": "USD", "mtm": -10, "dv": 4, "flag": "ok", "ic": "trend-up", "z": 0}, {"ccy": "EUR", "mtm": 5, "dv": 2, "flag": "ok", "ic": "trend-up", "z": 0}, {"mtm": -5, "dv": 6, "flag": "bad", "ic": "alert-triangle", "z": 0}]}
+cases:
+
+  - id: matrix-tone-per-figure-beside-the-panel-tone
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, tone: sign, values: [ { field: mtm }, { field: dv, tone: ok } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "10", "tone": "pos"}, {"text": "-4", "tone": "ok"}, {"text": "5", "tone": "pos"}, {"text": "2", "tone": "ok"}], "values": [10, -4, 5, 2], "rowTotals": [{"text": "15", "tone": "pos"}, {"text": "-2", "tone": "ok"}]}, {"label": "B", "cells": [{"text": "-20", "tone": "neg"}, {"text": "8", "tone": "ok"}, {}, {}], "values": [-20, 8, null, null], "rowTotals": [{"text": "-20", "tone": "neg"}, {"text": "8", "tone": "ok"}]}], "totals": [{"text": "-10", "tone": "neg"}, {"text": "4", "tone": "ok"}, {"text": "5", "tone": "pos"}, {"text": "2", "tone": "ok"}, {"text": "-5", "tone": "neg"}, {"text": "6", "tone": "ok"}], "agg": "none", "heat": false, "more": 0, "across": "ccy", "measures": ["mtm", "dv"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-tone-reads-another-measure-of-the-cells-own-row-also-a-totals-row
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, values: [ { field: mtm, tone: "${@.flag}" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "10", "tone": "warn"}, {"text": "5", "tone": "ok"}], "values": [10, 5], "rowTotals": [{"text": "15", "tone": "bad"}]}, {"label": "B", "cells": [{"text": "-20", "tone": "bad"}, {}], "values": [-20, null], "rowTotals": [{"text": "-20", "tone": "ok"}]}], "totals": [{"text": "-10", "tone": "ok"}, {"text": "5", "tone": "ok"}, {"text": "-5", "tone": "bad"}], "agg": "none", "heat": false, "min": -20, "max": 10, "more": 0, "across": "ccy", "measures": ["mtm"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-icon-names-an-icon-of-the-cells-own-row-an-unknown-name-draws-none
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, values: [ { field: mtm, icon: "@.ic" } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "10", "icon": "trend-up"}, {"text": "5"}], "values": [10, 5], "rowTotals": [{"text": "15", "icon": "alert-triangle"}]}, {"label": "B", "cells": [{"text": "-20", "icon": "trend-down"}, {}], "values": [-20, null], "rowTotals": [{"text": "-20", "icon": "trend-down"}]}], "totals": [{"text": "-10", "icon": "trend-up"}, {"text": "5", "icon": "trend-up"}, {"text": "-5", "icon": "alert-triangle"}], "agg": "none", "heat": false, "min": -20, "max": 10, "more": 0, "across": "ccy", "measures": ["mtm"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-bar-with-negatives-and-heat-on-two-figures-each-its-own-scale
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, values: [ { field: mtm, bar: true, heat: true }, { field: dv, heat: true } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "10", "bar": 0.5, "level": 1}, {"text": "-4", "level": 0}, {"text": "5", "bar": 0.25, "level": 0.8333333333333334}, {"text": "2", "level": 0.5}], "values": [10, -4, 5, 2], "rowTotals": [{"text": "15"}, {"text": "-2"}]}, {"label": "B", "cells": [{"text": "-20", "bar": 1, "level": 0}, {"text": "8", "level": 1}, {}, {}], "values": [-20, 8, null, null], "rowTotals": [{"text": "-20"}, {"text": "8"}]}], "totals": [{"text": "-10"}, {"text": "4"}, {"text": "5"}, {"text": "2"}, {"text": "-5"}, {"text": "6"}], "agg": "none", "heat": false, "more": 0, "across": "ccy", "measures": ["mtm", "dv"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-bar-of-an-all-zero-figure-is-none
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, values: [ { field: z, bar: true } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "0"}, {"text": "0"}], "values": [0, 0], "rowTotals": [{"text": "0"}]}, {"label": "B", "cells": [{"text": "0"}, {}], "values": [0, null], "rowTotals": [{"text": "0"}]}], "totals": [{"text": "0"}, {"text": "0"}, {"text": "0"}], "agg": "none", "heat": false, "min": 0, "max": 0, "more": 0, "across": "ccy", "measures": ["z"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-bar-and-heat-are-the-leaf-cells-only-group-rows-carry-none
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, ccy], across: [], agg: none, totalsFrom: $.tot, values: [ { field: mtm, bar: true, heat: true } ] }
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": "A", "ccy": "USD", "mtm": 10}, {"book": "A", "ccy": "EUR", "mtm": 5}, {"book": "B", "ccy": "USD", "mtm": -20}], "tot": [{"book": "A", "mtm": 15}, {"book": "B", "mtm": -20}, {"mtm": -5}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book › ccy", "columns": [], "rows": [{"label": "A", "cells": [{"text": "15"}], "values": [15], "path": ["A"], "group": true}, {"label": "USD", "cells": [{"text": "10", "bar": 0.5, "level": 1}], "values": [10], "path": ["A", "USD"], "group": false}, {"label": "EUR", "cells": [{"text": "5", "bar": 0.25, "level": 0.8333333333333334}], "values": [5], "path": ["A", "EUR"], "group": false}, {"label": "B", "cells": [{"text": "-20"}], "values": [-20], "path": ["B"], "group": true}, {"label": "USD", "cells": [{"text": "-20", "bar": 1, "level": 0}], "values": [-20], "path": ["B", "USD"], "group": false}], "totals": [{"text": "-5"}], "agg": "none", "heat": false, "min": -20, "max": 10, "more": 0, "levels": ["book", "ccy"], "expand": 1, "measures": ["mtm"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-subtotals-at-bottom
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, ccy], across: [], agg: none, totalsFrom: $.tot, stepped: false, subtotalsAt: bottom, values: [ { field: mtm } ] }
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": "A", "ccy": "USD", "mtm": 10}, {"book": "A", "ccy": "EUR", "mtm": 5}, {"book": "B", "ccy": "USD", "mtm": -20}], "tot": [{"book": "A", "mtm": 15}, {"book": "B", "mtm": -20}, {"mtm": -5}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book › ccy", "columns": [], "rows": [{"label": "A", "cells": [{"text": "15"}], "values": [15], "path": ["A"], "group": true}, {"label": "USD", "cells": [{"text": "10"}], "values": [10], "path": ["A", "USD"], "group": false}, {"label": "EUR", "cells": [{"text": "5"}], "values": [5], "path": ["A", "EUR"], "group": false}, {"label": "B", "cells": [{"text": "-20"}], "values": [-20], "path": ["B"], "group": true}, {"label": "USD", "cells": [{"text": "-20"}], "values": [-20], "path": ["B", "USD"], "group": false}], "totals": [{"text": "-5"}], "agg": "none", "heat": false, "min": -20, "max": 10, "more": 0, "levels": ["book", "ccy"], "expand": 1, "stepped": false, "measures": ["mtm"], "subtotalsAt": "bottom"}, "empty": false}], "keys": [], "contract": "1.7"}}

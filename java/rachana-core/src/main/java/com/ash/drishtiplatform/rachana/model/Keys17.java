@@ -58,6 +58,8 @@ public final class Keys17 {
             };
             case TABLE -> "totalFrom".equals(option)
                     ? "An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7)" : null;
+            case TREE -> "toneBy".equals(option)
+                    ? "The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7)" : null;
             case HISTOGRAM -> switch (option) {
                 case "from" -> "The field that holds a bin's lower edge: the rows are bins the server computed (with to and count; language 1.7)";
                 case "to" -> "The field that holds a bin's upper edge (with from and count; language 1.7)";

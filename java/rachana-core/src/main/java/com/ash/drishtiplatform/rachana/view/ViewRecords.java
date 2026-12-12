@@ -494,6 +494,7 @@ final class ViewRecords {
                 ViewJson.put(m, "valuesOn", r.valuesOn(), Rule.NON_NULL);
                 ViewJson.put(m, "measures", r.measures(), Rule.NON_NULL);
                 ViewJson.put(m, "columnPaths", r.columnPaths(), Rule.NON_NULL);
+                ViewJson.put(m, "subtotalsAt", r.subtotalsAt(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.PivotRow r -> {
@@ -754,6 +755,7 @@ final class ViewRecords {
                 ViewJson.put(m, "measures", r.measures(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "mode", r.mode(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "open", r.open(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "toneBy", r.toneBy(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Treemap r -> {

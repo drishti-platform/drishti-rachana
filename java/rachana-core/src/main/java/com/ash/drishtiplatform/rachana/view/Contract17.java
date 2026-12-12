@@ -36,7 +36,7 @@ public final class Contract17 {
 
     /** Whether a panel's data uses a word of 1.7: a chart's types and keys (SPEC 2.15.8), or the report words (SPEC 2.15.9: a table cell's bar, level, icon; a metric's spark; a gauge's min and tone). */
     private static boolean usesData(PanelData d) {
-        return d instanceof PanelData.DataChart c && c.uses17() || d instanceof PanelData.Grid gr && gr.pivot() != null && gr.pivot().uses17() || d instanceof PanelData.Metric m && m.spark() != null && !m.spark().isEmpty()
+        return d instanceof PanelData.DataChart c && c.uses17() || d instanceof PanelData.Grid gr && gr.pivot() != null && gr.pivot().uses17() || d instanceof PanelData.Metric m && (m.spark() != null && !m.spark().isEmpty() || m.value() != null && m.value().uses17()) || d instanceof PanelData.Tree tr && tr.toneBy() != null
                 || d instanceof PanelData.Gauge g && g.uses17() || d instanceof PanelData.Pivot v && v.uses17() || d instanceof PanelData.Table t && t.rows() != null
                 && t.rows().stream().anyMatch(r -> r != null && r.cells() != null && r.cells().stream().anyMatch(x -> x != null && x.uses17()));
     }
@@ -98,6 +98,9 @@ public final class Contract17 {
         }
         if (d instanceof PanelData.Metric m) {
             return p.withData(m.forPainter16());
+        }
+        if (d instanceof PanelData.Tree tr) {
+            return p.withData(tr.forPainter16());
         }
         if (d instanceof PanelData.Gauge g) {
             return p.withData(g.forPainter16());

@@ -3905,7 +3905,7 @@
     "since" : "1.0"
   }, {
     "name" : "pivot",
-    "optional" : [ "agg", "columnSubtotals", "expand", "fmt", "heat", "rowSubtotals", "stepped", "tone", "totals", "totalsFrom", "value", "values", "valuesOn" ],
+    "optional" : [ "agg", "columnSubtotals", "expand", "fmt", "heat", "rowSubtotals", "stepped", "subtotalsAt", "tone", "totals", "totalsFrom", "value", "values", "valuesOn" ],
     "profile" : "core",
     "required" : [ "across", "by", "rows" ],
     "since" : "1.0"
@@ -3977,7 +3977,7 @@
     "since" : "1.0"
   }, {
     "name" : "tree",
-    "optional" : [ "dataset", "fmt", "label", "limit", "mode", "open", "parent", "path", "rowKey" ],
+    "optional" : [ "dataset", "fmt", "label", "limit", "mode", "open", "parent", "path", "rowKey", "toneBy" ],
     "profile" : "core",
     "required" : [ "node", "rows" ],
     "since" : "1.1"
@@ -4595,6 +4595,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "pivot" ],
+    "name" : "subtotalsAt",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "waterfall" ],
     "name" : "sum",
     "profile" : "core",
@@ -4635,7 +4640,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "chart" ],
+    "kinds" : [ "chart", "tree" ],
     "name" : "toneBy",
     "profile" : "core",
     "since" : "1.0"

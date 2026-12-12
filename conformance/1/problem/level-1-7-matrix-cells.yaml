@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-matrix-cells
+since: "1.7"
+profile: core
+verified: false
+description: "The cell words of a pivot figure (SPEC 2.15.10): an unknown key and a non-boolean bar or heat are RCH-2029, an icon or a templated tone without agg none and subtotalsAt with rowSubtotals false are RCH-2023, a subtotalsAt outside top and bottom is RCH-2029, below 1.7 subtotalsAt is RCH-2008."
+given:
+  today: "2026-01-15"
+  record: {"cells": []}
+cases:
+
+  - id: a-figure-key-that-is-not-one
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totals: false, values: [ { field: mtm, colour: red } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'm': each item of 'values' is { field, label, fmt, tone, icon, bar, heat } with a field, the first five text and bar and heat true or false (the keys are field, label, fmt, tone, icon, bar, heat)", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 101, "offset": 176}, "end": {"line": 6, "column": 128, "offset": 203}}}]}
+
+  - id: bar-and-heat-are-true-or-false
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totals: false, values: [ { field: mtm, bar: "yes" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'm': each item of 'values' is { field, label, fmt, tone, icon, bar, heat } with a field, the first five text and bar and heat true or false (the keys are field, label, fmt, tone, icon, bar, heat)", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 101, "offset": 176}, "end": {"line": 6, "column": 127, "offset": 202}}}]}
+
+  - id: an-icon-needs-agg-none
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: sum, values: [ { field: mtm, icon: "@.ic" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': the 'icon' and a templated 'tone' of a figure read the cell's own row: they go with 'agg: none' (the engine's figures have no row)", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 85, "offset": 160}, "end": {"line": 6, "column": 113, "offset": 188}}}]}
+
+  - id: a-templated-tone-needs-agg-none
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: sum, values: [ { field: mtm, tone: "${@.flag}" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': the 'icon' and a templated 'tone' of a figure read the cell's own row: they go with 'agg: none' (the engine's figures have no row)", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 85, "offset": 160}, "end": {"line": 6, "column": 118, "offset": 193}}}]}
+
+  - id: subtotals-at-is-top-or-bottom
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, ccy], across: [], agg: none, totals: false, subtotalsAt: middle, values: [ { field: mtm } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'subtotalsAt' of 'pivot' panels must be one of top, bottom, not 'middle'", "path": "/panels/0/subtotalsAt", "range": {"start": {"line": 6, "column": 110, "offset": 185}, "end": {"line": 6, "column": 116, "offset": 191}}}]}
+
+  - id: subtotals-at-with-no-subtotals-says-nothing
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, ccy], across: [], agg: none, totals: false, rowSubtotals: false, subtotalsAt: bottom, values: [ { field: mtm } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'subtotalsAt' places a group's subtotals, and 'rowSubtotals: false' shows none: write one", "path": "/panels/0/subtotalsAt", "range": {"start": {"line": 6, "column": 131, "offset": 206}, "end": {"line": 6, "column": 137, "offset": 212}}}]}
+
+  - id: subtotals-at-needs-level-1-7
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.6
+      sutra: matrix-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, ccy], agg: sum, value: mtm, subtotalsAt: bottom }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'subtotalsAt' of 'pivot' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/subtotalsAt", "range": {"start": {"line": 6, "column": 94, "offset": 169}, "end": {"line": 6, "column": 100, "offset": 175}}}, {"code": "RCH-2022", "severity": "error", "message": "'pivot' panel 'm' needs option 'across'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 80}, "end": {"line": 6, "column": 100, "offset": 175}}}]}

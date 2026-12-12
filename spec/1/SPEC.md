@@ -2212,7 +2212,7 @@ below level 1.7 never has either.
 | `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected`, `.last` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8; `last` is `{choicesMs, defaultMs}`, 2.15.8a); `Grid.pivot` also takes `fields`, `chart` and `heat` (2.15.8a); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
 | `Cell.bar`, `.level`, `.icon` | after `route` | a table cell's data bar and colour scale (0 to 1, over the rows sent) and the icon it shows (SPEC 2.15.9); written only when the column asked |
 | `Metric.spark`, `Gauge.min`, `Gauge.tone` | after `on` | a metric's series, a gauge's start and tone (SPEC 2.15.9); written only when the Sutra wrote the key |
-| `Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `PivotRow.rowTotals` | after `across`; after `group` | the matrix layout and its figures (SPEC 2.15.10); written only when the Sutra wrote a word of it |
+| `Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `.subtotalsAt`, `PivotRow.rowTotals`, `Tree.toneBy` | after `across`; after `group` | the matrix layout and its figures (SPEC 2.15.10); written only when the Sutra wrote a word of it |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on

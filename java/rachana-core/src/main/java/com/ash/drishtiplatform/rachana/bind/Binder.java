@@ -187,7 +187,7 @@ public final class Binder {
                 explanation, data, null, empty, p.span().orElse(null), p.height().orElse(null));
         v = "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;                // contract 1.4: several rows may be selected
         v = "visible".equals(p.options().get("load")) ? v.withLoad("visible") : v;                // named by this request: the data is here
-        String icon = p.kind() == PanelKind.ALERT ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
+        String icon = p.kind() == PanelKind.ALERT || p.kind() == PanelKind.METRIC && com.ash.drishtiplatform.rachana.model.Icons.isExpression(p.options().get("icon") instanceof String w ? w : null) ? null : Level14Kinds.icon(p.options().get("icon"), c.eval(), this);
         v = icon != null ? v.withIcon(icon) : v;   // contract 1.5: the header's icon
         if (p.options().get("landmark") instanceof Map<?, ?> lm) {          // contract 1.5, SPEC 2.11.22: a named landmark; the label a template over the panel's context
             Map<String, Object> landmark = new java.util.LinkedHashMap<>();
@@ -500,7 +500,7 @@ public final class Binder {
         return out.isEmpty() ? null : out;
     }
 
-    private String rendered(String template, EvalContext rc) {
+    String rendered(String template, EvalContext rc) {
         try {
             return Values.text(el.template(template).render(rc));
         } catch (RuntimeException ex) {
@@ -1316,6 +1316,10 @@ public final class Binder {
         String tone = p.option("tone").orElse(null);                         // level 1.4 (SPEC 2.11.18 item 5): a tone as a template
         tone = tone != null && tone.contains("${") ? (is14(p, c) ? rendered(tone, c.eval()) : null) : tone;
         Cell value = cell(text14(p.option("label").orElse(null), c.eval(), p, c), v, fmt, tone, true, pathOf(expr));
+        String icon = p.option("icon").filter(com.ash.drishtiplatform.rachana.model.Icons::isExpression).map(x -> iconName(x, c.eval())).orElse(null);                           // level 1.7: an icon beside the figure (Cell.icon of the value)
+        if (icon != null) {
+            value = value.with17(null, null, icon);
+        }
         Cell delta = null;
         Optional<String> dExpr = p.option("delta");
         if (dExpr.isPresent()) {
@@ -1334,6 +1338,17 @@ public final class Binder {
             }
         }).orElse(null);
         return new PanelData.Metric(value, delta, p.option("unit").orElse(null), caption, oneMark(p), oneSet(p, c), oneOn(p, c), p.option("spark").map(x -> series(x, c)).orElse(null));
+    }
+
+    /** The icon an expression names for the row in scope: a name of {@code icons.yaml}, or none (an unknown name, or an expression the row cannot read). */
+    String iconName(String expr, EvalContext rc) {
+        try {
+            String name = Values.text(Values.simplify(eval(expr, rc)));
+            return com.ash.drishtiplatform.rachana.model.Icons.NAMES.contains(name) ? name : null;
+        } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
+            return null;
+        }
     }
 
     /** The tone word of a change: {@code ok} when it moves the good way, {@code bad} the other, none for no change or a figure that is not a number. */
