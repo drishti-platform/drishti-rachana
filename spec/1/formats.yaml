@@ -15,7 +15,7 @@
 # Types and fields:
 #   text     the value's text form (SPEC 4.2).
 #   number   fields: decimals (default 0), grouping (default true), sign (auto | always; default auto),
-#            scale (default 1), suffix (default none).
+#            scale (default 1), suffix (default none); level 1.7: maxDecimals, scaleUpTo (see below).
 #            A value that does not read as a number (number-like text counts) is printed as its text form, unchanged.
 #            Otherwise x = value * scale in binary floating point; |x| is taken as the shortest decimal that reads back
 #            to it (FORMAT 9, N2/N3 digits) and rounded half away from zero to `decimals` places; the whole part is
@@ -55,6 +55,13 @@ formats:
   bp1:      { type: number, decimals: 1, sign: always, suffix: " bp", since: "1.2" } # 12.34 -> "+12.3 bp"
   df4:      { type: number, decimals: 4, since: "1.2" }                    # 0.987654 -> "0.9877"
   price4:   { type: number, decimals: 4, since: "1.2" }                    # 1234.56789 -> "1,234.5679"
+
+# Language 1.7: a plain number and the two percent names the report words use, defined from the report builder's own formatter (`B.fmt`) so a
+# document that prints through it prints the same through Core. `maxDecimals` makes `decimals` the fewest fraction digits (a figure keeps up to
+# maxDecimals, rounded half away from zero, with no trailing zero below `decimals`); `scaleUpTo` applies `scale` only to a figure of at most that size.
+  amount:   { type: number, decimals: 0, maxDecimals: 2, since: "1.7" }     # 1234 -> "1,234"; 1234.5 -> "1,234.5"; 1234.567 -> "1,234.57"
+  share:    { type: number, decimals: 0, maxDecimals: 2, scale: 100, suffix: "%", since: "1.7" }   # a share: 1.25 -> "125%"; 0.4256 -> "42.56%"
+  pct:      { type: number, decimals: 0, maxDecimals: 2, scale: 100, scaleUpTo: 1, suffix: "%", since: "1.7" }   # 0.425 -> "42.5%"; 12.5 -> "12.5%" (already a percent)
 
 # Built in, not a table entry: `list` prints a list as the JSON text of its non-blank elements' text forms
 # (["fx","rates"]), which renderers draw as chips; a text holding a JSON list is read as that list; empty or an

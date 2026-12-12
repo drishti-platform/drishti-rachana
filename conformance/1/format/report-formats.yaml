@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: format/report-formats
+since: "1.7"
+profile: core
+verified: true
+description: "The formats amount (a plain number: up to 2 decimals, none when whole), share (a share scaled by 100) and pct (scaled by 100 up to 1, else already a percent) of language 1.7, defined from the report builder's own formatter (maxDecimals, scaleUpTo of formats.yaml)."
+cases:
+
+  - id: "amount-1234"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 1234
+    format: "amount"
+    expect: {"text": "1,234", "tone": null}
+
+  - id: "amount-1234-5"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 1234.5
+    format: "amount"
+    expect: {"text": "1,234.5", "tone": null}
+
+  - id: "amount-1234-567"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 1234.567
+    format: "amount"
+    expect: {"text": "1,234.57", "tone": null}
+
+  - id: "amount--0-001"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: -0.001
+    format: "amount"
+    expect: {"text": "0", "tone": null}
+
+  - id: "amount--1234-5"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: -1234.5
+    format: "amount"
+    expect: {"text": "−1,234.5", "tone": null}
+
+  - id: "amount-0-1"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 0.1
+    format: "amount"
+    expect: {"text": "0.1", "tone": null}
+
+  - id: "share-1-25"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 1.25
+    format: "share"
+    expect: {"text": "125%", "tone": null}
+
+  - id: "share-0-4256"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 0.4256
+    format: "share"
+    expect: {"text": "42.56%", "tone": null}
+
+  - id: "share--0-5"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: -0.5
+    format: "share"
+    expect: {"text": "−50%", "tone": null}
+
+  - id: "share-0"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 0
+    format: "share"
+    expect: {"text": "0%", "tone": null}
+
+  - id: "pct-0-425"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 0.425
+    format: "pct"
+    expect: {"text": "42.5%", "tone": null}
+
+  - id: "pct-12-5"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 12.5
+    format: "pct"
+    expect: {"text": "12.5%", "tone": null}
+
+  - id: "pct--0-05"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: -0.05
+    format: "pct"
+    expect: {"text": "−5%", "tone": null}
+
+  - id: "pct-1"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 1
+    format: "pct"
+    expect: {"text": "100%", "tone": null}
+
+  - id: "pct-125"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: 125
+    format: "pct"
+    expect: {"text": "125%", "tone": null}
+
+  - id: "pct--12-345"
+    kind: "format"
+    source: "SPEC 2.6, formats.yaml 1.7 (the report builder's formatter)"
+    value: -12.345
+    format: "pct"
+    expect: {"text": "−12.35%", "tone": null}

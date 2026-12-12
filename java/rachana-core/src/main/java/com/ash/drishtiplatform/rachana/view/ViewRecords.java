@@ -271,6 +271,8 @@ final class ViewRecords {
                 ViewJson.put(m, "ev", r.ev(), Rule.NON_NULL);
                 ViewJson.put(m, "set", r.set(), Rule.NON_EMPTY);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                ViewJson.put(m, "min", r.min(), Rule.NON_NULL);
+                ViewJson.put(m, "tone", r.tone(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.GeoLink r -> {
@@ -444,6 +446,7 @@ final class ViewRecords {
                 ViewJson.put(m, "ev", r.ev(), Rule.NON_NULL);
                 ViewJson.put(m, "set", r.set(), Rule.NON_EMPTY);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                ViewJson.put(m, "spark", r.spark(), Rule.NON_EMPTY);
                 yield m;
             }
             case PanelData.Node r -> {
@@ -846,6 +849,9 @@ final class ViewRecords {
                 ViewJson.put(m, "masked", r.masked(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "sub", r.sub(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "route", r.route(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "bar", r.bar(), Rule.NON_NULL);
+                ViewJson.put(m, "level", r.level(), Rule.NON_NULL);
+                ViewJson.put(m, "icon", r.icon(), Rule.NON_DEFAULT);
                 yield m;
             }
             case ViewModel.ControlView r -> {

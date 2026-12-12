@@ -18,6 +18,12 @@ public final class RuntimeMain {
     public static void main(String[] args) {
     }
 
+    /** The tone word nearest to a hex colour: {@code {"tone", "distance"}} (language 1.7; ToneWords). */
+    @JSExport
+    public static String toneWord(String hex) {
+        return Facade.toneWord(hex);
+    }
+
     @JSExport
     public static String version() {
         return Facade.VERSION;

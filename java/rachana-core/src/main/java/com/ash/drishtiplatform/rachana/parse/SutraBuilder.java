@@ -8,6 +8,7 @@ import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
 import com.ash.drishtiplatform.rachana.model.ChartKeys;
 import com.ash.drishtiplatform.rachana.model.Column;
+import com.ash.drishtiplatform.rachana.model.Keys17;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.PanelKind;
 import com.ash.drishtiplatform.rachana.model.PanelOptions;
@@ -574,12 +575,23 @@ final class SutraBuilder {
                 problem("RCH-2012", "a column must be a mapping (label, bind, fmt, tone, total, link)", c);
                 continue;
             }
-            unknownKeys(c.map(), SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13, "column");
+            boolean l17 = SutraBlocks.atLeast(grammar.level(), Keys17.SINCE);
+            Set<String> allowed = new java.util.LinkedHashSet<>(SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13);
+            allowed.addAll(Keys17.COLUMN_KEYS);                              // a 1.7 word below 1.7 is RCH-2008 (below), not an unknown key
+            unknownKeys(c.map(), allowed, "column");
+            for (String k : Keys17.COLUMN_KEYS) {
+                if (c.map().containsKey(k) && !l17) {
+                    problem("RCH-2008", "column key '" + k + "' needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), c.map().get(k));
+                }
+            }
             String sub = columnSub(c.map().get("sub"), kind);
             Map<String, Object> route = columnRoute(c.map().get("link"), kind);
+            String icon = l17 ? columnWord(c.map().get("icon"), "icon", "an expression giving the name of an icon (such as @.statusIcon)") : null;
+            boolean bar = l17 && columnFlag(c.map().get("bar"), "bar");
+            boolean heat = l17 && columnFlag(c.map().get("heat"), "heat");
             columns.add(new Column(text(c.map().get("label"), null), requiredText(c.map(), "bind", c),
                     text(c.map().get("fmt"), null), text(c.map().get("tone"), null), bool(c.map().get("total")),
-                    bool(c.map().get("link")), sub, route));
+                    bool(c.map().get("link")), sub, route, bar, heat, icon));
         }
         Panel body = null;
         if (m.containsKey("body")) {
@@ -694,6 +706,10 @@ final class SutraBuilder {
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
                     return;
                 }
+                if (analyticOn() && "sort".equals(opt) && m.containsKey("wells") && sortByParam(val) && !SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {
+                    problem("RCH-2008", "a sort by a field parameter ({ by: { param: <control> } }) needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), val);
+                    return;
+                }
                 if (analyticOn() && com.ash.drishtiplatform.rachana.analytic.PanelKeys.owns(opt, kind, m.containsKey("wells"))) {   // SPEC 2.14.3
                     com.ash.drishtiplatform.rachana.analytic.PanelKeys.read(opt, val, kind, id, nested, m, options, this::problem);
                     return;
@@ -759,6 +775,9 @@ final class SutraBuilder {
             if (kind == PanelKind.CHART && !m.containsKey("wells") && SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) {             // level 1.7, SPEC 2.15.8: the types and keys of a chart
                 String type = options.get("type") instanceof String t ? t : "bar";
                 ChartKeys.problems(type, options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], m.getOrDefault("type", n))));
+            }
+            if (SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {                                                                  // level 1.7, SPEC 2.15.9: the report words
+                Keys17.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
             }
             if (options.containsKey("levels") && (options.containsKey("children") || options.containsKey(Panel.PIVOT))) {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "
@@ -1177,6 +1196,40 @@ final class SutraBuilder {
     }
 
     /** A column's {@code sub} (SPEC 2.11.11): the template of its second line, on a table's or a ladder's column; null for none. */
+    /** Whether a panel's {@code sort} names a field parameter ({@code by: { param }}), in one item or a list of them. */
+    private static boolean sortByParam(PNode val) {
+        for (PNode i : val.isList() ? val.list() : List.of(val)) {
+            if (i.isMap() && i.map().get("by") != null && i.map().get("by").isMap()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A column's {@code bar} or {@code heat} (level 1.7): true or false. */
+    private boolean columnFlag(PNode n, String key) {
+        if (n == null) {
+            return false;
+        }
+        if (!(n.value() instanceof Boolean b)) {
+            problem("RCH-2012", "a column's " + key + " is true or false", n);
+            return false;
+        }
+        return b;
+    }
+
+    /** A column's {@code icon} (level 1.7): an expression written as text. */
+    private String columnWord(PNode n, String key, String what) {
+        if (n == null) {
+            return null;
+        }
+        if (n.text() == null || !n.isScalar() || n.text().isBlank()) {
+            problem("RCH-2012", "a column's " + key + " is " + what, n);
+            return null;
+        }
+        return n.text();
+    }
+
     private String columnSub(PNode sub, PanelKind kind) {
         if (sub == null || !SutraBlocks.atLeast(grammar.level(), "1.4")) {
             return null;                                                 // below 1.4: an unknown key (reported with the column's keys)
@@ -1918,6 +1971,8 @@ final class SutraBuilder {
 
     /** For {@link KeyTables}. */
     static Set<String> columnKeys() {
-        return COLUMN;
+        Set<String> all = new java.util.LinkedHashSet<>(COLUMN);
+        all.addAll(Keys17.COLUMN_KEYS);                                  // level 1.7 (SPEC 2.15.9)
+        return all;
     }
 }

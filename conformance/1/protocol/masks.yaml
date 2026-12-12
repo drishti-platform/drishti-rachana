@@ -2,7 +2,7 @@
 suite: protocol/masks
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "A mask's reason and the host's reason words (PROTOCOL 3.2, 4, 5.2, 11) and notices on rows and query answers (PROTOCOL 11), on a plain table and for a reader of a live table. Run by tools/conformance/protocol_check.py; a case that needs an addition a host has not built is pending for it (PROTOCOL 15, tools/conformance/protocol_pending.yaml)."
 cases:
   - id: a-masked-cell-keeps-its-reason

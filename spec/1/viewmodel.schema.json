@@ -635,6 +635,35 @@
           ],
           "description": "the page of the host the text opens, from a column's route link (SPEC 2.11.8); the host builds the address (contract 1.5)",
           "x-since": "1.5"
+        },
+        "bar": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "a data bar in the cell, 0 to 1: the share of the column's largest absolute figure over the rows sent (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "where the figure lies between the column's smallest and largest over the rows sent, 0 to 1: the cell's colour scale (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "icon": {
+          "type": "string",
+          "description": "the name of an icon of icons.yaml the cell shows (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,
@@ -1039,6 +1068,23 @@
           },
           "description": "the whole effect list a click on the mark runs, when it holds more than plain state writes (a when, toggle, clear, notify, host): trigger to its effects (EffectView), evaluated for the mark; the mark then has no set (contract 1.2)",
           "x-since": "1.2"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the figure at the start of the dial; left out when the dial starts at 0 (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "tone": {
+          "type": "string",
+          "description": "the dial's tone as the server wrote it: a painter adds no threshold of its own when it is present (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -1628,6 +1674,21 @@
           },
           "description": "the whole effect list a click on the mark runs, when it holds more than plain state writes (a when, toggle, clear, notify, host): trigger to its effects (EffectView), evaluated for the mark; the mark then has no set (contract 1.2)",
           "x-since": "1.2"
+        },
+        "spark": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "the figure's series in order, drawn as a small line beside it (language 1.7, SPEC 2.15.9) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [

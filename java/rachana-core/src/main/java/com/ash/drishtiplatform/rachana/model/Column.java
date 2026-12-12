@@ -16,8 +16,22 @@ package com.ash.drishtiplatform.rachana.model;
  * @param sub a template: the cell's second line, read with {@code @} the row (language level 1.4, SPEC 2.11.11), or null
  * @param route a route link written as the column's {@code link} (language level 1.4, SPEC 2.11.8): {@code {route?, args?, target?, anchor?}},
  *     each argument an expression and the anchor a template, read with {@code @} the row; or null
+ * @param bar a data bar in the cell: the server writes {@code Cell.bar}, 0 to 1, the share of the column's largest absolute figure (language level 1.7, SPEC 2.15.9)
+ * @param heat a colour scale: the server writes {@code Cell.level}, 0 to 1, where the figure lies between the column's smallest and largest (language level 1.7)
+ * @param icon an expression giving the name of an icon of {@code icons.yaml}, read per row: the server writes {@code Cell.icon} (language level 1.7), or null
  */
-public record Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route) {
+public record Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route,
+        boolean bar, boolean heat, String icon) {
+
+    /** A column of level 1.6 and before: no bar, no heat, no icon. */
+    public Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub, java.util.Map<String, Object> route) {
+        this(label, bind, fmt, tone, total, link, sub, route, false, false, null);
+    }
+
+    /** Whether it writes a word of language level 1.7 (a bar, a heat scale or an icon). */
+    public boolean uses17() {
+        return bar || heat || icon != null;
+    }
 
     /** A column of level 1.4 before route links in cells: no route. */
     public Column(String label, String bind, String fmt, String tone, boolean total, boolean link, String sub) {

@@ -128,6 +128,11 @@ public sealed interface PanelData {
             this(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, null);
         }
 
+        /** The same row with other cells (a column's bar, colour scale or icon written into them, contract 1.7). */
+        public Row withCells(List<Cell> next) {
+            return new Row(next, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions);
+        }
+
         /** The same row with the actions kept for it (contract 1.5, SPEC 2.11.10: {@code row-actions}), or none (null or empty). */
         public Row withActions(List<Map<String, Object>> next) {
             return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, next == null || next.isEmpty() ? null : next);
@@ -333,9 +338,20 @@ public sealed interface PanelData {
      * @param delta the change against a previous value, or null
      * @param unit a short unit, or null
      * @param caption small text under the figure, or null
+     * @param spark the figure's series, in order, drawn as a small line beside it (Sutra {@code spark}, contract 1.7, SPEC 2.15.9), or none
      */
     record Metric(Cell value, Cell delta, String unit, String caption, @Include(Include.Rule.NON_NULL) String ev, @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on, @Include(Include.Rule.NON_EMPTY) List<Double> spark) implements PanelData {
+
+        /** A metric of contract 1.6: no series. */
+        public Metric(Cell value, Cell delta, String unit, String caption, String ev, Map<String, Object> set, Map<String, Object> on) {
+            this(value, delta, unit, caption, ev, set, on, null);
+        }
+
+        /** This metric as a painter of contract 1.6 draws it: no series. */
+        public Metric forPainter16() {
+            return spark == null || spark.isEmpty() ? this : new Metric(value, delta, unit, caption, ev, set, on, null);
+        }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
         public Metric(Cell value, Cell delta, String unit, String caption, String ev, Map<String, Object> set) {
@@ -412,9 +428,29 @@ public sealed interface PanelData {
     /** One place's figure: its code, the number and the formatted text. */
     record ShadeItem(String code, double value, String text) {}
 
-    /** {@code gauge}. */
+    /**
+     * {@code gauge}: one figure on a dial from {@code min} to {@code max}.
+     *
+     * @param min the figure at the start of the dial (Sutra {@code min}, contract 1.7, SPEC 2.15.9), or none (0)
+     * @param tone the dial's tone, as the server wrote it (Sutra {@code tone}, contract 1.7): a painter adds no threshold of its own when it is present; or none
+     */
     record Gauge(double value, double max, String text, String label, @Include(Include.Rule.NON_NULL) String ev, @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on, @Include(Include.Rule.NON_NULL) Double min, @Include(Include.Rule.NON_NULL) String tone) implements PanelData {
+
+        /** A gauge of contract 1.6: from 0, and the painter's own colour. */
+        public Gauge(double value, double max, String text, String label, String ev, Map<String, Object> set, Map<String, Object> on) {
+            this(value, max, text, label, ev, set, on, null, null);
+        }
+
+        /** Whether it uses a word of contract 1.7: a start of the dial or a tone. */
+        public boolean uses17() {
+            return min != null || tone != null;
+        }
+
+        /** This gauge as a painter of contract 1.6 draws it: from 0, in its own colour. */
+        public Gauge forPainter16() {
+            return uses17() ? new Gauge(value, max, text, label, ev, set, on, null, null) : this;
+        }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
         public Gauge(double value, double max, String text, String label, String ev, Map<String, Object> set) {

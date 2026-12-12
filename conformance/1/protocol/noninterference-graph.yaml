@@ -2,7 +2,7 @@
 suite: protocol/noninterference-graph
 since: "1.0"
 profile: core
-verified: false
+verified: true
 description: "Noninterference for sampled graphs and distinct values (PROTOCOL 9.1, 6.5, 6.6): two readers, one edge only one of them may see: the shapes of what they are sent are identical, and hidden counts only the reader's own visible edges. Live fixtures (a live table declares graph: and so can sample, around and distinct); run with a host that has live tables."
 cases:
   - id: hidden-counts-only-the-readers-edges

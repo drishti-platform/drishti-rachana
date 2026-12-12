@@ -4,6 +4,10 @@
     "column" : {
       "additionalProperties" : false,
       "properties" : {
+        "bar" : {
+          "description" : "true: a data bar in the cell, the share of the column's largest absolute figure (the server writes it; table and ladder; language 1.7)",
+          "type" : "boolean"
+        },
         "bind" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row) over the row (@)",
           "type" : "string"
@@ -14,7 +18,15 @@
         },
         "fmt" : {
           "description" : "A number or date format",
-          "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+          "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
+          "type" : "string"
+        },
+        "heat" : {
+          "description" : "true: a colour scale, where the figure lies between the column's smallest and largest (the server writes it; table and ladder; language 1.7)",
+          "type" : "boolean"
+        },
+        "icon" : {
+          "description" : "An expression giving the name of an icon (icons.yaml), read per row: the cell shows it (table and ladder; language 1.7)",
           "type" : "string"
         },
         "label" : {
@@ -1102,6 +1114,10 @@
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "totalFrom" : {
+              "description" : "An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7)",
+              "type" : [ "string" ]
+            },
             "totalLabel" : {
               "description" : "option of table panels"
             },
@@ -1279,7 +1295,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "alt", "at", "caption", "children", "crumb", "drill-to", "emits", "empty", "expand", "filters", "format", "hierarchy", "highlight", "interacts", "levels", "limit", "link", "model", "moreLabel", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "tooltip", "totalLabel", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "alt", "at", "caption", "children", "crumb", "drill-to", "emits", "empty", "expand", "filters", "format", "hierarchy", "highlight", "interacts", "levels", "limit", "link", "model", "moreLabel", "on-select", "pivot", "root", "row-actions", "rows", "search", "source", "tooltip", "totalFrom", "totalLabel", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -1637,7 +1653,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "footer" : {
@@ -2413,7 +2429,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -3609,7 +3625,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -3631,11 +3647,20 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             },
+            "min" : {
+              "description" : "An expression for the figure at the start of the dial (default 0); the dial spans min to max (language 1.7)",
+              "type" : [ "string", "number", "boolean" ]
+            },
             "model" : {
               "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
               "type" : "string"
             },
             "select" : false,
+            "show" : {
+              "description" : "One of value, share (option of gauge panels)",
+              "enum" : [ "value", "share" ],
+              "type" : "string"
+            },
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
               "oneOf" : [ {
@@ -3659,6 +3684,16 @@
                 "required" : [ "table" ],
                 "type" : "object"
               } ]
+            },
+            "tone" : {
+              "anyOf" : [ {
+                "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
+                "type" : "string"
+              }, {
+                "pattern" : "\\$\\{",
+                "type" : "string"
+              } ],
+              "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
             },
             "tooltip" : {
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
@@ -3838,7 +3873,7 @@
             }
           },
           "required" : [ "value" ],
-          "x-rachana-options" : [ "alt", "at", "children", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "label", "max", "model", "source", "tooltip", "value", "waits", "wells", "when" ]
+          "x-rachana-options" : [ "alt", "at", "children", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "label", "max", "min", "model", "show", "source", "tone", "tooltip", "value", "waits", "wells", "when" ]
         }
       }, {
         "if" : {
@@ -3969,7 +4004,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -4182,7 +4217,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -4512,6 +4547,10 @@
                 "type" : "array"
               } ]
             },
+            "count" : {
+              "description" : "The field that holds how many values fall in the bin (with from and to; language 1.7)",
+              "type" : "string"
+            },
             "drill-to" : {
               "additionalProperties" : false,
               "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
@@ -4560,12 +4599,16 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
               "description" : "Display settings of the panel's visual (its family's schema, spec/1/analytic-format) (language 1.6, analytic profile)",
               "type" : "object"
+            },
+            "from" : {
+              "description" : "The field that holds a bin's lower edge: the rows are bins the server computed (with to and count; language 1.7)",
+              "type" : "string"
             },
             "hierarchy" : {
               "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
@@ -4611,6 +4654,10 @@
                 "required" : [ "table" ],
                 "type" : "object"
               } ]
+            },
+            "to" : {
+              "description" : "The field that holds a bin's upper edge (with from and count; language 1.7)",
+              "type" : "string"
             },
             "tooltip" : {
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
@@ -4796,7 +4843,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "alt", "at", "bins", "children", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "markers", "model", "rows", "source", "tooltip", "unit", "value", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "alt", "at", "bins", "children", "count", "drill-to", "filters", "fmt", "format", "from", "hierarchy", "interacts", "markers", "model", "rows", "source", "to", "tooltip", "unit", "value", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -4927,7 +4974,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -5311,7 +5358,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -5974,7 +6021,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -6369,12 +6416,17 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
               "description" : "Display settings of the panel's visual (its family's schema, spec/1/analytic-format) (language 1.6, analytic profile)",
               "type" : "object"
+            },
+            "goodWhen" : {
+              "description" : "One of higher, lower (option of metric panels)",
+              "enum" : [ "higher", "lower" ],
+              "type" : "string"
             },
             "hierarchy" : {
               "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
@@ -6415,6 +6467,10 @@
                 "required" : [ "table" ],
                 "type" : "object"
               } ]
+            },
+            "spark" : {
+              "description" : "An expression giving a list of numbers: the line drawn small beside the figure (language 1.7)",
+              "type" : [ "string" ]
             },
             "tone" : {
               "anyOf" : [ {
@@ -6608,7 +6664,7 @@
             }
           },
           "required" : [ "value" ],
-          "x-rachana-options" : [ "alt", "at", "caption", "children", "delta", "deltaFmt", "deltaTone", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "label", "model", "source", "tone", "tooltip", "unit", "value", "waits", "wells", "when" ]
+          "x-rachana-options" : [ "alt", "at", "caption", "children", "delta", "deltaFmt", "deltaTone", "drill-to", "filters", "fmt", "format", "goodWhen", "hierarchy", "interacts", "label", "model", "source", "spark", "tone", "tooltip", "unit", "value", "waits", "wells", "when" ]
         }
       }, {
         "if" : {
@@ -6739,7 +6795,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -7492,7 +7548,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -7889,7 +7945,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -8534,7 +8590,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -8901,7 +8957,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -10317,7 +10373,7 @@
             },
             "fmt" : {
               "description" : "A number or date format",
-              "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+              "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
               "type" : "string"
             },
             "format" : {
@@ -11555,6 +11611,10 @@
           },
           "type" : "array"
         },
+        "count" : {
+          "description" : "The field that holds how many values fall in the bin (with from and to; language 1.7)",
+          "type" : "string"
+        },
         "counts" : {
           "additionalProperties" : false,
           "properties" : {
@@ -11720,7 +11780,7 @@
         },
         "fmt" : {
           "description" : "A number or date format",
-          "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+          "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
           "type" : "string"
         },
         "footer" : {
@@ -11939,8 +11999,11 @@
           "type" : "object"
         },
         "from" : {
-          "description" : "A field name of the rows",
-          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "description" : "The field that holds a bin's lower edge: the rows are bins the server computed (with to and count; language 1.7)",
+          "type" : "string"
+        },
+        "goodWhen" : {
+          "description" : "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)",
           "type" : "string"
         },
         "group" : {
@@ -12246,7 +12309,8 @@
           "type" : "string"
         },
         "min" : {
-          "description" : "option of bullet panels"
+          "description" : "An expression for the figure at the start of the dial (default 0); the dial spans min to max (language 1.7)",
+          "type" : [ "string", "number", "boolean" ]
         },
         "mode" : {
           "description" : "option of tree panels"
@@ -12652,6 +12716,10 @@
         "shape" : {
           "description" : "option of hbar panels"
         },
+        "show" : {
+          "description" : "What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7)",
+          "type" : "string"
+        },
         "size" : {
           "description" : "option of scatter panels"
         },
@@ -12687,6 +12755,10 @@
           "maximum" : 12,
           "minimum" : 1,
           "type" : "integer"
+        },
+        "spark" : {
+          "description" : "An expression giving a list of numbers: the line drawn small beside the figure (language 1.7)",
+          "type" : [ "string" ]
         },
         "split" : {
           "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)",
@@ -12811,8 +12883,7 @@
           "type" : "string"
         },
         "to" : {
-          "description" : "A field name of the rows",
-          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+          "description" : "The field that holds a bin's upper edge (with from and count; language 1.7)",
           "type" : "string"
         },
         "toc" : {
@@ -12852,6 +12923,10 @@
         },
         "total" : {
           "description" : "option of waterfall panels"
+        },
+        "totalFrom" : {
+          "description" : "An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7)",
+          "type" : [ "string" ]
         },
         "totalLabel" : {
           "description" : "option of table panels"
@@ -14502,7 +14577,7 @@
           },
           "fmt" : {
             "description" : "A number or date format",
-            "enum" : [ "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct0", "pct2", "pct4", "price2", "price4", "signed0", "signed2", "text" ],
+            "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
             "type" : "string"
           },
           "label" : {

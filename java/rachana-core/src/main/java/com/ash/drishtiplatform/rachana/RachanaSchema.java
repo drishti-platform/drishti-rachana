@@ -144,6 +144,15 @@ public final class RachanaSchema {
             column = new LinkedHashMap<>(column);
             column.put("properties", cp);
         }
+        if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Keys17.SINCE)) {   // level 1.7 (SPEC 2.15.9): a column's bar, heat and icon
+            @SuppressWarnings("unchecked")
+            Map<String, Object> cp = new LinkedHashMap<>((Map<String, Object>) column.get("properties"));
+            cp.put("bar", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("bar")));
+            cp.put("heat", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("heat")));
+            cp.put("icon", text(com.ash.drishtiplatform.rachana.model.Keys17.columnText("icon")));
+            column = new LinkedHashMap<>(column);
+            column.put("properties", cp);
+        }
         Map<String, Object> defs = new LinkedHashMap<>(Ordered.map("panel", panel, "column", column, "use", use()));
         defs.putAll(DocSchema.defs());
         s.put("$defs", defs);
@@ -482,6 +491,9 @@ public final class RachanaSchema {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
                         : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
+                        : com.ash.drishtiplatform.rachana.model.Keys17.text(k, o) != null && expr.contains(o)                                       // language 1.7 (SPEC 2.15.9): an expression key
+                                ? Ordered.map("type", TEXT_ONLY_EXPRESSIONS.contains(o) ? List.of("string") : List.of("string", "number", "boolean"),
+                                        "description", com.ash.drishtiplatform.rachana.model.Keys17.text(k, o))
                         : o.equals("search") ? Ordered.map("type", "boolean", "description", "false hides the table's filter")
                         : expr.contains(o) && TEXT_ONLY_EXPRESSIONS.contains(o) ? text(EL + ", written as text (such as $.cashflows)")
                         : expr.contains(o) ? Ordered.map("type", List.of("string", "number", "boolean"), "description", EL + "; a number or true/false is its own literal")
@@ -621,6 +633,9 @@ public final class RachanaSchema {
                             "maxItems", com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY, "items", Map.of("type", "string"))), "description", field.get("description"))
                     : field;
         }
+        if (com.ash.drishtiplatform.rachana.model.Keys17.text(k, o) != null) {                                                       // language 1.7, SPEC 2.15.9
+            return text(com.ash.drishtiplatform.rachana.model.Keys17.text(k, o));
+        }
         if (k == PanelKind.MAP) {
             switch (o) {
                 case "highlight" -> {
@@ -666,7 +681,7 @@ public final class RachanaSchema {
     }
 
     /** The options the compiler reads only as text (PanelOptions.LIST_EXPRESSIONS): a number or true/false is refused (RCH-2029). */
-    private static final java.util.Set<String> TEXT_ONLY_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children");
+    private static final java.util.Set<String> TEXT_ONLY_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom");
     private static final String TABLE_LIMIT = "Table: rows shown (a whole number from 1; the rest are counted in the more line).";
     /** Options with a fixed set the parser does not police (a different value draws the default): the designer still offers the set. */
     private static final Map<PanelKind, Map<String, List<String>>> SCHEMA_CHOICES = Ordered.map(
