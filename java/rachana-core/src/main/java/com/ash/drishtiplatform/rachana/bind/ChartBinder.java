@@ -641,8 +641,8 @@ final class ChartBinder {
                 ok[m] = Double.isFinite(v[m]);
                 any |= ok[m];
             }
-            if (!any) {
-                continue;
+            if (!any && !none) {
+                continue;                                   // agg none: a row of null figures is still a cell the server wrote: it names its group and its column
             }
             List<String> parts = new ArrayList<>(a);
             for (int j = 0; j < a; j++) {
@@ -662,8 +662,9 @@ final class ChartBinder {
                 at = at.kids.computeIfAbsent(key, kk -> new Group(String.join("\u001f", here), here));
             }
             if (none) {
-                if (shown) {
-                    cellsOfRows.put(place(path, parts), v);
+                if (shown && cellsOfRows.put(place(path, parts), v) != null) {
+                    throw new IllegalArgumentException("RCH-2029 pivot panel '" + p.id() + "' has two rows for the cell " + describe(path, parts)
+                            + " (with 'agg: none' each cell is one row: the server writes one row for each)");
                 }
                 continue;
             }
@@ -690,6 +691,7 @@ final class ChartBinder {
         Figures figs;
         if (none) {
             Node trows = p.option("totalsFrom").isPresent() && totals ? binder.eval(p.option("totalsFrom").get(), c.eval()) instanceof Node t ? t : Node.missing() : Node.missing();
+            java.util.Set<String> totalPlaces = new java.util.HashSet<>();
             for (int i = 0; i < trows.size(); i++) {
                 Node row = trows.get(i);
                 List<String> path = new ArrayList<>();
@@ -705,6 +707,9 @@ final class ChartBinder {
                     Object x = figures.get(m).expr() == null ? null : field(figures.get(m).expr(), row, i, c);
                     hidden[m] |= Values.masked(x);
                     v[m] = x == null || Values.masked(x) ? Double.NaN : Values.number(x);
+                }
+                if (!totalPlaces.add(place(path, parts))) {
+                    throw new IllegalArgumentException("RCH-2029 pivot panel '" + p.id() + "' has two totals rows for " + describe(path, parts) + " ('totalsFrom' gives one row for each total)");
                 }
                 cellsOfRows.putIfAbsent(place(path, parts), v);                // a row of the data for the same place keeps its own figure
             }
@@ -773,9 +778,14 @@ final class ChartBinder {
         return path.size() + ":" + String.join(JOIN, path) + "|" + cols.size() + ":" + String.join(JOIN, cols);
     }
 
-    /** Whether a totals row names the field: it holds a value there (an empty text is a value; a field the row lacks is not). */
+    /** Whether a totals row names the field: the row has it. A null there is the null group (its key, as in the data rows); only a field the row lacks is left out. */
     private static boolean present(Object v) {
-        return !(v instanceof Node nd && nd.isMissing()) && v != null;
+        return !(v instanceof Node nd && nd.isMissing());
+    }
+
+    /** A cell's place in words for a problem: its row group and its column. */
+    private static String describe(List<String> path, List<String> cols) {
+        return "(" + (path.isEmpty() ? "all rows" : String.join(" / ", path)) + ", " + (cols.isEmpty() ? "all columns" : String.join(" / ", cols)) + ")";
     }
 
     /** A column's key as the engine writes it: the first {@code across} coordinates ({@code x=…}, or {@code x0=…|x1=…}); {@code *} for every column. */

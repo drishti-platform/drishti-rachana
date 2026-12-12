@@ -56,3 +56,15 @@ cases:
       panels:
         - { id: m, kind: pivot, rows: $.cells, by: book, across: [a, b, c], value: mtm, values: [ { field: mtm }, { field: dv } ], heat: true }
     expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'm': option 'across' of 'pivot' panels is one field or a list of 0 to 2 fields, not 3", "path": "/panels/0/across", "range": {"start": {"line": 6, "column": 60, "offset": 129}, "end": {"line": 6, "column": 68, "offset": 137}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'values' and option 'value' both say what is in a cell: write one", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 91, "offset": 160}, "end": {"line": 6, "column": 120, "offset": 189}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'heat' colours the cells of one scale; with several 'values' write one", "path": "/panels/0/heat", "range": {"start": {"line": 6, "column": 132, "offset": 201}, "end": {"line": 6, "column": 136, "offset": 205}}}]}
+
+  - id: agg-none-figure-is-not-an-aggregate-call
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.cells, values: [ { field: "sum(@.mtm)" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': the figure 'sum(@.mtm)' is an aggregate call, and with 'agg: none' the server already worked the figure out: write the field or an expression of the row", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 74}, "end": {"line": 6, "column": 130, "offset": 199}}}]}

@@ -30,7 +30,10 @@ cases:
       version: 1
       panels:
         - { id: m, kind: pivot, rows: $.cells, by: [book], across: [], agg: none, totalsFrom: $.tot, valuesOn: rows, rowSubtotals: false, columnSubtotals: false, values: [ { field: mtm }, { field: dv } ] }
-    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": [], "rows": [{"label": "A", "cells": [{"text": "7"}, {"text": "3"}], "values": [7, 3]}, {"label": "B", "cells": [{"text": "1"}, {"text": "4"}], "values": [1, 4]}], "totals": [{"text": "18"}, {"text": "8"}], "agg": "none", "heat": false, "more": 0, "valuesOn": "rows", "measures": ["mtm", "dv"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": "A", "mtm": 7, "dv": 3}, {"book": "B", "mtm": 1, "dv": 4}], "tot": [{"mtm": 8, "dv": 7}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": [], "rows": [{"label": "A", "cells": [{"text": "7"}, {"text": "3"}], "values": [7, 3]}, {"label": "B", "cells": [{"text": "1"}, {"text": "4"}], "values": [1, 4]}], "totals": [{"text": "8"}, {"text": "7"}], "agg": "none", "heat": false, "more": 0, "valuesOn": "rows", "measures": ["mtm", "dv"]}, "empty": false}], "keys": [], "contract": "1.7"}}
 
   - id: matrix-without-totals-needs-no-totals-rows
     kind: sutra
@@ -42,3 +45,46 @@ cases:
       panels:
         - { id: m, kind: pivot, rows: $.cells, by: book, across: [desk, ccy], agg: none, totals: false, values: [ { field: mtm, fmt: amount0 } ] }
     expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["FX\u001fUSD", "FX\u001fEUR", "RT\u001fUSD"], "rows": [{"label": "A", "cells": [{"text": "10"}, {"text": "5"}, {"text": "7"}], "values": [10, 5, 7]}, {"label": "B", "cells": [{"text": "1"}, {}, {}], "values": [1, null, null]}], "agg": "none", "heat": false, "min": 1, "max": 10, "more": 0, "across": "desk › ccy", "measures": ["mtm"], "columnPaths": [["FX", "USD"], ["FX", "EUR"], ["RT", "USD"]]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-agg-none-null-figures-still-name-their-group-and-column
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totals: false, values: [ { field: mtm } ] }
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": "A", "ccy": "EUR", "mtm": null}, {"book": "A", "ccy": "USD", "mtm": null}, {"book": "B", "ccy": "USD", "mtm": 3}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["EUR", "USD"], "rows": [{"label": "A", "cells": [{}, {}], "values": [null, null]}, {"label": "B", "cells": [{}, {"text": "3"}], "values": [null, 3]}], "agg": "none", "heat": false, "min": 3, "max": 3, "more": 0, "across": "ccy", "measures": ["mtm"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-agg-none-two-rows-for-one-cell-fail-the-panel
+    kind: sutra
+    source: "SPEC 2.15.10 (RCH-2029 at bind)"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totals: false, values: [ { field: mtm } ] }
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": "A", "ccy": "USD", "mtm": 1}, {"book": "A", "ccy": "USD", "mtm": 2}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "error": "RCH-2029 pivot panel 'm' has two rows for the cell (A, USD) (with 'agg: none' each cell is one row: the server writes one row for each)", "empty": true}], "keys": [], "contract": "1.0"}}
+
+  - id: matrix-totals-row-with-a-null-group-is-the-null-group-not-left-out
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, totalsFrom: $.tot, values: [ { field: mtm } ] }
+    given:
+      today: "2026-01-15"
+      record: {"cells": [{"book": null, "ccy": "USD", "mtm": 1}, {"book": "A", "ccy": "USD", "mtm": 2}, {"book": "A", "ccy": null, "mtm": 5}],
+        "tot": [{"book": null, "mtm": 1}, {"book": "A", "mtm": 7}, {"ccy": "USD", "mtm": 3}, {"ccy": null, "mtm": 5}, {"mtm": 8}]}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["USD", "(none)"], "rows": [{"label": "(none)", "cells": [{"text": "1"}, {}], "values": [1, null], "rowTotals": [{"text": "1"}]}, {"label": "A", "cells": [{"text": "2"}, {"text": "5"}], "values": [2, 5], "rowTotals": [{"text": "7"}]}], "totals": [{"text": "3"}, {"text": "5"}, {"text": "8"}], "agg": "none", "heat": false, "min": 1, "max": 5, "more": 0, "across": "ccy", "measures": ["mtm"]}, "empty": false}], "keys": [], "contract": "1.7"}}
