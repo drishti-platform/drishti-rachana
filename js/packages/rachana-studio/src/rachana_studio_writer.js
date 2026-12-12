@@ -12,6 +12,7 @@ import { insertUse } from "./rachana_studio_model.js";
 
 /** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
 const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
+export const PANEL_PATH_RE = PANEL_PATH;
 
 /** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
 export function panelItems(doc) {
@@ -112,14 +113,14 @@ export class SutraWriter {
   }
   /**
    * A producer's change as one command: `producer(text, args)` runs on the text NOW and answers a text, `{text, select?}` or `{error}`.
-   * Every emitter (a fragment insert, a canvas command, the composer's ops) is a producer. {text, select?} or {error}.
+   * Every emitter (a fragment insert, a canvas command, a property edit, the composer's ops) is a producer. `o.mergeKey` merges strokes of one field into one command. {text, select?} or {error}.
    */
-  change(label, producer, args) {
+  change(label, producer, args, o = {}) {
     let r;
     try { r = producer(this._text, args); } catch (e) { return { error: String((e && e.message) || e) }; }
     if (typeof r === "string") r = { text: r };
     if (!r || r.error || typeof r.text !== "string") return { error: (r && r.error) || "the change produced no text" };
-    const w = this.edit(r.text, label, r.select !== undefined ? { select: r.select } : {});
+    const w = this.edit(r.text, label, { ...(r.select !== undefined ? { select: r.select } : {}), ...(o.mergeKey ? { mergeKey: o.mergeKey } : {}) });
     return w.error ? w : r.select !== undefined ? { text: r.text, select: r.select } : { text: r.text };
   }
   /** Text typed in a pane that shows `\n` and no BOM, in this document's own line ending and BOM (what the document had is kept). */

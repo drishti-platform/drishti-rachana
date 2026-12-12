@@ -11,6 +11,8 @@ import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldN
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { dragResize } from "./rachana_studio_drag.js";
+import { propertyCommands } from "./rachana_studio_edits.js";
+import { buildProperties } from "./rachana_studio_props.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
@@ -45,9 +47,10 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
 
   const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack, setKey: D.setKey, setKeyText: D.setKeyText, removeKey: D.removeKey, insertItem: D.insertItem,
     insertItemText: D.insertItemText, removeItem: D.removeItem, moveItem: D.moveItem, clampSpan: D.clampSpan, clampHeight: D.clampHeight, settle: D.settle, clampRect: D.clampRect }, "");
-  const cmds = structuralCommands(writer.deps);
+  const cmds = { ...structuralCommands(writer.deps), ...propertyCommands(writer.deps) };            // the producers of the canvas and of the Properties: every one runs through writer.change
+  let props = null;                                              // the Properties sections (built after the canvas commands exist)
   let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -231,6 +234,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
     drawBar();
+    if (props) props.redraw(st.origin);
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
       h("p", { cls: "rs-note", text: `${path}${f.line ? `, line ${f.line}` : ""}` }),
@@ -420,6 +424,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
+    if (props) props.redraw(null);
     return o;
   }
 
@@ -470,9 +475,12 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     const pg = pageOf();
     return pg ? { list: `${pg}.panels` } : {};
   }
-  function run(label, cmd, args) {
-    const r = writer.change(label, cmds[cmd], args);
-    if (r.error) { core.toast({ text: r.error }); return r; }
+  /** Runs a producer as one command. `origin` names the Properties section the change came from (it is not drawn again: its form keeps the focus); `mergeKey` merges the strokes of one field. */
+  function run(label, cmd, args, origin, mergeKey) {
+    st.origin = origin || null;
+    let r;
+    try { r = writer.change(label, cmds[cmd], args, mergeKey ? { mergeKey } : {}); } finally { st.origin = null; }
+    if (r.error) { if (!origin) core.toast({ text: r.error }); return r; }
     if (r.select !== undefined) select(Array.isArray(r.select) ? r.select[0] || null : r.select, "command");
     return r;
   }
@@ -499,6 +507,10 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   }
   canvasReady = true;
   drawBar();
+  // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  factsHost.after(props.el);
+  props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
   function neighbour(by) {
     const all = panelItems(writer.parse.doc).map(([, p]) => p), at = all.indexOf(sel());
@@ -539,6 +551,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (pane.getText() !== writer.paneText) pane.setText(writer.paneText);
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
+    if (props && e.type !== "load") props.redraw(st.origin);
     refreshState();
     schedule(e.type === "load");
   });
@@ -555,6 +568,6 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, cmds, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, props, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }

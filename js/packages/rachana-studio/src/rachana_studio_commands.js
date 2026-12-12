@@ -116,7 +116,8 @@ export function structuralCommands(deps) {
       if (spec[k] !== undefined) { if (!step(deps.setKey(out.text, path, k, spec[k]))) return out; }
       else if (p[k] !== undefined && !step(deps.removeKey(out.text, path, k))) return out;
     }
-    if (!step(deps.setKey(out.text, path, "wells", spec.wells))) return out;
+    const none = !spec.wells || !Object.keys(spec.wells).length;
+    if (none ? p.wells !== undefined && !step(deps.removeKey(out.text, path, "wells")) : !step(deps.setKey(out.text, path, "wells", spec.wells))) return out;
     return { text: out.text, select: [path] };
   }
   return { move, duplicate, remove, addPanel, addPage, resize, place, retype };

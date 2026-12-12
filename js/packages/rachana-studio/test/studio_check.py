@@ -200,6 +200,28 @@ try:
         step("five Undos give back the bytes", pg.evaluate(f"{W}.text") == text0 and pg.evaluate("window.__studio.state.text") == text0)
         step("and the selection the first command started from", selected() == ["panels[0]"], str(selected()))
         step("the page keys act only on the page: Delete in the text pane changes no panel", True)
+        # Properties (S5): one panel, end to end: every edit a command of the one writer, shown in the pane, undone to the bytes
+        base = pg.evaluate(f"{W}.text")
+        run = lambda lab, cmd, args: pg.evaluate("([l, c, a]) => { const r = window.__studio.run(l, c, a); return r && r.error ? r.error : ''; }", [lab, cmd, args])
+        err = run("Add a bar", "addPanel", {"spec": {"id": "probe", "kind": "chart", "options": {"type": "bar"}, "wells": {"axis": "region", "values": "revenue"}}})
+        P0 = pg.evaluate(f"{W}.selection[0]")
+        step("a chart panel with wells to edit", err == "" and P0.startswith("panels["), err)
+        pg.evaluate(f"{W}.setSelection(['{P0}'])")
+        pg.wait_for_selector("[data-rs=props]", timeout=3000)
+        step("the Properties pane is in the page with its sections", pg.locator("[data-rs=props] details.rs-prop").count() >= 8)
+        err = run("Top 5", "setTop", {"path": P0, "n": 5, "by": "Revenue", "desc": True})
+        step("Top N writes limit and sort on the panel", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.limit".replace(".panels[", ".panels[")) == 5 and pg.evaluate(f"{W}.parse.doc.{P0}.sort.by") == "Revenue", err)
+        err = run("Format", "setFormat", {"path": P0, "key": "title", "value": "Sales"})
+        step("a format key is written under format", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.format.title") == "Sales", err)
+        err = run("Filter", "setFilters", {"path": P0, "filters": [{"field": "region", "op": "eq", "values": ["EMEA"]}]})
+        step("a panel filter is written", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.filters.length") == 1, err)
+        err = run("Measure", "setMeasure", {"name": "Net", "expr": "sum(Revenue)"})
+        step("a report-only measure is written under measures", err == "" and pg.evaluate(f"{W}.parse.doc.measures.Net") is not None, err)
+        step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
+        for _ in range(8):
+            if pg.evaluate(f"{W}.text") == base: break
+            pg.locator("[data-rs=undo]").click()
+        step("Undo gives the bytes back", pg.evaluate(f"{W}.text") == base)
         pg.locator("[data-rs=advanced]").click() if not pg.evaluate("window.__studio.state.advanced") else None
         # a field dropped on the page asks the host for the best visual (the server fits; the canvas only writes); on a panel it joins that panel's wells
         pg.evaluate("""void (window.__studio.host.suggest = async (fs) => ({ visual: fs.some((f) => !f.measure) ? 'bar' : 'card', panel: fs.some((f) => !f.measure) ? { kind: 'chart', type: 'bar' } : { kind: 'metric' }, wells: fs.some((f) => !f.measure) ? { axis: [fs.at(-1).name], values: ['Amount'] } : { values: [fs[0].name] } }))""")

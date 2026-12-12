@@ -245,7 +245,7 @@ function readdirNames(d) { return readdirSync(d); }
 // ---- the canvas: the StudioHost port, the Properties facts, the Fields tree, the one bundle
 test("the StudioHost port: the fake host and the static-files host both carry every required method; a lacking host is named", async () => {
   const required = Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => m.required).map(([n]) => n);
-  assert.deepEqual(Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => !m.required).map(([n]) => n).sort(), ["addData", "passage", "propose", "save", "suggest"]);
+  assert.deepEqual(Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => !m.required).map(([n]) => n).sort(), ["addData", "formatSchemas", "passage", "propose", "save", "suggest", "visuals"]);
   assert.deepEqual(required.sort(), ["check", "libraries", "list", "offer", "open", "preview"]);
   const fake = fakeHost();
   assert.deepEqual(missingMethods(fake), []);
