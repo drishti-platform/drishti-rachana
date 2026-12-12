@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Binding Plan 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan", "brief", "offer", "entries"],
+  "properties": {
+    "plan": {"const": 1},
+    "brief": {"type": "string"},
+    "offer": {"type": "string"},
+    "digest": {"type": ["string", "null"]},
+    "entries": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["intent", "subject", "state", "confirmed", "confidence"], "properties": {
+        "intent": {"type": "string"}, "subject": {"type": "string"},
+        "state": {"enum": ["exact", "inferred", "question", "unbound", "left-out"]},
+        "chosen": {"type": ["string", "null"]},
+        "by": {"enum": ["file", "rule", "agent", "person", null]},
+        "confirmed": {"type": "boolean"},
+        "confidence": {"enum": ["exact", "strong", "weak", "none"]},
+        "candidates": {"type": "array", "maxItems": 3, "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {
+          "id": {"type": "string"}, "name": {"type": "string"}, "evidence": {"type": ["string", "null"]}}}},
+        "code": {"type": ["string", "null"], "pattern": "^RMK-[0-9]{3}$"}}}}
+  }
+}
