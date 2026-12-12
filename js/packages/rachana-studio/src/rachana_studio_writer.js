@@ -10,8 +10,18 @@
 // come from it. The classes it needs from Elements are given in (`deps`), so this file imports nothing from a pack.
 import { insertUse } from "./rachana_studio_model.js";
 
-/** The paths of the panels of a Sutra: panels[0], panels[1] ... */
-const PANEL_PATH = /^panels\[\d+\]$/;
+/** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
+const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\]$/;
+
+/** Every panel item of a document with its path: the top-level `panels:` list, then each page's. [[item, path]] */
+export function panelItems(doc) {
+  const out = [];
+  if (!doc || typeof doc !== "object") return out;
+  const list = (items, prefix) => { if (Array.isArray(items)) items.forEach((p, i) => { if (p && typeof p === "object") out.push([p, `${prefix}panels[${i}]`]); }); };
+  list(doc.panels, "");
+  if (Array.isArray(doc.pages)) doc.pages.forEach((pg, i) => { if (pg && typeof pg === "object") list(pg.panels, `pages[${i}].`); });
+  return out;
+}
 
 /**
  * One parse of a Sutra text: {text, doc, problem, ranges}. `doc` is null when the text does not read (`problem` says where and why);
@@ -46,7 +56,7 @@ export function panelFacts(parse, path) {
     else if (Array.isArray(v)) facts.push({ key: k, value: `${v.length} item${v.length === 1 ? "" : "s"}` });
     else facts.push({ key: k, value: "{ ... }" });
   }
-  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
+  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]$/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
 }
 
 export class SutraWriter {
@@ -128,21 +138,20 @@ export class SutraWriter {
   /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is painted
    * `<as>-<inner>` (or `<id>-<inner>`), so a `use:` item matches by its `as` / given id on a `-` boundary, the longest wins. null when none. */
   pathOfPanel(id) {
-    const doc = this.parse.doc, panels = doc && Array.isArray(doc.panels) ? doc.panels : [];
     if (id === null || id === undefined || id === "") return null;
-    const want = String(id), items = panels.map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object");
+    const want = String(id), items = panelItems(this.parse.doc);
     const exact = items.find(([p]) => p.id !== undefined && String(p.id) === want);
-    if (exact) return `panels[${exact[1]}]`;
+    if (exact) return exact[1];
     let best = null, len = -1;
-    for (const [p, i] of items) {
+    for (const [p, path] of items) {
       if (p.use === undefined) continue;
       for (const k of [p.as, p.id]) {
         if (k === undefined || k === null) continue;
         const key = String(k);
-        if (key && want.startsWith(key + "-") && key.length > len) { best = i; len = key.length; }
+        if (key && want.startsWith(key + "-") && key.length > len) { best = path; len = key.length; }
       }
     }
-    return best === null ? null : `panels[${best}]`;
+    return best;
   }
   /** The panel path whose lines hold a line (1-based), or null. */
   pathAt(line) { return this.deps.pathAtLine(this.parse.ranges, line - 1, (p) => PANEL_PATH.test(p)) || null; }

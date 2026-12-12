@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
-import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes } from "../src/rachana_studio_model.js";
-import { SutraWriter, parseSutra, panelFacts, valueAt } from "../src/rachana_studio_writer.js";
+import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes, lineMap, marksWords, errorWords } from "../src/rachana_studio_model.js";
+import { SutraWriter, parseSutra, panelFacts, valueAt, panelItems } from "../src/rachana_studio_writer.js";
 import { PACK } from "../../rachana/test/elements_pack.mjs";
 import { STUDIO_HOST_METHODS, STUDIO_HOST_PORT, portProblem, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
 import { spawnSync } from "node:child_process";
@@ -478,4 +478,50 @@ test("insertUse keeps the document's bytes: CRLF, no final newline, BOM; commitT
   const w = new SutraWriter(deps, variants.all(SUTRA));
   w.commitTyped(w.paneText + "# typed\n");
   assert.ok(w.text.startsWith("\uFEFF") && w.text.endsWith("# typed\r\n") && !/(^|[^\r])\n/.test(w.text), "typed text takes the document's CRLF and BOM");
+});
+
+// ---- S3: a painting host (Rūpaka): pages' panels, the source-line key, marks in words, save as a new item, abort
+const PAGES = "rachana: 1.7\nsutra: draft\nversion: 1\nmodel: trades\npages:\n  - id: one\n    panels:\n      - { id: bar, kind: chart, wells: { axis: [a], values: [b] } }\n      - id: tab\n        kind: table\n  - id: two\n    panels:\n      - { id: other, kind: chart }\n";
+
+test("the analytic profile: panels sit in pages; paths, lines and facts follow pages[n].panels[m]", () => {
+  const w = new SutraWriter(deps, PAGES);
+  assert.deepEqual(panelItems(w.parse.doc).map(([, p]) => p), ["pages[0].panels[0]", "pages[0].panels[1]", "pages[1].panels[0]"]);
+  assert.equal(w.pathOfPanel("tab"), "pages[0].panels[1]");
+  assert.equal(w.pathOfPanel("other"), "pages[1].panels[0]");
+  assert.equal(w.pathAt(8), "pages[0].panels[0]", "the line of the item selects it (the source-line key's road)");
+  assert.equal(w.pathAt(9), "pages[0].panels[1]");
+  assert.equal(w.pathAt(13), "pages[1].panels[0]");
+  assert.equal(w.pathAt(7), null, "the panels: line itself is no panel");
+  const f = w.facts("pages[0].panels[1]");
+  assert.deepEqual([f.id, f.kind, f.index, f.path], ["tab", "table", 1, "pages[0].panels[1]"]);
+  assert.deepEqual(w.linesOf("pages[1].panels[0]"), [13, 13]);
+});
+
+test("a host's ViewModel: the source-line key by panel id, the marks and the unpainted panels in words", () => {
+  const vm = { panels: [{ id: "bar", srcLine: 8 }, { id: "tab", srcLine: 9 }, { id: "x", kind: "table", error: "the canvas does not draw this yet" }, { id: "y", srcLine: 0 }] };
+  assert.deepEqual([...lineMap(vm)], [["bar", 8], ["tab", 9]]);
+  assert.equal(lineMap(null).size, 0);
+  assert.equal(marksWords([{ panel: "bar", masked: ["trade.CPTY"], cut: { rows: 500, total: 1200 } }, { panel: "tab" }, { panel: "z", noAccess: ["x"], dataAsOf: { stale: true } }]),
+    "bar: masked trade.CPTY; partial: first 500 of 1200 | z: no access to x; stale");
+  assert.equal(marksWords([{ name: "partial", panel: "p1" }]), "p1: partial");
+  assert.equal(marksWords(undefined), "");
+  assert.equal(errorWords(vm), "x: the canvas does not draw this yet");
+  assert.equal(errorWords({ panels: [] }), "");
+});
+
+test("the fake painting host: ViewModel and marks with panels; the abort signal; a save as a new item says its path; the port text names them", async () => {
+  const host = fakeHost({ painting: true, panels: [{ id: "a", srcLine: 3 }], documents: { "old-report": PAGES }, migrated: true, saveAsNew: true });
+  const ac = new AbortController();
+  const p = await host.preview(PAGES, { path: "old-report" }, { signal: ac.signal });
+  assert.deepEqual(p.viewModel.panels, [{ id: "a", srcLine: 3 }]);
+  assert.strictEqual(host.previewSignal, ac.signal, "the signal reaches the host");
+  const o = await host.open("old-report");
+  assert.equal(o.migrated, true);
+  const r = await host.save("old-report", PAGES + "# edited\n", { version: o.version });
+  assert.deepEqual([r.saved, r.path], ["old-report-canvas", "old-report-canvas"]);
+  assert.equal(host.documents.get("old-report"), PAGES, "the old item is never rewritten");
+  assert.equal(host.documents.get("old-report-canvas"), PAGES + "# edited\n", "bytes in = bytes out");
+  assert.equal((await host.open("old-report-canvas")).text, PAGES + "# edited\n");
+  const src = readFileSync(join(import.meta.dirname, "..", "src", "studio_host.js"), "utf8");
+  for (const w of ["srcLine", "previewDelay", "signal", "NEW item"]) assert.ok(src.includes(w), `the port text names ${w}`);
 });

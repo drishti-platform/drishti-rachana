@@ -14,9 +14,11 @@
 //   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
-//   save(path, text, {version?}) -> {saved, version?, bytes?}                                          a refused save (changed since opened) throws with words
+//   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
-//   preview(text, ctx)           -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks)
+//   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
+//                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
+//                                   the signal aborts a superseded request; a host that paints real data says `previewDelay` (ms of quiet before the draft is asked; default 300)
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
@@ -90,11 +92,15 @@ export function fakeHost(seed = {}) {
     async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.migrated ? { migrated: true } : {}) }); },
     async save(path, text, opts) {
       if (opts && opts.version !== undefined && opts.version !== versions.get(path)) throw new Error(`${path} changed since you opened it (version ${versions.get(path)}, yours ${opts.version}); open it again`);
+      if (seed.saveAsNew) {                                                    // an old report is never rewritten: a NEW item holds the Sutra
+        const fresh = `${path}-canvas`; docs.set(fresh, text); versions.set(fresh, "v1");
+        return rec("save", { saved: fresh, path: fresh, version: "v1", bytes: text.length });
+      }
       docs.set(path, text); const v = `v${Number(String(versions.get(path) || "v0").slice(1)) + 1}`; versions.set(path, v);
       return rec("save", { saved: path, version: v, bytes: text.length });
     },
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
-    async preview(text, ctx) { this.previewCtx = ctx; return rec("preview", seed.painting ? { viewModel: { panels: [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
+    async preview(text, ctx, o) { this.previewCtx = ctx; this.previewSignal = o && o.signal; return rec("preview", seed.painting ? { viewModel: { panels: seed.panels || [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
     async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
