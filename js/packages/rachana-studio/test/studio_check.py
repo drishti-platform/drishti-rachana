@@ -52,7 +52,7 @@ try:
         bx = {p: box(p) for p in ("fields", "passage", "page", "properties")}
         step("B: four columns, in order, side by side", bx["fields"][0] < bx["passage"][0] < bx["page"][0] < bx["properties"][0] and abs(bx["passage"][1] - bx["page"][1]) < 4, str(bx))
         step("B: the page is the widest", bx["page"][2] > bx["passage"][2] > bx["fields"][2])
-        step("with no pipeline the passage says so in words: no input, no Plan, no Questions", pg.locator("[data-rs=ai]").is_hidden() and "next release" in pg.inner_text("[data-rs=passage-note]") and pg.locator("[data-rs=plan]").is_hidden())
+        step("with no pipeline the passage says so in words and draws no Plan, no Questions; the input is always there", pg.locator("[data-rs=ai]").is_visible() and "next release" in pg.inner_text("[data-rs=passage-note]") and pg.locator("[data-rs=plan]").is_hidden())
         step("Fields shows the tables tree", pg.locator("[data-rs=fields]").inner_text().count("sales") >= 1, pg.locator("[data-rs=fields]").inner_text()[:60])
         # keyboard: F6 goes round the panes, Shift+F6 back
         pg.locator("[data-pane=fields]").focus()
@@ -456,7 +456,17 @@ try:
             if pg.evaluate(f"{W}.text") == base: break
             pg.locator("[data-rs=undo]").click()
         pg.evaluate("(() => { window.__studio.host.passage = async () => ({ state: 'none', words: 'No pipeline here.' }); return window.__studio.passage.load(); })()")
-        step("a host with no pipeline: the words only", pg.locator("[data-rs=ai]").is_hidden() and "No pipeline here." in pg.inner_text("[data-rs=passage-note]"))
+        step("a host that answers state none: the hint changes, the input stays and takes a passage", pg.locator("[data-rs=ai]").is_visible() and "No pipeline here." in pg.inner_text("[data-rs=passage-note]") and pg.locator("[data-rs=plan]").is_hidden())
+        pg.fill("[data-rs=ai]", "- bar: Revenue by Region")
+        step("a passage can be typed while the state is none", pg.input_value("[data-rs=ai]") == "- bar: Revenue by Region")
+        pg.fill("[data-rs=ai]", "")
+        # the item is shown by its title, the id only when it has none (DRS: bi-xxxx in the tabs and the Sutra picker)
+        pg.evaluate("(() => { const h = window.__studio.host, o = h.open.bind(h); h.open = async (p) => (p === 'bi-0001' ? { path: p, text: 'sutra: 1\\n', label: 'Quarterly revenue' } : o(p)); return 0; })()")
+        pg.evaluate("window.__studio.host.create = async () => ({ path: 'bi-0001' }); 0")
+        pg.locator("[data-act=new]").click(); pg.locator("[data-new-kind=report]").click(); pg.wait_for_timeout(600)
+        step("an open item is shown by its title, not its id", "Quarterly revenue" in pg.inner_text("[data-dd-doc=\"bi-0001\"]") and "bi-0001" not in pg.inner_text("[data-dd-doc=\"bi-0001\"]"), pg.inner_text("[data-dd-doc=\"bi-0001\"]") if pg.locator("[data-dd-doc=\"bi-0001\"]").count() else "no tab")
+        pg.locator("[data-dd-doc]:not([data-dd-doc=\"bi-0001\"])").first.click(); pg.wait_for_timeout(600)      # back to the sales Sutra the rest of the check works on
+        pg.locator("[data-dd-doc-close='bi-0001']").click(); pg.wait_for_timeout(400)
         pg.locator("[data-rs=advanced]").click() if not pg.evaluate("window.__studio.state.advanced") else None
         # a field dropped on the page asks the host for the best visual (the server fits; the canvas only writes); on a panel it joins that panel's wells
         pg.evaluate("""void (window.__studio.host.suggest = async (fs) => ({ visual: fs.some((f) => !f.measure) ? 'bar' : 'card', panel: fs.some((f) => !f.measure) ? { kind: 'chart', type: 'bar' } : { kind: 'metric' }, wells: fs.some((f) => !f.measure) ? { axis: [fs.at(-1).name], values: ['Amount'] } : { values: [fs[0].name] } }))""")

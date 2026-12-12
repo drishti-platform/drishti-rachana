@@ -5,7 +5,7 @@
 // The Passage pane (S6, the UI half): the words of the page, the Plan the passage was bound to, the Questions still open, and what changed on the canvas.
 // Everything goes through `host.passage(op, args)` (read | compose | answer | describe); strict form only, no free-prose control exists. The answer's `ops` (or its
 // `text`) are applied as ONE `writer.change` ("Compose passage") with `base` = the text that was sent; an error from any op is no command and its words are shown.
-// With no pipeline (a host with no `passage`, or one that answers state "none") the pane says so in words and draws no input, no Plan and no Questions.
+// With no pipeline (a host with no `passage`, or one that answers state "none") the pane says so in words (the hint) and draws no Plan and no Questions; the input is ALWAYS drawn, so a passage can be typed on a blank draft.
 import { composeProducer, sha256 } from "./rachana_studio_passage.js";
 
 const MARK = { exact: ["bound", "✓", "bound to a name the model offers"], inferred: ["inferred", "~", "inferred: confirm it or choose another"], question: ["question", "?", "a name with more than one meaning: answer the question"],
@@ -50,14 +50,15 @@ export function buildPassage(c) {
 
   function draw() {
     const live = st.state !== "none";
-    input.hidden = actions.hidden = !live; words.hidden = !live;
-    sections.forEach((s) => { if (/^H3$/i.test(s.tagName)) s.hidden = !live; });
+    input.hidden = false; actions.hidden = false; words.hidden = !live;               // the input is always there: the state "none" only changes the hint
+    compose.disabled = describe.disabled = !has();                                     // a host with no `passage` cannot compose: the buttons wait, the words can still be typed
+    sections.forEach((s) => { if (/^H3$/i.test(s.tagName) && s !== sections[0]) s.hidden = !live; });
     plan.hidden = questions.hidden = changed.hidden = !live;
     const open = live && st.answer ? (((st.answer.questions) || []).length + ((st.answer.report) || []).filter((r) => r.open && r.state === "inferred").length) : 0;
     qbar.hidden = !open; qbar.textContent = open ? `${open} open ${open === 1 ? "question" : "questions"}: answer` : "";   // sticky at the foot of the pane on a phone (CSS)
     if (!live) { plan.textContent = questions.textContent = changed.textContent = words.textContent = ""; say(st.words || FALLBACK); return; }
     drawWords(); drawPlan(); drawQuestions(); drawChanged();
-    describe.disabled = compose.disabled = st.busy;
+    describe.disabled = compose.disabled = st.busy || !has();
   }
   function drawWords() {
     words.textContent = "";
