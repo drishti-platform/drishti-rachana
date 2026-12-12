@@ -196,3 +196,26 @@ export function editorProblems(result) {
   return (result.problems || []).map((p) => ({ line: Math.max(1, (p.range && p.range.start && p.range.start.line) || 1),
     ...(p.range && p.range.start && p.range.start.column ? { from: Math.max(0, p.range.start.column - 1) } : {}), severity: p.severity === "error" ? "error" : "warning", message: `${p.code}: ${String(p.message).split("\n")[0]}` }));
 }
+
+/** The read-only facts of one panel of a Sutra, for the Properties pane: its id, its kind or fragment, its title and the plain
+ * (scalar) keys written on it. null when the Sutra has no such panel. Nothing here interprets the Sutra: it reads what is written. */
+export function panelFacts(text, id, yaml) {
+  let doc = null;
+  try { doc = yaml.load(text); } catch { return null; }
+  const panels = doc && Array.isArray(doc.panels) ? doc.panels : [];
+  const at = panels.findIndex((p) => p && typeof p === "object" && String(p.id ?? "") === String(id));
+  if (at < 0) return null;
+  const p = panels[at], facts = [];
+  for (const [k, v] of Object.entries(p)) {
+    if (v === null || ["string", "number", "boolean"].includes(typeof v)) facts.push({ key: k, value: String(v) });
+    else if (Array.isArray(v)) facts.push({ key: k, value: `${v.length} item${v.length === 1 ? "" : "s"}` });
+    else facts.push({ key: k, value: "{ ... }" });
+  }
+  return { id: String(id), index: at, kind: p.kind || p.use || "", title: p.title || p.label || "", facts };
+}
+
+/** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
+export function fieldNodes(offer) {
+  return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
+    children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
+}

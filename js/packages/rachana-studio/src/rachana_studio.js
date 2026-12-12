@@ -1,11 +1,15 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
-// Rachana Studio (decision MK-1: mock-up A, the three panes, with B's command bar). Left: the fragments of the project's libraries;
-// middle: the live <rachana-view>; right: the Sutra source with its problems, the parameter form of the chosen fragment, and the
-// unsaved changes. Every control is a Drishti Elements widget (Select, NavList, SplitPane, CodeEditor, Form with its columnmap field, CodeDiff, toast); this file only
-// arranges them and moves text between them. The compiler bundle (on the server) checks and the runtime (in the page) paints.
-import { fragmentsOf, tablesOf, formSpec, insertUse, proposeMapping, editorProblems } from "./rachana_studio_model.js";
+// Rachana Studio: the canvas shell. One Drishti Elements DesignerShell (header, layout picker A / B / C, the command line of C, the
+// status bar) holds one board of panes: Fields (the tables on offer and the fragments), Passage (the person's words; empty until the
+// passage pipeline exists), Page (the live <rachana-view>, select only), Properties (the facts of the selection and the fragment
+// form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
+// panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
+// (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
+import { fragmentsOf, tablesOf, formSpec, insertUse, proposeMapping, editorProblems, panelFacts, fieldNodes } from "./rachana_studio_model.js";
+import { staticFilesHost, missingMethods, supports, absent } from "./studio_host.js";
+import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
 const HEADER = { "content-type": "application/json", "x-rachana-studio": "1" };
 
@@ -14,123 +18,212 @@ async function call(path, body) {
   if (!r.ok) throw new Error(`${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
   return r.json();
 }
+const fetchText = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
 
-export async function startStudio(root) {
-  const E = window.Drishti.elements, core = E.core, inputs = E.inputs, yaml = window.jsyaml, doc = root.ownerDocument;
+/** The arrangement of each shell layout (Elements' designer shell: studio = A, side-by-side = B, terminal = C). */
+const ARRANGEMENT_OF = { studio: "A", "side-by-side": "B", terminal: "C" };
+
+export async function startStudio(root, host = staticFilesHost(call, fetchText)) {
+  const lacking = missingMethods(host);
+  if (lacking.length) throw new Error(`not a StudioHost: missing ${lacking.join(", ")}`);
+  const E = window.Drishti.elements, core = E.core, inputs = E.inputs, D = E.designer, yaml = window.jsyaml, doc = root.ownerDocument;
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
-  const project = await call("/api/project");
+  const [{ libraries, problems: libProblems }, offer, listed] = await Promise.all([host.libraries(), host.offer(), host.list()]);
+  const project = { libraries, problems: libProblems, tables: offer.tables, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
-  const st = { path: null, saved: "", text: "", problems: [], frag: null, timer: null, checks: 0 };
+  const st = { path: null, saved: "", text: "", problems: [], frag: null, timer: null, checks: 0, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null };
 
-  // ---- the command bar (B): files, the AI prompt (a placeholder), save
-  const fileHost = h("div", { cls: "rs-file" });
-  const aiInput = h("input", { cls: "di-field", attrs: { type: "text", disabled: "", placeholder: "Describe a screen...", "aria-label": "Describe a screen (AI)" }, data: { rs: "ai" } });
-  const aiBtn = h("button", { cls: "di-btn", text: "Generate", attrs: { type: "button", disabled: "" } });
-  const status = h("span", { cls: "rs-status", attrs: { role: "status" }, data: { rs: "status" } });
-  const saveBtn = h("button", { cls: "di-btn di-primary", text: "Save", attrs: { type: "button", disabled: "" }, data: { rs: "save" } });
-  const bar = h("header", { cls: "rs-bar" }, [h("span", { cls: "rs-brand", text: "Rachana Studio" }), fileHost,
-    h("div", { cls: "rs-ai" }, [aiInput, aiBtn, h("span", { cls: "rs-note", text: "AI authoring arrives with the GenAI release." })]),
-    h("span", { cls: "rs-grow" }), status, saveBtn]);
+  // ---- the shell: header, layout picker, command line (C), status bar
+  const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
+    actions: [{ id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
+      { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } }] });
+  const statusText = h("span", { attrs: { role: "status" }, data: { rs: "status" } });
+  shell.statusBar.append(statusText);
 
-  // ---- left pane: the palette, a NavList (search, headings by library, arrows and Enter are the widget's)
+  // ---- Fields: the tree of the host's offer, then the fragments of the libraries
+  const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
+  const nodes = fieldNodes(offer);
+  const Outline = (E.tree && E.tree.TreeOutline) || D.Outline;
+  const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12 });
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
-  const count = h("div", { cls: "rs-count", text: `${items.length} from ${libs.map((l) => `${l.name} ${l.version}`).join(", ") || "no library"}` });
-  const palBody = h("div", { cls: "rs-body", data: { rs: "palette" } });
+  const count = h("div", { cls: "rs-count", text: `${items.length} fragments from ${libs.map((l) => `${l.name} ${l.version}`).join(", ") || "no library"}` });
+  const palBody = h("div", { data: { rs: "palette" } });
   const nav = new inputs.NavList(palBody, { items, label: "Fragments", placeholder: "Search fragments...", empty: "No fragment matches" });
   nav.on("change", ({ value }) => { if (byId.has(value) && byId.get(value) !== st.frag) chooseFragment(byId.get(value)); });
-  const palette = h("section", { cls: "rs-pane rs-palette" }, [h("h2", { text: "Fragments" }), count, palBody]);
   const drawPalette = () => { if (st.frag) nav.setValue(`${st.frag.library}/${st.frag.name}`); };
 
-  // ---- middle pane: the live preview
+  // ---- Passage: the words (empty until the passage pipeline exists); Plan and Questions are placeholders
+  const aiInput = h("textarea", { cls: "di-field", attrs: { disabled: "", rows: "3", placeholder: "Describe the page in words...", "aria-label": "Describe the page in words" }, data: { rs: "ai" } });
+  const passageNote = h("p", { cls: "rs-note", data: { rs: "passage-note" }, text: "..." });
+  const passageBody = [h("h3", { text: "Describe in words" }), aiInput, passageNote, h("h3", { text: "Plan" }), h("p", { cls: "rs-note", text: "No plan yet." }), h("h3", { text: "Questions" }), h("p", { cls: "rs-note", text: "No questions." })];
+
+  // ---- Page: the live preview
   const view = doc.createElement("rachana-view");
-  view.setAttribute("data", "/data");
-  view.setAttribute("runtime", "/rachana/rachana.runtime.js");
+  view.setAttribute("data", host.data);
+  view.setAttribute("runtime", host.runtime);
   view.setAttribute("complete", "");
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
-  const preview = h("section", { cls: "rs-pane rs-preview" }, [h("h2", { text: "Live preview" }), h("div", { cls: "rs-body" }, [previewNote, view])]);
-  view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); });
+  view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
+  // select only: a click on a panel selects it; Properties shows its facts
+  view.addEventListener("click", (e) => {
+    const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
+    selectPanel(n ? n.getAttribute("data-panel") : null);
+  });
 
-  // ---- right column: source, fragment form, changes
-  const srcTitle = h("h2", { text: "Sutra" });
+  // ---- Properties: the facts of the selection, then the form of the chosen fragment
+  const factsHost = h("div", { data: { rs: "facts" } });
+  const formTitle = h("h3", { text: "Insert a fragment" });
+  const formHost = h("div", { data: { rs: "form" } }, [h("p", { cls: "rs-note", text: "Choose a fragment under Fields to set its parameters and insert it." })]);
+
+  // ---- Advanced: the Sutra text (with the check as its lint) and the changes
   const srcHost = h("div", { cls: "rs-code", data: { rs: "source" } });
-  const srcBody = h("div", { cls: "rs-body" }, [srcHost]);
-  const formTitle = h("h2", { text: "Fragment properties" });
-  const formHost = h("div", { data: { rs: "form" } }, [h("p", { cls: "rs-note", text: "Choose a fragment on the left to set its parameters and insert it." })]);
-  const diffTitle = h("h2", { text: "Changes" });
   const diffHost = h("div", { data: { rs: "diff" } });
-  const srcPane = h("section", { cls: "rs-pane" }, [srcTitle, srcBody]), formPane = h("section", { cls: "rs-pane" }, [formTitle, h("div", { cls: "rs-body" }, [formHost])]);
-  const diffPane = h("section", { cls: "rs-pane" }, [diffTitle, h("div", { cls: "rs-body" }, [diffHost])]);
+  const diffTitle = h("h3", { text: "Changes" });
 
-  // ---- the page frame: SplitPane (palette | preview | the right column, itself a vertical SplitPane)
-  const mainHost = h("main", { cls: "rs-main" }), rightHost = h("div", { cls: "rs-split-right" });
-  const rightSplit = new inputs.SplitPane(rightHost, { direction: "vertical", label: "Source, properties and changes", persistKey: "rachana-studio-right",
-    panes: [{ id: "source", content: srcPane, size: 1.3, min: 120 }, { id: "form", content: formPane, size: 1, min: 90 }, { id: "diff", content: diffPane, size: 0.8, min: 70 }] });
-  const mainSplit = new inputs.SplitPane(mainHost, { direction: "horizontal", label: "Fragments, preview and editing", persistKey: "rachana-studio-main",
-    panes: [{ id: "palette", content: palette, size: 1, min: 200 }, { id: "preview", content: preview, size: 2, min: 260 }, { id: "right", content: rightHost, size: 2, min: 300 }] });
-  root.append(bar, mainHost);
+  const board = makeBoard(h, {
+    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, h("h3", { text: "Fragments" }), count, palBody] },
+    passage: { title: "Passage", body: passageBody },
+    page: { title: "Page", body: [previewNote, view] },
+    properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
+    advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
+  });
+  const tabBtn = (id, text, cls) => h("button", { cls: `di-btn ${cls}`, text, attrs: { type: "button", "aria-pressed": "false" }, data: { rs: `tool-${id}` }, on: { click: () => toolClick(id) } });
+  const tools = { tabPassage: tabBtn("tab-passage", "Passage", "rs-t-tab"), tabPage: tabBtn("tab-page", "Page", "rs-t-tab"), fields: tabBtn("fields", "Fields", "rs-t-drawer"), properties: tabBtn("properties", "Properties", "rs-t-drawer"), passage: tabBtn("passage", "Passage", "rs-t-dock") };
+  board.tools.append(...Object.values(tools));
+  shell.visual.append(board.tools, board.el);
+  shell.setOpen(false);
 
-  // ---- the editor, with the bundle's check as its live lint
+  // ---- the layout: Elements' pane layout model applied to the board
+  let layout = null;
+  function relayout() {
+    const width = root.clientWidth || window.innerWidth;
+    layout = D.layoutFor(st.arrangement, width, { tab: st.tab, advanced: st.advanced, passage: st.passage, drawers: st.drawers });
+    applyLayout(board, layout);
+    const size = layout.size, a = layout.arrangement;
+    tools.tabPassage.hidden = tools.tabPage.hidden = !(a === "A" && size !== "phone");
+    tools.tabPassage.setAttribute("aria-pressed", String(st.tab === "passage")); tools.tabPage.setAttribute("aria-pressed", String(st.tab === "page"));
+    tools.fields.hidden = tools.properties.hidden = size !== "tablet";
+    tools.fields.setAttribute("aria-pressed", String(st.drawers.includes("fields"))); tools.properties.setAttribute("aria-pressed", String(st.drawers.includes("properties")));
+    tools.passage.hidden = !(a === "C" && size !== "phone");
+    tools.passage.setAttribute("aria-pressed", String(st.passage));
+    board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
+    root.dataset.arrangement = a; root.dataset.size = size;
+    if (st.advanced && editor.cm) setTimeout(() => editor.cm.refresh(), 0);
+  }
+  function toolClick(id) {
+    if (id === "tab-passage") st.tab = "passage"; else if (id === "tab-page") st.tab = "page";
+    else if (id === "passage") st.passage = !st.passage;
+    else st.drawers = st.drawers.includes(id) ? st.drawers.filter((x) => x !== id) : [...st.drawers, id];
+    relayout();
+  }
+  shell.on("layout", ({ layout: l }) => { st.arrangement = ARRANGEMENT_OF[l] || "B"; relayout(); });
+  shell.on("action", ({ id, pressed }) => { if (id === "advanced") { st.advanced = !!pressed; relayout(); if (pressed) focusPane(board, "advanced"); } else if (id === "save") save(); });
+  new ResizeObserver(() => relayout()).observe(root);
+
+  /** Reaches a pane: opens what must open (a tab, a dock, a drawer), then focuses it. */
+  function goTo(id) {
+    const row = layout.panes.find((p) => p.id === id);
+    if (!row) return false;
+    if (row.place === "tab") st.tab = id;
+    else if (row.place === "dock" && id === "passage") st.passage = true;
+    else if (row.place === "dock" && id === "advanced") { st.advanced = true; shell.buttons.advanced.setAttribute("aria-pressed", "true"); }
+    else if (row.place === "drawer" && !st.drawers.includes(id)) st.drawers = [...st.drawers, id];
+    relayout();
+    st.pane = id;
+    return focusPane(board, id);
+  }
+  doc.addEventListener("keydown", (e) => {
+    if (e.key !== "F6") return;
+    e.preventDefault();
+    const from = paneOf(board, doc.activeElement) || st.pane;
+    const to = D.nextPane(layout, from, e.shiftKey ? -1 : 1);
+    if (to) goTo(to);
+  });
+  root.addEventListener("focusin", () => { const p = paneOf(board, doc.activeElement); if (p) st.pane = p; });
+  shell.on("command", ({ text }) => {
+    const w = text.toLowerCase().replace(/^(focus|show|go)\s+/, "").trim();
+    if (PANE_LABELS[w]) goTo(w); else shell.say(`Studio commands: ${Object.keys(PANE_LABELS).join(", ")}; layout A|B|C`, true);
+  });
+
+  // ---- the selection (select only)
+  function selectPanel(id) {
+    st.selected = id;
+    markSelected();
+    factsHost.textContent = "";
+    const f = id ? panelFacts(st.text, id, yaml) : null;
+    root.dataset.selected = id || "";
+    if (!f) { factsHost.append(h("p", { cls: "rs-note", text: id ? `Panel ${id} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
+    factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
+      h("dl", { cls: "rs-facts" }, f.facts.flatMap((x) => [h("dt", { text: x.key }), h("dd", { text: x.value })])));
+  }
+  function markSelected() {
+    const sr = view.querySelector("elements-view") && view.querySelector("elements-view").shadowRoot;
+    if (!sr) return;
+    sr.querySelectorAll("[data-panel]").forEach((n) => { const on = n.getAttribute("data-panel") === st.selected; n.toggleAttribute("data-rs-selected", on); n.style.outline = on ? "2px solid var(--d-accent, #4a90d9)" : ""; });
+  }
+  selectPanel(null);
+
+  // ---- the editor (Advanced), with the host's check as its live lint
   const check = async (text) => {
     const mine = ++st.checks;
-    const res = await call("/api/check", { sutra: text, file: st.path || "case.sutra.yaml" });
-    if (mine === st.checks) { st.problems = editorProblems(res); root.dataset.problems = String(st.problems.length); }
+    const res = await host.check(text, st.path || "case.sutra.yaml");
+    if (mine === st.checks) { st.problems = editorProblems(res); root.dataset.problems = String(st.problems.length); refreshState(); }
     return editorProblems(res);
   };
-  const editor = new inputs.CodeEditor(srcHost, { mode: "yaml", value: "", height: 240, lint: check, lintDelay: 300, label: "Sutra source", keys: { "Ctrl-S": () => save(), "Cmd-S": () => save() } });
-  editor.on("lint", ({ problems }) => { srcTitle.textContent = `Sutra - ${problems.length} problem${problems.length === 1 ? "" : "s"}`; });
-  const fit = () => { if (editor.cm) editor.cm.setSize(null, Math.max(90, srcBody.clientHeight - 16 - (editor.list.hidden ? 0 : Math.min(editor.list.offsetHeight, 120)))); };
-  new ResizeObserver(fit).observe(srcBody);
-  editor.on("lint", () => setTimeout(fit, 0));
-  editor.on("ready", fit);
-
+  const editor = new inputs.CodeEditor(srcHost, { mode: "yaml", value: "", height: 220, lint: check, lintDelay: 300, label: "Sutra source", keys: { "Ctrl-S": () => save(), "Cmd-S": () => save() } });
   const diff = new inputs.CodeDiff(diffHost, { original: "", value: "", mode: "yaml", layout: "unified", labels: ["Saved", "Editing"] });
 
-  const setStatus = (state, text) => { status.dataset.state = state; status.textContent = text; };
   const dirty = () => st.text !== st.saved;
   const refreshState = () => {
-    saveBtn.toggleAttribute("disabled", !st.path || !dirty());
-    setStatus(!st.path ? "" : dirty() ? "dirty" : "saved", !st.path ? "" : dirty() ? "Unsaved changes" : "Saved");
+    const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
+    shell.setActions({ save: !st.path ? "Open a Sutra first" : !supports(host, "save") ? "This host does not save" : dirty() ? true : "Nothing to save" });
+    statusText.dataset.state = !st.path ? "" : dirty() ? "dirty" : "saved";
+    statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
     diff.setTexts(st.saved, st.text);
+    shell.setTitle(st.path || "");
+    board.panes.page.heading.textContent = st.path ? `Page: ${st.path}` : "Page";
   };
   editor.on("change", ({ value }) => {
     st.text = value;
     refreshState();
     clearTimeout(st.timer);
-    st.timer = setTimeout(() => { view.sutra = st.text; }, 350);
+    st.timer = setTimeout(() => host.preview(st.text).then((p) => { if (p.sutra !== undefined) view.sutra = p.sutra; }, fail), 350);
   });
 
   async function openSutra(path) {
     if (st.path && dirty() && !window.confirm("Discard the unsaved changes of " + st.path + "?")) { fileSelect.setValue(st.path); return; }
-    const text = await (await fetch(`/api/file?path=${encodeURIComponent(path)}`)).text();
-    st.path = path; st.saved = text; st.text = text;
-    editor.setValue(text);
+    const o = await host.open(path);
+    st.path = path; st.saved = o.text; st.text = o.text;
+    editor.setValue(o.text);
     refreshState();
-    view.sutra = text;
+    view.sutra = (await host.preview(o.text)).sutra;
+    selectPanel(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  const fileHost = h("div", { cls: "rs-file" });
+  shell.crumbEl.after(fileHost);
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
   async function save() {
-    if (!st.path || !dirty()) return;
+    if (!st.path || !dirty() || !supports(host, "save")) return;
     try {
-      await call("/api/save", { path: st.path, text: st.text });
+      await host.save(st.path, st.text);
       st.saved = st.text;
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
   }
-  saveBtn.addEventListener("click", save);
   doc.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } });
-  const fail = (e) => { setStatus("bad", String(e.message || e)); core.toast({ text: String(e.message || e) }); };
+  const fail = (e) => { statusText.dataset.state = "bad"; statusText.textContent = String(e.message || e); core.toast({ text: String(e.message || e) }); };
 
   // ---- the fragment's form
   let form = null;
@@ -138,7 +231,7 @@ export async function startStudio(root) {
     st.frag = frag;
     drawPalette();
     const tables = tablesOf(st.text, project.tables, yaml), spec = formSpec(frag, tables, values);
-    formTitle.textContent = `Fragment properties - ${frag.library}/${frag.name}@${frag.major}`;
+    formTitle.textContent = `Insert a fragment - ${frag.library}/${frag.name}@${frag.major}`;
     formHost.textContent = "";
     formHost.append(h("p", { cls: "rs-note", text: frag.summary }));
     const box = h("div");
@@ -163,8 +256,11 @@ export async function startStudio(root) {
   }
 
   drawPalette();
+  relayout();
+  const said = supports(host, "passage") ? await host.passage("read", {}) : absent("passage");
+  passageNote.textContent = said.words || "";
   if (project.problems.length) previewNote.textContent = `Libraries not loaded: ${project.problems.join("; ")}`;
   if (project.sutras.length) { fileSelect.setValue(project.sutras[0]); await openSutra(project.sutras[0]); }
   root.dataset.ready = "yes";
-  window.__studio = { state: st, nav, mainSplit, rightSplit, editor, view, openSutra, chooseFragment };
+  window.__studio = { state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
 }

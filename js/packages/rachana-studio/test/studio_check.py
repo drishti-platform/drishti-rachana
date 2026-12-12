@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""Chromium check of Rachana Studio: open a copy of examples/static-sales, insert a core fragment (ranked-bars, with its columns
+"""Chromium check of Rachana Studio's canvas and its fragment flow. The canvas: layout B at 1440 (passage beside the page), the three layouts
+switch over the same panes, F6 and Shift+F6 reach the panes by keyboard, a tablet (900) makes fields and properties drawers, a phone (390)
+stacks the panes, and Simple and Simple Dark both paint. The flow: open a copy of examples/static-sales, insert a core fragment (ranked-bars, with its columns
 mapped), see the preview paint the new panel, see the Sutra grow, save it to disk, and finish with no console error or failed request.
 Libraries: RACHANA_LIBS (path), else libraries/ in this repository.
 Run: uv run --with playwright==1.64.0 python js/packages/rachana-studio/test/studio_check.py   (once: playwright install chromium)"""
@@ -34,14 +36,81 @@ try:
         ppainted = lambda: int(pg.evaluate("Number(document.getElementById('studio').dataset.painted || 0)"))
         painted_text = lambda: pg.evaluate("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim()")
         pg.wait_for_function("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim().length > 100", timeout=15000)
-        pg.wait_for_selector("[data-rs=source] .CodeMirror", timeout=15000)
 
         def step(name, ok, detail=""):
             print(f"{name}: {'ok' if ok else 'FAIL'} {detail}")
             if not ok: fails.append(name)
 
+        shown = lambda: pg.evaluate("[...document.querySelectorAll('[data-pane]')].filter(e => !e.hidden && e.getClientRects().length > 0).map(e => e.dataset.pane)")
+        box = lambda pane: pg.evaluate(f"(() => {{ const r = document.querySelector('[data-pane={pane}]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }})()")
+        state = lambda: pg.evaluate("[document.getElementById('studio').dataset.arrangement, document.getElementById('studio').dataset.size]")
+        active = lambda: pg.evaluate("document.activeElement.closest('[data-pane]')?.dataset.pane || null")
+
+        # ---- the canvas: B is the default, passage beside the page
+        step("B is the default at 1440", state() == ["B", "wide"] and shown() == ["fields", "passage", "page", "properties"], str((state(), shown())))
+        bx = {p: box(p) for p in ("fields", "passage", "page", "properties")}
+        step("B: four columns, in order, side by side", bx["fields"][0] < bx["passage"][0] < bx["page"][0] < bx["properties"][0] and abs(bx["passage"][1] - bx["page"][1]) < 4, str(bx))
+        step("B: the page is the widest", bx["page"][2] > bx["passage"][2] > bx["fields"][2])
+        step("the assistant box is disabled and says so", pg.locator("[data-rs=ai]").is_disabled() and "GenAI" in pg.inner_text("[data-rs=passage-note]"))
+        step("Fields shows the tables tree", pg.locator("[data-rs=fields]").inner_text().count("sales") >= 1, pg.locator("[data-rs=fields]").inner_text()[:60])
+        # keyboard: F6 goes round the panes, Shift+F6 back
+        pg.locator("[data-pane=fields]").focus()
+        walk = []
+        for _ in range(5):
+            pg.keyboard.press("F6"); walk.append(active())
+        step("F6 cycles fields > passage > page > properties > fields", walk == ["passage", "page", "properties", "fields", "passage"], str(walk))
+        pg.keyboard.press("Shift+F6")
+        step("Shift+F6 goes back", active() == "fields", str(active()))
+        # the layouts switch over the same panes
+        pg.evaluate("window.__studio.shell.setLayout('studio', true)")
+        step("A: tabs of passage and page (page shown)", state()[0] == "A" and shown() == ["fields", "page", "properties"] and pg.locator("[data-rs=tool-tab-passage]").is_visible(), str((state(), shown())))
+        pg.locator("[data-rs=tool-tab-passage]").click()
+        step("A: the passage tab shows the passage, hides the page", shown() == ["fields", "passage", "properties"], str(shown()))
+        pg.evaluate("window.__studio.shell.setLayout('terminal', true)")
+        step("C: the page alone; the passage a dock from the command line", state()[0] == "C" and shown() == ["fields", "page", "properties"] and pg.locator("[data-dd-cmd]").is_visible(), str((state(), shown())))
+        pg.fill("[data-dd-cmd]", "passage"); pg.keyboard.press("Enter")
+        step("C: the command 'passage' opens and focuses the passage", "passage" in shown() and active() == "passage", str((shown(), active())))
+        pg.evaluate("window.__studio.shell.setLayout('side-by-side', true)")
+        step("back to B: the same four panes", state()[0] == "B" and shown() == ["fields", "passage", "page", "properties"], str(shown()))
+        # a tablet: fields and properties are drawers
+        pg.set_viewport_size({"width": 900, "height": 900})
+        pg.wait_for_function("document.getElementById('studio').dataset.size === 'tablet'", timeout=5000)
+        step("tablet: passage and page stay, fields and properties are drawers", shown() == ["passage", "page"] and pg.locator("[data-rs=tool-fields]").is_visible(), str(shown()))
+        pg.locator("[data-rs=tool-fields]").click()
+        fb = box("fields")
+        step("tablet: the Fields drawer opens over the page", "fields" in shown() and fb[0] < 20 and fb[2] <= 345, str(fb))
+        pg.locator("[data-rs=tool-fields]").click()
+        pg.locator("[data-pane=page]").focus(); pg.keyboard.press("F6")
+        step("tablet: F6 reaches the closed Properties drawer and opens it", active() == "properties" and "properties" in shown(), str((active(), shown())))
+        pg.locator("[data-rs=tool-properties]").click()
+        # a phone: every pane stacked
+        pg.set_viewport_size({"width": 390, "height": 800})
+        pg.wait_for_function("document.getElementById('studio').dataset.size === 'phone'", timeout=5000)
+        sb = {p: box(p) for p in ("passage", "page", "fields", "properties")}
+        step("phone: the panes stack, passage first, no side by side", sorted(shown()) == sorted(["passage", "page", "fields", "properties"]) and sb["passage"][1] < sb["page"][1] < sb["fields"][1] < sb["properties"][1]
+             and all(abs(sb[p][0] - sb["passage"][0]) < 4 and sb[p][2] <= 392 for p in sb), str(sb))
+        step("phone: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        pg.set_viewport_size({"width": 1500, "height": 950})
+        pg.wait_for_function("document.getElementById('studio').dataset.size === 'wide'", timeout=5000)
+        # the two Simple themes paint the panes
+        for theme in ("simple", "simple-dark"):
+            pg.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
+            pg.wait_for_timeout(150)
+            bg = pg.evaluate("getComputedStyle(document.querySelector('[data-pane=page]')).backgroundColor")
+            step(f"{theme}: the panes take the theme's surface", bg not in ("rgba(0, 0, 0, 0)", "") , bg)
+        pg.evaluate("document.documentElement.removeAttribute('data-theme')")
+        # select only: a click on a panel shows its facts in Properties
+        pg.evaluate("window.__studio.view.shadowRoot || 0")
+        panel = pg.evaluate("document.querySelector('rachana-view elements-view')?.shadowRoot?.querySelector('[data-panel]')?.getAttribute('data-panel') || null")
+        if panel:
+            pg.evaluate("document.querySelector('rachana-view elements-view').shadowRoot.querySelector('[data-panel]').dispatchEvent(new MouseEvent('click', {bubbles: true, composed: true}))")
+            pg.wait_for_function("document.getElementById('studio').dataset.selected !== ''", timeout=3000)
+            step("a click on a panel selects it; Properties shows a note or its facts", pg.locator("[data-rs=facts]").inner_text().strip() != "", pg.locator("[data-rs=facts]").inner_text()[:60])
+        # ---- the fragment flow (Advanced on)
+        pg.locator("[data-rs=advanced]").click()
+        pg.wait_for_selector("[data-rs=source] .CodeMirror", timeout=15000)
+        step("Advanced shows the Sutra text under the columns", "advanced" in shown())
         step("palette lists core fragments", pg.locator("[data-rs=palette] .di-nav-row").count() >= 20, f"({pg.locator('[data-rs=palette] .di-nav-row').count()})")
-        step("assistant bar is disabled", pg.locator("[data-rs=ai]").is_disabled())
         before = ppainted()
         # the palette search narrows, then the fragment is chosen
         pg.fill("[data-rs=palette] .di-nav-search", "ranked")
@@ -81,7 +150,7 @@ try:
         pg.wait_for_function("document.querySelector('[data-rs=status]').dataset.state === 'saved'", timeout=5000)
         saved = (proj / "overview.sutra.yaml").read_text()
         step("save wrote the file", "core/ranked-bars@1" in saved and "Revenue by region" in saved)
-        step("the frame is Drishti Elements SplitPane, the palette a NavList", pg.locator("main.rs-main .di-split-bar").count() >= 3 and pg.locator("[data-rs=palette] .di-nav-tree").count() == 1)
+        step("the frame is Drishti Elements' DesignerShell, the palette a NavList", pg.locator(".dd-shell").count() == 1 and pg.locator("[data-rs=palette] .di-nav-tree").count() == 1)
         step("no console errors or warnings", not errs, "; ".join(errs[:4]))
         # the server refuses a path outside the folder (its 400 is logged by the browser, so this comes after the console check)
         bad = pg.evaluate("""fetch('/api/save', {method:'POST', headers:{'content-type':'application/json','x-rachana-studio':'1'}, body: JSON.stringify({path:'../escape.sutra.yaml', text:'x'})}).then(r => r.status)""")

@@ -9,7 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
-import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems } from "../src/rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, panelFacts, fieldNodes } from "../src/rachana_studio_model.js";
+import { STUDIO_HOST_METHODS, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
+import { spawnSync } from "node:child_process";
 import { createStudio, listen, within, tableInfo } from "../server/studio_server.js";
 import { readZip, readLibrary, findLibraries, projectLibraries, bundleFiles } from "../server/library_files.js";
 import { distDir } from "../../rachana-cli/src/bundle.js";
@@ -204,7 +206,7 @@ test("the server: the project, the file, the save; Host, header, path and size r
     assert.equal((await fetch(url + "api/file?path=a.sutra.yaml")).status, 200);
     assert.equal((await fetch(url + "api/file?path=../" + out.split("/").pop() + "/x.sutra.yaml")).status, 404);
     assert.match(await (await fetch(url)).text(), /Rachana Studio/);
-    assert.equal((await fetch(url + "studio/rachana_studio.js")).status, 200);
+    assert.equal((await fetch(url + "studio/drishti_rachana-studio.js")).status, 200);
     assert.equal((await fetch(url + "vendor/js-yaml/4.1.0/js-yaml.min.js")).status, 200);
     assert.equal((await fetch(url + "data/sales.csv")).status, 200);
     // the writes
@@ -237,3 +239,68 @@ test("the server: the project, the file, the save; Host, header, path and size r
 
 import { readdirSync } from "node:fs";
 function readdirNames(d) { return readdirSync(d); }
+
+// ---- the canvas: the StudioHost port, the Properties facts, the Fields tree, the one bundle
+test("the StudioHost port: the fake host and the static-files host both carry every required method; a lacking host is named", async () => {
+  const required = Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => m.required).map(([n]) => n);
+  assert.deepEqual(required.sort(), ["check", "libraries", "list", "offer", "open", "preview"]);
+  const fake = fakeHost();
+  assert.deepEqual(missingMethods(fake), []);
+  assert.deepEqual(missingMethods(staticFilesHost(async () => ({}), async () => "")), []);
+  assert.deepEqual(missingMethods({ offer() {} }).sort(), ["check", "libraries", "list", "open", "preview"]);
+  assert.equal(supports(fake, "passage"), true);
+  assert.equal(supports({ ...fake, passage: undefined }, "passage"), false);
+  assert.match(absent("passage").words, /does not offer/);
+});
+
+test("the fake host answers the port's shapes and records its calls", async () => {
+  const f = fakeHost({ documents: { "a.sutra.yaml": "sutra: 1\n" } });
+  assert.deepEqual((await f.offer()).tables[0].columns.map((c) => c.name), ["region", "revenue"]);
+  assert.deepEqual((await f.list()).documents, [{ path: "a.sutra.yaml", label: "a.sutra.yaml" }]);
+  assert.equal((await f.open("a.sutra.yaml")).text, "sutra: 1\n");
+  await assert.rejects(f.open("nope"));
+  assert.equal((await f.save("a.sutra.yaml", "x")).saved, "a.sutra.yaml");
+  assert.equal((await f.open("a.sutra.yaml")).text, "x");
+  assert.equal((await f.check("broken")).problems.length, 1);
+  assert.deepEqual(await f.preview("t"), { sutra: "t" });
+  assert.equal((await f.fit(["a", "b"])).visual, "bar");
+  assert.equal((await f.passage("read")).state, "none");
+  assert.deepEqual(f.calls.slice(0, 3), ["offer", "list", "open"]);
+});
+
+test("the static-files host maps the port onto Studio's local API", async () => {
+  const seen = [];
+  const call = async (path, body) => { seen.push([path, body && Object.keys(body).join()]); return path === "/api/project" ? { sutras: ["a.sutra.yaml"], tables: [{ name: "sales", rows: 1, columns: [{ name: "r", type: "text" }] }], libraries: [], problems: [] } : { problems: [] }; };
+  const h = staticFilesHost(call, async (p) => `text of ${p}`);
+  assert.deepEqual((await h.list()).documents.map((d) => d.path), ["a.sutra.yaml"]);
+  assert.equal((await h.offer()).tables[0].name, "sales");
+  assert.match((await h.open("a b.sutra.yaml")).text, /api\/file\?path=a%20b\.sutra\.yaml/);
+  await h.check("t", "f"); await h.save("p", "t");
+  assert.deepEqual(seen.filter(([p]) => p !== "/api/project"), [["/api/check", "sutra,file"], ["/api/save", "path,text"]]);
+  assert.equal((await h.fit()).visual, null);
+});
+
+test("the Properties facts of a selected panel: what is written, nothing interpreted", () => {
+  const text = "panels:\n  - id: p1\n    kind: table\n    title: Sales\n    cols: [a, b]\n    top: 5\n  - id: p2\n    kind: chart\n";
+  const f = panelFacts(text, "p1", yaml);
+  assert.deepEqual([f.id, f.index, f.kind, f.title], ["p1", 0, "table", "Sales"]);
+  assert.deepEqual(f.facts.map((x) => [x.key, x.value]), [["id", "p1"], ["kind", "table"], ["title", "Sales"], ["cols", "2 items"], ["top", "5"]]);
+  assert.equal(panelFacts(text, "nope", yaml), null);
+  assert.equal(panelFacts("not: [valid", "p1", yaml), null);
+});
+
+test("the Fields tree: tables with their columns, masked marked", () => {
+  const n = fieldNodes({ tables: [{ name: "sales", columns: [{ name: "region", type: "text" }, { name: "ssn", type: "text", masked: true }] }] });
+  assert.deepEqual(n.map((x) => [x.id, x.kind]), [["t:sales", "table"]]);
+  assert.deepEqual(n[0].children.map((c) => [c.id, c.kind]), [["c:sales.region", "text"], ["c:sales.ssn", "masked"]]);
+});
+
+test("the one bundle for classic-script hosts is current, and exports what the modules do", () => {
+  const run = spawnSync("python3", [join(import.meta.dirname, "..", "..", "..", "..", "tools", "js", "build_studio.py"), "--check"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const src = readFileSync(join(import.meta.dirname, "..", "bundle", "drishti_rachana-studio.js"), "utf8");
+  for (const name of ["startStudio", "staticFilesHost", "fakeHost", "missingMethods", "STUDIO_HOST_METHODS", "panelFacts", "fieldNodes", "insertUse"]) assert.match(src, new RegExp(`D\\.rachanaStudio = \\{[^}]*\\b${name}\\b`), name);
+  assert.doesNotMatch(src, /^\s*(import|export) /m);
+  const g = {}; new Function("window", "globalThis", src.replace(/\(typeof window !== "undefined" \? window : globalThis\);\s*$/, "(window);"))(g, g);
+  assert.equal(typeof g.Drishti.rachanaStudio.startStudio, "function");
+});
