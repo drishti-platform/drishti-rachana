@@ -21,7 +21,7 @@ import java.util.List;
  * </ul>
  * A null (an absent or unparseable value) is skipped by all but {@code nmiss}, which counts them.
  */
-public final class Moments implements Aggregate<Object> {
+public final class Moments implements SqlAggregate<Object> {
 
     /** The names this class answers. */
     public static final List<String> NAMES = List.of("stderr", "cv", "skewness", "kurtosis", "skewness_pop", "devsq");
@@ -225,7 +225,7 @@ public final class Moments implements Aggregate<Object> {
     }
 
     /** {@code range(x)}: max − min, from the two extremes (mergeable); null when the cell has no value. */
-    public static final class Range implements Aggregate<Object> {
+    public static final class Range implements SqlAggregate<Object> {
         @Override
         public String name() {
             return "range";
@@ -305,7 +305,7 @@ public final class Moments implements Aggregate<Object> {
      * {@code geomean(x)} = exp(Σ ln x / n) and {@code harmean(x)} = n / Σ(1/x): (the compensated sum, n, the values ≤ 0). As Excel's, every
      * value must be positive: a cell with a value ≤ 0 has no figure, said in words.
      */
-    public static final class PositiveMean implements Aggregate<Object> {
+    public static final class PositiveMean implements SqlAggregate<Object> {
         private final boolean geometric;
 
         /** {@code name}: geomean or harmean. */

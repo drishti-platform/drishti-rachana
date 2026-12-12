@@ -79,7 +79,7 @@ public final class Builtins {
     }
 
     /** Base of the functions over one numeric input whose state is a {@link KSum}. */
-    abstract static class SumLike implements Aggregate<Object> {
+    abstract static class SumLike implements SqlAggregate<Object> {
         @Override
         public int inputs() {
             return 1;
@@ -192,7 +192,7 @@ public final class Builtins {
     }
 
     /** Base of the counts (mergeable, a total the sum of its cells): the state is one {@code long}, eight bytes big-endian. */
-    abstract static class Tally implements Aggregate<Object> {
+    abstract static class Tally implements SqlAggregate<Object> {
         @Override
         public Kind kind() {
             return Kind.MERGEABLE;
@@ -290,7 +290,7 @@ public final class Builtins {
     }
 
     /** {@code min(x)}, {@code max(x)}: the extreme, null when none. */
-    public static final class MinMax implements Aggregate<Object> {
+    public static final class MinMax implements SqlAggregate<Object> {
         private final boolean max;
 
         public MinMax(boolean max) {
@@ -375,7 +375,7 @@ public final class Builtins {
     }
 
     /** {@code wavg(x, w)}: (Σwx, Σw) over the rows where both are present, finished Σwx / Σw. */
-    public static final class WeightedAvg implements Aggregate<Object> {
+    public static final class WeightedAvg implements SqlAggregate<Object> {
         @Override
         public String name() {
             return "wavg";
@@ -462,7 +462,7 @@ public final class Builtins {
     }
 
     /** Variance and standard deviation: Welford's (n, mean, M2), merged by Chan's formula. */
-    public static final class Welford implements Aggregate<Object> {
+    public static final class Welford implements SqlAggregate<Object> {
         private final String name;
         private final boolean sample;
         private final boolean root;
@@ -637,7 +637,7 @@ public final class Builtins {
     }
 
     /** {@code count_distinct(x)}: exact, from the cell's own values (holistic; the ≈ sketch comes with phase P3). */
-    public static final class Distinct implements Aggregate<Object> {
+    public static final class Distinct implements SqlAggregate<Object> {
         @Override
         public String name() {
             return "count_distinct";

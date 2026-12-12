@@ -14,7 +14,7 @@ import java.util.List;
  * each batch's in two passes, merged by Chan's formulas: mergeable. Only rows where both values are present count, as Excel's
  * {@code CORREL} ignores a pair with an empty or text value.
  */
-public final class Comoments implements Aggregate<Object> {
+public final class Comoments implements SqlAggregate<Object> {
 
     /** The names this class answers. */
     public static final List<String> NAMES = List.of("corr", "covar", "slope", "intercept", "rsq", "covar_pop", "steyx");

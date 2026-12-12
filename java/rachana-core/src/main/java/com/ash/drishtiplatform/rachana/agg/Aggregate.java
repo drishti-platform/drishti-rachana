@@ -4,8 +4,6 @@
  */
 package com.ash.drishtiplatform.rachana.agg;
 
-import java.util.List;
-
 /**
  * An aggregate's state and maths (split step A9, decision N7): four steps, start, add (a columnar batch), merge, finish, and a
  * {@link Kind}. Core's list functions ({@code sum(list)}, {@code percentile(list, p)} …) run these; a host's pivot engine wraps the
@@ -13,9 +11,8 @@ import java.util.List;
  * nodes and caches, so it is serialisable ({@link #encode}, {@link #decode}) and weighed ({@link #bytes}); the bytes are those the
  * engine wrote before the move, so partial states of old and new nodes merge.
  *
- * <p>A function may also say how a SQL engine makes its state ({@link #sqlState}, {@link #fromSql}): the host's tabular provider then
- * computes the states of every cell in one query, and they are merged and finished as {@link #add}'s would be. A holistic function's
- * SQL form is its final figure for that grouping set.
+ * <p>A function that a SQL engine can also compute implements the sub-interface {@link SqlAggregate}; one that does not has no SQL form,
+ * and a host computes its cells from the rows.
  *
  * @param <S> the state
  */
@@ -71,16 +68,5 @@ public interface Aggregate<S> {
     /** True when a total of this function is the plain sum of its parts' figures (sum, count). */
     default boolean plainSum() {
         return false;
-    }
-
-    /** The SQL aggregate expressions whose values make the state ({@code inputs}: the quoted input expressions); empty when none. */
-    List<String> sqlState(List<String> inputs);
-
-    /** The state from the values of {@link #sqlState}'s expressions, in order. */
-    S fromSql(Object[] parts);
-
-    /** True when the state made by {@link #fromSql} may be merged with another (false for a holistic function's final figure). */
-    default boolean sqlStateMergeable() {
-        return kind() != Kind.HOLISTIC;
     }
 }

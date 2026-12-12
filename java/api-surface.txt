@@ -306,6 +306,7 @@
 [stable] com.ash.drishtiplatform.rachana.model.SourceLocation :: public static final com.ash.drishtiplatform.rachana.model.SourceLocation com.ash.drishtiplatform.rachana.model.SourceLocation.UNKNOWN
 [experimental] class public abstract @interface com.ash.drishtiplatform.rachana.view.Include
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.agg.Aggregate<S>
+[experimental] class public abstract interface com.ash.drishtiplatform.rachana.agg.SqlAggregate<S>
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.analytic.Report
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.api.NodeFactory
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.bind.BindRunner
@@ -941,7 +942,6 @@
 [experimental] com.ash.drishtiplatform.rachana.SutraWriter :: public java.lang.String com.ash.drishtiplatform.rachana.SutraWriter.write(com.ash.drishtiplatform.rachana.model.Sutra,java.lang.String,int,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.Aggregate.add(S,com.ash.drishtiplatform.rachana.agg.Batch)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.Aggregate.decode(byte[])
-[experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.Aggregate.fromSql(java.lang.Object[])
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.Aggregate.merge(S,S)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.Aggregate.start()
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract byte[] com.ash.drishtiplatform.rachana.agg.Aggregate.encode(S)
@@ -949,11 +949,9 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract int com.ash.drishtiplatform.rachana.agg.Aggregate.inputs()
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract java.lang.Double com.ash.drishtiplatform.rachana.agg.Aggregate.finish(S)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract java.lang.String com.ash.drishtiplatform.rachana.agg.Aggregate.name()
-[experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.Aggregate.sqlState(java.util.List<java.lang.String>)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public abstract long com.ash.drishtiplatform.rachana.agg.Aggregate.bytes(S)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default boolean com.ash.drishtiplatform.rachana.agg.Aggregate.numeric()
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default boolean com.ash.drishtiplatform.rachana.agg.Aggregate.plainSum()
-[experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default boolean com.ash.drishtiplatform.rachana.agg.Aggregate.sqlStateMergeable()
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default java.lang.Object com.ash.drishtiplatform.rachana.agg.Aggregate.result(S)
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default java.lang.String com.ash.drishtiplatform.rachana.agg.Aggregate.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.Aggregate :: public default java.lang.String com.ash.drishtiplatform.rachana.agg.Aggregate.resultUnit()
@@ -1174,13 +1172,11 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.finish(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.add(java.lang.Object,com.ash.drishtiplatform.rachana.agg.Batch)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.decode(byte[])
-[experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.fromSql(java.lang.Object[])
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.merge(java.lang.Object,java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.start()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.resultUnit()
-[experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.sqlState(java.util.List<java.lang.String>)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public long com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.bytes(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg(double,double)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg.emptyNote()
@@ -1198,6 +1194,9 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.resultUnit()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.sqlState(java.util.List<java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.SqlAggregate.fromSql(java.lang.Object[])
+[experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public abstract java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.SqlAggregate.sqlState(java.util.List<java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public default boolean com.ash.drishtiplatform.rachana.agg.SqlAggregate.sqlStateMergeable()
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final int com.ash.drishtiplatform.rachana.analytic.Analytic.MAX_PAGES
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final int com.ash.drishtiplatform.rachana.analytic.Analytic.MAX_WELL
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.lang.String com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROLS

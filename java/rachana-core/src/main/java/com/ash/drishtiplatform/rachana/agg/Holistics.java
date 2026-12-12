@@ -37,7 +37,7 @@ public final class Holistics {
     }
 
     /** Base of the numeric holistic functions over one input: the state is the cell's values (or a figure SQL finished, {@link Final}). */
-    abstract static class OfValues implements Aggregate<Object> {
+    abstract static class OfValues implements SqlAggregate<Object> {
         @Override
         public Kind kind() {
             return Kind.HOLISTIC;
@@ -311,15 +311,6 @@ public final class Holistics {
             return b;
         }
 
-        @Override
-        public List<String> sqlState(List<String> in) {
-            return List.of();
-        }
-
-        @Override
-        public Object fromSql(Object[] p) {
-            throw new UnsupportedOperationException(name() + " is computed from the cell's rows");
-        }
     }
 
     /** A number as text without a binary tail: {@code 242000000.0} as {@code 242000000}, {@code 1.0E9} as {@code 1000000000}. */
