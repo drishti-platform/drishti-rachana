@@ -254,6 +254,10 @@ its parameters and the other functions.
 (1,000,000 / 1,000,000 / 1,000,000 / 64); `{}` asks for the counts with the defaults. A case that has a `budget` is answered with `used`;
 every other case's answer is as before.
 
+`budget` on a `sutra` case (RCH-011 S4, in progress): the view is built on options whose bounds are lowered to those named, so a panel or control that goes over shows its `RCH-2103` (`/panels/N/error`; a control's label reads `<label> (RCH-2103 ...)` with empty `options`) while the others are built.
+
+Cases not yet passing on every runtime wait in `conformance/pending/` (same layout as `conformance/1/`): no runner walks that folder and `FROZEN.sha384` does not list it; a case moves into `conformance/1/` in the commit that makes it pass.
+
 - `used`: what the evaluation counted, whole, `{ steps, cells, text, depth }`, whether it passed or failed with `RCH-2103`.
 - `value`: the result as a value (section 4).
 - `type`: `empty`, `boolean`, `number`, `decimal`, `text`, `list`, `object`, `link` or `masked`. `number` is a
