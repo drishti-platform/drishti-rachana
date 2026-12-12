@@ -118,9 +118,7 @@ final class ListFunctions {
         List<Object[]> keyed = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             Node e = list.get(i);
-            if (args.size() > 1) {
-                Charged.tick(c);                                              // an element whose key is evaluated: 1 (SPEC 4.12 B1)
-            }
+            Charged.tick(c);                                                  // an element of an iterating form: 1, with or without a key (SPEC 4.12 B1)
             Object[] row = new Object[keys + 1];
             for (int j = 0; j < keys; j++) {
                 Object k = args.size() > 1 + 2 * j ? Closure.each(args.get(1 + 2 * j), c, e, i) : e;
