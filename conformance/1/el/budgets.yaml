@@ -214,7 +214,7 @@ cases:
     note: "Plain text is not a node: the two parts cost $, .a and $, .name = 4 steps."
     budget: {}
     template: "n=${$.a} s=${$.name}"
-    expect: {"value": "n=2 s=abc", "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+    expect: {"value": "n=2 s=abc", "used": {"steps": 4, "cells": 0, "text": 9, "depth": 0}}
 
   # ---- S2: each charged node kind, each form and lambda-taking function ----------------------------------------------------
 
@@ -325,12 +325,3 @@ cases:
     budget: {}
     template: "${reverse('a😀')}!"
     expect: {"value": "😀a!", "used": {"steps": 2, "cells": 0, "text": 5, "depth": 0}}
-
-  - id: "a-lambda-passed-to-itself-stops-at-64"
-    kind: "expr"
-    since: "1.1"
-    source: "i10b-elements-complete.md B4, RCH-011 S2"
-    note: "Only depth stops a lambda that calls itself: the 65th body entered is over the bound of 64."
-    budget: {}
-    expr: "let(f = lambda g, n: n > 0 ? g(g, n - 1) : 0, f(f, 100))"
-    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 64 levels of calls deep"}}

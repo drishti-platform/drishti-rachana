@@ -19,9 +19,15 @@ interface Charged {
         return 1;
     }
 
-    /** True when the node's result is charged to the cells and text counts as it returns (SPEC 4.12 B2, B3): every node that makes a value. */
-    default boolean makes() {
-        return false;
+    /**
+     * True when the node's result is charged to the cells and text counts as it returns (SPEC 4.12 B2, B3): a node that makes a value. A
+     * reading node, {@code ?:}, {@code &&}, {@code ||}, {@code ??}, {@code let}, a unary operator, a declared-function call and a lambda call
+     * are not (their nodes were charged); a projecting name charges itself.
+     */
+    static boolean makes(Charged node) {
+        return node instanceof Expr.ListLit || node instanceof Expr.RecordLit || node instanceof Expr.Filter || node instanceof Expr.Slice
+                || node instanceof Expr.Binary || node instanceof Expr.Op || node instanceof Expr.Power || node instanceof Expr.In
+                || node instanceof Expr.Call || node instanceof Expr.Form;
     }
 
     /**
@@ -45,7 +51,7 @@ interface Charged {
             b.steps(own);
         }
         Object v = node.run(c);
-        if (node.makes()) {
+        if (makes(node)) {
             b.made(v);
         }
         return v;

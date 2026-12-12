@@ -256,11 +256,6 @@ public interface Expr {
 
     /** {@code target[?predicate]}: the elements for which the predicate, with {@code @} bound to each, is true. */
     record Filter(Expr target, Expr predicate) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -385,11 +380,6 @@ public interface Expr {
     }
 
     record Binary(String op, Expr l, Expr r) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -465,11 +455,6 @@ public interface Expr {
      * argument of a positional parameter is bound to its place by the parser. Empty for most calls.
      */
     record Call(String name, ElFunction fn, List<Expr> args, java.util.Map<String, Expr> named) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Call {
             named = named == null || named.isEmpty() ? java.util.Map.of()
                     : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(named));
@@ -520,11 +505,6 @@ public interface Expr {
 
     /** A call of a form ({@link ElForm}): its arguments handed over unevaluated ({@code map}, {@code iferror} …). */
     record Form(String name, ElForm fn, List<Expr> args) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -579,11 +559,6 @@ public interface Expr {
      * an argument of a list function); a masked item stays masked in its place.
      */
     record ListLit(List<Expr> items) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public ListLit {
             items = List.copyOf(items);
         }
@@ -633,11 +608,6 @@ public interface Expr {
      * of one. A masked value or list gives the mask (a filter on it is never true).
      */
     record In(Expr value, Expr list, boolean negated) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -713,11 +683,6 @@ public interface Expr {
      * SPEC 4.16 (integers and decimals exact, {@code /} to 34 digits, a double on either side a double) and texts ordered by code point.
      */
     record Op(String op, Expr l, Expr r) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -800,11 +765,6 @@ public interface Expr {
      * unary sign on its left ({@code -2 ** 2} is {@code -4}). A whole exponent of at most 64 on an exact base is exact, as {@code power}.
      */
     record Power(Expr l, Expr r) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }
@@ -884,11 +844,6 @@ public interface Expr {
      * place. A spread of empty adds nothing; of a masked value, the record is masked.
      */
     record RecordLit(List<Expr> entries) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public RecordLit {
             entries = List.copyOf(entries);
         }
@@ -933,11 +888,6 @@ public interface Expr {
      * end, out of range is clamped; a list gives a list, a text a text (by code point); a step of 0 is {@code RCH-2102}.
      */
     record Slice(Expr target, Expr start, Expr stop, Expr step) implements Expr, Charged {
-        /** The result is charged to cells and text when the node returns (SPEC 4.12 Budgets). */
-        public boolean makes() {
-            return true;
-        }
-
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
         }

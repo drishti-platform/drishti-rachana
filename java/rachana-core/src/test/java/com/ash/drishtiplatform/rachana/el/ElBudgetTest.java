@@ -137,4 +137,17 @@ class ElBudgetTest {
         assertThat(b.used().text()).isEqualTo(9);                                 // three uppercase copies of 'abc'
         assertThat(b.used().depth()).isEqualTo(1);
     }
+
+    @Test
+    void aLambdaPassedToItselfIsStoppedByDepthAt64() {
+        // the language cannot name a parameter as a function, so the lambda is built by hand: lambda g, n: n > 0 ? g(g, n - 1) : 0
+        Expr body = new Expr.Ternary(new Expr.Binary(">", new Expr.Local("n"), new Expr.Lit(0)),
+                new Expr.LocalCall("g", List.of(new Expr.Local("g"), new Expr.Binary("-", new Expr.Local("n"), new Expr.Lit(1)))), new Expr.Lit(0));
+        ElBudget b = new ElBudget();
+        Closure f = (Closure) new Expr.Lambda(List.of("g", "n"), body).eval(EvalContext.of(DOC, Fx.F).withBudget(b));
+        assertThatThrownBy(() -> f.call(List.of(f, 100))).hasMessageContaining("RCH-2103")
+                .hasMessageContaining("went more than 64 levels of calls deep");
+        assertThat(b.used().depth()).isEqualTo(64);
+        assertThat(Values.text(f.call(List.of(f, 10)))).isEqualTo("0");                // 11 levels: well inside the bound
+    }
 }
