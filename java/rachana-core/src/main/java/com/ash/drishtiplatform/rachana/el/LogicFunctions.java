@@ -115,6 +115,9 @@ final class LogicFunctions {
         try {
             x = args.get(0).eval(c);
         } catch (RachanaException e) {
+            if (ElBudget.is(e)) {
+                throw e;                                           // the budget is not an error value (SPEC 4.12 B5)
+            }
             return args.get(1).eval(c);
         }
         if (Values.masked(x)) {

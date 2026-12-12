@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+  Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-parent</artifactId><version>1.8.0</version></parent>
+  <artifactId>rachana-brief</artifactId>
+  <name>rachana-brief</name>
+  <!-- The strict passage pipeline (C4, W8c): Design Brief 2, Binding Plan 1, Offer 2, the strict reader, then the binder, guard and composer.
+       JVM only, pure code: no model, no HTTP client (BriefModuleGuardTest). Depends on rachana-core for its JSON and its relative dates. -->
+  <dependencies>
+    <dependency><groupId>com.ash.drishtiplatform.rachana</groupId><artifactId>rachana-core</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables><rachana.brief.root>${project.basedir}</rachana.brief.root></systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

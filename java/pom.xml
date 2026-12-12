@@ -17,6 +17,7 @@
     <module>rachana-tools</module>
     <module>rachana-data</module>
     <module>rachana-live</module>
+    <module>rachana-brief</module>
     <!-- rachana-js builds the runtime bundles into js/packages/rachana/dist (git-ignored): rachana-server puts rachana.runtime.js in its jar and its tests
          start servers with it, rachana-guards runs the Node suite on it. So it comes after the one module it needs (rachana-conformance) and before
          those two; the reactor keeps the declared order of modules that do not depend on each other (a parallel build, -T, may not). -->

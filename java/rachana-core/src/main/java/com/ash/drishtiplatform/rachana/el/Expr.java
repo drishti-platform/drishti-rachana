@@ -23,14 +23,22 @@ public interface Expr {
     /** Reports each document path ({@code $.legs[0].rate}) this expression reads. */
     default void paths(Consumer<String> sink) {}
 
-    record Lit(Object value) implements Expr {
+    record Lit(Object value) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return value instanceof Node ? Values.adopt(value, c) : value;
         }
     }
 
-    record Root() implements Expr {
+    record Root() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c.root();
         }
 
@@ -39,22 +47,34 @@ public interface Expr {
         }
     }
 
-    record Row() implements Expr {
+    record Row() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c.row();
         }
     }
 
     /** A bare identifier: a field of the row inside a row, otherwise of the document. */
-    record RowOrRoot() implements Expr {
+    record RowOrRoot() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c.row() != null ? c.row() : c.root();
         }
     }
 
     /** {@code target[*]}: the elements of a list (a field after it, {@code $.legs[*].id}, is that field of each). */
-    record Each(Expr target) implements Expr {
+    record Each(Expr target) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = target.eval(c);
             return Values.masked(t) ? Values.mask() : (t instanceof Node list && list.isArray()) ? t : Node.missing();
         }
@@ -65,8 +85,12 @@ public interface Expr {
     }
 
     /** {@code list[*].name}: the field of every element, as a list. */
-    record Pluck(Expr list, String name) implements Expr {
+    record Pluck(Expr list, String name) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = list.eval(c);
             if (Values.masked(t)) {
                 return Values.mask();
@@ -74,6 +98,7 @@ public interface Expr {
             if (!(t instanceof Node a && a.isArray())) {
                 return Node.missing();
             }
+            Charged.tick(c, a.size());                                // a name that projects over a list: 1 per element (SPEC 4.12 B1)
             List<Node> out = new ArrayList<>(a.size());
             for (int i = 0; i < a.size(); i++) {
                 out.add(a.get(i).get(name));
@@ -87,8 +112,12 @@ public interface Expr {
     }
 
     /** {@code ctl.<id>}: the current value of a control of the Sutra (null when the context carries none). */
-    record Ctl(String name) implements Expr {
+    record Ctl(String name) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? null : c.ctl().get(name);
         }
     }
@@ -97,15 +126,23 @@ public interface Expr {
      * {@code state.<id>}: a state value of the screen (SUTRA_EXPANSION S1, level 1.2), parsed only while a Sutra that declares state
      * is in force ({@link Declarations#states()}); empty (null) when the bind carries none and it has no default.
      */
-    record State(String id) implements Expr {
+    record State(String id) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? null : c.state(id);
         }
     }
 
     /** {@code brand.name}: the name the host is branded with (SPEC 2.11.16, language level 1.4); empty when the host gives none. */
-    record Brand() implements Expr {
+    record Brand() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? null : c.brand();
         }
     }
@@ -114,8 +151,12 @@ public interface Expr {
      * {@code args.<id>}: a page argument (SPEC 2.11.1, language level 1.4), parsed only while a Sutra that declares {@code args:} is in
      * force ({@link Declarations#args()}); empty (null) when the request gives none and it has no default.
      */
-    record Arg(String id) implements Expr {
+    record Arg(String id) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? null : c.arg(id);
         }
     }
@@ -124,21 +165,33 @@ public interface Expr {
      * {@code @<panel>}: what a panel of the screen emitted, a mapping of event name to payload ({@code @trades.open.trade});
      * {@code @parent} is the parent panel's. Nothing (missing) until the event fires.
      */
-    record Event(String panel) implements Expr {
+    record Event(String panel) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? Node.missing() : c.event(panel);
         }
     }
 
     /** {@code $src}: the record (or the records) the panel's {@code source:} names; nothing outside a sourced panel. */
-    record Src() implements Expr {
+    record Src() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null || c.src() == null ? Node.missing() : c.src();
         }
     }
 
-    record Index() implements Expr {
+    record Index() implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return (long) c.index();
         }
     }
@@ -150,8 +203,12 @@ public interface Expr {
      * @param name the field
      * @param rootPath the full document path when the chain starts at {@code $}, else null
      */
-    record Field(Expr target, String name, String rootPath) implements Expr {
+    record Field(Expr target, String name, String rootPath) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = c == null ? null : target.eval(c);
             return t instanceof Node n ? n.get(name) : Values.masked(t) ? Values.mask() : Node.missing();
         }
@@ -165,8 +222,12 @@ public interface Expr {
         }
     }
 
-    record At(Expr target, Expr index, String rootPath) implements Expr {
+    record At(Expr target, Expr index, String rootPath) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = target.eval(c);
             if (Values.masked(t)) {
                 return Values.mask();
@@ -192,8 +253,12 @@ public interface Expr {
     }
 
     /** {@code target[?predicate]}: the elements for which the predicate, with {@code @} bound to each, is true. */
-    record Filter(Expr target, Expr predicate) implements Expr {
+    record Filter(Expr target, Expr predicate) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = target.eval(c);
             if (Values.masked(t)) {
                 return Values.mask();
@@ -203,6 +268,7 @@ public interface Expr {
             }
             List<Node> kept = new ArrayList<>();
             for (int i = 0; i < a.size(); i++) {
+                Charged.tick(c);                                          // an element: 1, before the nodes of the predicate (SPEC 4.12 B1)
                 if (Values.truthy(predicate.eval(c.withRow(a.get(i), i)))) {
                     kept.add(a.get(i));
                 }
@@ -215,8 +281,12 @@ public interface Expr {
         }
     }
 
-    record Not(Expr e) implements Expr {
+    record Not(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object v = e.eval(c);
             return Values.masked(v) ? Values.mask() : (Object) !Values.truthy(v);
         }
@@ -226,8 +296,12 @@ public interface Expr {
         }
     }
 
-    record Neg(Expr e) implements Expr {
+    record Neg(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object v = e.eval(c);
             return Values.masked(v) ? Values.mask() : Values.isNull(v) ? null : Values.normalise(-Values.number(v));
         }
@@ -237,8 +311,12 @@ public interface Expr {
         }
     }
 
-    record And(Expr l, Expr r) implements Expr {
+    record And(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             if (Values.masked(a)) {
                 return Values.mask();
@@ -256,8 +334,12 @@ public interface Expr {
         }
     }
 
-    record Or(Expr l, Expr r) implements Expr {
+    record Or(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             if (Values.truthy(a)) {
                 return true;
@@ -275,8 +357,12 @@ public interface Expr {
         }
     }
 
-    record Ternary(Expr cond, Expr then, Expr otherwise) implements Expr {
+    record Ternary(Expr cond, Expr then, Expr otherwise) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object v = cond.eval(c);
             if (Values.masked(v)) {
                 return Values.mask();                                 // either branch would tell what the value is
@@ -291,8 +377,12 @@ public interface Expr {
         }
     }
 
-    record Binary(String op, Expr l, Expr r) implements Expr {
+    record Binary(String op, Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             Object b = r.eval(c);
             if (Values.masked(a) || Values.masked(b)) {
@@ -362,7 +452,7 @@ public interface Expr {
      * {@code by = [...]}, {@code ignore = ALL}: the keyword-only parameters of its signature, read by the engine's compiler); a named
      * argument of a positional parameter is bound to its place by the parser. Empty for most calls.
      */
-    record Call(String name, ElFunction fn, List<Expr> args, java.util.Map<String, Expr> named) implements Expr {
+    record Call(String name, ElFunction fn, List<Expr> args, java.util.Map<String, Expr> named) implements Expr, Charged {
         public Call {
             named = named == null || named.isEmpty() ? java.util.Map.of()
                     : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(named));
@@ -378,6 +468,10 @@ public interface Expr {
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             if (!named.isEmpty()) {
                 throw new ElException(RachanaCode.EL_EVAL, name + ": " + String.join(", ", named.keySet().stream().map(k -> k + " =").toList())
                         + " belongs to a measure of a model or a column of a table, computed by the pivot engine; a list has no such argument");
@@ -392,6 +486,11 @@ public interface Expr {
                 masked |= Values.masked(v);
                 values.add(v);
             }
+            for (Object v : values) {                             // after the arguments, before the function: 1 per element of a list (SPEC 4.12 B1)
+                if (v instanceof Node n && n.isArray() && !Values.masked(v)) {
+                    Charged.tick(c, n.size());
+                }
+            }
             // a function of a masked value is masked (coalesce only passes it on when it is the first value it has)
             return masked && !Functions.passesMask(name) ? Values.mask() : Values.adopt(fn.apply(values, c), c);
         }
@@ -403,8 +502,12 @@ public interface Expr {
     }
 
     /** A call of a form ({@link ElForm}): its arguments handed over unevaluated ({@code map}, {@code iferror} …). */
-    record Form(String name, ElForm fn, List<Expr> args) implements Expr {
+    record Form(String name, ElForm fn, List<Expr> args) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return Values.adopt(fn.apply(args, c), c);
         }
 
@@ -419,8 +522,12 @@ public interface Expr {
     }
 
     /** {@code let(n = expr, ..., result)}: each name bound in turn (a later value may read an earlier name), then the result. */
-    record Let(List<String> names, List<Expr> values, Expr body) implements Expr {
+    record Let(List<String> names, List<Expr> values, Expr body) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             EvalContext inner = c;
             for (int i = 0; i < names.size(); i++) {
                 inner = inner.withLocal(names.get(i), values.get(i).eval(inner));
@@ -435,8 +542,12 @@ public interface Expr {
     }
 
     /** A name bound by {@code let}, or {@code @acc} inside {@code reduce}. */
-    record Local(String name) implements Expr {
+    record Local(String name) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c.local(name);
         }
     }
@@ -445,15 +556,20 @@ public interface Expr {
      * {@code [a, b, c]}: a list written in the expression (the right side of {@code in}, a {@code by = [...]} or {@code ignore = [...]},
      * an argument of a list function); a masked item stays masked in its place.
      */
-    record ListLit(List<Expr> items) implements Expr {
+    record ListLit(List<Expr> items) implements Expr, Charged {
         public ListLit {
             items = List.copyOf(items);
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             List<Object> values = new ArrayList<>(items.size());
             for (Expr e : items) {
                 if (e instanceof Spread s) {                      // level 1.1: [...a, b] splices the list a
+                    Charged.tick(c);
                     Object v = Values.simplify(s.e().eval(c));
                     if (Values.masked(v)) {
                         return Values.mask();
@@ -489,8 +605,12 @@ public interface Expr {
      * everything, for controls). Equality is the null rule's: {@code null} equals only {@code null}. A value that is not a list is a list
      * of one. A masked value or list gives the mask (a filter on it is never true).
      */
-    record In(Expr value, Expr list, boolean negated) implements Expr {
+    record In(Expr value, Expr list, boolean negated) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object v = value.eval(c);
             Object l = list.eval(c);
             if (Values.masked(v) || Values.masked(l)) {
@@ -528,15 +648,28 @@ public interface Expr {
      *
      * @param up 1 for {@code ^}, 2 for {@code ^^}
      */
-    record Parent(int up) implements Expr {
+    record Parent(int up) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c == null ? Node.missing() : c.parent(up);
         }
     }
 
     /** An optional positional argument left out before a named one: evaluates to nothing, read by a function as its default. */
-    record Absent() implements Expr {
+    record Absent() implements Expr, Charged {
+        /** Written nowhere: a place the parser filled. */
+        public int ownSteps() {
+            return 0;
+        }
+
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return null;
         }
     }
@@ -547,8 +680,12 @@ public interface Expr {
      * A binary operator of level 1.1 ({@code + - * / %}, the comparisons, {@code == !=}): the rules of {@link Binary} with the numbers of
      * SPEC 4.16 (integers and decimals exact, {@code /} to 34 digits, a double on either side a double) and texts ordered by code point.
      */
-    record Op(String op, Expr l, Expr r) implements Expr {
+    record Op(String op, Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             Object b = r.eval(c);
             if (Values.masked(a) || Values.masked(b)) {
@@ -606,8 +743,12 @@ public interface Expr {
     }
 
     /** Unary minus at level 1.1: an exact number stays exact. */
-    record Minus(Expr e) implements Expr {
+    record Minus(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object v = e.eval(c);
             return Values.masked(v) ? Values.mask() : Values.isNull(v) ? null : Exact.negate(Exact.operand(v));
         }
@@ -621,8 +762,12 @@ public interface Expr {
      * {@code a ** b} (PY6; {@code ^} between two values is the same operator, for Excel's users): right-associative, tighter than a
      * unary sign on its left ({@code -2 ** 2} is {@code -4}). A whole exponent of at most 64 on an exact base is exact, as {@code power}.
      */
-    record Power(Expr l, Expr r) implements Expr {
+    record Power(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             Object b = r.eval(c);
             if (Values.masked(a) || Values.masked(b)) {
@@ -641,8 +786,12 @@ public interface Expr {
     }
 
     /** {@code a ?? b} (X12): {@code a} unless it is empty, else {@code b}, evaluated only then; {@code ''} and {@code 0} are values. */
-    record Coalesce(Expr l, Expr r) implements Expr {
+    record Coalesce(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object a = l.eval(c);
             return Values.isNull(a) && !Values.masked(a) ? r.eval(c) : a;
         }
@@ -654,8 +803,12 @@ public interface Expr {
     }
 
     /** {@code ...e} inside a list or a record literal (X6). */
-    record Spread(Expr e) implements Expr {
+    record Spread(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             throw new ElException(RachanaCode.EL_EVAL, "'...' spreads only inside a list or a record");
         }
 
@@ -665,8 +818,17 @@ public interface Expr {
     }
 
     /** {@code key: value} of a record literal. */
-    record Pair(String key, Expr value) implements Expr {
+    record Pair(String key, Expr value) implements Expr, Charged {
+        /** A record entry's key is not a node, and the pair is read through its value: it charges nothing itself. */
+        public int ownSteps() {
+            return 0;
+        }
+
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return value.eval(c);
         }
 
@@ -679,18 +841,23 @@ public interface Expr {
      * <code>{ key: value, ...r }</code> (X6): a record, its keys in written order; a later key or spread replaces an earlier one in its
      * place. A spread of empty adds nothing; of a masked value, the record is masked.
      */
-    record RecordLit(List<Expr> entries) implements Expr {
+    record RecordLit(List<Expr> entries) implements Expr, Charged {
         public RecordLit {
             entries = List.copyOf(entries);
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
             for (Expr e : entries) {
                 if (e instanceof Pair p) {
                     out.put(p.key(), Args.node(p.value().eval(c)));
                     continue;
                 }
+                Charged.tick(c);                                          // the spread node itself
                 Object v = Values.simplify(((Spread) e).e().eval(c));
                 if (Values.masked(v)) {
                     return Values.mask();
@@ -718,8 +885,12 @@ public interface Expr {
      * {@code target[start:stop]}, {@code target[start:stop:step]} (PY4, Python's slice): end-exclusive, a negative end counts from the
      * end, out of range is clamped; a list gives a list, a text a text (by code point); a step of 0 is {@code RCH-2102}.
      */
-    record Slice(Expr target, Expr start, Expr stop, Expr step) implements Expr {
+    record Slice(Expr target, Expr start, Expr stop, Expr step) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Object t = Values.simplify(target.eval(c));
             Object a = start == null ? null : Values.simplify(start.eval(c));
             Object b = stop == null ? null : Values.simplify(stop.eval(c));
@@ -749,12 +920,16 @@ public interface Expr {
      * {@code map}, {@code sort}, {@code reduce} or {@code group}, or bound by {@code let} and called; {@code @} inside keeps its outer
      * meaning. Evaluated, it is the function closed over its context.
      */
-    record Lambda(List<String> params, Expr body) implements Expr {
+    record Lambda(List<String> params, Expr body) implements Expr, Charged {
         public Lambda {
             params = List.copyOf(params);
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return new Closure(this, c);
         }
 
@@ -764,19 +939,27 @@ public interface Expr {
     }
 
     /** A {@code let} name bound to a lambda, passed on as a function ({@code map($.legs, f)}). */
-    record FnRef(String name) implements Expr {
+    record FnRef(String name) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             return c.local(name);
         }
     }
 
     /** {@code f(a, ...)} where {@code let} bound {@code f} to a lambda. */
-    record LocalCall(String name, List<Expr> args) implements Expr {
+    record LocalCall(String name, List<Expr> args) implements Expr, Charged {
         public LocalCall {
             args = List.copyOf(args);
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             List<Object> values = new ArrayList<>(args.size());
             for (Expr a : args) {
                 values.add(a.eval(c));
@@ -792,22 +975,26 @@ public interface Expr {
     // ---- level 1.2: a Sutra's declared names (EL_EXPANSION X41, X42; SUTRA_EXPANSION S2) ---------------------------------------------
 
     /** The context a declared name is evaluated in: the document, controls, date and events, with no current row and no outer names. */
-    private static EvalContext bare(EvalContext c) {
-        return c == null ? null : new EvalContext(c.root(), null, -1, c.formats(), c.ctl(), c.today(), c.scope(), null);
+    private static EvalContext bare(EvalContext c, ElBudget budget) {
+        return c == null ? null : new EvalContext(c.root(), null, -1, c.formats(), c.ctl(), c.today(), c.scope(), null, budget);
     }
 
     /** A Sutra's {@code let:} name: its value over the document, evaluated at most once per bind ({@link Declarations#within}). */
-    record SutraLet(String name, Expr value) implements Expr {
+    record SutraLet(String name, Expr value) implements Expr, Charged {
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             Declarations.Scope scope = Declarations.current();
             if (scope == null || c == null) {
-                return value.eval(bare(c));
+                return value.eval(bare(c, null));
             }
             Object[] held = scope.memo.get(name);
             if (held != null && held[0] == c.root() && held[1] == c.ctl() && java.util.Objects.equals(held[2], c.today())) {
                 return held[3];
             }
-            Object v = value.eval(bare(c));
+            Object v = value.eval(bare(c, null));          // its own evaluation, its own budget (SPEC 4.12 B6)
             scope.memo.put(name, new Object[] {c.root(), c.ctl(), c.today(), v});
             return v;
         }
@@ -818,18 +1005,22 @@ public interface Expr {
     }
 
     /** A call of a declared function: the arguments evaluated where the call is, the body in a scope of its own with the parameters. */
-    record UserCall(String name, List<String> params, List<Expr> args, Expr body) implements Expr {
+    record UserCall(String name, List<String> params, List<Expr> args, Expr body) implements Expr, Charged {
         public UserCall {
             params = List.copyOf(params);
             args = List.copyOf(args);
         }
 
         public Object eval(EvalContext c) {
+            return Charged.eval(this, c);
+        }
+
+        public Object run(EvalContext c) {
             List<Object> values = new ArrayList<>(args.size());
             for (Expr a : args) {
                 values.add(a.eval(c));
             }
-            EvalContext inner = bare(c);
+            EvalContext inner = bare(c, c == null ? null : c.budget());
             if (inner == null) {
                 inner = new EvalContext(null, null, -1, null);
             }

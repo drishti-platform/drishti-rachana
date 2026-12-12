@@ -20,6 +20,8 @@
 //                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
 //                                   the signal aborts a superseded request; a host that paints real data says `previewDelay` (ms of quiet before the draft is asked; default 300)
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
+//   visuals(ctx)                 -> {visuals: [{id, label, panel: {kind, type?, horizontal?, mode?}, wells: [well names]}]}   the visuals of the host (the picker, and the wells each takes)
+//   formatSchemas(ctx)           -> {types: {visual id: family}, families: {family: {types, order, properties}}}   the format schemas resolved (every $ref followed): the Format pane is generated from them
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
@@ -39,6 +41,8 @@ export const STUDIO_HOST_METHODS = Object.freeze({
   check: { required: true, words: "check a Sutra" },
   preview: { required: true, words: "what the Page paints" },
   suggest: { required: false, words: "a visual for dropped fields" },
+  visuals: { required: false, words: "the visuals and their wells" },
+  formatSchemas: { required: false, words: "the format schemas" },
   propose: { required: false, words: "propose for review" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
@@ -102,6 +106,8 @@ export function fakeHost(seed = {}) {
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
     async preview(text, ctx, o) { this.previewCtx = ctx; this.previewSignal = o && o.signal; return rec("preview", seed.painting ? { viewModel: { panels: seed.panels || [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
     async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
+    ...(seed.visuals ? { async visuals() { return rec("visuals", { visuals: seed.visuals }); } } : {}),
+    ...(seed.formatSchemas ? { async formatSchemas() { return rec("formatSchemas", seed.formatSchemas); } } : {}),
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
   };

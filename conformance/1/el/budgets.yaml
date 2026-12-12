@@ -1,0 +1,131 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+# RCH-011 counted budgets (SPEC 4.12 "Budgets"): the twelve hand-counted seeds of i10b-elements-complete.md B8, written before the code.
+# `budget` lowers the bounds of one evaluation (absent: the defaults 1,000,000 / 1,000,000 / 1,000,000 / 64); `used` is what the evaluation
+# counted, {steps, cells, text, depth}, whether it passed or failed with RCH-2103. `declared` holds a Sutra's functions: (level 1.2).
+suite: el/budgets
+since: "1.0"
+profile: core
+verified: false
+description: "Counted budgets: steps, cells, text and depth of one evaluation; each count may reach its bound and the evaluation fails when one would pass it; RCH-2103 is never caught by iferror, is_error, ?? or a template."
+given: {"record": {"a": 2, "neg": -4, "name": "abc", "xs": [1, 2, 3], "rows": [{"x": 1}, {"x": 2}, {"x": 3}]}}
+cases:
+
+
+  - id: "seed-01-base-rule"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 1"
+    note: "+, 1, 2: one step on entering each node."
+    budget: {}
+    expr: "1 + 2"
+    expect: {"value": 3, "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-02-path-steps"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 2"
+    note: "$, .rows, [ ], 1, .x: every path step counts; reads make no cells."
+    budget: {}
+    expr: "$.rows[1].x"
+    expect: {"value": 2, "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-03-short-circuit"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 3"
+    note: "&&, false: the right side is not evaluated and costs nothing; parentheses are free."
+    budget: {}
+    expr: "false && ($.a > 1)"
+    expect: {"value": false, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-04-branch-not-taken"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 4"
+    note: "?:, >, $, .a, 1, 'big': the branch not taken costs nothing; a text literal is no text."
+    budget: {}
+    expr: "$.a > 1 ? 'big' : upper('small')"
+    expect: {"value": "big", "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-07-element-charge-reaches-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 7"
+    note: "call, $, .xs, then 1 per element of the list argument: 6 steps; a count may reach its bound."
+    budget: {"steps": 6}
+    expr: "sum($.xs)"
+    expect: {"value": 6, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-10-failed-argument-keeps-its-steps"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 10"
+    note: "iferror, sqrt, $, .neg, then RCH-2102 is caught, then 0: the steps of the failed argument stay used."
+    budget: {}
+    expr: "iferror(sqrt($.neg), 0)"
+    expect: {"value": 0, "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "seed-11-the-budget-is-not-caught"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 11"
+    note: "iferror, sum, $, .xs, element 1 = 5; element 2 passes the bound: RCH-2103 at sum, never the answer 0."
+    budget: {"steps": 5}
+    expr: "iferror(sum($.xs), 0)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "unary-minus-before-a-number-is-two-nodes"
+    kind: "expr"
+    source: "i10b-elements-complete.md B9 trap 6"
+    note: "-4 is the unary minus and the literal 4: 2 steps (the tree the parser builds; a negative literal does not exist)."
+    budget: {}
+    expr: "-4"
+    expect: {"value": -4, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "bare-field-is-two-nodes"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 table, B9 trap 3"
+    note: "A bare field a is $.a (outside a row): 2 steps."
+    budget: {}
+    expr: "a"
+    expect: {"value": 2, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "coalesce-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B5"
+    note: "??, sum, $, .xs, element 1 = 5 steps; element 2 passes the bound: RCH-2103, not the right side."
+    budget: {"steps": 5}
+    expr: "sum($.xs) ?? 0"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "is-error-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B5, B9 trap 2"
+    budget: {"steps": 5}
+    expr: "is_error(sum($.xs))"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  # ---- an iterating form charges 1 per element even where no key expression is evaluated (B1, B0) -------------------------
+
+  - id: "sort-without-a-key-charges-each-element"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1, RCH-011 S1 look C1"
+    note: "sort, $, .xs = 3 steps; no key is written, still 1 per element: 6 steps, which a bound of 6 allows."
+    budget: {"steps": 6}
+    expr: "sort($.xs)"
+    expect: {"value": [1, 2, 3]}
+
+  - id: "sort-without-a-key-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1, RCH-011 S1 look C1"
+    budget: {"steps": 5}
+    expr: "sort($.xs)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "group-by-a-key-path-charges-each-element-and-the-key"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1, B0, RCH-011 S1 look C1"
+    note: "group, $, .rows = 3 steps; each of 3 elements: 1 + the key's one written node (the literal 'x', read as a path without evaluating) = 2: 9 steps."
+    budget: {"steps": 9}
+    expr: "group($.rows, 'x')"
+    expect: {"value": [{"label": "1", "value": 1, "count": 1}, {"label": "2", "value": 1, "count": 1}, {"label": "3", "value": 1, "count": 1}]}
+
+  - id: "group-by-a-key-path-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1, B0, RCH-011 S1 look C1"
+    budget: {"steps": 8}
+    expr: "group($.rows, 'x')"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 8 steps"}}

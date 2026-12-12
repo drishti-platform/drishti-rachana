@@ -157,6 +157,7 @@ public final class MapSupport {
                     items.add(new PanelData.ShadeItem(Values.text(code), x, formats.format(fmt, Values.normalise(x))));
                 }
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 // a document that lacks the field has no figure: the country stays unshaded
             }
         }

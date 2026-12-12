@@ -132,25 +132,35 @@ public final class Cases {
 
     public static void expr(Map<String, Object> c, StringBuilder sb) {
         Map<String, Object> given = obj(c.get("given"));
-        EvalContext ctx = context(given, at(c).formats());              // fmt(...) knows the case's level's names
+        EvalContext base = context(given, at(c).formats());             // fmt(...) knows the case's level's names
+        ElBudget budget = null;                                         // a case with a budget or a used is answered with what it counted (FORMAT 5.2)
+        if (c.containsKey("budget")) {
+            Map<String, Object> b = obj(c.get("budget"));
+            budget = new ElBudget(whole(b.get("steps"), (int) ElBudget.MAX_STEPS), whole(b.get("cells"), (int) ElBudget.MAX_CELLS),
+                    whole(b.get("text"), (int) ElBudget.MAX_TEXT), whole(b.get("depth"), ElBudget.MAX_DEPTH));
+        }
+        final EvalContext ctx = budget == null ? base : base.withBudget(budget);
+        Declarations decls = declared(obj(c.get("declared")));
         Object v;
         List<String> reads = new ArrayList<>();
         try {
             if (c.containsKey("template")) {
-                Template t = at(c).compiler().template(text(c.get("template")));
-                v = t.render(ctx);
+                Template t = Declarations.within(decls, () -> at(c).compiler().template(text(c.get("template"))));
+                v = Declarations.within(decls, () -> t.render(ctx));
                 LinkedHashSet<String> s = new LinkedHashSet<>();
                 t.paths(s::add);
                 reads.addAll(s);
             } else {
-                Expr e = at(c).compiler().compile(expanded(c, text(c.get("expr"))));
-                v = e.eval(ctx);
+                Expr e = Declarations.within(decls, () -> at(c).compiler().compile(expanded(c, text(c.get("expr")))));
+                v = Declarations.within(decls, () -> e.eval(ctx));
                 LinkedHashSet<String> s = new LinkedHashSet<>();
                 e.paths(s::add);
                 reads.addAll(s);
             }
         } catch (com.ash.drishtiplatform.rachana.RachanaException e) {
-            sb.append("{\"error\":{\"code\":").append(str(code(e))).append(",\"message\":").append(str(words(e))).append("}}");
+            sb.append("{\"error\":{\"code\":").append(str(code(e))).append(",\"message\":").append(str(words(e))).append("}");
+            used(budget, sb);
+            sb.append("}");
             return;
         }
         Object s = Values.simplify(v);
@@ -161,7 +171,32 @@ public final class Cases {
         sb.append(",\"reads\":[");
         boolean first = true;
         for (String r : reads) { if (!first) { sb.append(','); } first = false; sb.append(str(r.startsWith("$") ? r : "$." + r)); }
-        sb.append("]}");
+        sb.append("]");
+        used(budget, sb);
+        sb.append("}");
+    }
+
+    /** {@code ,"used":{steps,cells,text,depth}} when the case counted a budget (FORMAT 5.2); nothing otherwise. */
+    private static void used(ElBudget budget, StringBuilder sb) {
+        if (budget != null) {
+            ElBudget.Used u = budget.used();
+            sb.append(",\"used\":{\"steps\":").append(u.steps()).append(",\"cells\":").append(u.cells()).append(",\"text\":").append(u.text())
+                    .append(",\"depth\":").append(u.depth()).append("}");
+        }
+    }
+
+    /** FORMAT 5.2: the functions a Sutra declares, {@code name: { params: { x: type }, is: expression }}; none declared: {@link Declarations#NONE}. */
+    private static Declarations declared(Map<String, Object> fns) {
+        if (fns.isEmpty()) {
+            return Declarations.NONE;
+        }
+        Map<String, Declarations.Function> out = new LinkedHashMap<>();
+        fns.forEach((name, d) -> {
+            Map<String, String> params = new LinkedHashMap<>();
+            obj(obj(d).get("params")).forEach((k, t) -> params.put(k, text(t)));
+            out.put(name, new Declarations.Function(name, params, text(obj(d).get("is")), null, null));
+        });
+        return new Declarations(out, Map.of());
     }
 
     public static void exprError(Map<String, Object> c, StringBuilder sb) {

@@ -161,12 +161,17 @@ function blockEnd(lines, i) {
 
 /** The Sutra text with the use inserted at the end of `panels:` (or a new `panels:`) by Elements' `insertItemText` (`patch`: the one patch primitive, it touches only its own
  * lines and keeps the document's bytes), the table declared when it is only a project data file, and the library added to the Sutra's `libraries:` (a written list, or a new
- * line after `version:`). {text, select} or {error}; `select` is the path of the new panel in the new text. */
-function insertUse(text, frag, values, tables, yaml, patch) {
+ * line after `version:`). `at` says where, in the form of the canvas commands: `{list: "pages[1].panels", index}` (default: the end of the top-level `panels:`); the canvas
+ * puts a fragment after the selected panel or at the end of the page being edited. {text, select} or {error}; `select` is the path of the new panel in the new text. */
+function insertUse(text, frag, values, tables, yaml, patch, at = {}) {
   let doc = null;
   try { doc = yaml.load(text.replace(/^\uFEFF/, "")); } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; }
-  const have = doc && Array.isArray(doc.panels) ? doc.panels.length : 0;
-  const placed = patch.insertItemText(text, "panels", have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
+  const list = at.list || "panels";
+  let held = doc;
+  for (const m of list.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) held = held == null || typeof held !== "object" ? undefined : m[2] !== undefined ? held[Number(m[2])] : held[m[1]];
+  if (at.list && !Array.isArray(held)) return { error: `there is no list ${list} to add the fragment to` };
+  const have = at.index !== undefined ? at.index : Array.isArray(held) ? held.length : 0;
+  const placed = patch.insertItemText(text, list, have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
   if (placed.error) return { error: /inline/.test(placed.error) ? "panels: is written inline; Studio adds to a block list (edit it in Advanced)" : placed.error };
   // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
   const bom = placed.text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
@@ -176,7 +181,7 @@ function insertUse(text, frag, values, tables, yaml, patch) {
   raw.forEach((l, i) => { const cr = l.endsWith("\r"); lines.push(cr ? l.slice(0, -1) : l); eols.push(i === raw.length - 1 && noFinal ? "" : cr ? "\r\n" : "\n"); });
   const eol = eols.find((e) => e) || "\n";
   const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
-  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`panels[${have}]`] });
+  const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`${list}[${have}]`] });
   const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
   const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
   if (declare.length) {
@@ -186,7 +191,7 @@ function insertUse(text, frag, values, tables, yaml, patch) {
       const first = lines.slice(di + 1).find((l) => /^\s+\S/.test(l)), ind = first ? first.match(/^(\s*)/)[1] : "  ";
       put(blockEnd(lines, di), ...declare.map((n, k) => `${ind}${n}: ${entries[k]}`));
     } else {
-      const at = lines.findIndex((l) => /^panels:/.test(l));
+      const pi = lines.findIndex((l) => /^(panels|pages):/.test(l)), at = pi < 0 ? lines.length : pi;
       put(at, "data:", ...declare.map((n, k) => `  ${n}: ${entries[k]}`));
     }
   }
@@ -277,6 +282,7 @@ function errorWords(viewModel) {
 
 /** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
 const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
+const PANEL_PATH_RE = PANEL_PATH;
 
 /** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
 function panelItems(doc) {
@@ -377,14 +383,14 @@ class SutraWriter {
   }
   /**
    * A producer's change as one command: `producer(text, args)` runs on the text NOW and answers a text, `{text, select?}` or `{error}`.
-   * Every emitter (a fragment insert, a canvas command, the composer's ops) is a producer. {text, select?} or {error}.
+   * Every emitter (a fragment insert, a canvas command, a property edit, the composer's ops) is a producer. `o.mergeKey` merges strokes of one field into one command. {text, select?} or {error}.
    */
-  change(label, producer, args) {
+  change(label, producer, args, o = {}) {
     let r;
     try { r = producer(this._text, args); } catch (e) { return { error: String((e && e.message) || e) }; }
     if (typeof r === "string") r = { text: r };
     if (!r || r.error || typeof r.text !== "string") return { error: (r && r.error) || "the change produced no text" };
-    const w = this.edit(r.text, label, r.select !== undefined ? { select: r.select } : {});
+    const w = this.edit(r.text, label, { ...(r.select !== undefined ? { select: r.select } : {}), ...(o.mergeKey ? { mergeKey: o.mergeKey } : {}) });
     return w.error ? w : r.select !== undefined ? { text: r.text, select: r.select } : { text: r.text };
   }
   /** Text typed in a pane that shows `\n` and no BOM, in this document's own line ending and BOM (what the document had is kept). */
@@ -407,9 +413,9 @@ class SutraWriter {
   /** Selects these paths (not a command: nothing goes on the history). Fires `select`. */
   setSelection(list) { const next = this.valid(toList(list)); if (next.join("\n") !== this.sel.join("\n")) { this.sel = next; this.fire("select"); } return this.sel.slice(); }
 
-  /** A fragment inserted: insertUse is the emitter, run through `change`. {text} or {error}. */
-  insertFragment(frag, values, tables) {
-    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps));
+  /** A fragment inserted (at the end, or `at` = {list, index}): insertUse is the emitter, run through `change`. {text, select} or {error}. */
+  insertFragment(frag, values, tables, at) {
+    return this.change(`Insert ${frag.name}`, (t) => insertUse(t, frag, values, tables, this.deps.yaml, this.deps, at));
   }
 
   // ---- selection: a YAML path on this writer's parse
@@ -547,10 +553,634 @@ function structuralCommands(deps) {
       if (spec[k] !== undefined) { if (!step(deps.setKey(out.text, path, k, spec[k]))) return out; }
       else if (p[k] !== undefined && !step(deps.removeKey(out.text, path, k))) return out;
     }
-    if (!step(deps.setKey(out.text, path, "wells", spec.wells))) return out;
+    const none = !spec.wells || !Object.keys(spec.wells).length;
+    if (none ? p.wells !== undefined && !step(deps.removeKey(out.text, path, "wells")) : !step(deps.setKey(out.text, path, "wells", spec.wells))) return out;
     return { text: out.text, select: [path] };
   }
   return { move, duplicate, remove, addPanel, addPage, resize, place, retype };
+}
+
+/* ---- rachana_studio_drag.js ---- */
+// Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+// Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+//
+// The pointer paths of the canvas, as plain functions: what a drag of a panel's edge means in the keys the Sutra has (`span`, 1 to 12
+// columns, and `height`, in rows) and where a drag of a panel's body drops it among its siblings. No DOM here: the page measures, these
+// answer, and the answer goes through the same structural commands as the buttons and the keys (`resize`, `move`).
+
+/** The span and height a pressed edge gives. `g` is the geometry measured on the page: {span, height, rows, colStep, rowStep}: the panel's
+ * written span and height (height 0 = as tall as its content), the rows it fills on screen now, and the size of one step in pixels
+ * (a column and its gap, a row and its gap). `edge` is "e", "s" or "se"; (dx, dy) the pointer's travel since the press. `deps` carries
+ * Elements' clampSpan, clampHeight and snap. Only the edge dragged changes; an edge that lands where the panel is says so with `same`. */
+function dragResize(edge, dx, dy, g, deps) {
+  const out = { span: g.span, height: g.height };
+  const cols = edge.includes("e") ? deps.snap(dx, g.colStep) : 0, rows = edge.includes("s") ? deps.snap(dy, g.rowStep) : 0;
+  if (cols) out.span = deps.clampSpan(g.span + cols, 1, 12);
+  if (rows) out.height = deps.clampHeight((g.height || g.rows) + rows, 24) || 1;
+  out.same = out.span === g.span && out.height === g.height;
+  return out;
+}
+
+/** Where a panel dropped at a point lands among the panels of its list: the index of the sibling under the pointer (null: not over a sibling).
+ * `boxes` are the siblings' rectangles in list order [{x, y, w, h}]; `from` the index being dragged. */
+function dropIndex(boxes, from, px, py) {
+  const at = boxes.findIndex((b, i) => i !== from && px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
+  return at < 0 ? null : at;
+}
+
+/* ---- rachana_studio_edits.js ---- */
+// Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+// Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+//
+// The property edits of the Properties pane (canvas S5): what a form, a chip or a list of the pane means in the keys of Sutra level 1.7, as PRODUCERS for
+// the one writer (`writer.change(label, producer, args)`): each takes the text now and answers `{text, select}` or `{error}` in words, patching only the
+// key it touches through Elements' primitives (setKey, removeKey) so every other line keeps its bytes. No key is invented: the panel keys are those of
+// SPEC 2.14.3 (`wells`, `sort`, `limit`, `format`, `filters`, `interact`), the document keys those of 2.14 and 2.15 (`filters`, `controls`, `interact`,
+// `selection`, `measures`), the page keys those of 2.14.2; a value that the language would refuse is refused here in words, before it is written.
+
+/** The wells of SPEC 2.14.3: the field wells and the measure wells. */
+const FIELD_WELLS = ["axis", "legend", "split", "rows", "columns", "details", "location", "latitude", "longitude", "key"];
+const MEASURE_WELLS = ["values", "secondary", "target", "x", "y", "size", "colour"];
+/** The filter operators of SPEC 2.14.4. */
+const FILTER_OPS = ["eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between", "contains", "starts-with", "has", "any-of", "all-of", "is-null", "not-null", "top"];
+/** The control kinds of SPEC 2.5 (and the analytic profile's `relative-date`). */
+const CONTROL_KINDS = ["dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search", "text", "relative-date"];
+/** The keys a page of the analytic profile takes (SPEC 2.14.2, 2.15.1). */
+const PAGE_KEYS = ["id", "title", "filters", "args", "tooltip", "drill-target", "layout", "interactions", "interact", "phone", "tablet", "panels"];
+/** The words of `interact` (2.15.1, 2.15.2) and of `selection` (2.14). */
+const INTERACT_WORDS = ["filter", "highlight", "none"];
+const SELECTION_WORDS = ["single", "crossfilter"];
+const LAYOUT_WORDS = ["grid", "board", "statement"];
+const BRUSH_WORDS = ["pick", "x"];
+const AS_WORDS = ["filter", "highlight"];
+const GROUP_NAME = /^[a-z][a-z0-9-]*$/;
+const CONTROL_ID = /^[A-Za-z][A-Za-z0-9_]{0,31}$/;
+const MEASURE_NAME = /^[A-Za-z][A-Za-z0-9 _.-]{0,63}$/;
+
+const isMap = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const names = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : isMap(v) ? [] : [String(v)]);
+
+/** The wells a panel holds as lists of names ({param} wells are left alone: not a list). {well: [names]} */
+function wellsOf(panel) {
+  const out = {};
+  const w = panel && isMap(panel.wells) ? panel.wells : {};
+  for (const [k, v] of Object.entries(w)) if (!isMap(v)) out[k] = names(v);
+  return out;
+}
+
+/** The visual of a panel among the host's visuals ({id, label, panel: {kind, type?, horizontal?, mode?}, wells: [..]}): the first whose panel words agree (the migrator's rule read the other way). null when none. */
+function visualOf(panel, visuals) {
+  if (!panel || !panel.kind) return null;
+  const same = (a, b) => String(a === undefined ? "" : a) === String(b === undefined ? "" : b);
+  const fits = (v) => v.panel.kind === panel.kind && (v.panel.type === undefined || same(v.panel.type, panel.type === undefined ? "bar" : panel.type))
+    && ["horizontal", "mode"].every((k) => v.panel[k] === undefined || same(v.panel[k], panel[k] === undefined ? (k === "mode" ? "sunburst" : false) : panel[k]));
+  return (visuals || []).find(fits) || null;
+}
+
+/** What turning a panel into another visual keeps and drops: the wells the new visual takes are kept (in their order), the others are listed with their fields; the `format` keys the new visual's
+ * family does not use are listed too. `known` (the format keys the new visual takes, from the format schemas; null when the host gives none) says which format keys stay. {spec, dropped: [{what, names}]} */
+function convertVisual(panel, visual, known = null) {
+  const have = wellsOf(panel), keep = {}, dropped = [];
+  for (const [well, list] of Object.entries(have)) {
+    if (visual.wells.includes(well) && list.length) keep[well] = list;
+    else if (list.length) dropped.push({ what: `the ${well} well`, names: list });
+  }
+  if (known && isMap(panel.format)) {
+    const lost = Object.keys(panel.format).filter((k) => !known.includes(k));
+    if (lost.length) dropped.push({ what: "format settings", names: lost });
+  }
+  return { spec: { ...visual.panel, wells: keep }, dropped, dropFormat: known && isMap(panel.format) ? Object.keys(panel.format).filter((k) => !known.includes(k)) : [] };
+}
+
+/**
+ * The property producers. `deps` carries Elements' primitives and js-yaml: {yaml, setKey, removeKey}.
+ * @returns {Object<string, function(string, Object): ({text: string, select: string[]}|{error: string})>}
+ */
+function propertyCommands(deps) {
+  const { yaml } = deps;
+  const read = (text) => { try { const d = yaml.load(text.replace(/^﻿/, "")); return d && typeof d === "object" ? { doc: d } : { error: "the text is not a Sutra document" }; } catch (e) { return { error: `the text does not read (${String(e.reason || e.message).split("\n")[0]}); fix it in Advanced first` }; } };
+  const at = (doc, path) => { let v = doc; for (const m of String(path || "").matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { if (v === null || typeof v !== "object") return undefined; v = m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; };
+  const join = (path, key) => (path ? `${path}.${key}` : key);
+  const nest = (keys, value) => keys.reduceRight((acc, k) => ({ [k]: acc }), value);
+
+  /** `path.k1.k2... = value`, creating the maps in between; the deepest key that exists is patched in place, and a map written inline is replaced whole (the one key it is the value of). */
+  function put(text, doc, path, keys, value) {
+    let i = 0, cur = at(doc, path);
+    while (i < keys.length - 1 && isMap(cur) && isMap(cur[keys[i]])) { cur = cur[keys[i]]; i++; }
+    for (let d = i; d >= 0; d--) {
+      const mapPath = [path, ...keys.slice(0, d)].filter(Boolean).join(".");
+      let node = nest(keys.slice(d + 1), value);
+      if (d < i) { node = plain(at(doc, mapPath)[keys[d]]); let t = node; for (const k of keys.slice(d + 1, -1)) { if (!isMap(t[k])) t[k] = {}; t = t[k]; } t[keys[keys.length - 1]] = value; }
+      const r = deps.setKey(text, mapPath, keys[d], node);
+      if (!r.error || !/inline/.test(r.error) || d === 0) return r;
+    }
+    return { error: "nothing was written" };
+  }
+  /** `path.k1.k2...` taken out; a map that would be left empty goes instead (up to `path`). */
+  function drop(text, doc, path, keys) {
+    let n = keys.length;
+    while (n > 1) { const parent = at(doc, [path, ...keys.slice(0, n - 1)].filter(Boolean).join(".")); if (isMap(parent) && Object.keys(parent).length === 1) n--; else break; }
+    return deps.removeKey(text, [path, ...keys.slice(0, n - 1)].filter(Boolean).join("."), keys[n - 1]);
+  }
+  const finish = (r, select) => (r.error ? r : { text: r.text, select });
+  const needDoc = (text) => read(text);
+  const panelOf = (r, path) => { const p = at(r.doc, path); return isMap(p) ? p : null; };
+  const set = (text, path, key, value) => { const r = read(text); if (r.error) return r; return value === undefined ? (at(r.doc, path) && at(r.doc, path)[key] !== undefined ? deps.removeKey(text, path, key) : { text }) : put(text, r.doc, path, [key], value); };
+
+  // ---- the wells
+  /** One well of a panel set to a list of names ([]: the well goes; the last well gone, `wells` goes). */
+  function setWell(text, { path, well, names: list }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const p = panelOf(r, path);
+    if (!p) return { error: "nothing selected" };
+    if (![...FIELD_WELLS, ...MEASURE_WELLS].includes(well)) return { error: `${well} is not a well` };
+    const clean = [...new Set((list || []).map(String).filter(Boolean))];
+    if (clean.length > 12) return { error: "a well holds at most 12 names" };
+    if (isMap(p.wells && p.wells[well])) return { error: `the ${well} well is set by a field parameter; change it in Advanced` };
+    if (!clean.length) return finish(p.wells && p.wells[well] !== undefined ? drop(text, r.doc, path, ["wells", well]) : { text }, [path]);
+    return finish(put(text, r.doc, path, ["wells", well], clean), [path]);
+  }
+  /** A field added to a well (at the end, or at `index`). */
+  function wellAdd(text, { path, well, name, index }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    const cur = wellsOf(p)[well] || [];
+    if (cur.includes(String(name))) return { error: `${name} is in the ${well} well already` };
+    const next = cur.slice(); next.splice(index === undefined ? next.length : index, 0, String(name));
+    return setWell(text, { path, well, names: next });
+  }
+  /** A field taken out of a well. */
+  function wellRemove(text, { path, well, name }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    return setWell(text, { path, well, names: (wellsOf(p)[well] || []).filter((n) => n !== String(name)) });
+  }
+  /** A field moved inside its well (reorder): from an index to an index. */
+  function wellMove(text, { path, well, from, to }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    const cur = (wellsOf(p)[well] || []).slice();
+    if (from < 0 || from >= cur.length || to < 0 || to >= cur.length) return { error: to < 0 ? "it is the first already" : "it is the last already" };
+    cur.splice(to, 0, cur.splice(from, 1)[0]);
+    return setWell(text, { path, well, names: cur });
+  }
+
+  // ---- Top N and sort
+  /** The most rows a panel asks (1 to 100000), and the order it asks them in: `sort: { by, desc }`. n null: no limit; by "": no sort. A sort written as a list or a field parameter is left to Advanced. */
+  function setTop(text, { path, n, by, desc = true }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    if (!isMap(p.wells) || !Object.keys(p.wells).length) return { error: "sort and limit belong to a panel with wells" };
+    if (n !== null && n !== undefined && !(Number.isInteger(n) && n >= 1 && n <= 100000)) return { error: "the most rows is a whole number from 1 to 100000" };
+    if (by && (Array.isArray(p.sort) || (isMap(p.sort) && isMap(p.sort.by)))) return { error: "the sort is written as a list or a parameter; change it in Advanced" };
+    let out = { text };
+    const step = (res) => { if (res.error) return false; out = res; return true; };
+    if (by === "" || by === null) { if (p.sort !== undefined && !step(deps.removeKey(out.text, path, "sort"))) return out; }
+    else if (by !== undefined && !step(put(out.text, r.doc, path, ["sort"], { by: String(by), desc: !!desc }))) return out;
+    if (n === null) { if (p.limit !== undefined && !step(deps.removeKey(out.text, path, "limit"))) return out; }
+    else if (n !== undefined && !step(put(out.text, r.doc, path, ["limit"], n))) return out;
+    return { text: out.text, select: [path] };
+  }
+
+  // ---- Format
+  /** One `format` key of a panel (value undefined: the key goes; the last key gone, `format` goes). `value` is what Elements' `formatChange` answers. */
+  function setFormat(text, { path, key, value }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(String(key))) return { error: `${key} is not a format setting` };
+    if (value === undefined) {
+      if (!isMap(p.format) || p.format[key] === undefined) return { text, select: [path] };
+      return finish(drop(text, r.doc, path, ["format", key]), [path]);
+    }
+    return finish(put(text, r.doc, path, ["format", key], value), [path]);
+  }
+  /** The `format` keys of a panel the new visual does not take, removed (a conversion's last step); `format` goes when none is left. */
+  function dropFormat(text, { path, keys }) {
+    let cur = { text };
+    for (const k of keys) { const r = setFormat(cur.text, { path, key: k, value: undefined }); if (r.error) return r; cur = r; }
+    return { text: cur.text, select: [path] };
+  }
+
+  // ---- filters (document, page, panel) and controls
+  function filterProblem(f, i) {
+    const w = `filter ${i + 1}`;
+    if (!isMap(f) || !f.field || !String(f.field).trim()) return `${w} needs a field`;
+    if (!FILTER_OPS.includes(f.op)) return `${w}: ${f.op === undefined ? "choose an operator" : `${f.op} is not an operator`}`;
+    const v = Array.isArray(f.values) ? f.values : f.values === undefined ? [] : [f.values];
+    if (f.op === "is-null" || f.op === "not-null") return v.length ? `${w}: ${f.op} takes no values` : null;
+    if (f.op === "top") return !(Number.isInteger(f.n) && f.n >= 1 && f.n <= 1000) ? `${w}: top needs n, a whole number from 1 to 1000` : !f.by ? `${w}: top needs a measure to rank by` : f.dir !== undefined && !["asc", "desc"].includes(f.dir) ? `${w}: dir is asc or desc` : null;
+    if (f.op === "between") return v.length !== 2 ? `${w}: between takes two values` : null;
+    return v.length ? null : `${w}: give at least one value`;
+  }
+  /** The filters of a level: "" (the document), "pages[n]" or a panel path. Each is `{ field, op, values }` (`top`: `{ field, op: top, n, by, dir }`). An empty list removes the key. */
+  function setFilters(text, { path = "", filters }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (path && !isMap(at(r.doc, path))) return { error: `there is no ${path}` };
+    const list = filters || [];
+    for (let i = 0; i < list.length; i++) { const bad = filterProblem(list[i], i); if (bad) return { error: bad }; }
+    const clean = list.map((f) => { const o = { field: String(f.field), op: f.op }; if (f.op === "top") { o.n = f.n; o.by = String(f.by); if (f.dir) o.dir = f.dir; } else if (f.op !== "is-null" && f.op !== "not-null") o.values = (Array.isArray(f.values) ? f.values : [f.values]).map((x) => (typeof x === "number" ? x : /^-?\d+(\.\d+)?$/.test(String(x)) ? Number(x) : String(x))); return o; });
+    return finish(set(text, path, "filters", clean.length ? clean : undefined), path ? [path] : []);
+  }
+  function controlProblem(c, i, all) {
+    const w = `control ${i + 1}`;
+    if (!isMap(c) || !CONTROL_ID.test(String(c.id || ""))) return `${w}: the id is a letter, then letters, digits and underscores (at most 32)`;
+    if (c.id === "ctl") return `${w}: ctl is reserved`;
+    if (all.findIndex((x) => x.id === c.id) !== i) return `${w}: the id ${c.id} is used twice`;
+    if (!CONTROL_KINDS.includes(c.kind)) return `${w}: choose a kind`;
+    return null;
+  }
+  /** The document's `controls:` (at most 12; an id is a letter then letters, digits and `_`, unique, never `ctl`). Keys written: id, kind, label, field, default, scope, page. */
+  function setControls(text, { controls }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    const list = controls || [];
+    if (list.length > 12) return { error: "a Sutra has at most 12 controls" };
+    for (let i = 0; i < list.length; i++) { const bad = controlProblem(list[i], i, list); if (bad) return { error: bad }; }
+    const clean = list.map((c) => { const o = { id: c.id, kind: c.kind }; for (const k of ["label", "field", "scope", "page"]) if (c[k] !== undefined && c[k] !== "") o[k] = c[k]; if (c.default !== undefined && c.default !== "") o.default = c.default; return o; });
+    return finish(set(text, "", "controls", clean.length ? clean : undefined), []);
+  }
+
+  // ---- interactions
+  /** `interact` of the document ("") or a page: one of filter, highlight, none (absent is none: "" removes the key). */
+  function setPageLink(text, { path = "", word }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (path && !isMap(at(r.doc, path))) return { error: `there is no ${path}` };
+    if (word !== "" && word !== undefined && !INTERACT_WORDS.includes(word)) return { error: `interact is one of ${INTERACT_WORDS.join(", ")}` };
+    return finish(set(text, path, "interact", word === "" || word === undefined ? undefined : word), path ? [path] : []);
+  }
+  /** `selection` of the document: single or crossfilter ("" removes it). */
+  function setSelectionMode(text, { word }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (word !== "" && word !== undefined && !SELECTION_WORDS.includes(word)) return { error: `selection is one of ${SELECTION_WORDS.join(", ")}` };
+    return finish(set(text, "", "selection", word === "" || word === undefined ? undefined : word), []);
+  }
+  /** `interact` of a panel: "none", a mapping { brush?, by?, group?, as?, to? } (no keys: the key goes). `to` is `{ panel id: filter | highlight | none }`. */
+  function setPanelLink(text, { path, none, brush, by, group, as, to }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    if (none) return finish(set(text, path, "interact", "none"), [path]);
+    const m = {};
+    if (brush) { if (!BRUSH_WORDS.includes(brush)) return { error: `brush is one of ${BRUSH_WORDS.join(", ")}` }; m.brush = brush; }
+    const fields = names(by);
+    if (by !== undefined && by !== "" && !(fields.length >= 1 && fields.length <= 8)) return { error: "by names 1 to 8 fields" };
+    if (fields.length) m.by = fields;
+    if (group) { if (!GROUP_NAME.test(group)) return { error: "a link group is lower case letters, digits and -, starting with a letter" }; m.group = group; }
+    if (as) { if (!AS_WORDS.includes(as)) return { error: `as is filter or highlight (write none for no linking)` }; m.as = as; }
+    if (to && Object.keys(to).length) {
+      const ids = new Set(); const collect = (v) => { if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === "object") { if (v.id !== undefined) ids.add(String(v.id)); Object.values(v).forEach(collect); } }; collect(r.doc);
+      for (const [target, word] of Object.entries(to)) {
+        if (!ids.has(target)) return { error: `${target} is no panel of this Sutra` };
+        if (!INTERACT_WORDS.includes(word)) return { error: `a brush does filter, highlight or none to ${target}` };
+      }
+      m.to = { ...to };
+    }
+    return finish(set(text, path, "interact", Object.keys(m).length ? m : undefined), [path]);
+  }
+
+  // ---- page settings
+  /** A page key (`title`, `layout`, `tooltip`, `drill-target`; undefined or "": the key goes). `id` is never changed here (a reference names it). */
+  function setPageKey(text, { path, key, value }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (!/^pages\[\d+\]$/.test(path || "") || !isMap(at(r.doc, path))) return { error: `there is no page ${path}` };
+    if (!["title", "layout", "tooltip", "drill-target"].includes(key)) return { error: `${key} is not a page setting of this pane` };
+    if (key === "layout" && value !== undefined && value !== "" && !(LAYOUT_WORDS.includes(value) || (isMap(value) && value.grid === "placed"))) return { error: `layout is one of ${LAYOUT_WORDS.join(", ")}` };
+    if (key === "tooltip" && value !== undefined && value !== "" && typeof value !== "boolean") return { error: "tooltip is true or false" };
+    if (key === "drill-target" && value !== undefined && !Array.isArray(value)) return { error: "drill-target is a list of fields" };
+    const gone = value === undefined || value === "" || (Array.isArray(value) && !value.length) || (key === "tooltip" && value === false);
+    return finish(set(text, path, key, gone ? undefined : value), [path]);
+  }
+
+  // ---- report-only measures
+  /** A measure the document adds to the model: `name: expression`, or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
+  function setMeasure(text, { name, expr, format, description }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (!MEASURE_NAME.test(String(name || ""))) return { error: "a measure's name is a letter, then letters, digits, spaces, _ . or -" };
+    if (!String(expr || "").trim()) return { error: "a measure needs its expression" };
+    const value = format || description ? { expr: String(expr).trim(), ...(format ? { format } : {}), ...(description ? { description } : {}) } : String(expr).trim();
+    if (!isMap(r.doc.measures)) return finish(set(text, "", "measures", { [name]: value }), []);
+    return finish(put(text, r.doc, "measures", [name], value), []);
+  }
+  /** A measure taken out (the last one takes `measures` with it). */
+  function removeMeasure(text, { name }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
+    return finish(drop(text, r.doc, "", ["measures", name]), []);
+  }
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setMeasure, removeMeasure };
+}
+
+/* ---- rachana_studio_props.js ---- */
+// Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+// Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+//
+// The Properties of the canvas (S5): what a person sets on the selected panel, the selected page and the document, drawn with Elements' widgets (Select, Form, the
+// designer's Inspector for the Format pane) and written ONLY through the property producers (rachana_studio_edits.js) on the one writer. Nothing here joins, fits
+// or computes: the host says which visuals there are and what each takes (`visuals`), what a visual's Format pane holds (`formatSchemas`) and checks a measure
+// (`check` and `preview`, the same two calls the page makes); a host without them is said in words, never a silent gap. A section is a slot that is drawn again
+// when the text changes under it, except the one a person is typing in (its form keeps its state and its focus).
+
+const asList = (v) => (v === null || v === undefined || v === "" ? [] : Array.isArray(v) ? v : [v]);
+const csv = (v) => asList(v).map(String).join(", ");
+const fromCsv = (t) => String(t || "").split(",").map((x) => x.trim()).filter(Boolean);
+const num = (x) => (/^-?\d+(\.\d+)?$/.test(String(x).trim()) ? Number(x) : String(x).trim());
+
+/**
+ * The Properties builder. `c` = {h, inputs, D, host, supports, writer, cmds, run(label, cmd, args, origin), sel(), offer(), confirm(title, text, {yes, no}), say(text)}.
+ * @returns {{el: Element, redraw: function(?string): void, load: function(): Promise}} `redraw(origin)` draws every section again except `origin`.
+ */
+function buildProperties(c) {
+  const { h, inputs, D, host } = c;
+  const el = h("div", { cls: "rs-props", data: { rs: "props" } });
+  const names = ["visual", "wells", "top", "format", "filters", "controls", "links", "page", "measures"];
+  const slot = Object.fromEntries(names.map((n) => [n, h("details", { cls: "rs-prop", attrs: { open: "" }, data: { rs: `prop-${n}` } })]));
+  el.append(...names.map((n) => slot[n]));
+  const st = { visuals: null, families: null, words: {}, live: {} };
+  const doc = () => (c.writer.lastGood ? c.writer.lastGood.doc : null);
+  const at = (path) => { let v = doc(); for (const m of String(path || "").matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { if (v === null || typeof v !== "object") return undefined; v = m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; };
+  const panelPath = () => { const p = c.sel(); return p && PANEL_PATH_RE.test(p) && isMap(at(p)) ? p : null; };
+  const pagePath = () => { const m = /^(pages\[\d+\])/.exec(c.sel() || ""); const d = doc(); return m ? m[1] : d && Array.isArray(d.pages) && d.pages.length ? "pages[0]" : null; };
+  const analytic = () => { const d = doc(); return !!(d && (d.model || Array.isArray(d.pages) || d.measures)); };
+
+  /** The visuals and the format schemas, asked once (a host without them says so in each section). */
+  async function load() {
+    if (c.supports(host, "visuals") && !st.visuals) { try { st.visuals = (await host.visuals({})).visuals || []; } catch (e) { st.words.visuals = `The host could not list the visuals: ${e.message || e}`; st.visuals = []; } }
+    if (c.supports(host, "formatSchemas") && !st.families) { try { st.families = await host.formatSchemas({}); } catch (e) { st.words.format = `The host could not give the format schemas: ${e.message || e}`; st.families = { types: {}, families: {} }; } }
+    redraw(null);
+  }
+  const heading = (s, title) => { s.textContent = ""; s.append(h("summary", { text: title })); return s; };
+  const note = (s, text) => s.append(h("p", { cls: "rs-note", text }));
+  const live = (box, schema, value, onChange) => {
+    const f = new inputs.Form(box, { schema, value, live: true, readOnly: false });
+    f.on("change", (e) => onChange(e.path, e.value, e.values));
+    return f;
+  };
+  const problemNote = (s) => { const p = h("p", { cls: "rs-note rs-bad", attrs: { role: "status" }, data: { rs: "prop-problem" } }); s.append(p); return (t) => { p.textContent = t || ""; }; };
+  /** Runs a producer from a slot: the slot is not drawn again (its form keeps the focus); the others are. A refusal is said in the slot. */
+  const go = (origin, say, label, cmd, args, mergeKey) => { const r = c.run(label, cmd, args, origin, mergeKey); say(r && r.error ? r.error : ""); return r; };
+
+  // ---- the visual (the picker; it asks before it drops wells or format settings)
+  function drawVisual() {
+    const s = heading(slot.visual, "Visual"), path = panelPath(), p = path && at(path);
+    if (!p) { note(s, "Select a panel on the page to set its visual."); return; }
+    if (!c.supports(host, "visuals")) { note(s, "This host does not list visuals: the visual is set in Advanced."); return; }
+    if (st.words.visuals) { note(s, st.words.visuals); return; }
+    if (!analytic()) { note(s, "The visual picker is for a Sutra of the analytic profile (a Sutra with a model)."); return; }
+    const cur = visualOf(p, st.visuals), say = problemNote(s), box = h("div", { data: { rs: "visual-picker" } });
+    s.append(box);
+    const sel = new inputs.Select(box, { options: st.visuals.map((v) => ({ value: v.id, label: v.label || v.id })), label: "Visual", search: "auto", value: cur ? cur.id : "", placeholder: cur ? undefined : `${p.kind} (no visual of the host)` });
+    sel.on("change", async ({ value }) => {
+      const to = st.visuals.find((v) => v.id === value);
+      if (!to || (cur && cur.id === to.id)) return;
+      const known = formatKeys(to);
+      const plan = convertVisual(p, to, known);
+      if (plan.dropped.length) {
+        const words = plan.dropped.map((d) => `${d.what}: ${d.names.join(", ")}`).join("; ");
+        const yes = await c.confirm(`Change to ${to.label || to.id}?`, `${to.label || to.id} does not take ${words}. Changing the visual drops them (Undo brings them back).`, { yes: "Change and drop", no: "Keep the visual" });
+        if (!yes) { sel.setValue(cur ? cur.id : ""); return; }
+      }
+      const r = go(null, say, `Visual ${to.label || to.id}`, "retype", { path, spec: plan.spec });
+      if (!r.error && plan.dropFormat.length) go(null, say, "Drop format settings", "dropFormat", { path, keys: plan.dropFormat });
+    });
+  }
+  /** The format keys a visual takes (its family's properties used by the visual's type); null when the host gave no schemas. */
+  function formatKeys(v) {
+    const fam = familyOf(v);
+    return fam ? D.formatSections(fam, v.id).flatMap((sec) => Object.keys(sec.schema.properties)) : null;
+  }
+  function familyOf(v) {
+    if (!v || !st.families || !st.families.types) return null;
+    const name = st.families.types[v.id];
+    return name ? st.families.families[name] : null;
+  }
+
+  // ---- the wells: chips, reorder, add
+  const fieldChoices = (well, kind) => {
+    const out = [], both = kind === "table" || kind === "grid", wantMeasure = MEASURE_WELLS.includes(well) || both, wantField = FIELD_WELLS.includes(well) || both;
+    for (const t of (c.offer().tables || [])) for (const col of t.columns || []) {
+      const m = col.role === "measure";
+      if ((m && wantMeasure) || (!m && wantField)) out.push({ value: col.name, label: m ? col.name : `${t.label || t.name} . ${col.name}`, masked: !!col.masked });
+    }
+    return out;
+  };
+  function drawWells() {
+    const s = heading(slot.wells, "Fields"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
+    if (!p) { note(s, "Select a panel on the page to set the fields it shows."); return; }
+    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); return; }
+    const say = problemNote(s), have = wellsOf(p);
+    for (const well of v.wells) {
+      const list = have[well] || [], param = isMap(p.wells && p.wells[well]);
+      const row = h("div", { cls: "rs-well", data: { rs: `well-${well}` } }, [h("span", { cls: "rs-well-name", text: well })]);
+      if (param) row.append(h("span", { cls: "rs-note", text: "set by a field parameter (Advanced)" }));
+      list.forEach((name, i) => {
+        const btn = (txt, label, fn, disabled) => h("button", { cls: "di-btn rs-chip-btn", text: txt, attrs: { type: "button", "aria-label": `${label} ${name}`, title: `${label} ${name}`, ...(disabled ? { disabled: "" } : {}) }, on: { click: fn } });
+        row.append(h("span", { cls: "rs-chip", data: { rs: "chip", well, name } }, [h("span", { text: name }),
+          btn("↑", "Move earlier", () => go(null, say, "Reorder field", "wellMove", { path, well, from: i, to: i - 1 }), i === 0), btn("↓", "Move later", () => go(null, say, "Reorder field", "wellMove", { path, well, from: i, to: i + 1 }), i === list.length - 1),
+          btn("×", "Remove", () => go(null, say, "Remove field", "wellRemove", { path, well, name }))]));
+      });
+      if (!param) {
+        const box = h("span", { cls: "rs-well-add" }), choices = fieldChoices(well, p.kind).filter((x) => !list.includes(x.value));
+        row.append(box);
+        const add = new inputs.Select(box, { options: choices.map((x) => ({ value: x.value, label: x.label })), label: `Add to ${well}`, placeholder: "Add a field...", search: "auto", value: "" });
+        add.on("change", ({ value }) => { if (value) go(null, say, `Add ${value}`, "wellAdd", { path, well, name: value }); });
+      }
+      s.append(row);
+    }
+  }
+
+  // ---- Top N and sort
+  function drawTop() {
+    const s = heading(slot.top, "Top N and sort"), path = panelPath(), p = path && at(path);
+    if (!p) { note(s, "Select a panel on the page to limit its rows."); return; }
+    if (!isMap(p.wells)) { note(s, "Sort and limit belong to a panel with fields."); return; }
+    const say = problemNote(s), box = h("div"), mine = Object.values(wellsOf(p)).flat();
+    s.append(box);
+    const sortBy = isMap(p.sort) && typeof p.sort.by === "string" ? p.sort.by : typeof p.sort === "string" ? p.sort : "";
+    if (Array.isArray(p.sort) || (isMap(p.sort) && isMap(p.sort.by))) { note(s, "The sort is written as a list or a parameter: change it in Advanced."); return; }
+    const schema = { type: "object", properties: { limit: { type: "integer", title: "Show the first rows", minimum: 1, maximum: 100000, description: "Empty: all rows." },
+      by: { type: "string", title: "Ordered by", enum: [...new Set([...mine, ...(sortBy && !mine.includes(sortBy) ? [sortBy] : [])])], widget: "select", emptyLabel: "no order written" }, desc: { type: "boolean", title: "Largest first" } } };
+    live(box, schema, { limit: p.limit === undefined ? undefined : Number(p.limit), by: sortBy, desc: isMap(p.sort) ? p.sort.desc === true : true }, (path_, value, values) => {
+      const n = values.limit === undefined || values.limit === null || values.limit === "" || Number.isNaN(values.limit) ? null : Number(values.limit);
+      go("top", say, "Top N", "setTop", { path, n, by: values.by || "", desc: values.desc !== false }, "top");
+    });
+  }
+
+  // ---- Format (the Inspector over the sections generated from the format schema)
+  function drawFormat() {
+    const s = heading(slot.format, "Format"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
+    if (!p) { note(s, "Select a panel on the page to format it."); return; }
+    if (!c.supports(host, "formatSchemas")) { note(s, "This host does not give the format schemas: formats are set in Advanced."); return; }
+    if (st.words.format) { note(s, st.words.format); return; }
+    const fam = familyOf(v);
+    if (!fam) { note(s, v ? `${v.label || v.id} has no format settings.` : "Choose a visual first: its format settings come from its type."); return; }
+    const say = problemNote(s);
+    for (const sec of D.formatSections(fam, v.id)) {
+      const d = h("details", { cls: "rs-fmt", attrs: { ...(st.live[sec.id] ? { open: "" } : {}) }, data: { rs: "format-section", section: sec.id } }, [h("summary", { text: sec.title })]);
+      d.addEventListener("toggle", () => { st.live[sec.id] = d.open; });
+      s.append(d);
+      const box = h("div");
+      d.append(box);
+      const insp = new D.Inspector(box, { schemaFor: () => sec.schema, valuesFor: () => D.formatValues(p.format, sec), empty: "", head: () => [] });
+      insp.show([path]);
+      insp.on("change", ({ path: fp, value, values }) => {
+        const ch = D.formatChange(sec, fp, value, values);
+        if (ch.problem) { say(ch.problem); return; }
+        go("format", say, `Format ${ch.key}`, "setFormat", { path, key: ch.key, value: ch.value }, `format-${ch.key}`);
+      });
+    }
+  }
+
+  // ---- filters: document, page and panel; and the controls
+  const filterSchema = (fields) => ({ type: "array", title: "Filters", items: { type: "object", properties: {
+    field: fields.length ? { type: "string", title: "Field", enum: fields, widget: "select" } : { type: "string", title: "Field" },
+    op: { type: "string", title: "Operator", enum: FILTER_OPS, widget: "select" }, values: { type: "string", title: "Values", description: "Comma separated; between takes two." },
+    n: { type: "integer", title: "Top n", minimum: 1, maximum: 1000 }, by: { type: "string", title: "Ranked by (a measure)" }, dir: { type: "string", title: "Direction", enum: ["desc", "asc"], widget: "select", emptyLabel: "desc" } } } });
+  const filterOut = (rows) => (rows || []).map((r) => { const o = { field: r.field, op: r.op }; if (r.op === "top") { o.n = r.n; o.by = r.by; if (r.dir) o.dir = r.dir; } else o.values = fromCsv(r.values).map(num); return o; });
+  const filterIn = (list) => asList(list).map((f) => ({ field: f.field, op: f.op, values: csv(f.values), n: f.n, by: f.by, dir: f.dir }));
+  const allFields = () => (c.offer().tables || []).flatMap((t) => (t.columns || []).map((col) => col.name));
+  function filterBlock(s, title, level, list, origin) {
+    const d = h("section", { cls: "rs-filters", data: { rs: `filters-${origin}` } }, [h("h4", { text: title })]), say = problemNote(d), box = h("div");
+    d.append(box); s.append(d);
+    live(box, { type: "object", properties: { filters: filterSchema(allFields()) } }, { filters: filterIn(list) }, (path, value, values) => {
+      const rows = values.filters || [];
+      const r = c.cmds.setFilters(c.writer.text, { path: level, filters: filterOut(rows) });
+      if (r.error) { say(`Not written yet: ${r.error}`); return; }
+      go(origin, say, `${title} filters`, "setFilters", { path: level, filters: filterOut(rows) }, `filters-${origin}`);
+    });
+  }
+  function drawFilters() {
+    const s = heading(slot.filters, "Filters");
+    if (!doc() || !analytic()) { note(s, "Filters belong to a Sutra of the analytic profile."); return; }
+    filterBlock(s, "Document", "", at("").filters, "filters-doc");
+    const pg = pagePath(); if (pg) filterBlock(s, `Page ${at(pg).title || at(pg).id || pg}`, pg, at(pg).filters, "filters-page");
+    const pp = panelPath(); if (pp) filterBlock(s, `Panel ${at(pp).id || pp}`, pp, at(pp).filters, "filters-panel"); else note(s, "Select a panel to filter just that panel.");
+  }
+  function drawControls() {
+    const s = heading(slot.controls, "Controls");
+    if (!doc() || !analytic()) { note(s, "Controls belong to a Sutra of the analytic profile."); return; }
+    const say = problemNote(s), box = h("div");
+    s.append(box);
+    const schema = { type: "object", properties: { controls: { type: "array", title: "Controls", maxItems: 12, items: { type: "object", properties: {
+      id: { type: "string", title: "Id", pattern: "^[A-Za-z][A-Za-z0-9_]{0,31}$" }, kind: { type: "string", title: "Kind", enum: CONTROL_KINDS, widget: "select" }, label: { type: "string", title: "Label" },
+      field: { type: "string", title: "Field it filters", ...(allFields().length ? { enum: allFields(), widget: "select", emptyLabel: "none" } : {}) },
+      scope: { type: "string", title: "Reaches", enum: ["page", "report"], widget: "select", emptyLabel: "page" }, default: { type: "string", title: "Starts as" } } } } } };
+    live(box, schema, { controls: asList(at("").controls).map((x) => ({ ...x, default: x.default === undefined ? "" : String(x.default) })) }, (path, value, values) => {
+      const r = c.cmds.setControls(c.writer.text, { controls: values.controls || [] });
+      if (r.error) { say(`Not written yet: ${r.error}`); return; }
+      go("controls", say, "Controls", "setControls", { controls: values.controls || [] }, "controls");
+    });
+  }
+
+  // ---- interactions and page settings
+  function drawLinks() {
+    const s = heading(slot.links, "Interactions");
+    if (!doc() || !analytic()) { note(s, "Interactions belong to a Sutra of the analytic profile."); return; }
+    const say = problemNote(s), d = at(""), pg = pagePath(), page = pg ? at(pg) : null, box = h("div");
+    s.append(box);
+    const word = (title) => ({ type: "string", title, enum: INTERACT_WORDS, widget: "select", emptyLabel: "not written (none)" });
+    const props = { doc: word("Linked brushing of the document"), selection: { type: "string", title: "A second brush", enum: SELECTION_WORDS, widget: "select", emptyLabel: "not written (crossfilter)" } };
+    const value = { doc: d.interact === undefined ? "" : String(d.interact), selection: d.selection || "" };
+    if (pg) { props.page = word(`Linked brushing of the page ${page.title || page.id || pg}`); value.page = page.interact || ""; }
+    live(box, { type: "object", properties: props }, value, (path, v) => {
+      if (path === "doc") go("links", say, "Interact", "setPageLink", { path: "", word: v || "" });
+      else if (path === "page") go("links", say, "Interact on the page", "setPageLink", { path: pg, word: v || "" });
+      else if (path === "selection") go("links", say, "Selection", "setSelectionMode", { word: v || "" });
+    });
+    const pp = panelPath(), p = pp && at(pp);
+    if (!p) { note(s, "Select a panel to say how it joins the linking."); return; }
+    const ids = []; (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isMap(v)) { if (v.id !== undefined && v !== p) ids.push(String(v.id)); Object.values(v).forEach(walk); } })(doc());
+    const cur = p.interact, mapping = isMap(cur) ? cur : {}, box2 = h("div", { data: { rs: "panel-links" } }), say2 = problemNote(s);
+    s.append(h("h4", { text: `Panel ${p.id || pp}` }), box2);
+    const schema = { type: "object", properties: { mode: { type: "string", title: "Joins the linking", enum: ["default", "no", "set"], enumLabels: ["as the page says", "no (interact: none)", "as set below"], widget: "select" },
+      brush: { type: "string", title: "Publishes", enum: ["pick", "x"], enumLabels: ["a mark or a row", "a range along x"], widget: "select", emptyLabel: "the painter's default" }, by: { type: "string", title: "By fields (comma separated)" },
+      group: { type: "string", title: "Link group", pattern: "^[a-z][a-z0-9-]*$" }, as: { type: "string", title: "The others", enum: AS_WORDS_UI, widget: "select", emptyLabel: "as the page says" },
+      to: { type: "array", title: "What a brush does to a panel", items: { type: "object", properties: { panel: { type: "string", title: "Panel", enum: ids, widget: "select" }, word: { type: "string", title: "Does", enum: INTERACT_WORDS, widget: "select" } } } } } };
+    live(box2, schema, { mode: cur === "none" ? "no" : isMap(cur) ? "set" : "default", brush: mapping.brush || "", by: csv(mapping.by), group: mapping.group || "", as: mapping.as || "",
+      to: Object.entries(mapping.to || {}).map(([panel, w]) => ({ panel, word: w })) }, (path, v, values) => {
+      const to = Object.fromEntries((values.to || []).filter((r) => r.panel && r.word).map((r) => [r.panel, r.word]));
+      go("links", say2, "Panel interact", "setPanelLink", values.mode === "no" ? { path: pp, none: true } : values.mode === "set" ? { path: pp, brush: values.brush || undefined, by: fromCsv(values.by), group: values.group || undefined, as: values.as || undefined, to } : { path: pp }, "links-panel");
+    });
+  }
+  const AS_WORDS_UI = ["filter", "highlight"];
+  function drawPage() {
+    const s = heading(slot.page, "Page"), pg = pagePath();
+    if (!doc() || !Array.isArray(doc().pages) || !pg) { note(s, "Page settings belong to a Sutra with pages."); return; }
+    const say = problemNote(s), page = at(pg), box = h("div");
+    s.append(h("p", { cls: "rs-note", text: `${pg} (id ${page.id})` }), box);
+    const layout = typeof page.layout === "string" ? page.layout : isMap(page.layout) ? "grid-placed" : "";
+    const schema = { type: "object", properties: { title: { type: "string", title: "Title" }, layout: { type: "string", title: "Layout", enum: ["grid", "board", "statement"], widget: "select", emptyLabel: "grid" },
+      tooltip: { type: "boolean", title: "A tooltip page (shown over a panel's marks)" }, target: { type: "string", title: "Drill-through carries (fields, comma separated)" } } };
+    live(box, schema, { title: page.title || "", layout: layout === "grid-placed" ? "" : layout, tooltip: page.tooltip === true, target: csv(page["drill-target"]) }, (path, v) => {
+      const key = path === "target" ? "drill-target" : path;
+      go("page", say, `Page ${key}`, "setPageKey", { path: pg, key, value: path === "target" ? fromCsv(v) : v }, `page-${key}`);
+    });
+  }
+
+  // ---- report-only measures, with Try it (the server's own check and its answer)
+  function drawMeasures() {
+    const s = heading(slot.measures, "Measures of this report");
+    if (!doc() || !analytic()) { note(s, "Measures belong to a Sutra of the analytic profile."); return; }
+    const say = problemNote(s), list = at("").measures, have = isMap(list) ? Object.entries(list) : [];
+    for (const [name, def] of have) {
+      s.append(h("div", { cls: "rs-measure", data: { rs: "measure", name } }, [h("strong", { text: name }), h("code", { text: isMap(def) ? def.expr : String(def) }),
+        h("button", { cls: "di-btn", text: "Remove", attrs: { type: "button", "aria-label": `Remove the measure ${name}` }, on: { click: () => go(null, say, `Remove measure ${name}`, "removeMeasure", { name }) } })]));
+    }
+    if (!have.length) note(s, "No measure of its own: this report uses the model's.");
+    const box = h("div", { data: { rs: "measure-form" } }), out = h("p", { cls: "rs-note", attrs: { role: "status" }, data: { rs: "try-result" } });
+    s.append(box, out);
+    const draft = { name: "", expr: "", format: "", description: "" };
+    live(box, { type: "object", properties: { name: { type: "string", title: "Name" }, expr: { type: "string", title: "Expression", description: "For example: Revenue - Cost" }, format: { type: "string", title: "Format" }, description: { type: "string", title: "Description" } } },
+      draft, (path, v, values) => Object.assign(draft, values));
+    const btn = (text, fn, rs) => h("button", { cls: "di-btn", text, attrs: { type: "button" }, data: { rs }, on: { click: fn } });
+    s.append(h("div", { cls: "rs-actions" }, [
+      btn("Try it", () => tryIt(draft, out).catch((e) => { out.textContent = String(e.message || e); }), "try-measure"),
+      btn("Add the measure", () => { const r = go(null, say, `Add measure ${draft.name}`, "setMeasure", { name: draft.name, expr: draft.expr, format: draft.format || undefined, description: draft.description || undefined }); if (!r.error) out.textContent = ""; }, "add-measure")]));
+  }
+  /** Try it: the measure is put on a COPY of the text with a probe panel that shows it, and the host's own `check` (the compiler) and `preview` (the answer as the person) say what happens. Nothing is written. */
+  async function tryIt(m, out) {
+    out.textContent = "";
+    const probe = probeText(m);
+    if (probe.error) { out.textContent = probe.error; return; }
+    const checked = await host.check(probe.text, "try-it.sutra.yaml"), bad = (checked.problems || []).filter((p) => p.severity === "error");
+    if (bad.length) { out.textContent = `The compiler says: ${bad[0].message}`; return; }
+    const shown = await host.preview(probe.text, {});
+    const panels = shown && shown.viewModel ? shown.viewModel.panels || [] : [];
+    const mine = panels.find((p) => p.id === "try-it");
+    if (!mine) { out.textContent = "This host does not show a figure for a probe; the compiler accepts the measure."; return; }
+    if (mine.error) { out.textContent = `It does not compute: ${mine.error}`; return; }
+    const figure = mine.value !== undefined ? mine.value : mine.text !== undefined ? mine.text : null;
+    out.textContent = figure === null ? "It computes." : `It computes: ${typeof figure === "object" ? JSON.stringify(figure) : figure}`;
+  }
+  /** The text with the measure and a probe panel `try-it` (a metric of it) added, through the same producers as every edit. */
+  function probeText(m) {
+    let r = c.cmds.setMeasure(c.writer.text, { name: m.name, expr: m.expr, format: m.format || undefined, description: m.description || undefined });
+    if (r.error) return r;
+    const d = (() => { try { return c.yaml.load(r.text.replace(/^﻿/, "")); } catch (e) { return null; } })();
+    const page = d && Array.isArray(d.pages) && d.pages.length ? "pages[0]" : "";
+    const added = c.structural.addPanel(r.text, { page, spec: { id: "try-it", kind: "metric", wells: { values: [m.name] } } });
+    return added.error ? added : { text: added.text };
+  }
+
+  const draws = { visual: drawVisual, wells: drawWells, top: drawTop, format: drawFormat, filters: drawFilters, controls: drawControls, links: drawLinks, page: drawPage, measures: drawMeasures };
+  /** Draws every section again, except the one named (the form a person is typing in). */
+  function redraw(except) {
+    for (const n of names) { if (n === except || (except && /^(filters|links)/.test(except) && n === except.split("-")[0])) continue; try { draws[n](); } catch (e) { slot[n].textContent = ""; slot[n].append(h("p", { cls: "rs-note rs-bad", text: `This section could not be drawn: ${e.message || e}` })); } }
+  }
+  redraw(null);
+  return { el, redraw, load };
 }
 
 /* ---- studio_host.js ---- */
@@ -576,6 +1206,8 @@ function structuralCommands(deps) {
 //                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
 //                                   the signal aborts a superseded request; a host that paints real data says `previewDelay` (ms of quiet before the draft is asked; default 300)
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
+//   visuals(ctx)                 -> {visuals: [{id, label, panel: {kind, type?, horizontal?, mode?}, wells: [well names]}]}   the visuals of the host (the picker, and the wells each takes)
+//   formatSchemas(ctx)           -> {types: {visual id: family}, families: {family: {types, order, properties}}}   the format schemas resolved (every $ref followed): the Format pane is generated from them
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
 //   passage(op, args)            -> {state, words?, plan?, questions?}   op: read | compose | answer | describe
@@ -595,6 +1227,8 @@ const STUDIO_HOST_METHODS = Object.freeze({
   check: { required: true, words: "check a Sutra" },
   preview: { required: true, words: "what the Page paints" },
   suggest: { required: false, words: "a visual for dropped fields" },
+  visuals: { required: false, words: "the visuals and their wells" },
+  formatSchemas: { required: false, words: "the format schemas" },
   propose: { required: false, words: "propose for review" },
   addData: { required: false, words: "add data" },
   passage: { required: false, words: "the passage (words to plan)" }
@@ -658,6 +1292,8 @@ function fakeHost(seed = {}) {
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
     async preview(text, ctx, o) { this.previewCtx = ctx; this.previewSignal = o && o.signal; return rec("preview", seed.painting ? { viewModel: { panels: seed.panels || [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
     async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
+    ...(seed.visuals ? { async visuals() { return rec("visuals", { visuals: seed.visuals }); } } : {}),
+    ...(seed.formatSchemas ? { async formatSchemas() { return rec("formatSchemas", seed.formatSchemas); } } : {}),
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
   };
@@ -759,9 +1395,10 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 
   const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack, setKey: D.setKey, setKeyText: D.setKeyText, removeKey: D.removeKey, insertItem: D.insertItem,
     insertItemText: D.insertItemText, removeItem: D.removeItem, moveItem: D.moveItem, clampSpan: D.clampSpan, clampHeight: D.clampHeight, settle: D.settle, clampRect: D.clampRect }, "");
-  const cmds = structuralCommands(writer.deps);
+  const cmds = { ...structuralCommands(writer.deps), ...propertyCommands(writer.deps) };            // the producers of the canvas and of the Properties: every one runs through writer.change
+  let props = null;                                              // the Properties sections (built after the canvas commands exist)
   let canvasReady = false;                                       // the canvas bar exists (select() runs once before it is built)
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -806,6 +1443,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const canvasBar = h("div", { cls: "rs-canvasbar", attrs: { role: "toolbar", "aria-label": "Canvas" }, data: { rs: "canvasbar" } });
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
+  const frame = h("div", { cls: "rs-frame", attrs: { hidden: "", "aria-hidden": "true" }, data: { rs: "frame" } }, ["e", "s", "se"].map((edge) => h("span", { cls: `rs-handle rs-handle-${edge}`, attrs: { title: edge === "e" ? "Drag to change the width" : edge === "s" ? "Drag to change the height" : "Drag to change the width and the height" }, data: { handle: edge } })));
+  const stage = h("div", { cls: "rs-stage", data: { rs: "stage" } }, [view, vmView, frame]);       // the page and, over the selected panel, its three edges to drag
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
   // select only: a click on a panel selects it; Properties shows its facts. A painting host's panels carry the line of the item that made them
@@ -850,7 +1489,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [canvasBar, previewNote, view, vmView, marksNote] },
+    page: { title: "Page", body: [canvasBar, previewNote, stage, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -875,6 +1514,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     tools.passage.setAttribute("aria-pressed", String(st.passage));
     board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
     root.dataset.arrangement = a; root.dataset.size = size;
+    placeFrame();
     if (st.advanced) setTimeout(() => pane.refresh(), 0);
   }
   function toolClick(id) {
@@ -942,6 +1582,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
     drawBar();
+    if (props) props.redraw(st.origin);
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
       h("p", { cls: "rs-note", text: `${path}${f.line ? `, line ${f.line}` : ""}` }),
@@ -950,9 +1591,48 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
     const painter = vmView.hidden ? view.querySelector("elements-view") : vmView;
-    if (!painter) return;
+    if (!painter) { placeFrame(); return; }
     if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
+    placeFrame();
+    requestAnimationFrame(placeFrame);                                      // the painter lays the panels out after it is told
   }
+  const painterOf = () => (vmView.hidden ? view.querySelector("elements-view") : vmView);
+  /** The painted element of a panel (the painter's shadow root holds it; the id is the one the page paints). */
+  const panelEl = (dom) => { const p = painterOf(), r = p && (p.shadowRoot || p); return r && dom ? r.querySelector(`[data-panel="${CSS.escape(dom)}"]`) : null; };
+  /** The three edges over the selected panel: a frame the size of the painted panel, in Studio's own layer (nothing is written into the painter). */
+  function placeFrame() {
+    const el = st.selected && st.selectedDom ? panelEl(st.selectedDom) : null;
+    if (!el || !listOf(st.selected || "")) { frame.hidden = true; return; }
+    const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+    frame.hidden = false;
+    Object.assign(frame.style, { left: `${a.left - b.left}px`, top: `${a.top - b.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+  }
+  /** The measure of the grid the selected panel sits in: one step is a column with its gap, a row. */
+  function gridGeometry(el, path) {
+    const grid = el.parentElement, cs = getComputedStyle(grid), gap = parseFloat(cs.columnGap) || 0, row = parseFloat(cs.getPropertyValue("--dv-row")) || 32;
+    const p = writer.parse.doc ? (({ span, height }) => ({ span: Number(span) || 12, height: Number(height) || 0 }))(valueAtPath(path) || {}) : { span: 12, height: 0 };
+    return { ...p, rows: D.rowsFromPixels(el.getBoundingClientRect().height, row, 24) || 1, colStep: (grid.clientWidth + gap) / 12, rowStep: row };
+  }
+  const valueAtPath = (path) => { let v = writer.parse.doc; for (const m of String(path || "").matchAll(/([^.[\]]+)|\[(\d+)\]/g)) { v = v == null ? v : m[2] !== undefined ? v[Number(m[2])] : v[m[1]]; } return v; };
+  frame.addEventListener("pointerdown", (e) => {
+    const edge = e.target.closest && e.target.closest("[data-handle]") && e.target.closest("[data-handle]").dataset.handle, path = sel(), el = path && st.selectedDom ? panelEl(st.selectedDom) : null;
+    if (!edge || !el || e.button !== 0) return;
+    e.preventDefault();
+    const g = gridGeometry(el, path), w0 = el.getBoundingClientRect().width, h0 = el.getBoundingClientRect().height;
+    let last = null;
+    core.trackPointer(e, {
+      start: () => { frame.dataset.resizing = edge; },
+      move: (ev) => {
+        last = dragResize(edge, ev.clientX - e.clientX, ev.clientY - e.clientY, g, D);
+        frame.style.width = `${w0 + (last.span - g.span) * g.colStep}px`; frame.style.height = `${h0 + (last.height || g.rows) * g.rowStep - (g.height || g.rows) * g.rowStep}px`;
+      },
+      end: (ev, committed) => {
+        delete frame.dataset.resizing;
+        if (committed && last && !last.same) run("Resize", "resize", { path, ...(last.span !== g.span ? { span: last.span } : {}), ...(last.height !== g.height ? { height: last.height } : {}) });
+        else placeFrame();
+      }
+    }, { capture: e.target });
+  });
 
   // ---- the editor (Advanced): Elements' YamlPane over the writer's text. An edit of it is read after a pause and becomes a command.
   const commitTyped = () => { writer.commitTyped(pane.getText()); };
@@ -1092,6 +1772,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
+    if (props) props.redraw(null);
     return o;
   }
 
@@ -1127,17 +1808,27 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     root.dataset.form = `${frag.library}/${frag.name}`;
   }
   function insert(frag, values) {
-    const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml));
+    const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml), insertPlace());
     if (r.error) { fail(new Error(r.error)); return; }
-    if (editor.cm) editor.cm.setCursor({ line: editor.cm.lineCount() - 1, ch: 0 });
+    if (r.select) select(r.select[0] || null, "command");
     core.toast({ text: `Inserted ${frag.name}` });
   }
 
   // ---- the canvas: structural commands by button and by key. Each is a producer run through writer.change (one command, the selection after it, undo puts the selection back).
   const sel = () => writer.selection[0] || null;
-  function run(label, cmd, args) {
-    const r = writer.change(label, cmds[cmd], args);
-    if (r.error) { core.toast({ text: r.error }); return r; }
+  /** Where a fragment goes: right after the selected panel, else the end of the page being edited (the end of `panels:` when the Sutra has no pages). */
+  function insertPlace() {
+    const l = sel() ? listOf(sel()) : null;
+    if (l) return { list: l[0], index: l[1] + 1 };
+    const pg = pageOf();
+    return pg ? { list: `${pg}.panels` } : {};
+  }
+  /** Runs a producer as one command. `origin` names the Properties section the change came from (it is not drawn again: its form keeps the focus); `mergeKey` merges the strokes of one field. */
+  function run(label, cmd, args, origin, mergeKey) {
+    st.origin = origin || null;
+    let r;
+    try { r = writer.change(label, cmds[cmd], args, mergeKey ? { mergeKey } : {}); } finally { st.origin = null; }
+    if (r.error) { if (!origin) core.toast({ text: r.error }); return r; }
     if (r.select !== undefined) select(Array.isArray(r.select) ? r.select[0] || null : r.select, "command");
     return r;
   }
@@ -1164,6 +1855,10 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   }
   canvasReady = true;
   drawBar();
+  // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  factsHost.after(props.el);
+  props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */
   function neighbour(by) {
     const all = panelItems(writer.parse.doc).map(([, p]) => p), at = all.indexOf(sel());
@@ -1204,6 +1899,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (pane.getText() !== writer.paneText) pane.setText(writer.paneText);
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
+    if (props && e.type !== "load") props.redraw(st.origin);
     refreshState();
     schedule(e.type === "load");
   });
@@ -1220,10 +1916,10 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, cmds, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, props, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

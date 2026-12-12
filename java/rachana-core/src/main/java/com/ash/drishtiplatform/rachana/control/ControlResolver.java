@@ -167,6 +167,7 @@ public final class ControlResolver {
             try {
                 label = el.template(label).render(screen);
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 label = c.label();
             }
         }
@@ -205,6 +206,7 @@ public final class ControlResolver {
             String t = Values.text(s);
             return t.isEmpty() || Node.MASK.equals(t) ? null : t;
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }
@@ -221,6 +223,7 @@ public final class ControlResolver {
             try {
                 v = el.compile(c.from()).eval(at);
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 return List.of();                                    // options that cannot be read leave the control empty, never fail the view
             }
             collect(v, seen);
@@ -401,6 +404,7 @@ public final class ControlResolver {
             double d = Values.number(v);
             return Double.isNaN(d) || Values.masked(v) ? null : Values.text(Values.normalise(d));
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }

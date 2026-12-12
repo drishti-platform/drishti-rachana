@@ -53,6 +53,7 @@ final class ColumnLooks {
                     String name = Values.text(Values.simplify(binder.eval(col.icon(), ctx)));
                     names[k] = Icons.NAMES.contains(name) ? name : null;
                 } catch (RuntimeException e) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                     names[k] = null;           // a row the expression cannot read shows no icon
                 }
             }

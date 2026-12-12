@@ -815,6 +815,7 @@ public final class ScreenWire {
         try {
             return f.get();
         } catch (RuntimeException | StackOverflowError e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }

@@ -140,6 +140,7 @@ final class DatasetBinder {
                     try {
                         v = binder.eval(binds.get(k), rc);
                     } catch (RuntimeException e) {
+                        com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never an empty cell: it fails the panel (SPEC 4.12 B5)
                         v = null;                                   // one cell that cannot be read is empty, never the panel
                     }
                 }

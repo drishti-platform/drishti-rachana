@@ -332,6 +332,25 @@
         "expr": { "$ref": "#/$defs/expressionText" },
         "template": { "$ref": "#/$defs/expressionText" },
         "functions": { "$ref": "#/$defs/measureFunctions" },
+        "declared": {
+          "description": "FORMAT 5.2: the functions a Sutra declares (functions:, level 1.2), name to { params: { name: type }, is: expression }; called by name.",
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "additionalProperties": {
+            "type": "object", "required": ["params", "is"], "additionalProperties": false,
+            "properties": { "params": { "type": "object", "additionalProperties": { "type": "string" } }, "is": { "type": "string" } }
+          }
+        },
+        "budget": {
+          "description": "FORMAT 5.2 (SPEC 4.12 Budgets): lowers the bounds of this evaluation; a bound left out is the default (1,000,000 steps, cells and text, 64 levels of calls). An empty mapping asks for the counts with the defaults.",
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "steps": { "type": "integer", "minimum": 1 },
+            "cells": { "type": "integer", "minimum": 1 },
+            "text": { "type": "integer", "minimum": 1 },
+            "depth": { "type": "integer", "minimum": 1 }
+          }
+        },
         "given": { "$ref": "#/$defs/given" },
         "expect": {
           "type": "object", "additionalProperties": false, "minProperties": 1,
@@ -340,6 +359,14 @@
             "type": { "$ref": "#/$defs/valueType" },
             "text": { "type": "string" },
             "reads": { "type": "array", "items": { "type": "string" } },
+            "used": {
+              "description": "FORMAT 5.2: what the evaluation counted (SPEC 4.12), whole: { steps, cells, text, depth }. Only a case with a budget (even an empty one) is answered with it.",
+              "type": "object", "additionalProperties": false, "required": ["steps", "cells", "text", "depth"],
+              "properties": {
+                "steps": { "type": "integer", "minimum": 0 }, "cells": { "type": "integer", "minimum": 0 },
+                "text": { "type": "integer", "minimum": 0 }, "depth": { "type": "integer", "minimum": 0 }
+              }
+            },
             "error": { "$ref": "#/$defs/evalError" },
             "tolerance": {
               "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,

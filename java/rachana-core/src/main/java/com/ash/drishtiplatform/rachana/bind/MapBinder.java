@@ -38,6 +38,7 @@ final class MapBinder {
                 Object v = el.compile(expr).eval(c.eval());
                 return Values.isNull(v) || Values.masked(v) ? null : Values.text(v);
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 return null;
             }
         }).filter(s -> !s.isBlank()).orElse(null);

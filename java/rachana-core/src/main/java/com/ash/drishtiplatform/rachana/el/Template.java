@@ -59,6 +59,7 @@ public final class Template {
         if (parts.size() == 1 && parts.get(0) instanceof String s) {
             return s;
         }
+        c = ElBudget.open(c);                                       // one budget for the whole template (SPEC 4.12)
         StringBuilder sb = new StringBuilder();
         for (Object p : parts) {
             sb.append(p instanceof Expr e ? Values.text(e.eval(c)) : p);
@@ -74,6 +75,7 @@ public final class Template {
      * throwing, so one bad part never costs the rest of the text.
      */
     public Lenient renderLenient(EvalContext c, String placeholder) {
+        c = ElBudget.open(c);
         StringBuilder sb = new StringBuilder();
         int errors = 0;
         for (Object p : parts) {
@@ -81,6 +83,9 @@ public final class Template {
                 try {
                     sb.append(Values.text(e.eval(c)));
                 } catch (RuntimeException ex) {
+                    if (ElBudget.is(ex)) {
+                        throw ex;                                   // the budget is never a placeholder (SPEC 4.12 B5)
+                    }
                     sb.append(placeholder);
                     errors++;
                 }

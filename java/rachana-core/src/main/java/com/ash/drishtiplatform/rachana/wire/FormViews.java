@@ -186,6 +186,7 @@ public final class FormViews {
             Object v = el.compile(s).eval(eval);
             return v instanceof Node n ? n : null;
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }

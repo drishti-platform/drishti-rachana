@@ -156,6 +156,7 @@ final class Level14Kinds {
                         args.put(String.valueOf(k), x == null || Values.isNull(x) ? "" : Values.text(x));
                     }
                 } catch (RuntimeException e) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                     // an argument that cannot be read here is not sent: the host builds the address without it
                 }
             });
@@ -166,6 +167,7 @@ final class Level14Kinds {
                 String at = Values.text(binder.el().template(a).render(ctx));
                 anchor = at.startsWith("#") ? at.substring(1) : at;
             } catch (RuntimeException e) {
+                com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                 // an anchor that cannot be read here is left out, as an argument is
             }
             anchor = anchor == null || anchor.isEmpty() ? null : anchor;
@@ -195,6 +197,7 @@ final class Level14Kinds {
                 try {
                     ok = Values.truthy(binder.eval(w, rc));
                 } catch (RuntimeException e) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                     ok = false;
                 }
                 if (!ok) {
@@ -241,6 +244,7 @@ final class Level14Kinds {
                     try {
                         x = Values.simplify(binder.eval(String.valueOf(v), c.eval()));
                     } catch (RuntimeException e) {
+                        com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                         x = null;
                     }
                     out = x == null || Values.isNull(x) || Values.masked(x) ? null : x instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : x;
@@ -278,6 +282,7 @@ final class Level14Kinds {
             String r = Values.text(binder.el().template(s).render(rc));
             return com.ash.drishtiplatform.rachana.model.Icons.known(r) ? r : null;
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return null;
         }
     }
@@ -291,6 +296,7 @@ final class Level14Kinds {
         try {
             return Values.text(binder.el().template(template).render(rc));
         } catch (RuntimeException ex) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
             return template;
         }
     }
