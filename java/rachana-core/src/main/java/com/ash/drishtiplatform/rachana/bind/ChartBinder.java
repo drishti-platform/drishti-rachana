@@ -691,7 +691,7 @@ final class ChartBinder {
         Figures figs;
         if (none) {
             Node trows = p.option("totalsFrom").isPresent() && totals ? binder.eval(p.option("totalsFrom").get(), c.eval()) instanceof Node t ? t : Node.missing() : Node.missing();
-            java.util.Set<String> totalPlaces = new java.util.HashSet<>();
+            java.util.Set<String> totalPlaces = new java.util.LinkedHashSet<>();
             for (int i = 0; i < trows.size(); i++) {
                 Node row = trows.get(i);
                 List<String> path = new ArrayList<>();
