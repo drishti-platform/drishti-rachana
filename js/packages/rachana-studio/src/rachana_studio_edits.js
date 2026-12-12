@@ -300,12 +300,13 @@ export function propertyCommands(deps) {
   }
 
   // ---- report-only measures
-  /** A measure the document adds to the model: `name: expression`, or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
-  function setMeasure(text, { name, expr, format, description }) {
+  /** A measure the document adds to the model: `name: expression` (`modelMeasures`: the names the model has; the same name is refused, DRS-9154), or `{ expr, format, description }` when it has more than the expression. Same name: replaced. */
+  function setMeasure(text, { name, expr, format, description, modelMeasures }) {
     const r = needDoc(text);
     if (r.error) return r;
     if (!MEASURE_NAME.test(String(name || ""))) return { error: "a measure's name is a letter, then letters, digits, spaces, _ . or -" };
     if (!String(expr || "").trim()) return { error: "a measure needs its expression" };
+    if ((modelMeasures || []).some((m) => String(m) === String(name))) return { error: `DRS-9154: '${name}' is a measure of the model: a report's own measure takes another name` };
     const value = format || description ? { expr: String(expr).trim(), ...(format ? { format } : {}), ...(description ? { description } : {}) } : String(expr).trim();
     if (!isMap(r.doc.measures)) return finish(set(text, "", "measures", { [name]: value }), []);
     return finish(put(text, r.doc, "measures", [name], value), []);

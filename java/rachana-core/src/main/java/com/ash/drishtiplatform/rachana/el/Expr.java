@@ -103,7 +103,9 @@ public interface Expr {
             for (int i = 0; i < a.size(); i++) {
                 out.add(a.get(i).get(name));
             }
-            return Values.adopt(Node.list(out), c);
+            Object made = Values.adopt(Node.list(out), c);
+            Charged.made(c, made);                                    // only a projection makes cells; reading a field of a record does not (B2)
+            return made;
         }
 
         public void paths(Consumer<String> sink) {
@@ -1027,7 +1029,16 @@ public interface Expr {
             for (int i = 0; i < params.size(); i++) {
                 inner = inner.withLocal(params.get(i), values.get(i));
             }
-            return body.eval(inner);
+            ElBudget b = inner.budget();
+            if (b == null) {
+                return body.eval(inner);
+            }
+            b.enter();                                     // a declared function's body is one level of calls (SPEC 4.12 B4)
+            try {
+                return body.eval(inner);
+            } finally {
+                b.leave();
+            }
         }
 
         public void paths(Consumer<String> sink) {

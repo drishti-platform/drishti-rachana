@@ -265,6 +265,15 @@ try:
         step("a panel filter is written", err == "" and pg.evaluate(f"{W}.parse.doc.{P0}.filters.length") == 1, err)
         err = run("Measure", "setMeasure", {"name": "Net", "expr": "sum(Revenue)"})
         step("a report-only measure is written under measures", err == "" and pg.evaluate(f"{W}.parse.doc.measures.Net") is not None, err)
+        # Move to the model and DRS-9154 (C3 row 18): the offer's modelHref gives each report measure a link to the model; a name the model has is refused before it is written
+        pg.evaluate("(() => { const h = window.__studio.host, o = h.offer.bind(h); h.offer = async (c) => ({ ...(await o(c)), modelHref: '/build/tables?kind=model&item=trades', tables: [{ name: 'Measures', columns: [{ name: 'Total revenue', type: 'number', role: 'measure' }] }] }); })(); 0")
+        pg.evaluate("window.__studio.handle.refreshOffer().then(() => 0)")
+        pg.wait_for_selector("[data-rs=move-measure]", timeout=5000)
+        step("a report measure has a Move to the model link to the model's page", pg.locator("[data-rs=move-measure][data-name=Net]").get_attribute("href") == "/build/tables?kind=model&item=trades" and "Move to the model" in pg.locator("[data-rs=move-measure]").first.inner_text())
+        t_dup = pg.evaluate(f"{W}.text")
+        pg.locator("[data-rs=measure-form] input").nth(0).fill("Total revenue"); pg.locator("[data-rs=measure-form] input").nth(1).fill("sum(Revenue)")
+        pg.locator("[data-rs=add-measure]").click()
+        step("a measure named like one of the model's is refused with DRS-9154 and nothing is written", "DRS-9154" in pg.locator("[data-rs=props]").inner_text() and pg.evaluate(f"{W}.text") == t_dup)
         step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
         for _ in range(8):
             if pg.evaluate(f"{W}.text") == base: break

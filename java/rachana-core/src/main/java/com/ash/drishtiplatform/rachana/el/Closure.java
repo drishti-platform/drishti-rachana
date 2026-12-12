@@ -18,7 +18,16 @@ record Closure(Expr.Lambda fn, EvalContext at) {
         for (int i = 0; i < fn.params().size(); i++) {
             c = c.withLocal(fn.params().get(i), i < args.size() ? args.get(i) : null);
         }
-        return fn.body().eval(c);
+        ElBudget b = c.budget();
+        if (b == null) {
+            return fn.body().eval(c);
+        }
+        b.enter();                                          // a lambda's body is one level of calls (SPEC 4.12 B4)
+        try {
+            return fn.body().eval(c);
+        } finally {
+            b.leave();
+        }
     }
 
     /** The function {@code e} stands for in a form's argument (a lambda, or a {@code let} name bound to one), else null. */

@@ -112,4 +112,42 @@ class ElBudgetTest {
         assertThatThrownBy(() -> EL.compile("sum(map(range(10000), sum(map(range(10000), @))))").eval(EvalContext.of(DOC, Fx.F)))
                 .hasMessageContaining("RCH-2103").hasMessageContaining("more than 1000000 steps");
     }
+
+    @Test
+    void aClosureThatLeavesItsEvaluationCountsIntoTheBudgetOfTheEvaluationThatMadeIt() {
+        ElBudget made = new ElBudget();
+        // the language never returns a lambda (it is second class), but the host-facing core may hold one: built by hand over the evaluation's context
+        Expr.Lambda fn = new Expr.Lambda(List.of("x"), new Expr.Binary("+", new Expr.Local("x"), new Expr.Lit(1)));
+        Object f = fn.eval(EvalContext.of(DOC, Fx.F).withBudget(made));
+        assertThat(f).isInstanceOf(Closure.class);
+        long before = made.used().steps();                                        // the lambda written: 1
+        ElBudget other = new ElBudget();
+        EvalContext.of(DOC, Fx.F).withBudget(other);                              // another evaluation, which the closure never sees
+        assertThat(Values.text(((Closure) f).call(List.of(2)))).isEqualTo("3");
+        assertThat(made.used().steps() - before).isEqualTo(3);                    // +, x, 1: into the budget it was made in
+        assertThat(made.used().depth()).isEqualTo(1);
+        assertThat(other.used().steps()).isZero();
+    }
+
+    @Test
+    void theCountsOfCellsTextAndDepthAreHighWaterAndCharged() {
+        ElBudget b = new ElBudget();
+        EL.compile("map($.xs, lambda x: upper($.name))").eval(EvalContext.of(DOC, Fx.F).withBudget(b));
+        assertThat(b.used().cells()).isEqualTo(3);                                // the map's list
+        assertThat(b.used().text()).isEqualTo(9);                                 // three uppercase copies of 'abc'
+        assertThat(b.used().depth()).isEqualTo(1);
+    }
+
+    @Test
+    void aLambdaPassedToItselfIsStoppedByDepthAt64() {
+        // the language cannot name a parameter as a function, so the lambda is built by hand: lambda g, n: n > 0 ? g(g, n - 1) : 0
+        Expr body = new Expr.Ternary(new Expr.Binary(">", new Expr.Local("n"), new Expr.Lit(0)),
+                new Expr.LocalCall("g", List.of(new Expr.Local("g"), new Expr.Binary("-", new Expr.Local("n"), new Expr.Lit(1)))), new Expr.Lit(0));
+        ElBudget b = new ElBudget();
+        Closure f = (Closure) new Expr.Lambda(List.of("g", "n"), body).eval(EvalContext.of(DOC, Fx.F).withBudget(b));
+        assertThatThrownBy(() -> f.call(List.of(f, 100))).hasMessageContaining("RCH-2103")
+                .hasMessageContaining("went more than 64 levels of calls deep");
+        assertThat(b.used().depth()).isEqualTo(64);
+        assertThat(Values.text(f.call(List.of(f, 10)))).isEqualTo("0");                // 11 levels: well inside the bound
+    }
 }

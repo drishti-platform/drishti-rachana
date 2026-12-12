@@ -129,3 +129,199 @@ cases:
     budget: {"steps": 8}
     expr: "group($.rows, 'x')"
     expect: {"error": {"code": "RCH-2103", "message": "expression used more than 8 steps"}}
+
+  # ---- the cases that need cells, text or depth (RCH-011 S2) ----------------------------------------------------------------
+  - id: "seed-05-text-on-return"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 5"
+    note: "call, $, .name = 3 steps; the result is 3 code points of text."
+    budget: {}
+    expr: "upper($.name)"
+    expect: {"value": "ABC", "used": {"steps": 3, "cells": 0, "text": 3, "depth": 0}}
+
+  - id: "seed-05-text-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 5, variant"
+    budget: {"text": 2}
+    expr: "upper($.name)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 characters of text"}}
+
+  - id: "seed-06-list-literal-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 6"
+    note: "[ ], 1, 2, $, .a = 5 steps; 3 elements."
+    budget: {}
+    expr: "[1, 2, $.a]"
+    expect: {"value": [1, 2, 2], "used": {"steps": 5, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "seed-06-cells-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 6, variant"
+    budget: {"cells": 2}
+    expr: "[1, 2, $.a]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 cells"}}
+
+  - id: "seed-08-filter"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 8"
+    note: "$, .rows, [? ] = 3; each of 3 elements: 1 + (>, @, .x, 1) = 5; cells are what is kept."
+    budget: {}
+    expr: "$.rows[?@.x > 1]"
+    expect: {"value": [{"x": 2}, {"x": 3}], "used": {"steps": 18, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "seed-09-iterating-form"
+    kind: "expr"
+    source: "i10b-elements-complete.md B8 seed 9"
+    note: "map, $, .xs = 3; each of 3 elements: 1 + (*, @, 2) = 4; no eager element charge on top."
+    budget: {}
+    expr: "map($.xs, @ * 2)"
+    expect: {"value": [2, 4, 6], "used": {"steps": 15, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "seed-12-depth-is-nesting"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B8 seed 12"
+    note: "twice, $, .a = 3; body: outer inc 1, inner inc 1, x 1; each inc body (+, x, 1) = 3, twice. Depth is nesting (2), not the number of calls (3)."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "twice": {"params": {"x": "number"}, "is": "inc(inc(x))"}}
+    budget: {}
+    expr: "twice($.a)"
+    expect: {"value": 4, "used": {"steps": 12, "cells": 0, "text": 0, "depth": 2}}
+
+  - id: "seed-12-depth-over-the-bound"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B8 seed 12, variant"
+    note: "The inner inc is entered at depth 2 (its arguments are evaluated first, at the caller's depth)."
+    budget: {"depth": 1}
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "twice": {"params": {"x": "number"}, "is": "inc(inc(x))"}}
+    expr: "twice($.a)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 1 levels of calls deep"}}
+
+  # ---- the points B9 asks the builder to pin -------------------------------------------------------------------------------
+
+  - id: "record-entry-key-is-not-a-node"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0, B1 table"
+    note: "{ }, 1, $, .a = 4 steps: the entry's key is not a node; cells are the fields (S2)."
+    budget: {}
+    expr: "{k: 1, j: $.a}"
+    expect: {"value": {"k": 1, "j": 2}, "used": {"steps": 4, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "template-budget-is-the-nodes-of-its-parts"
+    kind: "expr"
+    since: "1.0"
+    source: "i10b-elements-complete.md B1 table: a template"
+    note: "Plain text is not a node: the two parts cost $, .a and $, .name = 4 steps."
+    budget: {}
+    template: "n=${$.a} s=${$.name}"
+    expect: {"value": "n=2 s=abc", "used": {"steps": 4, "cells": 0, "text": 9, "depth": 0}}
+
+  # ---- S2: each charged node kind, each form and lambda-taking function ----------------------------------------------------
+
+  - id: "reading-nodes-make-no-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B2: a reading node is never charged: $, .xs."
+    budget: {}
+    expr: "$.xs"
+    expect: {"value": [1, 2, 3], "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "conditional-makes-no-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B2: ?: is never charged; ?:, >, $, .a, 1 then the chosen $, .xs: 7 steps, no cells."
+    budget: {}
+    expr: "$.a > 1 ? $.xs : 0"
+    expect: {"value": [1, 2, 3], "used": {"steps": 7, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "projecting-name-makes-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B2: $, .rows, [*], then .x projecting: 1 + 3 elements = 7 steps; 3 cells."
+    budget: {}
+    expr: "$.rows[*].x"
+    expect: {"value": [1, 2, 3], "used": {"steps": 7, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "slice-makes-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B2: the slice, $, .xs, 1, 3 = 5 steps; 2 cells."
+    budget: {}
+    expr: "$.xs[1:3]"
+    expect: {"value": [2, 3], "used": {"steps": 5, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "call-is-charged-whether-or-not-the-value-is-new"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B2: iferror, $, .xs = 3 steps; the list it returns is charged: 3 cells."
+    budget: {}
+    expr: "iferror($.xs, 0)"
+    expect: {"value": [1, 2, 3], "used": {"steps": 3, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "text-counts-code-points"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B3: reverse, 'a😀' = 2 steps; the result is 2 code points, not 3 UTF-16 units."
+    budget: {}
+    expr: "reverse('a😀')"
+    expect: {"value": "😀a", "used": {"steps": 2, "cells": 0, "text": 2, "depth": 0}}
+
+  - id: "text-joined-by-a-call"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B3: concat, $, .name, $, .name = 5 steps; 6 code points of text."
+    budget: {}
+    expr: "concat($.name, $.name)"
+    expect: {"value": "abcabc", "used": {"steps": 5, "cells": 0, "text": 6, "depth": 0}}
+
+  - id: "sort-with-a-key-and-descending"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B1, B2: sort, $, .rows = 3; true = 4; each of 3 elements: 1 + (@.x = 2) = 3: 13 steps; 3 cells."
+    budget: {}
+    expr: "sort($.rows, @.x, true)"
+    expect: {"value": [{"x": 3}, {"x": 2}, {"x": 1}], "used": {"steps": 13, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "map-with-a-lambda"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B1, B4: map, $, .xs = 3; each of 3 elements: 1 + (*, x, 2) = 4: 15 steps; 3 cells; the lambda body is one level of calls."
+    budget: {}
+    expr: "map($.xs, lambda x: x * 2)"
+    expect: {"value": [2, 4, 6], "used": {"steps": 15, "cells": 3, "text": 0, "depth": 1}}
+
+  - id: "reduce-with-a-lambda"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B1, B4: reduce, $, .xs = 3; init 1 = 4; each of 3 elements: 1 + (*, acc, x) = 4: 16 steps; a number: no cells; depth 1."
+    budget: {}
+    expr: "reduce($.xs, 1, lambda acc, x: acc * x)"
+    expect: {"value": 6, "used": {"steps": 16, "cells": 0, "text": 0, "depth": 1}}
+
+  - id: "sort-with-a-lambda-is-the-level-1-1-form"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B1, B4: the level 1.1 sort: sort, $, .xs = 3; each of 3 elements: 1 + (-, x = 2) = 3: 12 steps; 3 cells; depth 1."
+    budget: {}
+    expr: "sort($.xs, lambda x: -x)"
+    expect: {"value": [3, 2, 1], "used": {"steps": 12, "cells": 3, "text": 0, "depth": 1}}
+
+  - id: "group-with-a-lambda"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B1, B4: group, $, .rows = 3; each of 3 elements: 1 + (.x of r = 2) = 3: 12 steps; 3 groups = 3 cells; depth 1."
+    budget: {}
+    expr: "group($.rows, lambda r: r.x)"
+    expect: {"value": [{"label": "1", "value": 1, "count": 1}, {"label": "2", "value": 1, "count": 1}, {"label": "3", "value": 1, "count": 1}], "used": {"steps": 12, "cells": 3, "text": 0, "depth": 1}}
+
+  - id: "template-text-beyond-the-bmp"
+    kind: "expr"
+    source: "i10b-elements-complete.md B1 to B4, RCH-011 S2"
+    note: "B3: the part reverse, 'a😀' = 2 steps and 2 code points; the template then makes '😀a!' = 3: 5 code points of text."
+    budget: {}
+    template: "${reverse('a😀')}!"
+    expect: {"value": "😀a!", "used": {"steps": 2, "cells": 0, "text": 5, "depth": 0}}
