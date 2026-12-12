@@ -65,6 +65,11 @@ public interface SutraKey {
         /** The Sutra's root mapping (where a missing key is reported). */
         PNode root();
 
+        /** The language level the Sutra is read at ({@code 1.7}), or null when not known: what a key reads differently by level asks it. */
+        default String level() {
+            return null;
+        }
+
         /** Reports a problem at a node. */
         void problem(String code, String message, PNode at);
     }

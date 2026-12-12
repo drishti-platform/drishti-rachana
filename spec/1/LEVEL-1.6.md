@@ -33,7 +33,7 @@ connection, and the model's names are the host's to check.
 | `filters` | list of filters (2.14.4) | on every panel, first in the order of authority |
 | `bookmarks` | list of `{ name, page?, controls?: { id: values }, filters? }` | named states a reader returns to; applied by the effect `apply-bookmark` |
 | `tablet` | `{ order, hide, span, wide }` | the tablet display; panel ids; `span` maps an id to 1 to 12 columns |
-| `tests` | list of mappings | expected values, run by check and publish |
+| `tests` | list of mappings | expected values, run by check and publish (level 1.7 types the items, SPEC 2.15.11) |
 | `board`, `statement` | mapping | carried as written and checked by the host (a board's rotation, a statement's paper) |
 | `pages` | list (2.14.2) | the pages |
 

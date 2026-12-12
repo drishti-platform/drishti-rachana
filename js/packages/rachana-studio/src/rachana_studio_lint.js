@@ -48,3 +48,18 @@ export function designLint(doc, panelMs = {}) {
   for (const { path, panel: p } of ps) { const ms = Number(panelMs[String(p.id)]); if (ms > 1000) out.push({ code: "PERF", path, message: `${p.id} took ${Math.round(ms)} ms: a visual over one second is worth a rollup or a filter` }); }
   return out;
 }
+
+/**
+ * The findings of the document's `tests:` as the host ran them (the optional port method `tests`): `{total, passed, failed, errors, results: [{name, kind, target, expect, actual, status, message, role}]}`.
+ * A failed test is an error (the figure is not what the document expects), a test that could not run a warning; a passing one says nothing. `target` is the panel id for a panel test.
+ */
+export function testFindings(answer) {
+  const out = [];
+  for (const r of (answer && Array.isArray(answer.results) ? answer.results : [])) {
+    if (!r || r.status === "pass") continue;
+    const who = r.name || r.target || "a test";
+    out.push({ code: "TEST", severity: r.status === "fail" ? "error" : "warning", target: r.kind === "panel" || r.kind === "visual" ? String(r.target || "") : "",
+      message: `TEST ${who}${r.role ? ` (as ${r.role})` : ""}: ${r.message || (r.status === "fail" ? `expected ${r.expect}` : "could not run")}` });
+  }
+  return out;
+}

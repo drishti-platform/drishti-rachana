@@ -5,7 +5,7 @@
 // The design lint of the Check (C3 row 11): A11Y, LAYOUT and PERF warnings read from the document, in the words of the old designer.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { designLint, contrast, panelsOf } from "../src/rachana_studio_lint.js";
+import { designLint, contrast, panelsOf, testFindings } from "../src/rachana_studio_lint.js";
 
 const DOC = {
   theme: { background: "#ffffff" },
@@ -41,4 +41,14 @@ test("the contrast ratio is WCAG's; a document with no theme reads against white
   assert.equal(designLint({ panels: [{ id: "x", kind: "chart", title: "T", format: { colour: "#000000" } }] }).length, 0);
   assert.deepEqual(designLint({}), []);
   assert.deepEqual(panelsOf({ panels: [{ id: "x" }], pages: [{ panels: [{ id: "y" }] }] }).map((p) => p.path), ["panels[0]", "pages[0].panels[0]"]);
+});
+
+test("TEST: the document's tests as the host ran them: a failure is an error on its panel, one that could not run a warning, a pass says nothing", () => {
+  const f = testFindings({ total: 3, passed: 1, failed: 1, errors: 1, results: [
+    { name: "revenue", kind: "panel", target: "a", expect: "100", actual: 90, status: "fail", message: "expected 100, got 90", role: "reader" },
+    { name: "cost", kind: "measure", target: "Cost", status: "error", message: "does not hold the role 'reader'" },
+    { name: "ok", kind: "panel", target: "b", status: "pass", message: "" }] });
+  assert.deepEqual(f.map((x) => [x.severity, x.target]), [["error", "a"], ["warning", ""]]);
+  assert.equal(f[0].message, "TEST revenue (as reader): expected 100, got 90");
+  assert.deepEqual(testFindings(null), []);
 });

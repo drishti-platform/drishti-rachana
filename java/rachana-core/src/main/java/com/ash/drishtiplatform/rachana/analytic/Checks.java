@@ -126,6 +126,14 @@ public final class Checks {
         if (ext.get("tablet") instanceof Map<?, ?> t) {
             tierIds("tablet", t, panelIds, root, report);
         }
+        if (ext.get("tests") instanceof List<?> && ext.get(com.ash.drishtiplatform.rachana.model.Sutra.LEVEL) instanceof String level          // language 1.7: a test names a panel of this Sutra
+                && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(level, TestItems.SINCE)) {
+            for (PNode named : TestItems.panelNodes(root == null ? null : root.map().get("tests"))) {
+                if (!panelIds.contains(named.text())) {
+                    report.problem("RCH-2304", "a test names the panel '" + named.text() + "', which this Sutra does not have", named);
+                }
+            }
+        }
     }
 
     private static void pageChecks(AnalyticPages.Page pg, PNode root, Report report) {

@@ -66,7 +66,7 @@ public final class AnalyticProfile {
             if (AnalyticPages.KEY.equals(name)) {
                 return AnalyticPages.read(node, context.root(), context::problem);
             }
-            return Document.read(name, node, context::problem);
+            return Document.read(name, node, context.level(), context::problem);
         }
 
         @Override

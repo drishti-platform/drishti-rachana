@@ -1,0 +1,168 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-tests
+since: "1.7"
+profile: [core, analytic]
+verified: false
+description: "The items of the analytic profile's top-level tests (SPEC 2.15.12): at 1.7 each is a mapping of the report's own words (name, panel or measure, by, filters, date, row, column, expect, tolerance, role); an unknown key, a value of the wrong shape, no target or both, no expect and a panel the Sutra lacks are refused; at 1.6 an item is any mapping."
+cases:
+
+  - id: valid-items-of-every-word
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { name: total revenue, panel: rev, expect: 1200, tolerance: '0.5%' }
+        - { panel: pie, row: { sales.region: West }, column: Revenue, expect: { min: 10, max: 20 }, role: reader }
+        - { measure: Revenue, by: [sales.region], filters: [ { field: sales.region, op: in, values: [West, East] } ], date: '2026-01-15', expect: [1, 2], tolerance: 0.5 }
+        - { measure: Revenue, by: sales.region, filters: [ { field: sales.region, value: West } ], expect: { max: 20 } }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": true}
+
+  - id: level-1-6-keeps-any-mapping
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.6
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { visual: rev, whatever: [1, 2] }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": true}
+
+  - id: unknown-key-is-rch-2029
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { visual: rev, expect: 5 }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "a test takes name, panel, measure, by, filters, date, row, column, expect, tolerance, role; 'visual' is not one of them (the report's visual is written panel from language 1.7)", "path": "/tests/0/visual", "range": {"start": {"line": 7, "column": 15, "offset": 96}, "end": {"line": 7, "column": 18, "offset": 99}}}]}
+
+  - id: no-target
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { name: lonely, expect: 5 }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "a test needs panel: <a panel id of this Sutra> or measure: <a measure of the model>", "path": "/tests/0", "range": {"start": {"line": 7, "column": 5, "offset": 86}, "end": {"line": 7, "column": 30, "offset": 111}}}]}
+
+  - id: both-targets
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: rev, measure: Revenue, expect: 5 }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "a test asks a panel or a measure, not both", "path": "/tests/0/measure", "range": {"start": {"line": 7, "column": 28, "offset": 109}, "end": {"line": 7, "column": 35, "offset": 116}}}]}
+
+  - id: no-expect
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: rev }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "a test needs expect: a number, [low, high] or { min, max }", "path": "/tests/0", "range": {"start": {"line": 7, "column": 5, "offset": 86}, "end": {"line": 7, "column": 17, "offset": 98}}}]}
+
+  - id: expect-shapes
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: rev, expect: high }
+        - { panel: rev, expect: [1, 2, 3] }
+        - { panel: rev, expect: { min: 9, max: 3 } }
+        - { panel: rev, expect: { minimum: 1 } }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "expect is a number, a range { min, max } or [low, high]", "path": "/tests/0/expect", "range": {"start": {"line": 7, "column": 27, "offset": 108}, "end": {"line": 7, "column": 31, "offset": 112}}}, {"code": "RCH-2029", "severity": "error", "message": "expect is a number, a range { min, max } or [low, high]", "path": "/tests/1/expect", "range": {"start": {"line": 8, "column": 27, "offset": 141}, "end": {"line": 8, "column": 35, "offset": 149}}}, {"code": "RCH-2029", "severity": "error", "message": "expect: min is above max", "path": "/tests/2/expect", "range": {"start": {"line": 9, "column": 27, "offset": 179}, "end": {"line": 9, "column": 43, "offset": 195}}}, {"code": "RCH-2029", "severity": "error", "message": "expect is a number, a range { min, max } or [low, high]", "path": "/tests/3/expect", "range": {"start": {"line": 10, "column": 27, "offset": 226}, "end": {"line": 10, "column": 39, "offset": 238}}}]}
+
+  - id: tolerance-shapes
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: rev, expect: 5, tolerance: -1 }
+        - { panel: rev, expect: 5, tolerance: lots }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "tolerance is an amount (0.01) or a percentage ('0.5%')", "path": "/tests/0/tolerance", "range": {"start": {"line": 7, "column": 41, "offset": 122}, "end": {"line": 7, "column": 43, "offset": 124}}}, {"code": "RCH-2029", "severity": "error", "message": "tolerance is an amount (0.01) or a percentage ('0.5%')", "path": "/tests/1/tolerance", "range": {"start": {"line": 8, "column": 41, "offset": 167}, "end": {"line": 8, "column": 45, "offset": 171}}}]}
+
+  - id: date-row-filters-by-shapes
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: rev, expect: 5, date: yesterday }
+        - { panel: rev, expect: 5, row: [West] }
+        - { measure: Revenue, expect: 5, filters: [ { field: sales.region, op: top, values: [West] } ] }
+        - { measure: Revenue, expect: 5, filters: [ { field: sales.region, op: eq } ] }
+        - { measure: Revenue, expect: 5, by: [] }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "date is a day written yyyy-mm-dd", "path": "/tests/0/date", "range": {"start": {"line": 7, "column": 36, "offset": 117}, "end": {"line": 7, "column": 45, "offset": 126}}}, {"code": "RCH-2029", "severity": "error", "message": "row picks one row of the answer: { <field>: <value> }", "path": "/tests/1/row", "range": {"start": {"line": 8, "column": 35, "offset": 163}, "end": {"line": 8, "column": 40, "offset": 168}}}, {"code": "RCH-2029", "severity": "error", "message": "a filter of a test is { field, op, values }: op one of eq, ne, in, not-in, lt, le, gt, ge, between, contains, starts-with, has, any-of, all-of, is-null, not-null (eq when left out), values a value or a list of them (none for is-null and not-null)", "path": "/tests/2/filters/0", "range": {"start": {"line": 9, "column": 47, "offset": 218}, "end": {"line": 9, "column": 92, "offset": 263}}}, {"code": "RCH-2029", "severity": "error", "message": "a filter of a test is { field, op, values }: op one of eq, ne, in, not-in, lt, le, gt, ge, between, contains, starts-with, has, any-of, all-of, is-null, not-null (eq when left out), values a value or a list of them (none for is-null and not-null)", "path": "/tests/3/filters/0", "range": {"start": {"line": 10, "column": 47, "offset": 317}, "end": {"line": 10, "column": 76, "offset": 346}}}, {"code": "RCH-2029", "severity": "error", "message": "by is a field, or a list of at most 12 fields", "path": "/tests/4/by", "range": {"start": {"line": 11, "column": 40, "offset": 392}, "end": {"line": 11, "column": 42, "offset": 394}}}]}
+
+  - id: panel-the-sutra-lacks
+    kind: problem
+    source: "SPEC 2.15.12"
+    sutra: |
+      rachana: 1.7
+      sutra: tested
+      version: 1
+      match: { kind: record }
+      model: sales
+      tests:
+        - { panel: ghost, expect: 5 }
+      pages:
+        - { id: p, panels: [ { id: rev, kind: chart, wells: { axis: [sales.region], values: [Revenue] } }, { id: pie, kind: chart, wells: { axis: [sales.region], values: [Revenue] } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2304", "severity": "error", "message": "a test names the panel 'ghost', which this Sutra does not have", "path": "/tests/0/panel", "range": {"start": {"line": 7, "column": 14, "offset": 95}, "end": {"line": 7, "column": 19, "offset": 100}}}]}
