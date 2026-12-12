@@ -2,7 +2,7 @@
   "name": "drishti-rachana-studio",
   "version": "1.8.0",
   "private": true,
-  "description": "Rachana Studio: a three-pane editor (fragment palette, live preview, Sutra source and properties), served by rachana studio",
+  "description": "Rachana Studio: the canvas (fields, passage, page, properties, advanced text in three arrangements), served by rachana studio",
   "license": "SEE LICENSE IN ../../../LICENSE",
   "author": "Ashutosh Sinha",
   "type": "module",

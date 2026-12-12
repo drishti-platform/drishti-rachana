@@ -48,6 +48,19 @@ class ElementsPinGuardTest {
                 "the pack's script header says what its folder says");
     }
 
+    /** A dev pack ({@code X.Y.Z-dev.<sha7>}, built from the Elements develop branch) may be pinned on develop; a release pins a tagged Elements only. */
+    @Test
+    void aDevPackLabelHasTheFormAndNoPlusAndAReleaseNeverPinsOne() throws Exception {
+        String pin = pinned();
+        assertFalse(pin.contains("+"), "a pack folder name has no '+' (a served path reads it as a space): " + pin);
+        if (pin.contains("-dev")) {
+            assertTrue(pin.matches("[0-9]+\\.[0-9]+\\.[0-9]+-dev\\.[0-9a-f]{7}"), "a dev pack is X.Y.Z-dev.<sha7>: " + pin);
+        }
+        if (Boolean.parseBoolean(System.getProperty("rachana.release", "false"))) {
+            assertFalse(pin.contains("-dev"), "a release pins a TAGGED Drishti Elements, not the dev pack " + pin + " (re-vendor the released Elements)");
+        }
+    }
+
     @Test
     void coreBundlesItsTablesFromThePinnedFolderOnly() throws Exception {
         String pom = Files.readString(repo().resolve("java/rachana-core/pom.xml"));

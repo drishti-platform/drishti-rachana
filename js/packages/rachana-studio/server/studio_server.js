@@ -31,7 +31,7 @@ const YAML_JS = join(HERE, "..", "..", "..", "vendor", "js-yaml", "4.1.0", "js-y
 export const STUDIO_HEADER = "x-rachana-studio";
 const MAX_BODY = 2 * 1024 * 1024;
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json" };
-const STUDIO_FILES = new Map([["studio/rachana_studio.js", "rachana_studio.js"], ["studio/rachana_studio_model.js", "rachana_studio_model.js"], ["studio/rachana_studio.css", "rachana_studio.css"]]);
+const STUDIO_FILES = new Map([["studio/drishti_rachana-studio.js", join("..", "bundle", "drishti_rachana-studio.js")], ["studio/rachana_studio.css", "rachana_studio.css"]]);
 
 /** The path inside root, symbolic links resolved, or null when it leaves root. */
 export function within(root, rel) {
