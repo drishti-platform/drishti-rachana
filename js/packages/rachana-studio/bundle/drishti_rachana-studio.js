@@ -1281,6 +1281,12 @@ function buildProperties(c) {
   }
 
   // ---- Format (the Inspector over the sections generated from the format schema)
+  /** What the rules editor of the Format pane offers (Elements' `formatSections` env): the panel's measures (what a rule colours), its fields (what a colour per value colours) and the measures a rule may be judged on (the panel's, the report's, the model's). */
+  function formatEnv(p) {
+    const have = wellsOf(p), pick = (wells) => [...new Set(wells.flatMap((w) => have[w] || []))];
+    const measures = pick(MEASURE_WELLS), report = isMap(at("").measures) ? Object.keys(at("").measures) : [];
+    return { measures, fields: pick(FIELD_WELLS), modelMeasures: [...new Set([...measures, ...report, ...modelMeasures()])] };
+  }
   function drawFormat() {
     const s = heading(slot.format, "Format"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
     if (!p) { note(s, "Select a panel on the page to format it."); return; }
@@ -1289,7 +1295,7 @@ function buildProperties(c) {
     const fam = familyOf(v);
     if (!fam) { note(s, v ? `${v.label || v.id} has no format settings.` : "Choose a visual first: its format settings come from its type."); return; }
     const say = problemNote(s);
-    for (const sec of D.formatSections(fam, v.id)) {
+    for (const sec of D.formatSections(fam, v.id, formatEnv(p))) {
       const d = h("details", { cls: "rs-fmt", attrs: { ...(st.live[sec.id] ? { open: "" } : {}) }, data: { rs: "format-section", section: sec.id } }, [h("summary", { text: sec.title })]);
       d.addEventListener("toggle", () => { st.live[sec.id] = d.open; });
       s.append(d);
@@ -1730,7 +1736,7 @@ function buildPassage(c) {
 // a missing optional method is a stated absence in the page, never a silent one. `ctx` is `{path}` (the document the call is for):
 // a server host answers per model, as the person. Unknown keys in any answer are ignored, never an error.
 //   libraries()                  -> {libraries: [{name, version, source, files}], problems: [text]}   the fragment libraries on offer
-//   offer(ctx)                   -> {modelHref?, hierarchies?: [name | {name, levels?}], tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
+//   offer(ctx)                   -> {modelHref?, hierarchies?: [name | {name, levels?}], tables: [{name, label?, personal?, columns: [{name, type, masked?, role?, label?, description?, folder?, hidden?, key?}], declared?}], perspectives?: [{name, title?, fields?: ["table.column"], measures?: [name]}]}   the fields the person may use (label = the model's display name; hidden columns are left out of Fields; a perspective with both lists narrows the tree and the YAML suggestions); role = dimension | measure; modelHref: the page of the document's model, where a report-only measure is moved to the model
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?, reviewRequired?}                       version: an opaque token; migrated: the host converted an old report on open; reviewRequired: false = the workspace publishes without a second person (the button says Publish)
 //   save(path, text, {version?, copy?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `copy`: the person asked for a copy (a read-only item: a shipped sample): the host writes a NEW item of the person's and answers its `path`; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
