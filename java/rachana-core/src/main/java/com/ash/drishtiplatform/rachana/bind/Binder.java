@@ -96,12 +96,23 @@ public final class Binder {
         try {
             title = p.title() == null ? null : el.template(p.title()).render(c.eval());
         } catch (RuntimeException | StackOverflowError e) {
-            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
+            if (com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                return overBudget(p, c, (RuntimeException) e);           // the budget fails this panel, never the view (SPEC 4.12 B5)
+            }
             title = p.title();
         }
         PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null, null,
                 false, p.span().orElse(null), p.height().orElse(null)).withLoad("visible");
         return "multi".equals(p.options().get("select")) ? v.withSelect("multi") : v;
+    }
+
+    /**
+     * A panel whose {@code when} or title went over its counted budget (SPEC 4.12 B5): its place with the budget's error, as any panel
+     * whose expressions fail; one panel never takes the view down.
+     */
+    public PanelView overBudget(Panel p, BindContext c, RuntimeException e) {
+        return new PanelView(p.id(), p.kind().id(), p.title(), codeOf(p, c), p.key(), area(p), p.infer(), c.layout().explanations().get(p.id()), null,
+                String.valueOf(e.getMessage()), true, p.span().orElse(null), p.height().orElse(null));
     }
 
     public PanelView bind(Panel p, BindContext c) {
@@ -981,8 +992,15 @@ public final class Binder {
             }
             List<PanelView> inside = new ArrayList<>(p.parts().size());
             for (Panel part : p.parts()) {
-                if (shown(part, rc)) {
-                    inside.add(bind(part, c.withEval(rc)));   // a panel in a tab reads the tab's element as @
+                try {
+                    if (shown(part, rc)) {
+                        inside.add(bind(part, c.withEval(rc)));   // a panel in a tab reads the tab's element as @
+                    }
+                } catch (RuntimeException e) {
+                    if (!com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                        throw e;
+                    }
+                    inside.add(overBudget(part, c.withEval(rc), e));   // the part's own `when` went over its budget: that panel, not the tabs
                 }
             }
             tabs.add(new PanelData.Tab(Values.text(eval(tabTitle, rc)), fields, inside, Level14Kinds.icon(p.options().get("tabIcon"), rc, this)));   // contract 1.5: a tab's icon
@@ -1008,7 +1026,7 @@ public final class Binder {
         }
         // an entity the link names but no source holds (a page per value not built yet, a pack checked before it is deployed): the panel
         // has nothing to show, as a missing branch of the document has; it is not broken
-        return new BindContext(c.doc(), c.layout(), EvalContext.of(d == null ? Node.missing() : d.data(), formats), c.linked(), c.pending(),
+        return new BindContext(c.doc(), c.layout(), el.budgeted(EvalContext.of(d == null ? Node.missing() : d.data(), formats)), c.linked(), c.pending(),
                 c.denied(), null, c.host(), c.datasets(), c.level());
     }
 
@@ -1034,7 +1052,7 @@ public final class Binder {
             if (d == null) {
                 throw new IllegalStateException(c.pending().contains(src.get()) ? "waiting for " + src.get().id() : src.get().id() + " not found");
             }
-            data = EvalContext.of(d.data(), formats);
+            data = el.budgeted(EvalContext.of(d.data(), formats));
             source = linkView(src.get().kind(), src.get().id());
         }
         List<String> xs = new ArrayList<>();

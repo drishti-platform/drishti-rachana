@@ -137,7 +137,15 @@ final class PageBinder {
         for (Overlay o : s.overlays()) {
             List<PanelView> panels = new ArrayList<>();
             for (Panel p : o.panels()) {
-                if (!ViewBuilder.permitted(p, viewer) || !binder.shown(p, eval)) {
+                try {
+                    if (!ViewBuilder.permitted(p, viewer) || !binder.shown(p, eval)) {
+                        continue;
+                    }
+                } catch (RuntimeException e) {
+                    if (!com.ash.drishtiplatform.rachana.el.ElBudget.is(e)) {
+                        throw e;
+                    }
+                    panels.add(binder.overBudget(p, ctx, e));          // its `when` went over the budget: that panel, not the page (SPEC 4.12 B5)
                     continue;
                 }
                 panels.add(o.id().equals(named) ? bound.apply(p) : binder.lazy(p, ctx).withLoad(null).withSelect(null));

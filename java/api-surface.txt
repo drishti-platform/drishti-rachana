@@ -69,11 +69,15 @@
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode,java.lang.String,java.lang.Throwable)
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public java.lang.String com.ash.drishtiplatform.rachana.RachanaException.getMessage()
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public java.lang.String com.ash.drishtiplatform.rachana.RachanaException.words()
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withBudget(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withExpressionCacheSize(long)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withExpressionLimits(com.ash.drishtiplatform.rachana.el.ElLimits)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withFormats(java.lang.String,java.util.List<java.lang.String>)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withRegexLimits(com.ash.drishtiplatform.rachana.el.SafeRegex$Limits)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions(long,com.ash.drishtiplatform.rachana.el.ElLimits,java.lang.String,java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.el.SafeRegex$Limits)
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions(long,com.ash.drishtiplatform.rachana.el.ElLimits,java.lang.String,java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.el.SafeRegex$Limits,com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.RachanaOptions.newBudget()
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.RachanaOptions.budget()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElCompiler com.ash.drishtiplatform.rachana.RachanaOptions.compiler()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElLimits com.ash.drishtiplatform.rachana.RachanaOptions.expressionLimits()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.SafeRegex$Limits com.ash.drishtiplatform.rachana.RachanaOptions.regexLimits()
@@ -139,12 +143,15 @@
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static com.ash.drishtiplatform.rachana.api.Node com.ash.drishtiplatform.rachana.api.Node.nullValue()
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static com.ash.drishtiplatform.rachana.api.Node com.ash.drishtiplatform.rachana.api.Node.of(java.lang.Object)
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static final java.lang.String com.ash.drishtiplatform.rachana.api.Node.MASK
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElCompiler.budgetBounds()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable,java.lang.String)
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable,java.lang.String,com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElLimits com.ash.drishtiplatform.rachana.el.ElCompiler.limits()
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.EvalContext com.ash.drishtiplatform.rachana.el.ElCompiler.budgeted(com.ash.drishtiplatform.rachana.el.EvalContext)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.Expr com.ash.drishtiplatform.rachana.el.ElCompiler.compile(java.lang.String)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.FunctionTable com.ash.drishtiplatform.rachana.el.ElCompiler.functions()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.Template com.ash.drishtiplatform.rachana.el.ElCompiler.template(java.lang.String)
@@ -643,6 +650,7 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.design.ops.AddPanel$At
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.CheckedMode$Parsed
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.Declarations$Function
+[experimental] class public static final record com.ash.drishtiplatform.rachana.el.ElBudget$Bounds
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.ElBudget$Used
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.EvalContext$Locals
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.EvalContext$Scope
@@ -1391,6 +1399,7 @@
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$LinkView com.ash.drishtiplatform.rachana.bind.Binder.linkView(java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.bind(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.lazy(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext)
+[experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.overBudget(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext,java.lang.RuntimeException)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public int[] com.ash.drishtiplatform.rachana.bind.Binder.originals(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.api.Node,com.ash.drishtiplatform.rachana.el.EvalContext)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public java.lang.String com.ash.drishtiplatform.rachana.bind.Binder.pathOf(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.bind.Binder.actions(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.el.EvalContext)
@@ -2081,15 +2090,30 @@
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.lang.String com.ash.drishtiplatform.rachana.el.Declarations$Function.returns()
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.el.Declarations$Function.paramNames()
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.util.Map<java.lang.String, java.lang.String> com.ash.drishtiplatform.rachana.el.Declarations$Function.params()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget.cap(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget.bounds()
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget$Used com.ash.drishtiplatform.rachana.el.ElBudget.used()
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget(long,long,long,int)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static boolean com.ash.drishtiplatform.rachana.el.ElBudget.is(java.lang.Throwable)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget.perEvaluation(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final int com.ash.drishtiplatform.rachana.el.ElBudget.MAX_DEPTH
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_CELLS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_STEPS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_TEXT
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static void com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(java.lang.Throwable)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.budget()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds(long,long,long,int)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final boolean com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final int com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final java.lang.String com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.toString()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public int com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.depth()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.cells()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.steps()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.text()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public static com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.of(java.util.Map<java.lang.String, ?>)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public static final com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.DEFAULTS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public com.ash.drishtiplatform.rachana.el.ElBudget$Used(long,long,long,int)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public final boolean com.ash.drishtiplatform.rachana.el.ElBudget$Used.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public final int com.ash.drishtiplatform.rachana.el.ElBudget$Used.hashCode()

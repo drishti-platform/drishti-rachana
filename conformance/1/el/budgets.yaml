@@ -325,3 +325,88 @@ cases:
     budget: {}
     template: "${reverse('a😀')}!"
     expect: {"value": "😀a!", "used": {"steps": 2, "cells": 0, "text": 5, "depth": 0}}
+
+  # ---- S3: a lowered bound is the number in the message; a count may reach its bound ------------------------------------------
+
+  - id: "lowered-steps-in-a-template"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "The bound the host lowered to is the number in the words: the template's parts are 4 steps, over a bound of 3."
+    budget: {"steps": 3}
+    template: "n=${$.a} s=${$.name}"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 3 steps"}}
+
+  - id: "lowered-text-in-a-template"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "The template is charged for its whole result, 9 code points: over a bound of 8."
+    budget: {"text": 8}
+    template: "n=${$.a} s=${$.name}"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 8 characters of text"}}
+
+  - id: "cells-may-reach-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "[ ], 1, 2, $, .a = 5 steps; 3 cells, which a bound of 3 allows."
+    budget: {"cells": 3}
+    expr: "[1, 2, $.a]"
+    expect: {"value": [1, 2, 2], "used": {"steps": 5, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "text-may-reach-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "upper: 3 code points, which a bound of 3 allows."
+    budget: {"text": 3}
+    expr: "upper($.name)"
+    expect: {"value": "ABC", "used": {"steps": 3, "cells": 0, "text": 3, "depth": 0}}
+
+  - id: "depth-may-reach-the-bound"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "twice nests inc inside inc: 2 levels, which a bound of 2 allows."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "twice": {"params": {"x": "number"}, "is": "inc(inc(x))"}}
+    budget: {"depth": 2}
+    expr: "twice($.a)"
+    expect: {"value": 4, "used": {"steps": 12, "cells": 0, "text": 0, "depth": 2}}
+
+  - id: "the-smallest-bound-is-one"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "A bound of 1 allows the one node of a literal and refuses the second."
+    budget: {"steps": 1}
+    expr: "1"
+    expect: {"value": 1, "used": {"steps": 1, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "the-smallest-bound-is-one-over"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "The three nodes of 1 + 2 are over a bound of 1."
+    budget: {"steps": 1}
+    expr: "1 + 2"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 1 steps"}}
+
+  - id: "a-form-result-is-charged-against-a-lowered-cells-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "sort makes a list of 3 cells, over a bound of 2."
+    budget: {"cells": 2}
+    expr: "sort($.xs)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 cells"}}
+
+  - id: "a-lambda-in-a-lambda-is-two-levels"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "The inner map is entered inside the outer lambda's body: 2 levels, over a bound of 1."
+    budget: {"depth": 1}
+    expr: "map($.xs, lambda x: sum(map($.xs, lambda y: y)))"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 1 levels of calls deep"}}
+
+  - id: "a-lowered-text-bound-is-not-caught-by-iferror"
+    kind: "expr"
+    source: "i10b-elements-complete.md B7, RCH-011 S3"
+    note: "iferror does not turn the budget into the 'x': RCH-2103 at upper."
+    budget: {"text": 2}
+    expr: "iferror(upper($.name), 'x')"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 characters of text"}}

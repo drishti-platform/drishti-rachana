@@ -19,6 +19,7 @@ public final class ElCompiler {
     private final ElLimits limits;
     private final FunctionTable table;
     private final String level;
+    private final ElBudget.Bounds bounds;
 
     public ElCompiler(long maxEntries, ElLimits limits, FunctionTable table) {
         this(maxEntries, limits, table, com.ash.drishtiplatform.rachana.profile.Grammar.LEVEL);
@@ -32,6 +33,12 @@ public final class ElCompiler {
      * @throws IllegalArgumentException for a level this runtime does not implement ({@code Grammar.LEVELS})
      */
     public ElCompiler(long maxEntries, ElLimits limits, FunctionTable table, String level) {
+        this(maxEntries, limits, table, level, null);
+    }
+
+    /** As the constructor above, with the bounds of an evaluation's budget (SPEC 4.12 B7; the defaults when null). */
+    public ElCompiler(long maxEntries, ElLimits limits, FunctionTable table, String level, ElBudget.Bounds bounds) {
+        this.bounds = bounds == null ? ElBudget.Bounds.DEFAULTS : bounds;
         this.exprs = new Lru<>(maxEntries);
         this.templates = new Lru<>(maxEntries);
         this.limits = limits;
@@ -41,6 +48,28 @@ public final class ElCompiler {
             throw new IllegalArgumentException("language level '" + this.level + "' is not one of "
                     + String.join(", ", com.ash.drishtiplatform.rachana.profile.Grammar.LEVELS));
         }
+    }
+
+    /** The bounds of the budget of one evaluation over this compiler's instance (the options' {@code rachana.max-*} settings). */
+    public ElBudget.Bounds budgetBounds() {
+        return bounds;
+    }
+
+    /**
+     * {@code c} ready to evaluate under this compiler's bounds: a context with no budget counts each expression evaluated over it into a
+     * fresh budget of the options' bounds; a budget a host handed over is lowered to them, never raised.
+     */
+    public EvalContext budgeted(EvalContext c) {
+        if (c == null) {
+            return null;
+        }
+        if (c.budget() == null) {
+            return c.withBudget(ElBudget.perEvaluation(bounds));
+        }
+        if (!c.budget().isPerEvaluation()) {
+            c.budget().cap(bounds);
+        }
+        return c;
     }
 
     /** The language level this compiler reads. */

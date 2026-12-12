@@ -43,6 +43,9 @@ interface Charged {
         if (b == null) {
             b = new ElBudget();
             c = c.withBudget(b);
+        } else if (b.isPerEvaluation()) {
+            b = new ElBudget(b.bounds());                           // the options' bounds, a fresh budget for this evaluation (SPEC 4.12 B7)
+            c = c.withBudget(b);
         }
         int own = node.ownSteps();
         if (own == 1) {
