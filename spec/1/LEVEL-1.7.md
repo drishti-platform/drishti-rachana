@@ -145,6 +145,23 @@ the chart is drawn as bars of its first figure (a `funnel` horizontal, a `box` i
 - When rows are combined under `agg` into one mark, `highlight` is combined as its `y` is (the same function), and `toneBy` and `selected` take the value of the
   first row of the group, in the order of the rows.
 
+#### 2.15.8a The key `last` of a chart and the key `pivot` of a live or grid panel [since 1.7]
+
+**`last`: the time windows of a chart that follows a live table.** `chart` panels only (`line` and `area` are lowered to points at bind and take none: `RCH-2011`, "write kind: chart, type: line").
+`last: { choices: [30s, 1m, 5m], default: 1m }` is a mapping, never a short form: `choices` is one to six durations written as `live.every` writes them, strictly ascending; `default`
+is one of them (the first when left out). Needs `rows: $.<a live data entry>` (`RCH-2023` otherwise) and `x` a date or time field of the entry's declared fields (`RCH-2029`); a bad duration, an order
+that does not rise, none, more than six or a default that is none of the choices is `RCH-2012`; an unknown key of the mapping is `RCH-2011`; below 1.7 the key is `RCH-2008`. The word is `last`, never `window`:
+`window` counts rows (a live panel's `window`, the plan's `window`). The throttle and the stale line stay the entry's (`live.every`, `live.stale-after`); pausing is the reader's, never a key.
+With `last` written, the chart's dataset follows the entry as a live panel's does (`datasets.<id>.live`: `table`, `filter`, `everyMs`, `flash`, and `window`, the entry's `tail` capped at 5,000, default
+5,000; no rows) and the plan reads the table a window at a time. `DataChart.last = { choicesMs: [...], defaultMs }` (contract 1.7, left out when not written). A chart without `last` is, byte for byte, the chart of today; a painter of contract 1.6 gets neither `last` nor a live dataset.
+
+**`pivot`: the arrangement a reader may regroup.** Kinds `live` and `grid`. `pivot: true`, or `{ fields, rows, columns, values, chart, heat }` read by the one `PivotSpec` of the `table` panel; `filters`, `mode` and `totals`
+belong to the pivot screen of a table and are `RCH-2031` here, as are a field that is not a field of the panel's rows (a pivot field is a field, never an expression, and a value is shown as itself), more than four
+row or column levels and more than six values. Below 1.7 the key is `RCH-2008`. It lowers to `Grid.pivot` = `{ rows, columns, values }` and, when written, `fields` (the fields the reader may regroup by; every field when left out),
+`chart` (`bar`, `line` or `heatmap`: the chart the explorer opens with) and `heat` (shade the figures by size), each `since 1.7`. **A live panel pivots the window it follows (at most 5,000 rows), never the whole table**;
+a whole-table pivot needs a host group query and is not part of 1.7. The server computes every number the pivot shows. Contract 1.7 is stamped only when `fields`, `chart` or `heat` is used; a painter of contract 1.6
+gets `{ rows, columns, values }` only.
+
 #### 2.15.9 The report words: what a painter draws of a figure, written by the server [since 1.7]
 
 Seven words of a report, each naming **one field or one word**; **the server writes the figure and the tone**, a painter draws them and adds up, colours and scales nothing.

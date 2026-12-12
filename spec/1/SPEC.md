@@ -164,9 +164,9 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 
 | Kind | Requires | Accepts |
 |---|---|---|
-| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3) |
+| `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3), `pivot` (1.7, 2.15.8a) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
-| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` (2.15.8) |
+| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a) |
 
 - The dataset's fields are the panel's `columns` (each column's `bind` read per row, raw; its name the field the bind
   reads, `@.notional` gives `notional`, else its label in letters and digits, else `c<n>`; its `label` and `fmt` kept), or,
@@ -2205,7 +2205,7 @@ below level 1.7 never has either.
 |---|---|---|
 | `PanelView.interact` | after `landmark` | `{as, brush?, by?, group?, to?, combine?}`: how the panel joins the page's linked brushing (SPEC 2.15.2); `as` is `filter`, `highlight` or `none`; written only for a panel the page links or the Sutra names |
 | `PanelView.asOf` | after `interact` | `"follow"`, `"fixed"` or a date: the page clock the table the panel reads follows (SPEC 2.15.3); written only when the entry wrote `as-of` |
-| `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
+| `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected`, `.last` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8; `last` is `{choicesMs, defaultMs}`, 2.15.8a); `Grid.pivot` also takes `fields`, `chart` and `heat` (2.15.8a); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
 | `Cell.bar`, `.level`, `.icon` | after `route` | a table cell's data bar and colour scale (0 to 1, over the rows sent) and the icon it shows (SPEC 2.15.9); written only when the column asked |
 | `Metric.spark`, `Gauge.min`, `Gauge.tone` | after `on` | a metric's series, a gauge's start and tone (SPEC 2.15.9); written only when the Sutra wrote the key |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |

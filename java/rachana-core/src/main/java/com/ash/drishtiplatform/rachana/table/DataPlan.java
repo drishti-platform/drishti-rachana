@@ -146,9 +146,14 @@ public final class DataPlan {
                 query.put("filter", filters.size() == 1 ? filters.get(0) : all);
             }
             int window = 0;                                              // level 1.2: read only by live panels, the table is read a window at a time
-            if (!readers.isEmpty() && !stripReads && readers.stream().allMatch(p -> p.kind() == com.ash.drishtiplatform.rachana.model.PanelKind.LIVE)) {
+            java.util.function.Predicate<Panel> follows = p -> p.kind() == com.ash.drishtiplatform.rachana.model.PanelKind.LIVE
+                    || p.kind() == com.ash.drishtiplatform.rachana.model.PanelKind.CHART && p.options().containsKey(com.ash.drishtiplatform.rachana.model.ChartLast.KEY);   // 1.7: a chart with last
+            if (!readers.isEmpty() && !stripReads && readers.stream().allMatch(follows)) {
                 for (Panel p : readers) {
-                    window = Math.max(window, p.options().get("window") instanceof Number n ? n.intValue() : com.ash.drishtiplatform.rachana.model.PanelOptions.WINDOW);
+                    window = Math.max(window, p.kind() == com.ash.drishtiplatform.rachana.model.PanelKind.CHART
+                            ? Math.min(e.liveOptions() != null && e.liveOptions().tail() != null ? e.liveOptions().tail() : com.ash.drishtiplatform.rachana.model.PanelOptions.MAX_WINDOW,
+                                    com.ash.drishtiplatform.rachana.model.PanelOptions.MAX_WINDOW)
+                            : p.options().get("window") instanceof Number n ? n.intValue() : com.ash.drishtiplatform.rachana.model.PanelOptions.WINDOW);
                 }
             }
             if (e.limit() != null || window > 0) {

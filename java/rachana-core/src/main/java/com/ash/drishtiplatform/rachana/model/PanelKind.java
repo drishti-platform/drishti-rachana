@@ -64,7 +64,7 @@ public enum PanelKind {
      * of the rows. {@code dataset} names it (panels naming one dataset share it), {@code rowKey} the fields that identify a row,
      * {@code group} and {@code sort} the grouping and order, {@code limit} the most rows sent (10,000; at most 50,000).
      */
-    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars", "row-model")),
+    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars", "row-model", "pivot")),
     /**
      * Language 1.1: a hierarchy of the rows ({@code node} names a row's node, {@code parent} its parent or {@code path} its path); a
      * column's {@code fmt} formats its measure, and (level 1.2) {@code fmt} the measures whose column names none.
@@ -72,14 +72,14 @@ public enum PanelKind {
     TREE(Ordered.set("rows", "node"), Ordered.set("parent", "path", "label", "mode", "open", "dataset", "rowKey", "limit", "fmt")),
     /** Language 1.1: a chart of the rows: {@code x}, the figures {@code y} (a field or a list), {@code by}, {@code agg}, {@code type}. */
     CHART(Ordered.set("rows", "x", "y"), Ordered.set("type", "by", "agg", "stack", "horizontal", "xLabel", "yLabel", "bins", "top", "fmt", "dataset",
-            "rowKey", "limit", "secondary", "split", "highlight", "toneBy", "selected")),
+            "rowKey", "limit", "secondary", "split", "highlight", "toneBy", "selected", "last")),
     /**
      * Language 1.2: a live table read a window at a time ({@code rows} names a {@code table} entry of {@code data:}). The view carries no
      * rows: the painter reads the first {@code window} rows (200; at most 5,000) in the panel's {@code sort} through the page's data client,
      * subscribes with that window and applies the patches as they come; {@code top} inserts new rows on top (a newest-first order).
      * {@code columns} each read one field ({@code bind: "@.qty"}); {@code bars} names the number fields drawn with a bar in the cell.
      */
-    LIVE(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "search", "empty", "window", "top", "bars", "edit")),
+    LIVE(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "search", "empty", "window", "top", "bars", "edit", "pivot")),
     /** Language 1.2: rows as rectangles sized by {@code value}, nested by {@code group}, toned by the sign of {@code color}. */
     TREEMAP(Set.of("rows"), Ordered.set("label", "value", "group", "color", "fmt")),
     /**
@@ -134,8 +134,8 @@ public enum PanelKind {
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
-            GRID, Ordered.map("bars", "1.2", "row-model", "1.5"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
-            CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7"),
+            GRID, Ordered.map("bars", "1.2", "row-model", "1.5", "pivot", "1.7"), LIVE, java.util.Map.of("pivot", "1.7"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
+            CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7", "last", "1.7"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4", "totalFrom", "1.7"), GAUGE, Ordered.map("min", "1.7", "show", "1.7", "tone", "1.7"),
             HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
 

@@ -65,7 +65,7 @@ public record PivotSpec(List<Field> fields, boolean explicit, List<String> rows,
     public static final int MAX_LEVELS = 4;
     public static final int MAX_VALUES = 6;
     public static final int MAX_FIELDS = 40;
-    static final List<String> KEYS = List.of("fields", "rows", "columns", "values", "filters", "heat", "chart", "totals", "mode");
+    public static final List<String> KEYS = List.of("fields", "rows", "columns", "values", "filters", "heat", "chart", "totals", "mode");
     private static final List<String> ARRANGEMENT = List.of("rows", "columns", "values", "filters", "heat", "chart", "mode");
     private static final Pattern PATH = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]{0,63}");
