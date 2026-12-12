@@ -490,6 +490,7 @@ public final class RachanaSchema {
             for (String o : opts) {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
                         : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
+                        : k == PanelKind.PIVOT && (com.ash.drishtiplatform.rachana.model.MatrixKeys.text(o) != null || o.equals("across")) ? kindOption(k, o)   // language 1.7 (SPEC 2.15.10): the matrix words
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
                         : com.ash.drishtiplatform.rachana.model.Keys17.text(k, o) != null && expr.contains(o)                                       // language 1.7 (SPEC 2.15.9): an expression key
                                 ? Ordered.map("type", TEXT_ONLY_EXPRESSIONS.contains(o) ? List.of("string") : List.of("string", "number", "boolean"),
@@ -570,8 +571,24 @@ public final class RachanaSchema {
                             + "entry's mode: server, a live table's window from live:");
         }
         if (k == PanelKind.PIVOT && o.equals("agg")) {
-            return Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.PanelOptions.AGGREGATIONS,
-                    "description", "How the pivot combines the values of a cell (default sum)");
+            return Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS,
+                    "description", "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total");
+        }
+        if (k == PanelKind.PIVOT && o.equals("across")) {
+            return Ordered.map("oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "array", "minItems", 0,
+                    "maxItems", com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_ACROSS, "items", Map.of("type", "string"))),
+                    "description", "The field across the top, or (language 1.7) a list of 0 to " + com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_ACROSS + " fields, outermost first");
+        }
+        if (k == PanelKind.PIVOT && com.ash.drishtiplatform.rachana.model.MatrixKeys.text(o) != null) {                              // language 1.7, SPEC 2.15.10
+            String words = com.ash.drishtiplatform.rachana.model.MatrixKeys.text(o);
+            return switch (o) {
+                case "values" -> Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_VALUES, "description", words,
+                        "items", Ordered.map("type", "object", "required", List.of("field"), "additionalProperties", false,
+                                "properties", Ordered.map("field", text("The field of the rows"), "label", text("The heading of the figure"), "fmt", text("The format of the figure"))));
+                case "valuesOn" -> Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUES_ON, "description", words);
+                case "totalsFrom" -> text(words);
+                default -> Ordered.map("type", "boolean", "description", words);
+            };
         }
         if (k == PanelKind.PIVOT && (o.equals("heat") || o.equals("totals"))) {
             return Ordered.map("type", "boolean", "description", o.equals("heat") ? "Colour each cell by its value" : "false hides the row and column totals");

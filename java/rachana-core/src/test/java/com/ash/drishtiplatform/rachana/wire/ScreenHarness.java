@@ -53,7 +53,12 @@ final class ScreenHarness {
 
     /** As {@link #of(String, Map)} with a host's pivot engine. */
     static ScreenHarness of(String yaml, Map<String, Object> record, PivotEngine pivots) {
-        Rachana r = Rachana.core().language("1.2");
+        return of(yaml, record, pivots, "1.2");
+    }
+
+    /** As above at a language level. */
+    static ScreenHarness of(String yaml, Map<String, Object> record, PivotEngine pivots, String level) {
+        Rachana r = Rachana.core().language(level);
         Sutra s = r.parser().parse(yaml, "harness.sutra.yaml", "harness");
         ViewBuilder v = r.views(BindHooks.core(), pivots, TableProvider.NONE, BusinessDays.of(TODAY, BusinessCalendar.of("WEEKENDS")),
                 Duration.ofSeconds(2));

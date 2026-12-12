@@ -1183,6 +1183,249 @@ function buildProperties(c) {
   return { el, redraw, load };
 }
 
+/* ---- rachana_studio_passage.js ---- */
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+// The passage's ops (S6): the composer answers `ops` ([{op, path, key?, at?, from?, to?, value?}], the names of Elements' yaml-write), and Studio applies ALL of
+// them as ONE producer of ONE `writer.change`: each op on the result of the one before; an error from any op is the producer's error, so no command is made and the
+// text stays as it was. A whole-document `text` is the other answer (an empty document, or "take the passage"): the same command, one replacement.
+// This file writes nothing of its own: every byte comes from the yaml-write primitives (`deps`).
+
+const OP_NAMES = ["setKey", "removeKey", "insertItem", "removeItem", "moveItem"];
+
+/** One op over a text: {text} or {error}. @param {string} text @param {Object} op @param {Object} deps the yaml-write primitives */
+function applyOp(text, op, deps) {
+  if (!op || typeof op !== "object" || !OP_NAMES.includes(op.op)) return { error: `the passage sent an operation Studio does not know (${op && op.op})` };
+  const path = op.path === undefined ? "" : String(op.path);
+  switch (op.op) {
+    case "setKey": return deps.setKey(text, path, op.key, op.value);
+    case "removeKey": return deps.removeKey(text, path, op.key);
+    case "insertItem": return deps.insertItem(text, path, op.at, op.value);
+    case "removeItem": return deps.removeItem(text, path, op.at);
+    default: return deps.moveItem(text, path, op.from, op.to);
+  }
+}
+
+/** All the ops, in order; the first error stops it and is the answer. @returns {{text: string}|{error: string}} */
+function applyOps(text, ops, deps) {
+  let cur = text;
+  for (let i = 0; i < ops.length; i++) {
+    const r = applyOp(cur, ops[i], deps);
+    if (r.error) return { error: `operation ${i + 1} of ${ops.length} (${ops[i].op} ${ops[i].path || "the document"}): ${r.error}` };
+    cur = r.text;
+  }
+  return { text: cur };
+}
+
+/**
+ * The producer of "Compose passage": `args` is the answer ({ops} | {text}) and `base` the text it was made for. A text that is no longer `base` is refused in words
+ * (the answer would patch bytes that moved).
+ */
+function composeProducer(deps) {
+  return function composePassage(text, { ops, text: whole, base }) {
+    if (base !== undefined && base !== text) return { error: "the document changed since the passage was composed; compose again" };
+    if (typeof whole === "string") return { text: whole };
+    if (!Array.isArray(ops)) return { error: "the passage answered neither operations nor a text" };
+    return applyOps(text, ops, deps);
+  };
+}
+
+// ---- the digests (the Java side's Canon/PanelHash, so a panel read back from the text is the panel the composer made) ----
+const HEX = "0123456789abcdef";
+const hex = (buf) => Array.from(new Uint8Array(buf), (b) => HEX[b >> 4] + HEX[b & 15]).join("");
+
+/** SHA-256 of the UTF-8 bytes of a text, lower-case hex (the `textDigest` of a request: the text as held, CRLF and BOM untouched). */
+async function sha256(text, subtle = globalThis.crypto && globalThis.crypto.subtle) {
+  if (!subtle) throw new Error("this page cannot compute a digest (no Web Crypto: open Studio from localhost or https)");
+  return hex(await subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
+const plainNumber = (n) => { if (n === 0) return "0"; const s = String(n); if (!/e/i.test(s)) return s; return Number(n).toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }); };
+/** The canonical JSON of the Java side (keys sorted, numbers plain, no spaces) of a panel body without its `doc`. */
+function canonicalBody(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonicalBody).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonicalBody(v[k])).join(",") + "}";
+  if (typeof v === "number") return plainNumber(v);
+  if (typeof v === "string") return JSON.stringify(v);
+  return String(v);
+}
+/** `PanelHash.of`: SHA-256 of the canonical JSON of the panel without `doc`. A panel whose hash differs from its `doc.passage.body` was changed on the canvas. */
+async function panelHash(panel, subtle) {
+  const copy = { ...panel }; delete copy.doc;
+  return sha256(canonicalBody(copy), subtle);
+}
+
+/* ---- rachana_studio_passage_pane.js ---- */
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+// The Passage pane (S6, the UI half): the words of the page, the Plan the passage was bound to, the Questions still open, and what changed on the canvas.
+// Everything goes through `host.passage(op, args)` (read | compose | answer | describe); strict form only, no free-prose control exists. The answer's `ops` (or its
+// `text`) are applied as ONE `writer.change` ("Compose passage") with `base` = the text that was sent; an error from any op is no command and its words are shown.
+// With no pipeline (a host with no `passage`, or one that answers state "none") the pane says so in words and draws no input, no Plan and no Questions.
+
+const MARK = { exact: ["bound", "✓", "bound to a name the model offers"], inferred: ["inferred", "~", "inferred: confirm it or choose another"], question: ["question", "?", "a name with more than one meaning: answer the question"],
+  unbound: ["question", "?", "no name found: answer the question"], "left-out": ["left", "-", "left out of the page"] };
+const FALLBACK = "Composing a dashboard from a description arrives in the next release; build on the canvas or in Advanced.";
+
+/** The paragraphs of a passage the canvas shows: the lines below the front matter that are not blank and not headings. */
+function paragraphsOf(passage) {
+  const lines = String(passage || "").split(/\r?\n/); let i = 0;
+  if (lines[0] === "---") { i = lines.indexOf("---", 1) + 1; if (i === 0) i = 0; }
+  return lines.slice(i).map((text, n) => ({ text, n })).filter((l) => l.text.trim() && !/^#{1,6}\s/.test(l.text));
+}
+/** The panels the passage made (they carry `doc.passage`), in reading order: their YAML paths. */
+function composedPaths(doc) {
+  const out = [];
+  const walk = (list, base) => (Array.isArray(list) ? list : []).forEach((p, i) => { if (p && p.doc && p.doc.passage) out.push(`${base}[${i}]`); });
+  walk(doc && doc.panels, "panels");
+  ((doc && doc.pages) || []).forEach((pg, n) => walk(pg && pg.panels, `pages[${n}].panels`));
+  return out;
+}
+
+/**
+ * @param {{h: function, host: Object, supports: function, absent: function, writer: Object, select: function(string|null), toast: function(string), digest?: function}} c
+ * @returns {{el: HTMLElement[], load: function(): Promise<void>, mark: function(string|null), state: Object}}
+ */
+function buildPassage(c) {
+  const { h, host, writer } = c, digest = c.digest || sha256;
+  const st = { state: "none", passage: "", answer: null, answers: [], confirm: new Set(), takeIds: new Set(), kept: new Set(), busy: false, words: "", selected: null, paragraph: null };
+  const note = h("p", { cls: "rs-note", attrs: { role: "status" }, data: { rs: "passage-note" }, text: "" });
+  const input = h("textarea", { cls: "di-field", attrs: { rows: "4", placeholder: "Describe the page in words, one line each: - bar: Revenue by Region", "aria-label": "Describe the page in words" }, data: { rs: "ai" } });
+  const compose = h("button", { cls: "di-btn", text: "Compose", attrs: { type: "button" }, data: { rs: "compose" } });
+  const describe = h("button", { cls: "di-btn", text: "Describe this page", attrs: { type: "button", title: "Write the panels of this page as lines" }, data: { rs: "describe" } });
+  const actions = h("div", { cls: "rs-actions" }, [compose, describe]);
+  const words = h("div", { cls: "rs-paragraphs", attrs: { role: "list", "aria-label": "Paragraphs of the passage" }, data: { rs: "paragraphs" } });
+  const plan = h("div", { data: { rs: "plan" } }), questions = h("div", { data: { rs: "questions" } }), changed = h("div", { data: { rs: "changed" } });
+  const qbar = h("button", { cls: "di-btn rs-qbar", attrs: { type: "button", hidden: "" }, data: { rs: "questions-bar" } });
+  const qhead = h("h3", { text: "Questions" });
+  qbar.addEventListener("click", () => { questions.scrollIntoView && questions.scrollIntoView({ block: "nearest" }); const first = questions.querySelector("button"); if (first) first.focus(); });
+  const sections = [h("h3", { text: "Describe in words" }), input, actions, note, words, h("h3", { text: "Plan" }), plan, qhead, questions, changed, qbar];
+  const has = () => c.supports(host, "passage");
+  const say = (t) => { note.textContent = t || ""; };
+
+  function draw() {
+    const live = st.state !== "none";
+    input.hidden = actions.hidden = !live; words.hidden = !live;
+    sections.forEach((s) => { if (/^H3$/i.test(s.tagName)) s.hidden = !live; });
+    plan.hidden = questions.hidden = changed.hidden = !live;
+    const open = live && st.answer ? (((st.answer.questions) || []).length + ((st.answer.report) || []).filter((r) => r.open && r.state === "inferred").length) : 0;
+    qbar.hidden = !open; qbar.textContent = open ? `${open} open ${open === 1 ? "question" : "questions"}: answer` : "";   // sticky at the foot of the pane on a phone (CSS)
+    if (!live) { plan.textContent = questions.textContent = changed.textContent = words.textContent = ""; say(st.words || FALLBACK); return; }
+    drawWords(); drawPlan(); drawQuestions(); drawChanged();
+    describe.disabled = compose.disabled = st.busy;
+  }
+  function drawWords() {
+    words.textContent = "";
+    const paras = paragraphsOf(input.value), paths = composedPaths(writer.parse.doc);
+    paras.forEach((p, i) => {
+      const path = paths[i] || null, row = h("div", { cls: "rs-para", attrs: { role: "listitem", tabindex: "0", ...(st.paragraph === i ? { "aria-current": "true" } : {}) }, data: { rs: "paragraph", n: String(i), ...(path ? { panel: path } : {}) }, text: p.text });
+      const go = () => { st.paragraph = i; if (path) c.select(path); drawWords(); };
+      row.addEventListener("click", go);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      words.append(row);
+    });
+  }
+  function drawPlan() {
+    plan.textContent = "";
+    const a = st.answer, rows = (a && a.report) || [], entries = (a && a.plan && a.plan.entries) || [];
+    if (!a) { plan.append(h("p", { cls: "rs-note", text: "No plan yet." })); return; }
+    const body = h("tbody");
+    const by = new Map(rows.map((r) => [`${r.intent}|${r.subject}`, r]));
+    (entries.length ? entries : rows).forEach((e) => {
+      const row = by.get(`${e.intent}|${e.subject}`), state = (row && row.state) || e.state, m = MARK[state] || MARK.question, open = row && row.open;
+      const tr = h("tr", { cls: `rs-plan-${m[0]}`, data: { rs: "plan-row", state: m[0], intent: e.intent, subject: e.subject } }, [
+        h("td", { cls: "rs-mark", attrs: { title: m[2], "aria-label": m[2] }, text: m[1] }), h("td", { text: e.subject }), h("td", { text: e.chosen || (row && row.message) || "" })]);
+      if (state === "inferred" && open) {
+        const ok = h("button", { cls: "di-btn rs-chip-btn", text: "Confirm", attrs: { type: "button", "aria-label": `Confirm ${e.subject}` }, data: { rs: "confirm" } });
+        ok.addEventListener("click", () => { st.confirm.add(`${e.intent}|${e.subject}`); recompose(); });
+        tr.append(h("td", {}, [ok]));
+      }
+      body.append(tr);
+    });
+    plan.append(h("table", { cls: "rs-table", attrs: { "aria-label": "Plan" } }, [h("thead", {}, [h("tr", {}, [h("th", { text: "" }), h("th", { text: "Subject" }), h("th", { text: "Bound to" })])]), body]));
+    if (a.state === "ready") plan.append(h("p", { cls: "rs-note", text: "Every name is bound; nothing is open." }));
+  }
+  function drawQuestions() {
+    questions.textContent = "";
+    const qs = (st.answer && st.answer.questions) || [];
+    if (!qs.length) { questions.append(h("p", { cls: "rs-note", text: "No questions." })); return; }
+    qs.forEach((q) => {
+      const box = h("section", { cls: "rs-question", data: { rs: "question", id: q.id } }, [h("p", { text: q.why || `${q.intent}: ${q.subject}` })]);
+      (q.candidates || []).forEach((cd) => {
+        const b = h("button", { cls: "di-btn", text: cd.name, attrs: { type: "button", title: cd.evidence || "" }, data: { rs: "candidate", id: cd.id } });
+        b.addEventListener("click", () => { st.answers = st.answers.filter((x) => x.question !== q.id).concat([{ question: q.id, choose: cd.id }]); recompose(); });
+        box.append(b);
+      });
+      const none = h("button", { cls: "di-btn", text: "Leave open", attrs: { type: "button" } });
+      none.addEventListener("click", () => { st.answers = st.answers.filter((x) => x.question !== q.id).concat([{ question: q.id, choose: "none" }]); recompose(); });
+      box.append(none);
+      questions.append(box);
+    });
+  }
+  function drawChanged() {
+    changed.textContent = "";
+    ((st.answer && st.answer.conflicts) || []).filter((x) => !st.kept.has(x.panel)).forEach((x) => {
+      const keep = h("button", { cls: "di-btn", text: "Keep mine", attrs: { type: "button" }, data: { rs: "keep" } }), take = h("button", { cls: "di-btn", text: "Take the passage", attrs: { type: "button" }, data: { rs: "take" } });
+      keep.addEventListener("click", () => { st.kept.add(x.panel); drawChanged(); });
+      take.addEventListener("click", () => { st.takeIds.add(x.panel); recompose(); });
+      changed.append(h("section", { cls: "rs-changed", data: { rs: "conflict", panel: x.panel } }, [h("p", { text: `${x.panel}: ${x.message || "changed on the canvas"}` }), keep, take]));
+    });
+  }
+
+  /** One request to the host over the document as it is now; the answer is applied as ONE command, or not at all. */
+  async function request(op) {
+    if (st.busy) return;
+    const sent = writer.text; st.busy = true; say("Composing..."); draw();
+    try {
+      const args = { passage: input.value, text: sent, textDigest: await digest(sent), answers: st.answers, confirm: [...st.confirm], takeIds: [...st.takeIds] };
+      const a = await host.passage(op, args);
+      if (!a || typeof a !== "object") { say("The passage service did not answer."); return; }
+      st.answer = a;
+      if (a.state === "refused") { say(a.message || "The passage was refused."); return; }
+      if (a.ops !== undefined || a.text !== undefined) {
+        if (a.textDigest && a.textDigest !== args.textDigest) { say("The document changed since the passage was composed; compose again."); return; }
+        const r = writer.change("Compose passage", composeProducer(writer.deps), { ops: a.ops, text: a.text, base: sent });
+        if (r.error) { say(r.error); return; }
+      }
+      say(a.message || ({ ready: "Composed. Every name is bound.", review: "Composed. Review the inferred choices and the questions.", questions: "Composed without the lines that still have an open name." }[a.state] || ""));
+    } catch (e) { say(`The passage service failed: ${e.message || e}`); }
+    finally { st.busy = false; draw(); }
+  }
+  const recompose = () => request("answer");
+  compose.addEventListener("click", () => { st.answers = []; st.confirm.clear(); st.takeIds.clear(); st.kept.clear(); request("compose"); });
+  input.addEventListener("input", () => { drawWords(); });
+  describe.addEventListener("click", async () => {
+    try {
+      const r = await host.passage("describe", { text: writer.text });
+      if (r && typeof r.passage === "string") { input.value = r.passage; st.paragraph = null; drawWords(); say(r.message || "The panels of this page, as lines."); } else say((r && (r.message || r.words)) || "Nothing to describe.");
+    } catch (e) { say(`The passage service failed: ${e.message || e}`); }
+  });
+
+  return {
+    el: sections, state: st,
+    async load() {
+      if (!has()) { const a = c.absent("passage"); st.state = "none"; st.words = a.words; draw(); return; }
+      try {
+        const r = await host.passage("read", {});
+        st.state = (r && r.state) || "none"; st.words = (r && r.words) || ""; st.passage = (r && r.passage) || "";
+        if (r && typeof r.passage === "string") input.value = r.passage;
+        if (r && r.answer) st.answer = r.answer;
+      } catch (e) { st.state = "none"; st.words = `The passage service is not available: ${e.message || e}`; }
+      draw();
+    },
+    /** The selected panel path (or null): the paragraph made it is marked. */
+    mark(path) {
+      const i = path ? composedPaths(writer.parse.doc).indexOf(path) : -1;
+      st.paragraph = i >= 0 ? i : null; st.selected = path || null; if (st.state !== "none") drawWords();
+    },
+    redraw() { if (st.state !== "none") { drawWords(); } }
+  };
+}
+
 /* ---- studio_host.js ---- */
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
@@ -1264,7 +1507,7 @@ function staticFilesHost(call, fetchText) {
     async save(path, text, opts) { return call("/api/save", { path, text }); },
     async check(text, file) { return call("/api/check", { sutra: text, file: file || "case.sutra.yaml" }); },
     async preview(text, ctx) { return { sutra: text }; },
-    async passage() { return { state: "none", words: "Describing a page in words arrives with the GenAI release; until then, write in the Advanced text." }; }
+    async passage() { return { state: "none", words: "Composing a dashboard from a description arrives in the next release; build on the canvas or in Advanced." }; }
   };
 }
 
@@ -1295,7 +1538,8 @@ function fakeHost(seed = {}) {
     ...(seed.visuals ? { async visuals() { return rec("visuals", { visuals: seed.visuals }); } } : {}),
     ...(seed.formatSchemas ? { async formatSchemas() { return rec("formatSchemas", seed.formatSchemas); } } : {}),
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
-    async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
+    // `seed.passage(op, args)` answers the passage as a pipeline would ({state, words?, passage?, plan, report, questions, conflicts, ops | text, textDigest}); none: no pipeline
+    async passage(op, args) { return rec("passage", seed.passage ? await seed.passage(op, args || {}, this) : { state: "none", words: "Composing a dashboard from a description arrives in the next release; build on the canvas or in Advanced." }); }
   };
 }
 
@@ -1427,10 +1671,9 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   nav.on("change", ({ value }) => { if (byId.has(value) && byId.get(value) !== st.frag) chooseFragment(byId.get(value)); });
   const drawPalette = () => { if (st.frag) nav.setValue(`${st.frag.library}/${st.frag.name}`); };
 
-  // ---- Passage: the words (empty until the passage pipeline exists); Plan and Questions are placeholders
-  const aiInput = h("textarea", { cls: "di-field", attrs: { disabled: "", rows: "3", placeholder: "Describe the page in words...", "aria-label": "Describe the page in words" }, data: { rs: "ai" } });
-  const passageNote = h("p", { cls: "rs-note", data: { rs: "passage-note" }, text: "..." });
-  const passageBody = [h("h3", { text: "Describe in words" }), aiInput, passageNote, h("h3", { text: "Plan" }), h("p", { cls: "rs-note", text: "No plan yet." }), h("h3", { text: "Questions" }), h("p", { cls: "rs-note", text: "No questions." })];
+  // ---- Passage: the words, the Plan, the Questions (S6); all through host.passage, one writer command per compose
+  const passage = buildPassage({ h, host, supports, absent, writer, select: (path) => select(path, "passage"), toast: (text) => core.toast({ text }) });
+  const passageBody = passage.el;
 
   // ---- Page: the live preview
   const view = doc.createElement("rachana-view");
@@ -1506,16 +1749,24 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     layout = D.layoutFor(st.arrangement, width, { tab: st.tab, advanced: st.advanced, passage: st.passage, drawers: st.drawers });
     applyLayout(board, layout);
     const size = layout.size, a = layout.arrangement;
-    tools.tabPassage.hidden = tools.tabPage.hidden = !(a === "A" && size !== "phone");
+    tools.tabPassage.hidden = tools.tabPage.hidden = !(a === "A" && size !== "phone") && size !== "phone";
     tools.tabPassage.setAttribute("aria-pressed", String(st.tab === "passage")); tools.tabPage.setAttribute("aria-pressed", String(st.tab === "page"));
-    tools.fields.hidden = tools.properties.hidden = size !== "tablet";
+    tools.fields.hidden = tools.properties.hidden = size === "wide";
     tools.fields.setAttribute("aria-pressed", String(st.drawers.includes("fields"))); tools.properties.setAttribute("aria-pressed", String(st.drawers.includes("properties")));
     tools.passage.hidden = !(a === "C" && size !== "phone");
     tools.passage.setAttribute("aria-pressed", String(st.passage));
     board.tools.hidden = [tools.tabPassage, tools.tabPage, tools.fields, tools.properties, tools.passage].every((t) => t.hidden);
+    if (size === "phone") phoneSheets(layout);
     root.dataset.arrangement = a; root.dataset.size = size;
     placeFrame();
     if (st.advanced) setTimeout(() => pane.refresh(), 0);
+  }
+  /** A phone (S7): Passage | Page is a switch (one of the two shows); Fields and Properties are bottom sheets opened from the tools bar, one at a time. */
+  function phoneSheets(l) {
+    const tab = st.tab === "passage" ? "passage" : "page";
+    board.panes.passage.hidden = tab !== "passage"; board.panes.page.hidden = tab !== "page";
+    ["fields", "properties"].forEach((id) => { const el = board.panes[id]; el.hidden = !st.drawers.includes(id); el.dataset.place = "sheet"; });
+    tools.tabPassage.setAttribute("aria-pressed", String(tab === "passage")); tools.tabPage.setAttribute("aria-pressed", String(tab === "page"));
   }
   function toolClick(id) {
     if (id === "tab-passage") st.tab = "passage"; else if (id === "tab-page") st.tab = "page";
@@ -1582,6 +1833,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
     drawBar();
+    passage.mark(path);
     if (props) props.redraw(st.origin);
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
@@ -1907,8 +2159,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 
   drawPalette();
   relayout();
-  const said = supports(host, "passage") ? await host.passage("read", {}) : absent("passage");
-  passageNote.textContent = said.words || "";
+  await passage.load();
   if (project.problems.length) previewNote.textContent = `Libraries not loaded: ${project.problems.join("; ")}`;
   if (project.sutras.length) { fileSelect.setValue(project.sutras[0]); await openSutra(project.sutras[0]); }
   root.dataset.ready = "yes";
@@ -1916,10 +2167,10 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, cmds, props, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, props, passage, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

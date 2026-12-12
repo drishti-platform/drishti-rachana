@@ -444,6 +444,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Icons
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Interact
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Keys17
+[experimental] class public final class com.ash.drishtiplatform.rachana.model.MatrixKeys
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.ModelVersion
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Ordered
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.PanelOptions
@@ -3501,6 +3502,16 @@
 [experimental] com.ash.drishtiplatform.rachana.model.Match :: public int com.ash.drishtiplatform.rachana.model.Match.priority()
 [experimental] com.ash.drishtiplatform.rachana.model.Match :: public java.lang.String com.ash.drishtiplatform.rachana.model.Match.kind()
 [experimental] com.ash.drishtiplatform.rachana.model.Match :: public java.lang.String com.ash.drishtiplatform.rachana.model.Match.where()
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static boolean com.ash.drishtiplatform.rachana.model.MatrixKeys.uses(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final int com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_ACROSS
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final int com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_VALUES
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.MatrixKeys.SINCE
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUES_ON
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUE_KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.WORDS
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static java.lang.String com.ash.drishtiplatform.rachana.model.MatrixKeys.text(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.across(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static java.util.List<java.lang.String[]> com.ash.drishtiplatform.rachana.model.MatrixKeys.problems(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.model.ModelVersion :: public static final int com.ash.drishtiplatform.rachana.model.ModelVersion.SPEC_MAJOR
 [experimental] com.ash.drishtiplatform.rachana.model.Ordered :: public static <K,V> java.util.Map<K, V> com.ash.drishtiplatform.rachana.model.Ordered.copy(java.util.Map<? extends K, ? extends V>)
 [experimental] com.ash.drishtiplatform.rachana.model.Ordered :: public static <K,V> java.util.Map<K, V> com.ash.drishtiplatform.rachana.model.Ordered.map(java.lang.Object...)
@@ -3671,6 +3682,7 @@
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.LAYER_MARKS
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.LIVE_EDITS
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.MAP_TOKENS
+[experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.ROW_MODELS
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.TREE_MODES
 [experimental] com.ash.drishtiplatform.rachana.model.PanelOptions :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.PanelOptions.WATERFALL_COLORS
@@ -5274,24 +5286,32 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Participants :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Participants.id()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Participants :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Participants.label()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Pivot.heat()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$Pivot.uses17()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot com.ash.drishtiplatform.rachana.view.PanelData$Pivot.forPainter16()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int,java.util.List<java.lang.String>,java.lang.Integer,java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int,java.util.List<java.lang.String>,java.lang.Integer,java.lang.String,java.lang.Boolean,java.lang.String,java.util.List<java.lang.String>,java.util.List<java.util.List<java.lang.String>>)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Pivot.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Pivot.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.toString()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public int com.ash.drishtiplatform.rachana.view.PanelData$Pivot.more()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.Boolean com.ash.drishtiplatform.rachana.view.PanelData$Pivot.stepped()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.Double com.ash.drishtiplatform.rachana.view.PanelData$Pivot.max()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.Double com.ash.drishtiplatform.rachana.view.PanelData$Pivot.min()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.Integer com.ash.drishtiplatform.rachana.view.PanelData$Pivot.expand()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.across()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.agg()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.by()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.valuesOn()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.rows()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.totals()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.columns()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.levels()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.measures()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<java.util.List<java.lang.String>> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.columnPaths()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public com.ash.drishtiplatform.rachana.view.PanelData$PivotRow(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.util.List<java.lang.Double>,com.ash.drishtiplatform.rachana.view.ViewModel$Cell)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public com.ash.drishtiplatform.rachana.view.PanelData$PivotRow(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.util.List<java.lang.Double>,com.ash.drishtiplatform.rachana.view.ViewModel$Cell,java.util.List<java.lang.String>,java.lang.Boolean)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public com.ash.drishtiplatform.rachana.view.PanelData$PivotRow(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.util.List<java.lang.Double>,com.ash.drishtiplatform.rachana.view.ViewModel$Cell,java.util.List<java.lang.String>,java.lang.Boolean,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public com.ash.drishtiplatform.rachana.view.ViewModel$Cell com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.total()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public final int com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.hashCode()
@@ -5299,6 +5319,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.lang.Boolean com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.group()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.label()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell> com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.cells()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell> com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.rowTotals()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.util.List<java.lang.Double> com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.values()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$PivotRow :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$PivotRow.path()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Point :: public com.ash.drishtiplatform.rachana.view.PanelData$Point(double,double,java.lang.Double,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$LinkView)

@@ -66,10 +66,10 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 
 | Key | Since | Type | Allowed values | Default | When to use it |
 |---|---|---|---|---|---|
-| `across` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
+| `across` | 1.0 | string or list of string | — | — | The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first |
 | `actions` | 1.0 | list of object | — | — | Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] } |
 | `after` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
-| `agg` | 1.0 | string | sum, count, avg, min, max | sum | How the pivot combines the values of a cell (default sum) |
+| `agg` | 1.0 | string | sum, count, avg, min, max, none | sum | How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total |
 | `alt` | 1.0 | any | — | — | option of image panels |
 | `area` | 1.0 | string | — | — | main or right (the flow), or an area named in layout.areas |
 | `at` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
@@ -91,6 +91,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `color` | 1.0 | any | — | — | option of treemap panels |
 | `colors` | 1.0 | string | gain-loss, theme | — | gain-loss (default): rises green, falls red; theme: the theme's positive and negative colours (blue and orange, colour-blind friendly). Totals are neutral |
 | `column` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
+| `columnSubtotals` | 1.0 | boolean | — | true: each row's total across the columns, written by the server (language 1.7 | false: no Total column; default true: each row's total across the columns, written by the server (language 1.7) |
 | `columns` | 1.0 | list of column | — | — | — |
 | `count` | 1.7 | string | — | — | The field that holds how many values fall in the bin (with from and to; language 1.7) |
 | `counts` | 1.0 | object | — | — | — |
@@ -182,6 +183,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `row-actions` | 1.0 | list of object | — | — | Actions on each row (SPEC 2.11.10): read once per row (@), when per row; no bulk, no menu |
 | `row-model` | 1.5 | string | columnar, client, auto | columnar | How the grid holds its rows: columnar (held by column: large or repetitive data, groups, pivot), client (plain rows: few rows, or rows mostly unique) or auto (decided from the data) (language 1.5; default: columnar). Rows held by the server come from the data entry's mode: server, a live table's window from live: |
 | `rowKey` | 1.0 | any | — | — | option of grid panels |
+| `rowSubtotals` | 1.0 | boolean | — | true: its subtotal, written by the server (language 1.7 | false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7) |
 | `rows` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `search` | 1.0 | boolean | — | — | false hides the table's filter |
 | `secondary` | 1.7 | string or list of string | — | — | combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7) |
@@ -207,6 +209,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `status` | 1.0 | any | — | — | option of timeline panels |
 | `statuses` | 1.0 | object | — | — | — |
 | `step` | 1.0 | any | — | — | option of line panels |
+| `stepped` | 1.0 | boolean | — | — | true (default): the nested rows are one indented column; false: a column for each level (language 1.7) |
 | `submitLabel` | 1.0 | any | — | — | option of form panels |
 | `sum` | 1.0 | any | — | — | option of waterfall panels |
 | `tabIcon` | 1.0 | word or any | activity, add-circle, alarm, alert-circle, alert-triangle, api, approve, archive, arrow-down, arrow-left, arrow-right, arrow-up, assay, attach, audit, ban, bank, bell, book, bookmark, breach, briefcase, bug, building, business-date, calculator, calendar, chart-bar, chart-line, chart-pie, check, check-circle, chevron-down, chevron-left, chevron-right, chevron-up, chromosome, circle, climate, clipboard, clock, cloud, code, cohort, collapse, comment, commodity, compare, copy, counterparty, currency, dashboard, database, date-range, device, document, download, drag, edit, eraser, expand, exposure, external-link, eye, eye-off, feed, file, file-text, filter, flag, folder, fullscreen, fullscreen-exit, gene, genome, globe, grid, help-circle, hierarchy, history, home, idea, image, inbox, info, inspect, json, key, keyboard, lab, layers, limit, link, list, live, location, lock, log-in, log-out, mail, map, menu, message, minus, module, money, more-horizontal, more-vertical, news, package, pathway, pause, pdf, pencil, percent, person-add, phenotype, phone, pin, pivot, play, plugin, plus, policy, portfolio, position, power, price, printer, recycle, redo, refresh, report, risk, sample, save, scenario, search, send, sequence, server, settings, share, shield, shortcut, sort, sort-ascending, sort-descending, spreadsheet, star, stop, stopwatch, stress, table, tag, terminal, theme, timer, tools, trade, trash, trend-down, trend-up, tune, undo, unlock, upload, user, users, variant, verified, wand, weather, x, x-circle, zap, zip | — | An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words |
@@ -224,11 +227,13 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `totalFrom` | 1.7 | string | — | — | An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7) |
 | `totalLabel` | 1.0 | any | — | — | option of table panels |
 | `totals` | 1.0 | boolean | — | — | false hides the row and column totals |
+| `totalsFrom` | 1.0 | string | — | — | An expression giving the totals rows the server worked out: a row names the by fields (and the across fields) of the group it totals, the others left out, and holds the figures; with agg: none and totals on it is required (language 1.7) |
 | `type` | 1.0 | any | — | — | option of chart panels |
 | `unit` | 1.0 | any | — | — | option of line panels |
 | `upper` | 1.0 | any | — | — | option of bullet panels |
 | `value` | 1.0 | any | — | — | option of hbar panels |
 | `values` | 1.0 | any | — | — | option of line panels |
+| `valuesOn` | 1.0 | string | columns, rows | — | columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7) |
 | `view` | 1.0 | any | — | — | option of surface panels |
 | `volume` | 1.0 | any | — | — | option of candlestick panels |
 | `waits` | 1.0 | string | — | — | What the panel says until an event it reads fires |
@@ -317,7 +322,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
 | `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit` |
-| `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `expand`, `fmt`, `heat`, `tone`, `totals`, `value` |
+| `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `columnSubtotals`, `expand`, `fmt`, `heat`, `rowSubtotals`, `stepped`, `tone`, `totals`, `totalsFrom`, `value`, `values`, `valuesOn` |
 | `prose` | 1.4 | `text` | `level`, `toc` |
 | `provenance` | 1.0 | — | — |
 | `scatter` | 1.0 | `rows`, `x`, `y` | `fmt`, `group`, `label`, `size`, `xFmt`, `xLabel`, `yLabel` |

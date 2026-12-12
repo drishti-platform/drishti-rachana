@@ -668,7 +668,7 @@ is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
 ### 2.15 Level 1.7: linked brushing and the page clock [since 1.7]
 
 The text of level 1.7 is in [LEVEL-1.7.md](LEVEL-1.7.md), normative as this text: 2.15.1 `interact:` at the top of a Sutra and on a page, 2.15.2 `interact:`
-on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`, 2.15.9 the report words (`goodWhen`, `spark`, `bar`, `heat`, `icon`, `totalFrom`, a gauge's `min`, `show` and `tone`, a histogram's `from`, `to`, `count`, the formats `amount`, `pct`, `share`) and a sort by a field parameter. A Sutra of level 1.0 to 1.6
+on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`, 2.15.9 the report words (`goodWhen`, `spark`, `bar`, `heat`, `icon`, `totalFrom`, a gauge's `min`, `show` and `tone`, a histogram's `from`, `to`, `count`, the formats `amount`, `pct`, `share`) and a sort by a field parameter, 2.15.10 the matrix words of the pivot panel (`values`, `across` as a list, `agg: none`, `totalsFrom`, `stepped`, `valuesOn`, `rowSubtotals`, `columnSubtotals`). A Sutra of level 1.0 to 1.6
 compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the names gives the same view as at 1.6.
 
 ### 4.1 Principles
@@ -2198,7 +2198,7 @@ A build for a painter that speaks 1.5 (`Request.forPainter("1.5")`) **cuts** wha
 ### Contract 1.7
 
 Appended to 1.6 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry `x-since: "1.7"`). It carries
-what language level 1.7 adds (SPEC 2.15). `contract` is `"1.7"` only when a panel has `interact` or `asOf`, a chart uses a type or key of SPEC 2.15.8, or a panel uses a field of SPEC 2.15.9 (`Cell.bar`, `.level`, `.icon`, `Metric.spark`, `Gauge.min`, `.tone`); otherwise as for 1.6. A document of a Sutra
+what language level 1.7 adds (SPEC 2.15). `contract` is `"1.7"` only when a panel has `interact` or `asOf`, a chart uses a type or key of SPEC 2.15.8, or a panel uses a field of SPEC 2.15.9 (`Cell.bar`, `.level`, `.icon`, `Metric.spark`, `Gauge.min`, `.tone`), or a pivot uses a field of SPEC 2.15.10 (`Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `PivotRow.rowTotals`); otherwise as for 1.6. A document of a Sutra
 below level 1.7 never has either.
 
 | Addition | Where | What |
@@ -2208,6 +2208,7 @@ below level 1.7 never has either.
 | `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected`, `.last` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8; `last` is `{choicesMs, defaultMs}`, 2.15.8a); `Grid.pivot` also takes `fields`, `chart` and `heat` (2.15.8a); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
 | `Cell.bar`, `.level`, `.icon` | after `route` | a table cell's data bar and colour scale (0 to 1, over the rows sent) and the icon it shows (SPEC 2.15.9); written only when the column asked |
 | `Metric.spark`, `Gauge.min`, `Gauge.tone` | after `on` | a metric's series, a gauge's start and tone (SPEC 2.15.9); written only when the Sutra wrote the key |
+| `Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `PivotRow.rowTotals` | after `across`; after `group` | the matrix layout and its figures (SPEC 2.15.10); written only when the Sutra wrote a word of it |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on
