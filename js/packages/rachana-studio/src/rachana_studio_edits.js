@@ -227,6 +227,13 @@ export function propertyCommands(deps) {
     if (word !== "" && word !== undefined && !INTERACT_WORDS.includes(word)) return { error: `interact is one of ${INTERACT_WORDS.join(", ")}` };
     return finish(set(text, path, "interact", word === "" || word === undefined ? undefined : word), path ? [path] : []);
   }
+  /** `perspective` of the document: the name of a perspective of the model ("" removes the key: every field). */
+  function setPerspective(text, { name }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (name && !/^[^\r\n]{1,64}$/.test(name)) return { error: "a perspective name is one line of 1 to 64 characters" };
+    return finish(set(text, "", "perspective", name === "" || name === undefined ? undefined : name), []);
+  }
   /** `selection` of the document: single or crossfilter ("" removes it). */
   function setSelectionMode(text, { word }) {
     const r = needDoc(text);
@@ -387,5 +394,5 @@ export function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setPerspective, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
 }

@@ -140,6 +140,17 @@ test("controls: at most 12, an id of letters, digits and _, unique, never ctl; t
   assert.ok(CONTROL_KINDS.includes("date-range"));
 });
 
+test("perspective: the document names the perspective of the model it reads; none removes it; undo gives the bytes", () => {
+  let { w, r } = run("setPerspective", { name: "Desk view" });
+  assert.equal(plainOf(w.text).perspective, "Desk view");
+  assert.ok(w.text.includes("# kept") && w.text.includes("# the figure"), "every other byte stays");
+  ({ w, r } = run("setPerspective", { name: "" }));
+  assert.equal(plainOf(w.text).perspective, undefined);
+  assert.match(run("setPerspective", { name: "a\nb" }).r.error, /one line of 1 to 64 characters/);
+  const off = new SutraWriter(deps, DOC); off.change("x", cmds.setPerspective, { name: "Desk view" }); off.undo();
+  assert.equal(off.text, DOC);
+});
+
 test("interactions: the page words, the way brushes combine, and a panel's interact (none, or brush/by/group/as/to)", () => {
   let { w, r } = run("setPageLink", { path: "", word: "filter" });
   assert.equal(plainOf(w.text).interact, "filter");

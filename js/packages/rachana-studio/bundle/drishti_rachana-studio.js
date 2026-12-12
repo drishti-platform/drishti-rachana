@@ -215,20 +215,95 @@ function editorProblems(result) {
     ...(p.range && p.range.start && p.range.start.column ? { from: Math.max(0, p.range.start.column - 1) } : {}), severity: p.severity === "error" ? "error" : "warning", message: `${p.code}: ${String(p.message).split("\n")[0]}` }));
 }
 
-/** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
-function fieldNodes(offer) {
-  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
-  return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
-    children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
+/** The date parts a date column opens into (the model's, as the old designer's Fields pane listed them). */
+const DATE_PARTS = ["year", "quarter", "month", "week", "day"];
+const isDate = (type) => /^(date|timestamp|datetime)/i.test(String(type || ""));
+
+/** The perspective of the offer by name (`{name, title?, fields: ["table.column"], measures: [name]}`), or null when the offer lists none by that name or not its lists. */
+function perspectiveOf(offer, name) {
+  const p = name ? (offer.perspectives || []).find((x) => x && x.name === name) : null;
+  return p && Array.isArray(p.fields) && Array.isArray(p.measures) ? p : null;
 }
 
-/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with). */
+/** Whether a column is on offer: a hidden column is left out, and a perspective keeps only the fields (and the measures) it names. */
+function shown(offer, perspective, table, col) {
+  if (col.hidden) return false;
+  const p = perspectiveOf(offer, perspective);
+  if (!p) return true;
+  return col.role === "measure" ? p.measures.includes(col.name) || p.fields.includes(`${table.name}.${col.name}`) : p.fields.includes(`${table.name}.${col.name}`);
+}
+
+/** The tree of the Fields pane from the host's offer: the measures first, then each table with its columns (a date opens into its parts; a column the model files in a
+ * folder sits under the folder), display names for labels, descriptions as the row's mark, hidden columns left out, a perspective narrowing the list.
+ * `opts.perspective` names the perspective the document reads. [{id, label, kind, children, words?, marks?}] */
+function fieldNodes(offer, opts = {}) {
+  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
+  const column = (t, c) => {
+    const node = { id: `c:${t.name}.${c.name}`, label: c.label || c.display || c.name, kind: c.masked ? "masked" : c.type || "column", words: [t.name, c.name, c.label || c.display, c.description].filter(Boolean).join(" "), children: [] };
+    if (c.description) node.marks = [{ text: String(c.description).length > 40 ? `${String(c.description).slice(0, 38)}...` : String(c.description), title: String(c.description), detail: true }];
+    if (isDate(c.type)) node.children = DATE_PARTS.map((part) => ({ id: `p:${t.name}.${c.name}.${part}`, label: part, kind: "part", words: `${t.name} ${c.name} ${part}`, children: [] }));
+    return node;
+  };
+  const tables = (offer.tables || []).map((t) => {
+    const cols = (t.columns || []).filter((c) => shown(offer, opts.perspective, t, c)), folders = new Map(), children = [];
+    for (const c of cols) {
+      const node = column(t, c);
+      if (c.folder) {
+        if (!folders.has(c.folder)) { const f = { id: `f:${t.name}/${c.folder}`, label: String(c.folder), kind: "folder", words: String(c.folder), children: [] }; folders.set(c.folder, f); children.push(f); }
+        folders.get(c.folder).children.push(node);
+      } else children.push(node);
+    }
+    return { t, node: { id: `t:${t.name}`, label: t.label || t.name, kind: "table", words: t.name, children }, measures: cols.length > 0 && cols.every((c) => c.role === "measure") };
+  }).filter((x) => x.node.children.length || !(x.t.columns || []).length);
+  const hs = (offer.hierarchies || []).map((x) => (typeof x === "string" ? { name: x } : x)).filter((x) => x && x.name);
+  const hierarchies = hs.length ? [{ id: "h:hierarchies", label: "Hierarchies", kind: "folder", words: "hierarchies", children: hs.map((x) => ({ id: `h:${x.name}`, label: String(x.name), kind: "hierarchy", words: `${x.name} ${(x.levels || []).join(" ")}`, children: [],
+    ...((x.levels || []).length ? { marks: [{ text: x.levels.join(" > "), title: `${x.name}: ${x.levels.join(" > ")}`, detail: true }] } : {}) })) }] : [];
+  return [...tables.filter((x) => x.measures), ...tables.filter((x) => !x.measures)].map((x) => x.node).concat(hierarchies);
+}
+
+/** What the host's offer says of each column, by the id `fieldNodes` gives it: `{name, measure, date}` (what `suggest` is asked with); a date's parts are fields of their own, named `column.part`. */
 function fieldIndex(offer) {
   const out = new Map();
   for (const t of offer.tables || []) {
-    for (const c of t.columns || []) out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: /^(date|timestamp|datetime)/i.test(String(c.type || "")) });
+    for (const c of t.columns || []) {
+      out.set(`c:${t.name}.${c.name}`, { name: c.name, measure: c.role === "measure", date: isDate(c.type) });
+      if (isDate(c.type)) for (const part of DATE_PARTS) out.set(`p:${t.name}.${c.name}.${part}`, { name: `${c.name}.${part}`, measure: false, date: false });
+    }
   }
   return out;
+}
+
+const WELL_KEYS = new Set(["axis", "legend", "split", "rows", "columns", "details", "location", "latitude", "longitude", "key", "values", "secondary", "target", "x", "y", "size", "colour", "field", "by"]);
+/** The well (or `field:`/`by:` key) the cursor is in, from the text: the key of the line when the cursor is after `key:` (a value or the start of a flow list), or the key of the block
+ * a list item `- name` belongs to. null when the cursor is somewhere else. `ctx` = {text, lineNo, ch}. */
+function wellAt(ctx) {
+  const lines = String(ctx.text || "").split("\n"), line = lines[ctx.lineNo] || "", before = line.slice(0, ctx.ch);
+  let m = /^\s*(?:-\s+)?([\w-]+):\s*(?:\[(?:[^\]]*,)?[^\[\],{}#]*|[^\[\],{}#]*)$/.exec(before);
+  if (m && WELL_KEYS.has(m[1])) return m[1];
+  m = /^(\s*)-\s+[^\s:#]*$/.exec(before);
+  if (!m) return null;
+  for (let i = ctx.lineNo - 1; i >= 0; i--) {
+    const k = /^(\s*)([\w-]+):\s*$/.exec(lines[i]);
+    if (k && k[1].length <= m[1].length) return WELL_KEYS.has(k[2]) ? k[2] : null;
+    if (lines[i].trim() && !/^\s*-/.test(lines[i]) && !/^\s*#/.test(lines[i]) && (/^(\s*)/.exec(lines[i])[1].length < m[1].length)) return null;
+  }
+  return null;
+}
+
+/** The model's suggestions for the YAML pane (the code editor's `complete`): inside a well, a `field:` or a `by:` the fields and measures the offer shows (hidden left out, a perspective
+ * narrowing them), matched on the word typed; elsewhere nothing. Each is {name, kind, description, insert?}: `kind` is `measure` or `field`; a name YAML would read otherwise is quoted. */
+function modelCompletions(offer, perspective, ctx) {
+  if (!wellAt(ctx)) return [];
+  const w = String(ctx.word || "").toLowerCase(), out = [];
+  for (const t of offer.tables || []) for (const c of t.columns || []) {
+    if (!shown(offer, perspective, t, c)) continue;
+    const names = w.includes(".") ? [`${t.name}.${c.name}`] : [c.name, `${t.name}.${c.name}`];
+    for (const name of names) {
+      if (w && !name.toLowerCase().includes(w)) continue;
+      out.push({ name, kind: c.role === "measure" ? "measure" : "field", description: [c.label || c.display, c.description, `${t.name}.${c.name}`].filter(Boolean).join(" - "), ...(/[,\[\]{}:#"']|^\s|\s$/.test(name) ? { insert: JSON.stringify(name) } : {}), s: name.toLowerCase().startsWith(w) ? 0 : 1 });
+    }
+  }
+  return out.sort((a, b) => a.s - b.s || a.name.localeCompare(b.name)).map(({ s, ...e }) => e);
 }
 
 /** The line each painted panel of a ViewModel carries (`srcLine`, the line of the item that made it, in the posted text), by panel id: {id -> line}. The walk reaches the panels a
@@ -871,6 +946,13 @@ function propertyCommands(deps) {
     if (word !== "" && word !== undefined && !INTERACT_WORDS.includes(word)) return { error: `interact is one of ${INTERACT_WORDS.join(", ")}` };
     return finish(set(text, path, "interact", word === "" || word === undefined ? undefined : word), path ? [path] : []);
   }
+  /** `perspective` of the document: the name of a perspective of the model ("" removes the key: every field). */
+  function setPerspective(text, { name }) {
+    const r = needDoc(text);
+    if (r.error) return r;
+    if (name && !/^[^\r\n]{1,64}$/.test(name)) return { error: "a perspective name is one line of 1 to 64 characters" };
+    return finish(set(text, "", "perspective", name === "" || name === undefined ? undefined : name), []);
+  }
   /** `selection` of the document: single or crossfilter ("" removes it). */
   function setSelectionMode(text, { word }) {
     const r = needDoc(text);
@@ -1031,7 +1113,7 @@ function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setPerspective, setSelectionMode, setPanelLink, setPageKey, setDrill, renameId, setTier, setMeasure, removeMeasure };
 }
 
 /* ---- rachana_studio_props.js ---- */
@@ -1872,13 +1954,42 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 
   // ---- Fields: the tree of the host's offer, then the fragments of the libraries
   const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
-  const nodes = fieldNodes(offer);
+  const perspectiveNow = () => { const d = writer.parse && writer.parse.doc; return d && typeof d.perspective === "string" ? d.perspective : ""; };   // the perspective the text names ("" = every field)
+  let offered = offer;                                             // the host's last offer (Fields redraws from it when the perspective changes)
+  const nodes = fieldNodes(offer, { perspective: perspectiveNow() });
   const Outline = (E.tree_core && E.tree_core.TreeOutline) || D.Outline;
   let fields = fieldIndex(offer);                                  // column node id -> {name, measure, date}: what the host's suggest is asked with
   const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12,
+    text: (n) => `${n.label} ${n.data.words || ""} ${n.kind}`, marks: (n) => n.data.marks || [],            // search reads the names, the display names and the descriptions
     button: (n) => (fields.has(n.id) ? { label: `Add ${n.label} to the page`, title: "Add to the page (Enter), or drag onto the page or onto a panel", attrs: { "data-field": n.id } } : null),
     activate: (n) => { if (fields.has(n.id)) dropFields([fields.get(n.id)], sel()); },
     wire: (n, line) => { if (fields.has(n.id)) { line.setAttribute("draggable", "true"); line.addEventListener("dragstart", (e) => { e.dataTransfer.setData("application/x-rachana-field", JSON.stringify(fields.get(n.id))); e.dataTransfer.setData("text/plain", n.label); e.dataTransfer.effectAllowed = "copy"; }); } } });
+  // the Fields header: search over names, display names and descriptions; the perspective the document reads (the offer lists them; one is written as `perspective:`)
+  const searchBox = h("div", { cls: "rs-fsearch", data: { rs: "fields-search" } }), perspBox = h("div", { cls: "rs-fpersp", data: { rs: "perspective" }, attrs: { hidden: "" } });
+  const searchForm = new inputs.Form(searchBox, { schema: { type: "object", properties: { q: { type: "string", title: "Search fields", placeholder: "name, display name or description" } } }, value: { q: "" }, live: true, readOnly: false });
+  searchForm.on("change", (e) => { outline.filter(String((e.values && e.values.q) || "")); });
+  let perspSelect = null;
+  const drawPerspective = () => {
+    const names = (offered.perspectives || []).filter((x) => x && x.name);
+    perspBox.hidden = !names.length;
+    if (!names.length) { perspSelect = null; perspBox.textContent = ""; return; }
+    const now = perspectiveNow();
+    if (!perspSelect) {
+      perspBox.textContent = "";
+      perspSelect = new inputs.Select(perspBox, { options: [], label: "Perspective", value: now });
+      perspSelect.on("change", ({ value }) => { if ((value || "") !== perspectiveNow()) run(value ? `Perspective ${value}` : "Perspective: every field", "setPerspective", { name: value || "" }, "perspective"); });
+    }
+    perspSelect.setOptions([{ value: "", label: "every field" }, ...names.map((x) => ({ value: x.name, label: x.title || x.name }))], names.some((x) => x.name === now) ? now : "");
+  };
+  let shownPerspective = perspectiveNow();
+  /** Draws the Fields tree again from the last offer, for the perspective the text names now (the search stays). */
+  const drawFields = () => {
+    shownPerspective = perspectiveNow();
+    fields = fieldIndex(offered);
+    outline.setNodes(fieldNodes(offered, { perspective: shownPerspective }));
+    const q = searchForm.getField ? searchForm.getField("q") : ""; if (q) outline.filter(String(q));
+    drawPerspective();
+  };
   const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
   const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
@@ -1947,7 +2058,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const diffTitle = h("h3", { text: "Changes" });
 
   const board = makeBoard(h, {
-    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
+    fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), perspBox, searchBox, treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
     page: { title: "Page", body: [canvasBar, previewNote, stage, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
@@ -2108,6 +2219,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const undo = () => { commitTyped(); if (writer.undo() === null) core.toast({ text: "Nothing to undo" }); };
   const redo = () => { commitTyped(); if (writer.redo() === null) core.toast({ text: "Nothing to redo" }); };
   const pane = new D.YamlPane(srcHost, { height: 220, delay: 20, label: "Sutra source", toYaml: (m) => m.text, fromYaml: (t) => ({ text: t }), pathOf: (p) => p,
+    complete: (ctx) => modelCompletions(offered, perspectiveNow(), ctx),                   // the model's fields and measures, inside a well
     keys: { "Ctrl-S": () => save(), "Cmd-S": () => save(), "Ctrl-Z": undo, "Cmd-Z": undo, "Ctrl-Y": redo, "Shift-Ctrl-Z": redo, "Shift-Cmd-Z": redo } });
   const editor = pane.editor;
   pane.on("model", ({ model }) => { writer.commitTyped(model.text); });
@@ -2284,8 +2396,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
     project.tables = o.tables; project.modelHref = o.modelHref; project.hierarchies = o.hierarchies;
-    fields = fieldIndex(o);
-    outline.setNodes(fieldNodes(o));
+    project.perspectives = o.perspectives; offered = o;
+    drawFields();
     if (st.frag) chooseFragment(st.frag);
     if (props) props.redraw(null);
     return o;
@@ -2421,6 +2533,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (st.selected && !writer.facts(st.selected)) select(null);
     else if (st.selected && e.type !== "edit") select(st.selected, "history");
     if (props && e.type !== "load") props.redraw(st.origin);
+    if (perspectiveNow() !== shownPerspective) drawFields();               // a text that names another perspective (typed, undone, or chosen above): the tree follows
     refreshState();
     schedule(e.type === "load");
   });
@@ -2441,5 +2554,5 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, contrast, panelsOf, designLint, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, DATE_PARTS, perspectiveOf, shown, fieldNodes, fieldIndex, wellAt, modelCompletions, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, contrast, panelsOf, designLint, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);
