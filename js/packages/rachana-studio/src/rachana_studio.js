@@ -58,7 +58,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
-  const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side",
+  const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side", docs: true,
+    newItems: [{ id: "report", label: "Report" }, { id: "board", label: "Board" }, { id: "theme", label: "Theme" }, { id: "table", label: "Table" }, { id: "model", label: "Model" }],
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
       { id: "save", label: "Save", title: "Save the Sutra (Ctrl+S)", primary: true, attrs: { "data-rs": "save" } },
@@ -403,7 +404,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     statusText.dataset.state = !st.path ? "" : dirty() ? "dirty" : "saved";
     statusText.textContent = word ? `${word} · Check ${st.problems.length} problem${st.problems.length === 1 ? "" : "s"}` : "";
     diffTitle.textContent = dirty() ? "Changes (unsaved)" : "Changes";
-    diff.setTexts(writer.saved, writer.text);
+    diff.setTexts(writer.saved, writer.text); drawTabs();
     shell.setLabel("propose", st.review === false ? "Publish" : "Propose");
     shell.setActions({ propose: !st.path ? "Open a Sutra first" : !supports(host, "propose") ? "This host does not propose for review" : st.proposed ? "Already proposed: it waits for its reviewer" : true });
     shell.setActions({ undo: writer.canUndo() ? true : "Nothing to undo", redo: writer.canRedo() ? true : "Nothing to redo" });
@@ -425,7 +426,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
       st.lineOf = lineMap(p.viewModel);
-      st.panelMs = Object.fromEntries((p.viewModel.panels || []).filter((x) => x && Number(x.ms) > 0).map((x) => [String(x.id), Number(x.ms)]));
+      st.panelMs = Object.fromEntries([...(p.viewModel.panels || []).map((x) => [x && x.id, x && x.ms]), ...(p.marks || []).map((m) => [m && m.panel, m && m.ms])].filter(([id, ms]) => id !== undefined && id !== null && Number(ms) > 0).map(([id, ms]) => [String(id), Number(ms)]));
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
       marksNote.textContent = marksWords(p.marks);
@@ -437,17 +438,70 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     return p;
   }
   /** The question before text is thrown away, on an Elements dialog. */
-  const confirmDiscard = (path) => shell.confirm("Discard unsaved changes?", `${path} has changes that are not saved. Opening another Sutra throws them away.`, { yes: "Discard", no: "Keep editing" });
+  const confirmDiscard = (path) => shell.confirm("Discard unsaved changes?", `${path} has changes that are not saved. Closing it throws them away.`, { yes: "Discard", no: "Keep editing" });
+
+  // ---- open items (C3 row 15): each open Sutra is a tab and keeps its own document, history (undo), selection and state; the shown one is the live writer
+  const META = ["path", "version", "migrated", "readOnly", "review", "proposed", "compiled"];
+  const parked = new Map();                                    // path -> {snap, meta, selected}: the open items that are not shown
+  const order = [];                                            // the open paths, in the order they were opened
+  const parkCurrent = () => { if (st.path) parked.set(st.path, { snap: writer.snapshot(), meta: Object.fromEntries(META.map((k) => [k, st[k]])), selected: st.selected }); };
+  function drawTabs() {
+    shell.setDocs(order.map((p) => ({ id: p, label: `${p === st.path ? (dirty() ? "• " : "") : parked.get(p) && parked.get(p).snap.saved !== parked.get(p).snap._text ? "• " : ""}${p}`, href: `#${encodeURIComponent(p)}`, title: p, current: p === st.path })));
+    root.dataset.tabs = String(order.length);
+  }
+  /** Brings a parked item back as the shown one (the one shown is parked first unless it was just closed). */
+  function resume(path) {
+    const t = parked.get(path); parked.delete(path);
+    Object.assign(st, t.meta);
+    writer.restore(t.snap);
+    root.dataset.readonly = st.readOnly ? "yes" : "no"; readOnlyNote.hidden = !st.readOnly; if (editor.cm) editor.cm.setOption("readOnly", st.readOnly);
+    showMigrated();
+    fileSelect.setValue(path);
+    select(t.selected || null, "tab");
+    refreshOffer().catch(fail);
+    schedule(true); drawTabs();
+  }
   async function openSutra(path) {
-    if (st.path && dirty() && !(await confirmDiscard(st.path))) { fileSelect.setValue(st.path); return; }
+    if (path === st.path) return;
+    if (parked.has(path)) { parkCurrent(); resume(path); return; }
     const o = await host.open(path);
-    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false;
+    parkCurrent();
+    st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = false; st.compiled = null;
     writer.load(o.text);
+    if (!order.includes(path)) order.push(path);
     await refreshOffer();
     showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
+    drawTabs();
   }
+  /** Closes an open item: a changed one asks first (the question names the Sutra); the last one stays. */
+  async function closeTab(path) {
+    if (!order.includes(path)) return;
+    if (order.length <= 1) { core.toast({ text: "The last open item stays: open another first." }); return; }
+    const here = path === st.path, t = parked.get(path);
+    if ((here ? dirty() : t && t.snap.saved !== t.snap._text) && !(await confirmDiscard(path))) return;
+    const at = order.indexOf(path); order.splice(at, 1);
+    if (!here) { parked.delete(path); drawTabs(); return; }
+    const next = order[Math.min(at, order.length - 1)];
+    st.path = null;                                              // the closed one is not parked: its changes were thrown away
+    resume(next);
+  }
+  /** + New: a report is made by the host (a new item, opened as a tab); the other kinds have their own pages, which the host names. */
+  async function newItem(kind) {
+    if (!supports(host, "create")) { core.toast({ text: "This host does not make new items: start from its start page." }); return; }
+    const r = await host.create(kind, {});
+    if (r && r.path) {
+      if (!project.sutras.includes(r.path)) { project.sutras.push(r.path); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), st.path); }
+      await openSutra(r.path); return;
+    }
+    const words = (r && r.words) || `A ${kind} is not made in the canvas.`;
+    if (r && r.href) shell.dialog(`New ${kind}`, h("div", { cls: "dd-form" }, [h("p", { text: words }), h("p", {}, [h("a", { cls: "dd-btn dd-primary", text: `Open the ${kind} page`, attrs: { href: r.href, "data-rs": "new-link" } })])]));
+    else core.toast({ text: words });
+  }
+  shell.on("new", ({ id }) => newItem(id).catch(fail));
+  shell.on("close", ({ id }) => closeTab(id).catch(fail));
+  root.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-dd-doc]"); if (!a) return; e.preventDefault(); openSutra(a.getAttribute("data-dd-doc")).catch(fail); });
   /** A read-only item (a shipped sample, a proposal being reviewed): nothing writes it (the writer refuses, the text pane is locked); Save a copy makes a new item that is the person's. */
   function setReadOnly(flag) {
     st.readOnly = flag; writer.readOnly = flag;
@@ -472,7 +526,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
       const r = await host.save(st.path, writer.text, { ...(st.version === undefined ? {} : { version: st.version }), ...(o.copy ? { copy: true } : {}) });
       writer.markSaved();
       if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
-        st.path = r.path;
+        const was = st.path; st.path = r.path; { const i = order.indexOf(was); if (i >= 0) order[i] = r.path; }
         fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
         project.sutras.push(r.path);
       }

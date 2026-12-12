@@ -320,6 +320,7 @@ export function marksWords(marks) {
   for (const m of Array.isArray(marks) ? marks : []) {
     const who = m.panel ? `${m.panel}: ` : "", bits = [];
     if (m.name) bits.push(m.text || m.name);
+    if (Number.isFinite(m.rows) || Number.isFinite(m.ms)) bits.push([Number.isFinite(m.rows) ? `${m.rows} row${m.rows === 1 ? "" : "s"}` : "", Number.isFinite(m.ms) ? `${m.ms >= 1000 ? (m.ms / 1000).toFixed(1) + " s" : Math.round(m.ms) + " ms"}` : ""].filter(Boolean).join(" in "));   // what the question returned and how long it took
     if (Array.isArray(m.masked) && m.masked.length) bits.push(`masked ${m.masked.join(", ")}`);
     if (Array.isArray(m.noAccess) && m.noAccess.length) bits.push(`no access to ${m.noAccess.join(", ")}`);
     if (m.cut && typeof m.cut === "object") bits.push(`partial${m.cut.total ? `: first ${m.cut.rows ?? ""} of ${m.cut.total}`.replace(" first  of", " first of") : ""}`);

@@ -78,6 +78,14 @@ export class SutraWriter {
     this.fire("load");
   }
 
+  /** What makes this document this one: its text, its parse, its history (the CommandStack with its 200 commands), its saved text, selection and read-only mark. An open item that is not the shown one is kept as this and put back by `restore`: each open item keeps its own undo. */
+  snapshot() { return { stack: this.stack, _text: this._text, _parse: this._parse, _good: this._good, saved: this.saved, origin: this.origin, sel: this.sel.slice(), readOnly: !!this.readOnly }; }
+  /** Puts a document taken by `snapshot` back as THE document of this writer (a "load" for every listener; the history is the one the snapshot kept). */
+  restore(snap) {
+    this.stack = snap.stack; this._text = snap._text; this._parse = snap._parse; this._good = snap._good; this.saved = snap.saved; this.origin = snap.origin; this.sel = snap.sel.slice(); this.readOnly = snap.readOnly;
+    this.fire("load");
+  }
+
   /** Listens to {type: load | edit | undo | redo | history, text}; answers the function that stops listening. */
   on(fn) { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter((x) => x !== fn); }; }
   fire(type, label) { for (const fn of this.listeners.slice()) fn({ type, text: this._text, label }); }

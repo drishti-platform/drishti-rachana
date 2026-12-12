@@ -245,7 +245,7 @@ function readdirNames(d) { return readdirSync(d); }
 // ---- the canvas: the StudioHost port, the Properties facts, the Fields tree, the one bundle
 test("the StudioHost port: the fake host and the static-files host both carry every required method; a lacking host is named", async () => {
   const required = Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => m.required).map(([n]) => n);
-  assert.deepEqual(Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => !m.required).map(([n]) => n).sort(), ["addData", "formatSchemas", "passage", "propose", "save", "suggest", "visuals"]);
+  assert.deepEqual(Object.entries(STUDIO_HOST_METHODS).filter(([, m]) => !m.required).map(([n]) => n).sort(), ["addData", "create", "formatSchemas", "passage", "propose", "save", "suggest", "visuals"]);
   assert.deepEqual(required.sort(), ["check", "libraries", "list", "offer", "open", "preview"]);
   const fake = fakeHost();
   assert.deepEqual(missingMethods(fake), []);
@@ -605,4 +605,9 @@ test("undo goes back 200 changes (the old designer's table said 100: more, not l
   assert.equal(w.text, "sutra: 1\npanels: []\n# 30\n", "the 200 most recent changes were undone; the first 30 are the oldest and are let go");
   let m = 0; while (w.canRedo()) { w.redo(); m++; }
   assert.equal(m, 200); assert.equal(w.text, "sutra: 1\npanels: []\n# 230\n");
+});
+
+test("the page's note says what each question returned and how long it took: rows and time, with the other marks; a second or more in seconds", () => {
+  assert.equal(marksWords([{ panel: "bars", rows: 12, ms: 140 }, { panel: "one", rows: 1 }, { panel: "slow", ms: 2300, masked: ["trade.CPTY"] }]), "bars: 12 rows in 140 ms | one: 1 row | slow: 2.3 s; masked trade.CPTY");
+  assert.equal(marksWords([{ panel: "p" }]), "", "no rows, no time, no marks: nothing said");
 });
