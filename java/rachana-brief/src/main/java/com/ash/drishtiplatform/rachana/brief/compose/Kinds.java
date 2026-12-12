@@ -41,6 +41,17 @@ final class Kinds {
         BY_WORD.put("gauge", new Kind("gauge", null, false, List.of("values"), 3));
     }
 
+    /** The word that writes a panel's kind, type and direction (the first one written: card for a metric), or null. */
+    static String wordOf(String kind, String type, boolean horizontal) {
+        for (Map.Entry<String, Kind> e : BY_WORD.entrySet()) {
+            Kind k = e.getValue();
+            if (k.kind().equals(kind) && java.util.Objects.equals(k.type(), type) && k.horizontal() == horizontal) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
     static Kind of(String word) {
         return BY_WORD.get(word);
     }
