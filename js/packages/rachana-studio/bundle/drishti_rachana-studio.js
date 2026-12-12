@@ -216,6 +216,36 @@ function fieldNodes(offer) {
     children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
 }
 
+/** The line each painted panel of a host's ViewModel carries (`srcLine`, the line of the item that made it), by panel id: {id -> line}. */
+function lineMap(viewModel) {
+  const out = new Map();
+  for (const p of (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : [])) if (p && p.id !== undefined && Number(p.srcLine) > 0) out.set(String(p.id), Number(p.srcLine));
+  return out;
+}
+
+/** What a host's marks say, in words (masked, partial, stale ...): "" when there is nothing to say. Each mark is `{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?, notes?}`. */
+function marksWords(marks) {
+  const said = [];
+  for (const m of Array.isArray(marks) ? marks : []) {
+    const who = m.panel ? `${m.panel}: ` : "", bits = [];
+    if (m.name) bits.push(m.text || m.name);
+    if (Array.isArray(m.masked) && m.masked.length) bits.push(`masked ${m.masked.join(", ")}`);
+    if (Array.isArray(m.noAccess) && m.noAccess.length) bits.push(`no access to ${m.noAccess.join(", ")}`);
+    if (m.cut && typeof m.cut === "object") bits.push(`partial${m.cut.total ? `: first ${m.cut.rows ?? ""} of ${m.cut.total}`.replace(" first  of", " first of") : ""}`);
+    else if (m.cut) bits.push("partial");
+    if (m.dataAsOf && m.dataAsOf.stale) bits.push("stale");
+    for (const w of Array.isArray(m.warnings) ? m.warnings : []) bits.push(String(w));
+    if (bits.length) said.push(who + bits.join("; "));
+  }
+  return said.join(" | ");
+}
+
+/** The panels a host could not draw, in words: "" when all are drawn. */
+function errorWords(viewModel) {
+  const bad = (viewModel && Array.isArray(viewModel.panels) ? viewModel.panels : []).filter((p) => p && p.error);
+  return bad.map((p) => `${p.id || p.title || "a panel"}: ${p.error}`).join(" | ");
+}
+
 /* ---- rachana_studio_writer.js ---- */
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
@@ -228,8 +258,18 @@ function fieldNodes(offer) {
 // Elements' yamlRanges for the lines): the facts of the Properties pane, the lines of the Advanced text and the panel on the page all
 // come from it. The classes it needs from Elements are given in (`deps`), so this file imports nothing from a pack.
 
-/** The paths of the panels of a Sutra: panels[0], panels[1] ... */
-const PANEL_PATH = /^panels\[\d+\]$/;
+/** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
+const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\]$/;
+
+/** Every panel item of a document with its path: the top-level `panels:` list, then each page's. [[item, path]] */
+function panelItems(doc) {
+  const out = [];
+  if (!doc || typeof doc !== "object") return out;
+  const list = (items, prefix) => { if (Array.isArray(items)) items.forEach((p, i) => { if (p && typeof p === "object") out.push([p, `${prefix}panels[${i}]`]); }); };
+  list(doc.panels, "");
+  if (Array.isArray(doc.pages)) doc.pages.forEach((pg, i) => { if (pg && typeof pg === "object") list(pg.panels, `pages[${i}].`); });
+  return out;
+}
 
 /**
  * One parse of a Sutra text: {text, doc, problem, ranges}. `doc` is null when the text does not read (`problem` says where and why);
@@ -264,7 +304,7 @@ function panelFacts(parse, path) {
     else if (Array.isArray(v)) facts.push({ key: k, value: `${v.length} item${v.length === 1 ? "" : "s"}` });
     else facts.push({ key: k, value: "{ ... }" });
   }
-  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
+  return { id: p.id === undefined ? "" : String(p.id), path, index: Number(path.match(/\[(\d+)\]$/)[1]), kind: p.kind || p.use || "", title: p.title || p.label || "", line, facts };
 }
 
 class SutraWriter {
@@ -346,21 +386,20 @@ class SutraWriter {
   /** The path of the panel the page calls `id` (a data-panel value): the panel written with that id; a panel a fragment made is painted
    * `<as>-<inner>` (or `<id>-<inner>`), so a `use:` item matches by its `as` / given id on a `-` boundary, the longest wins. null when none. */
   pathOfPanel(id) {
-    const doc = this.parse.doc, panels = doc && Array.isArray(doc.panels) ? doc.panels : [];
     if (id === null || id === undefined || id === "") return null;
-    const want = String(id), items = panels.map((p, i) => [p, i]).filter(([p]) => p && typeof p === "object");
+    const want = String(id), items = panelItems(this.parse.doc);
     const exact = items.find(([p]) => p.id !== undefined && String(p.id) === want);
-    if (exact) return `panels[${exact[1]}]`;
+    if (exact) return exact[1];
     let best = null, len = -1;
-    for (const [p, i] of items) {
+    for (const [p, path] of items) {
       if (p.use === undefined) continue;
       for (const k of [p.as, p.id]) {
         if (k === undefined || k === null) continue;
         const key = String(k);
-        if (key && want.startsWith(key + "-") && key.length > len) { best = i; len = key.length; }
+        if (key && want.startsWith(key + "-") && key.length > len) { best = path; len = key.length; }
       }
     }
-    return best === null ? null : `panels[${best}]`;
+    return best;
   }
   /** The panel path whose lines hold a line (1-based), or null. */
   pathAt(line) { return this.deps.pathAtLine(this.parse.ranges, line - 1, (p) => PANEL_PATH.test(p)) || null; }
@@ -388,9 +427,11 @@ class SutraWriter {
 //   offer(ctx)                   -> {tables: [{name, label?, personal?, columns: [{name, type, masked?, role?}], declared?}]}   the fields the person may use; role = dimension | measure
 //   list()                       -> {documents: [{path, label}]}                                       the Sutras that can be opened
 //   open(path)                   -> {path, text, readOnly?, version?, migrated?}                       version: an opaque token; migrated: the host converted an old report on open
-//   save(path, text, {version?}) -> {saved, version?, bytes?}                                          a refused save (changed since opened) throws with words
+//   save(path, text, {version?}) -> {saved, version?, bytes?, path?, label?}                           a refused save (changed since opened) throws with words; `path`: the host wrote a NEW item (an old report is never rewritten in place), which the document is from now on
 //   check(text, file)            -> {problems: [{severity, message, range?}]}                          the compiler bundle's check
-//   preview(text, ctx)           -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks)
+//   preview(text, ctx, {signal}) -> {sutra: text} | {viewModel, marks?}                                what the Page pane paints: the text for <rachana-view>, or a ViewModel the host computed (with its marks: [{panel, masked?, cut?, noAccess?, dataAsOf?, warnings?}]);
+//                                   each panel of a ViewModel may carry `srcLine` (the line, in the posted text, of the item that made it: the canvas selects by it) and `error` (a panel the host could not draw, in words);
+//                                   the signal aborts a superseded request; a host that paints real data says `previewDelay` (ms of quiet before the draft is asked; default 300)
 //   suggest(fields)              -> {visual: name|null, wells?}                                        a visual for dropped fields (a standalone Studio offers the palette only)
 //   propose(path, text, note)    -> {proposed}                                                         four-eyes review
 //   addData()                    -> {added: [table names]}                                             the host's Add data drawer, resolved when it closes; Studio then asks offer(ctx) again
@@ -464,11 +505,15 @@ function fakeHost(seed = {}) {
     async open(path) { if (!docs.has(path)) throw new Error(`no such document: ${path}`); return rec("open", { path, text: docs.get(path), version: versions.get(path), ...(seed.migrated ? { migrated: true } : {}) }); },
     async save(path, text, opts) {
       if (opts && opts.version !== undefined && opts.version !== versions.get(path)) throw new Error(`${path} changed since you opened it (version ${versions.get(path)}, yours ${opts.version}); open it again`);
+      if (seed.saveAsNew) {                                                    // an old report is never rewritten: a NEW item holds the Sutra
+        const fresh = `${path}-canvas`; docs.set(fresh, text); versions.set(fresh, "v1");
+        return rec("save", { saved: fresh, path: fresh, version: "v1", bytes: text.length });
+      }
       docs.set(path, text); const v = `v${Number(String(versions.get(path) || "v0").slice(1)) + 1}`; versions.set(path, v);
       return rec("save", { saved: path, version: v, bytes: text.length });
     },
     async check(text) { return rec("check", { problems: /\bbroken\b/.test(text) ? [{ severity: "error", message: "broken", range: { start: { line: 1, column: 1 } } }] : [] }); },
-    async preview(text, ctx) { this.previewCtx = ctx; return rec("preview", seed.painting ? { viewModel: { panels: [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
+    async preview(text, ctx, o) { this.previewCtx = ctx; this.previewSignal = o && o.signal; return rec("preview", seed.painting ? { viewModel: { panels: seed.panels || [], text }, marks: [{ name: "partial", panel: "p1" }] } : { sutra: text }); },
     async suggest(fields) { return rec("suggest", { visual: fields && fields.length > 1 ? "bar" : null }); },
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
     async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
@@ -570,7 +615,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   for (const l of project.libraries) for (const [n, t] of Object.entries(l.files)) libFiles[`rachana_libs/${l.name}/${n}`] = t;
 
   const writer = new SutraWriter({ yaml, yamlRanges: D.yamlRanges, pathAtLine: D.pathAtLine, CommandStack: D.CommandStack }, "");
-  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null };
+  const st = { path: null, problems: [], frag: null, timer: null, checks: 0, previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
   // ---- the shell: header, layout picker, command line (C), status bar
@@ -607,16 +652,21 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   view.setAttribute("complete", "");
   view.files = libFiles;
   const previewNote = h("div", { cls: "rs-note", data: { rs: "preview-note" } });
+  const marksNote = h("div", { cls: "rs-note", data: { rs: "marks-note" }, attrs: { role: "status" } });          // what the host says about the answers: masked, partial, stale ...
   const vmView = doc.createElement("elements-view");                   // a host that answers {viewModel} is painted by Elements' own painter
   vmView.hidden = true;
   view.addEventListener("rachana-view:ready", () => { previewNote.textContent = ""; root.dataset.painted = String(Number(root.dataset.painted || 0) + 1); markSelected(); });
   view.addEventListener("rachana-view:error", (e) => { previewNote.textContent = `The preview cannot show this text: ${e.detail.error.message}`; root.dataset.previewError = e.detail.error.message; });
-  // select only: a click on a panel selects it; Properties shows its facts
-  view.addEventListener("click", (e) => {
+  // select only: a click on a panel selects it; Properties shows its facts. A painting host's panels carry the line of the item that made them
+  // (`srcLine`): the item is `pathAt(line)`, the road the Problems dock takes; with no line the panel's written id is the way (a text host).
+  const onPanelClick = (e) => {
     const n = e.composedPath().find((x) => x.getAttribute && x.getAttribute("data-panel"));
     const dom = n ? n.getAttribute("data-panel") : null;
-    select(dom ? writer.pathOfPanel(dom) : null, "page", dom);
-  });
+    const line = dom ? st.lineOf.get(dom) : null;
+    select(dom ? (line ? writer.pathAt(line) : writer.pathOfPanel(dom)) : null, "page", dom);
+  };
+  view.addEventListener("click", onPanelClick);
+  vmView.addEventListener("click", onPanelClick);
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
   const factsHost = h("div", { data: { rs: "facts" } });
@@ -631,7 +681,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const board = makeBoard(h, {
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
-    page: { title: "Page", body: [previewNote, view, vmView] },
+    page: { title: "Page", body: [previewNote, view, vmView, marksNote] },
     properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
@@ -727,7 +777,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   }
   /** The mark of the selected panel is the painter's own attribute (`selected`, the panel ids): Studio writes nothing into its shadow root. */
   function markSelected() {
-    const painter = view.querySelector("elements-view");
+    const painter = vmView.hidden ? view.querySelector("elements-view") : vmView;
     if (!painter) return;
     if (st.selectedDom) painter.setAttribute("selected", st.selectedDom); else painter.removeAttribute("selected");
   }
@@ -766,7 +816,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   }
 
   /** ONE debounce for the Check and the Page: after every change of the text (a load runs at once). Each answer has its own sequence number: a late answer never paints over a newer one. */
-  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : 300); }
+  function schedule(now) { clearTimeout(st.timer); st.timer = setTimeout(runBoth, now ? 0 : (Number(host.previewDelay) || 300)); }
   function runBoth() {
     const text = writer.text;
     runCheck(text).catch(fail);
@@ -799,14 +849,24 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   /** Paints what the host answers to preview: the text for <rachana-view>, or a ViewModel the host computed (with its marks). A late answer is dropped. */
   async function paint(text) {
     const mine = ++st.previews;
-    const p = await host.preview(text, { path: st.path });
+    if (st.abort) st.abort.abort();                                              // a superseded request costs a real query: it is told to stop
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    st.abort = ac;
+    let p;
+    try { p = await host.preview(text, { path: st.path }, ac ? { signal: ac.signal } : undefined); }
+    catch (e) { if ((e && e.name === "AbortError") || mine !== st.previews) return null; throw e; }
     if (mine !== st.previews) return null;
-    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; }
+    if (st.abort === ac) st.abort = null;
+    if (p && p.sutra !== undefined) { view.hidden = false; vmView.hidden = true; view.sutra = p.sutra; previewNote.textContent = ""; marksNote.textContent = ""; st.lineOf = new Map(); }
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
+      st.lineOf = lineMap(p.viewModel);
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
+      marksNote.textContent = marksWords(p.marks);
+      previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
+      markSelected();
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
@@ -818,12 +878,15 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     st.path = path; st.version = o.version; st.migrated = !!o.migrated;
     writer.load(o.text);
     await refreshOffer();
-    if (st.migrated) core.toast({ text: `${path} was an older report; it is shown as a Sutra and saved as one` });
+    showMigrated();
     select(null);
     if (st.frag) chooseFragment(st.frag);
   }
+  const migratedNote = h("div", { cls: "rs-note rs-migrated", data: { rs: "migrated-note" }, attrs: { role: "status", hidden: "" } });
+  const showMigrated = () => { migratedNote.hidden = !st.migrated; migratedNote.textContent = st.migrated ? "This was an older report. It is shown here as a Sutra and nothing is changed until you save; saving writes a NEW item and leaves the old report as it is." : ""; };
   const fileHost = h("div", { cls: "rs-file" });
   shell.crumbEl.after(fileHost);
+  shell.visual.append(migratedNote);
   const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
@@ -832,8 +895,13 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     try {
       const r = await host.save(st.path, writer.text, st.version === undefined ? undefined : { version: st.version });
       writer.markSaved();
+      if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
+        st.path = r.path;
+        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
+        project.sutras.push(r.path);
+      }
       if (r && r.version !== undefined) st.version = r.version;
-      st.migrated = false;
+      st.migrated = false; showMigrated();
       refreshState();
       core.toast({ text: `Saved ${st.path}` });
     } catch (e) { fail(e); }
@@ -919,5 +987,5 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, parseSutra, valueAt, panelFacts, SutraWriter, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, lineMap, marksWords, errorWords, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);
