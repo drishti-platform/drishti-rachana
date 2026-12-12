@@ -206,6 +206,7 @@ export function editorProblems(result) {
 
 /** The tree of the Fields pane from the host's offer: tables with their columns. [{id, label, kind, children}] */
 export function fieldNodes(offer) {
+  if (!(offer.tables || []).length && offer.words) return [{ id: "note", label: String(offer.words), kind: "note", children: [] }];   // a host that cannot offer says why, in words
   return (offer.tables || []).map((t) => ({ id: `t:${t.name}`, label: t.label || t.name, kind: "table",
     children: (t.columns || []).map((c) => ({ id: `c:${t.name}.${c.name}`, label: c.name, kind: c.masked ? "masked" : c.type || "column" })) }));
 }

@@ -325,6 +325,12 @@ test("the Fields tree: tables with their columns, masked marked", () => {
   assert.deepEqual(n[0].children.map((c) => [c.id, c.kind]), [["c:sales.region", "text"], ["c:sales.ssn", "masked"]]);
 });
 
+test("a host that offers nothing says why in the Fields tree", () => {
+  const n = fieldNodes({ tables: [], words: "No fields on offer: the text names no model yet." });
+  assert.deepEqual(n.map((x) => [x.id, x.kind, x.label]), [["note", "note", "No fields on offer: the text names no model yet."]]);
+  assert.deepEqual(fieldNodes({ tables: [] }), []);
+});
+
 test("the one bundle for classic-script hosts is current, and exports what the modules do", () => {
   const run = spawnSync("python3", [join(import.meta.dirname, "..", "..", "..", "..", "tools", "js", "build_studio.py"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
