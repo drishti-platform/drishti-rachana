@@ -18,9 +18,9 @@ const read = (f) => readFileSync(join(HERE, f), "utf8");
 // The M rows that still have a gap, in words (shrink-only: delete the number when the gap is closed and its proof is named).
 const EXPECTED_GAPS = [11];
 
-test("the table has the 28 rows of C3 section 6, once each", () => {
-  assert.deepEqual(rows.map((r) => r.n).sort((a, b) => a - b), Array.from({ length: 28 }, (_, i) => i + 1));
-  assert.equal(rows.filter((r) => r.rank === "M").length, 20);
+test("the table has the 28 rows of C3 section 6 and row 29 (the F list), once each", () => {
+  assert.deepEqual(rows.map((r) => r.n).sort((a, b) => a - b), Array.from({ length: 29 }, (_, i) => i + 1));
+  assert.equal(rows.filter((r) => r.rank === "M").length, 21);
   assert.equal(rows.filter((r) => r.rank === "S").length, 8);
 });
 
