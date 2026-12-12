@@ -260,6 +260,7 @@ final class PageBinder {
         try {
             return Values.truthy(binder.eval(when, eval));
         } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
             return false;
         }
     }
@@ -268,6 +269,7 @@ final class PageBinder {
         try {
             return Values.text(binder.el().template(template).render(rc));
         } catch (RuntimeException ex) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
             return template;
         }
     }

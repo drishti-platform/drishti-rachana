@@ -80,6 +80,10 @@ final class GroupForm {
         Map<String, Reference> refs = new LinkedHashMap<>();             // SPEC R-LINK: a key that is a reference keeps it on its group's label
         for (int i = 0; i < arr.size(); i++) {
             Node e = arr.get(i);
+            Charged.tick(c);                                          // an element of an iterating form: 1 (SPEC 4.12 B1)
+            if (keyPath != null) {
+                Charged.tick(c);                                      // the key path is read without evaluating: its one written node is still charged (B0)
+            }
             String k;
             Object kv;
             if (keyPath != null) {

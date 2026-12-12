@@ -285,6 +285,7 @@ final class ChartBinder {
                     try {
                         v = Values.number(binder.eval(String.valueOf(m.get("value")), c.eval()));
                     } catch (RuntimeException e) {
+                        com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
                         v = Double.NaN;     // a marker the document cannot give is left out, the histogram still draws
                     }
                     if (Double.isFinite(v)) {

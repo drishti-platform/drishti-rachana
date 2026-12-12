@@ -19,9 +19,11 @@ import com.ash.drishtiplatform.rachana.format.Formats;
  * @param formats named formats
  * @param scope events and source of the panel being bound (never null)
  * @param locals the names {@code let} bound and {@code reduce}'s {@code @acc}, innermost first (null when none)
+ * @param budget the counted budget of the evaluation in progress (SPEC 4.12), shared by every context derived inside it; null before an
+ *     evaluation starts: the first expression evaluated over it opens one ({@link Expr#eval})
  */
 public record EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today,
-        Scope scope, Locals locals) {
+        Scope scope, Locals locals, ElBudget budget) {
 
     /**
      * What a panel of a Sutra Next screen reads besides the document.
@@ -49,8 +51,18 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
     }
 
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today,
+            Scope scope, Locals locals) {
+        this(root, row, index, formats, ctl, today, scope, locals, null);
+    }
+
+    public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today,
             Scope scope) {
         this(root, row, index, formats, ctl, today, scope, null);
+    }
+
+    /** The same context counting into {@code next}: one evaluation, or a host's one budget for many (SPEC 4.12). */
+    public EvalContext withBudget(ElBudget next) {
+        return new EvalContext(root, row, index, formats, ctl, today, scope, locals, next);
     }
 
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today) {
@@ -62,7 +74,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
 
     /** The same context with {@code name} bound to {@code value} (hiding an outer binding of the same name). */
     public EvalContext withLocal(String name, Object value) {
-        return new EvalContext(root, row, index, formats, ctl, today, scope, new Locals(name, value, locals));
+        return new EvalContext(root, row, index, formats, ctl, today, scope, new Locals(name, value, locals), budget);
     }
 
     /** The value bound to {@code name}, innermost first; missing when none is (the parser binds every name it reads). */
@@ -85,7 +97,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
 
     /** The same context for a view of this business date: {@code today()} reads it (null outside a view). */
     public EvalContext withToday(java.time.LocalDate date) {
-        return new EvalContext(root, row, index, formats, ctl, date, scope, locals);
+        return new EvalContext(root, row, index, formats, ctl, date, scope, locals, budget);
     }
 
     public static EvalContext of(Node root, Formats formats) {
@@ -97,7 +109,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
      * read as {@code ^}.
      */
     public EvalContext withRow(Object row, int index) {
-        return new EvalContext(root, row, index, formats, ctl, today, scope, new Locals(PARENT, this.row != null ? this.row : root, locals));
+        return new EvalContext(root, row, index, formats, ctl, today, scope, new Locals(PARENT, this.row != null ? this.row : root, locals), budget);
     }
 
     /**
@@ -143,7 +155,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
                 kept.put(e.getKey(), e.getValue());
             }
         }
-        return new EvalContext(root, row, index, formats, kept == null ? values : java.util.Collections.unmodifiableMap(kept), today, scope, locals);
+        return new EvalContext(root, row, index, formats, kept == null ? values : java.util.Collections.unmodifiableMap(kept), today, scope, locals, budget);
     }
 
     /**
@@ -162,7 +174,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         }
         java.util.Map<String, Object> all = new java.util.LinkedHashMap<>(ctl);
         values.forEach((k, v) -> all.put(STATE_KEY + k, v));
-        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals);
+        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals, budget);
     }
 
     /**
@@ -178,7 +190,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         }
         java.util.Map<String, Object> all = new java.util.LinkedHashMap<>(ctl);
         values.forEach((k, v) -> all.put(ARGS_KEY + k, v));
-        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals);
+        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals, budget);
     }
 
     /** The key under which the host's brand name is held among the screen's values (SPEC 2.11.16). */
@@ -191,7 +203,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         }
         java.util.Map<String, Object> all = new java.util.LinkedHashMap<>(ctl);
         all.put(BRAND_KEY, name);
-        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals);
+        return new EvalContext(root, row, index, formats, java.util.Collections.unmodifiableMap(all), today, scope, locals, budget);
     }
 
     /** The host's brand name ({@code brand.name}), or null when the context holds none. */
@@ -211,7 +223,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
 
     /** The same context reading {@code next} as its events and source. */
     public EvalContext withScope(Scope next) {
-        return new EvalContext(root, row, index, formats, ctl, today, next, locals);
+        return new EvalContext(root, row, index, formats, ctl, today, next, locals, budget);
     }
 
     /**
@@ -224,7 +236,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
 
     /** The same context over another document, keeping the controls, the date and the events. */
     public EvalContext withRoot(Node next) {
-        return new EvalContext(next, null, -1, formats, ctl, today, scope, locals);
+        return new EvalContext(next, null, -1, formats, ctl, today, scope, locals, budget);
     }
 
     /** What a panel's {@code source:} named, read as {@code $src}; null when it names none. */
