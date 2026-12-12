@@ -4,6 +4,7 @@
  */
 package com.ash.drishtiplatform.rachana.agg;
 
+import com.ash.drishtiplatform.rachana.internal.CoreText;
 import com.ash.drishtiplatform.rachana.internal.NumberText;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -88,7 +89,7 @@ public final class OrderedPick implements SqlAggregate<Object> {
             return null;
         }
         try {
-            double x = NumberText.parse(t.strip());
+            double x = NumberText.parse(CoreText.strip(t));
             return Double.isNaN(x) ? null : (Comparable<?>) x;
         } catch (NumberFormatException e) {
             return t;
@@ -188,7 +189,7 @@ public final class OrderedPick implements SqlAggregate<Object> {
         if (parts[0] == null || parts[1] == null) {
             return null;
         }
-        Comparable<?> k = parts[0] instanceof Number n ? (Comparable<?>) n.doubleValue() : parts[0].toString();
-        return new Pick(k, ((Number) parts[1]).doubleValue());
+        Comparable<?> k = parts[0] instanceof Number n ? (Comparable<?>) NumberText.toDouble(n) : parts[0].toString();
+        return new Pick(k, NumberText.toDouble((Number) parts[1]));
     }
 }

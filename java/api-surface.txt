@@ -360,6 +360,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.Holistics
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.Moments
 [experimental] class public final class com.ash.drishtiplatform.rachana.agg.MoreAggregates
+[experimental] class public final class com.ash.drishtiplatform.rachana.agg.OrderedPick
 [experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Analytic
 [experimental] class public final class com.ash.drishtiplatform.rachana.analytic.AnalyticProfile
 [experimental] class public final class com.ash.drishtiplatform.rachana.analytic.Checks
@@ -1194,6 +1195,22 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.resultUnit()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.MoreAggregates$SumSq.sqlState(java.util.List<java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public boolean com.ash.drishtiplatform.rachana.agg.OrderedPick.numeric()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public byte[] com.ash.drishtiplatform.rachana.agg.OrderedPick.encode(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public com.ash.drishtiplatform.rachana.agg.Kind com.ash.drishtiplatform.rachana.agg.OrderedPick.kind()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public com.ash.drishtiplatform.rachana.agg.OrderedPick(boolean)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public int com.ash.drishtiplatform.rachana.agg.OrderedPick.inputs()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.OrderedPick.finish(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.add(java.lang.Object,com.ash.drishtiplatform.rachana.agg.Batch)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.decode(byte[])
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.fromSql(java.lang.Object[])
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.merge(java.lang.Object,java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.start()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.String com.ash.drishtiplatform.rachana.agg.OrderedPick.emptyNote()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.String com.ash.drishtiplatform.rachana.agg.OrderedPick.name()
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.OrderedPick.sqlState(java.util.List<java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public long com.ash.drishtiplatform.rachana.agg.OrderedPick.bytes(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public static java.lang.String com.ash.drishtiplatform.rachana.agg.OrderedPick.refusal(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public abstract S com.ash.drishtiplatform.rachana.agg.SqlAggregate.fromSql(java.lang.Object[])
 [experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public abstract java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.SqlAggregate.sqlState(java.util.List<java.lang.String>)
 [experimental] com.ash.drishtiplatform.rachana.agg.SqlAggregate :: public default boolean com.ash.drishtiplatform.rachana.agg.SqlAggregate.sqlStateMergeable()
