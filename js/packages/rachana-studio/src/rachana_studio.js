@@ -34,7 +34,9 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   if (bad) throw new Error(`not a StudioHost of this Studio: ${bad}`);
   const lacking = missingMethods(host);
   if (lacking.length) throw new Error(`not a StudioHost: missing ${lacking.join(", ")}`);
-  const E = window.Drishti.elements, core = E.core, inputs = E.inputs, D = E.designer, yaml = window.jsyaml, doc = root.ownerDocument;
+  const E = window.Drishti.elements, core = E.kernel, D = E.designer,
+    inputs = { Select: E.inputs_core.Select, NavList: E.inputs_core.NavList, Form: E.inputs_forms.Form, CodeDiff: E.inputs_code.CodeDiff },      // Elements 4.0: one library per family
+    yaml = window.jsyaml, doc = root.ownerDocument;
   /** The arrangement of each shell layout, from Elements' rows (the shell names them: studio = A, side-by-side = B, terminal = C). */
   const ARRANGEMENT_OF = Object.fromEntries(Object.values(D.PANE_ARRANGEMENTS).map((a) => [a.shell, a.id]));
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
@@ -65,7 +67,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   // ---- Fields: the tree of the host's offer, then the fragments of the libraries
   const treeHost = h("div", { cls: "rs-tree", data: { rs: "fields" } });
   const nodes = fieldNodes(offer);
-  const Outline = (E.tree && E.tree.TreeOutline) || D.Outline;
+  const Outline = (E.tree_core && E.tree_core.TreeOutline) || D.Outline;
   let fields = fieldIndex(offer);                                  // column node id -> {name, measure, date}: what the host's suggest is asked with
   const outline = new Outline(treeHost, { title: "Field", label: "Tables and columns on offer", nodes, readOnly: true, openDepth: 0, fitRows: 12,
     button: (n) => (fields.has(n.id) ? { label: `Add ${n.label} to the page`, title: "Add to the page (Enter), or drag onto the page or onto a panel", attrs: { "data-field": n.id } } : null),

@@ -32,7 +32,8 @@ try:
         pg.on("requestfailed", lambda r: errs.append("request failed: " + r.url))
         pg.on("response", lambda r: errs.append(f"HTTP {r.status}: {r.url}") if r.status >= 400 else None)
         pg.goto(url)
-        pg.wait_for_selector("#studio[data-ready=yes]", timeout=15000)
+        try: pg.wait_for_selector("#studio[data-ready=yes]", timeout=15000)
+        except Exception: print("NOT READY; page said:", errs[:6]); raise
         ppainted = lambda: int(pg.evaluate("Number(document.getElementById('studio').dataset.painted || 0)"))
         painted_text = lambda: pg.evaluate("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim()")
         pg.wait_for_function("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').trim().length > 100", timeout=15000)
