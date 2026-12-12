@@ -27,7 +27,7 @@ import java.util.LinkedHashSet;
 public final class SutraExpressions {
 
     /** Per panel kind, the options that hold expressions (the rest are field names or literals). */
-    static final Map<PanelKind, Set<String>> EL_OPTIONS = Ordered.map(PanelKind.KV, Set.of("rows"), PanelKind.TABLE, Ordered.set("rows", "where", "limit", "moreLabel", "highlight", "children", "crumb", "root", "totalFrom"), PanelKind.TABS, Ordered.set("each", "tabTitle"), PanelKind.LINE, Ordered.set("rows", "where", "source", "mark"), PanelKind.AREA, Ordered.set("where", "rows", "limit"), PanelKind.HBAR, Ordered.set("where", "rows"), PanelKind.LADDER, Ordered.set("rows", "where", "highlight", "children", "crumb", "root"), PanelKind.GAUGE, Ordered.set("value", "max", "min"), PanelKind.LINKS, Set.of(), PanelKind.STATUS, Set.of(), PanelKind.PROVENANCE, Set.of(), PanelKind.MARKDOWN, Set.of(), PanelKind.SURFACE, Ordered.set("where", "rows"), PanelKind.WATERFALL, Ordered.set("where", "rows"), PanelKind.HISTOGRAM, Ordered.set("where", "rows"), PanelKind.SCATTER, Ordered.set("where", "rows"), PanelKind.CANDLESTICK, Ordered.set("where", "rows"), PanelKind.GRAPH, Ordered.set("nodes", "edges"), PanelKind.TIMELINE, Ordered.set("where", "rows"), PanelKind.PIVOT, Ordered.set("where", "rows", "across", "value"), PanelKind.METRIC, Ordered.set("value", "delta", "spark"), PanelKind.MAP, Ordered.set("highlight", "region"), PanelKind.GRID, Ordered.set("rows", "where"), PanelKind.TREE, Ordered.set("rows", "where"), PanelKind.CHART, Ordered.set("rows", "where"),
+    static final Map<PanelKind, Set<String>> EL_OPTIONS = Ordered.map(PanelKind.KV, Set.of("rows"), PanelKind.TABLE, Ordered.set("rows", "where", "limit", "moreLabel", "highlight", "children", "crumb", "root", "totalFrom"), PanelKind.TABS, Ordered.set("each", "tabTitle"), PanelKind.LINE, Ordered.set("rows", "where", "source", "mark"), PanelKind.AREA, Ordered.set("where", "rows", "limit"), PanelKind.HBAR, Ordered.set("where", "rows"), PanelKind.LADDER, Ordered.set("rows", "where", "highlight", "children", "crumb", "root"), PanelKind.GAUGE, Ordered.set("value", "max", "min"), PanelKind.LINKS, Set.of(), PanelKind.STATUS, Set.of(), PanelKind.PROVENANCE, Set.of(), PanelKind.MARKDOWN, Set.of(), PanelKind.SURFACE, Ordered.set("where", "rows"), PanelKind.WATERFALL, Ordered.set("where", "rows"), PanelKind.HISTOGRAM, Ordered.set("where", "rows"), PanelKind.SCATTER, Ordered.set("where", "rows"), PanelKind.CANDLESTICK, Ordered.set("where", "rows"), PanelKind.GRAPH, Ordered.set("nodes", "edges"), PanelKind.TIMELINE, Ordered.set("where", "rows"), PanelKind.PIVOT, Ordered.set("where", "rows", "across", "value", "totalsFrom"), PanelKind.METRIC, Ordered.set("value", "delta", "spark"), PanelKind.MAP, Ordered.set("highlight", "region"), PanelKind.GRID, Ordered.set("rows", "where"), PanelKind.TREE, Ordered.set("rows", "where"), PanelKind.CHART, Ordered.set("rows", "where"),
             PanelKind.SPANS, Ordered.set("rows", "where"), PanelKind.SEQUENCE, Ordered.set("rows", "where"), PanelKind.THREAD, Ordered.set("rows", "where"),
             PanelKind.BOARD, Ordered.set("rows", "where"), PanelKind.GROUP, Ordered.set("each", "where"), PanelKind.IMAGE, Set.of("src"));
 
@@ -178,6 +178,9 @@ public final class SutraExpressions {
                 }
             }
         }
+        if (p.kind() == PanelKind.PIVOT && "none".equals(p.options().get("agg"))) {
+            matrixFigures(p, out);                                          // language 1.7, SPEC 2.15.10: a figure of agg none is read, never aggregated
+        }
         // an interactive pivot's fields: the expressions it reads per row
         p.pivot().ifPresent(spec -> spec.fields().forEach(f -> expr(f.bind(), p.location(), out)));
         if (p.kind() == PanelKind.HISTOGRAM && p.options().get("markers") instanceof List<?> markers) {
@@ -210,6 +213,33 @@ public final class SutraExpressions {
         }
         p.parts().forEach(part -> panel(part, out));
         wiring(p.wiring(), p.location(), out);
+    }
+
+    /** With {@code agg: none} the figures are the server's own: a figure written as an aggregate call ({@code sum(@.x)}) would read its input only, so it is {@code RCH-2023}. */
+    private void matrixFigures(Panel p, Run out) {
+        List<String> figures = new java.util.ArrayList<>();
+        if (p.options().get("value") instanceof String v) {
+            figures.add(v);
+        }
+        if (p.options().get("values") instanceof List<?> items) {
+            for (Object i : items) {
+                if (i instanceof Map<?, ?> m && m.get("field") instanceof String f) {
+                    figures.add(f);
+                }
+            }
+        }
+        for (String f : figures) {
+            if (f.indexOf('(') <= 0) {
+                continue;
+            }
+            try {
+                if (com.ash.drishtiplatform.rachana.el.Functions.aggregateCall(compiler.compile(f)).isPresent()) {
+                    out.add(new SutraProblem("RCH-2023", "panel '" + p.id() + "': the figure '" + f + "' is an aggregate call, and with 'agg: none' the server already worked the figure out: write the field or an expression of the row", p.location()));
+                }
+            } catch (ElException e) {
+                // reported as RCH-2101 where the figure is read
+            }
+        }
     }
 
     /** The words and expressions level 1.4 adds (SPEC 2.11): a group's title, an image's and an alert's words, links, row actions. */
