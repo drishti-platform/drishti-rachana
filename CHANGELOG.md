@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## 1.8.0 (unreleased)
 
+- **Studio test: the start page's starter Sutra compiles.** `test/start_starter.test.mjs` runs Rachana's own compiler (the analytic profile, host level) over the exact text Rupaka's start page writes for a new report; it needs `version`, which the starter now has.
 - **Canvas parity, row 26: the start page of drafts (Rupaka's home) is proven.** The parity table may name a proof in Rupaka's checkout (`rupaka:<path>`); it is looked up when `RUPAKA_HOME` names the checkout (the gates set it) and listed as not looked up otherwise. No M row is without a proof now.
 - **Canvas parity, row 14: Propose with a note (four eyes).** A Propose button (Publish where the host's `open` says `reviewRequired: false`) is in the header: it asks to save unsaved changes first, then Elements' own Propose dialog asks the note for the reviewer, then `host.propose(path, text, note)` files it; the button then waits ("Already proposed"). A host without `propose` shows the button off, with the reason. No new port method (`propose` was optional already); `open` may answer `reviewRequired`.
 - **Canvas parity, row 8: the old designer's arrow keys.** On the page, Shift+arrow resizes the selected panel by one column or row and Left or Right alone moves it one place earlier or later (Up and Down alone still select the neighbour; Alt+arrows as before); each is one command. Proof in `parity_rows.json` (the row's gap is closed).
