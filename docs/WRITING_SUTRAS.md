@@ -1064,14 +1064,18 @@ Studio is a canvas of five panes. Which of them show, and where, depends on the 
 | **Properties** | what is written about the selection ([Properties](#3-properties)) |
 | **Advanced** | the Sutra source in a code editor, the compiler's problems (each on its line; a click goes to the panel or the line) and the unsaved changes as a diff |
 
-<!-- shot: studio-canvas-b -->
+![Studio's canvas: Fields, Passage, the page and Properties side by side](img/studio/studio-canvas-b.jpg)
+
+*The canvas in arrangement B (side by side): the fields, the passage, the page with its cards and chart, and Properties.*
 
 Three arrangements, the person's own preference (never written into a Sutra): **A** passage and page as tabs, **B** passage beside the page
 (the default), **C** the command line. F6 and Shift+F6 go round the panes. On a tablet Fields and Properties are drawers (one open at a
 time, Escape closes it). On a phone one of Passage and Page shows, chosen by a two-button switch in the tools bar, Fields and Properties
 are bottom sheets opened from the tools bar, and the passage pane ends in a bar that counts the open questions and takes the focus to them.
 
-<!-- shot: studio-phone -->
+![Studio on a phone: the four parts as tabs, the page shown](img/studio/studio-phone.jpg)
+
+*Studio at 390 px: the toolbar wraps and the parts (Passage, Page, Fields, Properties) become tabs, one at a time.*
 
 Every change to the document, whatever pane makes it (a fragment inserted, a Properties field, a drag on the page, a typed line), is one
 step of one undo history: Undo and Redo are in the header (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) and give the text back byte for byte, comments
@@ -1102,7 +1106,9 @@ drops wells or format keys the new visual does not take), **Wells** (chips per w
 and, for a report, its own **Measures** (with Try it: the measure is checked and previewed on a copy, nothing is written). A measure
 that the model already has is refused (DRS-9154) with a link to the model's page where the host gives one.
 
-<!-- shot: studio-properties -->
+![Studio with the Mark to market card selected: its id, kind, title and fields in Properties](img/studio/studio-properties.jpg)
+
+*Properties of a selected card: its keys, its name, its visual and its fields.*
 
 Below the compiler's problems the dock lists design warnings, each on its panel: a data panel with no title, label or alt text, an image
 with no alt text, a colour that does not read against the theme (contrast under 3), two panels that overlap on the grid, and a panel the
@@ -1135,7 +1141,9 @@ What Studio refuses, in words and with the code, and what to do:
 
 The grammar and the full list of `RMK-` codes are in [PASSAGE.md](PASSAGE.md).
 
-<!-- shot: studio-passage-plan -->
+![The Passage pane with its words and the Plan table of what each line is bound to](img/studio/studio-passage-plan.jpg)
+
+*The Passage pane: the words, and the Plan with each subject and the name it is bound to.*
 
 ### 5. A first edit
 
