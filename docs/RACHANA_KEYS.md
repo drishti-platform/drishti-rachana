@@ -211,6 +211,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `step` | 1.0 | any | — | — | option of line panels |
 | `stepped` | 1.0 | boolean | — | — | true (default): the nested rows are one indented column; false: a column for each level (language 1.7) |
 | `submitLabel` | 1.0 | any | — | — | option of form panels |
+| `subtotalsAt` | 1.0 | string | top, bottom | — | top (default): a group's figures sit on its own line before its rows; bottom: on a line under its rows (the tabular layout; language 1.7) |
 | `sum` | 1.0 | any | — | — | option of waterfall panels |
 | `tabIcon` | 1.0 | word or any | activity, add-circle, alarm, alert-circle, alert-triangle, api, approve, archive, arrow-down, arrow-left, arrow-right, arrow-up, assay, attach, audit, ban, bank, bell, book, bookmark, breach, briefcase, bug, building, business-date, calculator, calendar, chart-bar, chart-line, chart-pie, check, check-circle, chevron-down, chevron-left, chevron-right, chevron-up, chromosome, circle, climate, clipboard, clock, cloud, code, cohort, collapse, comment, commodity, compare, copy, counterparty, currency, dashboard, database, date-range, device, document, download, drag, edit, eraser, expand, exposure, external-link, eye, eye-off, feed, file, file-text, filter, flag, folder, fullscreen, fullscreen-exit, gene, genome, globe, grid, help-circle, hierarchy, history, home, idea, image, inbox, info, inspect, json, key, keyboard, lab, layers, limit, link, list, live, location, lock, log-in, log-out, mail, map, menu, message, minus, module, money, more-horizontal, more-vertical, news, package, pathway, pause, pdf, pencil, percent, person-add, phenotype, phone, pin, pivot, play, plugin, plus, policy, portfolio, position, power, price, printer, recycle, redo, refresh, report, risk, sample, save, scenario, search, send, sequence, server, settings, share, shield, shortcut, sort, sort-ascending, sort-descending, spreadsheet, star, stop, stopwatch, stress, table, tag, terminal, theme, timer, tools, trade, trash, trend-down, trend-up, tune, undo, unlock, upload, user, users, variant, verified, wand, weather, x, x-circle, zap, zip | — | An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words |
 | `tabTitle` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
@@ -220,7 +221,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `to` | 1.0 | string | — | — | The field that holds a bin's upper edge (with from and count; language 1.7) |
 | `toc` | 1.0 | boolean | — | — | A contents list of the headings |
 | `tone` | 1.0 | string | sign, status, pos, neg, link, accent, ok, warn, bad | — | Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one |
-| `toneBy` | 1.0 | string | — | — | The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7) |
+| `toneBy` | 1.0 | string | — | — | The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7) |
 | `tones` | 1.0 | object | — | — | — |
 | `top` | 1.0 | any | — | — | option of chart panels |
 | `total` | 1.0 | any | — | — | option of waterfall panels |
@@ -322,7 +323,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
 | `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit` |
-| `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `columnSubtotals`, `expand`, `fmt`, `heat`, `rowSubtotals`, `stepped`, `tone`, `totals`, `totalsFrom`, `value`, `values`, `valuesOn` |
+| `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `columnSubtotals`, `expand`, `fmt`, `heat`, `rowSubtotals`, `stepped`, `subtotalsAt`, `tone`, `totals`, `totalsFrom`, `value`, `values`, `valuesOn` |
 | `prose` | 1.4 | `text` | `level`, `toc` |
 | `provenance` | 1.0 | — | — |
 | `scatter` | 1.0 | `rows`, `x`, `y` | `fmt`, `group`, `label`, `size`, `xFmt`, `xLabel`, `yLabel` |
@@ -334,7 +335,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `tabs` | 1.0 | `each` | `layout`, `tabIcon`, `tabTitle` |
 | `thread` | 1.3 | `at`, `author`, `message`, `rowKey`, `rows` | `dataset`, `empty`, `labels`, `limit`, `markup`, `role`, `state`, `states`, `thread`, `where` |
 | `timeline` | 1.0 | `rows` | `date`, `detail`, `label`, `status`, `tone` |
-| `tree` | 1.1 | `node`, `rows` | `dataset`, `fmt`, `label`, `limit`, `mode`, `open`, `parent`, `path`, `rowKey` |
+| `tree` | 1.1 | `node`, `rows` | `dataset`, `fmt`, `label`, `limit`, `mode`, `open`, `parent`, `path`, `rowKey`, `toneBy` |
 | `treemap` | 1.2 | `rows` | `color`, `fmt`, `group`, `label`, `value` |
 | `waterfall` | 1.0 | `rows` | `colors`, `fmt`, `label`, `sum`, `total`, `unit`, `value` |
 

@@ -698,7 +698,7 @@ final class SutraBuilder {
         if (kind != null) {
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
-            panelIcon(m.get("icon"), options);
+            panelIcon(m.get("icon"), kind, options);
             panelLandmark(m.get("landmark"), options);
             panelInteract(m.get(com.ash.drishtiplatform.rachana.model.Interact.KEY), id, m.get("rows"), m.get("wells"), nested, options);
             if (m.get("interacts") != null && analyticOn() && SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
@@ -801,6 +801,9 @@ final class SutraBuilder {
             }
             if (SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {                                                                  // level 1.7, SPEC 2.15.9: the report words
                 Keys17.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
+            }
+            if (kind == PanelKind.TREE && options.containsKey("toneBy") && !List.of("sunburst", "icicle").contains(String.valueOf(options.get("mode")))) {   // level 1.7, SPEC 2.15.10a: only the modes that draw marks
+                problem("RCH-2023", "panel '" + id + "': option 'toneBy' of 'tree' panels colours the marks of the sunburst and icicle modes: write 'mode: sunburst' or 'mode: icicle'", m.getOrDefault("toneBy", n));
             }
             if (kind == PanelKind.PIVOT) {                                                                                             // level 1.7, SPEC 2.15.10: the matrix words
                 if (SutraBlocks.atLeast(grammar.level(), MatrixKeys.SINCE)) {
@@ -1529,12 +1532,20 @@ final class SutraBuilder {
     }
 
     /** A panel's {@code icon} (SPEC 2.11.7), kept with its options. */
-    private void panelIcon(PNode icon, Map<String, Object> options) {
+    private void panelIcon(PNode icon, PanelKind kind, Map<String, Object> options) {
         if (icon == null) {
             return;
         }
         if (!SutraBlocks.atLeast(grammar.level(), "1.4")) {
             problem("RCH-2008", "'icon' on a panel needs Rachana 1.4; " + grammar.levelWords("1.4"), icon);
+            return;
+        }
+        if (kind == PanelKind.METRIC && SutraBlocks.atLeast(grammar.level(), "1.7") && icon.isScalar() && com.ash.drishtiplatform.rachana.model.Icons.isExpression(icon.text())) {
+            options.put("icon", icon.text());                                 // level 1.7, SPEC 2.15.9: an expression giving the icon of the figure
+            return;
+        }
+        if (kind == PanelKind.METRIC && icon.isScalar() && com.ash.drishtiplatform.rachana.model.Icons.isExpression(icon.text())) {
+            problem("RCH-2008", "an 'icon' that is an expression on a metric needs Rachana 1.7; " + grammar.levelWords("1.7"), icon);
             return;
         }
         String name = l14().icon(icon);

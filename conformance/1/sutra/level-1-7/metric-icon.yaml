@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/metric-icon
+since: "1.7"
+profile: core
+verified: false
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.9): metric.icon, an expression giving a name of icons.yaml: the icon of the value Cell. Synthetic data."
+given:
+  today: "2026-01-15"
+  record: {"kpi": {"rev": 120, "ic": "trend-up", "bad": "no-such-icon", "none": null}}
+cases:
+
+  - id: metric-icon-from-the-row
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: metric-cells
+      version: 1
+      panels:
+        - { id: a, kind: metric, value: $.kpi.rev, icon: $.kpi.ic }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "a", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "120", "emphasis": true, "path": "$.kpi.rev", "icon": "trend-up"}, "delta": null, "unit": null, "caption": null}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: metric-icon-null-or-unknown-draws-none
+    kind: sutra
+    source: "SPEC 2.15.9"
+    sutra: |
+      rachana: 1.7
+      sutra: metric-cells
+      version: 1
+      panels:
+        - { id: a, kind: metric, value: $.kpi.rev, icon: $.kpi.none }
+        - { id: b, kind: metric, value: $.kpi.rev, icon: $.kpi.bad }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "a", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "120", "emphasis": true, "path": "$.kpi.rev"}, "delta": null, "unit": null, "caption": null}, "empty": false}, {"id": "b", "kind": "metric", "area": "main", "inferred": false, "data": {"value": {"text": "120", "emphasis": true, "path": "$.kpi.rev"}, "delta": null, "unit": null, "caption": null}, "empty": false}], "keys": [], "contract": "1.0"}}
+
+  - id: metric-icon-needs-level-1-7
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.6
+      sutra: metric-cells
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: a, kind: metric, value: $.kpi.rev, icon: $.kpi.ic }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "an 'icon' that is an expression on a metric needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/icon", "range": {"start": {"line": 6, "column": 52, "offset": 127}, "end": {"line": 6, "column": 60, "offset": 135}}}]}

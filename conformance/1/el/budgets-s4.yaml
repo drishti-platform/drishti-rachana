@@ -1,0 +1,644 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+# RCH-011 slice S4: the rest of the counted-budget cases, written from the rules (i10b-elements-complete.md B0 to B7) before the code.
+# The breadth of the counted budgets (RCH-011 S4): every case answers the same on the JVM and in the JavaScript runtime. The `budget` key of a `sutra` case
+# lowers the bounds the view is built with.
+suite: el/budgets-s4
+since: "1.0"
+profile: core
+verified: true
+description: "Counted budgets, breadth: every written node kind, the lazy forms, depth by nesting, what a failed argument keeps, templates, lowered bounds named in the message, and a panel or control that goes over fails alone."
+given: {"record": {"a": 2, "neg": -4, "name": "abc", "xs": [1, 2, 3], "rows": [{"x": 1}, {"x": 2}, {"x": 3}]}}
+cases:
+
+  - id: "steps-arithmetic-tree"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "+, $, .a, *, $, .a, 2."
+    budget: {}
+    expr: "$.a + $.a * 2"
+    expect: {"value": 6, "used": {"steps": 7, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-unary-minus-on-a-path"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "-, $, .a."
+    budget: {}
+    expr: "-$.a"
+    expect: {"value": -2, "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-not-symbol"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "!, true."
+    budget: {}
+    expr: "!true"
+    expect: {"value": false, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-not-word"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "not, >, $, .a, 5; parentheses are free."
+    budget: {}
+    expr: "not ($.a > 5)"
+    expect: {"value": true, "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-or-short-circuit"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "||, true: the right side is not evaluated."
+    budget: {}
+    expr: "true || ($.a > 1)"
+    expect: {"value": true, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-or-evaluates-the-right"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "||, false, >, $, .a, 1."
+    budget: {}
+    expr: "false || $.a > 1"
+    expect: {"value": true, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-coalesce-uses-the-right"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "??, $, .zz, 7: the left is empty, so the right is evaluated."
+    budget: {}
+    expr: "$.zz ?? 7"
+    expect: {"value": 7, "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-coalesce-skips-the-right"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "??, $, .a: the left is not empty, the right costs nothing."
+    budget: {}
+    expr: "$.a ?? $.zz"
+    expect: {"value": 2, "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-python-conditional"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the conditional 1, the condition (>, $, .a, 1) = 4, the chosen $.a = 2."
+    budget: {}
+    expr: "$.a if $.a > 1 else 0"
+    expect: {"value": 2, "used": {"steps": 7, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-if-function"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "if 1, condition 4, the chosen 1."
+    budget: {}
+    expr: "if($.a > 5, 1, 2)"
+    expect: {"value": 2, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-ifs-counts-as-nested-conditionals"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "ifs is the nested conditionals it is: outer 1 + false 1 + (inner 1 + true 1 + 'b' 1) = 5."
+    budget: {}
+    expr: "ifs(false, 'a', true, 'b', 'c')"
+    expect: {"value": "b", "used": {"steps": 5, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-switch-evaluates-only-what-it-reaches"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "switch 1; x ($, .a) 2; the case value 1: 1; the case value 2: 1; the answer 'two': 1. 'one' and 'other' cost nothing. The call returns 'two': 3 code points of text."
+    budget: {}
+    expr: "switch($.a, 1, 'one', 2, 'two', 'other')"
+    expect: {"value": "two", "used": {"steps": 6, "cells": 0, "text": 3, "depth": 0}}
+
+  - id: "steps-choose-evaluates-only-the-chosen"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "choose 1, i 1, the chosen 'b' 1; the call returns 'b': 1 code point of text."
+    budget: {}
+    expr: "choose(2, 'a', 'b', 'c')"
+    expect: {"value": "b", "used": {"steps": 3, "cells": 0, "text": 1, "depth": 0}}
+
+  - id: "steps-let-form"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "let 1; the value $.a = 2; the body +, n, n = 3."
+    budget: {}
+    expr: "let(n = $.a, n + n)"
+    expect: {"value": 4, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-index-by-number"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "$, .xs, [ ], 0."
+    budget: {}
+    expr: "$.xs[0]"
+    expect: {"value": 1, "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-wildcard-reads"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "$, .xs, [*]: a reading node, no cells."
+    budget: {}
+    expr: "$.xs[*]"
+    expect: {"value": [1, 2, 3], "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-filter-keeping-none"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "3 + 3 elements of 5 steps; nothing kept: no cells."
+    budget: {}
+    expr: "$.rows[?@.x > 5]"
+    expect: {"value": [], "used": {"steps": 18, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-filter-keeping-all"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "3 + 3 x (1 + >, @, 0 = 3 steps) = 15; 3 cells kept."
+    budget: {}
+    expr: "$.xs[?@ > 0]"
+    expect: {"value": [1, 2, 3], "used": {"steps": 15, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "steps-filter-reaches-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "18 steps allowed by a bound of 18."
+    budget: {"steps": 18}
+    expr: "$.rows[?@.x > 1]"
+    expect: {"value": [{"x": 2}, {"x": 3}], "used": {"steps": 18, "cells": 2, "text": 0, "depth": 0}}
+
+  - id: "steps-filter-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the 18th step passes a bound of 17."
+    budget: {"steps": 17}
+    expr: "$.rows[?@.x > 1]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 17 steps"}}
+
+  - id: "steps-record-literal"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "{ }, 1; one field is one cell."
+    budget: {}
+    expr: "{a: 1}"
+    expect: {"value": {"a": 1}, "used": {"steps": 2, "cells": 1, "text": 0, "depth": 0}}
+
+  - id: "steps-empty-list-literal"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "[ ] alone: 1 step, no cells."
+    budget: {}
+    expr: "[]"
+    expect: {"value": [], "used": {"steps": 1, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-spread-in-a-list"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "[ ] 1, spread 1 + ($, .xs) = 3, 4 = 1; 4 cells."
+    budget: {}
+    expr: "[...$.xs, 4]"
+    expect: {"value": [1, 2, 3, 4], "used": {"steps": 5, "cells": 4, "text": 0, "depth": 0}}
+
+  - id: "steps-membership"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "in, 2, $, .xs: a boolean makes no cells."
+    budget: {}
+    expr: "2 in $.xs"
+    expect: {"value": true, "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-call-with-a-scalar-argument"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "abs, $, .neg: no list argument, no element charge."
+    budget: {}
+    expr: "abs($.neg)"
+    expect: {"value": 4, "used": {"steps": 3, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-eager-call-with-a-list"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "max, $, .xs, then 1 per element: 6."
+    budget: {}
+    expr: "max($.xs)"
+    expect: {"value": 3, "used": {"steps": 6, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-iterating-form-over-an-empty-list"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "map, [ ]: no element, no charge."
+    budget: {}
+    expr: "map([], @ * 2)"
+    expect: {"value": [], "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-row-is-one-node"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "@, .x."
+    given: {"row": {"x": 1}}
+    budget: {}
+    expr: "@.x"
+    expect: {"value": 1, "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-index-is-one-node"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    given: {"row": {"x": 1}, "index": 4}
+    budget: {}
+    expr: "#index"
+    expect: {"value": 4, "used": {"steps": 1, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "steps-control-read-is-one-node"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "ctl.x is one node; text read from the context is no text."
+    given: {"ctl": {"region": "North"}}
+    budget: {}
+    expr: "ctl.region"
+    expect: {"value": "North", "used": {"steps": 1, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "cells-nested-list-charged-by-its-makers"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the inner lists 2 + 1, the outer 2: a nested list was charged by the node that made it."
+    budget: {}
+    expr: "[[1, 2], [3]]"
+    expect: {"value": [[1, 2], [3]], "used": {"steps": 6, "cells": 5, "text": 0, "depth": 0}}
+
+  - id: "cells-nested-list-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the first inner list reaches 2, the second passes it."
+    budget: {"cells": 2}
+    expr: "[[1, 2], [3]]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 2 cells"}}
+
+  - id: "cells-record-with-a-list"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "list 2, record 1."
+    budget: {}
+    expr: "{a: [1, 2]}"
+    expect: {"value": {"a": [1, 2]}, "used": {"steps": 4, "cells": 3, "text": 0, "depth": 0}}
+
+  - id: "text-nested-calls"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "upper 3 code points, lower 3 more."
+    budget: {}
+    expr: "lower(upper($.name))"
+    expect: {"value": "abc", "used": {"steps": 4, "cells": 0, "text": 6, "depth": 0}}
+
+  - id: "text-read-is-free"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "a text read from the context is no text."
+    budget: {}
+    expr: "$.name"
+    expect: {"value": "abc", "used": {"steps": 2, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "text-joined-literals"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the literals are free, the result is 2 code points."
+    budget: {}
+    expr: "concat('a', 'b')"
+    expect: {"value": "ab", "used": {"steps": 3, "cells": 0, "text": 2, "depth": 0}}
+
+  - id: "text-bound-of-one"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"text": 1}
+    expr: "concat('a', 'b')"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 1 characters of text"}}
+
+  - id: "depth-lambda-in-lambda"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "outer map 3, each element 1 + inner map (3 + 3 x 2) = 10: 33; cells 3 x 3 + 3 = 12; two lambda bodies nested."
+    budget: {}
+    expr: "map($.xs, lambda x: map($.xs, lambda y: y))"
+    expect: {"value": [[1, 2, 3], [1, 2, 3], [1, 2, 3]], "used": {"steps": 33, "cells": 12, "text": 0, "depth": 2}}
+
+  - id: "depth-lambda-in-lambda-reaches-the-bound"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"depth": 2}
+    expr: "map($.xs, lambda x: map($.xs, lambda y: y))"
+    expect: {"value": [[1, 2, 3], [1, 2, 3], [1, 2, 3]], "used": {"steps": 33, "cells": 12, "text": 0, "depth": 2}}
+
+  - id: "depth-lambda-in-lambda-over-the-bound"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"depth": 1}
+    expr: "map($.xs, lambda x: map($.xs, lambda y: y))"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 1 levels of calls deep"}}
+
+  - id: "depth-lambda-reaches-one"
+    kind: "expr"
+    since: "1.1"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"depth": 1}
+    expr: "map($.xs, lambda x: x * 2)"
+    expect: {"value": [2, 4, 6], "used": {"steps": 15, "cells": 3, "text": 0, "depth": 1}}
+
+  - id: "depth-three-nested-declared"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "three, $, .a = 3; body two(x) = 2; its body inc(x) = 2; inc's body 3: 10. Each body is entered inside the last: 3 levels. (Calls written inside one another are arguments, evaluated at the caller's depth: they do not nest.)"
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "two": {"params": {"x": "number"}, "is": "inc(x)"}, "three": {"params": {"x": "number"}, "is": "two(x)"}}
+    budget: {}
+    expr: "three($.a)"
+    expect: {"value": 3, "used": {"steps": 10, "cells": 0, "text": 0, "depth": 3}}
+
+  - id: "depth-three-reaches-the-bound"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "two": {"params": {"x": "number"}, "is": "inc(x)"}, "three": {"params": {"x": "number"}, "is": "two(x)"}}
+    budget: {"depth": 3}
+    expr: "three($.a)"
+    expect: {"value": 3, "used": {"steps": 10, "cells": 0, "text": 0, "depth": 3}}
+
+  - id: "depth-three-over-the-bound"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "two": {"params": {"x": "number"}, "is": "inc(x)"}, "three": {"params": {"x": "number"}, "is": "two(x)"}}
+    budget: {"depth": 2}
+    expr: "three($.a)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 2 levels of calls deep"}}
+
+  - id: "depth-four-over-a-bound-of-three"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the number in the message is the bound the host lowered to."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}, "two": {"params": {"x": "number"}, "is": "inc(x)"}, "three": {"params": {"x": "number"}, "is": "two(x)"}, "four": {"params": {"x": "number"}, "is": "three(x)"}}
+    budget: {"depth": 3}
+    expr: "four($.a)"
+    expect: {"error": {"code": "RCH-2103", "message": "expression went more than 3 levels of calls deep"}}
+
+  - id: "depth-sequential-calls-do-not-add"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "+ 1; each call: 1 + $, .a + body 3 = 6. Depth is nesting: 1."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}}
+    budget: {}
+    expr: "inc($.a) + inc($.a)"
+    expect: {"value": 6, "used": {"steps": 13, "cells": 0, "text": 0, "depth": 1}}
+
+  - id: "depth-arguments-at-the-callers-depth"
+    kind: "expr"
+    since: "1.2"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the inner call is an argument, evaluated before the outer body is entered: never two bodies at once."
+    declared: {"inc": {"params": {"x": "number"}, "is": "x + 1"}}
+    budget: {"depth": 1}
+    expr: "inc(inc($.a))"
+    expect: {"value": 4, "used": {"steps": 10, "cells": 0, "text": 0, "depth": 1}}
+
+  - id: "depth-measure-function-is-not-a-call"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "a measure function is expanded as text: -, $, .a, 1 and no depth."
+    functions: {"net": {"params": ["x"], "expr": "x - 1"}}
+    budget: {}
+    expr: "net($.a)"
+    expect: {"value": 1, "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "failed-argument-keeps-its-cells"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the list never returned: no cells; the steps of the failed argument stay."
+    budget: {}
+    expr: "iferror([1, 2, sqrt($.neg)], 0)"
+    expect: {"value": 0, "used": {"steps": 8, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "failed-argument-keeps-its-text"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "upper's 3 code points stay used after sqrt raises RCH-2102; iferror then returns 'x': 1 more."
+    budget: {}
+    expr: "iferror(concat(upper($.name), sqrt($.neg)), 'x')"
+    expect: {"value": "x", "used": {"steps": 9, "cells": 0, "text": 4, "depth": 0}}
+
+  - id: "is-error-still-catches-the-ordinary-error"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "only RCH-2103 is never caught."
+    budget: {}
+    expr: "is_error(sqrt($.neg))"
+    expect: {"value": true, "used": {"steps": 4, "cells": 0, "text": 0, "depth": 0}}
+
+  - id: "element-charge-beats-the-functions-own-error"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "call, list, 2 literals = 4; element 1 = 5; element 2 passes the bound before sum can refuse text."
+    budget: {"steps": 5}
+    expr: "sum(['a', 'b'])"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "choose-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "choose 1, i 1, sum 1, $, .xs = 5; the first element passes the bound."
+    budget: {"steps": 5}
+    expr: "choose(1, sum($.xs))"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "template-with-plain-text"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "the parts cost $, .a; the template makes 7 code points."
+    budget: {}
+    template: "total ${$.a}"
+    expect: {"value": "total 2", "used": {"steps": 2, "cells": 0, "text": 7, "depth": 0}}
+
+  - id: "template-with-a-call"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "upper's 3 and the template's 3."
+    budget: {}
+    template: "${upper($.name)}"
+    expect: {"value": "ABC", "used": {"steps": 3, "cells": 0, "text": 6, "depth": 0}}
+
+  - id: "template-text-over-the-bound"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "upper reaches 3, the template's whole result passes 5."
+    budget: {"text": 5}
+    template: "${upper($.name)}"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 5 characters of text"}}
+
+  - id: "template-does-not-catch-the-budget"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    note: "$, .xs and sum = 3, elements 4, 5, 6."
+    budget: {"steps": 5}
+    template: "${sum($.xs)}"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 5 steps"}}
+
+  - id: "lowered-steps-named-in-the-message"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"steps": 7}
+    expr: "$.xs[?@ > 0]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression used more than 7 steps"}}
+
+  - id: "lowered-cells-named-in-the-message"
+    kind: "expr"
+    source: "i10b-elements-complete.md B0 to B7, RCH-011 S4"
+    budget: {"cells": 1}
+    expr: "[1, 2]"
+    expect: {"error": {"code": "RCH-2103", "message": "expression made more than 1 cells"}}
+
+  # ---- a panel or a control that goes over fails alone (SPEC 4.12 "Where the error lands"; the case-level `budget` lowers the bounds of the view) ----
+
+  - id: "a-panel-over-its-steps-fails-alone"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (per panel)"
+    budget: {"steps": 50}
+    sutra: |
+      rachana: 1.2
+      sutra: over-panel
+      version: 1
+      panels:
+        - { id: heavy, kind: metric, label: Heavy, value: "sum(map(range(100), @))" }
+        - { id: light, kind: metric, label: Light, value: "2" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2103 expression used more than 50 steps"
+        /panels/1/data/value/text: "2"
+
+  - id: "a-panel-over-its-cells-fails-alone"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (per panel)"
+    budget: {"cells": 50}
+    sutra: |
+      rachana: 1.2
+      sutra: over-cells
+      version: 1
+      panels:
+        - { id: wide, kind: metric, label: Wide, value: "size(range(100))" }
+        - { id: light, kind: metric, label: Light, value: "2" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2103 expression made more than 50 cells"
+        /panels/1/data/value/text: "2"
+
+  - id: "a-panel-over-its-text-fails-alone"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (per panel)"
+    budget: {"text": 20}
+    sutra: |
+      rachana: 1.2
+      sutra: over-text
+      version: 1
+      panels:
+        - { id: long, kind: metric, label: Long, value: "upper('abcdefghijklmnopqrstuvwxyz')" }
+        - { id: light, kind: metric, label: Light, value: "2" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2103 expression made more than 20 characters of text"
+        /panels/1/data/value/text: "2"
+
+  - id: "a-panel-over-its-depth-fails-alone"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (per panel)"
+    budget: {"depth": 2}
+    sutra: |
+      rachana: 1.2
+      sutra: over-depth
+      version: 1
+      functions:
+        inc: { params: { x: number }, is: "x + 1" }
+        two: { params: { x: number }, is: "inc(x)" }
+        three: { params: { x: number }, is: "two(x)" }
+      panels:
+        - { id: deep, kind: metric, label: Deep, value: "three(1)" }
+        - { id: shallow, kind: metric, label: Shallow, value: "inc(1)" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2103 expression went more than 2 levels of calls deep"
+        /panels/1/data/value/text: "2"
+
+  - id: "a-when-and-a-title-over-their-budget-fail-that-panel-in-its-place"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (a when: and a title)"
+    budget: {"steps": 50}
+    sutra: |
+      rachana: 1.2
+      sutra: over-when
+      version: 1
+      panels:
+        - { id: gated, kind: metric, label: Gated, value: "1", when: "sum(map(range(100), @)) > 0" }
+        - { id: titled, kind: metric, title: "${sum(map(range(100), @))}", value: "1" }
+        - { id: light, kind: metric, label: Light, value: "2" }
+    expect:
+      at:
+        /panels/0/id: gated
+        /panels/0/error: "RCH-2103 expression used more than 50 steps"
+        /panels/1/id: titled
+        /panels/1/error: "RCH-2103 expression used more than 50 steps"
+        /panels/2/data/value/text: "2"
+
+  - id: "a-control-over-its-options-fails-alone"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B5, RCH-011 S3 (per control)"
+    budget: {"steps": 50}
+    sutra: |
+      rachana: 1.2
+      sutra: over-control
+      version: 1
+      controls:
+        - { id: big, kind: dropdown, label: Big, options: "map(range(100), @)" }
+        - { id: small, kind: dropdown, label: Small, options: [a, b] }
+      panels:
+        - { id: light, kind: metric, label: Light, value: "2" }
+    expect:
+      at:
+        /controls/0/label: "Big (RCH-2103 expression used more than 50 steps)"
+        /controls/1/label: Small
+        /panels/0/data/value/text: "2"
+
+  - id: "the-lets-own-budget-is-not-the-panels"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B6, RCH-011 S3 (the Sutra let)"
+    note: "heavy is 94 steps on its own (sum 1 + map (1 + range 2 + 30 x 2) + 30 elements); with a bound of 96 it passes in its own budget, and each panel that reads it adds only its own nodes. Were it charged to the panel or to the whole bind, 94 + 3 + 3 would pass 96."
+    budget: {"steps": 96}
+    sutra: |
+      rachana: 1.2
+      sutra: let-budget
+      version: 1
+      let:
+        heavy: "sum(map(range(30), @))"
+      panels:
+        - { id: one, kind: metric, label: One, value: "heavy" }
+        - { id: two, kind: metric, label: Two, value: "heavy + 1" }
+    expect:
+      at:
+        /panels/0/data/value/text: "435"
+        /panels/1/data/value/text: "436"
+
+  - id: "a-let-over-its-budget-fails-the-panels-that-read-it"
+    kind: "sutra"
+    source: "i10b-elements-complete.md B6, RCH-011 S3 (the Sutra let)"
+    note: "heavy goes over 50 steps in its own evaluation; the panel that reads the name shows the budget's error, the panel that does not is built."
+    budget: {"steps": 50}
+    sutra: |
+      rachana: 1.2
+      sutra: let-over
+      version: 1
+      let:
+        heavy: "sum(map(range(30), @))"
+      panels:
+        - { id: one, kind: metric, label: One, value: "heavy" }
+        - { id: free, kind: metric, label: Free, value: "2" }
+    expect:
+      at:
+        /panels/0/error: "RCH-2103 expression used more than 50 steps"
+        /panels/1/data/value/text: "2"

@@ -941,7 +941,11 @@ A function's own work inside (a sort's comparisons, a root finder's iterations, 
 
 **One budget, and the Sutra let.** One mutable budget per evaluation, shared by reference by every context derived in it. A Sutra `let:` value is its own evaluation with its own budget (it runs once per bind, whoever reads it first); reading the name is 1 step, nothing else. That keeps counts independent of bind order.
 
-**The host's fuel.** A host MAY only LOWER the bounds (settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text`, `rachana.max-call-depth`); a value above the default or below 1 is refused when the options are built. The evaluate API takes an optional budget; none given, a fresh one with the bounds of the options. A host may give ONE budget to many evaluations: counts add up across them and the evaluation that passes a bound fails with `RCH-2103`. A caller's budget never raises a bound above the options'. After an evaluation, pass or fail, the budget answers `used = {steps, cells, text, depth}`.
+**The host's fuel.** A host MAY only LOWER the bounds (settings `rachana.max-steps`, `rachana.max-cells`, `rachana.max-text`, `rachana.max-call-depth`); a value above the default or below 1 is refused when the options are built (the two limits of the table above are not held to this: a host may raise them). The evaluate API takes an optional budget; none given, a fresh one with the bounds of the options (each expression evaluated over a context that holds none counts into a fresh budget of its own, so one bind of many cells gives each cell its own bounds). A host may give ONE budget to many evaluations: counts add up across them and the evaluation that passes a bound fails with `RCH-2103`. A caller's budget never raises a bound above the options': its bounds become the lower of its own and the options'. After an evaluation, pass or fail, the budget answers `used = {steps, cells, text, depth}` in every facade; the evaluate request of the runtimes takes `budget: {steps?, cells?, text?, depth?}` (a bound above the default is refused; `{}` asks for `used` with the defaults).
+
+**Where the error lands.** A budget that is over fails the unit whose expression it was, never the page: a panel's own cells, title and columns, a `when:` and a lazy panel's title (that panel's `error: "RCH-2103 ..."`, in its place), a control's options, bounds, label or `initial` (that control, shown with the error in its label, no options and no value). Other panels and controls are built as before.
+
+**A closure that leaves its evaluation** counts into the budget of the evaluation that made it: its calls add their steps, cells, text and depth there, and into no other.
 
 ### 4.13 Characters
 
@@ -2208,7 +2212,7 @@ below level 1.7 never has either.
 | `DataChart.secondary`, `.split`, `.highlight`, `.toneBy`, `.selected`, `.last` | after `limit` | a combo's second-axis figures (measures, like `y`) and four field names (SPEC 2.15.8; `last` is `{choicesMs, defaultMs}`, 2.15.8a); `Grid.pivot` also takes `fields`, `chart` and `heat` (2.15.8a); `DataChart.type` also takes `combo`, `funnel`, `box`, `calendar`; written only when used |
 | `Cell.bar`, `.level`, `.icon` | after `route` | a table cell's data bar and colour scale (0 to 1, over the rows sent) and the icon it shows (SPEC 2.15.9); written only when the column asked |
 | `Metric.spark`, `Gauge.min`, `Gauge.tone` | after `on` | a metric's series, a gauge's start and tone (SPEC 2.15.9); written only when the Sutra wrote the key |
-| `Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `PivotRow.rowTotals` | after `across`; after `group` | the matrix layout and its figures (SPEC 2.15.10); written only when the Sutra wrote a word of it |
+| `Pivot.stepped`, `.valuesOn`, `.measures`, `.columnPaths`, `.subtotalsAt`, `PivotRow.rowTotals`, `Tree.toneBy` | after `across`; after `group` | the matrix layout and its figures (SPEC 2.15.10); written only when the Sutra wrote a word of it |
 | `PanelView.entry` | after `asOf` | the name of the `data:` entry the panel's rows come from (`rows: $.<entry>`; for a panel with `wells`, its own lowered entry); written only on a panel that carries `interact` or `asOf` |
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on

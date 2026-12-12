@@ -363,7 +363,7 @@ final class DatasetBinder {
             }
         }
         return new PanelData.Tree(name, (String) o.get("node"), (String) o.get("parent"), (String) o.get("path"), (String) o.get("label"),
-                measures, o.get("mode") instanceof String m ? m : null, open);
+                measures, o.get("mode") instanceof String m ? m : null, open, o.get("toneBy") instanceof String t ? t : null);
     }
 
     private static PanelData.DataChart chart(Panel p, String name) {

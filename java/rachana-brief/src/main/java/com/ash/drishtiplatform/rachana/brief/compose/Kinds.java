@@ -19,26 +19,28 @@ final class Kinds {
     record Kind(String kind, String type, boolean horizontal, List<String> wells, int span) {}
 
     private static final List<String> CHART = List.of("axis", "legend", "split", "values", "details");
-    private static final Map<String, Kind> BY_WORD = new LinkedHashMap<>();
+    private static final Map<String, Kind> BY_WORD;
 
     static {
-        BY_WORD.put("bar", new Kind("chart", "bar", true, CHART, 6));
-        BY_WORD.put("column", new Kind("chart", "bar", false, CHART, 6));
-        BY_WORD.put("line", new Kind("chart", "line", false, CHART, 6));
-        BY_WORD.put("area", new Kind("chart", "area", false, CHART, 6));
-        BY_WORD.put("pie", new Kind("chart", "pie", false, CHART, 6));
-        BY_WORD.put("donut", new Kind("chart", "donut", false, CHART, 6));
-        BY_WORD.put("heatmap", new Kind("chart", "heatmap", false, CHART, 6));
-        BY_WORD.put("histogram", new Kind("histogram", null, false, List.of("values"), 6));
-        BY_WORD.put("scatter", new Kind("scatter", null, false, List.of("details", "legend", "x", "y", "size"), 6));
-        BY_WORD.put("treemap", new Kind("treemap", null, false, List.of("axis", "legend", "values"), 6));
-        BY_WORD.put("waterfall", new Kind("waterfall", null, false, List.of("axis", "values"), 6));
-        BY_WORD.put("map", new Kind("map", null, false, List.of("location", "details", "values", "legend"), 6));
-        BY_WORD.put("table", new Kind("table", null, false, List.of("columns"), 12));
-        BY_WORD.put("matrix", new Kind("pivot", null, false, List.of("rows", "columns", "values"), 12));
-        BY_WORD.put("card", new Kind("metric", null, false, List.of("values"), 3));
-        BY_WORD.put("kpi", new Kind("metric", null, false, List.of("values"), 3));
-        BY_WORD.put("gauge", new Kind("gauge", null, false, List.of("values"), 3));
+        Map<String, Kind> b = new LinkedHashMap<>();
+        b.put("bar", new Kind("chart", "bar", true, CHART, 6));
+        b.put("column", new Kind("chart", "bar", false, CHART, 6));
+        b.put("line", new Kind("chart", "line", false, CHART, 6));
+        b.put("area", new Kind("chart", "area", false, CHART, 6));
+        b.put("pie", new Kind("chart", "pie", false, CHART, 6));
+        b.put("donut", new Kind("chart", "donut", false, CHART, 6));
+        b.put("heatmap", new Kind("chart", "heatmap", false, CHART, 6));
+        b.put("histogram", new Kind("histogram", null, false, List.of("values"), 6));
+        b.put("scatter", new Kind("scatter", null, false, List.of("details", "legend", "x", "y", "size"), 6));
+        b.put("treemap", new Kind("treemap", null, false, List.of("axis", "legend", "values"), 6));
+        b.put("waterfall", new Kind("waterfall", null, false, List.of("axis", "values"), 6));
+        b.put("map", new Kind("map", null, false, List.of("location", "details", "values", "legend"), 6));
+        b.put("table", new Kind("table", null, false, List.of("columns"), 12));
+        b.put("matrix", new Kind("pivot", null, false, List.of("rows", "columns", "values"), 12));
+        b.put("card", new Kind("metric", null, false, List.of("values"), 3));
+        b.put("kpi", new Kind("metric", null, false, List.of("values"), 3));
+        b.put("gauge", new Kind("gauge", null, false, List.of("values"), 3));
+        BY_WORD = java.util.Collections.unmodifiableMap(b);
     }
 
     /** The word that writes a panel's kind, type and direction (the first one written: card for a metric), or null. */

@@ -32,6 +32,7 @@
 [stable] class public static final record com.ash.drishtiplatform.rachana.lib.Library$Trust
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.Rachana com.ash.drishtiplatform.rachana.Rachana.language(java.lang.String)
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.Rachana com.ash.drishtiplatform.rachana.Rachana.libraries(com.ash.drishtiplatform.rachana.lib.LibrarySet)
+[stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.Rachana com.ash.drishtiplatform.rachana.Rachana.withBudget(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.Rachana.options()
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.bind.Binder com.ash.drishtiplatform.rachana.Rachana.binder(com.ash.drishtiplatform.rachana.bind.BindHooks,com.ash.drishtiplatform.rachana.bind.PivotEngine)
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.bind.ViewBuilder com.ash.drishtiplatform.rachana.Rachana.views(com.ash.drishtiplatform.rachana.bind.BindHooks,com.ash.drishtiplatform.rachana.bind.PivotEngine,com.ash.drishtiplatform.rachana.bind.TableProvider,com.ash.drishtiplatform.rachana.control.BusinessDays,java.time.Duration)
@@ -69,11 +70,15 @@
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode,java.lang.String,java.lang.Throwable)
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public java.lang.String com.ash.drishtiplatform.rachana.RachanaException.getMessage()
 [stable] com.ash.drishtiplatform.rachana.RachanaException :: public java.lang.String com.ash.drishtiplatform.rachana.RachanaException.words()
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withBudget(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withExpressionCacheSize(long)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withExpressionLimits(com.ash.drishtiplatform.rachana.el.ElLimits)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withFormats(java.lang.String,java.util.List<java.lang.String>)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions com.ash.drishtiplatform.rachana.RachanaOptions.withRegexLimits(com.ash.drishtiplatform.rachana.el.SafeRegex$Limits)
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions(long,com.ash.drishtiplatform.rachana.el.ElLimits,java.lang.String,java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.el.SafeRegex$Limits)
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.RachanaOptions(long,com.ash.drishtiplatform.rachana.el.ElLimits,java.lang.String,java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.el.SafeRegex$Limits,com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.RachanaOptions.newBudget()
+[stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.RachanaOptions.budget()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElCompiler com.ash.drishtiplatform.rachana.RachanaOptions.compiler()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.ElLimits com.ash.drishtiplatform.rachana.RachanaOptions.expressionLimits()
 [stable] com.ash.drishtiplatform.rachana.RachanaOptions :: public com.ash.drishtiplatform.rachana.el.SafeRegex$Limits com.ash.drishtiplatform.rachana.RachanaOptions.regexLimits()
@@ -139,12 +144,15 @@
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static com.ash.drishtiplatform.rachana.api.Node com.ash.drishtiplatform.rachana.api.Node.nullValue()
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static com.ash.drishtiplatform.rachana.api.Node com.ash.drishtiplatform.rachana.api.Node.of(java.lang.Object)
 [stable] com.ash.drishtiplatform.rachana.api.Node :: public static final java.lang.String com.ash.drishtiplatform.rachana.api.Node.MASK
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElCompiler.budgetBounds()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable,java.lang.String)
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElCompiler(long,com.ash.drishtiplatform.rachana.el.ElLimits,com.ash.drishtiplatform.rachana.el.FunctionTable,java.lang.String,com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.ElLimits com.ash.drishtiplatform.rachana.el.ElCompiler.limits()
+[stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.EvalContext com.ash.drishtiplatform.rachana.el.ElCompiler.budgeted(com.ash.drishtiplatform.rachana.el.EvalContext)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.Expr com.ash.drishtiplatform.rachana.el.ElCompiler.compile(java.lang.String)
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.FunctionTable com.ash.drishtiplatform.rachana.el.ElCompiler.functions()
 [stable] com.ash.drishtiplatform.rachana.el.ElCompiler :: public com.ash.drishtiplatform.rachana.el.Template com.ash.drishtiplatform.rachana.el.ElCompiler.template(java.lang.String)
@@ -643,6 +651,7 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.design.ops.AddPanel$At
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.CheckedMode$Parsed
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.Declarations$Function
+[experimental] class public static final record com.ash.drishtiplatform.rachana.el.ElBudget$Bounds
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.ElBudget$Used
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.EvalContext$Locals
 [experimental] class public static final record com.ash.drishtiplatform.rachana.el.EvalContext$Scope
@@ -1391,6 +1400,7 @@
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$LinkView com.ash.drishtiplatform.rachana.bind.Binder.linkView(java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.bind(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.lazy(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext)
+[experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public com.ash.drishtiplatform.rachana.view.ViewModel$PanelView com.ash.drishtiplatform.rachana.bind.Binder.overBudget(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.bind.BindContext,java.lang.RuntimeException)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public int[] com.ash.drishtiplatform.rachana.bind.Binder.originals(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.api.Node,com.ash.drishtiplatform.rachana.el.EvalContext)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public java.lang.String com.ash.drishtiplatform.rachana.bind.Binder.pathOf(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.Binder :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.bind.Binder.actions(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.el.EvalContext)
@@ -2081,15 +2091,30 @@
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.lang.String com.ash.drishtiplatform.rachana.el.Declarations$Function.returns()
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.el.Declarations$Function.paramNames()
 [experimental] com.ash.drishtiplatform.rachana.el.Declarations$Function :: public java.util.Map<java.lang.String, java.lang.String> com.ash.drishtiplatform.rachana.el.Declarations$Function.params()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget.cap(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget.bounds()
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget$Used com.ash.drishtiplatform.rachana.el.ElBudget.used()
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public com.ash.drishtiplatform.rachana.el.ElBudget(long,long,long,int)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static boolean com.ash.drishtiplatform.rachana.el.ElBudget.is(java.lang.Throwable)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget.perEvaluation(com.ash.drishtiplatform.rachana.el.ElBudget$Bounds)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final int com.ash.drishtiplatform.rachana.el.ElBudget.MAX_DEPTH
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_CELLS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_STEPS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static final long com.ash.drishtiplatform.rachana.el.ElBudget.MAX_TEXT
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget :: public static void com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(java.lang.Throwable)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public com.ash.drishtiplatform.rachana.el.ElBudget com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.budget()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public com.ash.drishtiplatform.rachana.el.ElBudget$Bounds(long,long,long,int)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final boolean com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final int com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public final java.lang.String com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.toString()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public int com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.depth()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.cells()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.steps()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public long com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.text()
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public static com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.of(java.util.Map<java.lang.String, ?>)
+[experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Bounds :: public static final com.ash.drishtiplatform.rachana.el.ElBudget$Bounds com.ash.drishtiplatform.rachana.el.ElBudget$Bounds.DEFAULTS
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public com.ash.drishtiplatform.rachana.el.ElBudget$Used(long,long,long,int)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public final boolean com.ash.drishtiplatform.rachana.el.ElBudget$Used.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.el.ElBudget$Used :: public final int com.ash.drishtiplatform.rachana.el.ElBudget$Used.hashCode()
@@ -3451,6 +3476,7 @@
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.math.BigDecimal com.ash.drishtiplatform.rachana.model.HostKind$Option.max()
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.math.BigDecimal com.ash.drishtiplatform.rachana.model.HostKind$Option.min()
 [experimental] com.ash.drishtiplatform.rachana.model.HostKind$Option :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.HostKind$Option.values()
+[experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static boolean com.ash.drishtiplatform.rachana.model.Icons.isExpression(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static boolean com.ash.drishtiplatform.rachana.model.Icons.known(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.Icons.IDS
 [experimental] com.ash.drishtiplatform.rachana.model.Icons :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.Icons.NAMES
@@ -3506,8 +3532,10 @@
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final int com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_ACROSS
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final int com.ash.drishtiplatform.rachana.model.MatrixKeys.MAX_VALUES
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.MatrixKeys.SINCE
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.SUBTOTALS_AT
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUES_ON
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUE_KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.VALUE_TEXT_KEYS
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.WORDS
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static java.lang.String com.ash.drishtiplatform.rachana.model.MatrixKeys.text(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.model.MatrixKeys :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.MatrixKeys.across(java.util.Map<java.lang.String, java.lang.Object>)
@@ -5292,6 +5320,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int,java.util.List<java.lang.String>,java.lang.Integer,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int,java.util.List<java.lang.String>,java.lang.Integer,java.lang.String,java.lang.Boolean,java.lang.String,java.util.List<java.lang.String>,java.util.List<java.util.List<java.lang.String>>)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public com.ash.drishtiplatform.rachana.view.PanelData$Pivot(java.lang.String,java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell>,java.lang.String,boolean,java.lang.Double,java.lang.Double,int,java.util.List<java.lang.String>,java.lang.Integer,java.lang.String,java.lang.Boolean,java.lang.String,java.util.List<java.lang.String>,java.util.List<java.util.List<java.lang.String>>,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Pivot.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Pivot.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.toString()
@@ -5303,6 +5332,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.across()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.agg()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.by()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.subtotalsAt()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Pivot.valuesOn()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$PivotRow> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.rows()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Pivot :: public java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$Cell> com.ash.drishtiplatform.rachana.view.PanelData$Pivot.totals()
@@ -5591,7 +5621,9 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$TocEntry :: public int com.ash.drishtiplatform.rachana.view.PanelData$TocEntry.level()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$TocEntry :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$TocEntry.anchor()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$TocEntry :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$TocEntry.text()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public com.ash.drishtiplatform.rachana.view.PanelData$Tree com.ash.drishtiplatform.rachana.view.PanelData$Tree.forPainter16()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public com.ash.drishtiplatform.rachana.view.PanelData$Tree(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,int)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public com.ash.drishtiplatform.rachana.view.PanelData$Tree(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,int,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Tree.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Tree.hashCode()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Tree.toString()
@@ -5602,6 +5634,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Tree.node()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Tree.parent()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Tree.path()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Tree.toneBy()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Tree :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure> com.ash.drishtiplatform.rachana.view.PanelData$Tree.measures()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Treemap :: public com.ash.drishtiplatform.rachana.view.PanelData$Treemap(java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$TreemapCell>,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Treemap :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Treemap.equals(java.lang.Object)

@@ -542,11 +542,21 @@ final class ChartBinder {
     }
 
     /** One figure of a pivot's cells: the expression of the rows it reads, its heading and its format. */
-    private record Figure(String expr, String label, String fmt, com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call) {}
+    private record Figure(String expr, String label, String fmt, com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call, String tone, String icon, boolean bar, boolean heat) {
+
+        Figure(String expr, String label, String fmt, com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call) {
+            this(expr, label, fmt, call, null, null, false, false);
+        }
+    }
 
     /** The figures of a pivot by the rows and the columns they sit under ({@code path} and {@code cols} empty: every row, every column); NaN when there is none. */
     private interface Figures {
         double at(List<String> path, List<String> cols, int measure);
+
+        /** The row a cell was read from (agg none: the data row or the totals row of that place), or null when the engine worked it out. */
+        default com.ash.drishtiplatform.rachana.el.EvalContext rowOf(List<String> path, List<String> cols) {
+            return null;
+        }
     }
 
     /** The separator inside a column's key of several across fields. */
@@ -581,7 +591,9 @@ final class ChartBinder {
                 String f = String.valueOf(m.get("field"));
                 com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call = f.indexOf('(') > 0
                         ? com.ash.drishtiplatform.rachana.el.Functions.aggregateCall(binder.compile(f)).orElse(null) : null;
-                figures.add(new Figure(f, m.get("label") == null ? shown(f) : String.valueOf(m.get("label")), m.get("fmt") == null ? panelFmt : String.valueOf(m.get("fmt")), call));
+                figures.add(new Figure(f, m.get("label") == null ? shown(f) : String.valueOf(m.get("label")), m.get("fmt") == null ? panelFmt : String.valueOf(m.get("fmt")), call,
+                        m.get("tone") == null ? null : String.valueOf(m.get("tone")), m.get("icon") == null ? null : String.valueOf(m.get("icon")), Boolean.TRUE.equals(m.get("bar")),
+                        Boolean.TRUE.equals(m.get("heat"))));
             }
         } else {
             String value = p.option("value").orElse(null);
@@ -618,6 +630,7 @@ final class ChartBinder {
             data.add(new ArrayList<>());
         }
         Map<String, double[]> cellsOfRows = new LinkedHashMap<>();           // agg none: the rows' own figures, by place
+        Map<String, com.ash.drishtiplatform.rachana.el.EvalContext> rowsOfCells = new java.util.HashMap<>();   // agg none: the row each place was read from (a figure's tone and icon read it)
         boolean[] hidden = new boolean[mc];
         int xs = Math.max(1, a);
         int n = Math.min(rows.size(), limits.maxValues());
@@ -662,6 +675,9 @@ final class ChartBinder {
                 at = at.kids.computeIfAbsent(key, kk -> new Group(String.join("\u001f", here), here));
             }
             if (none) {
+                if (shown) {
+                    rowsOfCells.put(place(path, parts), c.eval().withRow(row, i));
+                }
                 if (shown && cellsOfRows.put(place(path, parts), v) != null) {
                     throw new IllegalArgumentException("RCH-2029 pivot panel '" + p.id() + "' has two rows for the cell " + describe(path, parts)
                             + " (with 'agg: none' each cell is one row: the server writes one row for each)");
@@ -711,11 +727,20 @@ final class ChartBinder {
                 if (!totalPlaces.add(place(path, parts))) {
                     throw new IllegalArgumentException("RCH-2029 pivot panel '" + p.id() + "' has two totals rows for " + describe(path, parts) + " ('totalsFrom' gives one row for each total)");
                 }
+                rowsOfCells.putIfAbsent(place(path, parts), c.eval().withRow(row, i));
                 cellsOfRows.putIfAbsent(place(path, parts), v);                // a row of the data for the same place keeps its own figure
             }
-            figs = (path, cp, m) -> {
-                double[] v = cellsOfRows.get(place(path, cp));
-                return v == null ? Double.NaN : v[m];
+            figs = new Figures() {
+                @Override
+                public double at(List<String> path, List<String> cp, int m) {
+                    double[] v = cellsOfRows.get(place(path, cp));
+                    return v == null ? Double.NaN : v[m];
+                }
+
+                @Override
+                public com.ash.drishtiplatform.rachana.el.EvalContext rowOf(List<String> path, List<String> cp) {
+                    return rowsOfCells.get(place(path, cp));
+                }
             };
         } else {
             List<Map<String, Map<String, Object>>> engine = new ArrayList<>();
@@ -735,12 +760,12 @@ final class ChartBinder {
             foot = new ArrayList<>();
             for (List<String> cp : places) {
                 for (int m = 0; m < mc; m++) {
-                    foot.add(cell(figs.at(List.of(), cp, m), figures.get(m).fmt(), tone));
+                    foot.add(figure(figs.at(List.of(), cp, m), figures.get(m), tone, figs.rowOf(List.of(), cp)));
                 }
             }
             if (colSubs) {
                 for (int m = 0; m < mc; m++) {
-                    foot.add(cell(figs.at(List.of(), List.of(), m), figures.get(m).fmt(), tone));
+                    foot.add(figure(figs.at(List.of(), List.of(), m), figures.get(m), tone, figs.rowOf(List.of(), List.of())));
                 }
             }
         }
@@ -762,12 +787,13 @@ final class ChartBinder {
                 foot = foot == null ? null : maskedFoot(foot, mc, m);
             }
         }
+        out = scaled(out, figures, mc);                                  // K2: each figure's data bar and colour scale over its leaf cells
         String valuesOn = p.option("valuesOn").orElse(null);
         Boolean stepped = p.options().get("stepped") instanceof Boolean b ? b : null;
         List<List<String>> paths = a == 2 ? colParts : null;
         return new PanelData.Pivot(by, cols, marked(p, c, cols, mc, out), foot, agg, heat && mc == 1, mc == 1 && Double.isFinite(range[0]) ? range[0] : null,
                 mc == 1 && Double.isFinite(range[1]) ? range[1] : null, more, levels, expand, acrossHead, stepped, valuesOn,
-                several ? figures.stream().map(Figure::label).toList() : null, paths);
+                several ? figures.stream().map(Figure::label).toList() : null, paths, p.option("subtotalsAt").orElse(null));
     }
 
     /** How a pivot's rows and totals are laid out: its figures, the places of its columns and which totals it shows. */
@@ -908,7 +934,7 @@ final class ChartBinder {
                             range[0] = Math.min(range[0], v);
                             range[1] = Math.max(range[1], v);
                         }
-                        texts.add(cell(v, lay.figures().get(m).fmt(), lay.tone()));
+                        texts.add(figure(v, lay.figures().get(m), lay.tone(), figs.rowOf(g.path, cp)));
                         values.add(v);
                     } else {
                         texts.add(Cell.of(null, ""));
@@ -922,10 +948,10 @@ final class ChartBinder {
                 if (lay.several()) {
                     totalCells = new ArrayList<>(mc);
                     for (int m = 0; m < mc; m++) {
-                        totalCells.add(cell(figs.at(g.path, List.of(), m), lay.figures().get(m).fmt(), lay.tone()));
+                        totalCells.add(figure(figs.at(g.path, List.of(), m), lay.figures().get(m), lay.tone(), figs.rowOf(g.path, List.of())));
                     }
                 } else {
-                    total = cell(figs.at(g.path, List.of(), 0), lay.figures().get(0).fmt(), lay.tone());
+                    total = figure(figs.at(g.path, List.of(), 0), lay.figures().get(0), lay.tone(), figs.rowOf(g.path, List.of()));
                 }
             }
             int at = out.size();
@@ -982,6 +1008,78 @@ final class ChartBinder {
     private static String key(Object v) {
         String s = text(v);
         return s.isEmpty() ? "(none)" : s;
+    }
+
+    /**
+     * A figure's cell with the figure's own words (language 1.7, SPEC 2.15.10): {@code tone} (a tone word, or with agg none a template over the cell's own row, whose words are one)
+     * in place of the panel's, and {@code icon} (agg none: an expression over that row giving a name of icons.yaml; an unknown name draws none).
+     */
+    private Cell figure(double v, Figure f, String panelTone, com.ash.drishtiplatform.rachana.el.EvalContext row) {
+        if (!Double.isFinite(v)) {
+            return Cell.of(null, "");
+        }
+        String word = panelTone;
+        if (f.tone() != null) {
+            word = f.tone().contains("${") ? row == null ? null : binder.rendered(f.tone(), row).trim() : f.tone();
+        }
+        Cell cell = new Cell(null, format(f.fmt(), v), Tones.resolve(word, v), null, false, null);
+        if (f.icon() != null && row != null) {
+            String name = binder.iconName(f.icon(), row);
+            if (name != null) {
+                cell = cell.with17(null, null, name);
+            }
+        }
+        return cell;
+    }
+
+    /**
+     * The data bar and the colour scale of the figures that ask for them ({@code bar}, {@code heat}), over the leaf cells of each figure: a bar is the share of the largest absolute
+     * figure, a level where the figure lies between the smallest and the largest. Group (subtotal) rows, row totals and the footer carry none.
+     */
+    private static List<PanelData.PivotRow> scaled(List<PanelData.PivotRow> rows, List<Figure> figures, int mc) {
+        if (figures.stream().noneMatch(f -> f.bar() || f.heat())) {
+            return rows;
+        }
+        double[] max = new double[mc], lo = new double[mc], hi = new double[mc];
+        java.util.Arrays.fill(lo, Double.POSITIVE_INFINITY);
+        java.util.Arrays.fill(hi, Double.NEGATIVE_INFINITY);
+        for (PanelData.PivotRow r : rows) {
+            if (Boolean.TRUE.equals(r.group()) || r.values() == null) {
+                continue;
+            }
+            for (int i = 0; i < r.values().size(); i++) {
+                Double v = r.values().get(i);
+                int m = i % mc;
+                if (v != null && Double.isFinite(v)) {
+                    max[m] = Math.max(max[m], Math.abs(v));
+                    lo[m] = Math.min(lo[m], v);
+                    hi[m] = Math.max(hi[m], v);
+                }
+            }
+        }
+        List<PanelData.PivotRow> out = new ArrayList<>(rows.size());
+        for (PanelData.PivotRow r : rows) {
+            if (Boolean.TRUE.equals(r.group()) || r.values() == null) {
+                out.add(r);
+                continue;
+            }
+            List<Cell> cells = new ArrayList<>(r.cells());
+            for (int i = 0; i < cells.size() && i < r.values().size(); i++) {
+                Double v = r.values().get(i);
+                int m = i % mc;
+                if (v == null || !Double.isFinite(v) || !(figures.get(m).bar() || figures.get(m).heat())) {
+                    continue;
+                }
+                Double bar = figures.get(m).bar() ? (Double) (max[m] == 0 ? 0.0 : Math.abs(v) / max[m]) : null;
+                Double level = figures.get(m).heat() ? (Double) (hi[m] == lo[m] ? 0.5 : (v - lo[m]) / (hi[m] - lo[m])) : null;
+                if (max[m] == 0 && figures.get(m).bar()) {
+                    bar = null;                                           // an all-zero figure has no bar
+                }
+                cells.set(i, cells.get(i).with17(bar, level, cells.get(i).icon()));
+            }
+            out.add(new PanelData.PivotRow(r.label(), cells, r.values(), r.total(), r.path(), r.group(), r.rowTotals()));
+        }
+        return out;
     }
 
     private Cell cell(double v, String fmt, String tone) {

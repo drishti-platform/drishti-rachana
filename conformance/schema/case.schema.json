@@ -443,11 +443,23 @@
         }
       }
     },
+    "budgetBounds": {
+      "description": "FORMAT 5.7 (SPEC 4.12 B7): the bounds of the options the view is built on, lowered to those named; a bound left out is the default.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "steps": { "type": "integer", "minimum": 1 },
+        "cells": { "type": "integer", "minimum": 1 },
+        "text": { "type": "integer", "minimum": 1 },
+        "depth": { "type": "integer", "minimum": 1 }
+      }
+    },
+
     "sutraCase": {
       "description": "FORMAT 5.7.",
       "required": ["expect"],
       "allOf": [ { "$ref": "#/$defs/sutraInputs" } ],
       "properties": {
+        "budget": { "$ref": "#/$defs/budgetBounds" },
         "given": { "$ref": "#/$defs/given" },
         "expect": {
           "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,

@@ -76,7 +76,7 @@ public final class PanelOptions {
     private static final Map<PanelKind, Map<String, List<String>>> CHOICES = Ordered.map(
             PanelKind.SPANS, Map.of("mode", List.of("tree", "gantt", "timeline")), PanelKind.SEQUENCE, Map.of("axis", List.of("time", "ordinal")),
             PanelKind.THREAD, Map.of("markup", List.of("plain", "basic")),
-            PanelKind.PIVOT, Ordered.map("agg", AGGREGATIONS, "valuesOn", MatrixKeys.VALUES_ON),
+            PanelKind.PIVOT, Ordered.map("agg", AGGREGATIONS, "valuesOn", MatrixKeys.VALUES_ON, "subtotalsAt", MatrixKeys.SUBTOTALS_AT),
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
             PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS), PanelKind.GRID, Map.of(ROW_MODEL, ROW_MODELS),
@@ -219,7 +219,7 @@ public final class PanelOptions {
 
     /** Language 1.1: the word options of the dataset kinds (grid, tree, chart). */
     private static Optional<String> datasetProblem(PanelKind kind, String what, String option, Object value) {
-        if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option)) && !(value instanceof String s && FIELD.matcher(s).matches())) {
+        if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option) || kind == PanelKind.TREE && "toneBy".equals(option)) && !(value instanceof String s && FIELD.matcher(s).matches())) {
             return Optional.of(what + " is a field name of the rows (such as notional), not '" + value + "'");
         }
         if ((FIELD_LISTS.contains(option) || kind == PanelKind.CHART && ChartKeys.SECONDARY.equals(option)) && !fieldList(value)) {

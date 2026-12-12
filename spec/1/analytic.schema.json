@@ -6094,6 +6094,11 @@
               "description" : "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)",
               "type" : "boolean"
             },
+            "subtotalsAt" : {
+              "description" : "top (default): a group's figures sit on its own line before its rows; bottom: on a line under its rows (the tabular layout; language 1.7)",
+              "enum" : [ "top", "bottom" ],
+              "type" : "string"
+            },
             "tone" : {
               "anyOf" : [ {
                 "enum" : [ "sign", "status", "pos", "neg", "link", "accent", "ok", "warn", "bad" ],
@@ -6121,10 +6126,14 @@
               "type" : [ "string", "number", "boolean" ]
             },
             "values" : {
-              "description" : "The figures of a cell, 1 to 8: { field, label, fmt }, each field read per row (in place of value); with several, the columns repeat for each (language 1.7)",
+              "description" : "The figures of a cell, 1 to 8: { field, label, fmt, tone, icon, bar, heat }, each field read per row (in place of value); with several, the columns repeat for each. tone: a tone word, or (agg: none) a template over the cell's own row whose words are one; icon: (agg: none) an expression over that row giving a name of icons.yaml; bar and heat: true writes the data bar and the colour scale of that figure over its leaf cells (language 1.7)",
               "items" : {
                 "additionalProperties" : false,
                 "properties" : {
+                  "bar" : {
+                    "description" : "true: the data bar of this figure over its leaf cells",
+                    "type" : "boolean"
+                  },
                   "field" : {
                     "description" : "The field of the rows",
                     "type" : "string"
@@ -6133,8 +6142,20 @@
                     "description" : "The format of the figure",
                     "type" : "string"
                   },
+                  "heat" : {
+                    "description" : "true: the colour scale of this figure over its leaf cells",
+                    "type" : "boolean"
+                  },
+                  "icon" : {
+                    "description" : "With agg none: an expression over the cell's own row giving a name of icons.yaml",
+                    "type" : "string"
+                  },
                   "label" : {
                     "description" : "The heading of the figure",
+                    "type" : "string"
+                  },
+                  "tone" : {
+                    "description" : "A tone word, or with agg none a template over the cell's own row whose words are one",
                     "type" : "string"
                   }
                 },
@@ -6324,7 +6345,7 @@
             }
           },
           "required" : [ "across", "by", "rows" ],
-          "x-rachana-options" : [ "across", "agg", "alt", "at", "by", "children", "columnSubtotals", "drill-to", "expand", "filters", "fmt", "format", "heat", "hierarchy", "interacts", "model", "rowSubtotals", "rows", "source", "stepped", "tone", "tooltip", "totals", "totalsFrom", "value", "values", "valuesOn", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "across", "agg", "alt", "at", "by", "children", "columnSubtotals", "drill-to", "expand", "filters", "fmt", "format", "heat", "hierarchy", "interacts", "model", "rowSubtotals", "rows", "source", "stepped", "subtotalsAt", "tone", "tooltip", "totals", "totalsFrom", "value", "values", "valuesOn", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -7789,6 +7810,10 @@
                 "type" : "object"
               } ]
             },
+            "toneBy" : {
+              "description" : "The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7)",
+              "type" : "string"
+            },
             "tooltip" : {
               "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
               "type" : "string"
@@ -7967,7 +7992,7 @@
             }
           },
           "required" : [ "node", "rows" ],
-          "x-rachana-options" : [ "alt", "at", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "label", "limit", "mode", "model", "node", "open", "parent", "path", "rowKey", "rows", "source", "tooltip", "waits", "wells", "when", "where" ]
+          "x-rachana-options" : [ "alt", "at", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "interacts", "label", "limit", "mode", "model", "node", "open", "parent", "path", "rowKey", "rows", "source", "toneBy", "tooltip", "waits", "wells", "when", "where" ]
         }
       }, {
         "if" : {
@@ -13200,6 +13225,11 @@
         "submitLabel" : {
           "description" : "option of form panels"
         },
+        "subtotalsAt" : {
+          "description" : "top (default): a group's figures sit on its own line before its rows; bottom: on a line under its rows (the tabular layout; language 1.7)",
+          "enum" : [ "top", "bottom" ],
+          "type" : "string"
+        },
         "sum" : {
           "description" : "option of waterfall panels"
         },
@@ -13247,7 +13277,7 @@
           "description" : "Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one"
         },
         "toneBy" : {
-          "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
+          "description" : "The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7)",
           "type" : "string"
         },
         "tones" : {

@@ -47,7 +47,7 @@ public enum PanelKind {
     TIMELINE(Set.of("rows"), Ordered.set("date", "label", "detail", "status", "tone")),
     /** A two-dimensional aggregate of the rows (by one field, across another) with totals and an optional heat scale. */
     PIVOT(Ordered.set("rows", "by", "across"), Ordered.set("value", "agg", "fmt", "tone", "heat", "totals", "expand", "values", "stepped", "valuesOn", "rowSubtotals", "columnSubtotals",
-            "totalsFrom")),
+            "totalsFrom", "subtotalsAt")),
     /**
      * One large formatted, toned figure (a KPI tile), with an optional small change beside it ({@code delta}, with its own
      * format and tone), a {@code unit} and a {@code caption} under it.
@@ -70,7 +70,7 @@ public enum PanelKind {
      * Language 1.1: a hierarchy of the rows ({@code node} names a row's node, {@code parent} its parent or {@code path} its path); a
      * column's {@code fmt} formats its measure, and (level 1.2) {@code fmt} the measures whose column names none.
      */
-    TREE(Ordered.set("rows", "node"), Ordered.set("parent", "path", "label", "mode", "open", "dataset", "rowKey", "limit", "fmt")),
+    TREE(Ordered.set("rows", "node"), Ordered.set("parent", "path", "label", "mode", "open", "dataset", "rowKey", "limit", "fmt", "toneBy")),
     /** Language 1.1: a chart of the rows: {@code x}, the figures {@code y} (a field or a list), {@code by}, {@code agg}, {@code type}. */
     CHART(Ordered.set("rows", "x", "y"), Ordered.set("type", "by", "agg", "stack", "horizontal", "xLabel", "yLabel", "bins", "top", "fmt", "dataset",
             "rowKey", "limit", "secondary", "split", "highlight", "toneBy", "selected", "last")),
@@ -135,11 +135,11 @@ public enum PanelKind {
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(
-            GRID, Ordered.map("bars", "1.2", "row-model", "1.5", "pivot", "1.7"), LIVE, java.util.Map.of("pivot", "1.7"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
+            GRID, Ordered.map("bars", "1.2", "row-model", "1.5", "pivot", "1.7"), LIVE, java.util.Map.of("pivot", "1.7"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, Ordered.map("fmt", "1.2", "toneBy", "1.7"),
             CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7", "last", "1.7"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4", "totalFrom", "1.7"), GAUGE, Ordered.map("min", "1.7", "show", "1.7", "tone", "1.7"),
             HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"),
-            PIVOT, Ordered.map("values", "1.7", "stepped", "1.7", "valuesOn", "1.7", "rowSubtotals", "1.7", "columnSubtotals", "1.7", "totalsFrom", "1.7"));
+            PIVOT, Ordered.map("values", "1.7", "stepped", "1.7", "valuesOn", "1.7", "rowSubtotals", "1.7", "columnSubtotals", "1.7", "totalsFrom", "1.7", "subtotalsAt", "1.7"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
     public Set<String> optional(String level) {

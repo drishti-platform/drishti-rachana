@@ -38,15 +38,24 @@ public final class MatrixKeys {
     public static final List<String> VALUES_ON = List.of("columns", "rows");
 
     /** The keys of one item of {@code values}. */
-    public static final List<String> VALUE_KEYS = List.of("field", "label", "fmt");
+    public static final List<String> VALUE_KEYS = List.of("field", "label", "fmt", "tone", "icon", "bar", "heat");
+
+    /** The keys of an item of {@code values} that are text (the others, {@code bar} and {@code heat}, are {@code true} or {@code false}). */
+    public static final List<String> VALUE_TEXT_KEYS = List.of("field", "label", "fmt", "tone", "icon");
+
+    /** Where a group's figures sit in the tabular layout. */
+    public static final List<String> SUBTOTALS_AT = List.of("top", "bottom");
 
     /** The pivot words that level 1.7 added. */
-    public static final List<String> WORDS = List.of("values", "stepped", "valuesOn", "rowSubtotals", "columnSubtotals", "totalsFrom");
+    public static final List<String> WORDS = List.of("values", "stepped", "valuesOn", "rowSubtotals", "columnSubtotals", "totalsFrom", "subtotalsAt");
 
     /** The words of a key of this level as the schema and the key reference say them; null for any other option of a pivot. */
     public static String text(String option) {
         return switch (option) {
-            case "values" -> "The figures of a cell, 1 to " + MAX_VALUES + ": { field, label, fmt }, each field read per row (in place of value); with several, the columns repeat for each (language 1.7)";
+            case "values" -> "The figures of a cell, 1 to " + MAX_VALUES + ": { field, label, fmt, tone, icon, bar, heat }, each field read per row (in place of value); with several, the columns repeat for each. "
+                    + "tone: a tone word, or (agg: none) a template over the cell's own row whose words are one; icon: (agg: none) an expression over that row giving a name of icons.yaml; "
+                    + "bar and heat: true writes the data bar and the colour scale of that figure over its leaf cells (language 1.7)";
+            case "subtotalsAt" -> "top (default): a group's figures sit on its own line before its rows; bottom: on a line under its rows (the tabular layout; language 1.7)";
             case "stepped" -> "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)";
             case "valuesOn" -> "columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7)";
             case "rowSubtotals" -> "false: a group row of nested rows shows no figures; default true: its subtotal, written by the server (language 1.7)";
@@ -89,8 +98,14 @@ public final class MatrixKeys {
             } else {
                 for (Object i : items) {
                     if (!(i instanceof Map<?, ?> m) || !(m.get("field") instanceof String s) || s.isBlank()
-                            || m.keySet().stream().anyMatch(k -> !VALUE_KEYS.contains(String.valueOf(k))) || m.values().stream().anyMatch(x -> !(x instanceof String))) {
-                        out.add(new String[] {"RCH-2029", "values", "each item of 'values' is { field, label, fmt } with a field (the keys are " + String.join(", ", VALUE_KEYS) + ")"});
+                            || m.keySet().stream().anyMatch(k -> !VALUE_KEYS.contains(String.valueOf(k)))
+                            || m.entrySet().stream().anyMatch(e -> VALUE_TEXT_KEYS.contains(String.valueOf(e.getKey())) ? !(e.getValue() instanceof String) : !(e.getValue() instanceof Boolean))) {
+                        out.add(new String[] {"RCH-2029", "values", "each item of 'values' is { field, label, fmt, tone, icon, bar, heat } with a field, the first five text and bar and heat true or false (the keys are "
+                                + String.join(", ", VALUE_KEYS) + ")"});
+                        break;
+                    }
+                    if (!"none".equals(options.get("agg")) && (((Map<?, ?>) i).get("icon") != null || ((Map<?, ?>) i).get("tone") instanceof String t && t.contains("${"))) {
+                        out.add(new String[] {"RCH-2023", "values", "the 'icon' and a templated 'tone' of a figure read the cell's own row: they go with 'agg: none' (the engine's figures have no row)"});
                         break;
                     }
                 }
@@ -112,6 +127,11 @@ public final class MatrixKeys {
         }
         if (!none && options.containsKey("totalsFrom")) {
             out.add(new String[] {"RCH-2023", "totalsFrom", "option 'totalsFrom' is the server's own totals: it belongs with 'agg: none'"});
+        }
+        if (options.containsKey("subtotalsAt")) {
+            if (SUBTOTALS_AT.contains(String.valueOf(options.get("subtotalsAt"))) && Boolean.FALSE.equals(options.get("rowSubtotals"))) {
+                out.add(new String[] {"RCH-2023", "subtotalsAt", "option 'subtotalsAt' places a group's subtotals, and 'rowSubtotals: false' shows none: write one"});
+            }
         }
         return out;
     }

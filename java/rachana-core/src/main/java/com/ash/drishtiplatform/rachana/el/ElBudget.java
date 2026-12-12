@@ -35,19 +35,115 @@ public final class ElBudget {
      */
     public record Used(long steps, long cells, long text, int depth) {}
 
-    private final long maxSteps;
-    private final long maxCells;
-    private final long maxText;
-    private final int maxDepth;
+    private long maxSteps;
+    private long maxCells;
+    private long maxText;
+    private int maxDepth;
+    private final boolean perEvaluation;
     private long steps;
     private long cells;
     private long text;
     private int depth;
     private int highDepth;
 
+    /**
+     * The four bounds of an evaluation (SPEC 4.12 B7): the settings {@code rachana.max-steps}, {@code rachana.max-cells},
+     * {@code rachana.max-text} and {@code rachana.max-call-depth}. A host may only lower them: a value above the default or below 1 is
+     * refused when the bounds are built.
+     *
+     * @param steps the bound of {@code steps}
+     * @param cells the bound of {@code cells}
+     * @param text the bound of {@code text}, in code points
+     * @param depth the bound of {@code depth}, in levels of calls
+     */
+    public record Bounds(long steps, long cells, long text, int depth) {
+
+        /** The defaults of SPEC 4.12. */
+        public static final Bounds DEFAULTS = new Bounds(MAX_STEPS, MAX_CELLS, MAX_TEXT, MAX_DEPTH);
+
+        public Bounds {
+            check("rachana.max-steps", steps, MAX_STEPS);
+            check("rachana.max-cells", cells, MAX_CELLS);
+            check("rachana.max-text", text, MAX_TEXT);
+            check("rachana.max-call-depth", depth, MAX_DEPTH);
+        }
+
+        private static void check(String setting, long value, long max) {
+            if (value < 1 || value > max) {
+                throw new IllegalArgumentException(setting + " is from 1 to " + max + " (a host only lowers the bound), not " + value);
+            }
+        }
+
+        /** The bounds a host's settings name; a setting not given keeps its default. Keys are the four setting names; values are whole numbers. */
+        public static Bounds of(java.util.Map<String, ?> settings) {
+            return new Bounds(whole(settings, "rachana.max-steps", MAX_STEPS), whole(settings, "rachana.max-cells", MAX_CELLS),
+                    whole(settings, "rachana.max-text", MAX_TEXT), (int) whole(settings, "rachana.max-call-depth", MAX_DEPTH));
+        }
+
+        private static long whole(java.util.Map<String, ?> settings, String key, long fallback) {
+            Object v = settings == null ? null : settings.get(key);
+            if (v == null) {
+                return fallback;
+            }
+            if (v instanceof Number n) {
+                return n.longValue();
+            }
+            try {
+                return Long.parseLong(String.valueOf(v).trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(key + " is a whole number, not '" + v + "'");
+            }
+        }
+
+        /** A fresh budget with these bounds. */
+        public ElBudget budget() {
+            return new ElBudget(this);
+        }
+    }
+
     /** A fresh budget with the default bounds. */
     public ElBudget() {
         this(MAX_STEPS, MAX_CELLS, MAX_TEXT, MAX_DEPTH);
+    }
+
+    /** A fresh budget with these bounds. */
+    public ElBudget(Bounds bounds) {
+        this(bounds.steps(), bounds.cells(), bounds.text(), bounds.depth());
+    }
+
+    /**
+     * A context's stand-in for "a fresh budget with these bounds at each evaluation": the first expression evaluated over a context that
+     * holds it opens its own budget (SPEC 4.12 B7). It counts nothing itself.
+     */
+    public static ElBudget perEvaluation(Bounds bounds) {
+        return new ElBudget(bounds, true);
+    }
+
+    private ElBudget(Bounds bounds, boolean perEvaluation) {
+        this.maxSteps = bounds.steps();
+        this.maxCells = bounds.cells();
+        this.maxText = bounds.text();
+        this.maxDepth = bounds.depth();
+        this.perEvaluation = perEvaluation;
+    }
+
+    /** The bounds in force. */
+    public Bounds bounds() {
+        return new Bounds(maxSteps, maxCells, maxText, maxDepth);
+    }
+
+    /** True for the stand-in of {@link #perEvaluation}. */
+    boolean isPerEvaluation() {
+        return perEvaluation;
+    }
+
+    /** A budget a host hands over never raises a bound above the options': each bound becomes the lower of the two. */
+    public ElBudget cap(Bounds options) {
+        maxSteps = Math.min(maxSteps, options.steps());
+        maxCells = Math.min(maxCells, options.cells());
+        maxText = Math.min(maxText, options.text());
+        maxDepth = Math.min(maxDepth, options.depth());
+        return this;
     }
 
     /** A fresh budget with these bounds (each at least 1; a bound above the default is refused: a host only lowers). */
@@ -62,6 +158,7 @@ public final class ElBudget {
         this.maxCells = maxCells;
         this.maxText = maxText;
         this.maxDepth = maxDepth;
+        this.perEvaluation = false;
     }
 
     /** One step: a node is entered. */
@@ -145,7 +242,11 @@ public final class ElBudget {
 
     /** {@code c} counting into a budget: its own, or a fresh one with the default bounds when it has none (null stays null). */
     static EvalContext open(EvalContext c) {
-        return c == null || c.budget() != null ? c : c.withBudget(new ElBudget());
+        if (c == null) {
+            return null;
+        }
+        ElBudget b = c.budget();
+        return b == null ? c.withBudget(new ElBudget()) : b.perEvaluation ? c.withBudget(new ElBudget(b.bounds())) : c;
     }
 
     /** Rethrows {@code e} when it is the budget problem; a catch that turns a failed evaluation into empty, false or the text as written calls it first. */

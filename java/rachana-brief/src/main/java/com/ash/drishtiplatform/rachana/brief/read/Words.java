@@ -14,29 +14,31 @@ final class Words {
     /** What a visual word says: the shape the person wants to see. */
     record Visual(String shape) {}
 
-    static final Map<String, Visual> VISUALS = new LinkedHashMap<>();
+    static final Map<String, Visual> VISUALS;
 
     static {
-        for (String w : new String[] {"bar", "column"}) {
-            VISUALS.put(w, new Visual("comparison"));
+        Map<String, Visual> b = new LinkedHashMap<>();
+                for (String w : new String[] {"bar", "column"}) {
+            b.put(w, new Visual("comparison"));
         }
         for (String w : new String[] {"line", "area"}) {
-            VISUALS.put(w, new Visual("trend"));
+            b.put(w, new Visual("trend"));
         }
         for (String w : new String[] {"pie", "donut"}) {
-            VISUALS.put(w, new Visual("share"));
+            b.put(w, new Visual("share"));
         }
-        VISUALS.put("scatter", new Visual("relation"));
-        VISUALS.put("heatmap", new Visual("matrix"));
-        VISUALS.put("treemap", new Visual("composition"));
-        VISUALS.put("waterfall", new Visual("composition"));
-        VISUALS.put("histogram", new Visual("distribution"));
-        VISUALS.put("map", new Visual("geo"));
-        VISUALS.put("table", new Visual("detail"));
-        VISUALS.put("matrix", new Visual("matrix"));
+        b.put("scatter", new Visual("relation"));
+        b.put("heatmap", new Visual("matrix"));
+        b.put("treemap", new Visual("composition"));
+        b.put("waterfall", new Visual("composition"));
+        b.put("histogram", new Visual("distribution"));
+        b.put("map", new Visual("geo"));
+        b.put("table", new Visual("detail"));
+        b.put("matrix", new Visual("matrix"));
         for (String w : new String[] {"card", "kpi", "gauge"}) {
-            VISUALS.put(w, new Visual("headline"));
+            b.put(w, new Visual("headline"));
         }
+        VISUALS = java.util.Collections.unmodifiableMap(b);
     }
 
     /** The role of the k-th field after "by" for a visual word. */

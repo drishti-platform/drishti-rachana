@@ -348,9 +348,10 @@ public sealed interface PanelData {
             this(value, delta, unit, caption, ev, set, on, null);
         }
 
-        /** This metric as a painter of contract 1.6 draws it: no series. */
+        /** This metric as a painter of contract 1.6 draws it: no series, no icon. */
         public Metric forPainter16() {
-            return spark == null || spark.isEmpty() ? this : new Metric(value, delta, unit, caption, ev, set, on, null);
+            boolean icon = value != null && value.uses17();
+            return (spark == null || spark.isEmpty()) && !icon ? this : new Metric(icon ? value.with17(null, null, null) : value, delta, unit, caption, ev, set, on, null);
         }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
@@ -688,15 +689,22 @@ public sealed interface PanelData {
      * @param valuesOn where the figures of several measures go (contract 1.7): {@code columns} or {@code rows}, or none (columns)
      * @param measures the heading of each figure of a cell (contract 1.7): the cells of a row are column by column, each with one cell per measure; none for the one figure of a pivot without {@code values}
      * @param columnPaths with two across fields (contract 1.7), the keys of each column from the outermost down; none otherwise
+     * @param subtotalsAt where a group's figures sit in the tabular layout (contract 1.7, SPEC 2.15.10): {@code bottom}, on a line under its rows; none (top, before them)
      */
     @Include(Include.Rule.NON_NULL)
     record Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min, Double max,
             int more, List<String> levels, Integer expand, String across, Boolean stepped, String valuesOn, List<String> measures,
-            List<List<String>> columnPaths) implements PanelData {
+            List<List<String>> columnPaths, String subtotalsAt) implements PanelData {
+
+        public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min, Double max,
+                int more, List<String> levels, Integer expand, String across, Boolean stepped, String valuesOn, List<String> measures,
+                List<List<String>> columnPaths) {
+            this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, stepped, valuesOn, measures, columnPaths, null);
+        }
 
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
                 Double max, int more, List<String> levels, Integer expand, String across) {
-            this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, null, null, null, null);
+            this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, null, null, null, null, null);
         }
 
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
@@ -704,9 +712,10 @@ public sealed interface PanelData {
             this(by, columns, rows, totals, agg, heat, min, max, more, null, null, null);
         }
 
-        /** Whether it uses a word of contract 1.7: the matrix layout. */
+        /** Whether it uses a word of contract 1.7: the matrix layout, or a cell's bar, colour scale or icon. */
         public boolean uses17() {
-            return stepped != null || valuesOn != null || measures != null || columnPaths != null;
+            return stepped != null || valuesOn != null || measures != null || columnPaths != null || subtotalsAt != null
+                    || rows != null && rows.stream().anyMatch(r -> r != null && r.usesCell17()) || totals != null && totals.stream().anyMatch(x -> x != null && x.uses17());
         }
 
         /** The pivot as a painter of contract 1.6 draws it: the figures of its first measure, the Total column as {@code total}, none of the layout words. */
@@ -730,7 +739,8 @@ public sealed interface PanelData {
                     foot.add(totals.get(n * m));
                 }
             }
-            return new Pivot(by, columns, cut, foot, agg, heat, min, max, more, levels, expand, across);
+            return new Pivot(by, columns, cut, foot == null ? null : foot.stream().map(x -> x == null || !x.uses17() ? x : x.with17(null, null, null)).toList(), agg, heat, min, max, more,
+                    levels, expand, across);
         }
     }
 
@@ -754,9 +764,19 @@ public sealed interface PanelData {
             this(label, cells, values, total, null, null, null);
         }
 
+        /** Whether a cell of the row uses a word of contract 1.7 (a bar, a colour scale, an icon). */
+        boolean usesCell17() {
+            return cells != null && cells.stream().anyMatch(x -> x != null && x.uses17()) || total != null && total.uses17()
+                    || rowTotals != null && rowTotals.stream().anyMatch(x -> x != null && x.uses17());
+        }
+
+        private static Cell cut(Cell x) {
+            return x == null || !x.uses17() ? x : x.with17(null, null, null);
+        }
+
         /** The row as a painter of contract 1.6 draws it: the first measure of each column, and the first measure's total. */
         PivotRow forPainter16(int measures) {
-            if (rowTotals == null && measures <= 1) {
+            if (rowTotals == null && measures <= 1 && !usesCell17()) {
                 return this;
             }
             List<Cell> first = new java.util.ArrayList<>();
@@ -765,7 +785,7 @@ public sealed interface PanelData {
                 first.add(cells.get(i));
                 firstValues.add(values != null && i < values.size() ? values.get(i) : null);
             }
-            return new PivotRow(label, first, firstValues, rowTotals == null || rowTotals.isEmpty() ? total : rowTotals.get(0), path, group);
+            return new PivotRow(label, first.stream().map(PivotRow::cut).toList(), firstValues, cut(rowTotals == null || rowTotals.isEmpty() ? total : rowTotals.get(0)), path, group);
         }
     }
 
@@ -883,8 +903,19 @@ public sealed interface PanelData {
      * @param open the depth open at first (0: the painter's), -1 for all
      */
     @Include(Include.Rule.NON_DEFAULT)
-    record Tree(String dataset, String node, String parent, String path, String label, List<Measure> measures, String mode, int open)
-            implements PanelData {}
+    record Tree(String dataset, String node, String parent, String path, String label, List<Measure> measures, String mode, int open, String toneBy)
+            implements PanelData {
+
+        /** A tree of contract 1.6: no tone field. */
+        public Tree(String dataset, String node, String parent, String path, String label, List<Measure> measures, String mode, int open) {
+            this(dataset, node, parent, path, label, measures, mode, open, null);
+        }
+
+        /** The tree as a painter of contract 1.6 draws it: no tone field. */
+        public Tree forPainter16() {
+            return toneBy == null ? this : new Tree(dataset, node, parent, path, label, measures, mode, open);
+        }
+    }
 
     /**
      * {@code chart} (contract 1.1): a chart of a dataset. {@code x} the category or time down the axis, {@code y} the figures (one series

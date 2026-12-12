@@ -34,6 +34,8 @@ public final class Rachana {
     private final FunctionTable functions;
     private final ElCompiler compiler;
     private final Formats formats;
+    /** The whole format table (every level's names): a new instance at another level cuts its own view from it, never from {@link #formats}, which is already cut. */
+    private final Formats allFormats;
     private final com.ash.drishtiplatform.rachana.profile.Grammar grammar;
     private final com.ash.drishtiplatform.rachana.parse.SutraParser parser;
 
@@ -44,13 +46,22 @@ public final class Rachana {
     private Rachana(RachanaOptions options, List<Profile> profiles, FunctionTable functions, Formats formats, com.ash.drishtiplatform.rachana.profile.Grammar grammar) {
         this.grammar = grammar;
         this.parser = new com.ash.drishtiplatform.rachana.parse.SutraParser(grammar);
+        this.allFormats = formats;
         Formats atLevel = formats.atLevel(grammar.level());       // a later level's bundled names are unknown below it
         this.parser.formats(formats);                                // SPEC 2.11.18 item 6: the live names, at the level each Sutra declares (a pack's added at run time too)
         this.options = options;
         this.profiles = profiles;
         this.functions = functions;
-        this.compiler = new ElCompiler(options.expressionCacheSize(), options.expressionLimits(), functions, grammar.level());
+        this.compiler = new ElCompiler(options.expressionCacheSize(), options.expressionLimits(), functions, grammar.level(), options.budget());
         this.formats = atLevel;
+    }
+
+    /**
+     * The same instance with other bounds of an evaluation's counted budget (SPEC 4.12 B7): every expression, template and view built on the
+     * result counts under them. A host only lowers the bounds ({@link com.ash.drishtiplatform.rachana.el.ElBudget.Bounds}).
+     */
+    public Rachana withBudget(com.ash.drishtiplatform.rachana.el.ElBudget.Bounds bounds) {
+        return new Rachana(options.withBudget(bounds), profiles, functions, formats, grammar);
     }
 
     /** The name of the library, from its internal banner. */
@@ -169,7 +180,7 @@ public final class Rachana {
      * @throws IllegalArgumentException for a level this runtime does not implement
      */
     public Rachana language(String level) {
-        return level.equals(grammar.level()) ? this : new Rachana(options, profiles, functions, formats, grammar.atLevel(level));
+        return level.equals(grammar.level()) ? this : new Rachana(options, profiles, functions, allFormats, grammar.atLevel(level));
     }
 
     /**
@@ -177,7 +188,7 @@ public final class Rachana {
      * from language level 1.2. The set holds the resolver, the lock and the trust; it caches each library by content hash.
      */
     public Rachana libraries(com.ash.drishtiplatform.rachana.lib.LibrarySet set) {
-        return new Rachana(options, profiles, functions, formats, grammar.withLibraries(set));
+        return new Rachana(options, profiles, functions, allFormats, grammar.withLibraries(set));
     }
 
     /** The language level its grammar reads: the one level, {@link com.ash.drishtiplatform.rachana.profile.Grammar#LEVEL}. */

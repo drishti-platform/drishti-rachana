@@ -50,7 +50,7 @@ public final class Describe {
     }
 
     private static final List<String> BY_WELLS = List.of("axis", "rows", "columns", "location", "details", "legend");
-    private static final Set<String> CANVAS_KEYS = new LinkedHashSet<>(List.of("id", "section", "span", "doc"));
+    private static final Set<String> CANVAS_KEYS = java.util.Collections.unmodifiableSet(new LinkedHashSet<>(List.of("id", "section", "span", "doc")));
 
     /** Describes every panel of every page of a parsed Sutra document ({@code pages[].panels[]}), in document order. */
     @SuppressWarnings("unchecked")

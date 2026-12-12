@@ -37,29 +37,31 @@ public final class RmkCodes {
     public static final String TEXT_NOT_SEEN = "RMK-814";
 
     /** Code to its one sentence, in number order. */
-    public static final Map<String, String> ALL = new LinkedHashMap<>();
+    public static final Map<String, String> ALL;
 
     static {
-        ALL.put(TEXT_CUT, "a text was cut at its length limit");
-        ALL.put(UNKNOWN_KEY, "an unknown key, table or column was ignored");
-        ALL.put(TOO_MANY, "more pages, sections or panels than the limit; the rest is left out");
-        ALL.put(NOT_IN_CATALOGUE, "the name is not in your catalogue");
-        ALL.put(LITERAL_TYPE, "a literal does not fit the field's type");
-        ALL.put(LEFT_OUT, "the line is left out");
-        ALL.put(NOT_IN_OFFER, "a name in the Sutra or the plan is not in the Offer");
-        ALL.put(UNKNOWN_WORD, "the line starts with a word the passage grammar does not have");
-        ALL.put(MALFORMED_PHRASE, "the phrase of the line does not follow the grammar");
-        ALL.put(LAYOUT_KEY, "the passage front matter has no layout key (the arrangement is the person's preference); ignored");
-        ALL.put(NAME_TIE, "two offered names match equally; none is chosen");
-        ALL.put(NAME_UNKNOWN, "the name matches nothing the Offer has");
-        ALL.put(UNKNOWN_WINDOW, "the relative window is not one of the closed list");
-        ALL.put(NO_MODEL, "the passage names no model and the Offer has more than one");
-        ALL.put(STALE_TEXT, "the text changed since the passage was read; read it again");
-        ALL.put(QUESTION_UNKNOWN, "an answer names a question that does not exist");
-        ALL.put(PANEL_CHANGED, "the panel was changed on the canvas since the passage made it");
-        ALL.put(UNREADABLE_ANSWER, "the answer names an id that was not offered as a candidate");
-        ALL.put(NOT_DESCRIBABLE, "the panel has no line in the passage grammar");
-        ALL.put(CANNOT_PATCH, "the text cannot take a patch from a passage (it does not read, is below language 1.7, has a top-level panels list or another model)");
-        ALL.put(TEXT_NOT_SEEN, "the request holds a text but not the digest of the text it was read from; it is refused rather than guessed");
+        Map<String, String> b = new LinkedHashMap<>();
+        b.put(TEXT_CUT, "a text was cut at its length limit");
+        b.put(UNKNOWN_KEY, "an unknown key, table or column was ignored");
+        b.put(TOO_MANY, "more pages, sections or panels than the limit; the rest is left out");
+        b.put(NOT_IN_CATALOGUE, "the name is not in your catalogue");
+        b.put(LITERAL_TYPE, "a literal does not fit the field's type");
+        b.put(LEFT_OUT, "the line is left out");
+        b.put(NOT_IN_OFFER, "a name in the Sutra or the plan is not in the Offer");
+        b.put(UNKNOWN_WORD, "the line starts with a word the passage grammar does not have");
+        b.put(MALFORMED_PHRASE, "the phrase of the line does not follow the grammar");
+        b.put(LAYOUT_KEY, "the passage front matter has no layout key (the arrangement is the person's preference); ignored");
+        b.put(NAME_TIE, "two offered names match equally; none is chosen");
+        b.put(NAME_UNKNOWN, "the name matches nothing the Offer has");
+        b.put(UNKNOWN_WINDOW, "the relative window is not one of the closed list");
+        b.put(NO_MODEL, "the passage names no model and the Offer has more than one");
+        b.put(STALE_TEXT, "the text changed since the passage was read; read it again");
+        b.put(QUESTION_UNKNOWN, "an answer names a question that does not exist");
+        b.put(PANEL_CHANGED, "the panel was changed on the canvas since the passage made it");
+        b.put(UNREADABLE_ANSWER, "the answer names an id that was not offered as a candidate");
+        b.put(NOT_DESCRIBABLE, "the panel has no line in the passage grammar");
+        b.put(CANNOT_PATCH, "the text cannot take a patch from a passage (it does not read, is below language 1.7, has a top-level panels list or another model)");
+        b.put(TEXT_NOT_SEEN, "the request holds a text but not the digest of the text it was read from; it is refused rather than guessed");
+        ALL = java.util.Collections.unmodifiableMap(b);
     }
 }
