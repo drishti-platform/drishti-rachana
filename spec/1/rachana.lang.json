@@ -3905,7 +3905,7 @@
     "since" : "1.0"
   }, {
     "name" : "pivot",
-    "optional" : [ "agg", "expand", "fmt", "heat", "tone", "totals", "value" ],
+    "optional" : [ "agg", "columnSubtotals", "expand", "fmt", "heat", "rowSubtotals", "stepped", "tone", "totals", "totalsFrom", "value", "values", "valuesOn" ],
     "profile" : "core",
     "required" : [ "across", "by", "rows" ],
     "since" : "1.0"
@@ -4097,6 +4097,11 @@
   }, {
     "kinds" : [ "board" ],
     "name" : "column",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "pivot" ],
+    "name" : "columnSubtotals",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -4460,6 +4465,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "pivot" ],
+    "name" : "rowSubtotals",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "rows",
     "profile" : "core",
@@ -4570,6 +4580,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "pivot" ],
+    "name" : "stepped",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "form" ],
     "name" : "submitLabel",
     "profile" : "core",
@@ -4650,6 +4665,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "pivot" ],
+    "name" : "totalsFrom",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "chart" ],
     "name" : "type",
     "profile" : "core",
@@ -4670,8 +4690,13 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "line" ],
+    "kinds" : [ "line", "pivot" ],
     "name" : "values",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "pivot" ],
+    "name" : "valuesOn",
     "profile" : "core",
     "since" : "1.0"
   }, {

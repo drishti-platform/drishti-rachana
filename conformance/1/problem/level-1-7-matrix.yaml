@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-7-matrix
+since: "1.7"
+profile: core
+verified: false
+description: "The matrix words of the pivot panel (SPEC 2.15.10): below 1.7 they are RCH-2008; values excludes value, heat with several values, more than two across fields, agg none needs value or values and, with totals on, totalsFrom; totalsFrom belongs with agg none."
+given:
+  today: "2026-01-15"
+  record: {"cells": []}
+cases:
+
+  - id: the-words-need-level-1-7
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.6
+      sutra: matrix
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], values: [ { field: mtm } ], stepped: false }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'values' of 'pivot' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 75, "offset": 144}, "end": {"line": 6, "column": 89, "offset": 158}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'stepped' of 'pivot' panels needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/stepped", "range": {"start": {"line": 6, "column": 104, "offset": 173}, "end": {"line": 6, "column": 109, "offset": 178}}}, {"code": "RCH-2008", "severity": "error", "message": "option 'across' of 'pivot' panels as a list needs Rachana 1.7; this Sutra is written for 1.6 (declare rachana: 1.7 or later at its top)", "path": "/panels/0/across", "range": {"start": {"line": 6, "column": 60, "offset": 129}, "end": {"line": 6, "column": 64, "offset": 133}}}]}
+
+  - id: agg-none-needs-totals-from
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], agg: none, values: [ { field: mtm } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'm': with 'agg: none' the server writes every total: write 'totalsFrom' (an expression giving the totals rows) or 'totals: false'", "path": "/panels/0", "range": {"start": {"line": 6, "column": 5, "offset": 74}, "end": {"line": 6, "column": 100, "offset": 169}}}]}
+
+  - id: totals-from-belongs-with-agg-none
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [ccy], value: mtm, totalsFrom: $.cells }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'totalsFrom' is the server's own totals: it belongs with 'agg: none'", "path": "/panels/0/totalsFrom", "range": {"start": {"line": 6, "column": 91, "offset": 160}, "end": {"line": 6, "column": 98, "offset": 167}}}]}
+
+  - id: values-and-value-heat-and-three-across
+    kind: problem
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [a, b, c], value: mtm, values: [ { field: mtm }, { field: dv } ], heat: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'm': option 'across' of 'pivot' panels is one field or a list of 0 to 2 fields, not 3", "path": "/panels/0/across", "range": {"start": {"line": 6, "column": 60, "offset": 129}, "end": {"line": 6, "column": 68, "offset": 137}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'values' and option 'value' both say what is in a cell: write one", "path": "/panels/0/values", "range": {"start": {"line": 6, "column": 91, "offset": 160}, "end": {"line": 6, "column": 120, "offset": 189}}}, {"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'heat' colours the cells of one scale; with several 'values' write one", "path": "/panels/0/heat", "range": {"start": {"line": 6, "column": 132, "offset": 201}, "end": {"line": 6, "column": 136, "offset": 205}}}]}

@@ -3274,7 +3274,7 @@
           "items": {
             "$ref": "#/$defs/Cell"
           },
-          "description": "the column totals and the grand total (last); absent when totals are off"
+          "description": "the column totals and the grand total (last); absent when totals are off; with measures, one figure for each column and measure (column by column), then the grand total of each measure (contract 1.7)"
         },
         "agg": {
           "type": "string",
@@ -3323,7 +3323,43 @@
         },
         "across": {
           "type": "string",
-          "description": "the column field's name; present only with levels"
+          "description": "the column field's name; present only with levels, or (contract 1.7) with several across fields joined by ' › '"
+        },
+        "stepped": {
+          "type": "boolean",
+          "description": "true: nested rows are one indented column; false: a column for each level (language 1.7, SPEC 2.15.10); absent: the painter's choice (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "valuesOn": {
+          "type": "string",
+          "description": "columns or rows: where the figures of several measures go (language 1.7, SPEC 2.15.10); absent: columns (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the heading of each figure of a cell; the cells of a row are column by column, each with one cell for each measure (language 1.7, SPEC 2.15.10); absent for a pivot without values (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "columnPaths": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "with two across fields, the keys of each column from the outermost down, parallel to columns (language 1.7, SPEC 2.15.10) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,
@@ -3343,7 +3379,7 @@
           "items": {
             "$ref": "#/$defs/Cell"
           },
-          "description": "one per column: the aggregate formatted and toned"
+          "description": "one per column: the aggregate formatted and toned; with measures, one per column and measure, column by column (contract 1.7)"
         },
         "values": {
           "type": "array",
@@ -3377,6 +3413,14 @@
         "group": {
           "type": "boolean",
           "description": "in a nested pivot, true for a group row (its cells are the subtotals of the rows after it that extend its path)"
+        },
+        "rowTotals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Cell"
+          },
+          "description": "with measures, the row's total of each measure; absent when the Total column is off or the group row shows no figures (language 1.7, SPEC 2.15.10) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,

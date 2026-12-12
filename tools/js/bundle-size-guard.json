@@ -2,13 +2,13 @@
   "about": "The size guard of the two JavaScript bundles (tools/js/build_js.py and tools/gate/verify_lanes.py read it). Brotli quality 11, bytes. 'max' is the measured size plus 5%. A bigger bundle is allowed when it is deliberate: change this file in the same commit and say why in 'reason'. It guards against growth nobody chose; it never asks for a smaller bundle.",
   "bundles": {
     "rachana.runtime.js": {
-      "measured": 582459,
-      "max": 611582
+      "measured": 612531,
+      "max": 643157
     },
     "rachana.tools.js": {
       "measured": 615164,
       "max": 645922
     }
   },
-  "reason": "2026-12-06, 1.6.0 lane: framed streaming (StreamAssembler, its compilers, the Elements stream ops, the stream conformance kind) and the grid row-model key add about 33 KB Brotli to each bundle; deliberate. Earlier: 2026-12-04, i9d lane R1: language level 1.4 part A (the server-side Markdown parser of prose, the kinds group, image and alert, args, row actions, contract 1.5 records and writers) adds about 37 KB Brotli to each bundle; deliberate. Earlier: 2026-11-21, G2 golden base plus 5%."
+  "reason": "2026-12-12, i10b P5 step 4: the matrix words of the pivot panel (the generalized pivot binder, MatrixKeys, the Pivot fields) add about 1 KB Brotli over the guard of 1.6; deliberate. Earlier: 2026-12-06, 1.6.0 lane: framed streaming (StreamAssembler, its compilers, the Elements stream ops, the stream conformance kind) and the grid row-model key add about 33 KB Brotli to each bundle; deliberate. Earlier: 2026-12-04, i9d lane R1: language level 1.4 part A (the server-side Markdown parser of prose, the kinds group, image and alert, args, row actions, contract 1.5 records and writers) adds about 37 KB Brotli to each bundle; deliberate. Earlier: 2026-11-21, G2 golden base plus 5%."
 }

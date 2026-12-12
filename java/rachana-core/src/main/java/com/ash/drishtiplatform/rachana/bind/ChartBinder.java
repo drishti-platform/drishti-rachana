@@ -540,6 +540,17 @@ final class ChartBinder {
         return spec != null && spec.matches("@\\.[A-Za-z_][A-Za-z0-9_.]*") ? spec.substring(2) : spec;
     }
 
+    /** One figure of a pivot's cells: the expression of the rows it reads, its heading and its format. */
+    private record Figure(String expr, String label, String fmt, com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call) {}
+
+    /** The figures of a pivot by the rows and the columns they sit under ({@code path} and {@code cols} empty: every row, every column); NaN when there is none. */
+    private interface Figures {
+        double at(List<String> path, List<String> cols, int measure);
+    }
+
+    /** The separator inside a column's key of several across fields. */
+    private static final String JOIN = "\u001f";
+
     /**
      * A pivot panel (Rachana {@code kind: pivot}): its rows grouped by {@code by} (nested when a list) and {@code across}, every cell,
      * subtotal and total computed by the pivot engine (drishti-bicompute; SPEC.md section 26.10: nothing else aggregates) over the
@@ -548,98 +559,246 @@ final class ChartBinder {
      * ({@code sum(@.MTM)}, {@code percentile(@.PNL, 0.99)}), which then replaces {@code agg}. The groups keep the order the rows first
      * show them; at most {@code pivotColumns} columns are drawn (the rest still count in the row totals and the grand total) and
      * {@code pivotRows} leaf rows.
+     *
+     * <p>Language 1.7, the matrix (SPEC 2.15.10): {@code values} (1 to 8 figures in a cell, each its own aggregate), {@code across} as a list of 0 to 2
+     * fields, {@code rowSubtotals}, {@code columnSubtotals}, and {@code agg: none}, where each row is a cell the server already worked out and
+     * {@code totalsFrom} gives every subtotal and total: the binder then adds nothing up. {@code stepped}, {@code valuesOn} and {@code measures} are
+     * written for the painter, which arranges and never computes.
      */
     PanelData pivot(Panel p, BindContext c) {
         Node rows = list(p, "rows", c);
         List<String> bys = pivotBy(p);
-        String across = p.option("across").orElseThrow();
-        String value = p.option("value").orElse(null);
-        com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call = value != null && value.indexOf('(') > 0
-                ? com.ash.drishtiplatform.rachana.el.Functions.aggregateCall(binder.compile(value)).orElse(null) : null;
-        String agg = call != null ? call.name() : value == null ? "count" : p.option("agg").orElse("sum");
-        String engineFunction = call != null ? measure(call) : measure(agg);
-        String fmt = agg.equals("count") ? null : p.option("fmt").orElse(null);
+        List<String> acrosses = com.ash.drishtiplatform.rachana.model.MatrixKeys.across(p.options());
+        boolean matrix = com.ash.drishtiplatform.rachana.model.MatrixKeys.uses(p.options());
+        boolean several = p.options().get("values") instanceof List<?>;
+        String agg = several ? p.option("agg").orElse("sum") : null;
+        String panelFmt = p.option("fmt").orElse(null);
+        List<Figure> figures = new ArrayList<>();
+        if (several) {
+            for (Object item : (List<?>) p.options().get("values")) {
+                Map<?, ?> m = (Map<?, ?>) item;
+                String f = String.valueOf(m.get("field"));
+                com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call = f.indexOf('(') > 0
+                        ? com.ash.drishtiplatform.rachana.el.Functions.aggregateCall(binder.compile(f)).orElse(null) : null;
+                figures.add(new Figure(f, m.get("label") == null ? shown(f) : String.valueOf(m.get("label")), m.get("fmt") == null ? panelFmt : String.valueOf(m.get("fmt")), call));
+            }
+        } else {
+            String value = p.option("value").orElse(null);
+            com.ash.drishtiplatform.rachana.el.Functions.AggregateCall call = value != null && value.indexOf('(') > 0
+                    ? com.ash.drishtiplatform.rachana.el.Functions.aggregateCall(binder.compile(value)).orElse(null) : null;
+            agg = call != null ? call.name() : value == null ? "count" : p.option("agg").orElse("sum");
+            figures.add(new Figure(value, null, agg.equals("count") ? null : panelFmt, call));
+        }
+        boolean none = "none".equals(agg);
         String tone = p.option("tone").orElse(null);
         boolean heat = Boolean.TRUE.equals(p.options().get("heat"));
         boolean totals = !Boolean.FALSE.equals(p.options().get("totals"));
+        boolean rowSubs = !Boolean.FALSE.equals(p.options().get("rowSubtotals"));
+        boolean colSubs = totals && !Boolean.FALSE.equals(p.options().get("columnSubtotals")) && !acrosses.isEmpty();
         boolean nested = bys.size() > 1;
-        int k = bys.size();
+        int k = bys.size(), a = acrosses.size(), mc = figures.size();
+        String[] functions = new String[mc];
+        for (int m = 0; m < mc; m++) {
+            Figure f = figures.get(m);
+            functions[m] = none ? null : f.call() != null ? measure(f.call()) : measure(f.expr() == null ? "count" : agg);
+        }
         List<PivotEngine.Field> fields = new ArrayList<>();
         for (int j = 0; j < k; j++) {
             fields.add(new PivotEngine.Field("b" + j, "string", bys.get(j), ""));
         }
-        fields.add(new PivotEngine.Field("x", "string", across, ""));
-        fields.add(new PivotEngine.Field("v", "number", value == null ? "rows" : value, ""));
+        for (int j = 0; j < Math.max(1, a); j++) {
+            fields.add(new PivotEngine.Field(a == 2 ? "x" + j : "x", "string", a == 0 ? "" : acrosses.get(j), ""));
+        }
+        fields.add(new PivotEngine.Field("v", "number", figures.get(0).expr() == null ? "rows" : figures.get(0).expr(), ""));
         Group root = new Group("", List.of());
         LinkedHashSet<String> columns = new LinkedHashSet<>();
-        List<Object[]> data = new ArrayList<>();
+        List<List<Object[]>> data = new ArrayList<>();
+        for (int m = 0; m < mc; m++) {
+            data.add(new ArrayList<>());
+        }
+        Map<String, double[]> cellsOfRows = new LinkedHashMap<>();           // agg none: the rows' own figures, by place
+        boolean[] hidden = new boolean[mc];
+        int xs = Math.max(1, a);
         int n = Math.min(rows.size(), limits.maxValues());
-        boolean masked = false;
         for (int i = 0; i < n; i++) {
             Node row = rows.get(i);
-            Object x;
-            if (call != null) {
-                Object in = call.input().eval(c.eval().withRow(row, i));
-                x = "count".equals(call.name()) && !Values.masked(in) ? (Values.isNull(in) ? 0 : 1) : in;
-            } else {
-                x = value == null ? 1 : field(value, row, i, c);
+            double[] v = new double[mc];
+            boolean any = false;
+            boolean[] ok = new boolean[mc];
+            for (int m = 0; m < mc; m++) {
+                Figure f = figures.get(m);
+                Object x;
+                if (f.call() != null) {
+                    Object in = f.call().input().eval(c.eval().withRow(row, i));
+                    x = "count".equals(f.call().name()) && !Values.masked(in) ? (Values.isNull(in) ? 0 : 1) : in;
+                } else {
+                    x = f.expr() == null ? 1 : field(f.expr(), row, i, c);
+                }
+                boolean mask = Values.masked(x);
+                hidden[m] |= mask;
+                v[m] = mask ? 0 : Values.number(x);           // its group still shows; the values are masked below
+                ok[m] = Double.isFinite(v[m]);
+                any |= ok[m];
             }
-            boolean hidden = Values.masked(x);
-            masked |= hidden;
-            double v = hidden ? 0 : Values.number(x);         // its group still shows; the values are masked below
-            if (!Double.isFinite(v)) {
+            if (!any) {
                 continue;
             }
-            String col = key(field(across, row, i, c));
-            boolean shown = columns.contains(col) || columns.size() < limits.pivotColumns();
-            if (shown) {
+            List<String> parts = new ArrayList<>(a);
+            for (int j = 0; j < a; j++) {
+                parts.add(key(field(acrosses.get(j), row, i, c)));
+            }
+            String col = String.join(JOIN, parts);
+            boolean shown = a == 0 || columns.contains(col) || columns.size() < limits.pivotColumns();
+            if (shown && a > 0) {
                 columns.add(col);
             }
-            Object[] r = new Object[k + 2];
             Group at = root;
             List<String> path = new ArrayList<>(k);
             for (int j = 0; j < k; j++) {
                 String key = key(field(bys.get(j), row, i, c));
-                r[j] = key;
                 path.add(key);
                 List<String> here = List.copyOf(path);
                 at = at.kids.computeIfAbsent(key, kk -> new Group(String.join("\u001f", here), here));
             }
-            r[k] = shown ? col : MORE;                        // a column past the limit: in the totals, not drawn
-            r[k + 1] = v;
-            data.add(r);
+            if (none) {
+                if (shown) {
+                    cellsOfRows.put(place(path, parts), v);
+                }
+                continue;
+            }
+            for (int m = 0; m < mc; m++) {
+                if (!ok[m]) {
+                    continue;
+                }
+                Object[] r = new Object[k + xs + 1];
+                for (int j = 0; j < k; j++) {
+                    r[j] = path.get(j);
+                }
+                for (int j = 0; j < xs; j++) {
+                    r[k + j] = a == 0 ? "" : shown ? parts.get(j) : MORE;          // a column past the limit: in the totals, not drawn
+                }
+                r[k + xs] = v[m];
+                data.get(m).add(r);
+            }
         }
-        Map<String, Map<String, Object>> cells = engineCells(fields, data, k, engineFunction);
         List<String> cols = List.copyOf(columns);
+        List<List<String>> colParts = new ArrayList<>();
+        for (String col : cols) {
+            colParts.add(List.of(col.split(JOIN, -1)));
+        }
+        Figures figs;
+        if (none) {
+            Node trows = p.option("totalsFrom").isPresent() && totals ? binder.eval(p.option("totalsFrom").get(), c.eval()) instanceof Node t ? t : Node.missing() : Node.missing();
+            for (int i = 0; i < trows.size(); i++) {
+                Node row = trows.get(i);
+                List<String> path = new ArrayList<>();
+                for (int j = 0; j < k && present(field(bys.get(j), row, i, c)); j++) {
+                    path.add(key(field(bys.get(j), row, i, c)));
+                }
+                List<String> parts = new ArrayList<>();
+                for (int j = 0; j < a && present(field(acrosses.get(j), row, i, c)); j++) {
+                    parts.add(key(field(acrosses.get(j), row, i, c)));
+                }
+                double[] v = new double[mc];
+                for (int m = 0; m < mc; m++) {
+                    Object x = figures.get(m).expr() == null ? null : field(figures.get(m).expr(), row, i, c);
+                    hidden[m] |= Values.masked(x);
+                    v[m] = x == null || Values.masked(x) ? Double.NaN : Values.number(x);
+                }
+                cellsOfRows.putIfAbsent(place(path, parts), v);                // a row of the data for the same place keeps its own figure
+            }
+            figs = (path, cp, m) -> {
+                double[] v = cellsOfRows.get(place(path, cp));
+                return v == null ? Double.NaN : v[m];
+            };
+        } else {
+            List<Map<String, Map<String, Object>>> engine = new ArrayList<>();
+            for (int m = 0; m < mc; m++) {
+                engine.add(engineCells(fields, data.get(m), k, xs, a == 0 ? 1 : a, functions[m]));
+            }
+            figs = (path, cp, m) -> figure(engine.get(m), path.isEmpty() ? "*" : rowKey(path), colKey(cp, a));
+        }
         List<PanelData.PivotRow> out = new ArrayList<>();
         double[] range = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
         int[] leaves = {0, 0};                                         // leaf groups shown, leaf groups in all
-        emitGroups(root, nested, cols, cells, new String[] {agg, fmt, tone}, totals, out, range, leaves);
+        List<List<String>> places = a == 0 ? List.of(List.of()) : colParts;
+        Layout layout = new Layout(figures, places, tone, totals, rowSubs, colSubs, several, matrix);
+        emitGroups(root, nested, figs, layout, out, range, leaves);
         List<Cell> foot = null;
         if (totals) {
             foot = new ArrayList<>();
-            for (String col : cols) {
-                foot.add(cell(figure(cells, "*", "x=" + col), fmt, tone));
+            for (List<String> cp : places) {
+                for (int m = 0; m < mc; m++) {
+                    foot.add(cell(figs.at(List.of(), cp, m), figures.get(m).fmt(), tone));
+                }
             }
-            foot.add(cell(figure(cells, "*", "*"), fmt, tone));
+            if (colSubs) {
+                for (int m = 0; m < mc; m++) {
+                    foot.add(cell(figs.at(List.of(), List.of(), m), figures.get(m).fmt(), tone));
+                }
+            }
         }
         int more = leaves[1] - leaves[0];
         List<String> levels = nested ? bys.stream().map(ChartBinder::shown).toList() : null;
         Integer expand = nested ? expandLevels(p) : null;
         String by = String.join(" › ", bys.stream().map(ChartBinder::shown).toList());
-        if (masked) {
-            return maskedPivot(by, cols, out, foot, agg, more, levels, expand, nested ? shown(across) : null);
+        String acrossHead = a == 0 ? null : String.join(" › ", acrosses.stream().map(ChartBinder::shown).toList());
+        if (!matrix) {
+            if (hidden[0]) {
+                return maskedPivot(by, cols, out, foot, agg, more, levels, expand, nested ? shown(acrosses.get(0)) : null);
+            }
+            return new PanelData.Pivot(by, cols, marked(p, c, cols, 1, out), foot, agg, heat, Double.isFinite(range[0]) ? range[0] : null,
+                    Double.isFinite(range[1]) ? range[1] : null, more, levels, expand, nested ? shown(acrosses.get(0)) : null);
         }
-        return new PanelData.Pivot(by, cols, marked(p, c, cols, out), foot, agg, heat, Double.isFinite(range[0]) ? range[0] : null,
-                Double.isFinite(range[1]) ? range[1] : null, more, levels, expand, nested ? shown(across) : null);
+        for (int m = 0; m < mc; m++) {                                  // a masked figure reads the mask in every cell, the empty ones too, and no total is added up
+            if (hidden[m]) {
+                out = masked(out, foot, mc, m);
+                foot = foot == null ? null : maskedFoot(foot, mc, m);
+            }
+        }
+        String valuesOn = p.option("valuesOn").orElse(null);
+        Boolean stepped = p.options().get("stepped") instanceof Boolean b ? b : null;
+        List<List<String>> paths = a == 2 ? colParts : null;
+        return new PanelData.Pivot(by, cols, marked(p, c, cols, mc, out), foot, agg, heat && mc == 1, mc == 1 && Double.isFinite(range[0]) ? range[0] : null,
+                mc == 1 && Double.isFinite(range[1]) ? range[1] : null, more, levels, expand, acrossHead, stepped, valuesOn,
+                several ? figures.stream().map(Figure::label).toList() : null, paths);
+    }
+
+    /** How a pivot's rows and totals are laid out: its figures, the places of its columns and which totals it shows. */
+    private record Layout(List<Figure> figures, List<List<String>> places, String tone, boolean totals, boolean rowSubs, boolean colSubs, boolean several, boolean matrix) {}
+
+    /** A cell's place among the figures the server wrote: the keys of its rows and of its columns. */
+    private static String place(List<String> path, List<String> cols) {
+        return path.size() + ":" + String.join(JOIN, path) + "|" + cols.size() + ":" + String.join(JOIN, cols);
+    }
+
+    /** Whether a totals row names the field: it holds a value there (an empty text is a value; a field the row lacks is not). */
+    private static boolean present(Object v) {
+        return !(v instanceof Node nd && nd.isMissing()) && v != null;
+    }
+
+    /** A column's key as the engine writes it: the first {@code across} coordinates ({@code x=…}, or {@code x0=…|x1=…}); {@code *} for every column. */
+    private String colKey(List<String> cols, int across) {
+        if (cols.isEmpty()) {
+            return "*";
+        }
+        if (across < 2) {
+            return "x=" + cols.get(0);
+        }
+        Map<String, String> m = new java.util.TreeMap<>();
+        for (int j = 0; j < cols.size(); j++) {
+            m.put("x" + j, cols.get(j));
+        }
+        return pivotEngine.key(m);
     }
 
     /**
      * A pivot's cells as marks (level 1.2) on a panel with point-click: each cell with a figure carries what a click writes or runs and,
-     * on a panel that emits on point-click, {@code ev} (its place among the cells, row by row: {@code row * columns + column}), {@code @} the cell
-     * ({@link Binder#pivotMark}); an empty cell keeps its place and carries nothing.
+     * on a panel that emits on point-click, {@code ev} (its place among the cells, row by row: {@code row * cells + cell}), {@code @} the cell
+     * ({@link Binder#pivotMark}); an empty cell keeps its place and carries nothing. With several figures a cell is one figure of a column
+     * ({@code measures} of them for each column).
      */
-    private List<PanelData.PivotRow> marked(Panel p, BindContext c, List<String> cols, List<PanelData.PivotRow> rows) {
+    private List<PanelData.PivotRow> marked(Panel p, BindContext c, List<String> cols, int measures, List<PanelData.PivotRow> rows) {
         boolean emits = p.wiring().fires(com.ash.drishtiplatform.rachana.model.Wiring.POINT_CLICK);
         if (!emits && com.ash.drishtiplatform.rachana.model.Effects.list(p, com.ash.drishtiplatform.rachana.model.Wiring.POINT_CLICK).isEmpty()) {
             return rows;
@@ -650,17 +809,17 @@ final class ChartBinder {
             List<Cell> cells = new ArrayList<>(row.cells().size());
             for (int k = 0; k < row.cells().size(); k++) {
                 Double v = k < row.values().size() ? row.values().get(k) : null;
-                int at = r * cols.size() + k;
+                int at = r * row.cells().size() + k;
                 if (v == null) {
                     cells.add(row.cells().get(k));
                     continue;
                 }
-                Object[] m = binder.point(p, Binder.pivotMark(row.label(), row.path(), cols.get(k), v), at, c.eval());
+                Object[] m = binder.point(p, Binder.pivotMark(row.label(), row.path(), cols.isEmpty() ? "" : cols.get(k / measures), v), at, c.eval());
                 @SuppressWarnings("unchecked")
                 Map<String, Object> set = (Map<String, Object>) m[0], on = (Map<String, Object>) m[1];
                 cells.add(row.cells().get(k).withMark(emits ? String.valueOf(at) : null, set, on));
             }
-            out.add(new PanelData.PivotRow(row.label(), cells, row.values(), row.total(), row.path(), row.group()));
+            out.add(new PanelData.PivotRow(row.label(), cells, row.values(), row.total(), row.path(), row.group(), row.rowTotals()));
         }
         return out;
     }
@@ -670,21 +829,25 @@ final class ChartBinder {
 
     /** Every cell, subtotal and total of the rows, by the pivot engine: {@code rowKey|colKey} to the cell's entry. */
     private Map<String, Map<String, Object>> engineCells(List<PivotEngine.Field> fields, List<Object[]> data,
-            int k, String function) {
+            int k, int xs, int across, String function) {
         List<Object> rowDims = new ArrayList<>();
         for (int j = 0; j < k; j++) {
             rowDims.add("b" + j);
         }
+        List<Object> colDims = new ArrayList<>();
+        for (int j = 0; j < xs; j++) {
+            colDims.add(across == 2 ? "x" + j : "x");
+        }
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("source", "panel");
         view.put("rows", rowDims);
-        view.put("columns", List.of("x"));
+        view.put("columns", colDims);
         Map<String, Object> value = new LinkedHashMap<>();                 // fixed key order, never Map.of's
         value.put("measure", function);
         value.put("as", "v");
         Map<String, Object> expand = new LinkedHashMap<>();
         expand.put("rows", Math.max(1, k));
-        expand.put("columns", 1);
+        expand.put("columns", Math.max(1, xs));
         view.put("values", List.of(value));
         view.put("expandTo", expand);
         return pivotEngine.cells(view, fields, data);
@@ -708,12 +871,12 @@ final class ChartBinder {
     }
 
     /**
-     * The rows of a pivot in tree order: a group row (its subtotals) before the groups and rows in it, at most
+     * The rows of a pivot in tree order: a group row (its subtotals, unless {@code rowSubtotals: false}) before the groups and rows in it, at most
      * {@code pivotRows} leaf rows in all (a group with none of them shown is left out too). {@code leaves} counts the
-     * leaf rows shown and those that exist; {@code how} is the aggregation, format and tone.
+     * leaf rows shown and those that exist.
      */
-    private void emitGroups(Group parent, boolean nested, List<String> columns, Map<String, Map<String, Object>> cells,
-            String[] how, boolean totals, List<PanelData.PivotRow> out, double[] range, int[] leaves) {
+    private void emitGroups(Group parent, boolean nested, Figures figs, Layout lay, List<PanelData.PivotRow> out, double[] range, int[] leaves) {
+        int mc = lay.figures().size();
         for (Group g : parent.kids.values()) {
             boolean leaf = g.kids.isEmpty();
             if (leaf) {
@@ -723,33 +886,74 @@ final class ChartBinder {
                 }
                 leaves[0]++;
             }
-            String rk = rowKey(g.path);
-            List<Cell> texts = new ArrayList<>(columns.size());
-            List<Double> values = new ArrayList<>(columns.size());
-            for (String col : columns) {
-                double v = figure(cells, rk, "x=" + col);
-                if (Double.isFinite(v)) {
-                    if (leaf) {
-                        range[0] = Math.min(range[0], v);
-                        range[1] = Math.max(range[1], v);
+            boolean figured = leaf || lay.rowSubs();                          // a group row shows its subtotals unless the Sutra says rowSubtotals: false
+            List<Cell> texts = new ArrayList<>(lay.places().size() * mc);
+            List<Double> values = new ArrayList<>(lay.places().size() * mc);
+            for (List<String> cp : lay.places()) {
+                for (int m = 0; m < mc; m++) {
+                    double v = figured ? figs.at(g.path, cp, m) : Double.NaN;
+                    if (Double.isFinite(v)) {
+                        if (leaf) {
+                            range[0] = Math.min(range[0], v);
+                            range[1] = Math.max(range[1], v);
+                        }
+                        texts.add(cell(v, lay.figures().get(m).fmt(), lay.tone()));
+                        values.add(v);
+                    } else {
+                        texts.add(Cell.of(null, ""));
+                        values.add(null);
                     }
-                    texts.add(cell(v, how[1], how[2]));
-                    values.add(v);
-                } else {
-                    texts.add(Cell.of(null, ""));
-                    values.add(null);
                 }
             }
-            Cell total = totals ? cell(figure(cells, rk, "*"), how[1], how[2]) : null;
+            Cell total = null;
+            List<Cell> totalCells = null;
+            if (lay.totals() && figured && (lay.colSubs() || !lay.matrix() && !lay.places().isEmpty())) {
+                if (lay.several()) {
+                    totalCells = new ArrayList<>(mc);
+                    for (int m = 0; m < mc; m++) {
+                        totalCells.add(cell(figs.at(g.path, List.of(), m), lay.figures().get(m).fmt(), lay.tone()));
+                    }
+                } else {
+                    total = cell(figs.at(g.path, List.of(), 0), lay.figures().get(0).fmt(), lay.tone());
+                }
+            }
             int at = out.size();
-            out.add(new PanelData.PivotRow(g.path.get(g.path.size() - 1), texts, values, total, nested ? g.path : null, nested ? !leaf : null));
+            out.add(new PanelData.PivotRow(g.path.get(g.path.size() - 1), texts, values, total, nested ? g.path : null, nested ? !leaf : null, totalCells));
             if (!leaf) {
-                emitGroups(g, nested, columns, cells, how, totals, out, range, leaves);
+                emitGroups(g, nested, figs, lay, out, range, leaves);
                 if (out.size() == at + 1) {
                     out.remove(at);                                  // none of its rows fit under the limit
                 }
             }
         }
+    }
+
+    /** The rows with every cell and total of figure {@code m} (of {@code count}) reading the mask. */
+    private static List<PanelData.PivotRow> masked(List<PanelData.PivotRow> rows, List<Cell> foot, int count, int m) {
+        Cell mask = Cell.of(null, Node.MASK);
+        List<PanelData.PivotRow> out = new ArrayList<>(rows.size());
+        for (PanelData.PivotRow r : rows) {
+            List<Cell> cells = new ArrayList<>(r.cells());
+            List<Double> values = new ArrayList<>(r.values());
+            for (int i = m; i < cells.size(); i += count) {
+                cells.set(i, mask);
+                values.set(i, null);
+            }
+            List<Cell> tot = r.rowTotals() == null ? null : new ArrayList<>(r.rowTotals());
+            if (tot != null && m < tot.size()) {
+                tot.set(m, mask);
+            }
+            out.add(new PanelData.PivotRow(r.label(), cells, values, r.total(), r.path(), r.group(), tot));
+        }
+        return out;
+    }
+
+    private static List<Cell> maskedFoot(List<Cell> foot, int count, int m) {
+        List<Cell> out = new ArrayList<>(foot);
+        for (int i = m; i < out.size(); i += count) {
+            out.set(i, Cell.of(null, Node.MASK));
+        }
+        return out;
     }
 
     /** A pivot whose value field is masked: the groups stay, every value and total reads the mask (never added up). */

@@ -37,6 +37,8 @@ public final class PanelOptions {
     /** Language 1.1: what a chart panel draws. */
     public static final List<String> CHART_TYPES = List.of("bar", "line", "area", "scatter", "pie", "donut", "heatmap", "histogram");
     /** Language 1.1: how a chart's rows are combined per category (the painter combines them). */
+    /** A pivot panel's aggregations: the engine's, and (language 1.7) {@code none}, the rows being cells the server already worked out. */
+    public static final List<String> PIVOT_AGGREGATIONS = List.of("sum", "count", "avg", "min", "max", "none");
     public static final List<String> DATASET_AGGREGATIONS = List.of("sum", "count", "min", "max", "avg", "first", "last", "distinct");
     /** Language 1.1: how a chart stacks its bars and areas. */
     public static final List<String> CHART_STACKS = List.of("sum", "percent");
@@ -74,17 +76,17 @@ public final class PanelOptions {
     private static final Map<PanelKind, Map<String, List<String>>> CHOICES = Ordered.map(
             PanelKind.SPANS, Map.of("mode", List.of("tree", "gantt", "timeline")), PanelKind.SEQUENCE, Map.of("axis", List.of("time", "ordinal")),
             PanelKind.THREAD, Map.of("markup", List.of("plain", "basic")),
-            PanelKind.PIVOT, Map.of("agg", AGGREGATIONS),
+            PanelKind.PIVOT, Ordered.map("agg", AGGREGATIONS, "valuesOn", MatrixKeys.VALUES_ON),
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
             PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS), PanelKind.GRID, Map.of(ROW_MODEL, ROW_MODELS),
             PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS),
             PanelKind.METRIC, Map.of("goodWhen", Keys17.GOOD_WHEN), PanelKind.GAUGE, Map.of("show", Keys17.SHOW));
-    private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals"),
+    private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals", "stepped", "rowSubtotals", "columnSubtotals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),
             PanelKind.GRID, Set.of("search"), PanelKind.CHART, Set.of("horizontal"), PanelKind.LIVE, Ordered.set("search", "top"));
     /** Options that name a list (or one object) by an expression: a number, a truth value or a YAML list never is one. */
-    private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom");
+    private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom", "totalsFrom");
     /** What {@code expand: all} stands for: levels of a tree shown open (more than any tree is deep). */
     public static final int EXPAND_ALL = 99;
     /** The most fields a pivot panel may group its rows by. */
@@ -140,6 +142,9 @@ public final class PanelOptions {
                 && !(value instanceof Long n && n >= 1 && n <= Integer.MAX_VALUE || "all".equals(value))) {
             return Optional.of(what + " must be a whole number of levels shown open, 1 or more, or all, not '" + value + "'");
         }
+        if (kind == PanelKind.PIVOT && option.equals("across") && !(value instanceof List<?>) && !fieldName(value)) {
+            return Optional.of(what + " must be a field name or a list of 0 to " + MatrixKeys.MAX_ACROSS + " field names, not '" + value + "'");
+        }
         if (kind == PanelKind.PIVOT && option.equals("by") && !byFields(value)) {
             return Optional.of(what + " must be a field name or a list of 1 to " + MAX_BY + " field names, not '" + value + "'");
         }
@@ -155,6 +160,9 @@ public final class PanelOptions {
             if (bad.isPresent()) {
                 return bad;
             }
+        }
+        if (kind == PanelKind.PIVOT && option.equals("agg") && "none".equals(value)) {
+            return Optional.empty();                                          // language 1.7 (SPEC 2.15.10): the rows are the server's own cells; below 1.7 the reader refuses it
         }
         List<String> allowed = choices(kind, option);
         if (!allowed.isEmpty() && !allowed.contains(String.valueOf(value))) {
@@ -348,7 +356,7 @@ public final class PanelOptions {
 
     /** Whether {@code option} of {@code kind} panels is written as a list or a mapping (every other option is one value). */
     public static boolean takesContainer(PanelKind kind, String option) {
-        return "columns".equals(option) || Panel.PIVOT.equals(option) || "body".equals(option) || "panels".equals(option) || "by".equals(option) && kind == PanelKind.PIVOT
+        return "columns".equals(option) || Panel.PIVOT.equals(option) || "body".equals(option) || "panels".equals(option) || ("by".equals(option) || "across".equals(option) || "values".equals(option)) && kind == PanelKind.PIVOT
                 || "markers".equals(option) && kind == PanelKind.HISTOGRAM
                 || kind == PanelKind.MAP && ("link".equals(option) || "shade".equals(option)) || LISTS.getOrDefault(kind, Map.of()).containsKey(option);
     }

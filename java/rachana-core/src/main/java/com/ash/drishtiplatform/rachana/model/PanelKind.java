@@ -46,7 +46,8 @@ public enum PanelKind {
     /** Dated events in order, each with a status tone and a short description. */
     TIMELINE(Set.of("rows"), Ordered.set("date", "label", "detail", "status", "tone")),
     /** A two-dimensional aggregate of the rows (by one field, across another) with totals and an optional heat scale. */
-    PIVOT(Ordered.set("rows", "by", "across"), Ordered.set("value", "agg", "fmt", "tone", "heat", "totals", "expand")),
+    PIVOT(Ordered.set("rows", "by", "across"), Ordered.set("value", "agg", "fmt", "tone", "heat", "totals", "expand", "values", "stepped", "valuesOn", "rowSubtotals", "columnSubtotals",
+            "totalsFrom")),
     /**
      * One large formatted, toned figure (a KPI tile), with an optional small change beside it ({@code delta}, with its own
      * format and tone), a {@code unit} and a {@code caption} under it.
@@ -137,7 +138,8 @@ public enum PanelKind {
             GRID, Ordered.map("bars", "1.2", "row-model", "1.5"), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, java.util.Map.of("fmt", "1.2"),
             CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4", "totalFrom", "1.7"), GAUGE, Ordered.map("min", "1.7", "show", "1.7", "tone", "1.7"),
-            HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"));
+            HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"),
+            PIVOT, Ordered.map("values", "1.7", "stepped", "1.7", "valuesOn", "1.7", "rowSubtotals", "1.7", "columnSubtotals", "1.7", "totalsFrom", "1.7"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
     public Set<String> optional(String level) {
