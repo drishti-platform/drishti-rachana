@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateRawSync } from "node:zlib";
-import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes, lineMap, marksWords, errorWords } from "../src/rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, withOf, proposeMapping, insertUse, editorProblems, fieldNodes, fieldIndex, modelCompletions, wellAt, lineMap, marksWords, errorWords } from "../src/rachana_studio_model.js";
 import { SutraWriter, parseSutra, panelFacts, valueAt, panelItems } from "../src/rachana_studio_writer.js";
 import { PACK } from "../../rachana/test/elements_pack.mjs";
 import { STUDIO_HOST_METHODS, STUDIO_HOST_PORT, portProblem, missingMethods, supports, absent, fakeHost, staticFilesHost } from "../src/studio_host.js";
@@ -323,6 +323,59 @@ test("the Fields tree: tables with their columns, masked marked", () => {
   const n = fieldNodes({ tables: [{ name: "sales", columns: [{ name: "region", type: "text" }, { name: "ssn", type: "text", masked: true }] }] });
   assert.deepEqual(n.map((x) => [x.id, x.kind]), [["t:sales", "table"]]);
   assert.deepEqual(n[0].children.map((c) => [c.id, c.kind]), [["c:sales.region", "text"], ["c:sales.ssn", "masked"]]);
+});
+
+test("the Fields tree: measures first, display names, descriptions, folders, date parts, hidden left out, search words", () => {
+  const offer = { tables: [
+    { name: "trade", columns: [{ name: "desk", label: "Trading desk", description: "The desk that booked the trade", type: "text", folder: "Who" }, { name: "book", type: "text", folder: "Who" },
+      { name: "secret", type: "text", hidden: true }, { name: "tdate", type: "date" }, { name: "cpty", type: "text", masked: true }] },
+    { name: "Measures", columns: [{ name: "MTM", type: "number", role: "measure" }, { name: "Gone", type: "number", role: "measure", hidden: true }] }] };
+  const n = fieldNodes(offer);
+  assert.deepEqual(n.map((x) => x.id), ["t:Measures", "t:trade"], "the measures table comes first");
+  assert.deepEqual(n[0].children.map((c) => c.id), ["c:Measures.MTM"], "a hidden measure is left out");
+  const trade = n[1].children;
+  assert.deepEqual(trade.map((c) => [c.id, c.kind]), [["f:trade/Who", "folder"], ["c:trade.tdate", "date"], ["c:trade.cpty", "masked"]], "hidden left out; the folder groups its columns; masked marked");
+  assert.deepEqual(trade[0].children.map((c) => [c.id, c.label]), [["c:trade.desk", "Trading desk"], ["c:trade.book", "book"]], "the display name is the label");
+  assert.equal(trade[0].children[0].marks[0].title, "The desk that booked the trade", "the description is the row's mark");
+  assert.ok(/desk Trading desk The desk that booked/.test(trade[0].children[0].words), "search reads the name, the display name and the description");
+  assert.deepEqual(trade[1].children.map((c) => c.id), ["p:trade.tdate.year", "p:trade.tdate.quarter", "p:trade.tdate.month", "p:trade.tdate.week", "p:trade.tdate.day"], "a date opens into its parts");
+  const withH = fieldNodes({ ...offer, hierarchies: [{ name: "Desk and book", levels: ["trade.desk", "trade.book"] }, "Time"] });
+  assert.deepEqual(withH.map((x) => x.id), ["t:Measures", "t:trade", "h:hierarchies"], "the model's hierarchies close the tree");
+  assert.deepEqual(withH[2].children.map((x) => [x.id, x.kind]), [["h:Desk and book", "hierarchy"], ["h:Time", "hierarchy"]]);
+  assert.equal(withH[2].children[0].marks[0].text, "trade.desk > trade.book", "the levels, in order");
+  const idx = fieldIndex(offer);
+  assert.equal(idx.has("h:Time"), false, "a hierarchy is shown, not dropped as a field");
+  assert.deepEqual(idx.get("p:trade.tdate.month"), { name: "tdate.month", measure: false, date: false }, "a part is a field of its own");
+  assert.deepEqual(idx.get("c:trade.tdate"), { name: "tdate", measure: false, date: true });
+});
+
+test("the Fields tree: a perspective keeps the fields and the measures it names, and only those", () => {
+  const offer = { perspectives: [{ name: "Desk", title: "Desk view", fields: ["trade.desk"], measures: ["MTM"] }, { name: "NoLists" }],
+    tables: [{ name: "trade", columns: [{ name: "desk", type: "text" }, { name: "book", type: "text" }] }, { name: "Measures", columns: [{ name: "MTM", type: "number", role: "measure" }, { name: "Notional", type: "number", role: "measure" }] }] };
+  const ids = (p) => fieldNodes(offer, { perspective: p }).flatMap((t) => [t.id, ...t.children.map((c) => c.id)]);
+  assert.deepEqual(ids("Desk"), ["t:Measures", "c:Measures.MTM", "t:trade", "c:trade.desk"]);
+  assert.deepEqual(ids(""), ["t:Measures", "c:Measures.MTM", "c:Measures.Notional", "t:trade", "c:trade.desk", "c:trade.book"], "no perspective: every field");
+  assert.deepEqual(ids("NoLists"), ids(""), "a perspective the offer gives no lists for narrows nothing");
+  assert.deepEqual(ids("Ghost"), ids(""), "a name the offer does not list narrows nothing");
+});
+
+test("the YAML pane suggests the model's fields and measures inside a well, and nowhere else", () => {
+  const offer = { perspectives: [{ name: "Desk", fields: ["trade.desk"], measures: ["MTM"] }], tables: [
+    { name: "trade", columns: [{ name: "desk", label: "Trading desk", type: "text" }, { name: "book", type: "text" }, { name: "secret", type: "text", hidden: true }] },
+    { name: "Measures", columns: [{ name: "MTM", type: "number", role: "measure", description: "Mark to market" }, { name: "Total, net", type: "number", role: "measure" }, { name: "Notional", type: "number", role: "measure" }] }] };
+  const at = (text, word = "") => { const lines = text.split("\n"); return { text, lineNo: lines.length - 1, ch: lines[lines.length - 1].length, word }; };
+  const names = (text, word, p = "") => modelCompletions(offer, p, at(text, word)).map((e) => e.name);
+  const all = ["MTM", "Measures.MTM", "Measures.Notional", "Measures.Total, net", "Notional", "Total, net", "book", "desk", "trade.book", "trade.desk"];
+  assert.deepEqual(names("wells:\n  values: [", "").sort(), [...all].sort(), "a flow list: every field and measure; the hidden one is left out");
+  assert.equal(names("wells:\n  values: [x, MT", "MT")[0], "MTM", "the name that starts with the word comes first");
+  assert.deepEqual(names("wells:\n  axis:\n    - ", "").sort(), [...all].sort(), "a block list item under a well");
+  assert.deepEqual(names("wells:\n  axis: [trade.d", "trade.d"), ["trade.desk"], "a qualified word offers qualified names");
+  assert.deepEqual(names("wells:\n  axis: [", "", "Desk").sort(), ["MTM", "Measures.MTM", "desk", "trade.desk"].sort(), "a perspective narrows the suggestions");
+  assert.equal(modelCompletions(offer, "", at("wells:\n  values: [", "")).find((e) => e.name === "Total, net").insert, "\"Total, net\"", "a name YAML would misread is quoted");
+  assert.equal(modelCompletions(offer, "", at("wells:\n  values: [", "")).find((e) => e.name === "MTM").kind, "measure");
+  assert.match(modelCompletions(offer, "", at("wells:\n  values: [", "")).find((e) => e.name === "MTM").description, /Mark to market/);
+  for (const t of ["title: ", "pages:\n  - ", "kind: ", "model: "]) assert.deepEqual(names(t, ""), [], `no suggestions for ${JSON.stringify(t)}`);
+  assert.equal(wellAt(at("filters:\n  - field: ")), "field", "a filter's field");
 });
 
 test("a host that offers nothing says why in the Fields tree", () => {
