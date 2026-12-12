@@ -588,6 +588,58 @@ function dropIndex(boxes, from, px, py) {
   return at < 0 ? null : at;
 }
 
+/* ---- rachana_studio_lint.js ---- */
+// Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+// Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+//
+// The design lint of the Check (C3 row 11): the checks of the old designer that read the document and nothing else, as warnings under the
+// compiler's own problems. A11Y: a panel that shows data or a picture has a title or `alt` (an image needs `alt`), and a chosen colour
+// reads against the theme's background (WCAG contrast, at least 3). LAYOUT: two panels on a placed grid (`at`) must not overlap.
+// PERF: a panel the host took over a second to draw (`ms` on its ViewModel panel). Plain functions: no DOM, no host.
+
+const LINT_HEX = /^#([0-9a-fA-F]{6})$/;
+/** Panel kinds that say something by themselves (their text is their words); every other kind needs a title or `alt`. */
+const SELF_SPOKEN = new Set(["markdown", "text", "spacer", "divider", "html", "heading"]);
+
+const luminance = (hex) => {
+  const n = parseInt(LINT_HEX.exec(hex)[1], 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+/** The WCAG contrast ratio of two #rrggbb colours. */
+function contrast(a, b) { const la = luminance(a), lb = luminance(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); }
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const lintMap = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const lintCell = (at) => (lintMap(at) && ["x", "y", "w", "h"].every((k) => Number.isFinite(Number(at[k]))) ? { x: Number(at.x), y: Number(at.y), w: Number(at.w), h: Number(at.h) } : null);
+
+/** The panels of a document with their paths: the top list and each page's. */
+function panelsOf(doc) {
+  const out = [];
+  if (!lintMap(doc)) return out;
+  const add = (list, base, page) => { if (Array.isArray(list)) list.forEach((p, i) => { if (lintMap(p)) out.push({ path: `${base}[${i}]`, panel: p, page }); }); };
+  add(doc.panels, "panels", "");
+  if (Array.isArray(doc.pages)) doc.pages.forEach((pg, i) => { if (lintMap(pg)) add(pg.panels, `pages[${i}].panels`, `pages[${i}]`); });
+  return out;
+}
+
+/** The warnings of a document: [{code, path, message}], A11Y and LAYOUT, then PERF from the preview's `panelMs` ({panel id: ms}). */
+function designLint(doc, panelMs = {}) {
+  const out = [], ps = panelsOf(doc), background = lintMap(doc.theme) && typeof doc.theme.background === "string" && LINT_HEX.test(doc.theme.background) ? doc.theme.background : "#ffffff";
+  for (const { path, panel: p } of ps) {
+    const kind = String(p.kind || ""), named = ["title", "label", "alt"].some((k) => typeof p[k] === "string" && p[k].trim());   // a title, a metric's label or the alt: the words a reader hears
+    if (kind === "image" && !String(p.alt || "").trim()) out.push({ code: "A11Y", path: `${path}.alt`, message: "an image needs alt text" });
+    else if (kind && !SELF_SPOKEN.has(kind) && !named) out.push({ code: "A11Y", path, message: `the ${kind} has no title and no alt text: a screen reader announces nothing about it` });
+    const colour = lintMap(p.format) ? p.format.colour : undefined;
+    if (typeof colour === "string" && LINT_HEX.test(colour) && contrast(colour, background) < 3) out.push({ code: "A11Y", path: `${path}.format.colour`, message: `colour ${colour} on ${background} has a contrast ratio of ${contrast(colour, background).toFixed(1)}; at least 3 is needed for marks and 4.5 for text` });
+  }
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+    if (ps[i].page !== ps[j].page) continue;
+    const a = lintCell(ps[i].panel.at), b = lintCell(ps[j].panel.at);
+    if (a && b && overlaps(a, b)) out.push({ code: "LAYOUT", path: ps[i].path, message: `overlaps '${ps[j].panel.id}' (${ps[j].panel.kind}): the keyboard reading order and the picture disagree` });
+  }
+  for (const { path, panel: p } of ps) { const ms = Number(panelMs[String(p.id)]); if (ms > 1000) out.push({ code: "PERF", path, message: `${p.id} took ${Math.round(ms)} ms: a visual over one second is worth a rollup or a filter` }); }
+  return out;
+}
+
 /* ---- rachana_studio_edits.js ---- */
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
@@ -2090,12 +2142,25 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     let res;
     try { res = await host.check(text, st.path || "case.sutra.yaml"); } catch (e) { res = { problems: [{ severity: "error", code: "check", message: `the check could not run: ${e.message || e}` }] }; }
     if (mine !== st.checks) return;
-    st.problems = editorProblems(res);
-    editor.setProblems(st.problems);
-    root.dataset.problems = String(st.problems.length);
-    drawProblems(); refreshState();
+    st.compiled = editorProblems(res);
+    showProblems();
   }
 
+  /** The design lint (A11Y, LAYOUT, PERF) as warnings after the compiler's problems: each on the line of its panel; a click goes to the panel like any problem. */
+  function lintProblems() {
+    const d = writer.lastGood ? writer.lastGood.doc : null;
+    if (!d) return [];
+    return designLint(d, st.panelMs || {}).map((w) => { const panel = /^(?:panels|pages\[\d+\]\.panels)\[\d+\]/.exec(w.path), f = panel ? writer.facts(panel[0]) : null;
+      return { line: Math.max(1, (f && f.line) || 1), severity: "warning", message: `${w.code}: ${w.message}`, code: w.code }; });
+  }
+  /** The compiler's problems, then the design lint's warnings (`data-problems` counts the compiler's; `data-lint` the lint's). */
+  function showProblems() {
+    const lint = lintProblems();
+    st.problems = [...(st.compiled || []), ...lint];
+    editor.setProblems(st.problems);
+    root.dataset.problems = String((st.compiled || []).length); root.dataset.lint = String(lint.length);
+    drawProblems(); refreshState();
+  }
   const dirty = () => writer.dirty;
   const refreshState = () => {
     const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
@@ -2125,12 +2190,14 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
       st.lineOf = lineMap(p.viewModel);
+      st.panelMs = Object.fromEntries((p.viewModel.panels || []).filter((x) => x && Number(x.ms) > 0).map((x) => [String(x.id), Number(x.ms)]));
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
       marksNote.textContent = marksWords(p.marks);
       previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
       markSelected();
+      if (st.compiled) showProblems();                                           // the PERF warnings come from this answer
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }
@@ -2355,5 +2422,5 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
 }
 
   var D = root.Drishti = root.Drishti || {};
-  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
+  D.rachanaStudio = { fragmentsOf, tablesOf, proposeMapping, formSpec, withOf, useText, insertUse, editorProblems, fieldNodes, fieldIndex, lineMap, marksWords, errorWords, PANEL_PATH_RE, panelItems, parseSutra, valueAt, panelFacts, SutraWriter, listOf, VISUAL_KINDS, structuralCommands, dragResize, dropIndex, contrast, panelsOf, designLint, FIELD_WELLS, MEASURE_WELLS, FILTER_OPS, CONTROL_KINDS, TIER_KEYS, PAGE_KEYS, INTERACT_WORDS, SELECTION_WORDS, isMap, wellsOf, visualOf, convertVisual, propertyCommands, buildProperties, OP_NAMES, applyOp, applyOps, composeProducer, sha256, canonicalBody, panelHash, paragraphsOf, composedPaths, buildPassage, STUDIO_HOST_PORT, STUDIO_HOST_METHODS, missingMethods, portProblem, supports, absent, staticFilesHost, fakeHost, PANE_LABELS, makeBoard, applyLayout, focusPane, paneOf, startStudio };
 })(typeof window !== "undefined" ? window : globalThis);

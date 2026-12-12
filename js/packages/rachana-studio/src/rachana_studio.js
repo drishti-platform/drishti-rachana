@@ -11,6 +11,7 @@ import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldN
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { dragResize } from "./rachana_studio_drag.js";
+import { designLint } from "./rachana_studio_lint.js";
 import { propertyCommands } from "./rachana_studio_edits.js";
 import { buildProperties } from "./rachana_studio_props.js";
 import { buildPassage } from "./rachana_studio_passage_pane.js";
@@ -344,12 +345,25 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     let res;
     try { res = await host.check(text, st.path || "case.sutra.yaml"); } catch (e) { res = { problems: [{ severity: "error", code: "check", message: `the check could not run: ${e.message || e}` }] }; }
     if (mine !== st.checks) return;
-    st.problems = editorProblems(res);
-    editor.setProblems(st.problems);
-    root.dataset.problems = String(st.problems.length);
-    drawProblems(); refreshState();
+    st.compiled = editorProblems(res);
+    showProblems();
   }
 
+  /** The design lint (A11Y, LAYOUT, PERF) as warnings after the compiler's problems: each on the line of its panel; a click goes to the panel like any problem. */
+  function lintProblems() {
+    const d = writer.lastGood ? writer.lastGood.doc : null;
+    if (!d) return [];
+    return designLint(d, st.panelMs || {}).map((w) => { const panel = /^(?:panels|pages\[\d+\]\.panels)\[\d+\]/.exec(w.path), f = panel ? writer.facts(panel[0]) : null;
+      return { line: Math.max(1, (f && f.line) || 1), severity: "warning", message: `${w.code}: ${w.message}`, code: w.code }; });
+  }
+  /** The compiler's problems, then the design lint's warnings (`data-problems` counts the compiler's; `data-lint` the lint's). */
+  function showProblems() {
+    const lint = lintProblems();
+    st.problems = [...(st.compiled || []), ...lint];
+    editor.setProblems(st.problems);
+    root.dataset.problems = String((st.compiled || []).length); root.dataset.lint = String(lint.length);
+    drawProblems(); refreshState();
+  }
   const dirty = () => writer.dirty;
   const refreshState = () => {
     const word = !st.path ? "" : dirty() ? "Unsaved changes" : "Saved";
@@ -379,12 +393,14 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     else if (p && p.viewModel) {
       view.hidden = true; vmView.hidden = false;
       st.lineOf = lineMap(p.viewModel);
+      st.panelMs = Object.fromEntries((p.viewModel.panels || []).filter((x) => x && Number(x.ms) > 0).map((x) => [String(x.id), Number(x.ms)]));
       vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
       marksNote.textContent = marksWords(p.marks);
       previewNote.textContent = errorWords(p.viewModel);
       root.dataset.painted = String(Number(root.dataset.painted || 0) + 1);
       markSelected();
+      if (st.compiled) showProblems();                                           // the PERF warnings come from this answer
     } else throw new Error("the host's preview answered neither {sutra} nor {viewModel}");
     return p;
   }

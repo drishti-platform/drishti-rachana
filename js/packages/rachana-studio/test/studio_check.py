@@ -296,6 +296,15 @@ try:
         step("renaming a panel writes its new id and keeps it selected", pg.evaluate(f"{W}.parse.doc.{P0}.id") == "bars-by-region" and pg.evaluate(f"{W}.selection[0]") == P0, old_id)
         pg.locator("[data-rs=undo]").click()
         step("and one Undo gives the old id back", pg.evaluate(f"{W}.parse.doc.{P0}.id") == old_id)
+        # the design lint (C3 row 11): a panel with no title and no alt is an A11Y warning in the Problems dock, below the compiler's problems; it does not count as a compiler problem
+        pg.evaluate("window.__studio.run('Add a bare table', 'addPanel', { spec: { id: 'bare', kind: 'table' } }); 0")
+        pg.wait_for_function("document.querySelector('[data-rs=problems]').textContent.includes('A11Y: the table has no title and no alt text')", timeout=8000)
+        step("a panel with no title and no alt is an A11Y warning in the Problems dock", pg.evaluate("Number(document.getElementById('studio').dataset.lint)") >= 1)
+        pg.locator("[data-rs=problem]", has_text="the table has no title").first.click()
+        step("a click on the A11Y warning goes to its panel", pg.evaluate("window.__studio.writer.idOf(window.__studio.writer.selection[0])") == "bare", str(pg.evaluate("[window.__studio.writer.selection, window.__studio.state.advanced, window.__studio.editor.problems.slice(-1)]")))
+        pg.locator("[data-rs=undo]").click()
+        pg.wait_for_function("!document.querySelector('[data-rs=problems]').textContent.includes('the table has no title')", timeout=8000)
+        step("and the warning goes with the panel", True)
         step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
         for _ in range(8):
             if pg.evaluate(f"{W}.text") == base: break
