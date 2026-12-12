@@ -241,6 +241,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `unit` | 1.0 | any | — | — | option of line panels |
 | `upper` | 1.0 | any | — | — | option of bullet panels |
 | `value` | 1.0 | any | — | — | option of hbar panels |
+| `valueIcon` | 1.0 | string or number or boolean | — | — | An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon |
 | `values` | 1.0 | any | — | — | option of line panels |
 | `valuesOn` | 1.0 | string | columns, rows | — | columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7) |
 | `view` | 1.0 | any | — | — | option of surface panels |
@@ -337,7 +338,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `live` | 1.2 | `rows` | `bars`, `dataset`, `dir`, `edit`, `empty`, `floatingFilters`, `grandTotalRow`, `group`, `groupFooters`, `pinRows`, `pivot`, `rowKey`, `rowNumbers`, `search`, `sideBar`, `sort`, `statusPanels`, `top`, `window` |
 | `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
-| `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit` |
+| `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit`, `valueIcon` |
 | `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `columnSubtotals`, `expand`, `fmt`, `heat`, `rowSubtotals`, `stepped`, `subtotalsAt`, `tone`, `totals`, `totalsFrom`, `value`, `values`, `valuesOn` |
 | `prose` | 1.4 | `text` | `level`, `toc` |
 | `provenance` | 1.0 | — | — |

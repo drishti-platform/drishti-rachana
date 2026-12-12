@@ -67,14 +67,6 @@ public final class Icons {
         return i < 0 ? null : IDS.get(i);
     }
 
-    /**
-     * Whether an {@code icon} written on a metric panel is an expression (language 1.7, SPEC 2.15.9): not a name of the set, not a template, and with a
-     * path, a call or a row reference in it; the figure then shows the icon the expression gives (an unknown name draws none).
-     */
-    public static boolean isExpression(String written) {
-        return written != null && !written.contains("${") && !known(written) && (written.contains("$") || written.contains("@") || written.contains("("));
-    }
-
     /** Whether {@code name} is one of Core's icons. */
     public static boolean known(String name) {
         return name != null && SET.contains(name);

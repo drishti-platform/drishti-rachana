@@ -630,7 +630,7 @@ final class ChartBinder {
             data.add(new ArrayList<>());
         }
         Map<String, double[]> cellsOfRows = new LinkedHashMap<>();           // agg none: the rows' own figures, by place
-        Map<String, com.ash.drishtiplatform.rachana.el.EvalContext> rowsOfCells = new java.util.HashMap<>();   // agg none: the row each place was read from (a figure's tone and icon read it)
+        Map<String, com.ash.drishtiplatform.rachana.el.EvalContext> rowsOfCells = new LinkedHashMap<>();   // agg none: the row each place was read from (a figure's tone and icon read it)
         boolean[] hidden = new boolean[mc];
         int xs = Math.max(1, a);
         int n = Math.min(rows.size(), limits.maxValues());

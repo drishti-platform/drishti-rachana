@@ -767,6 +767,11 @@
                   "enum" : [ "bar", "line", "heatmap" ],
                   "type" : "string"
                 },
+                "columnTotals" : {
+                  "description" : "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)",
+                  "enum" : [ "before", "after" ],
+                  "type" : "string"
+                },
                 "columns" : {
                   "description" : "Fields across the top, outermost first",
                   "maxItems" : 4,
@@ -1632,6 +1637,11 @@
                 "chart" : {
                   "description" : "Open with a chart of the result",
                   "enum" : [ "bar", "line", "heatmap" ],
+                  "type" : "string"
+                },
+                "columnTotals" : {
+                  "description" : "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)",
+                  "enum" : [ "before", "after" ],
                   "type" : "string"
                 },
                 "columns" : {
@@ -3335,6 +3345,10 @@
               "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
               "type" : [ "string", "number", "boolean" ]
             },
+            "valueIcon" : {
+              "description" : "An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon",
+              "type" : [ "string", "number", "boolean" ]
+            },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
               "type" : "string"
@@ -3345,7 +3359,7 @@
             }
           },
           "required" : [ "value" ],
-          "x-rachana-options" : [ "caption", "children", "delta", "deltaFmt", "deltaTone", "fmt", "goodWhen", "label", "source", "spark", "tone", "unit", "value", "waits", "when" ]
+          "x-rachana-options" : [ "caption", "children", "delta", "deltaFmt", "deltaTone", "fmt", "goodWhen", "label", "source", "spark", "tone", "unit", "value", "valueIcon", "waits", "when" ]
         }
       }, {
         "if" : {
@@ -7053,6 +7067,11 @@
               "enum" : [ "bar", "line", "heatmap" ],
               "type" : "string"
             },
+            "columnTotals" : {
+              "description" : "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)",
+              "enum" : [ "before", "after" ],
+              "type" : "string"
+            },
             "columns" : {
               "description" : "Fields across the top, outermost first",
               "maxItems" : 4,
@@ -7569,6 +7588,10 @@
         },
         "value" : {
           "description" : "option of hbar panels"
+        },
+        "valueIcon" : {
+          "description" : "An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon",
+          "type" : [ "string", "number", "boolean" ]
         },
         "values" : {
           "description" : "option of line panels"

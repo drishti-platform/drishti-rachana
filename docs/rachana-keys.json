@@ -1765,6 +1765,14 @@
      "use": "option of hbar panels"
     },
     {
+     "key": "valueIcon",
+     "since": "1.0",
+     "type": "string or number or boolean",
+     "allowed": "",
+     "default": "",
+     "use": "An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon"
+    },
+    {
      "key": "values",
      "since": "1.0",
      "type": "any",
@@ -2584,7 +2592,8 @@
     "label",
     "spark",
     "tone",
-    "unit"
+    "unit",
+    "valueIcon"
    ]
   },
   {

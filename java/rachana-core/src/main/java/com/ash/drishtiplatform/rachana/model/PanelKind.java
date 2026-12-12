@@ -52,7 +52,7 @@ public enum PanelKind {
      * One large formatted, toned figure (a KPI tile), with an optional small change beside it ({@code delta}, with its own
      * format and tone), a {@code unit} and a {@code caption} under it.
      */
-    METRIC(Set.of("value"), Ordered.set("label", "fmt", "tone", "delta", "deltaFmt", "deltaTone", "unit", "caption", "goodWhen", "spark")),
+    METRIC(Set.of("value"), Ordered.set("label", "fmt", "tone", "delta", "deltaFmt", "deltaTone", "unit", "caption", "goodWhen", "spark", "valueIcon")),
     /**
      * A map of the world with a country highlighted ({@code highlight}) and a click on any country opening that country's entity
      * ({@code link}), optionally shaded by a field of every entity of a kind ({@code shade}); or, with {@code region}, the regions
@@ -138,7 +138,7 @@ public enum PanelKind {
             GRID, GridKeys.since(Ordered.map("bars", "1.2", "row-model", "1.5", "pivot", "1.7")), LIVE, GridKeys.since(Ordered.map("pivot", "1.7")), LINE, Ordered.map("layers", "1.2", "by", "1.2"), TREE, Ordered.map("fmt", "1.2", "toneBy", "1.7"),
             CHART, Ordered.map("secondary", "1.7", "split", "1.7", "highlight", "1.7", "toneBy", "1.7", "selected", "1.7", "last", "1.7"),
             TABLE, Ordered.map("row-actions", "1.4", "caption", "1.4", "totalFrom", "1.7"), GAUGE, Ordered.map("min", "1.7", "show", "1.7", "tone", "1.7"),
-            HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"),
+            HISTOGRAM, Ordered.map("from", "1.7", "to", "1.7", "count", "1.7"), METRIC, Ordered.map("goodWhen", "1.7", "spark", "1.7", "valueIcon", "1.7"), LADDER, Ordered.map("row-actions", "1.4", "caption", "1.4"), TABS, java.util.Map.of("tabIcon", "1.4"),
             PIVOT, Ordered.map("values", "1.7", "stepped", "1.7", "valuesOn", "1.7", "rowSubtotals", "1.7", "columnSubtotals", "1.7", "totalsFrom", "1.7", "subtotalsAt", "1.7"));
 
     /** The options this kind accepts but does not require at a language level (a later level's option left out). */
