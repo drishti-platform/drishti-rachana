@@ -1570,7 +1570,7 @@ async function panelHash(panel, subtle) {
 // The Passage pane (S6, the UI half): the words of the page, the Plan the passage was bound to, the Questions still open, and what changed on the canvas.
 // Everything goes through `host.passage(op, args)` (read | compose | answer | describe); strict form only, no free-prose control exists. The answer's `ops` (or its
 // `text`) are applied as ONE `writer.change` ("Compose passage") with `base` = the text that was sent; an error from any op is no command and its words are shown.
-// With no pipeline (a host with no `passage`, or one that answers state "none") the pane says so in words and draws no input, no Plan and no Questions.
+// With no pipeline (a host with no `passage`, or one that answers state "none") the pane says so in words (the hint) and draws no Plan and no Questions; the input is ALWAYS drawn, so a passage can be typed on a blank draft.
 
 const MARK = { exact: ["bound", "✓", "bound to a name the model offers"], inferred: ["inferred", "~", "inferred: confirm it or choose another"], question: ["question", "?", "a name with more than one meaning: answer the question"],
   unbound: ["question", "?", "no name found: answer the question"], "left-out": ["left", "-", "left out of the page"] };
@@ -1614,14 +1614,15 @@ function buildPassage(c) {
 
   function draw() {
     const live = st.state !== "none";
-    input.hidden = actions.hidden = !live; words.hidden = !live;
-    sections.forEach((s) => { if (/^H3$/i.test(s.tagName)) s.hidden = !live; });
+    input.hidden = false; actions.hidden = false; words.hidden = !live;               // the input is always there: the state "none" only changes the hint
+    compose.disabled = describe.disabled = !has();                                     // a host with no `passage` cannot compose: the buttons wait, the words can still be typed
+    sections.forEach((s) => { if (/^H3$/i.test(s.tagName) && s !== sections[0]) s.hidden = !live; });
     plan.hidden = questions.hidden = changed.hidden = !live;
     const open = live && st.answer ? (((st.answer.questions) || []).length + ((st.answer.report) || []).filter((r) => r.open && r.state === "inferred").length) : 0;
     qbar.hidden = !open; qbar.textContent = open ? `${open} open ${open === 1 ? "question" : "questions"}: answer` : "";   // sticky at the foot of the pane on a phone (CSS)
     if (!live) { plan.textContent = questions.textContent = changed.textContent = words.textContent = ""; say(st.words || FALLBACK); return; }
     drawWords(); drawPlan(); drawQuestions(); drawChanged();
-    describe.disabled = compose.disabled = st.busy;
+    describe.disabled = compose.disabled = st.busy || !has();
   }
   function drawWords() {
     words.textContent = "";
@@ -1946,6 +1947,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
   const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, hierarchies: offer.hierarchies, sutras: listed.documents.map((d) => d.path) };
+  const labels = new Map(listed.documents.filter((d) => d.label && d.label !== d.path).map((d) => [d.path, d.label]));   // path -> the title the person knows the item by; the path (an id such as bi-xxxx) only when there is no title
+  const nameOf = (p) => labels.get(p) || p;
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -2348,7 +2351,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const order = [];                                            // the open paths, in the order they were opened
   const parkCurrent = () => { if (st.path) parked.set(st.path, { snap: writer.snapshot(), meta: Object.fromEntries(META.map((k) => [k, st[k]])), selected: st.selected }); };
   function drawTabs() {
-    shell.setDocs(order.map((p) => ({ id: p, label: `${p === st.path ? (dirty() ? "• " : "") : parked.get(p) && parked.get(p).snap.saved !== parked.get(p).snap._text ? "• " : ""}${p}`, href: `#${encodeURIComponent(p)}`, title: p, current: p === st.path })));
+    shell.setDocs(order.map((p) => ({ id: p, label: `${p === st.path ? (dirty() ? "• " : "") : parked.get(p) && parked.get(p).snap.saved !== parked.get(p).snap._text ? "• " : ""}${nameOf(p)}`, href: `#${encodeURIComponent(p)}`, title: p, current: p === st.path })));
     root.dataset.tabs = String(order.length);
   }
   /** Brings a parked item back as the shown one (the one shown is parked first unless it was just closed). */
@@ -2367,6 +2370,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (path === st.path) return;
     if (parked.has(path)) { parkCurrent(); resume(path); return; }
     const o = await host.open(path);
+    if (o && (o.label || o.title)) { labels.set(path, String(o.label || o.title)); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), path); }
     parkCurrent();
     st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
@@ -2394,7 +2398,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
     if (!supports(host, "create")) { core.toast({ text: "This host does not make new items: start from its start page." }); return; }
     const r = await host.create(kind, {});
     if (r && r.path) {
-      if (!project.sutras.includes(r.path)) { project.sutras.push(r.path); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), st.path); }
+      if (!project.sutras.includes(r.path)) { project.sutras.push(r.path); if (r.label) labels.set(r.path, r.label); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), st.path); }
       await openSutra(r.path); return;
     }
     const words = (r && r.words) || `A ${kind} is not made in the canvas.`;
@@ -2419,7 +2423,7 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
   const fileHost = h("div", { cls: "rs-file" });
   shell.crumbEl.after(fileHost);
   shell.visual.append(migratedNote);
-  const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
+  const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: nameOf(p) })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
   async function save(o = {}) {
@@ -2429,7 +2433,8 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
       writer.markSaved();
       if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
         const was = st.path; st.path = r.path; { const i = order.indexOf(was); if (i >= 0) order[i] = r.path; }
-        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
+        if (r.label) labels.set(r.path, r.label);
+        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: nameOf(x) })), r.path);
         project.sutras.push(r.path);
       }
       if (r && r.version !== undefined) st.version = r.version;

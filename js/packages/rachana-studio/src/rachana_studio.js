@@ -44,6 +44,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
   const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, hierarchies: offer.hierarchies, sutras: listed.documents.map((d) => d.path) };
+  const labels = new Map(listed.documents.filter((d) => d.label && d.label !== d.path).map((d) => [d.path, d.label]));   // path -> the title the person knows the item by; the path (an id such as bi-xxxx) only when there is no title
+  const nameOf = (p) => labels.get(p) || p;
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -446,7 +448,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const order = [];                                            // the open paths, in the order they were opened
   const parkCurrent = () => { if (st.path) parked.set(st.path, { snap: writer.snapshot(), meta: Object.fromEntries(META.map((k) => [k, st[k]])), selected: st.selected }); };
   function drawTabs() {
-    shell.setDocs(order.map((p) => ({ id: p, label: `${p === st.path ? (dirty() ? "• " : "") : parked.get(p) && parked.get(p).snap.saved !== parked.get(p).snap._text ? "• " : ""}${p}`, href: `#${encodeURIComponent(p)}`, title: p, current: p === st.path })));
+    shell.setDocs(order.map((p) => ({ id: p, label: `${p === st.path ? (dirty() ? "• " : "") : parked.get(p) && parked.get(p).snap.saved !== parked.get(p).snap._text ? "• " : ""}${nameOf(p)}`, href: `#${encodeURIComponent(p)}`, title: p, current: p === st.path })));
     root.dataset.tabs = String(order.length);
   }
   /** Brings a parked item back as the shown one (the one shown is parked first unless it was just closed). */
@@ -465,6 +467,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (path === st.path) return;
     if (parked.has(path)) { parkCurrent(); resume(path); return; }
     const o = await host.open(path);
+    if (o && (o.label || o.title)) { labels.set(path, String(o.label || o.title)); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), path); }
     parkCurrent();
     st.path = path; st.version = o.version; st.migrated = !!o.migrated; setReadOnly(!!o.readOnly && !o.migrated); st.review = o.reviewRequired; st.proposed = !!o.proposed; st.compiled = null;   // a reopened item says whether it waits for its reviewer (the host knows; the button only shows it)
     writer.load(o.text);
@@ -492,7 +495,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (!supports(host, "create")) { core.toast({ text: "This host does not make new items: start from its start page." }); return; }
     const r = await host.create(kind, {});
     if (r && r.path) {
-      if (!project.sutras.includes(r.path)) { project.sutras.push(r.path); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), st.path); }
+      if (!project.sutras.includes(r.path)) { project.sutras.push(r.path); if (r.label) labels.set(r.path, r.label); fileSelect.setOptions(project.sutras.map((x) => ({ value: x, label: nameOf(x) })), st.path); }
       await openSutra(r.path); return;
     }
     const words = (r && r.words) || `A ${kind} is not made in the canvas.`;
@@ -517,7 +520,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const fileHost = h("div", { cls: "rs-file" });
   shell.crumbEl.after(fileHost);
   shell.visual.append(migratedNote);
-  const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: p })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
+  const fileSelect = new inputs.Select(fileHost, { options: project.sutras.map((p) => ({ value: p, label: nameOf(p) })), label: "Sutra", search: "auto", placeholder: "Open a Sutra" });
   fileSelect.on("change", ({ value }) => { if (value && value !== st.path) openSutra(value).catch(fail); });
 
   async function save(o = {}) {
@@ -527,7 +530,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
       writer.markSaved();
       if (r && r.path !== undefined && r.path !== st.path) {                    // the host wrote a NEW item (an old report is never rewritten): this document is that item now
         const was = st.path; st.path = r.path; { const i = order.indexOf(was); if (i >= 0) order[i] = r.path; }
-        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: r.label && x === r.path ? r.label : x })), r.path);
+        if (r.label) labels.set(r.path, r.label);
+        fileSelect.setOptions([...project.sutras.filter((x) => x !== r.path), r.path].map((x) => ({ value: x, label: nameOf(x) })), r.path);
         project.sutras.push(r.path);
       }
       if (r && r.version !== undefined) st.version = r.version;
