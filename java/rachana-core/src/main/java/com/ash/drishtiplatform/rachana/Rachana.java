@@ -53,6 +53,14 @@ public final class Rachana {
         this.formats = atLevel;
     }
 
+    /**
+     * The same instance with other bounds of an evaluation's counted budget (SPEC 4.12 B7): every expression, template and view built on the
+     * result counts under them. A host only lowers the bounds ({@link com.ash.drishtiplatform.rachana.el.ElBudget.Bounds}).
+     */
+    public Rachana withBudget(com.ash.drishtiplatform.rachana.el.ElBudget.Bounds bounds) {
+        return new Rachana(options.withBudget(bounds), profiles, functions, formats, grammar);
+    }
+
     /** The name of the library, from its internal banner. */
     public static String name() {
         return com.ash.drishtiplatform.rachana.internal.Banner.NAME;
