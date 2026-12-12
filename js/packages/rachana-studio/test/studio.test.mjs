@@ -542,3 +542,14 @@ test("a read-only writer refuses every change in words and writes nothing; a cop
   const c = await host.save("case.sutra.yaml", "x", { copy: true });
   assert.equal(c.path, "case.sutra.yaml-copy"); assert.equal(host.documents.get(c.path), "x"); assert.equal(host.documents.get("case.sutra.yaml"), "sutra: 1\npanels: []\n");
 });
+
+test("undo goes back 200 changes (the old designer's table said 100: more, not less), and no further", () => {
+  const w = new SutraWriter(deps, "sutra: 1\npanels: []\n");
+  for (let i = 1; i <= 230; i++) w.edit(`sutra: 1\npanels: []\n# ${i}\n`, `Edit ${i}`);
+  let n = 0;
+  while (w.canUndo()) { w.undo(); n++; }
+  assert.equal(n, 200);
+  assert.equal(w.text, "sutra: 1\npanels: []\n# 30\n", "the 200 most recent changes were undone; the first 30 are the oldest and are let go");
+  let m = 0; while (w.canRedo()) { w.redo(); m++; }
+  assert.equal(m, 200); assert.equal(w.text, "sutra: 1\npanels: []\n# 230\n");
+});

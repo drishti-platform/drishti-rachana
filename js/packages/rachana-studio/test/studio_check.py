@@ -404,6 +404,16 @@ try:
         for _ in range(2):
             pg.locator("[data-rs=undo]").click()
         step("two Undos give back the bytes", pg.evaluate(f"{W}.text") == text_before)
+        # the button that adds a field without a mouse (C3 row 2): each field of the tree has "Add <field> to the page"; it is the same drop
+        pg.evaluate("window.__studio.goTo('fields'); 0")
+        pg.evaluate("document.querySelector('[data-rs=fields] [data-act=expand-all]').click()")
+        pg.wait_for_selector("[data-rs=fields] button[data-field]", state="attached", timeout=5000)
+        btn_label = pg.locator("[data-rs=fields] button[data-field]").first.get_attribute("aria-label") or pg.locator("[data-rs=fields] button[data-field]").first.inner_text()
+        pg.evaluate("window.__studio.select(null); document.querySelector('[data-rs=fields] button[data-field]').click()")
+        pg.wait_for_function(f"({W}.parse.doc.panels || []).length === {before_n + 1}", timeout=5000)
+        step("the Add button of a field in the tree adds it to the page (a button, no drag)", pg.evaluate(f"{W}.parse.doc.panels.at(-1).wells") is not None, str(btn_label))
+        pg.locator("[data-rs=undo]").click()
+        step("and one Undo takes that panel out", pg.evaluate(f"{W}.text") == text_before)
         # a broken edit shows a problem live: typed into Advanced, a command like any other
         type_text("window.__studio.state.text + '\\n  - { id: broken, kind: metric, label: X, value: \"1 +\" }\\n'")
         pg.wait_for_function("Number(document.getElementById('studio').dataset.problems) > 0", timeout=10000)
