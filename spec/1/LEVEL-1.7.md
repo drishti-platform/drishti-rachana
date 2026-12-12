@@ -190,3 +190,26 @@ may carry since 1.7: `maxDecimals` (`decimals` is then the fewest) and `scaleUpT
 
 **Contract 1.7** (2.15.4) carries them: `Cell.bar`, `Cell.level` (numbers) and `Cell.icon` after `route`; `Metric.spark` (numbers) and `Gauge.min`, `Gauge.tone` after `on`; each left out when unused, `contract` is `"1.7"` when a panel uses one, and a build for a painter that speaks 1.6
 cuts them and refuses nothing (the same figures without the bar, the colour scale, the icon, the line, the dial's start and tone). `goodWhen` and `totalFrom` and the binned histogram add no field: they change a tone, a row and the bins of the existing fields.
+
+#### 2.15.10 The matrix words: the pivot panel's layout, written by the server [since 1.7]
+
+The `pivot` panel names its rows (`by`), its columns (`across`) and its figures (`value`, `agg`); level 1.7 adds the words of a **matrix**: nested rows with subtotals, several figures in a cell, a layout, and the case where the
+server already worked out every figure. **The server writes every cell, subtotal and total; a painter arranges them and adds nothing up.** Names are those of the analytic-format spec (`stepped`, `valuesOn`,
+`rowSubtotals`, `columnSubtotals`, `expand`) and of the pivot (`by`, `across`, `value`, `heat`, `totals`). A Sutra below 1.7 that writes one (or `across` as a list, or `agg: none`) is `RCH-2008`; a 1.7 pivot that writes none is the 1.6 pivot, byte for byte.
+
+| Key | Words | Meaning |
+|---|---|---|
+| `by` | a field, or a list of 1 to 6 | the rows, outermost first; a list nests them (a group row, `group: true`, before the rows in it) |
+| `across` | a field, or a list of 0 to 2 | the columns, outermost first; `[]` (written, as the key stays required) none: the figures sit in one column; two fields give `Pivot.columnPaths` |
+| `values` | a list of 1 to 8 of `{ field, label, fmt }` | the figures of a cell, each a field (or an engine aggregate written in Rachana) of the rows, in its own format; in place of `value` (`RCH-2023` with both). The cells of a row are column by column, one for each figure (`Pivot.measures`); `heat` with several is `RCH-2023` |
+| `agg` | adds `none` | each row is one cell the server already worked out (the last row of a place wins); the engine is not asked. With `none` the binder adds nothing up: every subtotal and total is a row of `totalsFrom` |
+| `totalsFrom` | an expression giving rows | the totals rows of `agg: none`: a row holds the `by` (and `across`) fields of the group it totals, leaving out the rest, and the figures; no `by` field: the grand total, no `across` field: the row's total. With `agg: none` and totals on it is required (`RCH-2022`); with another `agg` it is `RCH-2023` |
+| `stepped` | `true` (default) or `false` | nested rows as one indented column, or a column for each level (`Pivot.stepped`) |
+| `valuesOn` | `columns` (default) or `rows` | the figures of several values side by side under each column, or one line for each under each row (`Pivot.valuesOn`) |
+| `rowSubtotals` | `true` (default) or `false` | a group row shows its subtotals; `false`: its figures are empty and it carries no total |
+| `columnSubtotals` | `true` (default) or `false` | the Total column (each row's total across the columns, and the grand total under it); never with no `across` |
+| `totals` | `true` (default) or `false` | as before: `false` writes no totals row and no Total column |
+| `expand` | a number of levels or `all` | as before: the levels of nested rows shown open |
+
+**Contract 1.7** carries them: `Pivot.stepped`, `Pivot.valuesOn`, `Pivot.measures`, `Pivot.columnPaths` and `PivotRow.rowTotals` (the row's total of each figure, when `values` is written; a pivot without it keeps `total`), each left out when unused. With `measures` the
+footer `Pivot.totals` is one figure for each column and measure, column by column, then the grand total of each measure. A build for a painter that speaks 1.6 cuts them: the first figure of each column, the Total column as `total`.

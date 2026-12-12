@@ -11,6 +11,7 @@ import com.ash.drishtiplatform.rachana.model.ChartLast;
 import com.ash.drishtiplatform.rachana.model.GridPivots;
 import com.ash.drishtiplatform.rachana.model.Column;
 import com.ash.drishtiplatform.rachana.model.Keys17;
+import com.ash.drishtiplatform.rachana.model.MatrixKeys;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.PanelKind;
 import com.ash.drishtiplatform.rachana.model.PanelOptions;
@@ -800,6 +801,18 @@ final class SutraBuilder {
             }
             if (SutraBlocks.atLeast(grammar.level(), Keys17.SINCE)) {                                                                  // level 1.7, SPEC 2.15.9: the report words
                 Keys17.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
+            }
+            if (kind == PanelKind.PIVOT) {                                                                                             // level 1.7, SPEC 2.15.10: the matrix words
+                if (SutraBlocks.atLeast(grammar.level(), MatrixKeys.SINCE)) {
+                    MatrixKeys.problems(options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
+                } else {
+                    if (options.get("across") instanceof List<?>) {
+                        problem("RCH-2008", "option 'across' of 'pivot' panels as a list needs Rachana " + MatrixKeys.SINCE + "; " + grammar.levelWords(MatrixKeys.SINCE), m.get("across"));
+                    }
+                    if ("none".equals(options.get("agg"))) {
+                        problem("RCH-2008", "option 'agg: none' of 'pivot' panels needs Rachana " + MatrixKeys.SINCE + "; " + grammar.levelWords(MatrixKeys.SINCE), m.get("agg"));
+                    }
+                }
             }
             if (options.containsKey("levels") && (options.containsKey("children") || options.containsKey(Panel.PIVOT))) {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "

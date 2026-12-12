@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-7/matrix
+since: "1.7"
+profile: core
+verified: false
+description: "Language 1.7 and ViewModel contract 1.7 (SPEC 2.15.10): the matrix words of the pivot panel. With agg: none each row is a cell the server worked out and totalsFrom gives every subtotal and total, so nothing is added up (no pivot engine is needed); values (several figures in a cell), across as a list (none, one or two fields), stepped, valuesOn, rowSubtotals and columnSubtotals. Synthetic data."
+given:
+  today: "2026-01-15"
+  record: {"cells": [{"book": "A", "desk": "FX", "ccy": "USD", "mtm": 10, "dv": 1}, {"book": "A", "desk": "FX", "ccy": "EUR", "mtm": 5, "dv": 2}, {"book": "A", "desk": "RT", "ccy": "USD", "mtm": 7, "dv": 3}, {"book": "B", "desk": "FX", "ccy": "USD", "mtm": 1, "dv": 4}],
+    "tot": [{"book": "A", "desk": "FX", "mtm": 15, "dv": 3}, {"book": "A", "mtm": 22, "dv": 6}, {"book": "B", "mtm": 1, "dv": 4}, {"ccy": "USD", "mtm": 18, "dv": 8}, {"ccy": "EUR", "mtm": 5, "dv": 2}, {"mtm": 23, "dv": 10}, {"book": "A", "ccy": "USD", "mtm": 17, "dv": 4}, {"book": "A", "ccy": "EUR", "mtm": 5, "dv": 2}]}
+cases:
+
+  - id: matrix-server-figures-and-totals-from-two-values-nested-tabular
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book, desk], across: [ccy], agg: none, totalsFrom: $.tot, stepped: false, expand: all, values: [ { field: mtm, label: MTM, fmt: amount0 }, { field: dv, label: DV01 } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book › desk", "columns": ["USD", "EUR"], "rows": [{"label": "A", "cells": [{"text": "17"}, {"text": "4"}, {"text": "5"}, {"text": "2"}], "values": [17, 4, 5, 2], "path": ["A"], "group": true, "rowTotals": [{"text": "22"}, {"text": "6"}]}, {"label": "FX", "cells": [{"text": "10"}, {"text": "1"}, {"text": "5"}, {"text": "2"}], "values": [10, 1, 5, 2], "path": ["A", "FX"], "group": false, "rowTotals": [{"text": "15"}, {"text": "3"}]}, {"label": "RT", "cells": [{"text": "7"}, {"text": "3"}, {}, {}], "values": [7, 3, null, null], "path": ["A", "RT"], "group": false, "rowTotals": [{}, {}]}, {"label": "B", "cells": [{}, {}, {}, {}], "values": [null, null, null, null], "path": ["B"], "group": true, "rowTotals": [{"text": "1"}, {"text": "4"}]}, {"label": "FX", "cells": [{"text": "1"}, {"text": "4"}, {}, {}], "values": [1, 4, null, null], "path": ["B", "FX"], "group": false, "rowTotals": [{}, {}]}], "totals": [{"text": "18"}, {"text": "8"}, {"text": "5"}, {"text": "2"}, {"text": "23"}, {"text": "10"}], "agg": "none", "heat": false, "more": 0, "levels": ["book", "desk"], "expand": 99, "across": "ccy", "stepped": false, "measures": ["MTM", "DV01"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-no-across-values-on-rows-without-subtotals
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: [book], across: [], agg: none, totalsFrom: $.tot, valuesOn: rows, rowSubtotals: false, columnSubtotals: false, values: [ { field: mtm }, { field: dv } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": [], "rows": [{"label": "A", "cells": [{"text": "7"}, {"text": "3"}], "values": [7, 3]}, {"label": "B", "cells": [{"text": "1"}, {"text": "4"}], "values": [1, 4]}], "totals": [{"text": "18"}, {"text": "8"}], "agg": "none", "heat": false, "more": 0, "valuesOn": "rows", "measures": ["mtm", "dv"]}, "empty": false}], "keys": [], "contract": "1.7"}}
+
+  - id: matrix-without-totals-needs-no-totals-rows
+    kind: sutra
+    source: "SPEC 2.15.10"
+    sutra: |
+      rachana: 1.7
+      sutra: matrix
+      version: 1
+      panels:
+        - { id: m, kind: pivot, rows: $.cells, by: book, across: [desk, ccy], agg: none, totals: false, values: [ { field: mtm, fmt: amount0 } ] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "pivot", "area": "main", "inferred": false, "data": {"by": "book", "columns": ["FX\u001fUSD", "FX\u001fEUR", "RT\u001fUSD"], "rows": [{"label": "A", "cells": [{"text": "10"}, {"text": "5"}, {"text": "7"}], "values": [10, 5, 7]}, {"label": "B", "cells": [{"text": "1"}, {}, {}], "values": [1, null, null]}], "agg": "none", "heat": false, "min": 1, "max": 10, "more": 0, "across": "desk › ccy", "measures": ["mtm"], "columnPaths": [["FX", "USD"], ["FX", "EUR"], ["RT", "USD"]]}, "empty": false}], "keys": [], "contract": "1.7"}}

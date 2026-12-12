@@ -490,6 +490,10 @@ final class ViewRecords {
                 ViewJson.put(m, "levels", r.levels(), Rule.NON_NULL);
                 ViewJson.put(m, "expand", r.expand(), Rule.NON_NULL);
                 ViewJson.put(m, "across", r.across(), Rule.NON_NULL);
+                ViewJson.put(m, "stepped", r.stepped(), Rule.NON_NULL);
+                ViewJson.put(m, "valuesOn", r.valuesOn(), Rule.NON_NULL);
+                ViewJson.put(m, "measures", r.measures(), Rule.NON_NULL);
+                ViewJson.put(m, "columnPaths", r.columnPaths(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.PivotRow r -> {
@@ -500,6 +504,7 @@ final class ViewRecords {
                 ViewJson.put(m, "total", r.total(), Rule.NON_NULL);
                 ViewJson.put(m, "path", r.path(), Rule.NON_NULL);
                 ViewJson.put(m, "group", r.group(), Rule.NON_NULL);
+                ViewJson.put(m, "rowTotals", r.rowTotals(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Point r -> {
