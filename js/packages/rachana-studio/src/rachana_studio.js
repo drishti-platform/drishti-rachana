@@ -42,7 +42,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const h = (tag, p, kids) => core.h(doc, tag, p, kids);
   const [{ libraries, problems: libProblems }, listed] = await Promise.all([host.libraries(), host.list()]);
   const offer = await host.offer({ path: listed.documents.length ? listed.documents[0].path : null });
-  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, sutras: listed.documents.map((d) => d.path) };
+  const project = { libraries, problems: libProblems, tables: offer.tables, modelHref: offer.modelHref, hierarchies: offer.hierarchies, sutras: listed.documents.map((d) => d.path) };
   const libs = project.libraries.map((l) => ({ ...l, ...fragmentsOf(l, yaml) }));
   const fragments = libs.flatMap((l) => l.fragments);
   const libFiles = {};
@@ -451,7 +451,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   /** Asks the host's offer again for the open document (after Add data, or when the person's rights changed) and redraws the Fields tree. */
   async function refreshOffer() {
     const o = await host.offer({ path: st.path });
-    project.tables = o.tables; project.modelHref = o.modelHref;
+    project.tables = o.tables; project.modelHref = o.modelHref; project.hierarchies = o.hierarchies;
     fields = fieldIndex(o);
     outline.setNodes(fieldNodes(o));
     if (st.frag) chooseFragment(st.frag);
@@ -539,7 +539,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   canvasReady = true;
   drawBar();
   // ---- Properties (S5): the visual, its fields, Top N, Format, filters, controls, interactions, page and measures; each edit is one producer on the one writer
-  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref }), confirm: (t, x, o) => shell.confirm(t, x, o) });
+  props = buildProperties({ h, inputs, D, host, supports, writer, cmds, structural: cmds, yaml, run, sel, offer: () => ({ tables: project.tables, modelHref: project.modelHref, hierarchies: project.hierarchies }), confirm: (t, x, o) => shell.confirm(t, x, o) });
   factsHost.after(props.el);
   props.load().catch(fail);
   /** The panel before or after the selected one in document order (ArrowUp / ArrowDown on the page selects it). */

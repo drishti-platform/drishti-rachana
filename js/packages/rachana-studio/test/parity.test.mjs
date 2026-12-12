@@ -16,7 +16,7 @@ const rows = table.rows;
 const read = (f) => readFileSync(join(HERE, f), "utf8");
 
 // The M rows that still have a gap, in words (shrink-only: delete the number when the gap is closed and its proof is named).
-const EXPECTED_GAPS = [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 25];
+const EXPECTED_GAPS = [1, 2, 3, 5, 9, 10, 11, 13, 15, 25];
 
 test("the table has the 28 rows of C3 section 6, once each", () => {
   assert.deepEqual(rows.map((r) => r.n).sort((a, b) => a - b), Array.from({ length: 28 }, (_, i) => i + 1));

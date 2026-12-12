@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## 1.8.0 (unreleased)
 
+- **Canvas parity, row 4: Drill.** Under Fields, the panel's `hierarchy` (a choice from the offer's `hierarchies`, or a typed name when the host lists none) and `drill-to` (a page of the Sutra and the field it carries) are edited by one producer, `setDrill`; a page that is not in the Sutra is refused in words. Additive: the offer may answer `hierarchies` (names or `{name, levels}`).
 - **Canvas parity, row 18: Move to the model and DRS-9154.** A report-only measure refuses a name the model already has (`DRS-9154: '<name>' is a measure of the model: a report's own measure takes another name`; the model's measures are the offer's columns of role measure), before anything is written. When the host's `offer` answers `modelHref` (the model's page), each report measure has a Move to the model link to it. Additive: an optional key of an answer, no new method.
 - **Studio test: the start page's starter Sutra compiles.** `test/start_starter.test.mjs` runs Rachana's own compiler (the analytic profile, host level) over the exact text Rupaka's start page writes for a new report; it needs `version`, which the starter now has.
 - **Canvas parity, row 26: the start page of drafts (Rupaka's home) is proven.** The parity table may name a proof in Rupaka's checkout (`rupaka:<path>`); it is looked up when `RUPAKA_HOME` names the checkout (the gates set it) and listed as not looked up otherwise. No M row is without a proof now.

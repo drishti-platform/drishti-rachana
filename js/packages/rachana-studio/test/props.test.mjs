@@ -198,9 +198,29 @@ test("a report measure may not take the name of a measure of the model: DRS-9154
   assert.ok(!run("setMeasure", { name: "Total revenue 2", expr: "sum(Revenue)", modelMeasures: ["Total revenue"] }).r.error, "another name is fine");
 });
 
+test("drill: a panel's hierarchy and its drill-to page and field; a page that is not in the Sutra is refused; one undo gives the bytes back", () => {
+  let { w, r } = run("setDrill", { path: PANEL, hierarchy: "Desk and book" });
+  assert.ok(!r.error, r.error);
+  assert.equal(plainOf(w.text).pages[0].panels[0].hierarchy, "Desk and book");
+  sameOutside(DOC, w.text, ["hierarchy"]);
+  w.undo(); assert.equal(w.text, DOC);
+  ({ w, r } = run("setDrill", { path: PANEL, page: "other", field: "sales.desk" }));
+  assert.ok(!r.error, r.error);
+  assert.deepEqual(plainOf(w.text).pages[0].panels[0]["drill-to"], { page: "other", field: "sales.desk" });
+  ({ w, r } = run("setDrill", { path: PANEL, field: "sales.book" }, w.text));
+  assert.deepEqual(plainOf(w.text).pages[0].panels[0]["drill-to"], { page: "other", field: "sales.book" }, "the field changes, the page stays");
+  ({ w, r } = run("setDrill", { path: PANEL, page: "" }, w.text));
+  assert.equal(plainOf(w.text).pages[0].panels[0]["drill-to"], undefined, "no page: drill-to goes");
+  assert.match(run("setDrill", { path: PANEL, page: "nowhere" }).r.error, /nowhere is no page of this Sutra/);
+  assert.match(run("setDrill", { path: PANEL, field: "x" }).r.error, /set the page a click opens first/);
+  assert.match(run("setDrill", { path: PANEL, hierarchy: "a: b" }).r.error, /name the model gives it/);
+  ({ w } = run("setDrill", { path: PANEL, hierarchy: "H" })); ({ w } = run("setDrill", { path: PANEL, hierarchy: "" }, w.text));
+  assert.equal(plainOf(w.text).pages[0].panels[0].hierarchy, undefined);
+});
+
 test("no key is invented: every key the producers write is a key of level 1.7 (rachana-keys.json, SPEC 2.14.2)", () => {
   const panelKeys = keysOf("panel", "analytic.panel"), docKeys = keysOf("sutra", "analytic");
-  for (const k of ["wells", "sort", "limit", "format", "filters", "interact"]) assert.ok(panelKeys.has(k), `panel key ${k}`);
+  for (const k of ["wells", "sort", "limit", "format", "filters", "interact", "hierarchy", "drill-to"]) assert.ok(panelKeys.has(k), `panel key ${k}`);
   for (const k of ["filters", "controls", "interact", "selection", "measures", "pages"]) assert.ok(docKeys.has(k), `document key ${k}`);
   const spec = readFileSync(join(ROOT, "spec", "1", "LEVEL-1.6.md"), "utf8"), page = spec.slice(spec.indexOf("#### 2.14.2"), spec.indexOf("#### 2.14.3"));
   for (const k of ["title", "layout", "tooltip", "drill-target"]) assert.ok(page.includes(`| \`${k}\` |`) && PAGE_KEYS.includes(k), `page key ${k}`);

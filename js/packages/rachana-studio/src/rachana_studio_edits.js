@@ -258,6 +258,34 @@ export function propertyCommands(deps) {
     return finish(set(text, path, "interact", Object.keys(m).length ? m : undefined), [path]);
   }
 
+  // ---- drill: the hierarchy a panel drills down along, and the page a click drills through to
+  /** `hierarchy` (a hierarchy of the model: "" removes it) and `drill-to` ({ page, field? }: `page` "" removes it) of a panel. Each argument left out (undefined) is left as it is. The page must be a page of this Sutra. */
+  function setDrill(text, { path, hierarchy, page, field }) {
+    const r = needDoc(text), p = r.error ? null : panelOf(r, path);
+    if (r.error) return r;
+    if (!p) return { error: "nothing selected" };
+    let out = { text };
+    if (hierarchy !== undefined) {
+      if (hierarchy !== "" && !/^[^\s:#]+(?: [^\s:#]+)*$/.test(String(hierarchy))) return { error: "a hierarchy is the name the model gives it" };
+      out = set(out.text, path, "hierarchy", hierarchy === "" ? undefined : String(hierarchy));
+      if (out.error) return out;
+    }
+    if (page !== undefined) {
+      const ids = (Array.isArray(r.doc.pages) ? r.doc.pages : []).filter(isMap).map((x) => String(x.id));
+      if (page !== "" && !ids.includes(String(page))) return { error: `${page} is no page of this Sutra (drill-to names a page id)` };
+      const m = page === "" ? undefined : { page: String(page), ...(field ? { field: String(field) } : {}) };
+      const text2 = typeof out.text === "string" ? out.text : text;
+      out = set(text2, path, "drill-to", m);
+      if (out.error) return out;
+    } else if (field !== undefined) {
+      const cur = p["drill-to"];
+      if (!isMap(cur)) return { error: "set the page a click opens first" };
+      out = set(typeof out.text === "string" ? out.text : text, path, "drill-to", { page: cur.page, ...(field ? { field: String(field) } : {}) });
+      if (out.error) return out;
+    }
+    return finish(out, [path]);
+  }
+
   // ---- page settings
   /** A page key (`title`, `layout`, `tooltip`, `drill-target`; undefined or "": the key goes). `id` is never changed here (a reference names it). */
   function setPageKey(text, { path, key, value }) {
@@ -318,5 +346,5 @@ export function propertyCommands(deps) {
     if (!isMap(r.doc.measures) || r.doc.measures[name] === undefined) return { error: `there is no measure ${name}` };
     return finish(drop(text, r.doc, "", ["measures", name]), []);
   }
-  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setTier, setMeasure, removeMeasure };
+  return { setWell, wellAdd, wellRemove, wellMove, setTop, setFormat, dropFormat, setFilters, setControls, setPageLink, setSelectionMode, setPanelLink, setPageKey, setDrill, setTier, setMeasure, removeMeasure };
 }

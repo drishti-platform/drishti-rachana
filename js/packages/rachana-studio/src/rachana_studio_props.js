@@ -95,7 +95,7 @@ export function buildProperties(c) {
   function drawWells() {
     const s = heading(slot.wells, "Fields"), path = panelPath(), p = path && at(path), v = p && st.visuals ? visualOf(p, st.visuals) : null;
     if (!p) { note(s, "Select a panel on the page to set the fields it shows."); return; }
-    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); return; }
+    if (!v) { note(s, c.supports(host, "visuals") && analytic() ? "This panel is not one of the host's visuals; its fields are set in Advanced." : "Fields are set for a panel of the analytic profile, in a host that lists visuals."); if (analytic()) drawDrill(s, path, p, problemNote(s)); return; }
     const say = problemNote(s), have = wellsOf(p);
     for (const well of v.wells) {
       const list = have[well] || [], param = isMap(p.wells && p.wells[well]);
@@ -115,6 +115,20 @@ export function buildProperties(c) {
       }
       s.append(row);
     }
+    drawDrill(s, path, p, say);
+  }
+  /** Drill (C3 row 4): the hierarchy the panel drills down along (the model's, from the offer's `hierarchies`; a name typed when the host lists none) and the page a click drills through to, with the field it carries. */
+  function drawDrill(s, path, p, say) {
+    const hs = (c.offer().hierarchies || []).map((x) => (typeof x === "string" ? x : x.name)).filter(Boolean), pages = (Array.isArray(doc().pages) ? doc().pages : []).filter(isMap).map((x) => String(x.id));
+    const cur = isMap(p["drill-to"]) ? p["drill-to"] : {}, box = h("div", { data: { rs: "drill" } });
+    s.append(h("h4", { text: "Drill" }), box);
+    const schema = { type: "object", properties: {
+      hierarchy: hs.length ? { type: "string", title: "Drill down along (a hierarchy of the model)", enum: hs, widget: "select", emptyLabel: "none" } : { type: "string", title: "Drill down along (a hierarchy of the model)" },
+      page: { type: "string", title: "A click drills through to the page", enum: pages, widget: "select", emptyLabel: "none" },
+      field: { type: "string", title: "carrying the field", ...(allFields().length ? { enum: allFields(), widget: "select", emptyLabel: "the clicked one" } : {}) } } };
+    live(box, schema, { hierarchy: typeof p.hierarchy === "string" ? p.hierarchy : "", page: cur.page || "", field: cur.field || "" }, (key, v) => {
+      go("wells", say, `Drill ${key}`, "setDrill", { path, [key]: v === undefined || v === null ? "" : String(v) });
+    });
   }
 
   // ---- Top N and sort

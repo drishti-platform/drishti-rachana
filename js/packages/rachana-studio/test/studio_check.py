@@ -274,6 +274,17 @@ try:
         pg.locator("[data-rs=measure-form] input").nth(0).fill("Total revenue"); pg.locator("[data-rs=measure-form] input").nth(1).fill("sum(Revenue)")
         pg.locator("[data-rs=add-measure]").click()
         step("a measure named like one of the model's is refused with DRS-9154 and nothing is written", "DRS-9154" in pg.locator("[data-rs=props]").inner_text() and pg.evaluate(f"{W}.text") == t_dup)
+        # Drill (C3 row 4): the hierarchy of the offer is chosen on the panel and written as `hierarchy`; undone with one Undo
+        pg.evaluate("(() => { const h = window.__studio.host, o = h.offer.bind(h); h.offer = async (c) => ({ ...(await o(c)), hierarchies: ['Desk and book'] }); })(); 0")
+        pg.evaluate("window.__studio.handle.refreshOffer().then(() => 0)")
+        pg.evaluate(f"{W}.setSelection(['{P0}'])")
+        pg.wait_for_selector("[data-rs=drill]", state="attached", timeout=5000)
+        pg.evaluate("document.querySelector('[data-rs=drill]').closest('details').open = true")
+        pg.locator("[data-rs=drill]").get_by_text("none").first.click(); pg.get_by_text("Desk and book").first.click()
+        pg.wait_for_function(f"{W}.parse.doc.{P0}.hierarchy === 'Desk and book'", timeout=5000)
+        step("a hierarchy chosen under Drill is written on the panel", pg.evaluate(f"{W}.parse.doc.{P0}.hierarchy") == "Desk and book")
+        pg.locator("[data-rs=undo]").click()
+        step("and one Undo takes it out again", pg.evaluate(f"{W}.parse.doc.{P0}.hierarchy") is None)
         step("every edit is in the text the page shows", pg.evaluate("window.__studio.state.text") == pg.evaluate(f"{W}.text"))
         for _ in range(8):
             if pg.evaluate(f"{W}.text") == base: break
