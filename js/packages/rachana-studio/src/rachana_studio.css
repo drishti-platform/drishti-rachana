@@ -48,3 +48,16 @@ html, body { margin: 0; height: 100%; background: var(--d-bg); color: var(--d-in
 .rs-handle-s { bottom: -7px; left: calc(50% - 14px); width: 28px; height: 10px; cursor: ns-resize; }
 .rs-handle-se { right: -8px; bottom: -8px; width: 14px; height: 14px; cursor: nwse-resize; }
 .rs-frame[data-resizing] { outline-style: dashed; }
+
+.rs-paragraphs { margin: 6px 0; }
+.rs-para { padding: 3px 6px; border-radius: 4px; cursor: pointer; font-family: var(--d-font-mono, monospace); font-size: 12px; }
+.rs-para[aria-current=true] { outline: 2px solid var(--d-accent, #3b82f6); }
+.rs-para:focus-visible { outline: 2px solid var(--d-accent, #3b82f6); }
+.rs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rs-table th, .rs-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--d-border, #8884); }
+.rs-mark { width: 1.5em; font-weight: 700; }
+.rs-plan-inferred { outline: 2px dashed var(--d-warn, #d97706); outline-offset: -2px; }
+.rs-plan-question .rs-mark { color: var(--d-warn, #d97706); }
+.rs-plan-bound .rs-mark { color: var(--d-ok, #16a34a); }
+.rs-question, .rs-changed { margin: 6px 0; padding: 6px; border: 1px solid var(--d-border, #8884); border-radius: 6px; }
+.rs-question button, .rs-changed button { margin: 2px 4px 2px 0; }

@@ -13,6 +13,7 @@ import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_comma
 import { dragResize } from "./rachana_studio_drag.js";
 import { propertyCommands } from "./rachana_studio_edits.js";
 import { buildProperties } from "./rachana_studio_props.js";
+import { buildPassage } from "./rachana_studio_passage_pane.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
 
@@ -79,10 +80,9 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   nav.on("change", ({ value }) => { if (byId.has(value) && byId.get(value) !== st.frag) chooseFragment(byId.get(value)); });
   const drawPalette = () => { if (st.frag) nav.setValue(`${st.frag.library}/${st.frag.name}`); };
 
-  // ---- Passage: the words (empty until the passage pipeline exists); Plan and Questions are placeholders
-  const aiInput = h("textarea", { cls: "di-field", attrs: { disabled: "", rows: "3", placeholder: "Describe the page in words...", "aria-label": "Describe the page in words" }, data: { rs: "ai" } });
-  const passageNote = h("p", { cls: "rs-note", data: { rs: "passage-note" }, text: "..." });
-  const passageBody = [h("h3", { text: "Describe in words" }), aiInput, passageNote, h("h3", { text: "Plan" }), h("p", { cls: "rs-note", text: "No plan yet." }), h("h3", { text: "Questions" }), h("p", { cls: "rs-note", text: "No questions." })];
+  // ---- Passage: the words, the Plan, the Questions (S6); all through host.passage, one writer command per compose
+  const passage = buildPassage({ h, host, supports, absent, writer, select: (path) => select(path, "passage"), toast: (text) => core.toast({ text }) });
+  const passageBody = passage.el;
 
   // ---- Page: the live preview
   const view = doc.createElement("rachana-view");
@@ -234,6 +234,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (path && source !== "yaml" && pane) pane.highlight(path, st.advanced);
     if (!path && source !== "yaml" && pane) pane.editor.highlight(null);
     drawBar();
+    passage.mark(path);
     if (props) props.redraw(st.origin);
     if (!f) { factsHost.append(h("p", { cls: "rs-note", text: st.selectedDom ? `Panel ${st.selectedDom} is not written in this Sutra as a plain panel (a fragment's panels are the fragment's).` : "Nothing selected: click a panel on the page." })); return; }
     factsHost.append(h("p", { cls: "rs-fact-head", text: [f.id, f.kind, f.title].filter(Boolean).join(" - ") }),
@@ -559,8 +560,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
 
   drawPalette();
   relayout();
-  const said = supports(host, "passage") ? await host.passage("read", {}) : absent("passage");
-  passageNote.textContent = said.words || "";
+  await passage.load();
   if (project.problems.length) previewNote.textContent = `Libraries not loaded: ${project.problems.join("; ")}`;
   if (project.sutras.length) { fileSelect.setValue(project.sutras[0]); await openSutra(project.sutras[0]); }
   root.dataset.ready = "yes";
@@ -568,6 +568,6 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     clearTimeout(st.timer); pane.destroy(); offs.forEach((f) => f()); resizer.disconnect(); shell.destroy && shell.destroy(); root.textContent = ""; root.dataset.ready = "no";
     if (window.__studio && window.__studio.state === st) delete window.__studio;
   } };
-  window.__studio = { handle, writer, cmds, props, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
+  window.__studio = { handle, writer, cmds, props, passage, run, acts, dropFields, fields: () => fields, pane, select, vmView, paint, state: st, nav, shell, board, editor, view, host, openSutra, chooseFragment, goTo, relayout, layout: () => layout, outline };
   return handle;
 }

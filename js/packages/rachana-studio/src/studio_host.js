@@ -78,7 +78,7 @@ export function staticFilesHost(call, fetchText) {
     async save(path, text, opts) { return call("/api/save", { path, text }); },
     async check(text, file) { return call("/api/check", { sutra: text, file: file || "case.sutra.yaml" }); },
     async preview(text, ctx) { return { sutra: text }; },
-    async passage() { return { state: "none", words: "Describing a page in words arrives with the GenAI release; until then, write in the Advanced text." }; }
+    async passage() { return { state: "none", words: "Composing a dashboard from a description arrives in the next release; build on the canvas or in Advanced." }; }
   };
 }
 
@@ -109,6 +109,7 @@ export function fakeHost(seed = {}) {
     ...(seed.visuals ? { async visuals() { return rec("visuals", { visuals: seed.visuals }); } } : {}),
     ...(seed.formatSchemas ? { async formatSchemas() { return rec("formatSchemas", seed.formatSchemas); } } : {}),
     async addData() { tables.push({ name: `added${tables.length}`, columns: [{ name: "k", type: "text" }] }); return rec("addData", { added: [tables[tables.length - 1].name] }); },
-    async passage(op) { return rec("passage", { state: "none", words: `passage ${op}: not built yet` }); }
+    // `seed.passage(op, args)` answers the passage as a pipeline would ({state, words?, passage?, plan, report, questions, conflicts, ops | text, textDigest}); none: no pipeline
+    async passage(op, args) { return rec("passage", seed.passage ? await seed.passage(op, args || {}, this) : { state: "none", words: "Composing a dashboard from a description arrives in the next release; build on the canvas or in Advanced." }); }
   };
 }
