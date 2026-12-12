@@ -50,6 +50,8 @@ public final class ChartKeys {
     private static final Set<String> SPLIT = Ordered.set("bar", "line", "area");
     private static final Set<String> HIGHLIGHT = Ordered.set("bar", "line", "area", "combo");
     private static final Set<String> TONE_BY = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
+    /** The types whose line series a {@code smooth: true} curves. */
+    private static final Set<String> SMOOTH = Ordered.set("line", "area", "combo");
     private static final Set<String> SELECTED = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
 
     /**
@@ -104,6 +106,7 @@ public final class ChartKeys {
         allow(out, options, "highlight", HIGHLIGHT.contains(type), type);
         allow(out, options, "toneBy", TONE_BY.contains(type), type);
         allow(out, options, "selected", SELECTED.contains(type), type);
+        allow(out, options, "smooth", SMOOTH.contains(type) || !Boolean.TRUE.equals(options.get("smooth")), type);   // smooth: false curves nothing, so it is allowed anywhere
         return out;
     }
 

@@ -382,7 +382,8 @@ final class DatasetBinder {
                 (String) o.get("yLabel"), o.get("bins") instanceof Number b ? b.intValue() : 0, o.get("top") instanceof Number t ? t.intValue() : 0,
                 secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
                 com.ash.drishtiplatform.rachana.model.ChartLast.of(o.get("last")) instanceof com.ash.drishtiplatform.rachana.model.ChartLast l
-                        ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null);
+                        ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null,
+                Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")));
     }
 
     /** A word or a list of words, as a list. */

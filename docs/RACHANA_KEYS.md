@@ -202,6 +202,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `show` | 1.7 | string | — | — | What the dial prints: share (default, the figure's share of the span, in fmt) or value (the figure, in fmt) (language 1.7) |
 | `sideBar` | 1.7 | any or list of string | — | — | true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7) |
 | `size` | 1.0 | any | — | — | option of scatter panels |
+| `smooth` | 1.0 | boolean | — | — | true: the line series are curved (line, area and combo; language 1.7) |
 | `sort` | 1.0 | any | — | — | option of grid panels |
 | `source` | 1.0 | string or object | — | — | The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id \| where \| search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src) |
 | `span` | 1.0 | integer | from 1 to 12 | the whole column | Width in columns of a 12-column grid (default: the whole column) |
@@ -322,7 +323,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `last`, `limit`, `rowKey`, `secondary`, `selected`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `labels`, `last`, `limit`, `rowKey`, `secondary`, `selected`, `smooth`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max`, `min`, `show`, `tone` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |

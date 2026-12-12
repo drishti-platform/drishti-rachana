@@ -5391,6 +5391,16 @@
           ],
           "description": "the time windows a reader may choose for a chart that follows a live table; its dataset then carries live (language 1.7, SPEC 2.15.8a) (contract 1.7)",
           "x-since": "1.7"
+        },
+        "labels": {
+          "type": "boolean",
+          "description": "whether each mark shows its figure; the painter owns where (language 1.7; contract 1.7)",
+          "x-since": "1.7"
+        },
+        "smooth": {
+          "type": "boolean",
+          "description": "whether the line series are curved: line, area and combo (language 1.7; contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [

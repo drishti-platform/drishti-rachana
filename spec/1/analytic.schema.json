@@ -8259,6 +8259,10 @@
               "description" : "false: the panel neither takes nor gives a selection (language 1.6, analytic profile)",
               "type" : "boolean"
             },
+            "labels" : {
+              "description" : "true: each mark shows its figure (the painter owns where; language 1.7)",
+              "type" : "boolean"
+            },
             "last" : {
               "additionalProperties" : false,
               "description" : "The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field)",
@@ -8313,6 +8317,10 @@
             "selected" : {
               "description" : "The field that is true on each selected mark: the others fade (language 1.7)",
               "type" : "string"
+            },
+            "smooth" : {
+              "description" : "true: the line series are curved (line, area and combo; language 1.7)",
+              "type" : "boolean"
             },
             "source" : {
               "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
@@ -8549,7 +8557,7 @@
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "last", "limit", "model", "rowKey", "rows", "secondary", "selected", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "labels", "last", "limit", "model", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -13292,6 +13300,10 @@
         },
         "size" : {
           "description" : "option of scatter panels"
+        },
+        "smooth" : {
+          "description" : "true: the line series are curved (line, area and combo; language 1.7)",
+          "type" : "boolean"
         },
         "sort" : {
           "description" : "option of grid panels"

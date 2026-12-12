@@ -1000,15 +1000,23 @@ public sealed interface PanelData {
      * @param toneBy the field that holds each mark's tone word (the server's conditional colour; contract 1.7), or none
      * @param selected the field that is true on each selected mark: the others fade (contract 1.7), or none
      * @param last the time windows a reader may choose for a chart that follows a live table (contract 1.7; its dataset then carries {@code live}), or none
+     * @param labels whether each mark shows its figure (the painter owns where; contract 1.7)
+     * @param smooth whether the line series are curved (line, area and combo; contract 1.7)
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
             String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
-            LastWindow last) implements PanelData {
+            LastWindow last, boolean labels, boolean smooth) implements PanelData {
+        /** The chart of contract 1.7 before {@code labels} and {@code smooth}. */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected, LastWindow last) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected, last, false, false);
+        }
+
         /** The chart as written before contract 1.7 (none of its words). */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit) {
-            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null, null);
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, null, null, null, null, null, null, false, false);
         }
 
         /** The chart of contract 1.7 before the live window (no {@code last}). */
@@ -1020,7 +1028,7 @@ public sealed interface PanelData {
         /** Whether it uses a word of contract 1.7: one of its four types or four keys. */
         public boolean uses17() {
             return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
-                    || highlight != null || toneBy != null || selected != null || last != null;
+                    || highlight != null || toneBy != null || selected != null || last != null || labels || smooth;
         }
 
         /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */
