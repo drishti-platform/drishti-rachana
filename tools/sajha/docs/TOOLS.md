@@ -47,12 +47,12 @@ example on synthetic data). Not found: `{"found": false, "nearest": [...]}`.
 ## describe_data (read-only)
 
 `{"query": "limits"}` or `{"table": "limit_use"}` answers the tables this user may read: name, title, contract in words, columns with
-type, unit, masked and additive flags, a synthetic sample row and `source`. **Since 0.2.0** a column that holds ids of a kind carries
+type, unit, masked and additive flags, a synthetic sample row and `source`. A column that holds ids of a kind carries
 `ref: {kind, id?}`, stated by the data host from the same table registry it serves rows from (standalone: `register_table(..., ref=
 {"TRADE_ID": {"kind": "trade"}})`; Drishti: the table's schema, per reader). The field is additive; a column without it is not a link.
 `id` names the sibling column that holds the id when this column is its label. The model only reads it: it writes no kind.
 
-**Since 0.3.0**, with `RACHANA_GENUI_STREAM_TOOLS` set and SAJHA 8.22.0 or later with streams on, each allowed SAJHA streaming tool is listed as a live
+With `RACHANA_GENUI_STREAM_TOOLS` set and SAJHA 8.22.0 or later with streams on, each allowed SAJHA streaming tool is listed as a live
 table: `{name, feed: "sajha-stream", source-kind: "sajha-stream", live: true, key, columns, source: {stream, arguments?}, key-arguments?}`. Tables are
 listed in the order to prefer them: `sajha-stream`, then `live-table`, then `snapshot` (every table carries `source-kind`). Describing never opens a
 stream.
