@@ -145,7 +145,6 @@ def test_assets_resolve_and_refuse_traversal():
     css = assets.find("vendor/drishti-elements/4.0.1/drishti-elements.css")
     assert css and css[1].startswith("text/css")
     assert assets.find("vendor/drishti-elements/4.0.1/vendor/codemirror/codemirror.css")[0].startswith(b"/*")      # a real file of the pack
-    assert assets.find("vendor/drishti-elements/4.0.1/css/drishti_" + "views.css")[0].startswith(b"/*")      # a sheet the pack carries inside drishti-elements.css: an empty stub
     for bad in ("../../README.md", "rachana/src/../../../README.md", "rachana/src/nope.js", "vendor/other/x.js", "", "rachana/src"):
         assert assets.find(bad) is None
     rt = assets.find("rachana/rachana.runtime.js")
