@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-8/chart-fmt-secondary
+since: "1.8"
+profile: core
+verified: false
+description: "Language 1.8 (SPEC 2.16.2): a figure of a combo's secondary (the second axis) may be written { field, fmt } as a figure of y may: its fmt wins over the panel's fmt for that figure; a name takes the panel's. The view carries it in Measure.fmt of DataChart.secondary. Synthetic data."
+given:
+  today: "2026-01-15"
+  record: {"months": [{"month": "2026-01", "revenue": 120, "margin": 0.31}, {"month": "2026-02", "revenue": 135, "margin": 0.28}, {"month": "2026-03", "revenue": 98, "margin": 0.35}]}
+cases:
+
+  - id: secondary-item-own-format
+    kind: sutra
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: [ { field: revenue, fmt: amount0 } ], secondary: [ { field: margin, fmt: pct2 } ], agg: sum, type: combo, fmt: amount2 }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "combo", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}], "secondary": [{"field": "margin", "agg": "sum", "fmt": "pct2"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
+
+  - id: secondary-names-and-items-mixed
+    kind: sutra
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ margin, { field: margin, fmt: pct2 }, { field: revenue } ], agg: sum, type: combo, fmt: amount0 }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "combo", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}], "secondary": [{"field": "margin", "agg": "sum", "fmt": "amount0"}, {"field": "margin", "agg": "sum", "fmt": "pct2"}, {"field": "revenue", "agg": "sum", "fmt": "amount0"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
+
+  - id: secondary-names-alone-are-unchanged
+    kind: sutra
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: margin, agg: sum, type: combo, fmt: amount0 }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "combo", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}], "secondary": [{"field": "margin", "agg": "sum", "fmt": "amount0"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}

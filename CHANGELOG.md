@@ -5,7 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i11a)
 
-- **Language 1.8, a chart figure with its own format (SPEC 2.16; i11a K8).** A figure of a chart's `y` may be written `{ field, fmt }`; its `fmt` wins over the panel's `fmt` for that figure and reaches the view as `Measure.fmt` (no new contract). `RCH-2008` below 1.8, `RCH-2029` for a wrong item. Names alone read as before at every level, and the default level becomes 1.8. Cases: `sutra/level-1-8/chart-fmt`, `problem/level-1-8-chart-fmt`. Elements (axis, label and tooltip per series) and Rupaka (`ChartWords` writes `fmt` per figure instead of refusing differing formats) follow.
+- **Language 1.8, a chart figure with its own format (SPEC 2.16; i11a K8).** A figure of a chart's `y`, and of a combo's `secondary` (SPEC 2.16.2), may be written `{ field, fmt }`; its `fmt` wins over the panel's `fmt` for that figure and reaches the view as `Measure.fmt` (no new contract). `RCH-2008` below 1.8, `RCH-2029` for a wrong item. Names alone read as before at every level, and the default level becomes 1.8. Cases: `sutra/level-1-8/chart-fmt`, `problem/level-1-8-chart-fmt`, `sutra/level-1-8/chart-fmt-secondary`, `problem/level-1-8-chart-fmt-secondary`. Elements (axis, label and tooltip per series) and Rupaka (`ChartWords` writes `fmt` per figure instead of refusing differing formats) follow.
+- **Every bundled library, fragment and example Sutra is written at 1.8** (the newest-level rule; their `MANIFEST.sha384`, fragment catalogue and signed packs regenerated); the example-compat tests read each example at 1.8 against 1.7 (and 1.7 against 1.6 where 1.6 can read it). The refused-but-valid ratchet of `schema_cases.py` is 302 (three semantic refusals of 2.16 and 2.16.2 added).
 
 ## 1.8.0 (2026-12-12)
 

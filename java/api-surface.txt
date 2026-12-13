@@ -442,6 +442,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.live.LiveTables
 [experimental] class public final class com.ash.drishtiplatform.rachana.live.Outbox
 [experimental] class public final class com.ash.drishtiplatform.rachana.live.PollingDiff
+[experimental] class public final class com.ash.drishtiplatform.rachana.model.ChartFmt
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.ChartKeys
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.ControlRules
 [experimental] class public final class com.ash.drishtiplatform.rachana.model.Effects
@@ -3106,6 +3107,16 @@
 [experimental] com.ash.drishtiplatform.rachana.model.ArgEntry :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ArgEntry.PREFIX
 [experimental] com.ash.drishtiplatform.rachana.model.ArgEntry :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ArgEntry.TYPES
 [experimental] com.ash.drishtiplatform.rachana.model.ArgEntry :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.model.ArgEntry.KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static boolean com.ash.drishtiplatform.rachana.model.ChartFmt.takes(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static boolean com.ash.drishtiplatform.rachana.model.ChartFmt.uses(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static final int com.ash.drishtiplatform.rachana.model.ChartFmt.MAX_Y
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartFmt.TEXT
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.lang.String com.ash.drishtiplatform.rachana.model.ChartFmt.fmtOf(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.fields(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.problem(java.lang.String,java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.problem(java.lang.String,java.lang.Object,int)
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final int com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.SINCE

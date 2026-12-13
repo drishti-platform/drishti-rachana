@@ -225,8 +225,8 @@ public final class PanelOptions {
         if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option) || kind == PanelKind.TREE && "toneBy".equals(option)) && !(value instanceof String s && FIELD.matcher(s).matches())) {
             return Optional.of(what + " is a field name of the rows (such as notional), not '" + value + "'");
         }
-        if (kind == PanelKind.CHART && "y".equals(option) && ChartFmt.uses(value)) {                                                  // language 1.8, SPEC 2.16: a figure { field, fmt }
-            return ChartFmt.problem(what, value);
+        if (kind == PanelKind.CHART && ChartFmt.takes(option) && ChartFmt.uses(value)) {                                              // language 1.8, SPEC 2.16: a figure { field, fmt }
+            return ChartFmt.problem(what, value, "y".equals(option) ? ChartFmt.MAX_Y : ChartKeys.MAX_SECONDARY);
         }
         if ((FIELD_LISTS.contains(option) || kind == PanelKind.CHART && ChartKeys.SECONDARY.equals(option)) && !fieldList(value)) {
             return Optional.of(what + " is a field name or a list of field names, not '" + value + "'");

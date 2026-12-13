@@ -73,4 +73,43 @@ class ChartFmtTest {
         assertThat(ChartFmt.fmtOf(y.get(0))).isEqualTo("pct2");
         assertThat(ChartFmt.fmtOf(y.get(1))).isNull();
     }
+
+    private static String comboSutra(String level, String secondary, String type) {
+        return "rachana: " + level + "\nsutra: fmt\nversion: 1\ndata:\n  m: { rows: [ { month: a, revenue: 1, margin: 0.5 } ] }\npanels:\n"
+                + "  - { id: c, kind: chart, rows: $.m, x: month, y: revenue, secondary: " + secondary + ", agg: sum, type: " + type + ", fmt: amount0 }\n";
+    }
+
+    private static List<String> secondaryProblems(String level, String secondary, String type) {
+        try {
+            CORE.parser().parse(comboSutra(level, secondary, type), "t.sutra.yaml", null);
+            return List.of();
+        } catch (SutraException e) {
+            return e.problems().stream().map(p -> p.code() + " " + p.message()).toList();
+        }
+    }
+
+    @Test
+    void aSecondaryItemIsReadAtLevel18() {
+        assertThat(secondaryProblems("1.8", "[ { field: margin, fmt: pct2 }, revenue ]", "combo")).isEmpty();
+        assertThat(secondaryProblems("1.8", "margin", "combo")).isEmpty();
+    }
+
+    @Test
+    void aSecondaryItemBelowLevel18IsRch2008() {
+        assertThat(secondaryProblems("1.7", "[ { field: margin, fmt: pct2 } ]", "combo")).first().asString()
+                .startsWith("RCH-2008").contains("needs Rachana 1.8");
+        assertThat(secondaryProblems("1.7", "[margin]", "combo")).isEmpty();
+    }
+
+    @Test
+    void aWrongSecondaryItemIsRch2029AndTheBoundIsSix() {
+        for (String s : List.of("[ { field: margin, colour: red } ]", "[ { fmt: pct2 } ]", "[ { field: margin, fmt: 3 } ]", "[ a, b, c, d, e, f, { field: g } ]")) {
+            assertThat(secondaryProblems("1.8", s, "combo")).as(s).singleElement().asString().startsWith("RCH-2029");
+        }
+    }
+
+    @Test
+    void aSecondaryItemOnAnotherTypeIsRch2023() {
+        assertThat(secondaryProblems("1.8", "[ { field: margin, fmt: pct2 } ]", "bar")).anyMatch(p -> p.startsWith("RCH-2023"));
+    }
 }

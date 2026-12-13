@@ -73,7 +73,7 @@ public final class ChartKeys {
                 if (!secondary) {
                     out.add(new String[] {"RCH-2022", SECONDARY, "a chart of type combo needs option 'secondary' (the field or fields drawn as lines on the second axis)"});
                 }
-                if (fields(options.get(SECONDARY)).size() > MAX_SECONDARY) {
+                if (!ChartFmt.uses(options.get(SECONDARY)) && ChartFmt.fields(options.get(SECONDARY)).size() > MAX_SECONDARY) {   // items: their own check says it (PanelOptions)
                     out.add(new String[] {"RCH-2029", SECONDARY, "option 'secondary' of a combo chart holds at most " + MAX_SECONDARY + " fields"});
                 }
                 none(out, options, "stack", "a combo chart is not stacked");

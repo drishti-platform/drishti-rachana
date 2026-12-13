@@ -376,8 +376,10 @@ final class DatasetBinder {
             y.add(new PanelData.Measure(ys.get(i), agg, null, own != null ? own : fmt));
         }
         List<PanelData.Measure> secondary = new ArrayList<>();
-        for (String f : words(o.get("secondary"))) {
-            secondary.add(new PanelData.Measure(f, agg, null, fmt));
+        List<String> second = com.ash.drishtiplatform.rachana.model.ChartFmt.fields(o.get("secondary"));
+        for (int i = 0; i < second.size(); i++) {
+            String own = o.get("secondary") instanceof List<?> items ? com.ash.drishtiplatform.rachana.model.ChartFmt.fmtOf(items.get(i)) : null;   // language 1.8, SPEC 2.16: as a figure of y
+            secondary.add(new PanelData.Measure(second.get(i), agg, null, own != null ? own : fmt));
         }
         return new PanelData.DataChart(name, o.get("type") instanceof String t ? t : "bar", (String) o.get("x"), y, (String) o.get("by"),
                 o.get("stack") instanceof String s ? s : null, Boolean.TRUE.equals(o.get("horizontal")), (String) o.get("xLabel"),

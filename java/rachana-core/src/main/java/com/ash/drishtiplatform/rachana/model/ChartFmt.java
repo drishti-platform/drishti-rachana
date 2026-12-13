@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * The figure item of a chart's {@code y} at language level 1.8 (SPEC 2.16): a figure may be written as a mapping {@code { field, fmt }} instead of a field
+ * The figure item of a chart's {@code y} and {@code secondary} at language level 1.8 (SPEC 2.16): a figure may be written as a mapping {@code { field, fmt }} instead of a field
  * name, so that two figures of one chart carry two formats. {@code fmt} names a format as the panel's own {@code fmt} does and wins over it for that figure;
  * a figure written as a name takes the panel's {@code fmt}, as before. The names only: the format is applied by the painter (axis, label and tooltip of the
  * series), which owns no other reading of it. Names and the reading of the item; the writing is the binder's ({@code Measure.fmt} of the contract, which
@@ -43,6 +43,11 @@ public final class ChartFmt {
         return y instanceof List<?> l && l.stream().anyMatch(i -> i instanceof Map<?, ?>);
     }
 
+    /** Whether {@code option} of a chart takes the figure item at level 1.8: the figures of {@code y} and of {@code secondary} (the second axis of a combo). */
+    public static boolean takes(String option) {
+        return "y".equals(option) || ChartKeys.SECONDARY.equals(option);
+    }
+
     /** The field name of each figure of {@code y}, whether written as names or as items; empty for anything else. */
     public static List<String> fields(Object y) {
         List<String> out = new ArrayList<>();
@@ -63,8 +68,13 @@ public final class ChartFmt {
 
     /** What is wrong with a {@code y} written with items (the words of a problem, without the code), or empty when it is right. */
     public static Optional<String> problem(String what, Object y) {
-        if (!(y instanceof List<?> l) || l.isEmpty() || l.size() > MAX_Y) {
-            return Optional.of(what + " is a field name or a list of 1 to " + MAX_Y + " items, each a field name or { field, fmt }, not '" + y + "'");
+        return problem(what, y, MAX_Y);
+    }
+
+    /** As {@link #problem(String, Object)} for a list of at most {@code max} figures (the second axis of a combo holds {@link ChartKeys#MAX_SECONDARY}). */
+    public static Optional<String> problem(String what, Object y, int max) {
+        if (!(y instanceof List<?> l) || l.isEmpty() || l.size() > max) {
+            return Optional.of(what + " is a field name or a list of 1 to " + max + " items, each a field name or { field, fmt }, not '" + y + "'");
         }
         for (Object i : l) {
             if (i instanceof String s && FIELD.matcher(s).matches()) {

@@ -2,7 +2,7 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // Language level 1.8 (SPEC 2.16: a chart figure written { field, fmt }) through the tools bundle, so the JavaScript runtime gives the JVM's answers;
-// and the rule that the level only adds a name: every shipped example that uses no library reads the same at 1.8 as at 1.7.
+// and the rule that the level only adds a name: every shipped example that uses no library reads the same written at 1.7 as at 1.8.
 // Run: node --test js/packages/rachana/test/   (the bundle: the reactor, or python3 tools/js/build_js.py)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -56,15 +56,37 @@ test("an item below 1.8 is RCH-2008 in words; a wrong item is RCH-2029; names al
   assert.equal((await check(sutra("1.7", "[revenue, margin]"))).ok, true);
 });
 
-test("every shipped example that uses no library reads the same at 1.8 as at 1.7", { skip }, async () => {
+const combo = (level, secondary, type = "combo") => `rachana: ${level}\nsutra: fmt\nversion: 1\ndata:\n  m: { rows: [ { month: a, revenue: 1, margin: 0.5 } ] }\npanels:\n  - { id: c, kind: chart, rows: $.m, x: month, y: revenue, secondary: ${secondary}, agg: sum, type: ${type}, fmt: amount0 }\n`;
+
+test("a secondary item carries its own format; a name takes the panel's (SPEC 2.16.2)", { skip }, async () => {
+  const vm = await view(combo("1.8", "[ { field: margin, fmt: pct2 }, revenue ]"));
+  assert.deepEqual(vm.panels[0].data.secondary, [
+    { field: "margin", agg: "sum", fmt: "pct2" },
+    { field: "revenue", agg: "sum", fmt: "amount0" },
+  ]);
+});
+
+test("a secondary item below 1.8 is RCH-2008; a wrong item or more than six is RCH-2029; on a bar chart RCH-2023", { skip }, async () => {
+  const old = await check(combo("1.7", "[ { field: margin, fmt: pct2 } ]"));
+  assert.equal(old.ok, false);
+  assert.equal(old.problems[0].code, "RCH-2008");
+  for (const s of ["[ { field: margin, colour: red } ]", "[ { fmt: pct2 } ]", "[ { field: margin, fmt: 3 } ]", "[ a, b, c, d, e, f, { field: g } ]"]) {
+    const bad = await check(combo("1.8", s));
+    assert.equal(bad.ok, false, s);
+    assert.equal(bad.problems[0].code, "RCH-2029", s);
+  }
+  assert.ok((await check(combo("1.8", "[ { field: margin } ]", "bar"))).problems.some((p) => p.code === "RCH-2023"));
+});
+
+test("every shipped example that uses no library reads the same written at 1.7 as at 1.8", { skip }, async () => {
   const files = [...walk(join(root, "examples")), ...readdirSync(join(root, "libraries")).flatMap((l) => walk(join(root, "libraries", l, "examples")))];
   let compared = 0;
   const differ = [];
   for (const f of files) {
     const text = readFileSync(f, "utf8");
-    if (/^libraries:/m.test(text) || /\buse:/.test(text) || !/^rachana: 1\.7$/m.test(text)) continue;     // a fragment's level is its library's
-    const now = await view(text.replace(/^rachana: 1\.7$/m, "rachana: 1.8"));
-    const before = await view(text);
+    if (/^libraries:/m.test(text) || /\buse:/.test(text) || !/^rachana: 1\.8$/m.test(text)) continue;     // a fragment's level is its library's
+    const now = await view(text);
+    const before = await view(text.replace(/^rachana: 1\.8$/m, "rachana: 1.7"));
     if (JSON.stringify(now) !== JSON.stringify(before)) differ.push(f);
     compared++;
   }

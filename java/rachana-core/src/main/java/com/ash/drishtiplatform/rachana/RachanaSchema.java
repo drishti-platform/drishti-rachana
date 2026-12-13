@@ -498,8 +498,8 @@ public final class RachanaSchema {
             }
             for (String o : opts) {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
+                        : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.ChartFmt.takes(o) && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE) ? chartFigures(o)   // language 1.8 (SPEC 2.16): a figure { field, fmt }
                         : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
-                        : k == PanelKind.CHART && o.equals("y") && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE) ? chartFigures()   // language 1.8 (SPEC 2.16): a figure { field, fmt }
                         : k == PanelKind.PIVOT && (com.ash.drishtiplatform.rachana.model.MatrixKeys.text(o) != null || o.equals("across")) ? kindOption(k, o)   // language 1.7 (SPEC 2.15.10): the matrix words
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
                         : com.ash.drishtiplatform.rachana.model.Keys17.text(k, o) != null && expr.contains(o)                                       // language 1.7 (SPEC 2.15.9): an expression key
@@ -571,12 +571,15 @@ public final class RachanaSchema {
      * markers), else free text.
      */
     /** A chart's {@code y} at language level 1.8 (SPEC 2.16): a field name, or a list of names and { field, fmt } items. */
-    private static Map<String, Object> chartFigures() {
+    private static Map<String, Object> chartFigures(String option) {
+        boolean y = "y".equals(option);
         Map<String, Object> item = Ordered.map("type", "object", "required", List.of("field"), "additionalProperties", false,
                 "properties", Ordered.map("field", text("The field of the rows"), "fmt", text("The format of this figure: wins over the panel's fmt (axis, label and tooltip)")));
         return Ordered.map("oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "array", "minItems", 1,
-                "maxItems", com.ash.drishtiplatform.rachana.model.ChartFmt.MAX_Y, "items", Ordered.map("oneOf", List.of(Map.of("type", "string"), item)))),
-                "description", com.ash.drishtiplatform.rachana.model.ChartFmt.TEXT);
+                "maxItems", y ? com.ash.drishtiplatform.rachana.model.ChartFmt.MAX_Y : com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY,
+                "items", Ordered.map("oneOf", List.of(Map.of("type", "string"), item)))),
+                "description", y ? com.ash.drishtiplatform.rachana.model.ChartFmt.TEXT
+                        : com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(option) + "; at language 1.8 an item may be { field, fmt }, as for y");
     }
 
     private static Map<String, Object> kindOption(PanelKind k, String o) {

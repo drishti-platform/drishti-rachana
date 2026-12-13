@@ -6,7 +6,7 @@ each file stays readable. Every convention, section number and code of SPEC.md h
 
 ### 2.16 Level 1.8: a chart figure with its own format [since 1.8]
 
-Level 1.8 adds one form: a figure of a chart's `y` may be written as a mapping `{ field, fmt }`. It adds a name only; it never changes what a name of an
+Level 1.8 adds one form: a figure of a chart's `y`, or of a combo's `secondary`, may be written as a mapping `{ field, fmt }`. It adds a name only; it never changes what a name of an
 earlier level means.
 
 - **A Sutra below 1.8 that writes the form** is `RCH-2008`, with the usual words (2.1 rule 4).
@@ -34,5 +34,18 @@ the rows, or with a `fmt` that is not text; `RCH-2029` a list of more than twelv
 holds five, a funnel and a calendar one) count an item as one figure.
 
 **The view.** The format of a figure is `Measure.fmt` of its `DataChart.y` (a figure's format has been in the contract since 1.1): contract 1.8 does not exist,
-the stamp of a chart that writes the form is the one it had. `secondary` (2.15.8) takes names only at this level. A painter that reads an older view draws
+the stamp of a chart that writes the form is the one it had. A painter that reads an older view draws
 every figure with the panel's format, as it did.
+
+#### 2.16.2 The same item in a combo's `secondary` [since 1.8]
+
+`secondary` (2.15.8: the figures drawn as lines on the second axis of a `combo`) takes the same item, with the same keys, the same rules and the same
+refusals as `y` (2.16.1): a field name, or a list of 1 to 6 items, each a field name or `{ field, fmt }`; the item's `fmt` wins over the panel's `fmt`
+for that figure and reaches the view as `Measure.fmt` of `DataChart.secondary`; a name takes the panel's `fmt`, as before.
+
+```yaml
+- { id: c, kind: chart, rows: $.months, x: month, y: [ { field: revenue, fmt: amount0 } ], secondary: [ { field: margin, fmt: pct2 } ], agg: sum, type: combo }
+```
+
+`RCH-2008` below 1.8; `RCH-2029` for a wrong item or more than six figures (the bound of 2.15.8); an item in `secondary` of a chart that is not a combo is
+`RCH-2023` as a name is. Names alone read as before at every level.

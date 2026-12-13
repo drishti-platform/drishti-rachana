@@ -788,7 +788,7 @@ final class SutraBuilder {
                     rowModel(id, kind, m, val, options);
                     return;
                 }
-                if (kind == PanelKind.CHART && "y".equals(opt) && !SutraBlocks.atLeast(grammar.level(), ChartFmt.SINCE) && !val.isScalar() && ChartFmt.uses(plain(val))) {   // level 1.8, SPEC 2.16
+                if (kind == PanelKind.CHART && ChartFmt.takes(opt) && !SutraBlocks.atLeast(grammar.level(), ChartFmt.SINCE) && !val.isScalar() && ChartFmt.uses(plain(val))) {   // level 1.8, SPEC 2.16
                     problem("RCH-2008", "a chart figure written as { field, fmt } needs Rachana " + ChartFmt.SINCE + "; " + grammar.levelWords(ChartFmt.SINCE), val);
                     return;
                 }
