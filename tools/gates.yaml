@@ -49,7 +49,7 @@ commit:
     paths: [examples/**, spec/**]
 merge:
   - name: python-tests
-    run: python3 -m pytest -q python/tests
+    run: python3 -m pytest -q -rs python/tests
     paths: [python/**]
     heavy: quick
   - name: java-modules
