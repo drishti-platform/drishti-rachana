@@ -228,6 +228,9 @@ final class ViewRecords {
                 ViewJson.put(m, "last", r.last(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "labels", r.labels(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "smooth", r.smooth(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "outliers", r.outliers(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "count", r.count(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "bucketMs", r.bucketMs(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Edge r -> {
@@ -295,6 +298,7 @@ final class ViewRecords {
                 ViewJson.put(m, "shade", r.shade(), Rule.NON_NULL);
                 ViewJson.put(m, "unit", r.unit(), Rule.NON_NULL);
                 ViewJson.put(m, "points", r.points(), Rule.NON_EMPTY);
+                ViewJson.put(m, "drill", r.drill(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GeoPoint r -> {

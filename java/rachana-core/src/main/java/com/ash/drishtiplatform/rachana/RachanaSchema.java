@@ -702,6 +702,10 @@ public final class RachanaSchema {
             return Ordered.map("type", "object", "description", com.ash.drishtiplatform.rachana.model.ChartLast.TEXT, "properties", props,
                     "required", List.of("choices"), "additionalProperties", false);
         }
+        if (k == PanelKind.CHART && o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.BUCKET)) {                                  // language 1.8, SPEC 2.16.3
+            return Ordered.map("type", "string", "pattern", com.ash.drishtiplatform.rachana.model.LiveOptions.DURATION_PATTERN,
+                    "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
+        }
         if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null) {                     // language 1.7, SPEC 2.15.8
             Map<String, Object> field = Ordered.map("type", "string", "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
             return o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY)
@@ -730,6 +734,9 @@ public final class RachanaSchema {
                 }
                 case "unit" -> {
                     return Ordered.map("type", "string", "description", "A short unit shown with the shade values in the legend and the tooltip");
+                }
+                case "drill" -> {
+                    return Ordered.map("type", "boolean", "description", "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only");
                 }
                 default -> { }
             }

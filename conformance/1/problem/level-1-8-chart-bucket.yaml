@@ -1,0 +1,92 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-chart-bucket
+since: "1.8"
+profile: core
+verified: false
+description: "A live chart's bucket at language 1.8 (SPEC 2.16.4): below 1.8 RCH-2008; without last RCH-2023; wider than the narrowest window of last, or not a duration, RCH-2012; not text RCH-2029."
+given:
+  today: "2026-01-15"
+  tables:
+    ticks:
+      schema:
+        name: ticks
+        key: [id]
+        columns:
+          - { name: id, type: string }
+          - { name: at, type: timestamp }
+          - { name: px, type: number }
+        can: [page, sort, filter, changes, changes.window]
+      rows:
+        - { id: T-1, at: "2026-01-15T10:00:00Z", px: 101.5 }
+        - { id: T-2, at: "2026-01-15T10:00:30Z", px: 101.7 }
+cases:
+
+  - id: bucket-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.7
+      sutra: ticker
+      version: 1
+      match: { kind: record }
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
+    expect: {}
+
+  - id: bucket-needs-last
+    kind: problem
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      match: { kind: record }
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, bucket: 5s }
+    expect: {}
+
+  - id: bucket-no-wider-than-the-narrowest-window
+    kind: problem
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      match: { kind: record }
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 1m }
+    expect: {}
+
+  - id: bucket-is-a-duration
+    kind: problem
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      match: { kind: record }
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: soon }
+    expect: {}
+
+  - id: bucket-is-text
+    kind: problem
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      match: { kind: record }
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5 }
+    expect: {}

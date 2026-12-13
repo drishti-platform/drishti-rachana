@@ -103,7 +103,7 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.7";
+    public static final String NEWEST = "1.8";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
@@ -179,6 +179,9 @@ public record ViewModel(
         }
         if (Contract17.uses(panels) || Contract17.usesOverlays(overlays)) {
             contract = raised(contract, 7);                                  // contract 1.7: a panel's interact and asOf (language level 1.7, SPEC 2.15)
+        }
+        if (Contract18.uses(panels) || Contract18.usesOverlays(overlays)) {
+            contract = raised(contract, 8);                                  // contract 1.8: a map's drill, a box's outliers and count, a live chart's bucket (language level 1.8, SPEC 2.16)
         }
         if (controls.stream().anyMatch(c -> c != null && c.page() != null)) {
             contract = raised(contract, 7);                                  // contract 1.7: a control of one page (language level 1.7, SPEC 2.14.5)

@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-8/map-drill
+since: "1.8"
+profile: core
+verified: false
+description: "A map's drill at language 1.8 (SPEC 2.16.2, ViewModel contract 1.8): GeoMap.drill is written only when true; a painter of contract 1.7 gets the map without it. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"iso3": "AUS"}
+cases:
+
+  - id: drill-true
+    kind: sutra
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: map-words
+      version: 1
+      panels:
+        - { id: m, kind: map, highlight: $.iso3, drill: true }
+    expect: {}
+
+  - id: drill-false-writes-nothing
+    kind: sutra
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: map-words
+      version: 1
+      panels:
+        - { id: m, kind: map, highlight: $.iso3, drill: false }
+    expect: {}
+
+  - id: a-painter-of-1-7-gets-the-map-without-drill
+    kind: sutra
+    source: "SPEC 2.16.5"
+    given: { painter: "1.7" }
+    sutra: |
+      rachana: 1.8
+      sutra: map-words
+      version: 1
+      panels:
+        - { id: m, kind: map, highlight: $.iso3, drill: true }
+    expect: {}

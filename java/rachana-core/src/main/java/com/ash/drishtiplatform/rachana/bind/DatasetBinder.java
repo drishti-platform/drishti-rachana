@@ -385,7 +385,9 @@ final class DatasetBinder {
                 secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
                 com.ash.drishtiplatform.rachana.model.ChartLast.of(o.get("last")) instanceof com.ash.drishtiplatform.rachana.model.ChartLast l
                         ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null,
-                Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")));
+                Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")),
+                (String) o.get("outliers"), (String) o.get("count"),                                                                                                    // contract 1.8, SPEC 2.16.2
+                o.get("bucket") instanceof String b ? Math.max(0, com.ash.drishtiplatform.rachana.model.LiveOptions.millis(b)) : 0);                                     // contract 1.8, SPEC 2.16.3
     }
 
     /** A word or a list of words, as a list. */

@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-8/chart-bucket
+since: "1.8"
+profile: core
+verified: false
+description: "A live chart's bucket at language 1.8 (SPEC 2.16.4, ViewModel contract 1.8): DataChart.bucketMs, in milliseconds; the server buckets the time x and combines each bucket with agg; a painter of contract 1.7 gets the chart without it. Synthetic data only."
+given:
+  today: "2026-01-15"
+  tables:
+    ticks:
+      schema:
+        name: ticks
+        key: [id]
+        columns:
+          - { name: id, type: string }
+          - { name: at, type: timestamp }
+          - { name: px, type: number }
+        can: [page, sort, filter, changes, changes.window]
+      rows:
+        - { id: T-1, at: "2026-01-15T10:00:00Z", px: 101.5 }
+        - { id: T-2, at: "2026-01-15T10:00:30Z", px: 101.7 }
+cases:
+
+  - id: bucket-is-carried-in-milliseconds
+    kind: sutra
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
+    expect: {}
+
+  - id: a-chart-without-bucket-is-the-1-7-chart
+    kind: sutra
+    source: "SPEC 2.16.4"
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m } }
+    expect: {}
+
+  - id: a-painter-of-1-7-gets-the-chart-without-bucket
+    kind: sutra
+    source: "SPEC 2.16.5"
+    given: { painter: "1.7" }
+    sutra: |
+      rachana: 1.8
+      sutra: ticker
+      version: 1
+      data:
+        ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
+      panels:
+        - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
+    expect: {}

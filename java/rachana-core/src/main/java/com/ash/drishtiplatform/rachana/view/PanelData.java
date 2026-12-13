@@ -380,14 +380,25 @@ public sealed interface PanelData {
      * @param shade the per-country figures that colour the map, or null
      * @param unit the unit of the figures, or null
      * @param points places drawn as bubbles over the map (contract 1.1), left out when there are none
+     * @param drill whether a click on a shaded country zooms to it and draws a crumb back (contract 1.8, SPEC 2.16.1); the painter asks and computes nothing
      */
     @Include(Include.Rule.NON_NULL)
     record GeoMap(String mode, String highlight, String region, GeoLink link, GeoShade shade, String unit,
-            @Include(Include.Rule.NON_EMPTY) List<GeoPoint> points) implements PanelData {
+            @Include(Include.Rule.NON_EMPTY) List<GeoPoint> points, @Include(Include.Rule.NON_DEFAULT) boolean drill) implements PanelData {
 
         /** A map without points (contract 1.0). */
         public GeoMap(String mode, String highlight, String region, GeoLink link, GeoShade shade, String unit) {
-            this(mode, highlight, region, link, shade, unit, null);
+            this(mode, highlight, region, link, shade, unit, null, false);
+        }
+
+        /** A map before {@code drill} (contract 1.1). */
+        public GeoMap(String mode, String highlight, String region, GeoLink link, GeoShade shade, String unit, List<GeoPoint> points) {
+            this(mode, highlight, region, link, shade, unit, points, false);
+        }
+
+        /** The map as a painter of contract 1.7 draws it: no {@code drill}. */
+        public GeoMap forPainter17() {
+            return drill ? new GeoMap(mode, highlight, region, link, shade, unit, points, false) : this;
         }
     }
 
@@ -1002,11 +1013,22 @@ public sealed interface PanelData {
      * @param last the time windows a reader may choose for a chart that follows a live table (contract 1.7; its dataset then carries {@code live}), or none
      * @param labels whether each mark shows its figure (the painter owns where; contract 1.7)
      * @param smooth whether the line series are curved (line, area and combo; contract 1.7)
+     * @param outliers a box's field of the values beyond the whiskers, a list of numbers per row (the server worked them out; contract 1.8), or none
+     * @param count a box's field of the number of values each box stands for (the tooltip says it; contract 1.8), or none
+     * @param bucketMs the width of one time bucket, in milliseconds, of a chart that follows a live table: the server combines the rows of a bucket with
+     *                 the chart's agg, the painter never adds up (contract 1.8), or 0
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
             String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
-            LastWindow last, boolean labels, boolean smooth) implements PanelData {
+            LastWindow last, boolean labels, boolean smooth, String outliers, String count, long bucketMs) implements PanelData {
+        /** The chart of contract 1.7 (before {@code outliers}, {@code count} and {@code bucketMs}). */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
+                LastWindow last, boolean labels, boolean smooth) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected, last, labels, smooth, null, null, 0);
+        }
+
         /** The chart of contract 1.7 before {@code labels} and {@code smooth}. */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected, LastWindow last) {
@@ -1029,6 +1051,17 @@ public sealed interface PanelData {
         public boolean uses17() {
             return com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES.contains(type) || secondary != null && !secondary.isEmpty() || split != null
                     || highlight != null || toneBy != null || selected != null || last != null || labels || smooth;
+        }
+
+        /** Whether it uses a word of contract 1.8: a box's outliers or count, a live chart's bucket. */
+        public boolean uses18() {
+            return outliers != null || count != null || bucketMs > 0;
+        }
+
+        /** The chart as a painter of contract 1.7 draws it: none of the 1.8 keys (a box without its outliers, a live chart as the rows it was asked for). */
+        public DataChart forPainter17() {
+            return !uses18() ? this : new DataChart(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected,
+                    last, labels, smooth);
         }
 
         /** The chart as a painter of contract 1.6 draws it: its first figure as bars (a box: its median), none of the 1.7 keys. */

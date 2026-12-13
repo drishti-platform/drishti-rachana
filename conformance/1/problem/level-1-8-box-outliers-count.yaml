@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-box-outliers-count
+since: "1.8"
+profile: core
+verified: false
+description: "A box chart's outliers and count at language 1.8 (SPEC 2.16.3): below 1.8 RCH-2008; on another chart type RCH-2023; not a field name RCH-2029."
+given:
+  today: "2026-01-15"
+  record: {"groups": [{"group": "a", "min": 1, "q1": 2, "median": 3, "q3": 4, "max": 5, "beyond": [9, 11], "n": 40}, {"group": "b", "min": 2, "q1": 3, "median": 4, "q3": 5, "max": 6, "beyond": [], "n": 25}]}
+cases:
+
+  - id: outliers-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.16.3"
+    sutra: |
+      rachana: 1.7
+      sutra: box-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], outliers: beyond }
+    expect: {}
+
+  - id: outliers-belongs-to-box
+    kind: problem
+    source: "SPEC 2.16.3"
+    sutra: |
+      rachana: 1.8
+      sutra: box-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: b, kind: chart, type: bar, rows: $.groups, x: group, y: median, outliers: beyond }
+    expect: {}
+
+  - id: count-belongs-to-box
+    kind: problem
+    source: "SPEC 2.16.3"
+    sutra: |
+      rachana: 1.8
+      sutra: box-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: b, kind: chart, type: bar, rows: $.groups, x: group, y: median, count: n }
+    expect: {}
+
+  - id: outliers-is-a-field-name
+    kind: problem
+    source: "SPEC 2.16.3"
+    sutra: |
+      rachana: 1.8
+      sutra: box-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], outliers: "a b" }
+    expect: {}
+
+  - id: count-is-a-field-name
+    kind: problem
+    source: "SPEC 2.16.3"
+    sutra: |
+      rachana: 1.8
+      sutra: box-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], count: 3 }
+    expect: {}
