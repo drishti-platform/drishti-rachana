@@ -370,8 +370,10 @@ final class DatasetBinder {
         String agg = o.get("agg") instanceof String a ? a : null;
         String fmt = o.get("fmt") instanceof String f ? f : null;
         List<PanelData.Measure> y = new ArrayList<>();
-        for (String f : words(o.get("y"))) {
-            y.add(new PanelData.Measure(f, agg, null, fmt));
+        List<String> ys = com.ash.drishtiplatform.rachana.model.ChartFmt.fields(o.get("y"));
+        for (int i = 0; i < ys.size(); i++) {
+            String own = o.get("y") instanceof List<?> items ? com.ash.drishtiplatform.rachana.model.ChartFmt.fmtOf(items.get(i)) : null;   // language 1.8, SPEC 2.16: the figure's own format wins
+            y.add(new PanelData.Measure(ys.get(i), agg, null, own != null ? own : fmt));
         }
         List<PanelData.Measure> secondary = new ArrayList<>();
         for (String f : words(o.get("secondary"))) {

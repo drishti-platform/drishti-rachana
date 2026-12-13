@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased (i11a)
+
+- **Language 1.8, a chart figure with its own format (SPEC 2.16; i11a K8).** A figure of a chart's `y` may be written `{ field, fmt }`; its `fmt` wins over the panel's `fmt` for that figure and reaches the view as `Measure.fmt` (no new contract). `RCH-2008` below 1.8, `RCH-2029` for a wrong item. Names alone read as before at every level, and the default level becomes 1.8. Cases: `sutra/level-1-8/chart-fmt`, `problem/level-1-8-chart-fmt`. Elements (axis, label and tooltip per series) and Rupaka (`ChartWords` writes `fmt` per figure instead of refusing differing formats) follow.
+
 ## 1.8.0 (2026-12-12)
 
 - **Elements pack re-cut at 128dd94** (`4.0.0`, `--with-uses`): the chart report draws the server's `labels` and `smooth`, the pivot draws `subtotalsAt: bottom` and the tree's `toneBy`, the cell words (bar, heat, icon, tone) of a matrix; every pin updated.

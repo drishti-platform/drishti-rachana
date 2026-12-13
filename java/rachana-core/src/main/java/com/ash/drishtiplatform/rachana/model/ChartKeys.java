@@ -63,7 +63,7 @@ public final class ChartKeys {
      */
     public static List<String[]> problems(String type, Map<String, Object> options) {
         List<String[]> out = new ArrayList<>();
-        List<String> y = fields(options.get("y"));
+        List<String> y = ChartFmt.fields(options.get("y"));   // a figure written as { field, fmt } (language 1.8) counts as one
         boolean secondary = options.containsKey(SECONDARY);
         if (secondary && !"combo".equals(type)) {
             out.add(new String[] {"RCH-2023", SECONDARY, "option 'secondary' belongs to a chart of type combo (the fields drawn on the second axis), not '" + type + "'"});

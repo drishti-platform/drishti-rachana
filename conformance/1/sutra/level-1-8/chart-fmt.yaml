@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-8/chart-fmt
+since: "1.8"
+profile: core
+verified: false
+description: "Language 1.8 (SPEC 2.16): a figure of a chart's y may be written { field, fmt }; its fmt wins over the panel's fmt for that figure and a figure written as a name takes the panel's, as before. The view carries it in Measure.fmt (contract 1.1, no new field). A chart that writes names alone is the same view at 1.8 as at 1.7, byte for byte. Synthetic data."
+given:
+  today: "2026-01-15"
+  record: {"months": [{"month": "2026-01", "revenue": 120, "margin": 0.31}, {"month": "2026-02", "revenue": 135, "margin": 0.28}, {"month": "2026-03", "revenue": 98, "margin": 0.35}]}
+cases:
+
+  - id: two-figures-two-formats
+    kind: sutra
+    source: "SPEC 2.16"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: [ { field: revenue, fmt: amount0 }, { field: margin, fmt: pct2 } ], agg: sum, type: bar }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}, {"field": "margin", "agg": "sum", "fmt": "pct2"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
+
+  - id: figure-fmt-wins-over-the-panels
+    kind: sutra
+    source: "SPEC 2.16"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: [ { field: revenue, fmt: amount0 }, margin, { field: margin } ], agg: sum, type: bar, fmt: pct2 }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}, {"field": "margin", "agg": "sum", "fmt": "pct2"}, {"field": "margin", "agg": "sum", "fmt": "pct2"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
+
+  - id: one-figure-item
+    kind: sutra
+    source: "SPEC 2.16"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: [ { field: revenue, fmt: amount0 } ], agg: sum, type: line }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "line", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
+
+  - id: names-alone-are-unchanged
+    kind: sutra
+    source: "SPEC 2.16"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: [revenue, margin], agg: sum, type: bar, fmt: amount0 }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "month", "y": [{"field": "revenue", "agg": "sum", "fmt": "amount0"}, {"field": "margin", "agg": "sum", "fmt": "amount0"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "month", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "margin", "type": "number"}], "values": [["2026-01", 120, 0.31], ["2026-02", 135, 0.28], ["2026-03", 98, 0.35]]}}}}
