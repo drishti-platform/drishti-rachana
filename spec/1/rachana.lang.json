@@ -3821,7 +3821,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.7",
+  "language" : "1.8",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -4876,7 +4876,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.7",
+  "reference" : "Drishti Rachana language 1.8",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

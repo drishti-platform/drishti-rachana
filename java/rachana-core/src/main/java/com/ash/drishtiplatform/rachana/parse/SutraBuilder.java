@@ -6,6 +6,7 @@ package com.ash.drishtiplatform.rachana.parse;
 
 import com.ash.drishtiplatform.rachana.SutraProblem;
 import com.ash.drishtiplatform.rachana.model.Area;
+import com.ash.drishtiplatform.rachana.model.ChartFmt;
 import com.ash.drishtiplatform.rachana.model.ChartKeys;
 import com.ash.drishtiplatform.rachana.model.GridKeys;
 import com.ash.drishtiplatform.rachana.model.GridWords;
@@ -785,6 +786,10 @@ final class SutraBuilder {
                 }
                 if (PanelOptions.ROW_MODEL.equals(opt)) {                                  // level 1.5, SPEC 2.13.3: a grid's row model
                     rowModel(id, kind, m, val, options);
+                    return;
+                }
+                if (kind == PanelKind.CHART && ChartFmt.takes(opt) && !SutraBlocks.atLeast(grammar.level(), ChartFmt.SINCE) && !val.isScalar() && ChartFmt.uses(plain(val))) {   // level 1.8, SPEC 2.16
+                    problem("RCH-2008", "a chart figure written as { field, fmt } needs Rachana " + ChartFmt.SINCE + "; " + grammar.levelWords(ChartFmt.SINCE), val);
                     return;
                 }
                 if (kind.accepts(opt) && !SutraBlocks.atLeast(grammar.level(), kind.since(opt))) {   // a later level's option of an older kind

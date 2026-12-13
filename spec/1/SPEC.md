@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.7 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.8 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md), level 1.8 in [LEVEL-1.8.md](LEVEL-1.8.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -12,6 +12,7 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | [LEVEL-1.5.md](LEVEL-1.5.md) | section 2.13 of this text: language level 1.5, how a live entry is shown and how a grid holds its rows |
 | [LEVEL-1.6.md](LEVEL-1.6.md) | section 2.14 of this text: language level 1.6, the `analytic` profile (a Sutra that reads a semantic model: pages, wells, filters, the lowering to model queries) |
 | [LEVEL-1.7.md](LEVEL-1.7.md) | section 2.15 of this text: language level 1.7, linked brushing (`interact`) and the page clock (a data entry's `as-of`) |
+| [LEVEL-1.8.md](LEVEL-1.8.md) | section 2.16 of this text: language level 1.8, a chart figure with its own format (`y: [ { field, fmt } ]`) |
 | [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
@@ -166,7 +167,7 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 |---|---|---|
 | `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3), `pivot` (1.7, 2.15.8a), and from 1.7 the layout words `rowNumbers`, `floatingFilters`, `pinRows`, `statusPanels`, `sideBar`, `groupFooters`, `grandTotalRow`, `dir` (2.15.11) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
-| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a) |
+| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; `y` may be a list whose items are names or (from 1.8, 2.16) `{ field, fmt }`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a) |
 
 - The dataset's fields are the panel's `columns` (each column's `bind` read per row, raw; its name the field the bind
   reads, `@.notional` gives `notional`, else its label in letters and digits, else `c<n>`; its `label` and `fmt` kept), or,
@@ -670,6 +671,12 @@ is `RCH-2008`. A Sutra of level 1.0 to 1.5 compiles as before, byte for byte.
 The text of level 1.7 is in [LEVEL-1.7.md](LEVEL-1.7.md), normative as this text: 2.15.1 `interact:` at the top of a Sutra and on a page, 2.15.2 `interact:`
 on a panel, 2.15.3 a data entry's `as-of`, 2.15.4 contract 1.7, 2.15.5 one way (`interact` absorbs `interacts` and `interactions`; `selection` stays), 2.15.8 the chart types `combo`, `funnel`, `box`, `calendar` and the chart keys `secondary`, `split`, `highlight`, `toneBy`, `selected`, 2.15.9 the report words (`goodWhen`, `spark`, `bar`, `heat`, `icon`, `totalFrom`, a gauge's `min`, `show` and `tone`, a histogram's `from`, `to`, `count`, the formats `amount`, `pct`, `share`) and a sort by a field parameter, 2.15.10 the matrix words of the pivot panel (`values`, `across` as a list, `agg: none`, `totalsFrom`, `stepped`, `valuesOn`, `rowSubtotals`, `columnSubtotals`), 2.15.11 the layout words of a grid or live panel (a column's `group`, `columnGroupShow`, `movable`, `lockPosition`, `lockPinned`, `tooltipField`, `headerTooltip`; the panel's `rowNumbers`, `floatingFilters`, `pinRows`, `statusPanels`, `sideBar`, `groupFooters`, `grandTotalRow`, `dir`; a pivot's `columnTotals`), 2.15.12 the typed items of the analytic profile's `tests`. A Sutra of level 1.0 to 1.6
 compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the names gives the same view as at 1.6.
+
+### 2.16 Level 1.8: a chart figure with its own format [since 1.8]
+
+The text of level 1.8 is in [LEVEL-1.8.md](LEVEL-1.8.md), normative as this text: 2.16.1 a figure of a chart's `y` written `{ field, fmt }`, whose `fmt`
+wins over the panel's for that figure (`Measure.fmt` of the view; no new contract). A Sutra of level 1.0 to 1.7 compiles as before, byte for byte; a
+Sutra of level 1.8 that writes its figures as names gives the same view as at 1.7.
 
 ### 4.1 Principles
 

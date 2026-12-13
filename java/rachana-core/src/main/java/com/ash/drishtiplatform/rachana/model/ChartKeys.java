@@ -63,7 +63,7 @@ public final class ChartKeys {
      */
     public static List<String[]> problems(String type, Map<String, Object> options) {
         List<String[]> out = new ArrayList<>();
-        List<String> y = fields(options.get("y"));
+        List<String> y = ChartFmt.fields(options.get("y"));   // a figure written as { field, fmt } (language 1.8) counts as one
         boolean secondary = options.containsKey(SECONDARY);
         if (secondary && !"combo".equals(type)) {
             out.add(new String[] {"RCH-2023", SECONDARY, "option 'secondary' belongs to a chart of type combo (the fields drawn on the second axis), not '" + type + "'"});
@@ -73,7 +73,7 @@ public final class ChartKeys {
                 if (!secondary) {
                     out.add(new String[] {"RCH-2022", SECONDARY, "a chart of type combo needs option 'secondary' (the field or fields drawn as lines on the second axis)"});
                 }
-                if (fields(options.get(SECONDARY)).size() > MAX_SECONDARY) {
+                if (!ChartFmt.uses(options.get(SECONDARY)) && ChartFmt.fields(options.get(SECONDARY)).size() > MAX_SECONDARY) {   // items: their own check says it (PanelOptions)
                     out.add(new String[] {"RCH-2029", SECONDARY, "option 'secondary' of a combo chart holds at most " + MAX_SECONDARY + " fields"});
                 }
                 none(out, options, "stack", "a combo chart is not stacked");
