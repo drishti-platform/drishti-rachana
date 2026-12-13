@@ -5,7 +5,8 @@
 # Read by quick.py of the index repository (python3 <index>/quick.py list|commit|doctor). Subset of YAML (see guards/guard_lib.py there).
 # Every line below comes from a command this repository already has (its own gate, its tools' --check lines, its documented test commands);
 # a suite that is not named here is not run by quick.py. Nothing in this file runs a JVM at tier 0.
-# A <placeholder> in a run line is filled by quick.py merge from the changed paths (not built yet): such a line is a template, never run as written.
+# A <placeholder> in a run line is filled by quick.py merge from the changed paths (<changed modules>: the java/ modules a diff touches); one it cannot fill is refused.
+# The modules' own tests run (-pl <changed modules>); the touched conformance class is added by the lane with -Dtest when it wants only that class.
 # Source: docs/DEVELOPING.md (Build and test), tools/gate/verify_lanes.py (the lanes of verify), the --check line of each generator.
 repo: drishti-rachana
 generators:
@@ -20,9 +21,25 @@ generators:
     run: python3 tools/js/build_studio.py --check
   - name: rachana-keys
     run: python3 tools/docs/rachana_keys.py
+    check: default            # the plain run is the check; --write regenerates
   - name: fragment-catalogue
     run: python3 tools/docs/fragment_catalogue.py
+    check: default
 commit:
+  - name: guard-sutra-levels
+    run: guard sutra-levels
+  - name: guard-pins
+    run: guard pins
+  - name: guard-vendor-refs
+    run: guard vendor-refs
+  - name: guard-pack-sha
+    run: guard pack-sha
+  - name: guard-generator-registry
+    run: guard generator-registry
+  - name: guard-leg-commands
+    run: guard leg-commands
+  - name: guard-parse
+    run: guard parse
   - name: js-bundles-conformance
     run: python3 tools/js/build_js.py --check-only
     paths: [js/**, tools/js/**, spec/**]
@@ -36,7 +53,7 @@ merge:
     paths: [python/**]
     heavy: quick
   - name: java-modules
-    run: cd java && ./mvnw -o clean test -pl <changed modules> -Dtest=<own tests + touched conformance>
+    run: cd java && ./mvnw -o clean test -pl <changed modules>
     heavy: slot
     needs: java
   - name: js-bundles-conformance
