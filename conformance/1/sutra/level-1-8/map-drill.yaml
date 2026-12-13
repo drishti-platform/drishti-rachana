@@ -18,7 +18,7 @@ cases:
       version: 1
       panels:
         - { id: m, kind: map, highlight: $.iso3, drill: true }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "map", "area": "main", "inferred": false, "data": {"mode": "world", "highlight": "AUS", "drill": true}, "empty": false}], "keys": [], "contract": "1.8"}}
 
   - id: drill-false-writes-nothing
     kind: sutra
@@ -29,7 +29,7 @@ cases:
       version: 1
       panels:
         - { id: m, kind: map, highlight: $.iso3, drill: false }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "map", "area": "main", "inferred": false, "data": {"mode": "world", "highlight": "AUS"}, "empty": false}], "keys": [], "contract": "1.0"}}
 
   - id: a-painter-of-1-7-gets-the-map-without-drill
     kind: sutra
@@ -41,4 +41,4 @@ cases:
       version: 1
       panels:
         - { id: m, kind: map, highlight: $.iso3, drill: true }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "m", "kind": "map", "area": "main", "inferred": false, "data": {"mode": "world", "highlight": "AUS"}, "empty": false}], "keys": [], "contract": "1.0"}}

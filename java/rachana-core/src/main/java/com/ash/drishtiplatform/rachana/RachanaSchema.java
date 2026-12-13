@@ -556,6 +556,13 @@ public final class RachanaSchema {
         Map<String, Object> panel = new LinkedHashMap<>();
         panel.put("type", "object");
         panel.put("required", List.of("kind"));
+        allOptions.computeIfPresent("agg", (key, schema) -> {      // the panel's own agg is the union of the kinds' words: each kind's branch above holds its own
+            java.util.Set<String> words = new java.util.LinkedHashSet<>(com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS);
+            words.addAll(com.ash.drishtiplatform.rachana.model.PanelOptions.DATASET_AGGREGATIONS);
+            Map<String, Object> union = new LinkedHashMap<>((Map<String, Object>) schema);
+            union.put("enum", List.copyOf(words));
+            return union;
+        });
         panel.put("properties", allOptions);
         if (level13) {                                          // a bulk action acts on a selection
             perKind.add(Ordered.map("if", Ordered.map("required", List.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS,

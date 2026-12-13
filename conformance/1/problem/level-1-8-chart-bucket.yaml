@@ -33,7 +33,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
-    expect: {}
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'bucket' of 'chart' panels needs Rachana 1.8; this Sutra is written for 1.7 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/bucket", "range": {"start": {"line": 8, "column": 134, "offset": 279}, "end": {"line": 8, "column": 136, "offset": 281}}}]}
 
   - id: bucket-needs-last
     kind: problem
@@ -47,7 +47,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, bucket: 5s }
-    expect: {}
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'c': option 'bucket' belongs to a chart that follows a live table over a window: it needs option 'last'", "path": "/panels/0/bucket", "range": {"start": {"line": 8, "column": 87, "offset": 232}, "end": {"line": 8, "column": 89, "offset": 234}}}]}
 
   - id: bucket-no-wider-than-the-narrowest-window
     kind: problem
@@ -61,7 +61,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 1m }
-    expect: {}
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "panel 'c': option 'bucket' is no wider than the narrowest window of 'last' (30000 ms), else that window holds less than one bucket", "path": "/panels/0/bucket", "range": {"start": {"line": 8, "column": 134, "offset": 279}, "end": {"line": 8, "column": 136, "offset": 281}}}]}
 
   - id: bucket-is-a-duration
     kind: problem
@@ -75,7 +75,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: soon }
-    expect: {}
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "severity": "error", "message": "panel 'c': option 'bucket' is a duration such as 5s, 1m or 1h (a whole number and ms, s, m or h), not 'soon'", "path": "/panels/0/bucket", "range": {"start": {"line": 8, "column": 134, "offset": 279}, "end": {"line": 8, "column": 138, "offset": 283}}}]}
 
   - id: bucket-is-text
     kind: problem
@@ -89,4 +89,4 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5 }
-    expect: {}
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'bucket' of 'chart' panels is a duration written as text (such as 5s or 1m), not '5'", "path": "/panels/0/bucket", "range": {"start": {"line": 8, "column": 134, "offset": 279}, "end": {"line": 8, "column": 135, "offset": 280}}}]}

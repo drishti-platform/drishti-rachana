@@ -3412,6 +3412,10 @@
                 "type" : "array"
               } ]
             },
+            "drill" : {
+              "description" : "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only",
+              "type" : "boolean"
+            },
             "fmt" : {
               "description" : "A number or date format",
               "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
@@ -3472,7 +3476,7 @@
             }
           },
           "required" : [ ],
-          "x-rachana-options" : [ "children", "fmt", "highlight", "link", "region", "shade", "source", "unit", "waits", "when" ]
+          "x-rachana-options" : [ "children", "drill", "fmt", "highlight", "link", "region", "shade", "source", "unit", "waits", "when" ]
         }
       }, {
         "if" : {
@@ -3921,6 +3925,11 @@
             "bins" : {
               "description" : "option of chart panels"
             },
+            "bucket" : {
+              "description" : "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)",
+              "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+              "type" : "string"
+            },
             "by" : {
               "description" : "option of chart panels"
             },
@@ -3963,6 +3972,10 @@
                 },
                 "type" : "array"
               } ]
+            },
+            "count" : {
+              "description" : "box: the field that holds, per box, the number of values the box stands for; the tooltip says it (language 1.8)",
+              "type" : "string"
             },
             "dataset" : {
               "description" : "option of chart panels"
@@ -4008,6 +4021,10 @@
             },
             "limit" : {
               "description" : "option of chart panels"
+            },
+            "outliers" : {
+              "description" : "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)",
+              "type" : "string"
             },
             "rowKey" : {
               "description" : "option of chart panels"
@@ -4102,14 +4119,40 @@
               "description" : "option of chart panels"
             },
             "y" : {
-              "description" : "option of chart panels"
+              "description" : "The figure or figures of the chart: a field name, or a list of 1 to 12 items, each a field name or (language 1.8) { field, fmt }: the figure's own format, which wins over the panel's fmt for that figure (axis, label and tooltip)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "oneOf" : [ {
+                    "type" : "string"
+                  }, {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "field" : {
+                        "description" : "The field of the rows",
+                        "type" : "string"
+                      },
+                      "fmt" : {
+                        "description" : "The format of this figure: wins over the panel's fmt (axis, label and tooltip)",
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "field" ],
+                    "type" : "object"
+                  } ]
+                },
+                "maxItems" : 12,
+                "minItems" : 1,
+                "type" : "array"
+              } ]
             },
             "yLabel" : {
               "description" : "option of chart panels"
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "bins", "by", "children", "dataset", "fmt", "highlight", "horizontal", "labels", "last", "limit", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "top", "type", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "bins", "bucket", "by", "children", "count", "dataset", "fmt", "highlight", "horizontal", "labels", "last", "limit", "outliers", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "top", "type", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -6088,7 +6131,7 @@
         },
         "agg" : {
           "description" : "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total",
-          "enum" : [ "sum", "count", "avg", "min", "max", "none" ],
+          "enum" : [ "sum", "count", "avg", "min", "max", "none", "first", "last", "distinct" ],
           "type" : "string"
         },
         "alt" : {
@@ -6122,6 +6165,11 @@
         },
         "body" : {
           "$ref" : "#/$defs/panel"
+        },
+        "bucket" : {
+          "description" : "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)",
+          "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+          "type" : "string"
         },
         "by" : {
           "description" : "option of line panels"
@@ -6297,6 +6345,10 @@
         },
         "doc" : {
           "$ref" : "#/$defs/docLooseOf"
+        },
+        "drill" : {
+          "description" : "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only",
+          "type" : "boolean"
         },
         "each" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows)",
@@ -7017,6 +7069,10 @@
           "maximum" : 999,
           "minimum" : 0,
           "type" : "integer"
+        },
+        "outliers" : {
+          "description" : "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)",
+          "type" : "string"
         },
         "panels" : {
           "description" : "tabs only: panels shown inside each tab (kv, status, table, ladder, hbar, markdown, metric), read with @ as the tab's element",
@@ -7958,7 +8014,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8004,7 +8060,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8026,7 +8082,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8764,11 +8820,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.7)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.8)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

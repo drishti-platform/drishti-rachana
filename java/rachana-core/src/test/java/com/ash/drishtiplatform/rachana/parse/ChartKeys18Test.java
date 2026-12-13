@@ -17,9 +17,16 @@ class ChartKeys18Test {
     private static final Rachana CORE = Rachana.core().language("1.8");
     private static final String HEAD = "rachana: %s\nsutra: keys\nversion: 1\ndata:\n  m: { rows: [ { g: a, lo: 1, q1: 2, md: 3, q3: 4, hi: 5, beyond: [9], n: 4, at: \"2026-01-01\", px: 1 } ] }\npanels:\n";
 
+    /** A live chart follows a table entry (option 'last' needs one, RCH-2023). */
+    private static final String LIVE_HEAD = "rachana: %s\nsutra: keys\nversion: 1\ndata:\n  m: { table: ticks, key: at, fields: { at: string, px: number } }\npanels:\n";
+
     private static List<String> problems(String level, String panel) {
+        return problems(HEAD, level, panel);
+    }
+
+    private static List<String> problems(String head, String level, String panel) {
         try {
-            CORE.parser().parse(String.format(HEAD, level) + "  - " + panel + "\n", "t.sutra.yaml", null);
+            CORE.parser().parse(String.format(head, level) + "  - " + panel + "\n", "t.sutra.yaml", null);
             return List.of();
         } catch (SutraException e) {
             return e.problems().stream().map(p -> p.code() + " " + p.message()).toList();
@@ -52,13 +59,13 @@ class ChartKeys18Test {
 
     @Test
     void bucketNeedsLastAndANarrowEnoughDuration() {
-        assertThat(problems("1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 5s }")).isEmpty();
-        assertThat(problems("1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 30s }")).isEmpty();
-        assertThat(problems("1.8", LIVE + "bucket: 5s }")).singleElement().asString().startsWith("RCH-2023").contains("needs option 'last'");
-        assertThat(problems("1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 1m }")).singleElement().asString().startsWith("RCH-2012").contains("narrowest");
-        assertThat(problems("1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: soon }")).singleElement().asString().startsWith("RCH-2012");
-        assertThat(problems("1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 5 }")).singleElement().asString().startsWith("RCH-2029");
-        assertThat(problems("1.7", LIVE + "last: { choices: [30s, 1m] }, bucket: 5s }")).singleElement().asString().startsWith("RCH-2008");
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 5s }")).isEmpty();
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 30s }")).isEmpty();
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "bucket: 5s }")).singleElement().asString().startsWith("RCH-2023").contains("needs option 'last'");
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 1m }")).singleElement().asString().startsWith("RCH-2012").contains("narrowest");
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: soon }")).singleElement().asString().startsWith("RCH-2012");
+        assertThat(problems(LIVE_HEAD, "1.8", LIVE + "last: { choices: [30s, 1m] }, bucket: 5 }")).singleElement().asString().startsWith("RCH-2029");
+        assertThat(problems(LIVE_HEAD, "1.7", LIVE + "last: { choices: [30s, 1m] }, bucket: 5s }")).singleElement().asString().startsWith("RCH-2008");
     }
 
     @Test

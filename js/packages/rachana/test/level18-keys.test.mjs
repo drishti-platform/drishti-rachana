@@ -19,7 +19,7 @@ let tools;
 async function call(fn, req) {
   if (!tools) {
     tools = await import(bundle);
-    tools.init("core", JSON.stringify([readFileSync(join(root, "spec", "1", "formats.yaml"), "utf8")]));
+    tools.init("core,drishti", JSON.stringify([readFileSync(join(root, "spec", "1", "formats.yaml"), "utf8")]));
   }
   return JSON.parse(tools[fn](JSON.stringify(req)));
 }

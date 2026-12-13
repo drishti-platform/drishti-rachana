@@ -130,7 +130,10 @@ public final class ChartKeys {
         if (!options.containsKey(BUCKET)) {
             return;
         }
-        long ms = LiveOptions.millis(options.get(BUCKET) instanceof String s ? s : null);
+        if (!(options.get(BUCKET) instanceof String text)) {
+            return;                                                          // not text: RCH-2029 is already given by the option's type
+        }
+        long ms = LiveOptions.millis(text);
         if (ms < 0) {
             out.add(new String[] {"RCH-2012", BUCKET, "option 'bucket' is a duration such as 5s, 1m or 1h (a whole number and ms, s, m or h), not '" + options.get(BUCKET) + "'"});
         } else if (!(options.get(ChartLast.KEY) instanceof Map<?, ?>)) {

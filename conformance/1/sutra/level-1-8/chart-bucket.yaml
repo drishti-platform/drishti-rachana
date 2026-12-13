@@ -32,7 +32,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "line", "x": "at", "y": [{"field": "px", "agg": "last"}], "last": {"choicesMs": [30000, 60000, 300000], "defaultMs": 60000}, "bucketMs": 5000}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}], "live": {"table": "ticks", "window": 600, "everyMs": 500, "tail": 600}}}}}
 
   - id: a-chart-without-bucket-is-the-1-7-chart
     kind: sutra
@@ -45,7 +45,7 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m } }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "line", "x": "at", "y": [{"field": "px", "agg": "last"}], "last": {"choicesMs": [30000, 60000, 300000], "defaultMs": 60000}}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}], "live": {"table": "ticks", "window": 600, "everyMs": 500, "tail": 600}}}}}
 
   - id: a-painter-of-1-7-gets-the-chart-without-bucket
     kind: sutra
@@ -59,4 +59,4 @@ cases:
         ticks: { table: ticks, key: id, live: { every: 500ms, tail: 600 } }
       panels:
         - { id: c, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [30s, 1m, 5m], default: 1m }, bucket: 5s }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "line", "x": "at", "y": [{"field": "px", "agg": "last"}], "last": {"choicesMs": [30000, 60000, 300000], "defaultMs": 60000}}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"key": ["id"], "fields": [{"name": "id", "type": "string"}, {"name": "at", "type": "datetime"}, {"name": "px", "type": "number"}], "live": {"table": "ticks", "window": 600, "everyMs": 500, "tail": 600}}}}}

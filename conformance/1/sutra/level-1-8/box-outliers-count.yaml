@@ -18,7 +18,7 @@ cases:
       version: 1
       panels:
         - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], outliers: beyond, count: n, fmt: amount0 }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "b", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "b", "type": "box", "x": "group", "y": [{"field": "min", "fmt": "amount0"}, {"field": "q1", "fmt": "amount0"}, {"field": "median", "fmt": "amount0"}, {"field": "q3", "fmt": "amount0"}, {"field": "max", "fmt": "amount0"}], "outliers": "beyond", "count": "n"}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"b": {"fields": [{"name": "group", "type": "string"}, {"name": "min", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "median", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "max", "type": "number"}, {"name": "n", "type": "number"}], "values": [["a", 1, 2, 3, 4, 5, 40], ["b", 2, 3, 4, 5, 6, 25]]}}}}
 
   - id: box-without-them-is-the-1-7-box
     kind: sutra
@@ -29,7 +29,7 @@ cases:
       version: 1
       panels:
         - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ] }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "b", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "b", "type": "box", "x": "group", "y": [{"field": "min"}, {"field": "q1"}, {"field": "median"}, {"field": "q3"}, {"field": "max"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"b": {"fields": [{"name": "group", "type": "string"}, {"name": "min", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "median", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "max", "type": "number"}, {"name": "n", "type": "number"}], "values": [["a", 1, 2, 3, 4, 5, 40], ["b", 2, 3, 4, 5, 6, 25]]}}}}
 
   - id: a-painter-of-1-7-gets-the-box-without-them
     kind: sutra
@@ -41,4 +41,4 @@ cases:
       version: 1
       panels:
         - { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], outliers: beyond, count: n }
-    expect: {}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "b", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "b", "type": "box", "x": "group", "y": [{"field": "min"}, {"field": "q1"}, {"field": "median"}, {"field": "q3"}, {"field": "max"}]}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"b": {"fields": [{"name": "group", "type": "string"}, {"name": "min", "type": "number"}, {"name": "q1", "type": "number"}, {"name": "median", "type": "number"}, {"name": "q3", "type": "number"}, {"name": "max", "type": "number"}, {"name": "n", "type": "number"}], "values": [["a", 1, 2, 3, 4, 5, 40], ["b", 2, 3, 4, 5, 6, 25]]}}}}
