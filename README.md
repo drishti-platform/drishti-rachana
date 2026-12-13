@@ -124,7 +124,7 @@ Every launcher is checked in under `run-configs/` at the repository root (`run-c
 
 Rachana is the second product of the platform build: Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, in that order, each built against the released tag of the one before, never a branch. Only `rachana-server` uses Drishti Tools (`tools-csv`); the other modules use nothing of it. The install steps are in [DEVELOPING.md](docs/DEVELOPING.md).
 
-Rachana paints with [Drishti Elements](https://github.com/drishti-platform/drishti-elements) 4.0.0 (vendored under `js/vendor/drishti-elements/`). Drishti, Drishti Rūpaka (which builds reports and its Studio on Rachana's `rachana-brief` module), the engine kit and the GenUI sample take Rachana 1.8.0. The pins of every product for a platform release are in the index repository's `COMPATIBILITY.md`.
+Rachana paints with [Drishti Elements](https://github.com/drishti-platform/drishti-elements) 4.0.1 (vendored under `js/vendor/drishti-elements/`). Drishti, Drishti Rūpaka (which builds reports and its Studio on Rachana's `rachana-brief` module), the engine kit and the GenUI sample take Rachana 1.8.0. The pins of every product for a platform release are in the index repository's `COMPATIBILITY.md`.
 
 ## Versions that go together
 
@@ -141,7 +141,7 @@ Elements version a platform release ships with is in the index repository's `COM
 | 1.5.0 | 1.5 | 1.5 | 3.5.1 |
 | 1.6.0 | 1.6 | 1.6 | 3.5.1 |
 | 1.7.0 | 1.6 | 1.6 | 3.5.1 (the i10a set pairs it with Elements 3.8.1) |
-| 1.8.0 | 1.7 | 1.7 | 4.0.0 |
+| 1.8.0 | 1.7 | 1.7 | 4.0.1 |
 
 A Sutra of an older level compiles byte for byte in a later release; a painter older than a view's contract refuses it (`RCH-5004`).
 
