@@ -1,8 +1,8 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Generative UI on Rachana: design
 
-Status: **design; built in phase R2** (with Drishti i9). Nothing here is implemented.
-Tool names and schemas are the planned contract and may still change before they ship.
+Status: **design**. The GenUI kit lite below is the built host; the other contracts in this document (prompt kit, evaluation harness)
+are the design the kit follows, and tool names and schemas outside the kit may still change.
 
 The first host is written: the **GenUI kit lite for SAJHA** (`tools/sajha/`, design [GENUI_KIT](GENUI_KIT.md)). It ships four of
 these contracts under the names `search_fragments` (in place of `sutra_examples`: a catalogue generated from the fragments' doc
