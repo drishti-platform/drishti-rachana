@@ -3,7 +3,7 @@ suite: problem/level-1-8-chart-fmt-secondary
 since: "1.8"
 profile: core
 verified: false
-description: "The figure item of a combo's secondary at language 1.8 (SPEC 2.16.2): below 1.8 it is RCH-2008; a key other than field and fmt, a missing field, a format that is not text, and more than six figures are RCH-2029; an item on a chart that is not a combo keeps RCH-2023."
+description: "The figure item of a combo's secondary at language 1.8 (SPEC 2.16.1a): below 1.8 it is RCH-2008; a key other than field and fmt, a missing field, a format that is not text, and more than six figures are RCH-2029; an item on a chart that is not a combo keeps RCH-2023."
 given:
   today: "2026-01-15"
   record: {"months": [{"month": "2026-01", "revenue": 120, "margin": 0.31}, {"month": "2026-02", "revenue": 135, "margin": 0.28}, {"month": "2026-03", "revenue": 98, "margin": 0.35}]}
@@ -11,7 +11,7 @@ cases:
 
   - id: secondary-item-needs-level-1-8
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.7
       sutra: chart-fmt
@@ -23,7 +23,7 @@ cases:
 
   - id: secondary-unknown-key
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.8
       sutra: chart-fmt
@@ -35,7 +35,7 @@ cases:
 
   - id: secondary-without-a-field
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.8
       sutra: chart-fmt
@@ -47,7 +47,7 @@ cases:
 
   - id: secondary-fmt-is-text
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.8
       sutra: chart-fmt
@@ -59,7 +59,7 @@ cases:
 
   - id: secondary-more-than-six
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.8
       sutra: chart-fmt
@@ -71,7 +71,7 @@ cases:
 
   - id: secondary-item-on-a-bar-chart
     kind: problem
-    source: "SPEC 2.16.2"
+    source: "SPEC 2.16.1a"
     sutra: |
       rachana: 1.8
       sutra: chart-fmt

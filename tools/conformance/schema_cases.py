@@ -16,7 +16,6 @@ Core's. LENIENT names the few places where the compiler ignores a value.
 The other direction (1.0.1 patch gate): a schema must not become looser than the compiler. MUST_REFUSE names the conformance cases the
 compiler refuses for the type or shape of a value; each must FAIL validation. Of all refused cases (the Drishti profile's left out),
 most are semantic (an unknown field, a bad reference: no schema can see them) and validate by design; their number may not grow past
-REFUSED_BUT_VALID_MAX, so any loosening is seen. LENIENT may not grow past LENIENT_MAX.
 
 Also: the examples of the Data Protocol's and the ViewModel contract's JSON Schemas (schema_examples.yaml): each valid instance must
 validate and each invalid one must not.
@@ -46,7 +45,6 @@ MUST_REFUSE = (
     "conformance/1/problem/strict-sutra.yaml#table-limit-many",
     "conformance/1/problem/strict-sutra.yaml#table-limit-negative",
 )
-REFUSED_BUT_VALID_MAX = 302   # compiler-refused cases that validate (semantic problems); 196 = 194 + two semantic refusals the schema cannot see (nine states with url: true; requires: inside a tab) of 2.8; 217 = 196 + the twenty-one semantic refusals of level 1.4 part A (problem/level-1-4: argument bounds and names, group depth and keys, prose and image addresses, row-actions on a grid, sub on a kv column, plural arity; levels-1-4: a column sub below 1.4); 231 = 217 + the fourteen semantic refusals of level 1.4 part B (problem/level-1-4-b: open or close naming no overlay, an overlay opening itself, an overlay panel id of the screen, a tool setting a control, a duplicate notice id, the password and hidden field rules, accept on a text field, a host kind's options, keys, triggers and place, a screen-only key in a fragment or block); 233 = 231 + two of 2.11.17 (an actions parameter that is not a list of actions; the type actions in a fragment of 1.3); 235 = 233 + two of 2.11.18 (a panel id two fragments bring; @.variant-id over a hyphenated column); otherwise only shrinks: lower it when it does; 238 = 235 + three of 2.11.8 and 2.11.19 (a route link on a kv column; a link argument that does not compile; string and join as reserved names below 1.4); 241 = 238 + three of 2.11.21 (an initial or a label that reads a control; a password with an initial; an initial in a table form); 243 = 241 + two of 2.11.22 (a submit in a Sutra with no controls; a landmark label or a caption that does not compile as a template); 244 = 243 + one of 2.13.1 (a live mapping on an entry with no key); 250 = 244 + six of 2.13.3 (row-model on a tree, a table with children, a live panel, a table, a grid over a server-held entry; below level 1.5); 256 = 250 + six of 2.15 (interact and as-of below level 1.7: three; a by naming a field the panel's rows lack; interact inside a tab; an as-of date that is not a day); 259 = 256 + three of 2.15 (GL1: a panel mapping on a page that links nothing: two; an interact.to naming no panel); 266 = 259 + seven of 2.15.8 (the chart types and keys of 1.7 below 1.7: two; a combo without secondary; secondary on another type; a box or a funnel or a calendar with the wrong count of figures; a key the type does not take); 272 = 266 + six of 2.15.9 (goodWhen with deltaTone, or without a delta; totalFrom without a total column, or on a tree; bar, heat or icon on a column of another kind or of a tree; a histogram of bins with one of from, to, count missing, or with value or bins); 279 = 272 + seven of 2.15.8a (last on line or area, over rows that are no live entry, on a date-less x, with a default that is none of the choices or an unknown key; a live or grid pivot with filters and mode, a field the rows lack, too many levels or values); 283 = 279 + four of 2.15.10 (the matrix words: agg none with a figure that is no aggregate call, agg none without totalsFrom, totalsFrom without agg none, the words below level 1.7); 297 = 283 +6 keys17b cases the schema cannot express (a cell icon or templated tone and subtotalsAt with rowSubtotals false without agg none or subtotals, tree toneBy outside sunburst and icicle, the valueIcon and toneBy words below 1.7: each is a dependency between keys or a level), +8 keys17d grid-layout level and dependency cases (one of them was counted as refused-by-schema only while the schema lacked pivot.columnTotals); 299 = 297 +2 keys17c cases (smooth outside line, area and combo; labels below 1.7: a key against the chart type, a level); 300 = 299 + one of 2.16 (a chart figure { field, fmt } below 1.8: a level), 302 = 300 + two of 2.16.2 (the same item of secondary below 1.8: a level; on a chart that is not a combo: a key against the chart type); all verified semantic; the type and range refusals (bar yes, middle, an unknown figure key) fail validation
 LENIENT_MAX = 3               # only shrinks
 
 # Where the compiler is more lenient than the grammar it documents (a value it ignores or does not check): not schema gaps.
@@ -198,13 +196,17 @@ def main() -> int:
         elif name in valid:
             bad += 1
             print(f"{name}: the compiler refuses it and the schema accepts it (the schema became looser than the compiler)")
-    if len(valid) > REFUSED_BUT_VALID_MAX:
+    listed = {l for l in (Path(__file__).resolve().parent / "refused_valid.txt").read_text(encoding="utf-8").splitlines() if l.strip()}
+    for name in sorted(valid - listed):
         bad += 1
-        print(f"{len(valid)} refused cases validate, more than the {REFUSED_BUT_VALID_MAX} committed: the schema got looser")
+        print(f"{name}: refused by the compiler and accepted by the schema, and not in refused_valid.txt (the schema got looser, or add it if it is semantic)")
+    for name in sorted(listed - valid):
+        bad += 1
+        print(f"{name}: listed in refused_valid.txt but no longer validates while refused: remove it from the list")
     if len(LENIENT) > LENIENT_MAX:
         bad += 1
         print(f"LENIENT has {len(LENIENT)} entries, more than {LENIENT_MAX}: the list only shrinks")
-    print(f"{len(names)} refused cases: {len(names) - len(valid)} fail validation, {len(valid)} validate (semantic; at most {REFUSED_BUT_VALID_MAX})")
+    print(f"{len(names)} refused cases: {len(names) - len(valid)} fail validation, {len(valid)} validate (semantic; the committed list)")
     bad += schema_examples()
     return 1 if bad else 0
 

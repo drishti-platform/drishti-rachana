@@ -493,7 +493,9 @@
    "optional": [
     "agg",
     "bins",
+    "bucket",
     "by",
+    "count",
     "dataset",
     "fmt",
     "highlight",
@@ -501,6 +503,7 @@
     "labels",
     "last",
     "limit",
+    "outliers",
     "rowKey",
     "secondary",
     "selected",
@@ -728,6 +731,7 @@
    "since": "1.0",
    "required": [],
    "optional": [
+    "drill",
     "fmt",
     "highlight",
     "link",
@@ -1409,7 +1413,7 @@
      "key": "agg",
      "since": "1.0",
      "type": "string",
-     "allowed": "sum, count, avg, min, max, none",
+     "allowed": "sum, count, avg, min, max, none, first, last, distinct",
      "default": "sum",
      "use": "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total"
     },
@@ -1476,6 +1480,14 @@
      "allowed": "",
      "default": "",
      "use": ""
+    },
+    {
+     "key": "bucket",
+     "since": "1.0",
+     "type": "string",
+     "allowed": "pattern ^[0-9]{1,9}(ms|s|m|h)$",
+     "default": "",
+     "use": "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)"
     },
     {
      "key": "by",
@@ -1708,6 +1720,14 @@
      "allowed": "",
      "default": "",
      "use": ""
+    },
+    {
+     "key": "drill",
+     "since": "1.0",
+     "type": "boolean",
+     "allowed": "",
+     "default": "",
+     "use": "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only"
     },
     {
      "key": "each",
@@ -2236,6 +2256,14 @@
      "allowed": "from 0 to 999",
      "default": "",
      "use": "Sort key within the area or the flow (lower first)"
+    },
+    {
+     "key": "outliers",
+     "since": "1.0",
+     "type": "string",
+     "allowed": "",
+     "default": "",
+     "use": "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)"
     },
     {
      "key": "panels",

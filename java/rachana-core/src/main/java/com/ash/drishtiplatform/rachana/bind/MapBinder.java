@@ -28,7 +28,7 @@ final class MapBinder {
         String country = region ? text(p, "region", c) : null;
         MapSupport.Lookup found = c.maps().get(p.id());
         return new PanelData.GeoMap(region ? "region" : "world", highlight, country, found == null ? null : found.link(),
-                found == null ? null : found.shade(), p.option("unit").orElse(null));
+                found == null ? null : found.shade(), p.option("unit").orElse(null), null, Boolean.TRUE.equals(p.options().get("drill")));   // contract 1.8: drill
     }
 
     /** The text an option's expression gives for this document; null when the document lacks it or it is masked (a masked place is never named). */

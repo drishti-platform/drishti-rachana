@@ -495,6 +495,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract15
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract16
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract17
+[experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract18
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Emptiness
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.MaskCount
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.PhoneView
@@ -3118,8 +3119,12 @@
 [experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.problem(java.lang.String,java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.model.ChartFmt :: public static java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartFmt.problem(java.lang.String,java.lang.Object,int)
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final int com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY
+[experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.BUCKET
+[experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.COUNT
+[experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.OUTLIERS
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.SINCE
+[experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.ChartKeys.SINCE_18
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartKeys.BOX_FIGURES
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartKeys.FIELD_KEYS
 [experimental] com.ash.drishtiplatform.rachana.model.ChartKeys :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.ChartKeys.TYPES
@@ -4853,6 +4858,10 @@
 [experimental] com.ash.drishtiplatform.rachana.view.Contract17 :: public static java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$ControlView> com.ash.drishtiplatform.rachana.view.Contract17.controlsForPainter16(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$ControlView>)
 [experimental] com.ash.drishtiplatform.rachana.view.Contract17 :: public static java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$OverlayView> com.ash.drishtiplatform.rachana.view.Contract17.overlaysForPainter16(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$OverlayView>)
 [experimental] com.ash.drishtiplatform.rachana.view.Contract17 :: public static java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$PanelView> com.ash.drishtiplatform.rachana.view.Contract17.forPainter16(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.drishtiplatform.rachana.view.Contract18 :: public static boolean com.ash.drishtiplatform.rachana.view.Contract18.uses(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$PanelView>)
+[experimental] com.ash.drishtiplatform.rachana.view.Contract18 :: public static boolean com.ash.drishtiplatform.rachana.view.Contract18.usesOverlays(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$OverlayView>)
+[experimental] com.ash.drishtiplatform.rachana.view.Contract18 :: public static java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$OverlayView> com.ash.drishtiplatform.rachana.view.Contract18.overlaysForPainter17(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$OverlayView>)
+[experimental] com.ash.drishtiplatform.rachana.view.Contract18 :: public static java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$PanelView> com.ash.drishtiplatform.rachana.view.Contract18.forPainter17(java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$PanelView>)
 [experimental] com.ash.drishtiplatform.rachana.view.Emptiness :: public static boolean com.ash.drishtiplatform.rachana.view.Emptiness.of(com.ash.drishtiplatform.rachana.view.PanelData)
 [experimental] com.ash.drishtiplatform.rachana.view.FormAnswer :: public com.ash.drishtiplatform.rachana.view.FormAnswer com.ash.drishtiplatform.rachana.view.FormAnswer.withHost(com.ash.drishtiplatform.rachana.view.ViewModel$Notice,com.ash.drishtiplatform.rachana.view.PanelData$RouteRef)
 [experimental] com.ash.drishtiplatform.rachana.view.FormAnswer :: public com.ash.drishtiplatform.rachana.view.FormAnswer(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.FormAnswer$FormProblem>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,com.ash.drishtiplatform.rachana.view.ViewModel$Notice,com.ash.drishtiplatform.rachana.view.PanelData$RouteRef)
@@ -5071,11 +5080,14 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$DataChart.labels()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$DataChart.smooth()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$DataChart.uses17()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$DataChart.uses18()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart com.ash.drishtiplatform.rachana.view.PanelData$DataChart.forPainter16()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart com.ash.drishtiplatform.rachana.view.PanelData$DataChart.forPainter17()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,int,int)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,int,int,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,int,int,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$LastWindow)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,int,int,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$LastWindow,boolean,boolean)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$DataChart(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,int,int,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure>,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$LastWindow,boolean,boolean,java.lang.String,java.lang.String,long)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public com.ash.drishtiplatform.rachana.view.PanelData$LastWindow com.ash.drishtiplatform.rachana.view.PanelData$DataChart.last()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$DataChart.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public final int com.ash.drishtiplatform.rachana.view.PanelData$DataChart.hashCode()
@@ -5083,8 +5095,10 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public int com.ash.drishtiplatform.rachana.view.PanelData$DataChart.bins()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public int com.ash.drishtiplatform.rachana.view.PanelData$DataChart.limit()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.by()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.count()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.dataset()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.highlight()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.outliers()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.selected()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.split()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.stack()
@@ -5095,6 +5109,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$DataChart.yLabel()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure> com.ash.drishtiplatform.rachana.view.PanelData$DataChart.secondary()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Measure> com.ash.drishtiplatform.rachana.view.PanelData$DataChart.y()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$DataChart :: public long com.ash.drishtiplatform.rachana.view.PanelData$DataChart.bucketMs()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Edge :: public com.ash.drishtiplatform.rachana.view.PanelData$Edge(java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Edge :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Edge.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Edge :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Edge.hashCode()
@@ -5163,9 +5178,12 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoLink :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GeoLink.note()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoLink :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$GeoLink.template()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoLink :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$GeoLink.codes()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.drill()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoLink com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.link()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoMap com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.forPainter17()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoMap(java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$GeoLink,com.ash.drishtiplatform.rachana.view.PanelData$GeoShade,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoMap(java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$GeoLink,com.ash.drishtiplatform.rachana.view.PanelData$GeoShade,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GeoPoint>)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoMap(java.lang.String,java.lang.String,java.lang.String,com.ash.drishtiplatform.rachana.view.PanelData$GeoLink,com.ash.drishtiplatform.rachana.view.PanelData$GeoShade,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$GeoPoint>,boolean)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoShade com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.shade()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$GeoMap :: public final int com.ash.drishtiplatform.rachana.view.PanelData$GeoMap.hashCode()

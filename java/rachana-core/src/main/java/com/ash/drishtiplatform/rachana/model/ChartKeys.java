@@ -41,6 +41,18 @@ public final class ChartKeys {
     /** The keys of level 1.7 that name one field of the rows. */
     public static final List<String> FIELD_KEYS = List.of("split", "highlight", "toneBy", "selected");
 
+    /** The language level that brought {@link #OUTLIERS}, {@link #COUNT} and {@link #BUCKET} (SPEC 2.16.2, 2.16.3). */
+    public static final String SINCE_18 = "1.8";
+
+    /** A box chart's field of the outlier values (a list of numbers per row; language 1.8, SPEC 2.16.2). */
+    public static final String OUTLIERS = "outliers";
+
+    /** A box chart's field of the number of values the box stands for (language 1.8, SPEC 2.16.2). */
+    public static final String COUNT = "count";
+
+    /** The key that sets the width of the time buckets of a chart that follows a live table (language 1.8, SPEC 2.16.3). */
+    public static final String BUCKET = "bucket";
+
     /** The key that names the fields of the second axis of a combo. */
     public static final String SECONDARY = "secondary";
 
@@ -102,12 +114,33 @@ public final class ChartKeys {
             }
             default -> { }
         }
+        allow(out, options, OUTLIERS, "box".equals(type), type);                                                            // language 1.8, SPEC 2.16.2
+        allow(out, options, COUNT, "box".equals(type), type);
+        bucket(out, options);
         allow(out, options, "split", SPLIT.contains(type), type);
         allow(out, options, "highlight", HIGHLIGHT.contains(type), type);
         allow(out, options, "toneBy", TONE_BY.contains(type), type);
         allow(out, options, "selected", SELECTED.contains(type), type);
         allow(out, options, "smooth", SMOOTH.contains(type) || !Boolean.TRUE.equals(options.get("smooth")), type);   // smooth: false curves nothing, so it is allowed anywhere
         return out;
+    }
+
+    /** The bucket of a chart that follows a live table (language 1.8, SPEC 2.16.3): a duration, with a {@code last} window, no wider than the narrowest window. */
+    private static void bucket(List<String[]> out, Map<String, Object> options) {
+        if (!options.containsKey(BUCKET)) {
+            return;
+        }
+        if (!(options.get(BUCKET) instanceof String text)) {
+            return;                                                          // not text: RCH-2029 is already given by the option's type
+        }
+        long ms = LiveOptions.millis(text);
+        if (ms < 0) {
+            out.add(new String[] {"RCH-2012", BUCKET, "option 'bucket' is a duration such as 5s, 1m or 1h (a whole number and ms, s, m or h), not '" + options.get(BUCKET) + "'"});
+        } else if (!(options.get(ChartLast.KEY) instanceof Map<?, ?>)) {
+            out.add(new String[] {"RCH-2023", BUCKET, "option 'bucket' belongs to a chart that follows a live table over a window: it needs option 'last'"});
+        } else if (ChartLast.of(options.get(ChartLast.KEY)) instanceof ChartLast l && !l.choicesMs().isEmpty() && ms > l.choicesMs().get(0)) {
+            out.add(new String[] {"RCH-2012", BUCKET, "option 'bucket' is no wider than the narrowest window of 'last' (" + l.choicesMs().get(0) + " ms), else that window holds less than one bucket"});
+        }
     }
 
     private static void one(List<String[]> out, List<String> y, String type, String what) {

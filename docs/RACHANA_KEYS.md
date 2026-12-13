@@ -69,7 +69,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `across` | 1.0 | string or list of string | — | — | The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first |
 | `actions` | 1.0 | list of object | — | — | Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] } |
 | `after` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
-| `agg` | 1.0 | string | sum, count, avg, min, max, none | sum | How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total |
+| `agg` | 1.0 | string | sum, count, avg, min, max, none, first, last, distinct | sum | How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total |
 | `alt` | 1.0 | any | — | — | option of image panels |
 | `area` | 1.0 | string | — | — | main or right (the flow), or an area named in layout.areas |
 | `at` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
@@ -78,6 +78,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `bars` | 1.0 | any | — | — | option of grid panels |
 | `bins` | 1.0 | integer | from 1 to 200 | the square root of the count, 5 to 40 | How many bins (default: the square root of the count, 5 to 40) |
 | `body` | 1.0 | panel | — | — | — |
+| `bucket` | 1.0 | string | pattern ^[0-9]{1,9}(ms\|s\|m\|h)$ | — | A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8) |
 | `by` | 1.0 | any | — | — | option of line panels |
 | `cancelLabel` | 1.0 | any | — | — | option of form panels |
 | `caption` | 1.0 | string | — | — | Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22) |
@@ -107,6 +108,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `detail` | 1.0 | any | — | — | option of timeline panels |
 | `dir` | 1.7 | string | ltr, rtl, auto | — | ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7) |
 | `doc` | 1.0 | docLooseOf | — | — | — |
+| `drill` | 1.0 | boolean | — | — | true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only |
 | `each` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edges` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edit` | 1.0 | any | — | — | option of live panels |
@@ -173,6 +175,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `on-select` | 1.0 | object | — | — | A click on a row or bar sets a control: {filter: [panel ids], by: <control id>, field: <row field>} |
 | `open` | 1.0 | any | — | — | option of candlestick panels |
 | `order` | 1.0 | integer | from 0 to 999 | — | Sort key within the area or the flow (lower first) |
+| `outliers` | 1.0 | string | — | — | box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8) |
 | `panels` | 1.0 | list of any or use | — | — | tabs only: panels shown inside each tab (kv, status, table, ladder, hbar, markdown, metric), read with @ as the tab's element |
 | `parent` | 1.0 | any | — | — | option of tree panels |
 | `participants` | 1.0 | object | — | — | — |
@@ -323,7 +326,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `by`, `dataset`, `fmt`, `highlight`, `horizontal`, `labels`, `last`, `limit`, `rowKey`, `secondary`, `selected`, `smooth`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `bucket`, `by`, `count`, `dataset`, `fmt`, `highlight`, `horizontal`, `labels`, `last`, `limit`, `outliers`, `rowKey`, `secondary`, `selected`, `smooth`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max`, `min`, `show`, `tone` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |
@@ -337,7 +340,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `line` | 1.0 | — | `by`, `fmt`, `footer`, `labels`, `layers`, `mark`, `rows`, `source`, `step`, `unit`, `values`, `x`, `y` |
 | `links` | 1.0 | — | — |
 | `live` | 1.2 | `rows` | `bars`, `dataset`, `dir`, `edit`, `empty`, `floatingFilters`, `grandTotalRow`, `group`, `groupFooters`, `pinRows`, `pivot`, `rowKey`, `rowNumbers`, `search`, `sideBar`, `sort`, `statusPanels`, `top`, `window` |
-| `map` | 1.0 | — | `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
+| `map` | 1.0 | — | `drill`, `fmt`, `highlight`, `link`, `region`, `shade`, `unit` |
 | `markdown` | 1.0 | `text` | — |
 | `metric` | 1.0 | `value` | `caption`, `delta`, `deltaFmt`, `deltaTone`, `fmt`, `goodWhen`, `label`, `spark`, `tone`, `unit`, `valueIcon` |
 | `pivot` | 1.0 | `across`, `by`, `rows` | `agg`, `columnSubtotals`, `expand`, `fmt`, `heat`, `rowSubtotals`, `stepped`, `subtotalsAt`, `tone`, `totals`, `totalsFrom`, `value`, `values`, `valuesOn` |

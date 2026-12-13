@@ -49,7 +49,7 @@ public final class PanelOptions {
     private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Set<String> FIELD_OPTIONS = Ordered.set("node", "parent", "path", "label", "x", "by");
     /** Language 1.7: the chart keys that name one field of the rows ({@link ChartKeys}); the other dataset kinds take these words for other things. */
-    private static final Set<String> CHART_FIELD_OPTIONS = Ordered.set("split", "highlight", "toneBy", "selected");
+    private static final Set<String> CHART_FIELD_OPTIONS = Ordered.set("split", "highlight", "toneBy", "selected", ChartKeys.OUTLIERS, ChartKeys.COUNT);
     private static final Set<String> FIELD_LISTS = Ordered.set("rowKey", "group", "y", "bars");
     /** Language 1.2: the rows a live panel reads and follows at a time, and the default. */
     public static final int MAX_WINDOW = 5_000;
@@ -84,7 +84,7 @@ public final class PanelOptions {
             PanelKind.METRIC, Map.of("goodWhen", Keys17.GOOD_WHEN), PanelKind.GAUGE, Map.of("show", Keys17.SHOW));
     private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals", "stepped", "rowSubtotals", "columnSubtotals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),
-            PanelKind.GRID, Set.of("search"), PanelKind.CHART, Ordered.set("horizontal", "labels", "smooth"), PanelKind.LIVE, Ordered.set("search", "top"));
+            PanelKind.GRID, Set.of("search"), PanelKind.CHART, Ordered.set("horizontal", "labels", "smooth"), PanelKind.MAP, Set.of("drill"), PanelKind.LIVE, Ordered.set("search", "top"));
     /** Options that name a list (or one object) by an expression: a number, a truth value or a YAML list never is one. */
     private static final Set<String> LIST_EXPRESSIONS = Ordered.set("rows", "each", "nodes", "edges", "source", "children", "spark", "totalFrom", "totalsFrom");
     /** What {@code expand: all} stands for: levels of a tree shown open (more than any tree is deep). */
@@ -112,6 +112,9 @@ public final class PanelOptions {
             case "toneBy" -> "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)";
             case "selected" -> "The field that is true on each selected mark: the others fade (language 1.7)";
             case "last" -> ChartLast.TEXT;
+            case "outliers" -> "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)";
+            case "count" -> "box: the field that holds, per box, the number of values the box stands for; the tooltip says it (language 1.8)";
+            case "bucket" -> "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)";
             default -> null;
         };
     }
@@ -227,6 +230,9 @@ public final class PanelOptions {
         }
         if (kind == PanelKind.CHART && ChartFmt.takes(option) && ChartFmt.uses(value)) {                                              // language 1.8, SPEC 2.16: a figure { field, fmt }
             return ChartFmt.problem(what, value, "y".equals(option) ? ChartFmt.MAX_Y : ChartKeys.MAX_SECONDARY);
+        }
+        if (kind == PanelKind.CHART && ChartKeys.BUCKET.equals(option) && !(value instanceof String)) {                              // language 1.8, SPEC 2.16.3: the duration is read by ChartKeys
+            return Optional.of(what + " is a duration written as text (such as 5s or 1m), not '" + value + "'");
         }
         if ((FIELD_LISTS.contains(option) || kind == PanelKind.CHART && ChartKeys.SECONDARY.equals(option)) && !fieldList(value)) {
             return Optional.of(what + " is a field name or a list of field names, not '" + value + "'");

@@ -58,7 +58,7 @@ test("an item below 1.8 is RCH-2008 in words; a wrong item is RCH-2029; names al
 
 const combo = (level, secondary, type = "combo") => `rachana: ${level}\nsutra: fmt\nversion: 1\ndata:\n  m: { rows: [ { month: a, revenue: 1, margin: 0.5 } ] }\npanels:\n  - { id: c, kind: chart, rows: $.m, x: month, y: revenue, secondary: ${secondary}, agg: sum, type: ${type}, fmt: amount0 }\n`;
 
-test("a secondary item carries its own format; a name takes the panel's (SPEC 2.16.2)", { skip }, async () => {
+test("a secondary item carries its own format; a name takes the panel's (SPEC 2.16.1a)", { skip }, async () => {
   const vm = await view(combo("1.8", "[ { field: margin, fmt: pct2 }, revenue ]"));
   assert.deepEqual(vm.panels[0].data.secondary, [
     { field: "margin", agg: "sum", fmt: "pct2" },

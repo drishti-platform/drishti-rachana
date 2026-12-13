@@ -1,15 +1,16 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
-# The Rachana specification, `rachana: 1`: language level 1.8, a chart figure with its own format
+# The Rachana specification, `rachana: 1`: language level 1.8, a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets
 
 **Normative.** This file is part of [the Rachana specification](SPEC.md): section 2.16 of its document model, kept in a file of its own so that
 each file stays readable. Every convention, section number and code of SPEC.md holds here. It ships in the release after Rachana 1.8.0, which carried level 1.7.
 
-### 2.16 Level 1.8: a chart figure with its own format [since 1.8]
+### 2.16 Level 1.8: a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets [since 1.8]
 
-Level 1.8 adds one form: a figure of a chart's `y`, or of a combo's `secondary`, may be written as a mapping `{ field, fmt }`. It adds a name only; it never changes what a name of an
-earlier level means.
+Level 1.8 adds one form (a figure of a chart's `y`, and of a combo's `secondary` (2.16.1a), written as a mapping `{ field, fmt }`, 2.16.1) and four keys (a map's `drill`, 2.16.2; a box's `outliers` and
+`count`, 2.16.3; a live chart's `bucket`, 2.16.4). It adds names only; it never changes what a name of an earlier level means. The rule of 1.7 holds for each key:
+it names one field or one word, the server writes the figure, and a painter arranges and draws and never adds up.
 
-- **A Sutra below 1.8 that writes the form** is `RCH-2008`, with the usual words (2.1 rule 4).
+- **A Sutra below 1.8 that writes the form or a key of 1.8** is `RCH-2008`, with the usual words (2.1 rule 4).
 - **Nothing here changes a Sutra of level 1.0 to 1.7**: the same text gives the same compile result, byte for byte. A Sutra of level 1.8 whose chart
   writes its figures as names alone gives the same view as at 1.7, byte for byte.
 
@@ -33,11 +34,10 @@ unknown name is `RCH-2020` at 1.4 and above, with the nearest known name as a hi
 the rows, or with a `fmt` that is not text; `RCH-2029` a list of more than twelve figures. The rules of 2.15.8 on the number of figures of a chart type (a box
 holds five, a funnel and a calendar one) count an item as one figure.
 
-**The view.** The format of a figure is `Measure.fmt` of its `DataChart.y` (a figure's format has been in the contract since 1.1): contract 1.8 does not exist,
-the stamp of a chart that writes the form is the one it had. A painter that reads an older view draws
-every figure with the panel's format, as it did.
+**The view.** The format of a figure is `Measure.fmt` of its `DataChart.y` (a figure's format has been in the contract since 1.1), so the form needs no new contract.
+A painter that reads an older view draws every figure with the panel's format, as it did.
 
-#### 2.16.2 The same item in a combo's `secondary` [since 1.8]
+#### 2.16.1a The same item in a combo's `secondary` [since 1.8]
 
 `secondary` (2.15.8: the figures drawn as lines on the second axis of a `combo`) takes the same item, with the same keys, the same rules and the same
 refusals as `y` (2.16.1): a field name, or a list of 1 to 6 items, each a field name or `{ field, fmt }`; the item's `fmt` wins over the panel's `fmt`
@@ -49,3 +49,43 @@ for that figure and reaches the view as `Measure.fmt` of `DataChart.secondary`; 
 
 `RCH-2008` below 1.8; `RCH-2029` for a wrong item or more than six figures (the bound of 2.15.8); an item in `secondary` of a chart that is not a combo is
 `RCH-2023` as a name is. Names alone read as before at every level.
+
+#### 2.16.2 `drill` of a map [since 1.8]
+
+```yaml
+- { id: world, kind: map, shade: { kind: economy, field: $.gdpUsdBn, by: $.iso3 }, drill: true }
+```
+
+`drill` is `true` or `false` (anything else `RCH-2029`; below 1.8 `RCH-2008`). With `true`, a click on a shaded country zooms the map to it and draws a crumb back to the
+world; the painter asks nothing and computes nothing. The word is `drill`, never `zoom`. Where the host also wants finer rows for the country, that is the
+existing `on:` state the map's `region` reads (2.11), not a second key. A map with `region` already shows one country's regions and has nothing to zoom to:
+`drill` on it is `RCH-2023`. The view carries `GeoMap.drill: true` (contract 1.8, written only when true).
+
+#### 2.16.3 `outliers` and `count` of a box chart [since 1.8]
+
+```yaml
+- { id: b, kind: chart, type: box, rows: $.groups, x: group, y: [ min, q1, median, q3, max ], outliers: beyond, count: n }
+```
+
+`outliers` names a field of the rows that holds, per box, a list of numbers: the values beyond the whiskers. `count` names a number field: how many values the box
+stands for. Both are field words (not a field name of the rows: `RCH-2029`), both belong to `type: box` only (another type `RCH-2023`), below 1.8 `RCH-2008`. The server
+works both out (the 1.5 IQR rule is the server's, never the painter's); the format of the outliers is the median's; the count is drawn in the tooltip only. The view carries
+`DataChart.outliers` and `DataChart.count`, the two field names (contract 1.8).
+
+#### 2.16.4 `bucket` of a live chart [since 1.8]
+
+```yaml
+- { id: l, kind: chart, type: line, rows: $.ticks, x: at, y: px, agg: last, last: { choices: [1m, 5m, 15m], default: 5m }, bucket: 10s }
+```
+
+`bucket` is a duration as `live.every` writes it (a whole number and `ms`, `s`, `m` or `h`). It belongs to a chart that follows a live table, so `last` (2.15.8a) is
+required: without it `RCH-2023`. It is no wider than the narrowest choice of `last`, else `RCH-2012` (the window would hold less than one bucket); a duration that is
+not one is `RCH-2012`, a value that is not text `RCH-2029`, below 1.8 `RCH-2008`. The server buckets the time `x` and combines the rows of each bucket with the chart's `agg` on
+every re-ask; the painter never adds up. The word is `bucket`: not `every` (the paint throttle of the entry), not `period` (calendar words), not `window` (rows).
+The view carries `DataChart.bucketMs` in milliseconds (contract 1.8).
+
+#### 2.16.5 ViewModel contract 1.8 [since 1.8]
+
+The keys of 2.16.2 to 2.16.4 add fields to the view, so ViewModel contract 1.8 exists: `GeoMap.drill`, `DataChart.outliers`, `DataChart.count`, `DataChart.bucketMs`. The
+stamp is 1.8 only when a document uses one of them, else what it was. A painter that asks for contract 1.7 or below gets the view with them cut (a map that does not zoom,
+a box of its five figures, a chart of the rows it was given), never refused. A Sutra of level 1.8 that writes none of these words gives the same view as at 1.7, byte for byte.

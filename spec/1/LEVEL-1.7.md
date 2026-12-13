@@ -140,8 +140,7 @@ the chart is drawn as bars of its first figure (a `funnel` horizontal, a `box` i
 - `bar` and `combo` may write both `highlight` and `selected`: `selected` fades the marks that are not selected (this panel's own selection), and `highlight` draws
   over the whole of each mark the part of it that a brush from another panel selects; both show together.
 - `highlight` is read for the first `y` only (a later release may take a list aligned with `y`; the single word stays valid).
-- `box` draws the five figures and nothing else: no count and no outliers (a later release adds `outliers`, a list field, and `count`). Until then the report box
-  that shows them stays on the old painter.
+- `box` draws the five figures and nothing else at level 1.7: no count and no outliers (level 1.8 adds `outliers`, a list field, and `count`: SPEC 2.16.3).
 - `calendar` draws one continuous range of days, from the first to the last date of the rows; it has no breaks, no several years side by side and no week-start word.
 - `funnel` keeps the order of the rows (the server ranks); nothing is re-sorted in the browser.
 - When rows are combined under `agg` into one mark, `highlight` is combined as its `y` is (the same function), and `toneBy` and `selected` take the value of the

@@ -818,6 +818,9 @@ final class SutraBuilder {
                 String type = options.get("type") instanceof String t ? t : "bar";
                 ChartKeys.problems(type, options).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], m.getOrDefault("type", n))));
             }
+            if (kind == PanelKind.MAP && options.containsKey("drill") && options.containsKey("region")) {                               // level 1.8, SPEC 2.16.1: a region map has nothing finer to zoom to
+                problem("RCH-2023", "panel '" + id + "': option 'drill' belongs to the world map (a click on a shaded country zooms to it); a map with 'region' already shows one country's regions", m.getOrDefault("drill", n));
+            }
             if (SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE)) {                                                                // level 1.7, SPEC 2.15.11: the grid's layout words
                 GridKeys.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
             }
