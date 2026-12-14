@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 /**
  * The libraries a host offers its Sutras (DESIGN.md (libraries) 9, 10, 12): a {@link LibraryResolver}, the project's lock (optional: a host
  * without one, such as the playground, takes what its resolver has) and the host's trust. A parsed library is cached by its content
- * hash for the life of the set, so expanding a use never re-reads a file. {@link #fragments} is the adapter that serves a Sutra's
+ * hash for the life of the set, so expanding a use never re-reads a file. A bundle object a resolver hands again is hashed once; a new bundle object is hashed afresh. {@link #fragments} is the adapter that serves a Sutra's
  * library fragments through the 1.0 {@link FragmentResolver} hook, which keeps its signature: a host that implements only
  * {@code FragmentResolver} is asked for nothing new. Immutable apart from its cache; thread-safe.
  */
@@ -42,6 +42,9 @@ public final class LibrarySet {
     private final LibraryLock lock;
     private final Library.Trust trust;
     private final Map<String, Library> cache = new ConcurrentHashMap<>();
+    private final Map<String, Hashed> hashed = new ConcurrentHashMap<>();
+
+    private record Hashed(LibraryBundle bundle, String sha384) { }
 
     private LibrarySet(LibraryResolver resolver, LibraryLock lock, Library.Trust trust) {
         this.resolver = resolver;
@@ -107,7 +110,12 @@ public final class LibrarySet {
                     + (have.isEmpty() ? " (no libraries are installed)" : " (installed: " + String.join(", ", have) + ")"));
         }
         LibraryBundle b = found.get();
-        String sha = b.sha384();
+        Hashed h = hashed.get(name);
+        if (h == null || h.bundle() != b) {          // a bundle is immutable: the same object is hashed once
+            h = new Hashed(b, b.sha384());
+            hashed.put(name, h);
+        }
+        String sha = h.sha384();
         if (pinned != null && (!pinned.version().equals(b.version()) || !pinned.sha384().equals(sha))) {
             throw fail(Library.INTEGRITY, "library " + name + " " + b.version() + " in " + b.source() + " is not the one " + LibraryLock.FILE
                     + " pins (" + pinned.version() + ", sha384 " + pinned.sha384().substring(0, 12) + "…; found " + sha.substring(0, 12) + "…)");
