@@ -78,17 +78,19 @@ def table_of(entry: dict) -> tuple[list, bool]:
     return [{k: plain(v) for k, v in r.items()} for r in rows], "rows" not in entry
 
 
-def candidates(root: Path = ROOT) -> list[dict]:
+def candidates(root: Path = ROOT, reserved: bool = False) -> list[dict]:
+    """One candidate per example. The reserved -full examples (the hard confusable tasks' gold) are left out unless ``reserved`` (then flagged)."""
     out = []
     for f in sorted((root / "libraries").glob("*/examples/*.sutra.yaml")):
         lib, stem = f.parts[-3], f.name[: -len(".sutra.yaml")]
         full = stem.endswith("-full")
-        if full and f"{lib}/{stem[:-5]}" in RESERVED:
+        held = full and f"{lib}/{stem[:-5]}" in RESERVED
+        if held and not reserved:
             continue
         doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
         uses = [p for p in doc.get("panels", []) if isinstance(p, dict) and p.get("use")]
         c = {"id": f"fx-{lib}-{stem}", "lib": lib, "stem": stem, "full": full, "example": f"libraries/{lib}/examples/{f.name}",
-             "fragment": str(uses[0]["use"]) if uses else "", "tables": {}, "pure_drop": None,
+             "fragment": str(uses[0]["use"]) if uses else "", "tables": {}, "pure_drop": None, "reserved": held,
              "sibling": stem[:-5] if full else f"{stem}-full",
              "gold": "".join("- " + json.dumps({"use": p["use"], "with": p.get("with") or {}}, ensure_ascii=False, default=plain) + "\n" for p in uses)}
         data = doc.get("data") or {}
@@ -111,6 +113,11 @@ def candidates(root: Path = ROOT) -> list[dict]:
 
 def fixture_lines(c: dict) -> list[dict]:
     return [{"id": f"ex:{c['lib']}/{c['stem']}#{n}", "columns": t["columns"], "rows": t["rows"]} for n, t in c["tables"].items()]
+
+
+def fixtures_text(cands: list[dict]) -> str:
+    """The lines of examples.jsonl: a table per line for every candidate that is neither dropped nor, beyond the keep rule, in the drop list."""
+    return "".join(dump(f) for c in sorted(cands, key=lambda c: c["id"]) for f in fixture_lines(c))
 
 
 def allocate(n: int, pools: dict) -> dict:
@@ -210,9 +217,10 @@ def build(h: Any, ev: Any, c: dict, sibling: Optional[dict]) -> dict:
 
 def write(eval_dir: Path) -> int:
     import rachana_eval as ev
+    held = [c for c in candidates(reserved=True) if c["reserved"] and not c["pure_drop"]]        # fixtures for the hard confusable tasks, never tasks of this file
     cands = candidates()
     by_id = {c["id"]: c for c in cands}
-    taskset.use_fixtures("examples.jsonl", {f["id"]: f for c in cands if not c["pure_drop"] for f in fixture_lines(c)})
+    taskset.use_fixtures("examples.jsonl", {f["id"]: f for c in cands + held if not c["pure_drop"] for f in fixture_lines(c)})
     h = ev.Harness()
     try:
         built = {}
@@ -220,13 +228,17 @@ def write(eval_dir: Path) -> int:
             if not c["pure_drop"]:
                 sib = by_id.get(f"fx-{c['lib']}-{c['sibling']}")
                 built[c["id"]] = build(h, ev, c, sib)
+        for c in held:
+            if "reason" in build(h, ev, c, None):
+                print(f"stop rule 6: the reserved example {c['example']} does not build", file=sys.stderr)
+                return 1
     finally:
         h.engine.close()
     drops = [{"example": c["example"], "reason": c["pure_drop"] or built[c["id"]].get("reason")} for c in cands if c["pure_drop"] or "reason" in built[c["id"]]]
     kept = [c for c in cands if not c["pure_drop"] and "reason" not in built[c["id"]]]
     (eval_dir / "gen").mkdir(exist_ok=True)
     (eval_dir / "gen" / "fragment_drops.jsonl").write_text("".join(dump(d) for d in sorted(drops, key=lambda d: d["example"])), encoding="utf-8")
-    (eval_dir / "fixtures" / "examples.jsonl").write_text("".join(dump(f) for c in sorted(kept, key=lambda c: c["id"]) for f in fixture_lines(c)), encoding="utf-8")
+    (eval_dir / "fixtures" / "examples.jsonl").write_text(fixtures_text(kept + held), encoding="utf-8")
     chosen = select(kept)
     print(f"{len(cands)} candidates: {len(kept)} kept, {len(drops)} dropped; {len(chosen)} selected "
           f"({sum(1 for c in chosen if not c['full'])} plain, {sum(1 for c in chosen if c['full'])} full)")
@@ -273,7 +285,7 @@ def check(eval_dir: Path) -> list[str]:
             bad.append(f"drops: {d['example']} is {c['pure_drop']}, listed as {d['reason']}")
     listed = {d["example"] for d in drops}
     bad += [f"drops: {c['example']} is {c['pure_drop']} and is not listed" for c in cands if c["pure_drop"] and c["example"] not in listed]
-    want = "".join(dump(f) for c in sorted(kept, key=lambda c: c["id"]) for f in fixture_lines(c))
+    want = fixtures_text(kept + [c for c in candidates(reserved=True) if c["reserved"] and not c["pure_drop"]])
     got = (eval_dir / "fixtures" / "examples.jsonl")
     if not got.is_file() or got.read_text(encoding="utf-8") != want:
         bad.append("fixtures/examples.jsonl differs from the library examples: run make_fragment_tasks.py --write")

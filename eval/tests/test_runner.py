@@ -34,12 +34,12 @@ def harness():
 # ---- the set ------------------------------------------------------------------------------------------------------------------------
 def test_the_set_is_well_formed():
     kinds = Counter(t["kind"] for t in TASKS)
-    assert kinds["seed"] == 64 and kinds["fragment"] == 240 and set(kinds) <= {"seed", "fragment", "hard", "ending"}       # the counts of the kinds present
+    assert dict(kinds) == {"seed": 64, "fragment": 240, "hard": 53, "ending": 40}              # hard: 53 of the 56 recipes build (test_hand_tasks.NOT_BUILT)
     assert ts.validate_set(TASKS) == []
     assert len({t["id"] for t in TASKS}) == len(TASKS)
     assert len({t["category"] for t in TASKS if t["kind"] == "seed"}) >= 12                      # market risk, credit, sales, operations, health, news, ...
-    assert sum(1 for t in TASKS if len((t["mock"]).get("attempts", [])) > 1) >= 8                # the repair loop is exercised
-    assert sum(1 for t in TASKS if not ts.answerable(t)) >= 5                                    # the endings
+    assert sum(1 for t in TASKS if len((t["mock"]).get("attempts", [])) > 1) >= 12               # the repair loop is exercised
+    assert sum(1 for t in TASKS if not ts.answerable(t)) >= 45                                   # the endings
     assert {t["level"] for t in TASKS} <= ts.known_levels()
 
 
