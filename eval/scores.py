@@ -154,7 +154,7 @@ def panel_sigs(panel: dict) -> Optional[list]:
     """The signature list of a data-bearing panel (items, or a single figure of a metric); None when the panel bears no data."""
     its = items_of(panel)
     if its:
-        return sorted(item_sig(i) for i in its)
+        return sorted((item_sig(i) for i in its), key=lambda g: (g[0], g[1] is None, g[1] or 0.0))
     for s in strings(panel.get("data") or {}):
         v = parse_num(s)
         if v is not None:
