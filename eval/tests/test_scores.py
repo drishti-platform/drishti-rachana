@@ -37,6 +37,8 @@ def test_data_equality():
     two = {"panels": [bars(("A", 1.0)), bars(("B", 2.0))]}
     assert sc.data_equal({"panels": [bars(("B", 2.0)), bars(("A", 1.0))]}, [two])         # panel order does not matter
     assert not sc.data_equal({"panels": [bars(("A", 1.0))]}, [two])                       # a missing accepted panel is not fine
+    gaps = {"panels": [bars(("A", None), ("B", 2.0), ("C", None))]}                       # items without a value sort with the rest
+    assert sc.data_equal(gaps, [gaps])
     metric = {"kind": "metric", "data": {"value": {"text": "8,377,000"}}}
     assert sc.data_equal({"panels": [metric]}, [{"panels": [{"kind": "metric", "data": {"value": {"text": "8.377m"}}}]}])
 

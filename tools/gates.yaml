@@ -25,6 +25,8 @@ generators:
   - name: fragment-catalogue
     run: python3 tools/docs/fragment_catalogue.py
     check: default
+  - name: eval-fragment-tasks
+    run: python3 eval/gen/make_fragment_tasks.py --check
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels

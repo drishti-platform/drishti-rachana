@@ -1,0 +1,52 @@
+{"example": "libraries/core/examples/alert-banner.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/area-stack.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/article.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/calendar-list.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/change-feed.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/compare-ab.sutra.yaml", "reason": "nested-value"}
+{"example": "libraries/core/examples/distribution.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/entry-form.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/exceptions-list.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/freshness-badge.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/headline-rail.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/held-changes.sutra.yaml", "reason": "lake-table"}
+{"example": "libraries/core/examples/key-figure.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/kpi-strip.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/live-table.sutra.yaml", "reason": "lake-table"}
+{"example": "libraries/core/examples/nav-tiles.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/core/examples/note.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/page-state.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/pager.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/core/examples/period-compare.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
+{"example": "libraries/core/examples/record-list.sutra.yaml", "reason": "does-not-compile: RCH-2020"}
+{"example": "libraries/core/examples/source-note.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/stepped-form.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/tabbed-views.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/core/examples/tile-grid.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/core/examples/use-bar-table.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/credit-risk/examples/counterparty-360-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/finance/examples/counterparty-card.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/finance/examples/instrument-header.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/finance/examples/live-blotter-full.sutra.yaml", "reason": "lake-table"}
+{"example": "libraries/finance/examples/live-blotter.sutra.yaml", "reason": "lake-table"}
+{"example": "libraries/finance/examples/order-ticket.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/finance/examples/quote-card.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/finance/examples/trade-ticket.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/finance/examples/what-if-shocks.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/association-study-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/genomics/examples/carrier-outcome-matrix-full.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/carrier-outcome-matrix.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/cohort-compare-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/genomics/examples/cohort-overview-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/genomics/examples/gene-impact-matrix-full.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/gene-impact-matrix.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/gene-overview-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/genomics/examples/qc-report-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/genomics/examples/research-use-note-full.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/genomics/examples/research-use-note.sutra.yaml", "reason": "no-data"}
+{"example": "libraries/genomics/examples/sample-breakdown-bars-full.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/sample-card.sutra.yaml", "reason": "empty-panel"}
+{"example": "libraries/genomics/examples/variant-detail-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/liquidity/examples/liquidity-overview-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/regulatory/examples/capital-overview-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/treasury/examples/alm-overview-page.sutra.yaml", "reason": "no-assertion"}

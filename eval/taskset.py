@@ -59,6 +59,11 @@ def load_fixture(fid: str) -> dict:
     return _CACHE[key]
 
 
+def use_fixtures(filename: str, lines: dict) -> None:
+    """Serves the lines (id -> fixture) of ``examples.jsonl`` or ``hand.jsonl`` from memory (a generator checks its tasks before it writes the file)."""
+    _CACHE[("jsonl", filename)] = lines
+
+
 def clear_cache() -> None:
     _CACHE.clear()
 
