@@ -5,6 +5,7 @@ repair, the floor, a decline), a recorded run replays offline and notices a chan
 Needs Node and the tools bundle (python3 tools/js/build_js.py) for the cases that compile; those are skipped, with the reason, without."""
 import json
 import re
+from collections import Counter
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import pytest
 EVAL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EVAL))
 import rachana_eval as ev  # noqa: E402
+import taskset as ts  # noqa: E402
 
 HAVE_ENGINE = shutil.which("node") is not None and ev.BUNDLE.is_file()
 needs_engine = pytest.mark.skipif(not HAVE_ENGINE, reason="node or the tools bundle is missing (python3 tools/js/build_js.py)")
@@ -30,20 +32,15 @@ def harness():
 
 
 # ---- the set ------------------------------------------------------------------------------------------------------------------------
-def test_the_set_is_about_sixty_tasks_across_domains_and_well_formed():
-    assert 55 <= len(TASKS) <= 70
+def test_the_set_is_well_formed():
+    kinds = Counter(t["kind"] for t in TASKS)
+    assert kinds["seed"] == 64 and set(kinds) <= {"seed", "fragment", "hard", "ending"}       # the counts of the kinds present (R1: seed only)
+    assert ts.validate_set(TASKS) == []
     assert len({t["id"] for t in TASKS}) == len(TASKS)
-    assert len({t.get("domain") for t in TASKS}) >= 12                           # market risk, credit, sales, operations, health, news, ...
-    for t in TASKS:
-        assert re.fullmatch(r"[a-z][a-z0-9-]{1,63}", t["id"]), t["id"]            # it is also the Sutra's name
-        assert t["ask"] and t["tables"] and t["expect"], t["id"]
-        for n, _ in ev.table_names(t):
-            assert (EVAL / "fixtures" / f"{n}.json").is_file(), (t["id"], n)
-        m = t.get("mock") or {}
-        assert bool(m.get("decline")) != bool(m.get("attempts")), t["id"]         # a decline or drafts, not both and not neither
-        assert len(m.get("attempts", [])) <= ev.MAX_ATTEMPTS, t["id"]
-    assert sum(1 for t in TASKS if (t.get("mock") or {}).get("decline")) >= 3
-    assert sum(1 for t in TASKS if len((t.get("mock") or {}).get("attempts", [])) > 1) >= 8      # the repair loop is exercised
+    assert len({t["category"] for t in TASKS if t["kind"] == "seed"}) >= 12                      # market risk, credit, sales, operations, health, news, ...
+    assert sum(1 for t in TASKS if len((t["mock"]).get("attempts", [])) > 1) >= 8                # the repair loop is exercised
+    assert sum(1 for t in TASKS if not ts.answerable(t)) >= 5                                    # the endings
+    assert {t["level"] for t in TASKS} <= ts.known_levels()
 
 
 def test_fixtures_are_current_and_synthetic():
@@ -89,21 +86,29 @@ def test_text_figure_panels_reads_and_outcome_assertions():
 
 
 # ---- compose and the mock -----------------------------------------------------------------------------------------------------------
-def test_compose_reads_the_level_marker_the_libraries_and_quotes_the_title():
-    t = {"id": "demo-task", "ask": "Show what's \"best\" by desk, biggest first.", "domain": "x", "tables": [{"name": "firm", "record": True}, "rows"]}
-    text = ev.compose(t, "# rachana: 1.2\n- { use: ops/problem-list@1, with: {} }\n- { use: core/note@1, with: {} }\n")
+def test_compose_takes_the_task_s_level_the_libraries_and_quotes_the_title():
+    t = {"id": "demo-task", "question": "Show what's \"best\" by desk, biggest first.", "domain": "x", "level": "1.7",
+         "tables": [{"name": "firm", "fixture": "firm_risk", "record": True}, {"name": "rows", "fixture": "var_by_desk"}]}
+    text = ev.compose(t, "# rachana: 1.7\n- { use: ops/problem-list@1, with: {} }\n- { use: core/note@1, with: {} }\n")
     import yaml
     doc = yaml.safe_load(text)
-    assert doc["rachana"] == 1.2 and doc["libraries"] == ["core@1", "ops@1"] and doc["sutra"] == "demo-task"
+    assert doc["rachana"] == 1.7 and doc["libraries"] == ["core@1", "ops@1"] and doc["sutra"] == "demo-task"
     assert doc["data"] == {"firm": {"table": "firm", "as": "record"}, "rows": {"table": "rows"}}
     assert "\"" not in doc["title"]["id"] and "'" not in doc["title"]["id"][1:-1] and len(doc["panels"]) == 2
-    assert yaml.safe_load(ev.compose(t, "- { use: core/note@1, with: {} }\n"))["rachana"] == 1.3
+    del t["level"]
+    assert yaml.safe_load(ev.compose(t, "- { use: core/note@1, with: {} }\n"))["rachana"] == 1.8       # the one default
+    assert ev.DEFAULT_LEVEL == "1.8" and ev.DEFAULT_LEVEL in ts.known_levels()
 
 
-def test_the_mock_plays_the_task_s_drafts_or_declines():
+def test_the_mock_plays_the_task_s_drafts_or_ends():
     m = ev.MockModel()
-    assert list(m.attempts({"mock": {"attempts": ["a", "b"]}}, {})) == ["a", "b"]
-    assert list(m.attempts({"mock": {"decline": "no"}}, {})) == [None]
+    got = list(m.attempts({"mock": {"attempts": ["abcd", "b"]}}, {}, {}))
+    assert got == [ev.Draft("abcd", 0, 1, 0.0), ev.Draft("b", 0, 1, 0.0)]
+    assert list(m.attempts({"mock": {"ending": "declined", "words": "no"}}, {}, {})) == [ev.Ending("declined", "no")]
+
+
+def test_a_str_and_none_from_an_old_adapter_still_work():
+    assert ev._norm("x") == ev.Draft("x") and ev._norm(None) == ev.Ending("declined")
 
 
 # ---- the harness, end to end --------------------------------------------------------------------------------------------------------
@@ -121,8 +126,8 @@ def test_a_task_runs_end_to_end_and_a_repair_is_recorded(harness):
 @needs_engine
 def test_three_invalid_drafts_end_at_the_floor_and_the_task_does_not_pass(harness):
     bad = "- { use: core/ranked-bars@1, with: { rows: { from: \"$.wait_times\", columns: { label: NOPE, value: ALSO_NOPE } } } }\n"
-    task = {"id": "floor-case", "ask": "Show waits.", "domain": "x", "tables": ["wait_times"], "mock": {"attempts": [bad, bad, bad]},
-            "expect": [{"panel": {"kind": "hbar"}}]}
+    task = {"id": "floor-case", "question": "Show waits.", "domain": "x", "level": "1.8", "tables": [{"name": "wait_times", "fixture": "wait_times"}],
+            "mock": {"attempts": [bad, bad, bad]}, "accepted": [bad], "expect": [{"panel": {"kind": "hbar"}}]}
     r = harness.run_task(task, ev.MockModel())
     assert r["outcome"] == "fallback" and len(r["attempts"]) == 3 and r["floor_ok"] and r["panels"] == ["table"] and not r["pass"]
     assert r["attempts"][0]["codes"] == ["RGK-112"]
@@ -163,7 +168,7 @@ def test_the_committed_recording_replays_the_whole_set_clean(harness):
     results, notes = ev.replay(harness, RECORDING, TASKS)
     assert notes == [] and len(results) == len(TASKS)
     rep = ev.report(results, "replay")
-    assert rep["tasks"] == len(TASKS) and rep["passed"] >= 0.85 * len(TASKS)       # failures are findings and are listed; this is the floor, not the goal
+    assert rep["tasks"] == len(TASKS) and rep["passed"] == len(TASKS), rep["failures"]
 
 
 # ---- the report ---------------------------------------------------------------------------------------------------------------------
@@ -186,7 +191,7 @@ def test_the_heldout_set_is_well_formed_and_reports_on_its_own(harness):
     assert len(qs) >= 20 and len({q["id"] for q in qs}) == len(qs)
     known = {i.split("@")[0] for i in harness.cat.entries}
     assert all(set(q["want"]) <= known for q in qs), "a want names no fragment"
-    tuning = " ".join(t["ask"] for t in TASKS)
+    tuning = " ".join(t["question"] for t in TASKS)
     assert not any(q["ask"] in tuning for q in qs), "a held-out question is also a tuning task"
     rep = ev.heldout(harness)
     assert rep["questions"] == len(qs) and 0 <= rep["retrieval_at_3"] <= 1
@@ -201,3 +206,67 @@ def test_the_rotated_heldout_questions_keep_hitting(harness):
         ids = [r["id"].split("@")[0] for r in harness.tools["search_fragments"].execute({"query": q["ask"], "limit": 3})["results"]]
         assert any(w in ids for w in q["want"]), (q["id"], ids)
         assert not q["ask"] in held
+
+
+# ---- levels, endings, the model's view of its problems, compare, stability -----------------------------------------------------------
+class Probe(ev.Model):
+    name = "probe"
+
+    def __init__(self, drafts):
+        self.drafts, self.got, self.checked = drafts, [], 0
+
+    def attempts(self, task, offer, tools):
+        for d in self.drafts:
+            self.got.append((yield d))
+
+
+@needs_engine
+def test_a_draft_at_another_level_is_refused(harness):
+    t = ev.load_tasks(only=["pnl-by-book"])[0]
+    good = t["accepted"][0]
+    probe = Probe(["# rachana: 1.7\n" + good, good])
+    r = harness.run_task(t, probe)
+    assert r["attempts"][0]["codes"] == ["EVAL-LEVEL"] and r["attempts"][0]["sutra"] is None and r["attempts"][1]["ok"] and r["pass"]
+    assert probe.got[0] and probe.got[0][0].startswith("EVAL-LEVEL")
+
+
+@needs_engine
+def test_the_model_receives_the_problems(harness):
+    t = ev.load_tasks(only=["var-by-desk-ranked"])[0]
+    probe = Probe(t["mock"]["attempts"])
+    r = harness.run_task(t, probe)
+    assert probe.got[0] and probe.got[0][0].startswith("RGK-112") and r["pass"]
+
+
+@needs_engine
+def test_the_mock_can_end_with_a_question(harness):
+    t = {"id": "q-case", "kind": "ending", "category": "q-col", "domain": "general", "question": "Show me P&L by book.", "level": "1.8",
+         "tables": [{"name": "pnl_by_book", "fixture": "pnl_by_book"}], "accepted": [], "expect": [{"outcome": "question"}],
+         "mock": {"ending": "question", "words": "ASK: Which P&L do you mean?"}, "retrieval": [], "heldout": False, "source": None}
+    r = harness.run_task(t, ev.MockModel())
+    assert r["outcome"] == "question" and r["ending_words"].startswith("ASK:") and r["pass"] and r["d"] is None
+    wrong = dict(t, expect=[{"outcome": "declined"}], mock={"ending": "declined", "words": "no"})
+    assert harness.run_task(dict(wrong, mock={"ending": "question", "words": "ASK: x"}), ev.MockModel())["pass"] is False
+
+
+def test_compare_lists_outcome_changes(tmp_path):
+    def rec(i, outcome, ok):
+        return json.dumps({"id": i, "outcome": outcome, "pass": ok}) + "\n"
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    a.write_text(rec("x", "board", True) + rec("y", "board", True), encoding="utf-8")
+    b.write_text(rec("x", "board", True) + rec("y", "fallback", False), encoding="utf-8")
+    assert ev.compare(a, a) == [] and [d.split(":")[0] for d in ev.compare(a, b)] == ["y"]
+    assert ev.main(["compare", str(a), str(b)]) == 1 and ev.main(["compare", str(a), str(a)]) == 0
+
+
+@needs_engine
+def test_mock_run_is_byte_stable(tmp_path):
+    ids = ",".join(["pnl-by-book", "firm-var-tiles", "decline-email", "var-by-desk-ranked"])
+    outs = []
+    for n in (1, 2):
+        rec, sc = tmp_path / f"r{n}.jsonl", tmp_path / f"s{n}.jsonl"
+        assert ev.main(["run", "--tasks", ids, "--record", str(rec), "--scores", str(sc), "--date", "2026-12-14"]) == 0
+        outs.append((rec.read_bytes(), sc.read_bytes()))
+    assert outs[0] == outs[1]
+    line = json.loads(outs[0][1])
+    assert line["set"]["tasks"] == 4 and line["label"] == "mock" and line["scores"]["all"]["zero_bars"] is True

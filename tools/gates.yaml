@@ -59,7 +59,15 @@ merge:
   - name: js-bundles-conformance
     run: python3 tools/js/build_js.py --check-only
     needs: node
+  - name: eval
+    run: python3 tools/js/build_js.py && python3 -m pytest -q -rs -p no:cacheprovider eval/tests
+    paths: [eval/**, libraries/**, tools/sajha/**, js/**, spec/**]
+    heavy: quick
+    needs: node
 batch:
+  - name: eval-full
+    run: python3 tools/js/build_js.py && python3 -m pytest -q -rs -p no:cacheprovider eval/tests && python3 eval/rachana_eval.py replay eval/replays/mock.jsonl
+    needs: node
   - name: verify
     run: cd java && ./mvnw clean verify
     heavy: slot
