@@ -169,7 +169,7 @@ def derive_assertions(gold_sutra: str, vm: dict, gold_text: str) -> list:
         elif not text_done:
             first = next((s for s in scores.strings(p.get("data") or {}) if re.search(r"[A-Za-z0-9]", s)), None)
             if first:
-                out.append({"text": [first]})
+                out.append({"text": [scores.plain(first)]})
                 text_done = True
         out.append(a)
     reads = sorted(scores.reads_of(gold_sutra))[:4]
