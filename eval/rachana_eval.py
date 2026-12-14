@@ -1,50 +1,55 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The GenUI evaluation runner (AI_GENUI 6, i9c lane GE): a set of tasks (a question, the shapes of the tables in hand, assertions over the
-ViewModel) run through the kit's real tools with a model, and measured.
+"""The GenUI evaluation runner (AI_GENUI 6): the Sutra test set (``eval/tasks/*.jsonl``: a question, the tables in hand, assertions over the
+ViewModel, accepted answers) run through the kit's real tools with a model, and scored (eval/scores.py).
 
     python3 eval/rachana_eval.py run                         # the mock model, the whole set
-    python3 eval/rachana_eval.py run --record eval/replays/mock.jsonl --json report.json
+    python3 eval/rachana_eval.py run --record eval/replays/mock.jsonl --json report.json --scores line.jsonl --label mock
     python3 eval/rachana_eval.py replay eval/replays/mock.jsonl     # offline: no model, no tools, only the compiler and the assertions
+    python3 eval/rachana_eval.py compare a.jsonl b.jsonl            # the ids whose outcome or pass differ (exit 1 if any)
     python3 eval/rachana_eval.py run --tasks var-by-desk-ranked,limit-use-table
 
-The model is a plug-in: ``Model.attempts(task, tools)`` yields the model's successive drafts (panels text) for a task; the mock
-(``MockModel``) plays the drafts a task carries under ``mock.attempts`` (what a competent model writes after reading the catalogue), so
-the set runs with no network, no key and the same answers every time. A real provider adapter implements the same one method.
+The model is a plug-in (``Model.attempts(task, offer, tools)``, a generator): it yields a ``Draft`` (panels text) or an ``Ending`` (a
+decline or a question back) and receives, by ``send()``, the problems the check found in its last draft. The mock (``MockModel``) plays the
+drafts a task carries under ``mock``; a real adapter implements the same one method. Nothing here calls a model or the network.
 
-What a run does per task: ``search_fragments`` with the task's table shapes (retrieval: is a fragment the task accepts in the top
-three?), then the model's drafts through ``check_sutra`` (at most three attempts, the kit's own limit), then, when no draft is valid, the
-floor (a plain table of the first table, made without a model); the valid Sutra is built into a ViewModel over the fixture rows by the
-compiler (the tools bundle on Node: ``eval/node/engine.mjs``) and the task's assertions are checked on it. Nothing here calls a model
-or the network; a failure is a finding and is reported, never hidden.
-
-A recorded run (``--record``) keeps each task's drafts, problems and final Sutra; ``replay`` rebuilds the ViewModels from them and checks
-the assertions again, so the set can be re-verified offline and a change of a library or the compiler shows as a changed result.
+What a run does per task: ``search_fragments`` with the task's table shapes (retrieval), the model's drafts through ``check_sutra`` (at
+most three attempts, the kit's own limit; a draft naming another level than the task's is refused), then, when no draft is valid, the floor
+(a plain table of the first table); the valid Sutra is built into a ViewModel over the fixture rows by the compiler (the tools bundle on
+Node: ``eval/node/engine.mjs``) and the task's assertions, the data equality and the zero bars are checked on it. A failure is a finding.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
 from collections import Counter
+from dataclasses import dataclass
+from datetime import date as _date
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Generator, Iterable, Optional, Union
 
 import yaml
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 KIT = ROOT / "tools" / "sajha"
-for p in (KIT, ROOT / "python" / "src"):
+for p in (KIT, ROOT / "python" / "src", HERE):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+import scores  # noqa: E402
+import taskset  # noqa: E402
+from scores import (groups, items_of, label_of, panel_matches, plain, reads_of, strings, value_of)  # noqa: E402,F401  (the helpers the tests read as ev.*)
+from taskset import (DEFAULT_LEVEL, MAX_ATTEMPTS, answerable, expected_ending, load_fixture, load_tasks, offer_of, shapes_of,  # noqa: E402,F401
+                     table_names, task_hash)
+
 BUNDLE = ROOT / "js" / "packages" / "rachana" / "dist" / "rachana.tools.js"
-MAX_ATTEMPTS = 3
+LEVEL_MARK = re.compile(r"^#\s*rachana:\s*([0-9.]+)[^\n]*\n?")
 
 
 # ---- the compiler, on Node --------------------------------------------------------------------------------------------------------
@@ -87,184 +92,81 @@ class NodeEngine:
             self._p.kill()
 
 
-# ---- tasks and fixtures ------------------------------------------------------------------------------------------------------------
-def load_fixture(name: str) -> dict:
-    return json.loads((HERE / "fixtures" / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def load_tasks(folder: Path = HERE / "tasks", only: Optional[Iterable[str]] = None) -> list[dict]:
-    tasks: list[dict] = []
-    for f in sorted(folder.glob("*.yaml")):
-        doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
-        for t in doc.get("tasks", []):
-            t.setdefault("domain", doc.get("domain", ""))
-            t["file"] = f.name
-            tasks.append(t)
-    ids = [t["id"] for t in tasks]
-    dup = sorted({i for i in ids if ids.count(i) > 1})
-    if dup:
-        raise ValueError(f"duplicate task ids: {dup}")
-    if only:
-        want = set(only)
-        tasks = [t for t in tasks if t["id"] in want]
-    return tasks
-
-
-def table_names(task: dict) -> list[tuple[str, bool]]:
-    """(name, as_record) per table of a task: a name, or {name, record: true}."""
-    return [(t, False) if isinstance(t, str) else (t["name"], bool(t.get("record"))) for t in task.get("tables", [])]
-
-
-def task_hash(task: dict) -> str:
-    keep = {k: task.get(k) for k in ("id", "ask", "tables", "expect")}
-    keep["fixtures"] = [load_fixture(n) for n, _ in table_names(task)]
-    return hashlib.sha256(json.dumps(keep, sort_keys=True, default=str).encode()).hexdigest()[:16]
-
-
-def shapes_of(task: dict) -> dict:
-    return {n: {"columns": load_fixture(n)["columns"]} for n, _ in table_names(task)}
-
-
 # ---- the Sutra a draft stands in ----------------------------------------------------------------------------------------------------
 def compose(task: dict, panels: str) -> str:
-    """The Sutra for a draft: the header an agent writes (doc, libraries, title, data) and the model's panels text."""
-    level = (re.match(r"#\s*rachana:\s*([0-9.]+)", panels) or [None, "1.3"])[1]       # the level of every library; a draft may open with "# rachana: 1.2" to say otherwise
-    panels = re.sub(r"^#\s*rachana:.*\n", "", panels)
-    libs = sorted({m.group(1) for m in re.finditer(r"use:\s*([a-z][a-z0-9-]*)/", panels)})
+    """The Sutra for a draft: the header an agent writes (doc, libraries, title, data) and the model's panels text. The level is the task's."""
+    panels = LEVEL_MARK.sub("", panels, count=1)
+    level = task.get("level") or DEFAULT_LEVEL
+    q = task["question"]
+    libs = sorted({m.group(1) for m in re.finditer(r"use\"?:\s*\"?([a-z][a-z0-9-]*)/", panels)})
     header = {"rachana": float(level), "sutra": task["id"], "version": 1,
-              "doc": {"summary": task["ask"][:118], "category": task.get("domain") or "general",
-                      "description": f"Answers the request: {task['ask']} Figures are as supplied by the source; nothing is computed on the board beyond layout."},
-              "libraries": [f"{n}@1" for n in libs], "title": {"id": "'" + re.sub(r"['\"\\\\]", "", task["ask"])[:60] + "'"},
+              "doc": {"summary": q[:118], "category": task.get("domain") or "general",
+                      "description": f"Answers the request: {q} Figures are as supplied by the source; nothing is computed on the board beyond layout."},
+              "libraries": [f"{n}@1" for n in libs], "title": {"id": "'" + re.sub(r"['\"\\\\]", "", q)[:60] + "'"},
               "data": {n: ({"table": n, "as": "record"} if rec else {"table": n}) for n, rec in table_names(task)}}
     head = yaml.safe_dump(header, sort_keys=False, allow_unicode=True, width=1000)
     return head + "panels:\n" + "".join("  " + ln + "\n" if ln.strip() else "\n" for ln in panels.rstrip("\n").splitlines())
 
 
 def floor_panels(task: dict) -> str:
-    """The floor: a plain table of the first table, made without a model (design 3.2)."""
-    name = table_names(task)[0][0]
-    cols = [c["name"] for c in load_fixture(name)["columns"]]
+    """The floor: a plain table of the first table, made without a model."""
+    t = task["tables"][0]
+    cols = [c["name"] for c in load_fixture(t["fixture"])["columns"]]
     spec = ", ".join("{ label: %s, bind: \"@.%s\" }" % (c, c) for c in cols)
-    return f"- {{ use: core/data-table@1, with: {{ rows: \"$.{name}\", columns: [{spec}], title: {name} }} }}\n"
+    return f"- {{ use: core/data-table@1, with: {{ rows: \"$.{t['name']}\", columns: [{spec}], title: {t['name']} }} }}\n"
 
 
 # ---- the model --------------------------------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Draft:
+    text: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+    seconds: float = 0.0
+
+
+@dataclass(frozen=True)
+class Ending:
+    outcome: str                                                    # "declined" | "question"
+    words: str = ""
+
+
 class Model:
     name = "model"
 
-    def attempts(self, task: dict, tools: dict) -> Iterable[Optional[str]]:
-        """The drafts (panels text) in order; ``None`` as the first answer declines the task."""
+    def attempts(self, task: dict, offer: dict, tools: dict) -> Generator[Union[Draft, Ending, str, None], Optional[list], None]:
+        """Yields drafts (or an ending); after each failed check the harness sends the problems (``"<code> <message>"``) back."""
         raise NotImplementedError
 
 
 class MockModel(Model):
-    """Plays the drafts a task carries (``mock.attempts``); ``mock.decline`` declines. Deterministic: the same set gives the same run."""
+    """Plays the drafts a task carries (``mock.attempts``), or its ending (``mock.ending``). Deterministic, and free of time: seconds are 0."""
     name = "mock"
 
-    def attempts(self, task, tools):
+    def attempts(self, task, offer, tools):
         m = task.get("mock") or {}
-        if m.get("decline"):
-            yield None
+        if m.get("ending"):
+            yield Ending(m["ending"], m.get("words", ""))
             return
-        yield from m.get("attempts", [])
+        for text in m.get("attempts", []):
+            yield Draft(text, 0, math.ceil(len(text) / 4), 0.0)
 
 
-# ---- assertions over the ViewModel -------------------------------------------------------------------------------------------------
-LISTS = ("bars", "rows", "cells", "items", "nodes", "points", "events", "entries", "tiles", "cards", "spans", "tasks", "columns")
+MODELS = {"mock": MockModel}
 
 
-def strings(v: Any) -> Iterable[str]:
-    if isinstance(v, str):
-        yield v
-    elif isinstance(v, dict):
-        for x in v.values():
-            yield from strings(x)
-    elif isinstance(v, list):
-        for x in v:
-            yield from strings(x)
+def _norm(item: Any) -> Union[Draft, Ending]:
+    if item is None:
+        return Ending("declined")
+    return Draft(item) if isinstance(item, str) else item
 
 
-def items_of(panel: dict) -> list:
-    data = panel.get("data") or {}
-    for k in LISTS:
-        if isinstance(data.get(k), list):
-            return data[k]
-    if isinstance(data.get("x"), list):
-        return data["x"]
-    return []
-
-
-def label_of(item: Any) -> str:
-    if isinstance(item, dict):
-        if isinstance(item.get("cells"), list) and item["cells"]:
-            return str(item["cells"][0].get("text", ""))
-        for k in ("label", "name", "text", "title", "headline"):
-            if k in item:
-                return str(item[k])
-    return str(item)
-
-
-def value_of(item: Any) -> Optional[float]:
-    if isinstance(item, dict):
-        if isinstance(item.get("value"), (int, float)):
-            return float(item["value"])
-        if isinstance(item.get("cells"), list):
-            for c in item["cells"][1:]:
-                t = str(c.get("text", "")).replace(",", "").replace("−", "-").replace("%", "")
-                try:
-                    return float(t)
-                except ValueError:
-                    continue
-    return None
-
-
-def groups(n: float) -> list[str]:
-    """The ways a figure is written: 8377000 -> 8,377,000 (and with one or two decimals), as the amount formats do."""
-    i = int(round(n)) if float(n).is_integer() or abs(n) > 1000 else None
-    out = []
-    if i is not None:
-        out.append(f"{abs(i):,}")
-    out += [f"{abs(n):,.1f}", f"{abs(n):,.2f}", f"{abs(n):g}"]
-    return out
-
-
-def plain(s: str) -> str:
-    return s.replace("−", "-").replace(" ", " ")
-
-
-def panel_matches(p: dict, sel: dict) -> bool:
-    if "kind" in sel and p.get("kind") != sel["kind"]:
-        return False
-    if "id" in sel and p.get("id") != sel["id"]:
-        return False
-    if "title" in sel and sel["title"].lower() not in str(p.get("title", "")).lower():
-        return False
-    return True
-
-
-def reads_of(sutra: str) -> set[str]:
-    """table.COLUMN pairs the Sutra reads: its column mappings and its $.table.COLUMN references."""
-    out: set[str] = set()
-    doc = yaml.safe_load(sutra) or {}
-    for m in re.finditer(r"\$\.([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)", sutra):
-        out.add(f"{m.group(1)}.{m.group(2)}")
-
-    def walk(v: Any) -> None:
-        if isinstance(v, dict):
-            src = v.get("from")
-            if isinstance(src, str) and isinstance(v.get("columns"), dict):
-                m = re.search(r"\$\.([A-Za-z_][A-Za-z0-9_]*)", src)
-                if m:
-                    for c in v["columns"].values():
-                        out.add(f"{m.group(1)}.{c}")
-            for x in v.values():
-                walk(x)
-        elif isinstance(v, list):
-            for x in v:
-                walk(x)
-
-    walk(doc.get("panels"))
-    return out
+def _pull(gen, problems: Optional[list]):
+    """The next item of a model's generator (``send`` when it takes it, ``next`` for a plain iterator); None when it is exhausted."""
+    try:
+        return gen.send(problems) if hasattr(gen, "send") else next(gen)
+    except StopIteration:
+        return StopIteration
 
 
 def check_assertions(expect: list, vm: Optional[dict], sutra: Optional[str], outcome: str) -> list[dict]:
@@ -353,6 +255,7 @@ class Harness:
         self.checker = checker
         self.cat = catalogue.load(s.libraries)
         self.tools = {n: self._tool(n) for n in ("search_fragments", "get_fragment", "check_sutra")}
+        self._accepted: dict = {}
 
     @staticmethod
     def _tool(name: str):
@@ -368,11 +271,11 @@ class Harness:
         return self.cat.library_files(libs)
 
     def retrieval(self, task: dict, final: Optional[str]) -> list[dict]:
-        needs = (task.get("mock") or {}).get("needs")
+        needs = task.get("retrieval")
         shapes = shapes_of(task)
         if not needs:
-            used = sorted({m.group(1) for m in re.finditer(r"use:\s*([a-z0-9-]+/[a-z0-9-]+)", final or "")})
-            needs = [{"query": task["ask"], "want": used}] if used else []
+            used = sorted({m.group(1) for m in re.finditer(r"use\"?:\s*\"?([a-z0-9-]+/[a-z0-9-]+)", final or "")})
+            needs = [{"query": task["question"], "want": used}] if used else []
         out = []
         for n in needs:
             tabs = {t: shapes[t] for t in (n.get("tables") or list(shapes))}
@@ -381,36 +284,65 @@ class Harness:
             out.append({"query": n["query"], "want": n["want"], "top3": ids, "hit": any(w in ids for w in n["want"])})
         return out
 
+    @staticmethod
+    def fixture_rows(task: dict) -> dict:
+        return {t["name"]: load_fixture(t["fixture"])["rows"] for t in task["tables"]}
+
     def run_task(self, task: dict, model: Model) -> dict:
         shapes = shapes_of(task)
-        fixtures = {n: load_fixture(n)["rows"] for n, _ in table_names(task)}
-        rec: dict[str, Any] = {"id": task["id"], "domain": task.get("domain", ""), "ask": task["ask"], "task_hash": task_hash(task), "attempts": []}
-        final, outcome = None, "board"
-        drafts = iter(model.attempts(task, self.tools))
-        first = next(drafts, None)
-        if first is None and (task.get("mock") or {}).get("decline"):
-            outcome = "declined"
-        else:
-            tried = 0
-            todo = ([first] if first is not None else []) + list(drafts)
-            for panels in todo[:MAX_ATTEMPTS]:
-                tried += 1
-                text = compose(task, panels)
+        rec: dict[str, Any] = {"id": task["id"], "kind": task.get("kind", ""), "category": task.get("category", ""), "domain": task.get("domain", ""),
+                               "question": task["question"], "task_hash": task_hash(task), "attempts": []}
+        final, outcome, words = None, "board", None
+        tin = tout = 0
+        secs = 0.0
+        gen = model.attempts(task, offer_of(task), self.tools)
+        item = _pull(gen, None)
+        while item is not StopIteration:
+            d = _norm(item)
+            if isinstance(d, Ending):
+                outcome, words = d.outcome, d.words
+                break
+            tin, tout, secs = tin + d.tokens_in, tout + d.tokens_out, secs + d.seconds
+            mark = LEVEL_MARK.match(d.text)
+            if mark and mark.group(1) != task["level"]:
+                msg = f"EVAL-LEVEL the draft is for level {mark.group(1)}; this task is level {task['level']}"
+                rec["attempts"].append({"sutra": None, "ok": False, "codes": ["EVAL-LEVEL"], "problems": [msg]})
+                problems = [msg]
+            else:
+                text = compose(task, d.text)
                 r = self.tools["check_sutra"].execute({"sutra": text, "tables": shapes})
                 errs = [p for p in r["problems"] if p.get("severity", "error") == "error"]
-                rec["attempts"].append({"sutra": text, "ok": r["ok"], "codes": sorted({p["code"] for p in errs}),
-                                        "problems": [f"{p['code']} {p['message']}" for p in errs[:5]]})
+                problems = [f"{p['code']} {p['message']}" for p in errs[:5]]
+                rec["attempts"].append({"sutra": text, "ok": r["ok"], "codes": sorted({p["code"] for p in errs}), "problems": problems})
                 if r["ok"]:
                     final = text
                     break
-            if final is None:
-                outcome = "fallback"
-                final = compose(task, floor_panels(task))
-                r = self.checker.check(final, shapes, count=False)
-                rec["floor_ok"] = bool(r["ok"])
-        rec["outcome"], rec["sutra"] = outcome, final
+            if len(rec["attempts"]) >= MAX_ATTEMPTS:
+                break
+            item = _pull(gen, problems)
+        if hasattr(gen, "close"):
+            gen.close()
+        if final is None and outcome == "board":
+            outcome = "fallback"
+            final = compose(task, floor_panels(task))
+            rec["floor_ok"] = bool(self.checker.check(final, shapes, count=False)["ok"])
+        if words is not None:
+            rec["ending_words"] = words
+        rec["outcome"], rec["sutra"] = outcome, (final if outcome in ("board", "fallback") else None)
         rec["retrieval"] = self.retrieval(task, final) if outcome == "board" else []
-        return self.evaluate(task, rec, fixtures)
+        rec["t"] = {"rounds": len(rec["attempts"]), "tokens_in": tin, "tokens_out": tout, "seconds": round(secs, 3)}
+        return self.evaluate(task, rec, self.fixture_rows(task))
+
+    def accepted_views(self, task: dict, fixtures: dict, own: Optional[tuple] = None) -> list:
+        """The ViewModels of the task's accepted answers (cached per process); ``own`` = (final Sutra, its ViewModel) is reused when it is one of them."""
+        key = (task["id"], tuple(task.get("accepted", [])), task_hash(task))
+        if key not in self._accepted:
+            vms = []
+            for text in task.get("accepted", []):
+                s = compose(task, text)
+                vms.append(own[1] if own and own[0] == s else self.engine.view(s, self.files_for(s), fixtures).get("viewModel"))
+            self._accepted[key] = vms
+        return self._accepted[key]
 
     def evaluate(self, task: dict, rec: dict, fixtures: dict) -> dict:
         vm = None
@@ -420,15 +352,22 @@ class Harness:
             rec["view_error"] = None if vm else json.dumps(out.get("error") or out)[:300]
         rec["assertions"] = check_assertions(task.get("expect", []), vm, rec["sutra"], rec["outcome"])
         rec["panels"] = [p.get("kind") for p in (vm or {}).get("panels", [])]
-        rec["pass"] = rec["outcome"] != "fallback" and all(a["ok"] for a in rec["assertions"]) and (rec["outcome"] == "declined" or vm is not None)
+        rec["bars"] = scores.bars_of(rec["sutra"] if rec["outcome"] == "board" else None, task, self.cat.find)
+        ok = all(a["ok"] for a in rec["assertions"]) and not scores.broken(rec)
+        if answerable(task):
+            rec["m"] = rec["outcome"] == "board" and ok and vm is not None
+            rec["d"] = bool(rec["m"] and scores.data_equal(vm, self.accepted_views(task, fixtures, (rec["sutra"], vm))))
+            rec["pass"] = rec["m"]
+        else:
+            rec["m"], rec["d"] = ok and rec["outcome"] == expected_ending(task), None
+            rec["pass"] = rec["m"]
         return rec
 
 
 # ---- the report -------------------------------------------------------------------------------------------------------------------
 def report(results: list[dict], label: str) -> dict:
     n = len(results)
-    boards = [r for r in results if r["outcome"] in ("board", "fallback")]
-    answered = [r for r in results if r["outcome"] != "declined"]
+    answered = [r for r in results if r["outcome"] not in ("declined", "question")]
     first_ok = [r for r in answered if r["attempts"] and r["attempts"][0]["ok"]]
     within = [r for r in answered if r["outcome"] == "board"]
     valid = [r for r in results if r["outcome"] == "board"]
@@ -439,7 +378,7 @@ def report(results: list[dict], label: str) -> dict:
            "pass_rate": round(sum(1 for r in results if r["pass"]) / max(n, 1), 3),
            "first_try_validity": round(len(first_ok) / max(len(answered), 1), 3), "validity_within_3": round(len(within) / max(len(answered), 1), 3),
            "fulfilment": round(len(ful) / max(len(valid), 1), 3), "fallbacks": sum(1 for r in results if r["outcome"] == "fallback"),
-           "declined": sum(1 for r in results if r["outcome"] == "declined"),
+           "declined": sum(1 for r in results if r["outcome"] == "declined"), "questions": sum(1 for r in results if r["outcome"] == "question"),
            "attempts_mean": round(sum(len(r["attempts"]) for r in answered) / max(len(answered), 1), 2),
            "retrieval_at_3": round(sum(1 for x in ret if x["hit"]) / max(len(ret), 1), 3), "retrieval_needs": len(ret),
            "problem_codes": dict(codes.most_common()),
@@ -450,11 +389,19 @@ def report(results: list[dict], label: str) -> dict:
     return rep
 
 
+def _pct(v: Optional[float]) -> str:
+    return "-" if v is None else f"{v * 100:.1f}%"
+
+
 def render(rep: dict) -> str:
     L = [f"evaluation {rep['label']}: {rep['passed']}/{rep['tasks']} tasks pass ({rep['pass_rate'] * 100:.1f}%)",
          f"  first-try validity {rep['first_try_validity']:.1%} · valid within 3 attempts {rep['validity_within_3']:.1%} · fulfilment of valid boards {rep['fulfilment']:.1%}",
-         f"  fallbacks {rep['fallbacks']} · declined {rep['declined']} · mean attempts {rep['attempts_mean']} · retrieval@3 {rep['retrieval_at_3']:.1%} of {rep['retrieval_needs']} needs",
+         f"  fallbacks {rep['fallbacks']} · declined {rep['declined']} · questions {rep.get('questions', 0)} · mean attempts {rep['attempts_mean']} · retrieval@3 {rep['retrieval_at_3']:.1%} of {rep['retrieval_needs']} needs",
          f"  problem codes of failed attempts: {rep['problem_codes'] or 'none'}"]
+    for part in ("all", "heldout"):
+        b = (rep.get("scores") or {}).get(part)
+        if b and b["n"]:
+            L.append(f"  {part}: C1 {_pct(b['C1'])} C3 {_pct(b['C3'])} M {_pct(b['M'])} D {_pct(b['D'])} Q {_pct(b['Q'])} worst {b['worst']} zero bars {'yes' if b['zero_bars'] else 'no'}")
     for f in rep["failures"]:
         L.append(f"  FAIL {f['id']} ({f['outcome']}): " + "; ".join(str(w) for w in f["why"])[:300])
     for m in rep["retrieval_misses"]:
@@ -497,8 +444,7 @@ def replay(h: Harness, path: Path, tasks: list[dict]) -> tuple[list[dict], list[
         if rec.get("task_hash") != task_hash(t):
             notes.append(f"{rec['id']}: the task or its tables changed since the recording (stale)")
         was = rec.get("pass")
-        fixtures = {n: load_fixture(n)["rows"] for n, _ in table_names(t)}
-        rec = h.evaluate(t, {k: v for k, v in rec.items() if k not in ("assertions", "panels", "pass", "view_error")}, fixtures)
+        rec = h.evaluate(t, {k: v for k, v in rec.items() if k not in ("assertions", "panels", "pass", "view_error", "bars", "m", "d")}, h.fixture_rows(t))
         if was is not None and was != rec["pass"]:
             notes.append(f"{rec['id']}: recorded pass={was}, replayed pass={rec['pass']}")
         out.append(rec)
@@ -508,19 +454,48 @@ def replay(h: Harness, path: Path, tasks: list[dict]) -> tuple[list[dict], list[
     return out, notes
 
 
+def compare(a: Path, b: Path) -> list[str]:
+    """The ids whose outcome or pass differ between two recordings (or that only one holds)."""
+    ra, rb = {r["id"]: r for r in read_replay(a)}, {r["id"]: r for r in read_replay(b)}
+    out = [f"{i}: only in {a.name if i in ra else b.name}" for i in sorted(set(ra) ^ set(rb))]
+    out += [f"{i}: {ra[i]['outcome']}/{ra[i]['pass']} -> {rb[i]['outcome']}/{rb[i]['pass']}" for i in sorted(set(ra) & set(rb))
+            if (ra[i]["outcome"], ra[i]["pass"]) != (rb[i]["outcome"], rb[i]["pass"])]
+    return out
+
+
+def write_scores(path: str, results: list[dict], tasks: list[dict], label: str, day: Optional[str], model: Optional[dict]) -> dict:
+    line = scores.score_line(results, tasks, label, day or _date.today().isoformat(), model, task_hash)
+    Path(path).write_text(json.dumps(line, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    return line
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the set with a model (default: the mock)")
     r.add_argument("--tasks", help="comma-separated task ids")
+    r.add_argument("--model", default="mock", choices=sorted(MODELS))
     r.add_argument("--record", help="write the transcripts here (JSONL)")
     r.add_argument("--json", help="write the report here")
+    r.add_argument("--scores", help="write the one score line of the run here (JSONL)")
+    r.add_argument("--label", help="the label of the score line (default: the model's name)")
+    r.add_argument("--date", help="YYYY-MM-DD of the score line (default: today)")
     ho = sub.add_parser("heldout", help="retrieval@3 on the held-out question set (eval/heldout/retrieval.yaml), reported on its own")
     ho.add_argument("--json")
     rp = sub.add_parser("replay", help="re-verify a recorded run offline")
     rp.add_argument("recording")
     rp.add_argument("--json")
+    rp.add_argument("--scores")
+    rp.add_argument("--label")
+    rp.add_argument("--date")
+    cp = sub.add_parser("compare", help="the ids whose outcome or pass differ between two recordings")
+    cp.add_argument("a")
+    cp.add_argument("b")
     a = ap.parse_args(argv)
+    if a.cmd == "compare":
+        diff = compare(Path(a.a), Path(a.b))
+        print("\n".join(diff) if diff else "the two recordings agree")
+        return 1 if diff else 0
     h = Harness()
     try:
         if a.cmd == "heldout":
@@ -529,16 +504,24 @@ def main(argv=None) -> int:
             if a.json:
                 Path(a.json).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             return 0
+        every = load_tasks()
         if a.cmd == "run":
-            tasks = load_tasks(only=a.tasks.split(",") if a.tasks else None)
-            results = [h.run_task(t, MockModel()) for t in tasks]
-            rep = report(results, "mock")
+            tasks = [t for t in every if not a.tasks or t["id"] in set(a.tasks.split(","))]
+            model = MODELS[a.model]()
+            results = sorted((h.run_task(t, model) for t in tasks), key=lambda x: x["id"])
+            label = a.label or model.name
+            rep = report(results, model.name)
             if a.record:
                 Path(a.record).write_text("".join(json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in results), encoding="utf-8")
         else:
-            results, notes = replay(h, Path(a.recording), load_tasks())
+            tasks = every
+            results, notes = replay(h, Path(a.recording), tasks)
+            label = a.label or "replay"
             rep = report(results, "replay of " + Path(a.recording).name)
             rep["replay_notes"] = notes
+        if a.scores:
+            rep["scores"] = write_scores(a.scores, results, [t for t in tasks if t["id"] in {x["id"] for x in results}], label, a.date,
+                                         {"name": getattr(locals().get("model"), "name", "mock")})["scores"]
         print(render(rep))
         for n in rep.get("replay_notes", []):
             print("  NOTE " + n)
