@@ -50,7 +50,7 @@ panels:
 | **`<rachana-view>`** | compiles and binds a Sutra in the page and paints it with Drishti Elements | `js/packages/rachana` |
 | **Live tables, server, CLI, Studio, SDKs** | tables kept current by key and version with guarded edits and approvals; a server over files, JDBC and REST; `rachana new`, `lint`, `preview`, `build`, `studio`, `lib`, `serve`; a visual editor | [IN_YOUR_APP.md](docs/IN_YOUR_APP.md), [WRITING_SUTRAS.md](docs/WRITING_SUTRAS.md) |
 | **Libraries** | typed fragments to assemble screens from: ten libraries, 192 fragments (`core` 46, `finance` 57, six banking and genomics domain libraries, `ops` and `ai`); your own with `rachana lib` | [FRAGMENT_LIBRARIES.md](docs/FRAGMENT_LIBRARIES.md), [libraries/core](libraries/core/README.md) |
-| **GenUI kit for SAJHA** | nine MCP tools (kit 0.4.0: `describe_data`, `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`, `describe_links`, and `begin_ui`, `add_panel`, `end_ui` for framed streaming, a screen drawn panel by panel while the agent writes it, [STREAMING.md](spec/1/STREAMING.md)) that let an agent build a checked, live screen from the libraries; rows never pass through the model | [tools/sajha](tools/sajha/README.md), [GENUI_KIT.md](docs/GENUI_KIT.md) |
+| **GenUI kit for SAJHA** | nine MCP tools (`describe_data`, `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`, `describe_links`, and `begin_ui`, `add_panel`, `end_ui` for framed streaming, a screen drawn panel by panel while the agent writes it, [STREAMING.md](spec/1/STREAMING.md)) that let an agent build a checked, live screen from the libraries; rows never pass through the model | [tools/sajha](tools/sajha/README.md), [GENUI_KIT.md](docs/GENUI_KIT.md) |
 | **Flask and SPA guides** | the short customer paths: [Rachana in your Flask app](docs/RACHANA_IN_FLASK.md) (wheel, compile a Sutra, the page, strict CSP) and [Rachana in a JavaScript SPA](docs/RACHANA_IN_SPA.md) (npm or browser zip, render, events); the JavaScript facade is experimental at 1.x | [Flask](docs/RACHANA_IN_FLASK.md), [SPA](docs/RACHANA_IN_SPA.md) |
 
 ## Ways to use it
@@ -108,7 +108,7 @@ Then [the tutorial](docs/TUTORIAL.md) writes a real dashboard, a library, a live
 | [SPEC.md](spec/1/SPEC.md) | the normative specification, the translation rules, the ViewModel contract |
 | [PROTOCOL.md](spec/1/PROTOCOL.md) | the Data Protocol |
 | [CONFORMANCE.md](conformance/CONFORMANCE.md) | the case format, the runner contract, known differences |
-| [GENUI_KIT.md](docs/GENUI_KIT.md), [GENUI_ARCHITECTURE.md](docs/GENUI_ARCHITECTURE.md), [AI_GENUI.md](docs/AI_GENUI.md) | the GenUI kit: the control path and the data path, the architecture, the grammar card for a model; the plug-in itself is [tools/sajha](tools/sajha/README.md) |
+| [GENUI_KIT.md](docs/GENUI_KIT.md), [GENUI_ARCHITECTURE.md](docs/GENUI_ARCHITECTURE.md), [AI_GENUI.md](docs/AI_GENUI.md), [GENUI_AGENT_GUIDE.md](docs/GENUI_AGENT_GUIDE.md) | the GenUI kit: the control path and the data path, the architecture, the grammar card for a model, the generated catalogue an agent reads; the plug-in itself is [tools/sajha](tools/sajha/README.md) |
 | [DESIGN.md](docs/DESIGN.md) | the design as built: Core and profiles, compiler and runtimes, libraries, live tables, the GenUI boundary |
 | [DECISIONS.md](docs/DECISIONS.md) | the decisions behind it |
 | [ROADMAP.md](docs/ROADMAP.md) | proposals for later language growth |
@@ -124,7 +124,7 @@ Every launcher is checked in under `run-configs/` at the repository root (`run-c
 
 Rachana is the second product of the platform build: Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, in that order, each built against the released tag of the one before, never a branch. Only `rachana-server` uses Drishti Tools (`tools-csv`); the other modules use nothing of it. The install steps are in [DEVELOPING.md](docs/DEVELOPING.md).
 
-Rachana paints with [Drishti Elements](https://github.com/drishti-platform/drishti-elements) 4.0.0 (vendored under `js/vendor/drishti-elements/`). Drishti, Drishti Rūpaka (which builds reports and its Studio on Rachana's `rachana-brief` module), the engine kit and the GenUI sample take Rachana 1.8.0. The pins of every product for a platform release are in the index repository's `COMPATIBILITY.md`.
+Rachana paints with [Drishti Elements](https://github.com/drishti-platform/drishti-elements) (vendored under `js/vendor/drishti-elements/`). Drishti, Drishti Rūpaka (which builds reports and its Studio on Rachana's `rachana-brief` module), the engine kit and the GenUI sample take Rachana as a pinned release. The versions that go together are in the index repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md).
 
 ## Versions that go together
 
@@ -140,8 +140,8 @@ Elements version a platform release ships with is in the index repository's `COM
 | 1.4.x | 1.4 | 1.4 | 3.5.1 |
 | 1.5.0 | 1.5 | 1.5 | 3.5.1 |
 | 1.6.0 | 1.6 | 1.6 | 3.5.1 |
-| 1.7.0 | 1.6 | 1.6 | 3.5.1 (the i10a set pairs it with Elements 3.8.1) |
-| 1.8.0 | 1.7 | 1.7 | 4.0.0 |
+| 1.7.0 | 1.6 | 1.6 | 3.5.1 |
+| 1.8.0 | 1.7 | 1.7 | 4.0.1 |
 
 A Sutra of an older level compiles byte for byte in a later release; a painter older than a view's contract refuses it (`RCH-5004`).
 

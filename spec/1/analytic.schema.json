@@ -6866,6 +6866,10 @@
                 "type" : "array"
               } ]
             },
+            "drill" : {
+              "description" : "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only",
+              "type" : "boolean"
+            },
             "drill-to" : {
               "additionalProperties" : false,
               "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
@@ -7152,7 +7156,7 @@
             }
           },
           "required" : [ ],
-          "x-rachana-options" : [ "alt", "at", "children", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "interacts", "link", "model", "region", "shade", "source", "tooltip", "unit", "waits", "wells", "when" ]
+          "x-rachana-options" : [ "alt", "at", "children", "drill", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "interacts", "link", "model", "region", "shade", "source", "tooltip", "unit", "waits", "wells", "when" ]
         }
       }, {
         "if" : {
@@ -8143,6 +8147,11 @@
             "bins" : {
               "description" : "option of chart panels"
             },
+            "bucket" : {
+              "description" : "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)",
+              "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+              "type" : "string"
+            },
             "by" : {
               "description" : "option of chart panels"
             },
@@ -8185,6 +8194,10 @@
                 },
                 "type" : "array"
               } ]
+            },
+            "count" : {
+              "description" : "box: the field that holds, per box, the number of values the box stands for; the tooltip says it (language 1.8)",
+              "type" : "string"
             },
             "dataset" : {
               "description" : "option of chart panels"
@@ -8293,6 +8306,10 @@
               "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
               "type" : "string"
             },
+            "outliers" : {
+              "description" : "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)",
+              "type" : "string"
+            },
             "rowKey" : {
               "description" : "option of chart panels"
             },
@@ -8301,12 +8318,28 @@
               "type" : "string"
             },
             "secondary" : {
-              "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)",
+              "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7); at language 1.8 an item may be { field, fmt }, as for y",
               "oneOf" : [ {
                 "type" : "string"
               }, {
                 "items" : {
-                  "type" : "string"
+                  "oneOf" : [ {
+                    "type" : "string"
+                  }, {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "field" : {
+                        "description" : "The field of the rows",
+                        "type" : "string"
+                      },
+                      "fmt" : {
+                        "description" : "The format of this figure: wins over the panel's fmt (axis, label and tooltip)",
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "field" ],
+                    "type" : "object"
+                  } ]
                 },
                 "maxItems" : 6,
                 "minItems" : 1,
@@ -8550,14 +8583,40 @@
               "description" : "option of chart panels"
             },
             "y" : {
-              "description" : "option of chart panels"
+              "description" : "The figure or figures of the chart: a field name, or a list of 1 to 12 items, each a field name or (language 1.8) { field, fmt }: the figure's own format, which wins over the panel's fmt for that figure (axis, label and tooltip)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "oneOf" : [ {
+                    "type" : "string"
+                  }, {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "field" : {
+                        "description" : "The field of the rows",
+                        "type" : "string"
+                      },
+                      "fmt" : {
+                        "description" : "The format of this figure: wins over the panel's fmt (axis, label and tooltip)",
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "field" ],
+                    "type" : "object"
+                  } ]
+                },
+                "maxItems" : 12,
+                "minItems" : 1,
+                "type" : "array"
+              } ]
             },
             "yLabel" : {
               "description" : "option of chart panels"
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "alt", "at", "bins", "by", "children", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "labels", "last", "limit", "model", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "alt", "at", "bins", "bucket", "by", "children", "count", "dataset", "drill-to", "filters", "fmt", "format", "hierarchy", "highlight", "horizontal", "interacts", "labels", "last", "limit", "model", "outliers", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "tooltip", "top", "type", "waits", "wells", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -11952,7 +12011,7 @@
         },
         "agg" : {
           "description" : "How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total",
-          "enum" : [ "sum", "count", "avg", "min", "max", "none" ],
+          "enum" : [ "sum", "count", "avg", "min", "max", "none", "first", "last", "distinct" ],
           "type" : "string"
         },
         "alt" : {
@@ -12008,6 +12067,11 @@
         },
         "body" : {
           "$ref" : "#/$defs/panel"
+        },
+        "bucket" : {
+          "description" : "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)",
+          "pattern" : "^[0-9]{1,9}(ms|s|m|h)$",
+          "type" : "string"
         },
         "by" : {
           "description" : "option of line panels"
@@ -12183,6 +12247,10 @@
         },
         "doc" : {
           "$ref" : "#/$defs/docLooseOf"
+        },
+        "drill" : {
+          "description" : "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only",
+          "type" : "boolean"
         },
         "drill-to" : {
           "additionalProperties" : false,
@@ -12966,6 +13034,10 @@
           "minimum" : 0,
           "type" : "integer"
         },
+        "outliers" : {
+          "description" : "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)",
+          "type" : "string"
+        },
         "panels" : {
           "description" : "tabs only: panels shown inside each tab (kv, status, table, ladder, hbar, markdown, metric), read with @ as the tab's element",
           "items" : {
@@ -13244,12 +13316,28 @@
           "type" : "boolean"
         },
         "secondary" : {
-          "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7)",
+          "description" : "combo: the field, or the list of fields, drawn as lines on the second axis (language 1.7); at language 1.8 an item may be { field, fmt }, as for y",
           "oneOf" : [ {
             "type" : "string"
           }, {
             "items" : {
-              "type" : "string"
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "additionalProperties" : false,
+                "properties" : {
+                  "field" : {
+                    "description" : "The field of the rows",
+                    "type" : "string"
+                  },
+                  "fmt" : {
+                    "description" : "The format of this figure: wins over the panel's fmt (axis, label and tooltip)",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "field" ],
+                "type" : "object"
+              } ]
             },
             "maxItems" : 6,
             "minItems" : 1,
@@ -14070,7 +14158,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -14116,7 +14204,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -14138,7 +14226,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
         }
       },
       "required" : [ "rachana" ]
@@ -15114,11 +15202,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.7)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.8)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

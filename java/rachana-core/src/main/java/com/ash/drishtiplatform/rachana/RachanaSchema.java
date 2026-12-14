@@ -498,6 +498,7 @@ public final class RachanaSchema {
             }
             for (String o : opts) {
                 Object schema = List.of("source", "children", "emits", "waits", "on", "actions", "form").contains(o) ? common.get(o)
+                        : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.ChartFmt.takes(o) && com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE) ? chartFigures(o)   // language 1.8 (SPEC 2.16): a figure { field, fmt }
                         : k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null ? kindOption(k, o)     // language 1.7: a chart's keys name fields
                         : k == PanelKind.PIVOT && (com.ash.drishtiplatform.rachana.model.MatrixKeys.text(o) != null || o.equals("across")) ? kindOption(k, o)   // language 1.7 (SPEC 2.15.10): the matrix words
                         : o.equals("fmt") ? fmt(formats) : o.equals("tone") ? tone()
@@ -555,6 +556,13 @@ public final class RachanaSchema {
         Map<String, Object> panel = new LinkedHashMap<>();
         panel.put("type", "object");
         panel.put("required", List.of("kind"));
+        allOptions.computeIfPresent("agg", (key, schema) -> {      // the panel's own agg is the union of the kinds' words: each kind's branch above holds its own
+            java.util.Set<String> words = new java.util.LinkedHashSet<>(com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS);
+            words.addAll(com.ash.drishtiplatform.rachana.model.PanelOptions.DATASET_AGGREGATIONS);
+            Map<String, Object> union = new LinkedHashMap<>((Map<String, Object>) schema);
+            union.put("enum", List.copyOf(words));
+            return union;
+        });
         panel.put("properties", allOptions);
         if (level13) {                                          // a bulk action acts on a selection
             perKind.add(Ordered.map("if", Ordered.map("required", List.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS,
@@ -569,6 +577,18 @@ public final class RachanaSchema {
      * An option whose values the kind restricts (pivot's agg, heat and totals; waterfall's colors; histogram's bins and
      * markers), else free text.
      */
+    /** A chart's {@code y} at language level 1.8 (SPEC 2.16): a field name, or a list of names and { field, fmt } items. */
+    private static Map<String, Object> chartFigures(String option) {
+        boolean y = "y".equals(option);
+        Map<String, Object> item = Ordered.map("type", "object", "required", List.of("field"), "additionalProperties", false,
+                "properties", Ordered.map("field", text("The field of the rows"), "fmt", text("The format of this figure: wins over the panel's fmt (axis, label and tooltip)")));
+        return Ordered.map("oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "array", "minItems", 1,
+                "maxItems", y ? com.ash.drishtiplatform.rachana.model.ChartFmt.MAX_Y : com.ash.drishtiplatform.rachana.model.ChartKeys.MAX_SECONDARY,
+                "items", Ordered.map("oneOf", List.of(Map.of("type", "string"), item)))),
+                "description", y ? com.ash.drishtiplatform.rachana.model.ChartFmt.TEXT
+                        : com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(option) + "; at language 1.8 an item may be { field, fmt }, as for y");
+    }
+
     private static Map<String, Object> kindOption(PanelKind k, String o) {
         if (com.ash.drishtiplatform.rachana.model.FlowOptions.is(k) && com.ash.drishtiplatform.rachana.model.FlowOptions.schema(o) != null) {     // language 1.3
             return com.ash.drishtiplatform.rachana.model.FlowOptions.schema(o);
@@ -692,6 +712,10 @@ public final class RachanaSchema {
             return Ordered.map("type", "object", "description", com.ash.drishtiplatform.rachana.model.ChartLast.TEXT, "properties", props,
                     "required", List.of("choices"), "additionalProperties", false);
         }
+        if (k == PanelKind.CHART && o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.BUCKET)) {                                  // language 1.8, SPEC 2.16.3
+            return Ordered.map("type", "string", "pattern", com.ash.drishtiplatform.rachana.model.LiveOptions.DURATION_PATTERN,
+                    "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
+        }
         if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null) {                     // language 1.7, SPEC 2.15.8
             Map<String, Object> field = Ordered.map("type", "string", "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
             return o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY)
@@ -720,6 +744,9 @@ public final class RachanaSchema {
                 }
                 case "unit" -> {
                     return Ordered.map("type", "string", "description", "A short unit shown with the shade values in the legend and the tooltip");
+                }
+                case "drill" -> {
+                    return Ordered.map("type", "boolean", "description", "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only");
                 }
                 default -> { }
             }

@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-map-drill
+since: "1.8"
+profile: core
+verified: false
+description: "A map's drill at language 1.8 (SPEC 2.16.2): below 1.8 RCH-2008; not true or false RCH-2029; on a map that has region RCH-2023."
+given:
+  today: "2026-01-15"
+  record: {"iso3": "AUS"}
+cases:
+
+  - id: drill-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.7
+      sutra: map-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: map, highlight: $.iso3, drill: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'drill' of 'map' panels needs Rachana 1.8; this Sutra is written for 1.7 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/drill", "range": {"start": {"line": 6, "column": 51, "offset": 123}, "end": {"line": 6, "column": 55, "offset": 127}}}]}
+
+  - id: drill-is-true-or-false
+    kind: problem
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: map-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: map, highlight: $.iso3, drill: zoom }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'drill' of 'map' panels must be true or false, not 'zoom'", "path": "/panels/0/drill", "range": {"start": {"line": 6, "column": 51, "offset": 123}, "end": {"line": 6, "column": 55, "offset": 127}}}]}
+
+  - id: drill-is-not-for-a-region-map
+    kind: problem
+    source: "SPEC 2.16.2"
+    sutra: |
+      rachana: 1.8
+      sutra: map-words
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: m, kind: map, region: $.iso3, drill: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'm': option 'drill' belongs to the world map (a click on a shaded country zooms to it); a map with 'region' already shows one country's regions", "path": "/panels/0/drill", "range": {"start": {"line": 6, "column": 48, "offset": 120}, "end": {"line": 6, "column": 52, "offset": 124}}}]}

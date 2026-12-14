@@ -15,4 +15,4 @@ Tutorials that use them: [Your first dashboard](../docs/TUTORIAL.md#part-1-your-
 Flask](../docs/TUTORIAL.md#part-4-a-live-board-in-flask); the guide for your own app: [IN_YOUR_APP.md](../docs/IN_YOUR_APP.md).
 
 `python3 -I examples/check_examples.py` checks the inputs of all three against the specification (needs PyYAML and jsonschema).
-`python\tests\test_examples.py` (pytest) starts both live-orders apps in process and checks the page, the runtime bundle and the data.
+`python/tests/test_examples.py` (pytest) starts both live-orders apps in process and checks the page, the runtime bundle and the data.

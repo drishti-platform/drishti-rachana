@@ -370,12 +370,16 @@ final class DatasetBinder {
         String agg = o.get("agg") instanceof String a ? a : null;
         String fmt = o.get("fmt") instanceof String f ? f : null;
         List<PanelData.Measure> y = new ArrayList<>();
-        for (String f : words(o.get("y"))) {
-            y.add(new PanelData.Measure(f, agg, null, fmt));
+        List<String> ys = com.ash.drishtiplatform.rachana.model.ChartFmt.fields(o.get("y"));
+        for (int i = 0; i < ys.size(); i++) {
+            String own = o.get("y") instanceof List<?> items ? com.ash.drishtiplatform.rachana.model.ChartFmt.fmtOf(items.get(i)) : null;   // language 1.8, SPEC 2.16: the figure's own format wins
+            y.add(new PanelData.Measure(ys.get(i), agg, null, own != null ? own : fmt));
         }
         List<PanelData.Measure> secondary = new ArrayList<>();
-        for (String f : words(o.get("secondary"))) {
-            secondary.add(new PanelData.Measure(f, agg, null, fmt));
+        List<String> second = com.ash.drishtiplatform.rachana.model.ChartFmt.fields(o.get("secondary"));
+        for (int i = 0; i < second.size(); i++) {
+            String own = o.get("secondary") instanceof List<?> items ? com.ash.drishtiplatform.rachana.model.ChartFmt.fmtOf(items.get(i)) : null;   // language 1.8, SPEC 2.16: as a figure of y
+            secondary.add(new PanelData.Measure(second.get(i), agg, null, own != null ? own : fmt));
         }
         return new PanelData.DataChart(name, o.get("type") instanceof String t ? t : "bar", (String) o.get("x"), y, (String) o.get("by"),
                 o.get("stack") instanceof String s ? s : null, Boolean.TRUE.equals(o.get("horizontal")), (String) o.get("xLabel"),
@@ -383,7 +387,9 @@ final class DatasetBinder {
                 secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
                 com.ash.drishtiplatform.rachana.model.ChartLast.of(o.get("last")) instanceof com.ash.drishtiplatform.rachana.model.ChartLast l
                         ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null,
-                Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")));
+                Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")),
+                (String) o.get("outliers"), (String) o.get("count"),                                                                                                    // contract 1.8, SPEC 2.16.2
+                o.get("bucket") instanceof String b ? Math.max(0, com.ash.drishtiplatform.rachana.model.LiveOptions.millis(b)) : 0);                                     // contract 1.8, SPEC 2.16.3
     }
 
     /** A word or a list of words, as a list. */

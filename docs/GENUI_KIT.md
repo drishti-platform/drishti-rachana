@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # The GenUI kit: design
 
-Status: **kit lite written** (`tools/sajha/`, tested on its own); the compiler's doc lint and schema written, to be built. This
+Status: **kit lite built** (`tools/sajha/`, tested on its own), with the compiler's doc lint and schema. This
 document is the architecture; [AI_GENUI](AI_GENUI.md) remains the longer plan (prompt kit, evaluation harness) and this kit is its first host. How to use it: [tools/sajha/docs/GENUI_GUIDE.md](../tools/sajha/docs/GENUI_GUIDE.md).
 
 ## 1. The idea: a market of one
@@ -119,13 +119,13 @@ its rows) and board view is an event `rachana.genui.<kind>` with the caller, to 
 |---|---|
 | SAJHA plugin (first) | the folder under `config/plugins/`; the board server inside SAJHA's process; the board server has no sign-in of its own: behind SAJHA's proxy and sign-in, or on a loopback or private interface (section 4) |
 | Plain Python app | the tool classes called directly, data functions registered (`rows.register_tool`) |
-| Drishti (later, i9) | the same check and catalogue in process (Java: `DocBlockLint`, the library reader); boards as ephemeral Sutras reading Drishti's tables as the viewer |
+| Drishti | the same check and catalogue in process (Java: `DocBlockLint`, the library reader); boards as ephemeral Sutras reading Drishti's tables as the viewer |
 | Air-gapped | nothing fetched at run time: libraries, assets and bundle are local files |
 
 ## 7. What is open
 
 Built and checked: the Java changes (`DocBlockLint`, `DocSchema`, the panel `doc` key, the parts' doc as a block, LG3) with their suites, and the board page `spa/` in Chromium.
 
-1. ~~The bundle exports `DocBlockLint`~~ done (i9c GR2): the tools bundle's `docLint` is the one checker; the kit asks V8 and has no Python copy.
+1. The tools bundle's `docLint` is the one checker; the kit asks V8 and has no Python copy.
 2. Drishti's ~548 Sutras get their doc blocks (a lane), and its guard test.
-3. Preference memory per user with Drishti i9. The evaluation set (AI_GENUI 6) exists: `eval/` (59 tasks, the mock model, offline replay); a real provider adapter and the held-out third come later.
+3. Preference memory per user with Drishti. The evaluation set (AI_GENUI 6) exists: `eval/` (59 tasks, the mock model, offline replay); a real provider adapter and the held-out third come later.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""Builds the JavaScript bundles (split step A15): java/rachana-js with TeaVM (./mvnw -Pjs), copies rachana.runtime.js and
+"""Builds the JavaScript bundles (split step A15): java/rachana-js with TeaVM (./mvnw -Pjs), writes the licence header on top of each bundle, copies rachana.runtime.js and
 rachana.tools.js into js/packages/rachana/dist/ (git-ignored) and the Python package's bundle folder, and prints each bundle's
 size (raw, gzip 9, Brotli 11) and SHA-256 (decision P1-3: recorded in the release notes of every release). Then it runs the
 conformance suite in Node on BOTH bundles, at every language level (check_bundles below), and fails on any error or verified failing
@@ -15,6 +15,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLES = ("rachana.runtime.js", "rachana.tools.js")
+#: the first line of every bundle: TeaVM's minified output carries none, and the licence-header check of every source file reads the first 3,000 bytes
+HEADER = "/* Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository. */\n"
+
+
+def add_header(path: Path) -> None:
+    """Writes HEADER at the top of a built bundle (idempotent: a bundle that already starts with it is left alone)."""
+    data = path.read_bytes()
+    if not data.startswith(HEADER.encode("utf-8")):
+        path.write_bytes(HEADER.encode("utf-8") + data)
+
 
 def bundle_levels(dist: Path) -> list[str]:
     """The language levels the tools bundle reads (Core's Grammar.DEFAULT_LEVEL and LEVELS: the one place), oldest first."""
@@ -122,6 +132,8 @@ def main(argv=None) -> int:
         cmd.append(f"-Dmaven.repo.local={repo}")
     subprocess.run(cmd, cwd=ROOT / "java", env=env, check=True)
     report = {}
+    for b in BUNDLES:
+        add_header(out / b)
     for dest in (ROOT / "js" / "packages" / "rachana" / "dist", ROOT / "python" / "src" / "drishti_rachana" / "bundle"):
         dest.mkdir(parents=True, exist_ok=True)
         for b in BUNDLES:

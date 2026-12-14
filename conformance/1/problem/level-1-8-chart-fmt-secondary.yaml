@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-chart-fmt-secondary
+since: "1.8"
+profile: core
+verified: false
+description: "The figure item of a combo's secondary at language 1.8 (SPEC 2.16.1a): below 1.8 it is RCH-2008; a key other than field and fmt, a missing field, a format that is not text, and more than six figures are RCH-2029; an item on a chart that is not a combo keeps RCH-2023."
+given:
+  today: "2026-01-15"
+  record: {"months": [{"month": "2026-01", "revenue": 120, "margin": 0.31}, {"month": "2026-02", "revenue": 135, "margin": 0.28}, {"month": "2026-03", "revenue": 98, "margin": 0.35}]}
+cases:
+
+  - id: secondary-item-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.7
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ { field: margin, fmt: pct2 } ], agg: sum, type: combo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "a chart figure written as { field, fmt } needs Rachana 1.8; this Sutra is written for 1.7 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/secondary"}, {"code": "RCH-2022", "severity": "error", "message": "panel 'c': a chart of type combo needs option 'secondary' (the field or fields drawn as lines on the second axis)", "path": "/panels/0/secondary"}]}
+
+  - id: secondary-unknown-key
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ { field: margin, colour: red } ], agg: sum, type: combo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'secondary' of 'chart' panels holds a figure that is neither a field name nor { field, fmt } with a field name of the rows and a format name (the keys are field, fmt)", "path": "/panels/0/secondary"}]}
+
+  - id: secondary-without-a-field
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ { fmt: pct2 } ], agg: sum, type: combo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'secondary' of 'chart' panels holds a figure that is neither a field name nor { field, fmt } with a field name of the rows and a format name (the keys are field, fmt)", "path": "/panels/0/secondary"}]}
+
+  - id: secondary-fmt-is-text
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ { field: margin, fmt: 3 } ], agg: sum, type: combo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'secondary' of 'chart' panels holds a figure that is neither a field name nor { field, fmt } with a field name of the rows and a format name (the keys are field, fmt)", "path": "/panels/0/secondary"}]}
+
+  - id: secondary-more-than-six
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ a, b, c, d, e, f, { field: g, fmt: pct2 } ], agg: sum, type: combo }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'secondary' of 'chart' panels is a field name or a list of 1 to 6 items, each a field name or { field, fmt }, not '[a, b, c, d, e, f, {field=g, fmt=pct2}]'", "path": "/panels/0/secondary"}]}
+
+  - id: secondary-item-on-a-bar-chart
+    kind: problem
+    source: "SPEC 2.16.1a"
+    sutra: |
+      rachana: 1.8
+      sutra: chart-fmt
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, rows: $.months, x: month, y: revenue, secondary: [ { field: margin, fmt: pct2 } ], agg: sum, type: bar }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'c': option 'secondary' belongs to a chart of type combo (the fields drawn on the second axis), not 'bar'", "path": "/panels/0/secondary"}]}

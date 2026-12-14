@@ -18,8 +18,8 @@ def rachana():
     return Rachana()
 
 
-def test_1_7_is_the_newest_level(rachana):
-    assert rachana.levels()["default"] == "1.7"
+def test_1_7_is_a_level_of_the_runtime(rachana):
+    assert rachana.levels()["default"] == "1.8"          # 1.8 (a chart figure with its own format) is the newest
     assert "1.7" in rachana.levels()["levels"]
 
 
