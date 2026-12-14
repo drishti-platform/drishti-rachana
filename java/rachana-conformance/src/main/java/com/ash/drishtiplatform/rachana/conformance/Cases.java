@@ -32,6 +32,7 @@ public final class Cases {
 
     /** Builds the instance the cases run on: {@code profiles} as {@code core,drishti}; the format files as {@link #instance} reads them. */
     public static void init(String profileList, List<String> files) {
+        LibraryMemo.clear();
         profiles = profileList;
         formatFiles = List.copyOf(files);
         withAnalytic = null;
@@ -377,6 +378,7 @@ public final class Cases {
         List<com.ash.drishtiplatform.rachana.parse.SutraBlocks.Block> blocks = new ArrayList<>();
         Map<String, Map<String, String>> libs = new TreeMap<>();
         com.ash.drishtiplatform.rachana.lib.LibraryLock lock = null;
+        String lockBody = null;
         Map<String, String> contracts = new TreeMap<>();
         for (Map.Entry<String, Object> f : files.entrySet()) {
             String path = f.getKey(), body = text(f.getValue());
@@ -388,6 +390,7 @@ public final class Cases {
                 contracts.put(path.substring("contracts/".length(), path.length() - ".json".length()), body);
             } else if (path.equals(com.ash.drishtiplatform.rachana.lib.LibraryLock.FILE)) {
                 lock = com.ash.drishtiplatform.rachana.lib.LibraryLock.read(body);
+                lockBody = body;
             } else if (path.endsWith(".fragment.yaml") || path.endsWith(".block.yaml")) {
                 try {
                     blocks.add(com.ash.drishtiplatform.rachana.parse.SutraBlocks.read(body, path.substring(path.lastIndexOf('/') + 1), path));
@@ -396,10 +399,8 @@ public final class Cases {
                 }
             }
         }
-        List<com.ash.drishtiplatform.rachana.lib.LibraryBundle> bundles = new ArrayList<>();
-        libs.forEach((n, fs) -> bundles.add(com.ash.drishtiplatform.rachana.lib.LibraryBundle.ofText(n, fs, "folder:rachana_libs/" + n)));
-        com.ash.drishtiplatform.rachana.lib.LibrarySet set = com.ash.drishtiplatform.rachana.lib.LibrarySet.of(com.ash.drishtiplatform.rachana.lib.LibraryResolver.of(bundles));
-        return base.withFragments(com.ash.drishtiplatform.rachana.parse.FragmentResolver.of(blocks, contracts)).withLibraries(lock == null ? set : set.locked(lock));
+        com.ash.drishtiplatform.rachana.lib.LibrarySet set = LibraryMemo.of(libs, lockBody, lock);
+        return base.withFragments(com.ash.drishtiplatform.rachana.parse.FragmentResolver.of(blocks, contracts)).withLibraries(set);
     }
 
     /**

@@ -61,7 +61,7 @@ merge:
     needs: node
   - name: eval
     run: python3 tools/js/build_js.py && python3 -m pytest -q -rs -p no:cacheprovider eval/tests
-    paths: [eval/**, libraries/**, tools/sajha/**, js/**, spec/**]
+    paths: [eval/**, libraries/**, tools/sajha/**, js/**, spec/**, java/**]
     heavy: quick
     needs: node
 batch:
