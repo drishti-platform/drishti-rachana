@@ -283,6 +283,20 @@ class LiveTablesTest {
     }
 
     @Test
+    void aRowThatArrivesWhileAGapReadsTheSnapshotAgainIsNotLost() {
+        Memory src = new Memory(SnapshotSource.Tier.WHOLE);
+        src.put(row(1, 1, "A", 1, null));
+        Feed feed = new Feed();
+        LiveTables lt = engine(src, feed, "", null).openReads();
+        assertEquals(1L, lt.rows("trades", Map.of(), null).get("total"));
+        src.duringRead = () -> feed.l.upsert(row(7, 1, "A", 1, null), null);        // the stream is ahead of the snapshot being read
+        feed.l.gap("lost");
+        src.duringRead = () -> { };
+        assertEquals(2L, lt.rows("trades", Map.of(), null).get("total"));
+        assertEquals("[[1],[7]]", Json.write(values(lt.rows("trades", Map.of("columns", List.of("ID"), "sort", List.of(Map.of("col", "ID"))), null))));
+    }
+
+    @Test
     void pagedPagesAndTotalsEqualTheMergedOrderWithTheLiveSide() {
         Memory src = new Memory(SnapshotSource.Tier.COLUMNS);
         for (int i = 0; i < 50; i++) {

@@ -174,3 +174,22 @@ def test_from_rpc_wraps_json_rpc():
     err = from_rpc(lambda r: {"jsonrpc": "2.0", "id": r["id"], "result": {"isError": True, "content": [{"type": "text", "text": "boom"}]}})
     with pytest.raises(Exception, match="boom"):
         err.call_tool("t", {})
+
+
+def test_patches_never_repeats_a_quiet_read_without_a_pause():
+    """No waiter free (a timed read) and a server that answers a long poll at once with nothing: each read of a quiet feed is followed by a sleep."""
+    f = fake()
+    slept = []
+    w = Waiters(1)
+    assert w.acquire()                                   # the only waiter is taken: this stream's reads are not held
+    s = McpStream(f, "fx", key=["symbol"], waiters=w, clock=lambda: 0.0, sleep=slept.append)
+    s.snapshot()
+    list(s.patches(max_reads=4))
+    assert "wait_ms" not in f.calls[-1][1]
+    assert len(slept) >= 3 and all(x > 0 for x in slept)
+    slept2 = []
+    s2 = McpStream(f, "fx", key=["symbol"], clock=lambda: 0.0, sleep=slept2.append)   # a long poll that the (fake) server answers at once
+    s2.snapshot()
+    list(s2.patches(max_reads=4))
+    assert f.calls[-1][1]["wait_ms"] == 15000
+    assert len(slept2) >= 3 and all(x > 0 for x in slept2)
