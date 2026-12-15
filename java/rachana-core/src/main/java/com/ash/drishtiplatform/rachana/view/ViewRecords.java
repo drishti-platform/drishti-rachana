@@ -231,6 +231,14 @@ final class ViewRecords {
                 ViewJson.put(m, "outliers", r.outliers(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "count", r.count(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "bucketMs", r.bucketMs(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "labelDensity", r.labelDensity(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "labelPosition", r.labelPosition(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "labelStyle", r.labelStyle(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "legend", r.legend(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "valueAxis", r.valueAxis(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "categoryAxis", r.categoryAxis(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "tones", r.tones(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "multiples", r.multiples(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.Edge r -> {

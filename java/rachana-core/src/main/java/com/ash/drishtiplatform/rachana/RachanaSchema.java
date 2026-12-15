@@ -719,6 +719,26 @@ public final class RachanaSchema {
             return Ordered.map("type", "string", "pattern", com.ash.drishtiplatform.rachana.model.LiveOptions.DURATION_PATTERN,
                     "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
         }
+        if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.ChartLooks.text(o) != null) {                              // language 1.8, SPEC 2.16.5: the looks
+            String words = com.ash.drishtiplatform.rachana.model.ChartLooks.text(o);
+            return switch (o) {
+                case "labelDensity" -> Ordered.map("type", "integer", "minimum", 1, "maximum", com.ash.drishtiplatform.rachana.model.ChartLooks.MAX_DENSITY, "description", words);
+                case "labelPosition" -> Ordered.map("enum", com.ash.drishtiplatform.rachana.model.ChartLooks.POSITIONS, "description", words);
+                case "labelStyle" -> Ordered.map("enum", com.ash.drishtiplatform.rachana.model.ChartLooks.LABEL_STYLES, "description", words);
+                case "legend" -> Ordered.map("enum", com.ash.drishtiplatform.rachana.model.ChartLooks.LEGENDS, "description", words);
+                case "valueAxis" -> Ordered.map("type", "object", "description", words, "properties", Ordered.map("min", Map.of("type", "number"), "max", Map.of("type", "number"),
+                        "log", Map.of("type", "boolean"), "gridlines", Map.of("type", "boolean"), "show", Map.of("type", "boolean")), "additionalProperties", false);
+                case "categoryAxis" -> Ordered.map("type", "object", "description", words, "properties", Ordered.map("rotate", Ordered.map("type", "integer", "minimum", -90, "maximum", 90),
+                        "show", Map.of("type", "boolean")), "additionalProperties", false);
+                default -> Ordered.map("type", "object", "description", words, "minProperties", 1,
+                        "additionalProperties", Ordered.map("enum", List.copyOf(com.ash.drishtiplatform.rachana.model.ChartLooks.TONES)));
+            };
+        }
+        if (k == PanelKind.CHART && o.equals("split")) {                                                                              // language 1.7 a field; language 1.8 (SPEC 2.16.5) or a mapping
+            return Ordered.map("oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "object", "required", List.of("field"), "properties", Ordered.map(
+                    "field", Map.of("type", "string"), "columns", Ordered.map("type", "integer", "minimum", 1, "maximum", 6), "max", Ordered.map("type", "integer", "minimum", 2, "maximum", 24),
+                    "sharedAxis", Map.of("type", "boolean")), "additionalProperties", false)), "description", com.ash.drishtiplatform.rachana.model.ChartLooks.SPLIT_TEXT);
+        }
         if (k == PanelKind.CHART && com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o) != null) {                     // language 1.7, SPEC 2.15.8
             Map<String, Object> field = Ordered.map("type", "string", "description", com.ash.drishtiplatform.rachana.model.PanelOptions.chartKeyText(o));
             return o.equals(com.ash.drishtiplatform.rachana.model.ChartKeys.SECONDARY)

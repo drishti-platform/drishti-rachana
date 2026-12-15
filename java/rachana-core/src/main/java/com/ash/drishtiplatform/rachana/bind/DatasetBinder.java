@@ -384,12 +384,24 @@ final class DatasetBinder {
         return new PanelData.DataChart(name, o.get("type") instanceof String t ? t : "bar", (String) o.get("x"), y, (String) o.get("by"),
                 o.get("stack") instanceof String s ? s : null, Boolean.TRUE.equals(o.get("horizontal")), (String) o.get("xLabel"),
                 (String) o.get("yLabel"), o.get("bins") instanceof Number b ? b.intValue() : 0, o.get("top") instanceof Number t ? t.intValue() : 0,
-                secondary.isEmpty() ? null : secondary, (String) o.get("split"), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
+                secondary.isEmpty() ? null : secondary, com.ash.drishtiplatform.rachana.model.ChartLooks.splitField(o.get("split")), (String) o.get("highlight"), (String) o.get("toneBy"), (String) o.get("selected"),   // contract 1.7
                 com.ash.drishtiplatform.rachana.model.ChartLast.of(o.get("last")) instanceof com.ash.drishtiplatform.rachana.model.ChartLast l
                         ? new PanelData.LastWindow(l.choicesMs(), l.defaultMs()) : null,
                 Boolean.TRUE.equals(o.get("labels")), Boolean.TRUE.equals(o.get("smooth")),
                 (String) o.get("outliers"), (String) o.get("count"),                                                                                                    // contract 1.8, SPEC 2.16.2
-                o.get("bucket") instanceof String b ? Math.max(0, com.ash.drishtiplatform.rachana.model.LiveOptions.millis(b)) : 0);                                     // contract 1.8, SPEC 2.16.3
+                o.get("bucket") instanceof String b ? Math.max(0, com.ash.drishtiplatform.rachana.model.LiveOptions.millis(b)) : 0,                                    // contract 1.8, SPEC 2.16.3
+                o.get("labelDensity") instanceof Number n ? n.intValue() : null, (String) o.get("labelPosition"), (String) o.get("labelStyle"), (String) o.get("legend"),   // contract 1.8, SPEC 2.16.5
+                com.ash.drishtiplatform.rachana.model.ChartLooks.mapping(o.get("valueAxis")), com.ash.drishtiplatform.rachana.model.ChartLooks.mapping(o.get("categoryAxis")),
+                tones(o.get("tones")), com.ash.drishtiplatform.rachana.model.ChartLooks.multiples(o.get("split")));
+    }
+
+    private static Map<String, String> tones(Object raw) {
+        if (!(raw instanceof Map<?, ?> m) || m.isEmpty()) {
+            return null;
+        }
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        m.forEach((k, v) -> out.put(String.valueOf(k), String.valueOf(v)));
+        return out;
     }
 
     /** A word or a list of words, as a list. */

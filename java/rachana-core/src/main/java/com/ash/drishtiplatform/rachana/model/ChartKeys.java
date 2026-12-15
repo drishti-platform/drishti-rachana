@@ -53,6 +53,9 @@ public final class ChartKeys {
     /** The key that sets the width of the time buckets of a chart that follows a live table (language 1.8, SPEC 2.16.3). */
     public static final String BUCKET = "bucket";
 
+    /** The looks of language 1.8 (SPEC 2.16.5; {@link ChartLooks}): how the marks, labels, axes, legend and colours are arranged. */
+    public static final List<String> LOOKS = List.of("labelDensity", "labelPosition", "labelStyle", "valueAxis", "categoryAxis", "legend", "tones");
+
     /** The key that names the fields of the second axis of a combo. */
     public static final String SECONDARY = "secondary";
 
@@ -60,6 +63,11 @@ public final class ChartKeys {
     public static final int MAX_SECONDARY = 6;
 
     private static final Set<String> SPLIT = Ordered.set("bar", "line", "area");
+    /** The types that have a category or value axis of marks: the labels, axes and per-series tones of language 1.8. */
+    private static final Set<String> AXES = Ordered.set("bar", "line", "area", "combo");
+    private static final Set<String> LABEL_STYLE = Ordered.set("pie", "donut", "funnel");
+    private static final Set<String> LEGEND = Ordered.set("bar", "line", "area", "combo", "pie", "donut", "heatmap");
+    private static final Set<String> TONES = Ordered.set("bar", "line", "area", "combo", "pie", "donut", "funnel", "heatmap", "calendar");
     private static final Set<String> HIGHLIGHT = Ordered.set("bar", "line", "area", "combo");
     private static final Set<String> TONE_BY = Ordered.set("bar", "combo", "pie", "donut", "funnel", "box");
     /** The types whose line series a {@code smooth: true} curves. */
@@ -117,6 +125,17 @@ public final class ChartKeys {
         allow(out, options, OUTLIERS, "box".equals(type), type);                                                            // language 1.8, SPEC 2.16.2
         allow(out, options, COUNT, "box".equals(type), type);
         bucket(out, options);
+        for (String k : List.of("labelDensity", "labelPosition", "valueAxis", "categoryAxis")) {                              // language 1.8, SPEC 2.16.5: the looks
+            allow(out, options, k, AXES.contains(type), type);
+        }
+        if (options.containsKey(ChartLast.KEY)) {                                                                              // the live path carries none of the looks (SPEC 2.16.5)
+            for (String k : LOOKS) {
+                none(out, options, k, "a chart that follows a live table over a window (option 'last') takes none of the looks of language 1.8");
+            }
+        }
+        allow(out, options, "labelStyle", LABEL_STYLE.contains(type), type);
+        allow(out, options, "legend", LEGEND.contains(type), type);
+        allow(out, options, "tones", TONES.contains(type), type);
         allow(out, options, "split", SPLIT.contains(type), type);
         allow(out, options, "highlight", HIGHLIGHT.contains(type), type);
         allow(out, options, "toneBy", TONE_BY.contains(type), type);

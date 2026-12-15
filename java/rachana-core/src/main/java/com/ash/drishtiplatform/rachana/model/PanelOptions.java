@@ -80,7 +80,8 @@ public final class PanelOptions {
             PanelKind.GRAPH, Map.of("layout", GRAPH_LAYOUTS),
             PanelKind.WATERFALL, Map.of("colors", WATERFALL_COLORS), PanelKind.HBAR, Map.of("shape", BAR_SHAPES),
             PanelKind.TREE, Map.of("mode", TREE_MODES), PanelKind.LIVE, Map.of("edit", LIVE_EDITS), PanelKind.GRID, Map.of(ROW_MODEL, ROW_MODELS),
-            PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS),
+            PanelKind.CHART, Ordered.map("type", CHART_TYPES, "agg", DATASET_AGGREGATIONS, "stack", CHART_STACKS, "labelPosition", ChartLooks.POSITIONS,
+                    "labelStyle", ChartLooks.LABEL_STYLES, "legend", ChartLooks.LEGENDS),
             PanelKind.METRIC, Map.of("goodWhen", Keys17.GOOD_WHEN), PanelKind.GAUGE, Map.of("show", Keys17.SHOW));
     private static final Map<PanelKind, Set<String>> BOOLEANS = Ordered.map(PanelKind.PIVOT, Ordered.set("heat", "totals", "stepped", "rowSubtotals", "columnSubtotals"),
             PanelKind.TABLE, Set.of("search"), PanelKind.LADDER, Set.of("search"), PanelKind.LINE, Set.of("step"),
@@ -115,7 +116,7 @@ public final class PanelOptions {
             case "outliers" -> "box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8)";
             case "count" -> "box: the field that holds, per box, the number of values the box stands for; the tooltip says it (language 1.8)";
             case "bucket" -> "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)";
-            default -> null;
+            default -> ChartLooks.text(option);
         };
     }
 
@@ -225,11 +226,18 @@ public final class PanelOptions {
 
     /** Language 1.1: the word options of the dataset kinds (grid, tree, chart). */
     private static Optional<String> datasetProblem(PanelKind kind, String what, String option, Object value) {
-        if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option) || kind == PanelKind.TREE && "toneBy".equals(option)) && !(value instanceof String s && FIELD.matcher(s).matches())) {
+        if ((FIELD_OPTIONS.contains(option) || kind == PanelKind.CHART && CHART_FIELD_OPTIONS.contains(option) || kind == PanelKind.TREE && "toneBy".equals(option))
+                && !(value instanceof String s && FIELD.matcher(s).matches()) && !(kind == PanelKind.CHART && "split".equals(option) && value instanceof Map)) {   // split: a field, or (language 1.8) a mapping read by ChartLooks
             return Optional.of(what + " is a field name of the rows (such as notional), not '" + value + "'");
         }
         if (kind == PanelKind.CHART && ChartFmt.takes(option) && ChartFmt.uses(value)) {                                              // language 1.8, SPEC 2.16: a figure { field, fmt }
             return ChartFmt.problem(what, value, "y".equals(option) ? ChartFmt.MAX_Y : ChartKeys.MAX_SECONDARY);
+        }
+        if (kind == PanelKind.CHART && "labelDensity".equals(option) && !(value instanceof Long n && n >= 1 && n <= ChartLooks.MAX_DENSITY)) {   // language 1.8, SPEC 2.16.5
+            return Optional.of(what + " is a whole number from 1 to " + ChartLooks.MAX_DENSITY + " (the percent of points labelled), not '" + value + "'");
+        }
+        if (kind == PanelKind.CHART && ChartLooks.MAPPINGS.contains(option) && !(value instanceof Map)) {
+            return Optional.of(ChartLooks.read(option, value).get(0)[1]);
         }
         if (kind == PanelKind.CHART && ChartKeys.BUCKET.equals(option) && !(value instanceof String)) {                              // language 1.8, SPEC 2.16.3: the duration is read by ChartKeys
             return Optional.of(what + " is a duration written as text (such as 5s or 1m), not '" + value + "'");
@@ -369,7 +377,7 @@ public final class PanelOptions {
 
     /** Whether {@code option} of {@code kind} panels is written as a list or a mapping (every other option is one value). */
     public static boolean takesContainer(PanelKind kind, String option) {
-        return "columns".equals(option) || Panel.PIVOT.equals(option) || kind == PanelKind.CHART && ChartLast.KEY.equals(option) || "body".equals(option) || "panels".equals(option) || ("by".equals(option) || "across".equals(option) || "values".equals(option)) && kind == PanelKind.PIVOT
+        return "columns".equals(option) || Panel.PIVOT.equals(option) || kind == PanelKind.CHART && (ChartLast.KEY.equals(option) || ChartLooks.MAPPINGS.contains(option) || "split".equals(option)) || "body".equals(option) || "panels".equals(option) || ("by".equals(option) || "across".equals(option) || "values".equals(option)) && kind == PanelKind.PIVOT
                 || "markers".equals(option) && kind == PanelKind.HISTOGRAM
                 || kind == PanelKind.MAP && ("link".equals(option) || "shade".equals(option)) || LISTS.getOrDefault(kind, Map.of()).containsKey(option);
     }

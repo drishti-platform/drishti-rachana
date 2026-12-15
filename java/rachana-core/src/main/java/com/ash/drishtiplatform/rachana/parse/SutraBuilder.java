@@ -11,6 +11,7 @@ import com.ash.drishtiplatform.rachana.model.ChartKeys;
 import com.ash.drishtiplatform.rachana.model.GridKeys;
 import com.ash.drishtiplatform.rachana.model.GridWords;
 import com.ash.drishtiplatform.rachana.model.ChartLast;
+import com.ash.drishtiplatform.rachana.model.ChartLooks;
 import com.ash.drishtiplatform.rachana.model.GridPivots;
 import com.ash.drishtiplatform.rachana.model.Column;
 import com.ash.drishtiplatform.rachana.model.Keys17;
@@ -786,6 +787,16 @@ final class SutraBuilder {
                 }
                 if (PanelOptions.ROW_MODEL.equals(opt)) {                                  // level 1.5, SPEC 2.13.3: a grid's row model
                     rowModel(id, kind, m, val, options);
+                    return;
+                }
+                if (kind == PanelKind.CHART && !val.isScalar() && ("split".equals(opt) || ChartLooks.MAPPINGS.contains(opt))) {   // level 1.8, SPEC 2.16.5: the mapping looks, and split written as a mapping
+                    if (!SutraBlocks.atLeast(grammar.level(), ChartLooks.SINCE)) {
+                        problem("RCH-2008", "option '" + opt + "' written as a mapping needs Rachana " + ChartLooks.SINCE + "; " + grammar.levelWords(ChartLooks.SINCE), val);
+                    } else {
+                        Object v = plain(val);
+                        ChartLooks.read(opt, v).forEach(why -> problem(why[0], "panel '" + id + "': " + why[1], val));
+                        options.put(opt, v);
+                    }
                     return;
                 }
                 if (kind == PanelKind.CHART && ChartFmt.takes(opt) && !SutraBlocks.atLeast(grammar.level(), ChartFmt.SINCE) && !val.isScalar() && ChartFmt.uses(plain(val))) {   // level 1.8, SPEC 2.16

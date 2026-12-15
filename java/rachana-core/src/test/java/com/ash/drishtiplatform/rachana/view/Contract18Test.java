@@ -74,4 +74,21 @@ class Contract18Test {
         assertThat(Contract18.uses(List.of(tabs))).isTrue();
         assertThat(Contract18.uses(Contract18.forPainter17(List.of(tabs)))).isFalse();
     }
+
+    private static PanelData.DataChart looks(String legend, java.util.Map<String, String> tones) {
+        return new PanelData.DataChart("c", "bar", "x", List.of(m("a")), null, null, false, null, null, 0, 0, null, "w", null, null, null, null, false, false, null, null, 0,
+                null, null, null, legend, null, null, tones, null);
+    }
+
+    @Test
+    void theLooksAreWordsOfContract18AndAPainterOf17GetsTheChartWithoutThem() {
+        PanelData.DataChart c = looks("top", java.util.Map.of("a", "accent"));
+        assertThat(c.uses18()).isTrue();
+        assertThat(looks(null, null).uses18()).isFalse();
+        PanelData.DataChart cut = c.forPainter17();
+        assertThat(cut.uses18()).isFalse();
+        assertThat(cut.legend()).isNull();
+        assertThat(cut.tones()).isNull();
+        assertThat(cut.split()).isEqualTo("w");                    // a split written as a mapping keeps its field for a painter of 1.7
+    }
 }

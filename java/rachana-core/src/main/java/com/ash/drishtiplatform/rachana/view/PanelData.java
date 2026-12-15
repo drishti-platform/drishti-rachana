@@ -1017,11 +1017,28 @@ public sealed interface PanelData {
      * @param count a box's field of the number of values each box stands for (the tooltip says it; contract 1.8), or none
      * @param bucketMs the width of one time bucket, in milliseconds, of a chart that follows a live table: the server combines the rows of a bucket with
      *                 the chart's agg, the painter never adds up (contract 1.8), or 0
+     * @param labelDensity the share of the points that carry a label, in percent, 1 to 100 (the painter thins the labels of a long axis to it; contract 1.8), or none
+     * @param labelPosition where a data label sits: {@code outside}, {@code inside} or {@code centre} (contract 1.8), or none
+     * @param labelStyle what a pie, donut or funnel label says: {@code percent}, {@code value}, {@code name} or {@code name-percent} (contract 1.8), or none
+     * @param legend where the legend sits: {@code bottom}, {@code top}, {@code right} or {@code none} (contract 1.8), or none
+     * @param valueAxis the value axis: {@code min}, {@code max}, {@code log}, {@code gridlines}, {@code show} (contract 1.8), or none
+     * @param categoryAxis the category axis: {@code rotate}, {@code show} (contract 1.8), or none
+     * @param tones a tone word for a figure or for a value of {@code by}: the theme owns the colour (contract 1.8), or none
+     * @param multiples the small multiples' {@code columns}, {@code max} and {@code sharedAxis} when {@code split} is written as a mapping (contract 1.8), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
             String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
-            LastWindow last, boolean labels, boolean smooth, String outliers, String count, long bucketMs) implements PanelData {
+            LastWindow last, boolean labels, boolean smooth, String outliers, String count, long bucketMs, Integer labelDensity, String labelPosition,
+            String labelStyle, String legend, Map<String, Object> valueAxis, Map<String, Object> categoryAxis, Map<String, String> tones, Map<String, Object> multiples) implements PanelData {
+        /** The chart of contract 1.8 before its looks (none of {@code labelDensity} to {@code multiples}). */
+        public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
+                String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
+                LastWindow last, boolean labels, boolean smooth, String outliers, String count, long bucketMs) {
+            this(dataset, type, x, y, by, stack, horizontal, xLabel, yLabel, bins, limit, secondary, split, highlight, toneBy, selected, last, labels, smooth, outliers, count, bucketMs,
+                    null, null, null, null, null, null, null, null);
+        }
+
         /** The chart of contract 1.7 (before {@code outliers}, {@code count} and {@code bucketMs}). */
         public DataChart(String dataset, String type, String x, List<Measure> y, String by, String stack, boolean horizontal, String xLabel,
                 String yLabel, int bins, int limit, List<Measure> secondary, String split, String highlight, String toneBy, String selected,
@@ -1053,9 +1070,14 @@ public sealed interface PanelData {
                     || highlight != null || toneBy != null || selected != null || last != null || labels || smooth;
         }
 
-        /** Whether it uses a word of contract 1.8: a box's outliers or count, a live chart's bucket. */
+        /** Whether it uses a word of contract 1.8: a box's outliers or count, a live chart's bucket, a look. */
         public boolean uses18() {
-            return outliers != null || count != null || bucketMs > 0;
+            return outliers != null || count != null || bucketMs > 0 || looks18();
+        }
+
+        /** Whether it uses a look of contract 1.8 (SPEC 2.16.5). */
+        public boolean looks18() {
+            return labelDensity != null || labelPosition != null || labelStyle != null || legend != null || valueAxis != null || categoryAxis != null || tones != null || multiples != null;
         }
 
         /** The chart as a painter of contract 1.7 draws it: none of the 1.8 keys (a box without its outliers, a live chart as the rows it was asked for). */
