@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The fragment tasks of the Sutra test set (AI_GENUI 6.2): one candidate per library example, kept or dropped, selected to exactly 240.
+"""The fragment tasks of the Sutra test set (AI_GENUI 6.2): one candidate per library example, kept or dropped, drawn to exactly 240, less the examples whose gold is a page state.
 
     python3 eval/gen/make_fragment_tasks.py --write [--eval-dir DIR]   # compiles and builds the views (needs Node); writes the files below
     python3 eval/gen/make_fragment_tasks.py --check                    # pure Python, no Node: re-derives everything but ``expect`` and the keep decisions
@@ -38,9 +38,14 @@ TOTAL = 240
 RESERVED = ["liquidity/liquidity-gap-ladder", "treasury/repricing-gap-ladder", "regulatory/capital-requirement-waterfall",
             "regulatory/rwa-movement-waterfall", "regulatory/limit-breach-list", "liquidity/liquidity-ratio-tiles", "regulatory/capital-ratio-tiles",
             "finance/var-histogram", "finance/exposure-profile", "finance/cashflow-ladder", "finance/backtest-traffic-light", "finance/var-path"]
+PAGE_STATE = "page-state-example"
 PURE_REASONS = ("no-data", "lake-table", "nested-value")
 PLACEHOLDER = "Show the view this example makes of its data."
 FORBIDDEN = ("fragment", "panel", "sutra", "widget")
+#: the parameters that only dress an answer: their literals are neither asserted as text nor required in the question (one constant)
+PRESENTATION = re.compile(r"title|fmt|bins|unit|label|.+-fmt|.+-label")
+NUMBER_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ISO_DATETIME = re.compile(r"\d{4}-\d{2}-\d{2}T")
 
@@ -78,18 +83,20 @@ def table_of(entry: dict) -> tuple[list, bool]:
     return [{k: plain(v) for k, v in r.items()} for r in rows], "rows" not in entry
 
 
-def candidates(root: Path = ROOT) -> list[dict]:
+def candidates(root: Path = ROOT, reserved: bool = False) -> list[dict]:
+    """One candidate per example. The reserved -full examples (the hard confusable tasks' gold) are left out unless ``reserved`` (then flagged)."""
     out = []
     for f in sorted((root / "libraries").glob("*/examples/*.sutra.yaml")):
         lib, stem = f.parts[-3], f.name[: -len(".sutra.yaml")]
         full = stem.endswith("-full")
-        if full and f"{lib}/{stem[:-5]}" in RESERVED:
+        held = full and f"{lib}/{stem[:-5]}" in RESERVED
+        if held and not reserved:
             continue
         doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
         uses = [p for p in doc.get("panels", []) if isinstance(p, dict) and p.get("use")]
         c = {"id": f"fx-{lib}-{stem}", "lib": lib, "stem": stem, "full": full, "example": f"libraries/{lib}/examples/{f.name}",
-             "fragment": str(uses[0]["use"]) if uses else "", "tables": {}, "pure_drop": None,
-             "sibling": stem[:-5] if full else f"{stem}-full",
+             "fragment": str(uses[0]["use"]) if uses else "", "tables": {}, "pure_drop": None, "reserved": held,
+             "sibling": stem[:-5] if full else f"{stem}-full", "page_state": any(str(p["use"]).startswith("core/page-state") for p in uses),
              "gold": "".join("- " + json.dumps({"use": p["use"], "with": p.get("with") or {}}, ensure_ascii=False, default=plain) + "\n" for p in uses)}
         data = doc.get("data") or {}
         if not data:
@@ -111,6 +118,11 @@ def candidates(root: Path = ROOT) -> list[dict]:
 
 def fixture_lines(c: dict) -> list[dict]:
     return [{"id": f"ex:{c['lib']}/{c['stem']}#{n}", "columns": t["columns"], "rows": t["rows"]} for n, t in c["tables"].items()]
+
+
+def fixtures_text(cands: list[dict]) -> str:
+    """The lines of examples.jsonl: a table per line for every candidate that is neither dropped nor, beyond the keep rule, in the drop list."""
+    return "".join(dump(f) for c in sorted(cands, key=lambda c: c["id"]) for f in fixture_lines(c))
 
 
 def allocate(n: int, pools: dict) -> dict:
@@ -143,7 +155,8 @@ def select(kept: list[dict]) -> list[dict]:
     quota = allocate(n, {k: len(v) for k, v in pools.items()}) if n > 0 else {}
     rng = random.Random(SEED_FRAGMENTS)
     chosen = {i for lib in sorted(quota) for i in rng.sample(pools[lib], quota[lib])}
-    return sorted(plain_ + [c for c in fulls if c["id"] in chosen], key=lambda c: c["id"])
+    picked = sorted(plain_ + [c for c in fulls if c["id"] in chosen], key=lambda c: c["id"])
+    return [c for c in picked if not c["page_state"]]                                  # after the seeded draw: no other id moves
 
 
 def make_task(c: dict, question: str, expect: list, accepted: list, heldout: bool = False) -> dict:
@@ -154,11 +167,41 @@ def make_task(c: dict, question: str, expect: list, accepted: list, heldout: boo
 
 
 # ---- the compiler side (--write only; needs Node) --------------------------------------------------------------------------------
-def derive_assertions(gold_sutra: str, vm: dict, gold_text: str) -> list:
+def required_reads(gold_sutra: str, find: Any = None) -> list[str]:
+    """The table.COLUMN pairs the gold reads, minus the columns it maps only for an optional column of the fragment's table parameter."""
+    doc = yaml.safe_load(gold_sutra) or {}
+    if find is not None:
+        for p in doc.get("panels") or []:
+            e = find(str(p["use"])) if isinstance(p, dict) and p.get("use") else None
+            for k, v in ((p.get("with") or {}) if e else {}).items():
+                spec = ((getattr(e, "params", None) or {}).get(k) or {}).get("columns") or {}
+                if isinstance(v, dict) and isinstance(v.get("columns"), dict):
+                    v["columns"] = {c: x for c, x in v["columns"].items() if not (spec.get(c) or {}).get("optional")}
+        gold_sutra = yaml.safe_dump(doc, allow_unicode=True, sort_keys=False)
+    return sorted(scores.reads_of(gold_sutra))
+
+
+def strip_presentation(gold_text: str) -> str:
+    """The gold with the PRESENTATION parameters of every use removed (the same text format as the gold)."""
+    uses = yaml.safe_load(gold_text) or []
+    return "".join("- " + json.dumps({"use": u["use"], "with": {k: v for k, v in (u.get("with") or {}).items() if not PRESENTATION.fullmatch(k)}},
+                                      ensure_ascii=False, default=plain) + "\n" for u in uses)
+
+
+def without_param(gold_text: str, name: str) -> str:
+    """The gold with the parameter ``name`` removed from every use."""
+    uses = yaml.safe_load(gold_text) or []
+    return "".join("- " + json.dumps({"use": u["use"], "with": {k: v for k, v in (u.get("with") or {}).items() if k != name}},
+                                      ensure_ascii=False, default=plain) + "\n" for u in uses)
+
+
+def derive_assertions(gold_sutra: str, vm: dict, gold_text: str, find: Any = None, nodata: bool = True) -> list:
     out, text_done = [], False
     for p in vm.get("panels", []):
         sig = scores.panel_sigs(p)
         if sig is None:
+            if nodata:
+                out.append({"panel": {"kind": p.get("kind")}})                                   # a panel that bears no data is still asserted
             continue
         its = scores.items_of(p)
         a: dict = {"panel": {"kind": p.get("kind")}}
@@ -172,7 +215,7 @@ def derive_assertions(gold_sutra: str, vm: dict, gold_text: str) -> list:
                 out.append({"text": [scores.plain(first)]})
                 text_done = True
         out.append(a)
-    reads = sorted(scores.reads_of(gold_sutra))[:4]
+    reads = required_reads(gold_sutra, find)[:4]
     if reads:
         out.append({"reads": reads})
     return out
@@ -197,7 +240,13 @@ def build(h: Any, ev: Any, c: dict, sibling: Optional[dict]) -> dict:
         return {"reason": why}
     if any(p.get("empty") for p in vm.get("panels", [])):
         return {"reason": "empty-panel"}
-    expect = derive_assertions(s, vm, c["gold"])
+    if not derive_assertions(s, vm, c["gold"], h.cat.find, nodata=False):                          # the keep rule is unchanged: the pool the draw is made from stays
+        return {"reason": "no-assertion"}
+    expect = derive_assertions(s, vm, c["gold"], h.cat.find)
+    if any("text" in a for a in expect):                                                         # a text only the presentation makes is no assertion
+        s0, vm0, why0 = compile_view(strip_presentation(c["gold"]))
+        keep = [a for a in expect if "text" not in a or (not why0 and all(r["ok"] for r in ev.check_assertions([a], vm0, s0, "board")))]
+        expect = keep
     if not expect:
         return {"reason": "no-assertion"}
     alt = None
@@ -205,14 +254,20 @@ def build(h: Any, ev: Any, c: dict, sibling: Optional[dict]) -> dict:
         s2, vm2, why2 = compile_view(sibling["gold"])
         if not why2 and all(a["ok"] for a in ev.check_assertions(expect, vm2, s2, "board")):
             alt = sibling["gold"]
-    return {"expect": expect, "alt": alt}
+    needs = []
+    for name in sorted({n for n, _ in literals(c["gold"])}):                                    # a literal is needed when the gold fails without it
+        s3, vm3, why3 = compile_view(without_param(c["gold"], name))
+        if why3 or not all(a["ok"] for a in ev.check_assertions(expect, vm3, s3, "board")):
+            needs.append(name)
+    return {"expect": expect, "alt": alt, "needs": needs}
 
 
 def write(eval_dir: Path) -> int:
     import rachana_eval as ev
+    held = [c for c in candidates(reserved=True) if c["reserved"] and not c["pure_drop"]]        # fixtures for the hard confusable tasks, never tasks of this file
     cands = candidates()
     by_id = {c["id"]: c for c in cands}
-    taskset.use_fixtures("examples.jsonl", {f["id"]: f for c in cands if not c["pure_drop"] for f in fixture_lines(c)})
+    taskset.use_fixtures("examples.jsonl", {f["id"]: f for c in cands + held if not c["pure_drop"] for f in fixture_lines(c)})
     h = ev.Harness()
     try:
         built = {}
@@ -220,13 +275,24 @@ def write(eval_dir: Path) -> int:
             if not c["pure_drop"]:
                 sib = by_id.get(f"fx-{c['lib']}-{c['sibling']}")
                 built[c["id"]] = build(h, ev, c, sib)
+        needs = {}
+        for c in held:
+            b = build(h, ev, c, None)
+            if "reason" in b:
+                print(f"stop rule 6: the reserved example {c['example']} does not build", file=sys.stderr)
+                return 1
+            needs[c["example"]] = b["needs"]
     finally:
         h.engine.close()
     drops = [{"example": c["example"], "reason": c["pure_drop"] or built[c["id"]].get("reason")} for c in cands if c["pure_drop"] or "reason" in built[c["id"]]]
     kept = [c for c in cands if not c["pure_drop"] and "reason" not in built[c["id"]]]
+    drops += [{"example": c["example"], "reason": PAGE_STATE} for c in kept if c["page_state"]]     # listed, but still in the pool the draw is made from
     (eval_dir / "gen").mkdir(exist_ok=True)
+    needs.update({c["example"]: built[c["id"]]["needs"] for c in kept})
+    (eval_dir / "gen" / "fragment_needs.jsonl").write_text(
+        "".join(dump({"example": e, "needs": n}) for e, n in sorted(needs.items()) if n), encoding="utf-8")
     (eval_dir / "gen" / "fragment_drops.jsonl").write_text("".join(dump(d) for d in sorted(drops, key=lambda d: d["example"])), encoding="utf-8")
-    (eval_dir / "fixtures" / "examples.jsonl").write_text("".join(dump(f) for c in sorted(kept, key=lambda c: c["id"]) for f in fixture_lines(c)), encoding="utf-8")
+    (eval_dir / "fixtures" / "examples.jsonl").write_text(fixtures_text(kept + held), encoding="utf-8")
     chosen = select(kept)
     print(f"{len(cands)} candidates: {len(kept)} kept, {len(drops)} dropped; {len(chosen)} selected "
           f"({sum(1 for c in chosen if not c['full'])} plain, {sum(1 for c in chosen if c['full'])} full)")
@@ -253,7 +319,7 @@ def write(eval_dir: Path) -> int:
 # ---- --check (pure Python) ------------------------------------------------------------------------------------------------------
 def kept_candidates(eval_dir: Path) -> tuple[list, list]:
     cands = candidates()
-    dropped = {d["example"]: d["reason"] for d in read_lines(eval_dir / "gen" / "fragment_drops.jsonl")}
+    dropped = {d["example"]: d["reason"] for d in read_lines(eval_dir / "gen" / "fragment_drops.jsonl") if d["reason"] != PAGE_STATE}
     return cands, [c for c in cands if not c["pure_drop"] and c["example"] not in dropped]
 
 
@@ -273,7 +339,7 @@ def check(eval_dir: Path) -> list[str]:
             bad.append(f"drops: {d['example']} is {c['pure_drop']}, listed as {d['reason']}")
     listed = {d["example"] for d in drops}
     bad += [f"drops: {c['example']} is {c['pure_drop']} and is not listed" for c in cands if c["pure_drop"] and c["example"] not in listed]
-    want = "".join(dump(f) for c in sorted(kept, key=lambda c: c["id"]) for f in fixture_lines(c))
+    want = fixtures_text(kept + [c for c in candidates(reserved=True) if c["reserved"] and not c["pure_drop"]])
     got = (eval_dir / "fixtures" / "examples.jsonl")
     if not got.is_file() or got.read_text(encoding="utf-8") != want:
         bad.append("fixtures/examples.jsonl differs from the library examples: run make_fragment_tasks.py --write")
@@ -334,6 +400,72 @@ def lint_question(q: str, c: dict, others: set) -> list[str]:
     return bad
 
 
+def literals(gold: str) -> list[tuple[str, Any]]:
+    """The (parameter, value) of every number or date literal a gold gives to a parameter outside PRESENTATION: a number, an ISO date (bare or
+    quoted as an expression), or a list of them. The members of a list of records (a form's field definitions, their bounds) are not literals."""
+    out: list = []
+
+    def scan(name: str, v: Any, top: bool) -> None:
+        if isinstance(v, bool):
+            return
+        if isinstance(v, (int, float)):
+            out.append((name, v))
+        elif isinstance(v, str) and ISO_DATE.fullmatch(v.strip("'")):
+            out.append((name, v.strip("'")))
+        elif isinstance(v, list) and top:
+            for x in v:
+                scan(name, x, False)
+
+    for u in yaml.safe_load(gold) or []:
+        for k, v in ((u.get("with") if isinstance(u, dict) else None) or {}).items():
+            if not PRESENTATION.fullmatch(k):
+                scan(k, v, True)
+    return out
+
+
+def stated(q: str) -> tuple[set, set]:
+    """The numbers and the ISO dates a question states: digits, the words one to twelve, 'N million/bn/k', 'N percent', written dates."""
+    nums: set = set()
+    low = q.lower()
+    for w, n in NUMBER_WORDS.items():
+        if re.search(rf"\b{w}\b", low):
+            nums.add(float(n))
+    for m in re.finditer(r"(\d[\d,]*(?:\.\d+)?)\s*(million|billion|bn|mn|thousand|[kmb]\b)?\s*(%|percent)?", low):
+        v = float(m.group(1).replace(",", ""))
+        mult = {"million": 1e6, "mn": 1e6, "m": 1e6, "billion": 1e9, "bn": 1e9, "b": 1e9, "thousand": 1e3, "k": 1e3}.get(m.group(2) or "", 1.0)
+        nums.add(v * mult)
+        if m.group(3):
+            nums.add(v / 100)
+    dates = set(ISO_DATE.findall(q))
+    for m in re.finditer(r"(\d{1,2})(?:st|nd|rd|th)?\s+(" + "|".join(MONTHS) + r")[a-z]*,?\s+(\d{4})", low):
+        dates.add(f"{m.group(3)}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}")
+    for m in re.finditer(r"(" + "|".join(MONTHS) + r")[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})", low):
+        dates.add(f"{m.group(3)}-{MONTHS[m.group(1)]:02d}-{int(m.group(2)):02d}")
+    return nums, dates
+
+
+def needs_of(eval_dir: Path) -> dict:
+    """example path -> the parameters whose literal the gold cannot do without (written by --write from the strip test of every literal)."""
+    return {n["example"]: set(n["needs"]) for n in read_lines(eval_dir / "gen" / "fragment_needs.jsonl")}
+
+
+def lint_literals(q: str, gold: str, needed: set) -> list[str]:
+    """Every number or date the gold gives to a parameter it cannot do without must be in the question: else the model has to invent it
+    and invention is rewarded. A literal is needed when the gold, with that parameter removed, no longer compiles or no longer meets its assertions."""
+    nums, dates = stated(q)
+    bad = []
+    for name, v in literals(gold):
+        if name not in needed:
+            continue
+        if isinstance(v, str):
+            ok = v in dates
+        else:
+            ok = any(abs(v - n) <= 1e-9 * max(1.0, abs(v)) for n in nums)
+        if not ok:
+            bad.append(f"does not state {v} (the value of {name})")
+    return bad
+
+
 def lint(eval_dir: Path) -> list[str]:
     qpath = eval_dir / "gen" / "fragment_questions.jsonl"
     if not qpath.is_file():
@@ -341,13 +473,17 @@ def lint(eval_dir: Path) -> list[str]:
     _, kept = kept_candidates(eval_dir)
     chosen = {c["id"]: c for c in select(kept)}
     qs = read_lines(qpath)
+    needs = needs_of(eval_dir)
     ids = [q["id"] for q in qs]
     bad = [f"{i}: not a task id" for i in sorted(set(ids) - set(chosen))] + [f"{i}: no question" for i in sorted(set(chosen) - set(ids))]
     bad += [f"{i}: two questions" for i in sorted({i for i in ids if ids.count(i) > 1})]
     for q in qs:
         if q["id"] in chosen:
             others = {x["question"] for x in qs if x["id"] != q["id"]}
-            bad += [f"{q['id']}: {m}" for m in lint_question(q["question"], chosen[q["id"]], others)]
+            bad += [f"{q['id']}: {m}" for m in lint_question(q["question"], chosen[q["id"]], others) + lint_literals(q["question"], chosen[q["id"]]["gold"], needs.get(chosen[q["id"]]["example"], set()))]
+    for t in read_lines(eval_dir / "tasks" / "hard.jsonl"):                                       # the confusable hard tasks carry a fragment's gold too
+        if t.get("category") == "confusable":
+            bad += [f"{t['id']}: {m}" for m in lint_literals(t["question"], t["accepted"][0], needs.get((t.get("source") or {}).get("example"), set()))]
     return bad
 
 

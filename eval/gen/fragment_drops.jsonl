@@ -13,7 +13,6 @@
 {"example": "libraries/core/examples/key-figure.sutra.yaml", "reason": "does-not-compile: RCH-2116"}
 {"example": "libraries/core/examples/kpi-strip.sutra.yaml", "reason": "no-data"}
 {"example": "libraries/core/examples/live-table.sutra.yaml", "reason": "lake-table"}
-{"example": "libraries/core/examples/nav-tiles.sutra.yaml", "reason": "no-assertion"}
 {"example": "libraries/core/examples/note.sutra.yaml", "reason": "no-data"}
 {"example": "libraries/core/examples/page-state.sutra.yaml", "reason": "no-data"}
 {"example": "libraries/core/examples/pager.sutra.yaml", "reason": "no-assertion"}
@@ -48,5 +47,6 @@
 {"example": "libraries/genomics/examples/sample-card.sutra.yaml", "reason": "empty-panel"}
 {"example": "libraries/genomics/examples/variant-detail-page.sutra.yaml", "reason": "no-assertion"}
 {"example": "libraries/liquidity/examples/liquidity-overview-page.sutra.yaml", "reason": "no-assertion"}
+{"example": "libraries/market-risk/examples/desk-risk-page.sutra.yaml", "reason": "page-state-example"}
 {"example": "libraries/regulatory/examples/capital-overview-page.sutra.yaml", "reason": "no-assertion"}
 {"example": "libraries/treasury/examples/alm-overview-page.sutra.yaml", "reason": "no-assertion"}

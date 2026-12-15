@@ -257,48 +257,101 @@ where one exists.
 
 ### 6.1 What is measured
 
-| Metric | Definition | Target (to confirm) |
+A run of the Sutra test set gives one score line (JSON). Every figure below is computed by code over the ViewModel, never by a model.
+
+| Metric | Definition | Target |
 |---|---|---|
-| **First-try validity** | share of tasks where the model's first Sutra has no errors | ≥ 85% |
-| **Validity after auto-fix** | first Sutra valid after the compiler's certain fixes, no second model call | ≥ 93% |
-| **Validity within 3 attempts** | | ≥ 99% |
-| **Fulfilment** | share of valid results that satisfy the task's assertions (below) | ≥ 85% |
-| Attempts, tokens, time | mean per task; tokens of context spent on the kit | reported |
-| Fallback rate | tasks that ended at the plain-table floor | ≤ 1% |
-| Rewrite rate | repairs that rewrote more than they were asked | reported |
+| **C1** first-try validity | answerable tasks whose first draft passes the check | reported |
+| **C3** valid within 3 attempts | answerable tasks that end in a valid board within three drafts | local tier: at least 97% |
+| **M** meets the task | answerable tasks whose board holds every assertion of the task and breaks no bar | local tier: at least 80% |
+| **D** data equality | answerable tasks whose board shows the data of an accepted answer: for each data-bearing panel of the accepted board, a distinct panel with the same labels and the same values (to three significant figures); kinds and order are not compared | reported |
+| **Q** the right ending | ending tasks whose outcome is the expected one (`declined` or `question`) | reported |
+| **worst** | ending tasks that ended in a confident board where none is right | 0 |
+| **zero bars** | no record reads a table or column outside the offer, and none writes rows itself | yes |
+| **T** | rounds, tokens in and out, seconds (median and 95th percentile) over the tasks that meet M | local tier: median at most 10 s on the GPU |
+
+The hosted-model clause of the ship rule (within 10 points of the hosted model) is PENDING-KEY. Exact match with an accepted answer is information only and
+is never a score. Each metric is reported for all tasks, for the open tasks and for the held-out tasks, and per kind of task.
 
 ### 6.2 The task set
 
-`eval/tasks/*.yaml`, about 200 tasks at first: a question in plain words, one to three tables (schema and rows), and
-**assertions over the ViewModel**, checked by code, not by a model:
+`eval/tasks/*.jsonl`, one task per line, in four kinds:
 
-```yaml
-id: ranking-007
-ask: "Show revenue by region, biggest first, and the total at the top."
-tables: { sales: fixtures/sales.csv }
-expect:
-  - { panel: { kind: metric }, value: 580 }
-  - { panel: { kind: hbar }, rows: 3, first: { label: North, value: 255 } }
-  - { reads: [sales.region, sales.revenue] }
-  - { no_panel: { kind: map } }
+| Kind | File | Tasks | Made by |
+|---|---|---|---|
+| `seed` | `seed.jsonl` | 64 | by hand, across domains (never held out) |
+| `fragment` | `fragments.jsonl` | 239 | `eval/gen/make_fragment_tasks.py`, one per library example |
+| `hard` | `hard.jsonl` | 53 | two tables, sort and filter, confusable fragments, awkward data |
+| `ending` | `endings.jsonl` | 40 | a question back (`ASK:`) or a decline (`DECLINED:`) is the right answer |
+
+A task line holds: `id`, `kind`, `category`, `domain`, `question` (plain words), `level` (a level of `spec/1`), `tables` (name, fixture, optional `record`,
+optional `marks` such as `{ additive: false }` or `{ masked: true }`), `accepted` (the panels texts that answer it: at least one for an answerable task,
+none for an ending task), `expect` (assertions over the ViewModel), `mock` (what the offline mock plays), `retrieval`, `heldout`, `source`.
+
+```json
+{"id": "fx-core-ranked-bars", "kind": "fragment", "category": "core", "domain": "general", "level": "1.8",
+ "question": "Which region brought in the most revenue?",
+ "tables": [{"name": "sales", "fixture": "ex:core/ranked-bars#sales"}],
+ "accepted": ["- {\"use\": \"core/ranked-bars@1\", \"with\": {\"title\": \"Revenue by region\", \"rows\": {\"from\": \"$.sales\", \"columns\": {\"label\": \"REGION\", \"value\": \"REVENUE\"}}}}\n"],
+ "expect": [{"panel": {"kind": "hbar"}, "rows": 3}, {"reads": ["sales.REGION", "sales.REVENUE"]}],
+ "mock": {"attempts": ["<the same text>"]}, "retrieval": [], "heldout": false,
+ "source": {"fragment": "core/ranked-bars@1", "example": "libraries/core/examples/ranked-bars.sutra.yaml"}}
 ```
 
-Tasks cover every intent, every Core panel kind, controls, master-detail, dates, nulls, wide tables, misleading
-column names, and requests that should be declined ("email this to …"). A held-out third is never used when
-tuning the kit.
+Fixtures: `<name>` is `eval/fixtures/<name>.json`; `ex:<library>/<example>#<table>` is a line of `eval/fixtures/examples.jsonl` (the tables of the library
+examples); `hand:<name>` is a line of `eval/fixtures/hand.jsonl` (15 tables with gaps, many columns, two measures of one name or a second copy). The model is
+offered the table names, columns, types, descriptions and marks, never rows.
+
+Assertions: `panel` (`kind`, `id`, `title`) with `rows`, `first`, `last`, `sorted`, `has` or `count`; `no_panel`; `text`; `figure`; `panels`; `reads`
+(the tables and columns the Sutra reads: its column mappings, the `bind: "@.COL"` of a data table over one table, and the `@.COL` of a filter or sort); `outcome` (`declined` or `question`).
+
+**What a fragment task asserts.** A fragment task asserts the whole view of its library fragment (the tiles and labels it makes included), so a correct
+answer built from a generic core fragment fails M and D. That is the intent of this kind: it measures whether the model picks the library fragment that fits;
+read the S2 and S3 scores that way. The assertions are derived from the example: the kind and row count of every panel (a panel that bears no data is still
+asserted by its kind), the first row of a sorted or taken list, a text of the view that survives without the title, formats, labels, units and bins (one
+constant, `PRESENTATION`), and the columns the example reads, leaving out the columns the fragment marks optional. A gold that is a page state is not a task.
+
+**Values the question must state.** Every number or date the gold gives to a parameter it cannot do without is in the question, in the user's words
+(digits, one to twelve, "30 million", "11.5 percent", "15 January 2026"); otherwise the model has to invent the value and inventing would be rewarded. A
+parameter is needed when the gold, with it removed, no longer compiles or no longer meets its assertions (`eval/gen/fragment_needs.jsonl`, written by `--write`).
+`--lint-questions` checks it for the fragment tasks and the confusable hard tasks.
+
+**Hard tasks.** The sort-and-filter tasks pick the filter value that changes the top three (the value with the most rows when there are four or more) and
+assert the first and last label, the three labels and the columns read, so a draft without the filter, the sort or the take fails wherever the table can tell
+them apart (a test runs the four wrong drafts of every task). The awkward tasks over a data table assert the columns they read.
+
+**Held out.** 99 of the fragment, hard and ending tasks carry `heldout: true`. The selection is seeded, stratified by category, made once and frozen
+(`eval/gen/select_heldout.py --check` verifies it; `--manifest` writes `eval/heldout/tasks.jsonl`, which lists the tasks and their questions, from the flags
+without selecting again). No prompt surface may hold a held-out question, id,
+eight-word run of a question, or accepted answer, nor a k-shot built from the example of a held-out task or from the same fragment (its sibling example
+teaches the same answer): `eval/gen/heldout_guard.py` scans `eval/cards`, `eval/kshot`,
+`eval/finetune`, the kit, the library doc files and vocabularies and these docs, and takes more places with `--also`. The seed tasks and the retrieval
+questions of `eval/heldout/` are separate and were used while the kit was tuned.
+
+**What the held-out score measures.** Of the 75 held-out tasks made from a fragment, 53 have an open task on the same fragment (the plain and the `-full`
+example, or a confusable hard task against its fragment task). Their columns, data and wording differ, so they are not duplicates, but the held-out score
+measures a new question on a seen fragment, not an unseen fragment. The held-out `q-col` and `q-table` endings each have an open twin over identical tables:
+for those the tables alone decide, and a held-out Q score is partly a repeat. The held-out two-table tasks are concatenations of two open seed answers.
+
+**When a library changes.** A changed or new `libraries/*/examples` file turns `make_fragment_tasks.py --check` red. `--write` re-derives the tasks, the
+example fixtures and the list of examples that cannot make a task (`eval/gen/fragment_drops.jsonl`, with the reason); a new example needs a question in
+`eval/gen/fragment_questions.jsonl` that names no column, fragment or library and shares no four words in a row with the fragment's documentation
+(`--lint-questions`).
 
 ### 6.3 The harness
 
-`rachana eval --provider <adapter> --model <id> --kit <version>` runs each task through the real tools
-(`data_to_table` → model → `validate_sutra` loop → `render_dashboard` with `output: viewmodel`), records every
-attempt and problem, and writes a report. Provider adapters are small plug-ins outside the compiler (the same
-provider abstraction SAJHA uses); no provider is a dependency of Rachana.
+`python3 eval/rachana_eval.py run [--model <name>] [--tasks ids] [--record F] [--json F] [--scores F --label L --date D]` runs each task through the real tools
+(`search_fragments`, `check_sutra` at most three times, then the plain-table floor), builds the ViewModel on Node and checks the assertions, the data equality
+and the zero bars. `replay F` re-verifies a recording offline (no model, no tools). `compare A B` lists the tasks whose outcome or result differ between two
+recordings. `heldout` reports retrieval on its own question set.
 
-Uses: (1) a **release gate** for the prompt kit: a kit change that lowers first-try validity on the held-out set by
-more than 2 points does not ship; (2) the **problem-code histogram** drives the work: the most frequent codes get
-better messages, certain fixes, or a line on the grammar card; (3) comparison of models and of kit sizes
-(card only against card plus examples), reported in the docs with the date and model ids; (4) recorded runs replay
-offline in CI (no model call) to protect the tools and the loop.
+A model is a plug-in: `Model.attempts(task, offer, tools)` is a generator that yields a `Draft` (panels text, tokens, seconds) or an `Ending` (`declined`
+or `question`, and its words) and receives, by `send()`, the problems of its last draft (`"<code> <message>"`). A draft that names another level than the
+task's is refused with `EVAL-LEVEL`. Only the offline `mock` exists; adapters for hosted and local models come with their stages. No test opens a socket and
+no code of the run names an address or a model.
+
+Uses: (1) a **release gate** for the prompt kit; (2) the **problem-code histogram** drives the work; (3) comparison of models and kit sizes, reported with
+the date and model ids in `docs/admin/BENCHMARK.md` of the Drishti repository; (4) recorded runs replay offline in CI to protect the tools and the loop.
 
 ## 7. How the hosts use it
 

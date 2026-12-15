@@ -27,6 +27,10 @@ generators:
     check: default
   - name: eval-fragment-tasks
     run: python3 eval/gen/make_fragment_tasks.py --check
+  - name: eval-hand-fixtures
+    run: python3 eval/gen/make_hand_fixtures.py --check
+  - name: eval-heldout
+    run: python3 eval/gen/select_heldout.py --check
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels
@@ -49,6 +53,15 @@ commit:
   - name: examples
     run: python3 examples/check_examples.py
     paths: [examples/**, spec/**]
+  - name: eval-heldout-guard
+    run: python3 eval/gen/heldout_guard.py
+    paths: [eval/**, tools/sajha/**, libraries/**, docs/**]
+  - name: eval-heldout-guard-framework
+    run: python3 eval/gen/heldout_guard.py --also ../drishti/capabilities/drishti-cap-genui/src/main/resources/genui
+    needs: sibling:drishti
+  - name: eval-heldout-guard-sample
+    run: python3 eval/gen/heldout_guard.py --also ../drishti-genui-sample/app
+    needs: sibling:drishti-genui-sample
 merge:
   - name: python-tests
     run: python3 -m pytest -q -rs python/tests

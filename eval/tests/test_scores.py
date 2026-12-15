@@ -110,3 +110,20 @@ def test_score_line_is_stable_and_counts_the_set():
     assert a["set"]["by_kind"] == {"fragment": 1, "hard": 1, "ending": 1} and a["set"]["heldout"] == 1 and a["format"] == 1
     assert a["scores"]["heldout"]["n"] == 1 and a["scores"]["open"]["n"] == 2 and a["model"]["name"] == "mock" and a["machine"]["gpu"] is None
     assert set(a["by_kind"]) == {"seed", "fragment", "hard", "ending"}
+
+
+def test_reads_see_binds_filters_and_sorts():
+    table_sutra = ('rachana: 1.8\npanels:\n  - { use: core/data-table@1, with: { rows: "$.pos", columns: [ { label: Name, bind: "@.NAME" }, '
+                   '{ label: Delta, bind: "@.DELTA", fmt: amount0 } ] } }\n')
+    assert sc.reads_of(table_sutra) == {"pos.NAME", "pos.DELTA"}
+    filtered = ('rachana: 1.8\npanels:\n  - { use: core/data-table@1, with: { rows: "sort($.pos[?@.BOOK == \'A\'], @.DELTA, true)", '
+                'columns: [ { label: Name, bind: "@.NAME" } ] } }\n')
+    assert sc.reads_of(filtered) == {"pos.NAME", "pos.BOOK", "pos.DELTA"}
+    bars_sutra = ('rachana: 1.8\npanels:\n  - { use: core/ranked-bars@1, with: { rows: { from: "take(sort($.pos[?@.BOOK == \'A\'], @.DELTA, true), 3)", '
+                  'columns: { label: NAME, value: DELTA } } } }\n')
+    assert sc.reads_of(bars_sutra) == {"pos.NAME", "pos.DELTA", "pos.BOOK"}
+    two = ('rachana: 1.8\npanels:\n  - { use: core/data-table@1, with: { rows: "$.a", other: "$.b", columns: [ { label: X, bind: "@.X" } ] } }\n')
+    assert sc.reads_of(two) == set()                                                      # two tables named: a bind belongs to neither
+    mapped = ('rachana: 1.8\npanels:\n  - { use: finance/trade-blotter@1, with: { rows: { from: "$.t", columns: { id: TRADE_ID, notl: NOTL } }, '
+              'columns: [ { label: Trade, bind: "@.id" }, { label: Notional, bind: "@.notl" } ] } }\n')
+    assert sc.reads_of(mapped) == {"t.TRADE_ID", "t.NOTL"}                                 # a bind names a mapped key, never a column of the table
