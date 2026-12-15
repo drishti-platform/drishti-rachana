@@ -396,9 +396,20 @@ public sealed interface PanelData {
             this(mode, highlight, region, link, shade, unit, points, false);
         }
 
-        /** The map as a painter of contract 1.7 draws it: no {@code drill}. */
+        /** The map as a painter of contract 1.7 draws it: no {@code drill}, and no shade item whose code is a region code (ISO 3166-2 such as `AU-NSW`, SPEC 2.16.2). */
         public GeoMap forPainter17() {
-            return drill ? new GeoMap(mode, highlight, region, link, shade, unit, points, false) : this;
+            if (!drill) {
+                return this;
+            }
+            GeoShade s = shade;
+            if (s != null && s.items() != null && s.items().stream().anyMatch(i -> isRegionCode(i))) {
+                s = new GeoShade(s.label(), s.unit(), s.items().stream().filter(i -> !isRegionCode(i)).toList(), s.note());
+            }
+            return new GeoMap(mode, highlight, region, link, s, unit, points, false);
+        }
+
+        private static boolean isRegionCode(ShadeItem i) {
+            return i != null && i.code() != null && i.code().matches("[A-Za-z]{2}-[A-Za-z0-9]{1,3}");
         }
     }
 

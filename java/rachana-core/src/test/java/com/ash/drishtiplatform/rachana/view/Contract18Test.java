@@ -40,6 +40,15 @@ class Contract18Test {
     }
 
     @Test
+    void aPainterOf17GetsNoRegionShadeItemsOfADrillMap() {
+        PanelData.GeoShade shade = new PanelData.GeoShade("GDP", null, List.of(new PanelData.ShadeItem("AUS", 1, "1"), new PanelData.ShadeItem("AU-NSW", 2, "2")), null);
+        ViewModel.PanelView drill = panel("map", new PanelData.GeoMap("world", null, null, null, shade, null, null, true));
+        PanelData.GeoMap cut = (PanelData.GeoMap) Contract18.forPainter17(List.of(drill)).get(0).data();
+        assertThat(cut.drill()).isFalse();
+        assertThat(cut.shade().items()).extracting(PanelData.ShadeItem::code).containsExactly("AUS");
+    }
+
+    @Test
     void theStampIs18OnlyWhenAWordIsUsedAndAPainterOf17GetsTheViewCut() {
         ViewModel.PanelView drill = panel("map", map(true));
         ViewModel used = new ViewModel(null, null, null, List.of(), List.of(drill), List.of(), null, null, List.of(), List.of());

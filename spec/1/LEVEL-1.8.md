@@ -61,6 +61,8 @@ world; the painter asks nothing and computes nothing. The word is `drill`, never
 existing `on:` state the map's `region` reads (2.11), not a second key. A map with `region` already shows one country's regions and has nothing to zoom to:
 `drill` on it is `RCH-2023`. The view carries `GeoMap.drill: true` (contract 1.8, written only when true).
 
+With `drill`, an item of the map's `shade` may carry an ISO 3166-2 code (`AU-NSW`) beside the country codes: it is drawn when the map is zoomed to its country (the country its code starts with), and at the world level only country codes are drawn. The painter filters by code and adds nothing up; the figures of a region are the host's (the server's) to sum. The view needs no new field (`ShadeItem.code` is a string). A painter of contract 1.7 gets the map without `drill` and without those items.
+
 #### 2.16.3 `outliers` and `count` of a box chart [since 1.8]
 
 ```yaml
