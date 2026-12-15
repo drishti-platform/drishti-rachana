@@ -562,6 +562,18 @@ Three keys of any panel arrive with the same level: `load: visible` (the panel i
 `select: multi` (on `table`, `grid` and `live`: several rows can be selected) and, on an action of such a panel, `bulk: true` (the action acts on
 the selection and its request carries the selected row keys as `keys`).
 
+## Language 1.8: the looks of a chart, a map that drills, a box, a live chart
+
+Four additions of language 1.8 (ViewModel contract 1.8) name words only; the server still writes every figure and the painter never adds up
+(the full rules and refusals are SPEC 2.16, [LEVEL-1.8.md](../spec/1/LEVEL-1.8.md)). A Sutra that writes none of them gives the same view as before.
+
+- **A figure with its own format.** A `chart`'s `y` (and a combo's `secondary`) may hold `{ field, fmt }` beside plain names: an amount and a percentage on one chart each read in their own format on the axis, the label and the tooltip.
+- **The looks of a chart.** `labelDensity` (1 to 100: the percent of points that carry a label), `labelPosition` (`outside`, `inside`, `centre`), `labelStyle` (`percent`, `value`, `name`, `name-percent`; pie, donut, funnel), `valueAxis` (`min`, `max`, `log`, `gridlines`, `show`), `categoryAxis` (`rotate`, `show`), `legend` (`bottom`, `top`, `right`, `none`), `tones` (a figure or value to a tone word; the theme owns the colour, so there is no hex) and `split` as a mapping (`field`, `columns`, `max`, `sharedAxis`) for small multiples. A chart that follows a live table over a window carries no look.
+- **`map` with `drill: true`.** A click on a shaded country zooms to its regions and draws a crumb back to the world; with `drill`, an item of `shade` may be an ISO 3166-2 code (`AU-NSW`), drawn only when the map is zoomed to that country.
+- **`box` and the live chart.** A box chart names the field that holds each group's outliers (`outliers`) and member count (`count`); a live chart over a window asks the table for time buckets (`bucket: { x, ms }`).
+
+Table steps (`steps:` on a `data:` entry, SPEC 2.16.6) are described in [WRITING_SUTRAS.md](WRITING_SUTRAS.md#3-data).
+
 ## How a panel behaves
 
 These hold for every kind; SPEC 4 ("Panel states") is the normative text.

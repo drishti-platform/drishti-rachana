@@ -72,6 +72,20 @@ Common keys: `key`, `fields`, `where` (pushed to the host as a filter tree), `li
 changes) and `mode: server` (paged from the host, for large and [live](IN_YOUR_APP.md#live-tables-editing-and-approvals) tables). A table the host does not have fails the panels that read it with `RCH-2070`; it is never read as
 no rows.
 
+**Table steps (`steps:`, level 1.8).** A table entry may carry 1 to 32 steps in order, each a mapping with one key (`where`, `add`, `columns`, `group`, `join`, `latest`, `sort`, `limit`, `append`, `pivot`, `unpivot`); the answer is the entry's rows, read as `$.<name>` like any entry:
+
+```yaml
+data:
+  by_desk:
+    table: trades
+    steps:
+      - { add: { ratio: "@.pnl / @.notional" } }
+      - { group: { by: [desk], values: [ { name: pnl, agg: sum, field: pnl } ] } }
+      - { sort: [ "pnl desc" ] }
+```
+
+Rachana does no maths: it writes the steps as a plan and sends it with the query; the host that serves the table runs the plan. The steps' expressions are the subset of Rachana-EL that has a plan form (`@.field`, literals, `+ - * /`, comparisons, `and or not`, `abs sqrt ln exp`, `== null`); anything else is `RCH-2074`. The step table, the refusals and the cases are SPEC 2.16.6 and `conformance/1/steps/`.
+
 ### 4. Expressions (Rachana-EL)
 
 Rachana-EL is a small, side-effect-free expression language (SPEC 4; grammar in `rachana-el.ebnf`):
