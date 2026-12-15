@@ -1,0 +1,413 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: steps/steps
+since: "1.8"
+profile: core
+verified: false
+description: "Table steps (SPEC 2.16.6): each step of a table entry's steps lowered to the plan of the frame contract (plan format v1) the host runs; Rachana does no maths, the plan is what it sends in the query document."
+cases:
+  - id: a-where-step-is-a-filter
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { where: "@.pnl > 0" } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: filter
+        /tables/0/query/frame/plan/root/exprs/0/op: gt
+        /tables/0/query/frame/plan/root/inputs/0/op: limit
+
+  - id: add-gives-with-columns-and-an-alias
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { ratio: "@.pnl / @.notional" } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: with_columns
+        /tables/0/query/frame/plan/root/exprs/0/op: alias
+        /tables/0/query/frame/plan/root/exprs/0/attrs/name: ratio
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: div
+
+  - id: a-moving-window-is-a-rolling-aggregate
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { m: { moving: avg, field: pnl, window: 20 } } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: rolling_mean
+        /tables/0/query/frame/plan/root/exprs/0/args/0/attrs/window: 20
+
+  - id: stddev-moves-as-rolling-std
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { m: { moving: stddev, field: pnl, window: 5 } } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: rolling_std
+
+  - id: running-sum-is-cum-sum
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { c: { running: sum, field: pnl } } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: cum_sum
+
+  - id: lag-is-shift
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { p: { lag: 2, field: pnl } } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: shift
+        /tables/0/query/frame/plan/root/exprs/0/args/0/attrs/n: 2
+
+  - id: columns-is-a-select
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { columns: [ desk, pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: select
+        /tables/0/query/frame/plan/root/exprs/1/attrs/name: pnl
+
+  - id: group-by-with-avg-is-mean
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { group: { by: [ desk ], values: [ { name: a, agg: avg, field: pnl } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: group_by
+        /tables/0/query/frame/plan/root/attrs/keys: [desk]
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: mean
+
+  - id: group-count-is-len
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { group: { by: [ desk ], values: [ { name: n, agg: count } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: len
+
+  - id: group-distinct-is-n-unique
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { group: { by: [ desk ], values: [ { name: d, agg: distinct, field: book } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: n_unique
+
+  - id: a-percentile-is-quantile-r7
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { group: { by: [ desk ], values: [ { name: p, agg: percentile, field: pnl, p: 0.99 } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: quantile
+        /tables/0/query/frame/plan/root/exprs/0/args/0/attrs/p: 0.99
+        /tables/0/query/frame/plan/root/exprs/0/args/0/attrs/rule: R7
+
+  - id: join-reads-a-host-table
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { join: { table: books, on: [ book ], how: left } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: join
+        /tables/0/query/frame/plan/root/attrs/how: left
+        /tables/0/query/frame/plan/root/inputs/1/attrs/source: books
+        /tables/0/query/frame/sources/books: books
+
+  - id: latest-is-an-as-of-join
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { latest: { table: quotes, on: ts, by: [ book ], tolerance: 5 } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: join_asof
+        /tables/0/query/frame/plan/root/attrs/on: ts
+        /tables/0/query/frame/plan/root/attrs/tolerance: 5
+
+  - id: append-is-a-concat
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { append: [ trades-eod ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: concat
+        /tables/0/query/frame/plan/root/inputs/1/attrs/source: trades-eod
+        /tables/0/query/frame/sources/trades-eod: trades-eod
+
+  - id: sort-desc-nulls-last
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { sort: [ "pnl desc", desk ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: sort
+        /tables/0/query/frame/plan/root/attrs/by: [pnl, desk]
+        /tables/0/query/frame/plan/root/attrs/descending: [pnl]
+        /tables/0/query/frame/plan/root/attrs/nulls_last: true
+
+  - id: a-limit-step-in-the-middle
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { sort: [ pnl ] }, { limit: 5 }, { columns: [ pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: select
+        /tables/0/query/frame/plan/root/inputs/0/op: limit
+        /tables/0/query/frame/plan/root/inputs/0/attrs/n: 5
+
+  - id: pivot-with-avg-is-mean
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { pivot: { rows: [ desk ], columns: book, values: pnl, agg: avg } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: pivot
+        /tables/0/query/frame/plan/root/attrs/agg: mean
+        /tables/0/query/frame/plan/root/attrs/on: book
+
+  - id: unpivot-names-variable-and-value
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { unpivot: { keep: [ id ], columns: [ a, b ], name: k, value: v } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/op: unpivot
+        /tables/0/query/frame/plan/root/attrs/variable: k
+        /tables/0/query/frame/plan/root/attrs/value: v
+
+  - id: the-entrys-where-is-the-first-filter
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, where: "@.desk != 'XVA'", steps: [ { limit: 100 }, { sort: [ pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/inputs/0/inputs/0/op: filter
+        /tables/0/query/frame/plan/root/inputs/0/inputs/0/inputs/0/op: scan
+
+  - id: the-entrys-limit-goes-with-the-query-not-the-plan
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, limit: 20, steps: [ { limit: 100 }, { sort: [ pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/limit: 20
+        /tables/0/query/frame/plan/root/op: sort
+
+  - id: the-query-holds-only-the-frame-and-the-limit
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { sort: [ pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/live: false
+
+  - id: the-plan-is-version-1
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { sort: [ pnl ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/v: 1
+        /tables/0/query/frame/sources/risky: trades
+
+  - id: equality-to-null-is-is-null
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { where: "@.book == null" } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/op: is_null
+
+  - id: not-equal-to-null-is-is-not-null
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { where: "@.book != null" } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/op: is_not_null
+
+  - id: abs-sqrt-ln-exp-are-in-the-subset
+    kind: plan
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      data:
+        risky: { table: trades, steps: [ { limit: 100 }, { add: { r: "abs(@.a) + sqrt(@.b) + ln(@.c) + exp(@.d)" } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      at:
+        /tables/0/query/frame/plan/root/exprs/0/args/0/op: add
+

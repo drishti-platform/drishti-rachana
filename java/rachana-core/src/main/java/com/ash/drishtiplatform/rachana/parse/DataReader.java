@@ -25,7 +25,7 @@ final class DataReader {
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
     private static final Pattern TABLE = Pattern.compile("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*");
     private static final List<String> FORMS = List.of("table", "url", "rows", "record");
-    private static final List<String> COMMON = List.of("key", "fields", "as", "where", "limit", "refresh", "live", "mode", "format", "path", "as-of");
+    private static final List<String> COMMON = List.of("key", "fields", "as", "where", "limit", "refresh", "live", "mode", "format", "path", "as-of", "steps");
     private static final Set<String> FORMATS = Ordered.set("json", "csv", "ndjson", "arrow");
     private static final Set<String> MODES = Ordered.set("auto", "client", "server");
 
@@ -167,6 +167,7 @@ final class DataReader {
             problem("RCH-2073", "only a table can be live: data '" + name + "' is " + forms.get(0), lv);
         }
         String asOf = asOf(m.get("as-of"), name);
+        List<Map<String, Object>> steps = steps(m.get("steps"), name, form, live, mode);
         Map<String, Object> fields = null;
         PNode f = m.get("fields");
         if (f != null) {
@@ -179,7 +180,7 @@ final class DataReader {
         if (problems.size() > before) {
             return null;
         }
-        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, asOf, at);
+        return new DataEntry(name, form, table, url, format, path, rows, record, key, as, where, limit, refresh, live, mode, fields, liveOptions, asOf, steps, at);
     }
 
     /**
@@ -202,6 +203,36 @@ final class DataReader {
         }
         problem("RCH-2012", "as-of of data '" + name + "' is follow (read again at each step of the page's clock), fixed, or a date such as 2026-12-01, not '" + n.text() + "'", n);
         return null;
+    }
+
+    /** Language level the entry's {@code steps} come in. */
+    static final String STEPS_SINCE = "1.8";
+
+    /**
+     * The table steps of an entry (language level 1.8, SPEC 2.16.6). Below 1.8 it is {@code RCH-2008}; {@code RCH-2023} on an entry that is not a plain
+     * {@code table} entry the host can run steps over (a url, rows or a record, a live entry, {@code mode: client}); the steps' own shape is
+     * {@link StepsReader}'s. Null when not written or wrong.
+     */
+    private List<Map<String, Object>> steps(PNode n, String name, DataEntry.Form form, boolean live, String mode) {
+        if (n == null) {
+            return null;
+        }
+        if (grammar.level() != null && !SutraBlocks.atLeast(grammar.level(), STEPS_SINCE)) {
+            problem("RCH-2008", "steps of data '" + name + "' needs Rachana " + STEPS_SINCE + "; " + grammar.levelWords(STEPS_SINCE), n);
+            return null;
+        }
+        int before = problems.size();
+        if (form != DataEntry.Form.TABLE) {
+            problem("RCH-2023", "steps run on the host: data '" + name + "' needs a table entry, not " + form.name().toLowerCase(java.util.Locale.ROOT), n);
+        }
+        if (live) {
+            problem("RCH-2023", "a live entry takes no steps in this release (data '" + name + "')", n);
+        }
+        if ("client".equals(mode)) {
+            problem("RCH-2023", "steps run on the host, so data '" + name + "' cannot be mode: client", n);
+        }
+        List<Map<String, Object>> out = new StepsReader(file, problems, name).read(n);
+        return problems.size() > before ? null : out;
     }
 
     private static boolean realDate(String w) {

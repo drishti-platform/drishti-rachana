@@ -39,7 +39,7 @@ public final class RowQuery {
     public static final int FILTER_DEPTH = 32;
 
     private static final Set<String> FIELDS = Ordered.set("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params", "sample",
-            "around", "distinct");
+            "around", "distinct", "frame");
 
     private final ElCompiler el = new ElCompiler(1000);
 
@@ -52,6 +52,10 @@ public final class RowQuery {
             if (!FIELDS.contains(k)) {
                 throw ProtocolError.of("rdp.query.invalid", 422, "unknown field '" + k + "' in the query document");
             }
+        }
+        if (doc.get("frame") != null) {                                          // PROTOCOL 6.7: the steps hold the filter, sort and group
+            frame(s, doc);
+            return;
         }
         List<String> columns = doc.get("columns") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : s.names();
         for (String c : columns) {
@@ -82,6 +86,27 @@ public final class RowQuery {
             if (doc.get(op[0]) != null && !s.can(op[1])) {
                 throw ProtocolError.of("rdp.query.unsupported", 422, s.name() + op[2], "table", s.name(), "operation", op[1]);
             }
+        }
+    }
+
+    /**
+     * The checks of a document that carries {@code frame} (PROTOCOL 6.7; language level 1.8 steps): its {@code plan} is an object and its {@code sources}
+     * an object of table names; only {@code limit} and {@code params} may be given beside it ({@code rdp.query.invalid}); a table that cannot run steps
+     * ({@code can} lacks {@code frame}) is {@code rdp.query.unsupported}, {@code operation: frame}. The plan itself is the host's to read: it holds no
+     * Rachana-EL and this library does no maths on it.
+     */
+    private static void frame(TableSchema s, Map<String, Object> doc) {
+        for (String k : doc.keySet()) {
+            if (!k.equals("frame") && !k.equals("limit") && !k.equals("params")) {
+                throw ProtocolError.of("rdp.query.invalid", 422, "with frame, the steps hold the filter, sort and group; '" + k + "' is not given beside it");
+            }
+        }
+        if (!(doc.get("frame") instanceof Map<?, ?> f) || !(f.get("plan") instanceof Map<?, ?>) || !(f.get("sources") instanceof Map<?, ?> src)
+                || src.isEmpty() || !src.values().stream().allMatch(v -> v instanceof String)) {
+            throw ProtocolError.of("rdp.query.invalid", 422, "frame is { plan: <plan object>, sources: { <name>: <table> } }");
+        }
+        if (!s.can("frame")) {
+            throw ProtocolError.of("rdp.query.unsupported", 422, s.name() + " cannot run steps", "table", s.name(), "operation", "frame");
         }
     }
 

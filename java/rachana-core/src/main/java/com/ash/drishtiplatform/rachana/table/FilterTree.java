@@ -210,7 +210,7 @@ public final class FilterTree {
     }
 
     /** {@code @.a.b} (or {@code a.b} inside a row) as the dotted column path, else null. */
-    private static String column(Expr e) {
+    static String column(Expr e) {
         if (e instanceof Expr.Field f) {
             if (f.target() instanceof Expr.Row || f.target() instanceof Expr.RowOrRoot) {
                 return f.name();
@@ -222,7 +222,7 @@ public final class FilterTree {
     }
 
     /** Whether the expression reads the row (or anything a host cannot be handed as a value): then it must be translated, not folded. */
-    private static boolean readsRow(Expr e) {
+    static boolean readsRow(Expr e) {
         return switch (e) {
             case Expr.Lit l -> false;
             case Expr.Ctl c -> false;

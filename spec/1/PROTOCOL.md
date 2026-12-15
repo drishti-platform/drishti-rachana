@@ -43,7 +43,7 @@ column MUST give `items`.
 
 `can` values: `page` (cursor paging), `offset`, `sort`, `filter`, `group` (aggregation push-down), `count` (an exact `total` is
 cheap), `snapshot` (consistent paging: `asOf` with a version), `asof` (reading as of a time or a host position, section 6.4), `arrow`,
-`arrow.lz4`, `changes`, `changes.filter`, `replay`, `sample`, `around` and `distinct` (sections 6.5 and 6.6), and for a live table
+`arrow.lz4`, `changes`, `changes.filter`, `replay`, `sample`, `around` and `distinct` (sections 6.5 and 6.6), `frame` (section 6.7), and for a live table
 (section 16) `changes.window`, `changes.status`, `write` and `narrow`. A reader MUST NOT
 use a capability the table does not declare; a table with none is read whole.
 
@@ -187,7 +187,7 @@ runtime never holds the table. A runtime MUST say so ("this needs a server table
 ## 6. Query
 
 `POST {base}/tables/{name}/query` takes a **query document** ([filter.json](data-protocol/filter.json) `$defs/query`), all fields optional:
-`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `sample` and `around` (section 6.5), `distinct` (section 6.6), `params`. The answer has the form of section 5 (by
+`columns`, `filter`, `sort`, `limit`, `cursor`, `offset`, `group`, `asOf` (section 6.4), `sample` and `around` (section 6.5), `distinct` (section 6.6), `frame` (section 6.7), `params`. The answer has the form of section 5 (by
 `Accept`). A host MUST answer `rdp.query.invalid` for a document that does not validate and `rdp.column.unknown` for a column the
 table lacks (also inside `filter`, `sort` and `group`). A field the document does not list is `rdp.query.invalid`: a host does not
 ignore a form it cannot answer. (The GET parameters `shape` and `schema` shape the answer and are not part of the document.)
@@ -272,6 +272,16 @@ distinct values of `col` after `filter`, ascending by the order of section 6.1 w
 exist. `search` keeps the values whose text form contains it, ignoring case. With `distinct` every other query field except `filter`,
 `asOf` and `params` is `rdp.query.invalid`. A masked column is refused as filtering on it is (`rdp.forbidden`, section 11): its values
 are never listed. `total` is not sent.
+
+### 6.7 Table steps
+
+`frame` (only when `can` has `frame`; any table the host can read whole) is `{ plan, sources }`: `plan` is a plan of the frame contract of Drishti Math (plan format v1, a JSON
+object) and `sources` maps each name its `scan` nodes read to a table of this host. The host reads each source as the caller (its masks and row rules applied, never a column
+or row the caller may not read), runs the plan and answers with the rows of the result in the form of section 5. With `frame` only `limit` and `params` may be given besides
+(the steps hold the filter, the sort and the group): another field is `rdp.query.invalid`. A plan of more than `frameSteps` nodes, a source table the host lacks
+(`rdp.table.unknown`), a plan that reads a column the caller may not read (`rdp.forbidden`), a column or type the plan does not fit, or a source of more than `wholeTableRows` rows or
+`wholeTableBytes` bytes (`rdp.limit.rows`) is refused; a run beyond `queryMs` is `rdp.limit.time`. A construct the host's engine lacks is `rdp.query.unsupported`. The answer is one page: at most `limit` rows (default and cap `pageRows`), with `total` the whole answer's rows; it has no `next`. Language level 1.8's
+`steps` (SPEC 2.16.6) are written in this form by the Rachana plan; a host MAY serve it to any other client.
 
 ## 7. The filter syntax tree
 
@@ -554,6 +564,7 @@ Defaults; a host MAY lower or raise them and reports them in `limits` of the bas
 | rows per JSON page (`pageRows`) | 10,000 |
 | rows per Arrow batch (`arrowBatchRows`) | 65,536 |
 | whole-table read without paging (`wholeTableRows`, `wholeTableBytes`) | 2,000,000 rows or 256 MB, whichever first |
+| steps in one plan (`frameSteps`) | 32 |
 | query document (`queryBytes`) · filter depth (`filterDepth`) · `in` list (`inList`) | 64 KB · 32 · 10,000 values |
 | columns per table (`columns`) | 2,000 |
 | text cell (`cellBytes`) | 1 MB |
@@ -623,7 +634,7 @@ answer of its table, as the host's rights would, 11); a live fixture's reader vi
 column masked for that reader) and `notices`.
 
 A case that needs an addition of version 1 names it in `needs`: `asof` (6.4), `mask-reason` (3.2), `notices` (11),
-`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`), `distinct` (6.6) or `links` (4.1). The checker reports such a case `pending` for a host whose entry in
+`reader-numbering` (9.1), `graph-sample` (6.5: `sample` and `around`), `distinct` (6.6), `frame` (6.7) or `links` (4.1). The checker reports such a case `pending` for a host whose entry in
 `tools/conformance/protocol_pending.yaml` lists that addition, and runs it for every other host; a pending case is never a pass, and
 a release has every list empty.
 

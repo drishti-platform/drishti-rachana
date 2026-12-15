@@ -25,7 +25,7 @@ comments:
 codes:
 - {code: "RCH-2001", profile: core, since: "1.0", raisedBy: [SutraRegistry, parse.SutraBlocks, parse.SutraParser]}
 - {code: "RCH-2004", profile: drishti, since: "1.0", raisedBy: [SutraRegistry]}
-- {code: "RCH-2008", profile: core, since: "1.1", raisedBy: [parse.SutraBlocks, parse.SutraBuilder, profile.Grammar]}
+- {code: "RCH-2008", profile: core, since: "1.1", raisedBy: [parse.DataReader, parse.SutraBlocks, parse.SutraBuilder, profile.Grammar]}
 - {code: "RCH-2009", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2010", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder, parse.WiringReader]}
 - {code: "RCH-2011", profile: core, since: "1.0", raisedBy: [parse.ControlsReader, parse.SutraBuilder, parse.WiringReader]}
@@ -33,13 +33,13 @@ codes:
 - {code: "RCH-2020", profile: core, since: "1.0", raisedBy: [SutraRegistry, parse.SutraBuilder]}
 - {code: "RCH-2021", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2022", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
-- {code: "RCH-2023", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
+- {code: "RCH-2023", profile: core, since: "1.0", raisedBy: [parse.DataReader, parse.StepsReader, parse.SutraBuilder, table.TableSteps]}
 - {code: "RCH-2024", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2025", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2026", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2027", profile: core, since: "1.0", raisedBy: [parse.LayoutReader, parse.SutraBuilder]}
 - {code: "RCH-2028", profile: drishti, since: "1.0", raisedBy: [SutraRegistry]}
-- {code: "RCH-2029", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
+- {code: "RCH-2029", profile: core, since: "1.0", raisedBy: [parse.StepsReader, parse.SutraBuilder, table.TableSteps]}
 - {code: "RCH-2030", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2031", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2032", profile: drishti, since: "1.0", raisedBy: [SutraRegistry]}
@@ -65,11 +65,11 @@ codes:
 - {code: "RCH-2058", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2059", profile: core, since: "1.0", raisedBy: [parse.LayoutReader, parse.PhoneReader, parse.SutraBuilder]}
 - {code: "RCH-2060", profile: core, since: "1.1", raisedBy: [analytic.Prepass, parse.SutraBuilder, table.LiveTableSpec]}
-- {code: "RCH-2070", profile: core, since: "1.1", raisedBy: [data.TableClient, table.DataPlan]}
-- {code: "RCH-2071", profile: core, since: "1.1", raisedBy: [table.DataPlan, table.LiveTableSpec]}
+- {code: "RCH-2070", profile: core, since: "1.1", raisedBy: [data.TableClient, table.DataPlan, table.TableSteps]}
+- {code: "RCH-2071", profile: core, since: "1.1", raisedBy: [table.DataPlan, table.LiveTableSpec, table.TableSteps]}
 - {code: "RCH-2072", profile: core, since: "1.1", raisedBy: [parse.DataReader, table.LiveTableSpec]}
 - {code: "RCH-2073", profile: core, since: "1.1", raisedBy: [parse.DataReader]}
-- {code: "RCH-2074", profile: core, since: "1.1", raisedBy: [live.LiveTable]}
+- {code: "RCH-2074", profile: core, since: "1.1", raisedBy: [live.LiveTable, table.TableSteps]}
 - {code: "RCH-2080", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}
 - {code: "RCH-2081", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}
 - {code: "RCH-2082", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}

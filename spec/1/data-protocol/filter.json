@@ -114,6 +114,12 @@
                           "search": { "type": "string" }, "counts": { "type": "boolean", "default": false } },
           "additionalProperties": false
         },
+        "frame": {
+          "description": "PROTOCOL.md 6.7 (can: frame): table steps; with it only limit and params may be given.",
+          "type": "object", "required": ["plan", "sources"],
+          "properties": { "plan": { "type": "object" }, "sources": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } } },
+          "additionalProperties": false
+        },
         "params": { "type": "object", "description": "Host-defined named parameters." }
       },
       "additionalProperties": false

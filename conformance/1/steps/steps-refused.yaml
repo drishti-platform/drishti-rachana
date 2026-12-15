@@ -1,0 +1,263 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: steps/steps-refused
+since: "1.8"
+profile: core
+verified: false
+description: "What the steps of a table entry refuse when the Sutra is read (SPEC 2.16.6): RCH-2008 below 1.8, RCH-2023 where a step cannot run, RCH-2029 for a wrong shape."
+cases:
+
+  - id: steps-below-1-8-is-rch-2008
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.7
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 3 } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2008, messageStart: "steps of data 'risky' needs Rachana 1.8" } ]
+
+  - id: a-where-as-the-first-step-is-rch-2023
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { where: "@.a > 1" }, { limit: 5 }, { columns: [ a ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2023, messageStart: "step 1 of data 'risky': a where as the first step" } ]
+
+  - id: a-limit-as-the-last-step-is-rch-2023
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { sort: [ a ] }, { limit: 3 } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2023, messageStart: "step 2 of data 'risky': a limit as the last step" } ]
+
+  - id: steps-on-a-rows-entry-is-rch-2023
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { rows: [ { id: a } ], steps: [ { limit: 3 }, { sort: [ id ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2023, messageStart: "steps run on the host: data 'risky' needs a table entry" } ]
+
+  - id: steps-on-a-live-entry-is-rch-2023
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, key: [ id ], live: true, steps: [ { limit: 3 }, { sort: [ id ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2023, messageStart: "a live entry takes no steps" } ]
+
+  - id: steps-in-client-mode-is-rch-2023
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, mode: client, steps: [ { limit: 3 }, { sort: [ id ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2023, messageStart: "steps run on the host" } ]
+
+  - id: steps-must-be-a-list
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: { limit: 3 } }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "steps of data 'risky' must be a list" } ]
+
+  - id: a-step-has-exactly-one-key
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { sort: [ a ], limit: 3 }, { columns: [ a ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 1 of data 'risky' must be a mapping with exactly one key" } ]
+
+  - id: an-unknown-step-is-rch-2029-with-a-hint
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { filter: "@.a > 1" }, { columns: [ a ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky': unknown step 'filter' (did you mean 'where'?)" } ]
+
+  - id: more-than-32-steps-is-rch-2029
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 1 }, { limit: 2 }, { limit: 3 }, { limit: 4 }, { limit: 5 }, { limit: 6 }, { limit: 7 }, { limit: 8 }, { limit: 9 }, { limit: 10 }, { limit: 11 }, { limit: 12 }, { limit: 13 }, { limit: 14 }, { limit: 15 }, { limit: 16 }, { limit: 17 }, { limit: 18 }, { limit: 19 }, { limit: 20 }, { limit: 21 }, { limit: 22 }, { limit: 23 }, { limit: 24 }, { limit: 25 }, { limit: 26 }, { limit: 27 }, { limit: 28 }, { limit: 29 }, { limit: 30 }, { limit: 31 }, { limit: 32 }, { limit: 33 }, { sort: [ a ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "steps of data 'risky' holds 34 steps" } ]
+
+  - id: a-percentile-needs-p
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { group: { by: [ a ], values: [ { name: p, agg: percentile, field: x } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky' (group values): a percentile needs p" } ]
+
+  - id: a-moving-window-below-1-is-rch-2029
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { add: { m: { moving: avg, field: x, window: 0 } } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky' (add m): window" } ]
+
+  - id: an-unknown-aggregate-is-rch-2029
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { group: { by: [ a ], values: [ { name: p, agg: mean, field: x } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky' (group values): agg is one of" } ]
+
+  - id: a-sort-item-is-a-field-and-asc-or-desc
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { sort: [ "pnl up" ] } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky' (sort)" } ]
+
+  - id: a-group-value-without-field-needs-count
+    kind: problem
+    source: "SPEC 2.16.6"
+    sutra: |
+      rachana: 1.8
+      sutra: steps-case
+      version: 1
+      match: { kind: trade }
+      title: { id: "'T'" }
+      data:
+        risky: { table: trades, steps: [ { limit: 5 }, { group: { by: [ a ], values: [ { name: s, agg: sum } ] } } ] }
+      panels:
+        - { id: g, kind: grid, rows: $.risky, columns: [ { label: Id, bind: "@.id" } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2029, messageStart: "step 2 of data 'risky' (group values): 's' (sum) needs a field" } ]
+

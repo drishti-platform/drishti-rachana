@@ -676,7 +676,7 @@ compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the 
 
 The text of level 1.8 is in [LEVEL-1.8.md](LEVEL-1.8.md), normative as this text: 2.16.1 a figure of a chart's `y` written `{ field, fmt }`, whose `fmt`
 wins over the panel's for that figure (`Measure.fmt` of the view; no new contract). A Sutra of level 1.0 to 1.7 compiles as before, byte for byte; a
-Sutra of level 1.8 that writes none of its words gives the same view as at 1.7. 2.16.2 a map's `drill`, 2.16.3 a box's `outliers` and `count`, 2.16.4 a live chart's `bucket`, 2.16.5 ViewModel contract 1.8.
+Sutra of level 1.8 that writes none of its words gives the same view as at 1.7. 2.16.2 a map's `drill`, 2.16.3 a box's `outliers` and `count`, 2.16.4 a live chart's `bucket`, 2.16.5 ViewModel contract 1.8, 2.16.6 a table entry's `steps` (table steps run by the host, PROTOCOL 6.7).
 
 ### 4.1 Principles
 
