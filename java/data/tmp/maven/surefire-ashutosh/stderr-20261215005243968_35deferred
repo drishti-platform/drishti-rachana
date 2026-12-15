@@ -1,3 +1,0 @@
-rachana lib: check-host needs --base <url> (the host's Data Protocol address)
-rachana lib: --table is CONTRACT=TABLE, not x
-rachana lib: java.io.IOException: the host at http://127.0.0.1:9 does not answer: null
