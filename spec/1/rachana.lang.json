@@ -3863,7 +3863,7 @@
     "since" : "1.0"
   }, {
     "name" : "chart",
-    "optional" : [ "agg", "bins", "bucket", "by", "count", "dataset", "fmt", "highlight", "horizontal", "labels", "last", "limit", "outliers", "rowKey", "secondary", "selected", "smooth", "split", "stack", "toneBy", "top", "type", "xLabel", "yLabel" ],
+    "optional" : [ "agg", "bins", "bucket", "by", "categoryAxis", "count", "dataset", "fmt", "highlight", "horizontal", "labelDensity", "labelPosition", "labelStyle", "labels", "last", "legend", "limit", "outliers", "rowKey", "secondary", "selected", "smooth", "split", "stack", "toneBy", "tones", "top", "type", "valueAxis", "xLabel", "yLabel" ],
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
@@ -4130,6 +4130,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "chart" ],
+    "name" : "categoryAxis",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "ladder", "table" ],
     "name" : "children",
     "profile" : "core",
@@ -4370,6 +4375,21 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "chart" ],
+    "name" : "labelDensity",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "labelPosition",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "labelStyle",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "chart", "line", "thread" ],
     "name" : "labels",
     "profile" : "core",
@@ -4392,6 +4412,11 @@
   }, {
     "kinds" : [ "graph", "group", "tabs" ],
     "name" : "layout",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "legend",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -4765,7 +4790,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "spans" ],
+    "kinds" : [ "chart", "spans" ],
     "name" : "tones",
     "profile" : "core",
     "since" : "1.0"
@@ -4817,6 +4842,11 @@
   }, {
     "kinds" : [ "bullet", "gauge", "hbar", "histogram", "metric", "pivot", "treemap", "waterfall" ],
     "name" : "value",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "chart" ],
+    "name" : "valueAxis",
     "profile" : "core",
     "since" : "1.0"
   }, {

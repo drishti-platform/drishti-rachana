@@ -3933,6 +3933,21 @@
             "by" : {
               "description" : "option of chart panels"
             },
+            "categoryAxis" : {
+              "additionalProperties" : false,
+              "description" : "The category axis: { rotate (-90 to 90 degrees), show } (language 1.8)",
+              "properties" : {
+                "rotate" : {
+                  "maximum" : 90,
+                  "minimum" : -90,
+                  "type" : "integer"
+                },
+                "show" : {
+                  "type" : "boolean"
+                }
+              },
+              "type" : "object"
+            },
             "children" : {
               "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
               "oneOf" : [ {
@@ -3992,6 +4007,20 @@
             "horizontal" : {
               "description" : "option of chart panels"
             },
+            "labelDensity" : {
+              "description" : "Share of the points that carry a label, in percent (1 to 100; 100 labels every point): a painter thins the labels of a long axis to it (language 1.8)",
+              "maximum" : 100,
+              "minimum" : 1,
+              "type" : "integer"
+            },
+            "labelPosition" : {
+              "description" : "Where a data label sits: outside, inside or centre of its mark (language 1.8)",
+              "enum" : [ "outside", "inside", "centre" ]
+            },
+            "labelStyle" : {
+              "description" : "pie, donut, funnel: what a label says: percent, value, name or name-percent (language 1.8)",
+              "enum" : [ "percent", "value", "name", "name-percent" ]
+            },
             "labels" : {
               "description" : "true: each mark shows its figure (the painter owns where; language 1.7)",
               "type" : "boolean"
@@ -4018,6 +4047,10 @@
               },
               "required" : [ "choices" ],
               "type" : "object"
+            },
+            "legend" : {
+              "description" : "Where the legend sits: bottom, top, right or none (language 1.8)",
+              "enum" : [ "bottom", "top", "right", "none" ]
             },
             "limit" : {
               "description" : "option of chart panels"
@@ -4096,8 +4129,32 @@
               } ]
             },
             "split" : {
-              "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)",
-              "type" : "string"
+              "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7); (language 1.8) or { field, columns (1 to 6), max (2 to 24), sharedAxis }",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "additionalProperties" : false,
+                "properties" : {
+                  "columns" : {
+                    "maximum" : 6,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
+                  "field" : {
+                    "type" : "string"
+                  },
+                  "max" : {
+                    "maximum" : 24,
+                    "minimum" : 2,
+                    "type" : "integer"
+                  },
+                  "sharedAxis" : {
+                    "type" : "boolean"
+                  }
+                },
+                "required" : [ "field" ],
+                "type" : "object"
+              } ]
             },
             "stack" : {
               "description" : "One of sum, percent (option of chart panels)",
@@ -4108,6 +4165,14 @@
               "description" : "The field that holds each mark's tone word (pos, neg, ok, warn, bad, muted, ...): the server's conditional colour (language 1.7)",
               "type" : "string"
             },
+            "tones" : {
+              "additionalProperties" : {
+                "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
+              },
+              "description" : "A tone word for a figure or for a value of by, { <figure or value>: <tone> }: the theme owns the colour, so a tone is never a hex colour (language 1.8)",
+              "minProperties" : 1,
+              "type" : "object"
+            },
             "top" : {
               "description" : "option of chart panels"
             },
@@ -4115,6 +4180,28 @@
               "description" : "One of bar, line, area, scatter, pie, donut, heatmap, histogram, combo, funnel, box, calendar (option of chart panels)",
               "enum" : [ "bar", "line", "area", "scatter", "pie", "donut", "heatmap", "histogram", "combo", "funnel", "box", "calendar" ],
               "type" : "string"
+            },
+            "valueAxis" : {
+              "additionalProperties" : false,
+              "description" : "The value axis: { min, max, log, gridlines, show } (language 1.8); a horizontal bar's value axis is the horizontal one",
+              "properties" : {
+                "gridlines" : {
+                  "type" : "boolean"
+                },
+                "log" : {
+                  "type" : "boolean"
+                },
+                "max" : {
+                  "type" : "number"
+                },
+                "min" : {
+                  "type" : "number"
+                },
+                "show" : {
+                  "type" : "boolean"
+                }
+              },
+              "type" : "object"
             },
             "waits" : {
               "description" : "What the panel says until an event it reads fires",
@@ -4168,7 +4255,7 @@
             }
           },
           "required" : [ "rows", "x", "y" ],
-          "x-rachana-options" : [ "agg", "bins", "bucket", "by", "children", "count", "dataset", "fmt", "highlight", "horizontal", "labels", "last", "limit", "outliers", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "top", "type", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
+          "x-rachana-options" : [ "agg", "bins", "bucket", "by", "categoryAxis", "children", "count", "dataset", "fmt", "highlight", "horizontal", "labelDensity", "labelPosition", "labelStyle", "labels", "last", "legend", "limit", "outliers", "rowKey", "rows", "secondary", "selected", "smooth", "source", "split", "stack", "toneBy", "tones", "top", "type", "valueAxis", "waits", "when", "where", "x", "xLabel", "y", "yLabel" ]
         }
       }, {
         "if" : {
@@ -6207,6 +6294,21 @@
           "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
           "type" : "string"
         },
+        "categoryAxis" : {
+          "additionalProperties" : false,
+          "description" : "The category axis: { rotate (-90 to 90 degrees), show } (language 1.8)",
+          "properties" : {
+            "rotate" : {
+              "maximum" : 90,
+              "minimum" : -90,
+              "type" : "integer"
+            },
+            "show" : {
+              "type" : "boolean"
+            }
+          },
+          "type" : "object"
+        },
         "children" : {
           "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
           "oneOf" : [ {
@@ -6775,6 +6877,20 @@
         "label" : {
           "description" : "option of hbar panels"
         },
+        "labelDensity" : {
+          "description" : "Share of the points that carry a label, in percent (1 to 100; 100 labels every point): a painter thins the labels of a long axis to it (language 1.8)",
+          "maximum" : 100,
+          "minimum" : 1,
+          "type" : "integer"
+        },
+        "labelPosition" : {
+          "description" : "Where a data label sits: outside, inside or centre of its mark (language 1.8)",
+          "enum" : [ "outside", "inside", "centre" ]
+        },
+        "labelStyle" : {
+          "description" : "pie, donut, funnel: what a label says: percent, value, name or name-percent (language 1.8)",
+          "enum" : [ "percent", "value", "name", "name-percent" ]
+        },
         "labels" : {
           "description" : "option of line panels"
         },
@@ -6827,6 +6943,10 @@
         },
         "layout" : {
           "description" : "option of tabs panels"
+        },
+        "legend" : {
+          "description" : "Where the legend sits: bottom, top, right or none (language 1.8)",
+          "enum" : [ "bottom", "top", "right", "none" ]
         },
         "level" : {
           "description" : "The heading level a # is drawn at",
@@ -7483,8 +7603,32 @@
           "type" : [ "string" ]
         },
         "split" : {
-          "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)",
-          "type" : "string"
+          "description" : "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7); (language 1.8) or { field, columns (1 to 6), max (2 to 24), sharedAxis }",
+          "oneOf" : [ {
+            "type" : "string"
+          }, {
+            "additionalProperties" : false,
+            "properties" : {
+              "columns" : {
+                "maximum" : 6,
+                "minimum" : 1,
+                "type" : "integer"
+              },
+              "field" : {
+                "type" : "string"
+              },
+              "max" : {
+                "maximum" : 24,
+                "minimum" : 2,
+                "type" : "integer"
+              },
+              "sharedAxis" : {
+                "type" : "boolean"
+              }
+            },
+            "required" : [ "field" ],
+            "type" : "object"
+          } ]
         },
         "src" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
@@ -7650,10 +7794,8 @@
           "additionalProperties" : {
             "enum" : [ "pos", "neg", "link", "accent", "ok", "warn", "bad", "muted", "inactive" ]
           },
-          "propertyNames" : {
-            "pattern" : "^[A-Za-z0-9_-]{1,64}$",
-            "type" : "string"
-          },
+          "description" : "A tone word for a figure or for a value of by, { <figure or value>: <tone> }: the theme owns the colour, so a tone is never a hex colour (language 1.8)",
+          "minProperties" : 1,
           "type" : "object"
         },
         "top" : {
@@ -7688,6 +7830,28 @@
         },
         "value" : {
           "description" : "option of hbar panels"
+        },
+        "valueAxis" : {
+          "additionalProperties" : false,
+          "description" : "The value axis: { min, max, log, gridlines, show } (language 1.8); a horizontal bar's value axis is the horizontal one",
+          "properties" : {
+            "gridlines" : {
+              "type" : "boolean"
+            },
+            "log" : {
+              "type" : "boolean"
+            },
+            "max" : {
+              "type" : "number"
+            },
+            "min" : {
+              "type" : "number"
+            },
+            "show" : {
+              "type" : "boolean"
+            }
+          },
+          "type" : "object"
         },
         "valueIcon" : {
           "description" : "An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon",

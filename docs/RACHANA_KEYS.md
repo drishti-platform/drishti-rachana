@@ -85,6 +85,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `caption` | 1.0 | string | — | — | Small text under the figure (may hold ${…}); a table's or ladder's own accessible caption, which may differ from the panel's title (SPEC 2.11.22) |
 | `card` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `category` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
+| `categoryAxis` | 1.0 | object | — | — | The category axis: { rotate (-90 to 90 degrees), show } (language 1.8) |
 | `children` | 1.0 | string or list of object | — | — | A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most) |
 | `chips` | 1.0 | string or list of string | — | — | — |
 | `close` | 1.0 | any | — | — | option of candlestick panels |
@@ -145,12 +146,16 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `key` | 1.0 | string | F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 | — | — |
 | `kind` | 1.0 | string | kv, table, tabs, line, area, hbar, ladder, status, markdown, gauge, surface, waterfall, histogram, scatter, candlestick, graph, timeline, pivot, metric, map, grid, tree, chart, live, treemap, bullet, form, spans, sequence, thread, board, group, prose, image, alert | — | — |
 | `label` | 1.0 | any | — | — | option of hbar panels |
+| `labelDensity` | 1.0 | integer | from 1 to 100 | — | Share of the points that carry a label, in percent (1 to 100; 100 labels every point): a painter thins the labels of a long axis to it (language 1.8) |
+| `labelPosition` | 1.0 | word | outside, inside, centre | — | Where a data label sits: outside, inside or centre of its mark (language 1.8) |
+| `labelStyle` | 1.0 | word | percent, value, name, name-percent | — | pie, donut, funnel: what a label says: percent, value, name or name-percent (language 1.8) |
 | `labels` | 1.0 | any | — | — | option of line panels |
 | `landmark` | 1.4 | object | — | — | A named region of the page for assistive technology (SPEC 2.11.22): the role, and the accessible name as a template over the panel's context |
 | `lane` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `last` | 1.0 | object | — | 1m } (language 1.7 | The time windows a reader may choose for a chart that follows a live table: { choices: [30s, 1m, 5m], default: 1m } (language 1.7; rows: $.<live entry>, x a date or time field) |
 | `layers` | 1.0 | any | — | — | option of line panels |
 | `layout` | 1.0 | any | — | — | option of tabs panels |
+| `legend` | 1.0 | word | bottom, top, right, none | — | Where the legend sits: bottom, top, right or none (language 1.8) |
 | `level` | 1.0 | integer | from 1 to 4 | — | The heading level a # is drawn at |
 | `levels` | 1.0 | list of object | — | — | Drill down level by level: a row opens to its rows of the next level, with a breadcrumb, the parent row, counts and totals at each level, and an address (#panel=1.6) that can be shared |
 | `limit` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
@@ -211,7 +216,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `source` | 1.0 | string or object | — | — | The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id \| where \| search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src) |
 | `span` | 1.0 | integer | from 1 to 12 | the whole column | Width in columns of a 12-column grid (default: the whole column) |
 | `spark` | 1.7 | string | — | — | An expression giving a list of numbers: the line drawn small beside the figure (language 1.7) |
-| `split` | 1.7 | string | — | — | The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7) |
+| `split` | 1.7 | string or object | — | — | The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7); (language 1.8) or { field, columns (1 to 6), max (2 to 24), sharedAxis } |
 | `src` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `stack` | 1.0 | any | — | — | option of chart panels |
 | `stages` | 1.0 | list of object | — | — | — |
@@ -235,7 +240,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `toc` | 1.0 | boolean | — | — | A contents list of the headings |
 | `tone` | 1.0 | string | sign, status, pos, neg, link, accent, ok, warn, bad | — | Colours the value: a tone name, or (level 1.4, SPEC 2.11.18 item 5) a template whose words are one |
 | `toneBy` | 1.0 | string | — | — | The field of the node rows that holds each node's tone word (ok, warn, bad, ...), the server's conditional colour; sunburst and icicle modes (language 1.7) |
-| `tones` | 1.0 | object | — | — | — |
+| `tones` | 1.0 | object | — | — | A tone word for a figure or for a value of by, { <figure or value>: <tone> }: the theme owns the colour, so a tone is never a hex colour (language 1.8) |
 | `top` | 1.0 | any | — | — | option of chart panels |
 | `total` | 1.0 | any | — | — | option of waterfall panels |
 | `totalFrom` | 1.7 | string | — | — | An expression giving the one row of totals the server wrote: the columns marked total show its figures in their formats, in place of the sum of the rows (language 1.7) |
@@ -246,6 +251,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `unit` | 1.0 | any | — | — | option of line panels |
 | `upper` | 1.0 | any | — | — | option of bullet panels |
 | `value` | 1.0 | any | — | — | option of hbar panels |
+| `valueAxis` | 1.0 | object | — | — | The value axis: { min, max, log, gridlines, show } (language 1.8); a horizontal bar's value axis is the horizontal one |
 | `valueIcon` | 1.0 | string or number or boolean | — | — | An expression giving the name of an icon (icons.yaml), read for the panel's row: the figure shows it beside the value (language 1.7); icon stays the panel's header icon |
 | `values` | 1.0 | any | — | — | option of line panels |
 | `valuesOn` | 1.0 | string | columns, rows | — | columns (default): the figures of several values sit side by side under each column; rows: one line for each value under each row (language 1.7) |
@@ -327,7 +333,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `board` | 1.3 | `card`, `column`, `rowKey`, `rows`, `stages` | `chips`, `counts`, `dataset`, `empty`, `fmt`, `lane`, `limit`, `measure`, `where` |
 | `bullet` | 1.2 | `value` | `caption`, `fmt`, `label`, `limit`, `lower`, `min`, `tone`, `upper`, `warnAt` |
 | `candlestick` | 1.0 | `rows` | `close`, `fmt`, `high`, `low`, `open`, `unit`, `volume`, `x` |
-| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `bucket`, `by`, `count`, `dataset`, `fmt`, `highlight`, `horizontal`, `labels`, `last`, `limit`, `outliers`, `rowKey`, `secondary`, `selected`, `smooth`, `split`, `stack`, `toneBy`, `top`, `type`, `xLabel`, `yLabel` |
+| `chart` | 1.1 | `rows`, `x`, `y` | `agg`, `bins`, `bucket`, `by`, `categoryAxis`, `count`, `dataset`, `fmt`, `highlight`, `horizontal`, `labelDensity`, `labelPosition`, `labelStyle`, `labels`, `last`, `legend`, `limit`, `outliers`, `rowKey`, `secondary`, `selected`, `smooth`, `split`, `stack`, `toneBy`, `tones`, `top`, `type`, `valueAxis`, `xLabel`, `yLabel` |
 | `form` | 1.2 | — | `cancelLabel`, `initial`, `submitLabel` |
 | `gauge` | 1.0 | `value` | `fmt`, `label`, `max`, `min`, `show`, `tone` |
 | `graph` | 1.0 | `nodes` | `edges`, `group`, `label`, `layout` |
@@ -362,4 +368,4 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 
 ## Thin entries
 
-24 keys carry no description in the grammar yet and read "—" above: `sutra.doc`, `sutra.panels`, `sutra.title`, `data.as`, `data.format`, `data.limit`, `data.mode`, `panel.body`, `panel.chips`, `panel.columns`, `panel.counts`, `panel.decorative`, `panel.doc`, `panel.fit`, `panel.is`, `panel.key`, `panel.kind`, `panel.links`, `panel.measures`, `panel.participants`, `panel.stages`, `panel.states`, `panel.statuses`, `panel.tones`.
+23 keys carry no description in the grammar yet and read "—" above: `sutra.doc`, `sutra.panels`, `sutra.title`, `data.as`, `data.format`, `data.limit`, `data.mode`, `panel.body`, `panel.chips`, `panel.columns`, `panel.counts`, `panel.decorative`, `panel.doc`, `panel.fit`, `panel.is`, `panel.key`, `panel.kind`, `panel.links`, `panel.measures`, `panel.participants`, `panel.stages`, `panel.states`, `panel.statuses`.

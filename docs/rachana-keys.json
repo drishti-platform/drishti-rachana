@@ -517,6 +517,14 @@
      "use": "A field name of the rows"
     },
     {
+     "key": "categoryAxis",
+     "since": "1.0",
+     "type": "object",
+     "allowed": "",
+     "default": "",
+     "use": "The category axis: { rotate (-90 to 90 degrees), show } (language 1.8)"
+    },
+    {
      "key": "children",
      "since": "1.0",
      "type": "string or list of object",
@@ -997,6 +1005,30 @@
      "use": "option of hbar panels"
     },
     {
+     "key": "labelDensity",
+     "since": "1.0",
+     "type": "integer",
+     "allowed": "from 1 to 100",
+     "default": "",
+     "use": "Share of the points that carry a label, in percent (1 to 100; 100 labels every point): a painter thins the labels of a long axis to it (language 1.8)"
+    },
+    {
+     "key": "labelPosition",
+     "since": "1.0",
+     "type": "word",
+     "allowed": "outside, inside, centre",
+     "default": "",
+     "use": "Where a data label sits: outside, inside or centre of its mark (language 1.8)"
+    },
+    {
+     "key": "labelStyle",
+     "since": "1.0",
+     "type": "word",
+     "allowed": "percent, value, name, name-percent",
+     "default": "",
+     "use": "pie, donut, funnel: what a label says: percent, value, name or name-percent (language 1.8)"
+    },
+    {
      "key": "labels",
      "since": "1.0",
      "type": "any",
@@ -1043,6 +1075,14 @@
      "allowed": "",
      "default": "",
      "use": "option of tabs panels"
+    },
+    {
+     "key": "legend",
+     "since": "1.0",
+     "type": "word",
+     "allowed": "bottom, top, right, none",
+     "default": "",
+     "use": "Where the legend sits: bottom, top, right or none (language 1.8)"
     },
     {
      "key": "level",
@@ -1527,10 +1567,10 @@
     {
      "key": "split",
      "since": "1.7",
-     "type": "string",
+     "type": "string or object",
      "allowed": "",
      "default": "",
-     "use": "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7)"
+     "use": "The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7); (language 1.8) or { field, columns (1 to 6), max (2 to 24), sharedAxis }"
     },
     {
      "key": "src",
@@ -1722,7 +1762,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "A tone word for a figure or for a value of by, { <figure or value>: <tone> }: the theme owns the colour, so a tone is never a hex colour (language 1.8)"
     },
     {
      "key": "top",
@@ -1803,6 +1843,14 @@
      "allowed": "",
      "default": "",
      "use": "option of hbar panels"
+    },
+    {
+     "key": "valueAxis",
+     "since": "1.0",
+     "type": "object",
+     "allowed": "",
+     "default": "",
+     "use": "The value axis: { min, max, log, gridlines, show } (language 1.8); a horizontal bar's value axis is the horizontal one"
     },
     {
      "key": "valueIcon",
@@ -2369,13 +2417,18 @@
     "bins",
     "bucket",
     "by",
+    "categoryAxis",
     "count",
     "dataset",
     "fmt",
     "highlight",
     "horizontal",
+    "labelDensity",
+    "labelPosition",
+    "labelStyle",
     "labels",
     "last",
+    "legend",
     "limit",
     "outliers",
     "rowKey",
@@ -2385,8 +2438,10 @@
     "split",
     "stack",
     "toneBy",
+    "tones",
     "top",
     "type",
+    "valueAxis",
     "xLabel",
     "yLabel"
    ]
