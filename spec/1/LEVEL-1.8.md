@@ -7,7 +7,7 @@ each file stays readable. Every convention, section number and code of SPEC.md h
 ### 2.16 Level 1.8: a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets [since 1.8]
 
 Level 1.8 adds one form (a figure of a chart's `y`, and of a combo's `secondary` (2.16.1a), written as a mapping `{ field, fmt }`, 2.16.1) and five keys (a map's `drill`, 2.16.2; a box's `outliers` and
-`count`, 2.16.3; a live chart's `bucket`, 2.16.4; a table entry's `steps`, 2.16.6). It adds names only; it never changes what a name of an earlier level means. The rule of 1.7 holds for each key:
+`count`, 2.16.3; a live chart's `bucket`, 2.16.4; the looks of a chart, 2.16.7; a table entry's `steps`, 2.16.6). It adds names only; it never changes what a name of an earlier level means. The rule of 1.7 holds for each key:
 it names one field or one word, the server writes the figure, and a painter arranges and draws and never adds up.
 
 - **A Sutra below 1.8 that writes the form or a key of 1.8** is `RCH-2008`, with the usual words (2.1 rule 4).
@@ -132,6 +132,36 @@ A Sutra of level 1.8 without `steps` gives the same plan as at 1.7, byte for byt
 
 #### 2.16.5 ViewModel contract 1.8 [since 1.8]
 
-The keys of 2.16.2 to 2.16.4 add fields to the view, so ViewModel contract 1.8 exists: `GeoMap.drill`, `DataChart.outliers`, `DataChart.count`, `DataChart.bucketMs`. The
+The keys of 2.16.2 to 2.16.4 and 2.16.7 add fields to the view, so ViewModel contract 1.8 exists: `GeoMap.drill`, `DataChart.outliers`, `DataChart.count`, `DataChart.bucketMs`,
+`DataChart.labelDensity`, `labelPosition`, `labelStyle`, `legend`, `valueAxis`, `categoryAxis`, `tones` and `multiples`. The
 stamp is 1.8 only when a document uses one of them, else what it was. A painter that asks for contract 1.7 or below gets the view with them cut (a map that does not zoom,
-a box of its five figures, a chart of the rows it was given), never refused. A Sutra of level 1.8 that writes none of these words gives the same view as at 1.7, byte for byte.
+a box of its five figures, a chart of the rows it was given, a chart without its looks), never refused. A Sutra of level 1.8 that writes none of these words gives the same view as at 1.7, byte for byte.
+
+#### 2.16.7 The looks of a chart: labels, axes, legend, tones and small multiples [since 1.8]
+
+```yaml
+- { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost], labelPosition: outside, labelDensity: 50,
+    valueAxis: { min: 0, gridlines: false }, categoryAxis: { rotate: 45 }, legend: top, tones: { revenue: accent, cost: muted },
+    split: { field: year, columns: 3, max: 6, sharedAxis: true } }
+- { id: p, kind: chart, type: donut, rows: $.mix, x: asset, y: weight, labelStyle: name-percent, legend: right, tones: { Equity: accent, Cash: muted } }
+```
+
+A look arranges what the server wrote; it never changes a figure, and it never names a colour: **the theme owns colour**, so `tones` maps to tone words, not to hex.
+
+| Key | Value | Types |
+|---|---|---|
+| `labelDensity` | a whole number 1 to 100: the percent of the points that carry a label (100 labels every point) | bar, line, area, combo |
+| `labelPosition` | `outside`, `inside` or `centre` | bar, line, area, combo |
+| `labelStyle` | `percent`, `value`, `name` or `name-percent` | pie, donut, funnel |
+| `valueAxis` | `{ min, max, log, gridlines, show }` (numbers and true or false); a horizontal bar's value axis is the horizontal one | bar, line, area, combo |
+| `categoryAxis` | `{ rotate, show }` (`rotate` a whole number of degrees from -90 to 90) | bar, line, area, combo |
+| `legend` | `bottom`, `top`, `right` or `none` | bar, line, area, combo, pie, donut, heatmap |
+| `tones` | `{ <figure or value of by>: <tone word> }`, the tone words as the flow kinds write them (`pos neg link accent ok warn bad muted inactive`); on a heatmap or a calendar a figure's tone sets the hue of the scale | bar, line, area, combo, pie, donut, funnel, heatmap, calendar |
+| `split` | a field (2.15.8), or `{ field, columns (1 to 6), max (2 to 24), sharedAxis }` | as 2.15.8 |
+
+`toneBy` (2.15.8) wins over `tones` for a mark it names. There is no `colors` key (a waterfall's `colors` is its own scheme word) and no `period` key (a date axis is
+bucketed by the query). Refusals: below 1.8 `RCH-2008` (for `split`, only its mapping form); a value of the wrong shape (a number out of range, a word outside the list,
+a tone that is not a tone word, a mapping that is not one) `RCH-2029`; an unknown key inside a mapping `RCH-2011`; `split` as a mapping without `field` `RCH-2022`;
+a look on a type that does not draw it `RCH-2023`; and **any look on a chart that follows a live table over a window (`last`, 2.15.8a) `RCH-2023`**: the live chart carries none.
+The view carries the keys as written (`DataChart.labelDensity` and the others); `split` stays the field, and a mapping form adds `DataChart.multiples { columns, max, sharedAxis }`
+(contract 1.8, 2.16.5), so a painter of contract 1.7 still draws the small multiples. A Sutra of level 1.8 that writes none of these keys gives the same view as at 1.7, byte for byte.

@@ -167,7 +167,7 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 |---|---|---|
 | `grid` | `rows` | `dataset`, `rowKey`, `group`, `sort`, `limit`, `search`, `empty`, `bars` (1.2), `row-model` (`columnar`, `client`, `auto`; 1.5, 2.13.3), `pivot` (1.7, 2.15.8a), and from 1.7 the layout words `rowNumbers`, `floatingFilters`, `pinRows`, `statusPanels`, `sideBar`, `groupFooters`, `grandTotalRow`, `dir` (2.15.11) |
 | `tree` | `rows`, `node` | `parent`, `path`, `label`, `mode` (`grid`, `org`, `sunburst`, `icicle`), `open`, `dataset`, `rowKey`, `limit`, `fmt` (1.2) |
-| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; `y` may be a list whose items are names or (from 1.8, 2.16) `{ field, fmt }`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a); from level 1.8 a box's `outliers` and `count` and a live chart's `bucket` (2.16.3, 2.16.4) |
+| `chart` | `rows`, `x`, `y` | `type` (`bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`), `by`, `agg` (`sum`, `count`, `min`, `max`, `avg`, `first`, `last`, `distinct`), `stack` (`sum`, `percent`), `horizontal`, `xLabel`, `yLabel`, `bins`, `top`, `fmt`, `dataset`, `rowKey`, `limit`; `y` may be a list whose items are names or (from 1.8, 2.16) `{ field, fmt }`; from level 1.7 the types `combo`, `funnel`, `box`, `calendar` and the keys `secondary`, `split`, `highlight`, `toneBy`, `selected` and `last` (2.15.8, 2.15.8a); from level 1.8 a box's `outliers` and `count`, a live chart's `bucket` (2.16.3, 2.16.4) and the looks `labelDensity`, `labelPosition`, `labelStyle`, `valueAxis`, `categoryAxis`, `legend`, `tones` (2.16.7) |
 
 - The dataset's fields are the panel's `columns` (each column's `bind` read per row, raw; its name the field the bind
   reads, `@.notional` gives `notional`, else its label in letters and digits, else `c<n>`; its `label` and `fmt` kept), or,
@@ -676,7 +676,7 @@ compiles as before, byte for byte; a Sutra of level 1.7 that writes none of the 
 
 The text of level 1.8 is in [LEVEL-1.8.md](LEVEL-1.8.md), normative as this text: 2.16.1 a figure of a chart's `y` written `{ field, fmt }`, whose `fmt`
 wins over the panel's for that figure (`Measure.fmt` of the view; no new contract). A Sutra of level 1.0 to 1.7 compiles as before, byte for byte; a
-Sutra of level 1.8 that writes none of its words gives the same view as at 1.7. 2.16.2 a map's `drill`, 2.16.3 a box's `outliers` and `count`, 2.16.4 a live chart's `bucket`, 2.16.5 ViewModel contract 1.8, 2.16.6 a table entry's `steps` (table steps run by the host, PROTOCOL 6.7).
+Sutra of level 1.8 that writes none of its words gives the same view as at 1.7. 2.16.2 a map's `drill`, 2.16.3 a box's `outliers` and `count`, 2.16.4 a live chart's `bucket`, 2.16.5 ViewModel contract 1.8, 2.16.6 a table entry's `steps` (table steps run by the host, PROTOCOL 6.7), 2.16.7 the looks of a chart (`labelDensity`, `labelPosition`, `labelStyle`, `valueAxis`, `categoryAxis`, `legend`, `tones`, and `split` as a mapping).
 
 ### 4.1 Principles
 

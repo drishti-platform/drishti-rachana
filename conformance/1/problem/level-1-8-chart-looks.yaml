@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-8-chart-looks
+since: "1.8"
+profile: core
+verified: false
+description: "The looks of a chart at language 1.8 (SPEC 2.16.7): below 1.8 RCH-2008; a wrong shape RCH-2029; an unknown key of a mapping RCH-2011; split as a mapping without field RCH-2022; a look on a type that does not draw it, or on a live chart, RCH-2023."
+given:
+  today: "2026-01-15"
+  record: {"sales": [{"region": "N", "year": "2025", "revenue": 10, "cost": 6}, {"region": "S", "year": "2025", "revenue": 8, "cost": 5}, {"region": "N", "year": "2026", "revenue": 12, "cost": 7}, {"region": "S", "year": "2026", "revenue": 9, "cost": 6}]}
+cases:
+
+  - id: looks-need-level-1-8
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.7
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, legend: top }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'legend' of 'chart' panels needs Rachana 1.8; this Sutra is written for 1.7 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/legend", "range": {"start": {"line": 6, "column": 84, "offset": 152}, "end": {"line": 6, "column": 87, "offset": 155}}}]}
+
+  - id: split-mapping-needs-level-1-8
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.7
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, split: { field: year, columns: 2 } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "severity": "error", "message": "option 'split' written as a mapping needs Rachana 1.8; this Sutra is written for 1.7 (declare rachana: 1.8 or later at its top)", "path": "/panels/0/split", "range": {"start": {"line": 6, "column": 83, "offset": 151}, "end": {"line": 6, "column": 108, "offset": 176}}}]}
+
+  - id: a-tone-is-a-word-not-a-colour
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, tones: { revenue: "#ff0000" } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "panel 'c': option 'tones' gives 'revenue' the tone '#ff0000'; a tone is one of pos, neg, link, accent, ok, warn, bad, muted, inactive (a theme owns the colour)", "path": "/panels/0/tones", "range": {"start": {"line": 6, "column": 83, "offset": 151}, "end": {"line": 6, "column": 103, "offset": 171}}}]}
+
+  - id: label-density-is-1-to-100
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, labelDensity: 0 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'labelDensity' of 'chart' panels is a whole number from 1 to 100 (the percent of points labelled), not '0'", "path": "/panels/0/labelDensity", "range": {"start": {"line": 6, "column": 90, "offset": 158}, "end": {"line": 6, "column": 91, "offset": 159}}}]}
+
+  - id: legend-is-one-of-four-words
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, legend: left }
+    expect: {"ok": false, "problems": [{"code": "RCH-2029", "severity": "error", "message": "option 'legend' of 'chart' panels must be one of bottom, top, right, none, not 'left'", "path": "/panels/0/legend", "range": {"start": {"line": 6, "column": 84, "offset": 152}, "end": {"line": 6, "column": 88, "offset": 156}}}]}
+
+  - id: value-axis-has-five-keys
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, valueAxis: { floor: 0 } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "severity": "error", "message": "panel 'c': unknown key 'floor' in valueAxis; expected min, max, log, gridlines, show", "path": "/panels/0/valueAxis", "range": {"start": {"line": 6, "column": 87, "offset": 155}, "end": {"line": 6, "column": 97, "offset": 165}}}]}
+
+  - id: split-mapping-needs-a-field
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, split: { columns: 2 } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2022", "severity": "error", "message": "panel 'c': split written as a mapping needs 'field' (the field whose values each get a small chart)", "path": "/panels/0/split", "range": {"start": {"line": 6, "column": 83, "offset": 151}, "end": {"line": 6, "column": 95, "offset": 163}}}]}
+
+  - id: label-style-belongs-to-pie-donut-funnel
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: revenue, labelStyle: percent }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'c': option 'labelStyle' is not valid for a chart of type bar", "path": "/panels/0/labelStyle", "range": {"start": {"line": 6, "column": 88, "offset": 156}, "end": {"line": 6, "column": 95, "offset": 163}}}]}
+
+  - id: axes-do-not-belong-to-a-pie
+    kind: problem
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: c, kind: chart, type: pie, rows: $.sales, x: region, y: revenue, valueAxis: { min: 0 } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "severity": "error", "message": "panel 'c': option 'valueAxis' is not valid for a chart of type pie", "path": "/panels/0/valueAxis", "range": {"start": {"line": 6, "column": 87, "offset": 155}, "end": {"line": 6, "column": 95, "offset": 163}}}]}

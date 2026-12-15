@@ -5421,6 +5421,49 @@
           "type": "integer",
           "description": "a live chart: the width of one time bucket in milliseconds (language 1.8; contract 1.8)",
           "x-since": "1.8"
+        },
+        "labelDensity": {
+          "type": "integer",
+          "description": "the share of the points that carry a label, in percent, 1 to 100: the painter thins the labels of a long axis to it (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "labelPosition": {
+          "type": "string",
+          "description": "where a data label sits: outside, inside or centre (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "labelStyle": {
+          "type": "string",
+          "description": "a pie, donut or funnel: what a label says: percent, value, name or name-percent (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "legend": {
+          "type": "string",
+          "description": "where the legend sits: bottom, top, right or none (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "valueAxis": {
+          "type": "object",
+          "description": "the value axis: min, max, log, gridlines, show (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "categoryAxis": {
+          "type": "object",
+          "description": "the category axis: rotate, show (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "tones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "a tone word for a figure or for a value of by; the theme owns the colour (language 1.8; contract 1.8)",
+          "x-since": "1.8"
+        },
+        "multiples": {
+          "type": "object",
+          "description": "small multiples written as a mapping: columns, max, sharedAxis; split holds the field (language 1.8; contract 1.8)",
+          "x-since": "1.8"
         }
       },
       "required": [

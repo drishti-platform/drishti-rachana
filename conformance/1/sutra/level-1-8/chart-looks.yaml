@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-8/chart-looks
+since: "1.8"
+profile: core
+verified: false
+description: "The looks of a chart at language 1.8 (SPEC 2.16.7, ViewModel contract 1.8): labelDensity, labelPosition, labelStyle, valueAxis, categoryAxis, legend and tones reach the DataChart as written; split as a mapping stays the field and adds multiples; a chart that writes none is the 1.7 chart; a painter of contract 1.7 gets the chart without the looks. Synthetic data only."
+given:
+  today: "2026-01-15"
+  record: {"sales": [{"region": "N", "year": "2025", "revenue": 10, "cost": 6}, {"region": "S", "year": "2025", "revenue": 8, "cost": 5}, {"region": "N", "year": "2026", "revenue": 12, "cost": 7}, {"region": "S", "year": "2026", "revenue": 9, "cost": 6}]}
+cases:
+
+  - id: bar-looks
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost], labelDensity: 50, labelPosition: outside, valueAxis: { min: 0, max: 20, log: false, gridlines: false, show: true }, categoryAxis: { rotate: 45, show: true }, legend: top, tones: { revenue: accent, cost: muted } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "region", "y": [{"field": "revenue"}, {"field": "cost"}], "labelDensity": 50, "labelPosition": "outside", "legend": "top", "valueAxis": {"min": 0, "max": 20, "log": false, "gridlines": false, "show": true}, "categoryAxis": {"rotate": 45, "show": true}, "tones": {"revenue": "accent", "cost": "muted"}}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"c": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: donut-looks
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: p, kind: chart, type: donut, rows: $.sales, x: region, y: revenue, labelStyle: name-percent, legend: right, tones: { N: accent, S: warn } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "p", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "p", "type": "donut", "x": "region", "y": [{"field": "revenue"}], "labelStyle": "name-percent", "legend": "right", "tones": {"N": "accent", "S": "warn"}}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"p": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: funnel-and-calendar-tones
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: f, kind: chart, type: funnel, rows: $.sales, x: region, y: revenue, labelStyle: percent, tones: { N: ok } }
+        - { id: k, kind: chart, type: calendar, rows: $.sales, x: year, y: revenue, tones: { revenue: accent } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "f", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "f", "type": "funnel", "x": "region", "y": [{"field": "revenue"}], "labelStyle": "percent", "tones": {"N": "ok"}}, "empty": false}, {"id": "k", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "k", "type": "calendar", "x": "year", "y": [{"field": "revenue"}], "tones": {"revenue": "accent"}}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"f": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}, "k": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: split-mapping-adds-multiples
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost], split: { field: year, columns: 2, max: 6, sharedAxis: false } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "region", "y": [{"field": "revenue"}, {"field": "cost"}], "split": "year", "multiples": {"columns": 2, "max": 6, "sharedAxis": false}}, "empty": false}], "keys": [], "contract": "1.8", "datasets": {"c": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: split-as-a-field-is-the-1-7-chart
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost], split: year }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "region", "y": [{"field": "revenue"}, {"field": "cost"}], "split": "year"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: a-chart-without-looks-is-the-1-7-chart
+    kind: sutra
+    source: "SPEC 2.16.7"
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost] }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "region", "y": [{"field": "revenue"}, {"field": "cost"}]}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"c": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}
+
+  - id: a-painter-of-1-7-gets-the-chart-without-looks
+    kind: sutra
+    source: "SPEC 2.16.5"
+    given: { painter: "1.7" }
+    sutra: |
+      rachana: 1.8
+      sutra: looks
+      version: 1
+      panels:
+        - { id: c, kind: chart, type: bar, rows: $.sales, x: region, y: [revenue, cost], legend: top, tones: { revenue: accent }, split: { field: year, columns: 2 } }
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "c", "kind": "chart", "area": "main", "inferred": false, "data": {"dataset": "c", "type": "bar", "x": "region", "y": [{"field": "revenue"}, {"field": "cost"}], "split": "year"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"c": {"fields": [{"name": "region", "type": "string"}, {"name": "year", "type": "string"}, {"name": "revenue", "type": "number"}, {"name": "cost", "type": "number"}], "values": [["N", "2025", 10, 6], ["S", "2025", 8, 5], ["N", "2026", 12, 7], ["S", "2026", 9, 6]]}}}}

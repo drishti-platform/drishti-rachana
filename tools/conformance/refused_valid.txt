@@ -228,6 +228,10 @@ conformance/1/problem/level-1-8-chart-bucket.yaml#bucket-no-wider-than-the-narro
 conformance/1/problem/level-1-8-chart-fmt-secondary.yaml#secondary-item-needs-level-1-8
 conformance/1/problem/level-1-8-chart-fmt-secondary.yaml#secondary-item-on-a-bar-chart
 conformance/1/problem/level-1-8-chart-fmt.yaml#figure-item-needs-level-1-8
+conformance/1/problem/level-1-8-chart-looks.yaml#axes-do-not-belong-to-a-pie
+conformance/1/problem/level-1-8-chart-looks.yaml#label-style-belongs-to-pie-donut-funnel
+conformance/1/problem/level-1-8-chart-looks.yaml#looks-need-level-1-8
+conformance/1/problem/level-1-8-chart-looks.yaml#split-mapping-needs-level-1-8
 conformance/1/problem/level-1-8-map-drill.yaml#drill-is-not-for-a-region-map
 conformance/1/problem/level-1-8-map-drill.yaml#drill-needs-level-1-8
 conformance/1/problem/level-declaration.yaml#rachana-1-0-is-retired
