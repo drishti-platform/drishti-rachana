@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The held-out tasks of the Sutra test set (AI_GENUI 6.2): 100 of the new fragment, hard and ending tasks, chosen once and frozen.
+"""The held-out tasks of the Sutra test set (AI_GENUI 6.2): 99 of the new fragment, hard and ending tasks, chosen once and frozen.
 
-    python3 eval/gen/select_heldout.py --write    # once: sets ``heldout: true`` on 100 tasks and writes eval/heldout/tasks.jsonl
-    python3 eval/gen/select_heldout.py --check    # the counts, the strata, the seed tasks never flagged, the manifest
+    python3 eval/gen/select_heldout.py --write      # once: sets ``heldout: true`` on 99 tasks and writes eval/heldout/tasks.jsonl
+    python3 eval/gen/select_heldout.py --manifest   # rewrites eval/heldout/tasks.jsonl from the flags as they are (no new selection)
+    python3 eval/gen/select_heldout.py --check      # the counts, the strata, the seed tasks never flagged, the manifest
 
-The seed tasks are never held out. Kind quotas are the largest remainder of 100 over the three kinds; strata (the task ``category``) inside a kind
+Chosen as 100; the task whose gold is a page state then left the set (the quality read of 2026-12-14), so 99 are held out and the quotas
+below are those of 99 over the current sizes. The seed tasks are never held out. Kind quotas are the largest remainder of 99 over the three kinds; strata (the task ``category``) inside a kind
 the same way; one seeded generator draws them in the order fragment, hard, ending and strata by name. ``--write`` refuses to run when any task is
 already flagged: the selection is frozen (a later task is open by default) and never repeated."""
 from __future__ import annotations
@@ -20,7 +22,7 @@ from pathlib import Path
 
 EVAL = Path(__file__).resolve().parent.parent
 SEED_HELDOUT = 20261215
-TOTAL = 100
+TOTAL = 99
 KINDS = ("fragment", "hard", "ending")
 FILES = {"fragment": "fragments.jsonl", "hard": "hard.jsonl", "ending": "endings.jsonl", "seed": "seed.jsonl"}
 
@@ -68,6 +70,19 @@ def write_tasks(eval_dir: Path, sets: dict) -> None:
         (eval_dir / "tasks" / FILES[k]).write_text("".join(json.dumps(t, ensure_ascii=False, sort_keys=True) + "\n" for t in sets[k]), encoding="utf-8")
 
 
+def write_manifest(eval_dir: Path) -> int:
+    """The manifest from the flags as they are: the questions of held-out tasks change, the selection never does."""
+    sets = load(eval_dir)
+    held = sum(1 for k in KINDS for t in sets[k] if t.get("heldout"))
+    if not held:
+        print("stop: no task is flagged; there is nothing to write a manifest of", file=sys.stderr)
+        return 2
+    (eval_dir / "heldout").mkdir(exist_ok=True)
+    (eval_dir / "heldout" / "tasks.jsonl").write_text(manifest(sets), encoding="utf-8")
+    print(f"{held} held out, manifest written")
+    return 0
+
+
 def write(eval_dir: Path) -> int:
     sets = load(eval_dir)
     if any(t.get("heldout") for k in sets for t in sets[k]):
@@ -113,11 +128,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true")
+    g.add_argument("--manifest", action="store_true")
     g.add_argument("--check", action="store_true")
     ap.add_argument("--eval-dir", default=str(EVAL))
     a = ap.parse_args(argv)
     if a.write:
         return write(Path(a.eval_dir))
+    if a.manifest:
+        return write_manifest(Path(a.eval_dir))
     bad = check(Path(a.eval_dir))
     print("\n".join(bad) if bad else "ok")
     return 1 if bad else 0

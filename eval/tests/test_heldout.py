@@ -23,25 +23,40 @@ def test_the_selection_checks_and_has_the_quotas():
     assert sh.check(EVAL) == []
     sets = sh.load(EVAL)
     flagged = [t for k in sh.KINDS for t in sets[k] if t["heldout"]]
-    assert len(flagged) == 100 and not any(t["heldout"] for t in sets["seed"])
+    assert len(flagged) == 99 and not any(t["heldout"] for t in sets["seed"])
     q = sh.quotas(sets)
-    assert sum(sum(v.values()) for v in q.values()) == 100 and set(q) == set(sh.KINDS)
+    assert sum(sum(v.values()) for v in q.values()) == 99 and set(q) == set(sh.KINDS)
     assert subprocess.run([sys.executable, str(EVAL / "gen" / "select_heldout.py"), "--check"], capture_output=True).returncode == 0
 
 
-def test_the_selection_is_reproducible_and_never_runs_twice(tmp_path):
+def test_the_selection_never_runs_twice_and_the_manifest_never_reselects(tmp_path):
     copy = tmp_path / "eval"
     shutil.copytree(EVAL, copy, ignore=shutil.ignore_patterns("__pycache__", "node_modules", "tests"))
     assert sh.write(copy) == 2                                                       # flagged already: refused
+    flags = {k: [t["heldout"] for t in sh.load(copy)[k]] for k in sh.KINDS}
+    path = copy / "tasks" / "hard.jsonl"
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+    target = next(t for t in rows if t["heldout"])
+    target["question"] = "A changed question for the manifest to carry."
+    path.write_text("".join(json.dumps(t, ensure_ascii=False, sort_keys=True) + "\n" for t in rows), encoding="utf-8")
+    (copy / "heldout" / "tasks.jsonl").unlink()
+    assert subprocess.run([sys.executable, str(EVAL / "gen" / "select_heldout.py"), "--manifest", "--eval-dir", str(copy)], capture_output=True).returncode == 0
+    assert {k: [t["heldout"] for t in sh.load(copy)[k]] for k in sh.KINDS} == flags             # no flag moved
+    lines = [json.loads(x) for x in (copy / "heldout" / "tasks.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(lines) == 99 and next(x for x in lines if x["id"] == target["id"])["question"] == target["question"]
+    assert sh.check(copy) == []
+
+
+def test_a_fresh_selection_meets_the_quotas(tmp_path):
+    copy = tmp_path / "eval"
+    shutil.copytree(EVAL, copy, ignore=shutil.ignore_patterns("__pycache__", "node_modules", "tests"))
     sets = sh.load(copy)
     for k in sh.KINDS:
         for t in sets[k]:
             t["heldout"] = False
     sh.write_tasks(copy, sets)
     (copy / "heldout" / "tasks.jsonl").unlink()
-    assert sh.write(copy) == 0
-    for rel in ("tasks/fragments.jsonl", "tasks/hard.jsonl", "tasks/endings.jsonl", "heldout/tasks.jsonl"):
-        assert (copy / rel).read_bytes() == (EVAL / rel).read_bytes(), rel
+    assert sh.write(copy) == 0 and sh.check(copy) == []
 
 
 def test_the_manifest_equals_the_flags():
@@ -86,6 +101,11 @@ def test_the_guard_finds_each_kind_of_leak(repo):
     (repo / "eval" / "cards" / "c.md").unlink()
     (repo / "eval" / "kshot" / "x.jsonl").write_text(json.dumps({"fragment": "f", "source": t["source"]["example"], "panels": "p"}) + "\n", encoding="utf-8")
     assert any("k-shot built from" in f for f in hg.scan(repo, []))
+    sibling = t["source"]["example"].replace("-full.sutra", ".sutra") if t["source"]["example"].endswith("-full.sutra.yaml") else t["source"]["example"].replace(".sutra.yaml", "-full.sutra.yaml")
+    (repo / "eval" / "kshot" / "x.jsonl").write_text(json.dumps({"source": sibling, "panels": "p"}) + "\n", encoding="utf-8")
+    assert any("fragment of held-out" in f for f in hg.scan(repo, []))                      # the sibling example of a held-out fragment
+    (repo / "eval" / "kshot" / "x.jsonl").write_text(json.dumps({"fragment": t["source"]["fragment"], "source": "elsewhere", "panels": "p"}) + "\n", encoding="utf-8")
+    assert any("fragment of held-out" in f for f in hg.scan(repo, []))
 
 
 def test_the_guard_ignores_open_tasks_and_reads_also_folders(repo, tmp_path):

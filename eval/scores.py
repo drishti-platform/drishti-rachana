@@ -91,11 +91,26 @@ def panel_matches(p: dict, sel: dict) -> bool:
 
 
 def reads_of(sutra: str) -> set[str]:
-    """table.COLUMN pairs the Sutra reads: its column mappings and its $.table.COLUMN references."""
+    """table.COLUMN pairs the Sutra reads: its column mappings, its $.table.COLUMN references, the ``bind: "@.COL"`` of a data table over
+    one table (not when the table is mapped: the binds then name the mapped keys) and the ``@.COL`` of an expression (filter, sort) that names exactly one table."""
     out: set[str] = set()
     doc = yaml.safe_load(sutra) or {}
     for m in re.finditer(r"\$\.([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)", sutra):
         out.add(f"{m.group(1)}.{m.group(2)}")
+
+    def tables_of(s: str) -> set[str]:
+        return set(re.findall(r"\$\.([A-Za-z_][A-Za-z0-9_]*)", s))
+
+    def binds(v: Any, table: str) -> None:
+        if isinstance(v, dict):
+            b = v.get("bind")
+            if isinstance(b, str) and b.startswith("@."):
+                out.add(f"{table}.{b[2:]}")
+            for x in v.values():
+                binds(x, table)
+        elif isinstance(v, list):
+            for x in v:
+                binds(x, table)
 
     def walk(v: Any) -> None:
         if isinstance(v, dict):
@@ -105,11 +120,25 @@ def reads_of(sutra: str) -> set[str]:
                 if m:
                     for c in v["columns"].values():
                         out.add(f"{m.group(1)}.{c}")
+            direct, mapped = set(), False
+            for x in v.values():
+                if isinstance(x, str):
+                    direct |= tables_of(x)
+                elif isinstance(x, dict) and isinstance(x.get("from"), str):
+                    direct |= tables_of(x["from"])
+                    mapped = mapped or isinstance(x.get("columns"), dict)             # its binds name the mapped keys, not the table's columns
+            if len(direct) == 1 and not mapped:
+                binds([x for x in v.values() if isinstance(x, list)], next(iter(direct)))
             for x in v.values():
                 walk(x)
         elif isinstance(v, list):
             for x in v:
                 walk(x)
+        elif isinstance(v, str):
+            t = tables_of(v)
+            if len(t) == 1:
+                for m in re.finditer(r"@\.([A-Za-z_][A-Za-z0-9_]*)", v):
+                    out.add(f"{next(iter(t))}.{m.group(1)}")
 
     walk(doc.get("panels"))
     return out

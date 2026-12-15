@@ -280,7 +280,7 @@ is never a score. Each metric is reported for all tasks, for the open tasks and 
 | Kind | File | Tasks | Made by |
 |---|---|---|---|
 | `seed` | `seed.jsonl` | 64 | by hand, across domains (never held out) |
-| `fragment` | `fragments.jsonl` | 240 | `eval/gen/make_fragment_tasks.py`, one per library example |
+| `fragment` | `fragments.jsonl` | 239 | `eval/gen/make_fragment_tasks.py`, one per library example |
 | `hard` | `hard.jsonl` | 53 | two tables, sort and filter, confusable fragments, awkward data |
 | `ending` | `endings.jsonl` | 40 | a question back (`ASK:`) or a decline (`DECLINED:`) is the right answer |
 
@@ -303,13 +303,35 @@ examples); `hand:<name>` is a line of `eval/fixtures/hand.jsonl` (15 tables with
 offered the table names, columns, types, descriptions and marks, never rows.
 
 Assertions: `panel` (`kind`, `id`, `title`) with `rows`, `first`, `last`, `sorted`, `has` or `count`; `no_panel`; `text`; `figure`; `panels`; `reads`
-(the tables and columns the Sutra reads); `outcome` (`declined` or `question`).
+(the tables and columns the Sutra reads: its column mappings, the `bind: "@.COL"` of a data table over one table, and the `@.COL` of a filter or sort); `outcome` (`declined` or `question`).
 
-**Held out.** 100 of the fragment, hard and ending tasks carry `heldout: true`. The selection is seeded, stratified by category, made once and frozen
-(`eval/gen/select_heldout.py --check` verifies it; `eval/heldout/tasks.jsonl` lists the tasks). No prompt surface may hold a held-out question, id,
-eight-word run of a question, or accepted answer, nor a k-shot built from a held-out example: `eval/gen/heldout_guard.py` scans `eval/cards`, `eval/kshot`,
+**What a fragment task asserts.** A fragment task asserts the whole view of its library fragment (the tiles and labels it makes included), so a correct
+answer built from a generic core fragment fails M and D. That is the intent of this kind: it measures whether the model picks the library fragment that fits;
+read the S2 and S3 scores that way. The assertions are derived from the example: the kind and row count of every panel (a panel that bears no data is still
+asserted by its kind), the first row of a sorted or taken list, a text of the view that survives without the title, formats, labels, units and bins (one
+constant, `PRESENTATION`), and the columns the example reads, leaving out the columns the fragment marks optional. A gold that is a page state is not a task.
+
+**Values the question must state.** Every number or date the gold gives to a parameter it cannot do without is in the question, in the user's words
+(digits, one to twelve, "30 million", "11.5 percent", "15 January 2026"); otherwise the model has to invent the value and inventing would be rewarded. A
+parameter is needed when the gold, with it removed, no longer compiles or no longer meets its assertions (`eval/gen/fragment_needs.jsonl`, written by `--write`).
+`--lint-questions` checks it for the fragment tasks and the confusable hard tasks.
+
+**Hard tasks.** The sort-and-filter tasks pick the filter value that changes the top three (the value with the most rows when there are four or more) and
+assert the first and last label, the three labels and the columns read, so a draft without the filter, the sort or the take fails wherever the table can tell
+them apart (a test runs the four wrong drafts of every task). The awkward tasks over a data table assert the columns they read.
+
+**Held out.** 99 of the fragment, hard and ending tasks carry `heldout: true`. The selection is seeded, stratified by category, made once and frozen
+(`eval/gen/select_heldout.py --check` verifies it; `--manifest` writes `eval/heldout/tasks.jsonl`, which lists the tasks and their questions, from the flags
+without selecting again). No prompt surface may hold a held-out question, id,
+eight-word run of a question, or accepted answer, nor a k-shot built from the example of a held-out task or from the same fragment (its sibling example
+teaches the same answer): `eval/gen/heldout_guard.py` scans `eval/cards`, `eval/kshot`,
 `eval/finetune`, the kit, the library doc files and vocabularies and these docs, and takes more places with `--also`. The seed tasks and the retrieval
 questions of `eval/heldout/` are separate and were used while the kit was tuned.
+
+**What the held-out score measures.** Of the 75 held-out tasks made from a fragment, 53 have an open task on the same fragment (the plain and the `-full`
+example, or a confusable hard task against its fragment task). Their columns, data and wording differ, so they are not duplicates, but the held-out score
+measures a new question on a seen fragment, not an unseen fragment. The held-out `q-col` and `q-table` endings each have an open twin over identical tables:
+for those the tables alone decide, and a held-out Q score is partly a repeat. The held-out two-table tasks are concatenations of two open seed answers.
 
 **When a library changes.** A changed or new `libraries/*/examples` file turns `make_fragment_tasks.py --check` red. `--write` re-derives the tasks, the
 example fixtures and the list of examples that cannot make a task (`eval/gen/fragment_drops.jsonl`, with the reason); a new example needs a question in

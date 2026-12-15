@@ -57,10 +57,10 @@ def test_one_write_gives_the_committed_bytes(written):
 
 
 @needs_engine
-def test_240_tasks_from_their_library_examples_with_the_quota_algorithm(written):
+def test_239_tasks_from_their_library_examples_with_the_quota_algorithm(written):
     root, _ = written
     tasks = lines(root / "tasks" / "fragments.jsonl")
-    assert len(tasks) == 240 and ts.validate_set(tasks) == [] and Counter(t["kind"] for t in tasks) == {"fragment": 240}
+    assert len(tasks) == mf.TOTAL - 1 and ts.validate_set(tasks) == [] and Counter(t["kind"] for t in tasks) == {"fragment": 239}   # the page state is left out
     reserved = {f"libraries/{r.split('/')[0]}/examples/{r.split('/')[1]}-full.sutra.yaml" for r in mf.RESERVED}
     root_repo = EVAL.parent
     for t in tasks:
@@ -74,7 +74,7 @@ def test_240_tasks_from_their_library_examples_with_the_quota_algorithm(written)
     quota = mf.allocate(240 - len(plain), dict(pools))
     got = Counter(t["source"]["example"].split("/")[1] for t in tasks if t["id"].endswith("-full"))
     assert {k: v for k, v in got.items()} == {k: v for k, v in quota.items() if v}
-    assert sum(1 for t in tasks if not t["id"].endswith("-full")) == len(plain)
+    assert sum(1 for t in tasks if not t["id"].endswith("-full")) == len(plain) - sum(c["page_state"] for c in plain)
     assert all(len(t["expect"]) >= 1 and t["expect"][-1] != {} for t in tasks)
 
 
@@ -92,7 +92,7 @@ def test_the_keep_rule_names_its_reasons():
     assert pure["libraries/core/examples/article.sutra.yaml"] == "no-data"
     listed = {d["example"]: d["reason"] for d in lines(EVAL / "gen" / "fragment_drops.jsonl")}
     assert all(listed[e] == r for e, r in pure.items())
-    assert {r.split(":")[0] for r in listed.values()} <= {"no-data", "lake-table", "nested-value", "does-not-compile", "no-view", "empty-panel", "no-assertion"}
+    assert {r.split(":")[0] for r in listed.values()} <= {"no-data", "lake-table", "nested-value", "does-not-compile", "no-view", "empty-panel", "no-assertion", "page-state-example"}
     assert not any("-full.sutra.yaml" in c["example"] and c["example"].rsplit("/", 1)[1][:-17] in {r.split("/")[1] for r in mf.RESERVED} for c in mf.candidates())
 
 
@@ -140,3 +140,74 @@ def test_every_overlay_id_is_a_task_and_every_task_has_one(tmp_path):
     (root / "gen" / "fragment_questions.jsonl").write_text(mf.dump({"id": "fx-nothing", "question": "Another unrelated question here."}), encoding="utf-8")
     bad = mf.lint(root)
     assert "fx-nothing: not a task id" in bad and f"{ids[0]}: no question" in bad
+
+
+# ---- the quality read of 2026-12-14 (fixes 2 to 5) ---------------------------------------------------------------------------------------
+class Entry:
+    def __init__(self, params):
+        self.params = params
+
+
+def find_bars(ref):
+    cols = {"label": {"type": "text"}, "value": {"type": "number"}, "note": {"type": "text", "optional": True}}
+    return Entry({"rows": {"type": "table", "columns": cols}, "title": {"type": "text"}}) if ref.startswith("core/ranked-bars") else None
+
+
+BARS = ('rachana: 1.8\npanels:\n  - use: core/ranked-bars@1\n    with:\n      rows: { from: "$.t", columns: { label: NAME, value: AMT, note: WHY } }\n')
+VM_BARS = {"panels": [{"kind": "hbar", "data": {"bars": [{"label": "A", "value": 1.0}, {"label": "B", "value": 2.0}]}}]}
+
+
+def test_reads_leave_out_the_optional_columns_of_the_fragment():
+    assert mf.derive_assertions(BARS, VM_BARS, "", find_bars)[-1] == {"reads": ["t.AMT", "t.NAME"]}
+    assert mf.derive_assertions(BARS, VM_BARS, "")[-1] == {"reads": ["t.AMT", "t.NAME", "t.WHY"]}           # no catalogue, no cut
+
+
+def test_a_panel_without_data_is_asserted_by_its_kind_but_does_not_keep_a_candidate():
+    vm = {"panels": [{"kind": "tree", "data": {"nodes": []}}, VM_BARS["panels"][0]]}
+    assert {"panel": {"kind": "tree"}} in mf.derive_assertions(BARS, vm, "", find_bars)
+    assert mf.derive_assertions(BARS, {"panels": [{"kind": "tree"}]}, "", find_bars, nodata=False)[-1] == {"reads": ["t.AMT", "t.NAME"]}
+    assert mf.derive_assertions("rachana: 1.8\npanels: []\n", {"panels": [{"kind": "tree"}]}, "", find_bars, nodata=False) == []
+
+
+def test_presentation_parameters_are_stripped_from_a_gold():
+    gold = '- {"use": "x/y@1", "with": {"title": "T", "fmt": "a", "ratio-fmt": "b", "from-label": "Q3", "bins": 6, "unit": "USD", "top": 5, "opening": 3}}\n'
+    assert json.loads(mf.strip_presentation(gold)[2:]) == {"use": "x/y@1", "with": {"top": 5, "opening": 3}}
+    assert json.loads(mf.without_param(gold, "top")[2:])["with"].keys() == {"title", "fmt", "ratio-fmt", "from-label", "bins", "unit", "opening"}
+
+
+def test_the_page_state_is_left_out_after_the_draw_so_no_other_id_moves():
+    _, kept = mf.kept_candidates(EVAL)
+    picked = mf.select(kept)
+    assert not any(c["page_state"] for c in picked) and len(picked) == mf.TOTAL - 1
+    flat = [dict(c, page_state=False) for c in kept]
+    assert [c["id"] for c in picked] == [c["id"] for c in mf.select(flat) if not next(k for k in kept if k["id"] == c["id"])["page_state"]]
+    assert "fx-market-risk-desk-risk-page" not in {c["id"] for c in picked}
+    listed = {d["example"]: d["reason"] for d in lines(EVAL / "gen" / "fragment_drops.jsonl")}
+    assert listed["libraries/market-risk/examples/desk-risk-page.sutra.yaml"] == "page-state-example"
+
+
+# ---- the lint of the numbers and dates a question must state (fix 5) -------------------------------------------------------------------
+GOLD = ('- {"use": "x/y@1", "with": {"title": "T", "opening": 30000000, "top": 5, "as-of": "\'2026-01-15\'", "warn-at": 0.85, "ratio": 0.115, '
+        '"shocks": [{"id": "a", "min": -100, "max": 100}]}}\n')
+
+
+@pytest.mark.parametrize("question,missing", [
+    ("Walk me from 30 million, the top five, as of 15 January 2026, with 11.5 percent held", []),
+    ("Walk me from an opening of 30,000,000 for five names on January 15, 2026 at 11.5%", []),
+    ("Walk me from 2026-01-15 for five names, 11.5 percent, 30M", []),
+    ("Walk me from the opening allowance for five names, 11.5 percent, 15 January 2026", [30000000]),
+    ("Walk me from 30 million to the top names, 11.5 percent, 15 January 2026", [5]),
+    ("Walk me from 30 million for five names, 11.5 percent", ["2026-01-15"]),
+    ("Walk me from 30 million for five names on 15 January 2026", [0.115]),
+])
+def test_the_literal_lint_names_what_a_question_leaves_out(question, missing):
+    needed = {"opening", "top", "as-of", "ratio"}                    # warn-at and the form's bounds are not needed: the gold does without them
+    got = mf.lint_literals(question, GOLD, needed)
+    assert len(got) == len(missing) and all(str(m) in g for m, g in zip(missing, got)), got
+    assert mf.lint_literals("Anything at all about the data", GOLD, set()) == []
+
+
+def test_every_needed_literal_of_every_question_is_stated():
+    assert mf.lint(EVAL) == []                                      # the fragment questions and the confusable hard tasks, over the committed needs
+    needs = mf.needs_of(EVAL)
+    assert needs and all(v for v in needs.values())

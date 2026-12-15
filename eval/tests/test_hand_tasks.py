@@ -4,6 +4,7 @@
 import glob
 import json
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -13,8 +14,12 @@ EVAL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EVAL))
 sys.path.insert(0, str(EVAL / "gen"))
 import make_fragment_tasks as mf  # noqa: E402
+import pytest  # noqa: E402
+import rachana_eval as ev  # noqa: E402
 import taskset as ts  # noqa: E402
 
+HAVE_ENGINE = shutil.which("node") is not None and ev.BUNDLE.is_file()
+needs_engine = pytest.mark.skipif(not HAVE_ENGINE, reason="node or the tools bundle is missing (python3 tools/js/build_js.py)")
 TASKS = {t["id"]: t for t in ts.load_tasks()}
 HARD = {i: t for i, t in TASKS.items() if t["kind"] == "hard"}
 ENDING = {i: t for i, t in TASKS.items() if t["kind"] == "ending"}
@@ -113,3 +118,92 @@ def test_no_six_words_of_a_hard_or_ending_question_appear_elsewhere():
         assert len(t["question"]) <= 200 and not (set(re.findall(r"[A-Z][A-Z0-9_]{2,}", t["question"])) & cols), i
         assert not any(mine & o for j, o in others.items() if j != i), i
         assert not any(mine & o for o in external), i
+
+
+# ---- the sort-and-filter tasks must test what they are named for (Fable read, fix 9) --------------------------------------------------
+SF = re.compile(r'take\(sort\((\$\.(\w+)(?:\[\?@\.(\w+) (==|<) (\'[^\']*\'|[-\d.]+)\])?), @\.(\w+), (true|false)\), 3\)')
+
+
+def sf_variants(gold):
+    """The four wrong answers of a sort-and-filter gold: the filter without sort and take, no take, no sort, no filter."""
+    m = SF.search(gold)
+    base, table, field, key, desc = m.group(1), m.group(2), m.group(3), m.group(6), m.group(7)
+    cut = (lambda s: gold.replace(m.group(0), s))
+    return {"filter-only": cut(base), "no-take": cut(f"sort({base}, @.{key}, {desc})"), "no-sort": cut(f"take({base}, 3)"),
+            "no-filter": cut(f"take(sort($.{table}, @.{key}, {desc}), 3)")}
+
+
+def sf_apart(task):
+    """Which of the four wrong answers the fixture can tell from the right one, worked out in Python from the fixture's rows."""
+    gold = task["accepted"][0]
+    m = SF.search(gold)
+    table, field, op, val, key, desc = m.group(2), m.group(3), m.group(4), m.group(5), m.group(6), m.group(7) == "true"
+    label = re.search(r"label: (\w+)", gold).group(1)
+    rows = ts.load_fixture(task["tables"][0]["fixture"])["rows"]
+    keep = (lambda rs: [r for r in rs if (r[field] == val.strip("'") if op == "==" else r[field] < float(val))] if field else rs)
+    order = (lambda rs: sorted(rs, key=lambda r: r[key], reverse=desc))
+    labels = (lambda rs: [r[label] for r in rs])
+    want = labels(order(keep(rows))[:3])
+    return {"no-take": len(keep(rows)) > 3, "no-sort": labels(keep(rows)[:3]) != want,
+            "filter-only": labels(keep(rows)) != want, "no-filter": labels(order(rows)[:3]) != want}
+
+
+class _One(ev.Model):
+    def __init__(self, text):
+        self.text = text
+
+    def attempts(self, task, offer, tools):
+        yield self.text
+
+
+def sf_weak(tasks, harness):
+    """{variant: [ids]}: the variants the fixture can tell apart that still meet every assertion."""
+    weak = {"filter-only": [], "no-take": [], "no-sort": [], "no-filter": []}
+    for i, t in sorted(tasks.items()):
+        if t["category"] != "sort-filter":
+            continue
+        apart = sf_apart(t)
+        for name, text in sf_variants(t["accepted"][0]).items():
+            if apart[name] and harness.run_task(t, _One(text))["m"]:
+                weak[name].append(i)
+    return weak
+
+
+@needs_engine
+def test_each_sort_filter_task_rejects_the_answer_without_its_filter_take_or_sort():
+    h = ev.Harness()
+    try:
+        assert harness_ok(h, HARD["hd-sf-01"])
+        assert sf_weak(HARD, h) == {"filter-only": [], "no-take": [], "no-sort": [], "no-filter": []}
+    finally:
+        h.engine.close()
+
+
+def harness_ok(h, task):
+    return h.run_task(task, _One(task["accepted"][0]))["m"]
+
+
+def reads(t):
+    return next(set(e["reads"]) for e in t["expect"] if "reads" in e)
+
+
+def test_sort_filter_tasks_assert_the_filter_column_and_the_three_labels():
+    for i, t in HARD.items():
+        if t["category"] != "sort-filter":
+            continue
+        m = SF.search(t["accepted"][0])
+        table, field, key = m.group(2), m.group(3), m.group(6)
+        label = re.search(r"label: (\w+)", t["accepted"][0]).group(1)
+        assert reads(t) == {f"{table}.{field or key}", f"{table}.{label}", f"{table}.{key}"}, i
+        bars = next(e for e in t["expect"] if e.get("panel") == {"kind": "hbar"})
+        assert bars["has"][0] == bars["first"] and bars["has"][-1] == bars["last"] and len(bars["has"]) == bars["rows"], i
+    assert "brought in the most revenue" in HARD["hd-sf-03"]["question"]
+
+
+def test_awkward_tasks_with_a_data_table_assert_the_columns_they_read():
+    want = {"hd-awk-04": {"REGION", "PRODUCT", "REVENUE", "UNITS"}, "hd-awk-05": {"INSTRUMENT", "DELTA", "GAMMA", "VEGA"}, "hd-awk-06": {"INSTRUMENT", "DV01", "CS01"},
+            "hd-awk-10": {"VEHICLE", "METRIC_1", "METRIC_2"}, "hd-awk-11": {"MONTH", "REVENUE"}, "hd-awk-13": {"PAY_DATE", "FLOW_TYPE", "AMOUNT", "CCY"},
+            "hd-awk-14": {"CALL_DATE", "DIRECTION", "AMOUNT", "STATUS"}}
+    for i, cols in want.items():
+        assert {r.split(".", 1)[1] for r in reads(HARD[i])} == cols, i
+    assert "delta, gamma and vega" in HARD["hd-awk-05"]["question"]

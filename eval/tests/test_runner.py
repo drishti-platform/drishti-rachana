@@ -34,7 +34,7 @@ def harness():
 # ---- the set ------------------------------------------------------------------------------------------------------------------------
 def test_the_set_is_well_formed():
     kinds = Counter(t["kind"] for t in TASKS)
-    assert dict(kinds) == {"seed": 64, "fragment": 240, "hard": 53, "ending": 40}              # hard: 53 of the 56 recipes build (test_hand_tasks.NOT_BUILT)
+    assert dict(kinds) == {"seed": 64, "fragment": 239, "hard": 53, "ending": 40}              # hard: 53 of the 56 recipes build (test_hand_tasks.NOT_BUILT)
     assert ts.validate_set(TASKS) == []
     assert len({t["id"] for t in TASKS}) == len(TASKS)
     assert len({t["category"] for t in TASKS if t["kind"] == "seed"}) >= 12                      # market risk, credit, sales, operations, health, news, ...

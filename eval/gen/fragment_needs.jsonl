@@ -1,0 +1,39 @@
+{"example": "libraries/credit-risk/examples/counterparty-exposure-table-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/credit-risk/examples/ecl-movement-waterfall-full.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/credit-risk/examples/ecl-movement-waterfall.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/credit-risk/examples/exposure-breakdown-bars-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/credit-risk/examples/pd-lgd-ead-table-full.sutra.yaml", "needs": ["limit"]}
+{"example": "libraries/finance/examples/addon-breakdown.sutra.yaml", "needs": ["exposure", "replacement-cost"]}
+{"example": "libraries/finance/examples/fills-summary.sutra.yaml", "needs": ["ordered"]}
+{"example": "libraries/finance/examples/holdings-table-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/finance/examples/pnl-attribution-bars-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/finance/examples/settlement-figures-full.sutra.yaml", "needs": ["today"]}
+{"example": "libraries/finance/examples/settlement-figures.sutra.yaml", "needs": ["today"]}
+{"example": "libraries/finance/examples/var-contributors-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/finance/examples/var-histogram-full.sutra.yaml", "needs": ["var"]}
+{"example": "libraries/finance/examples/var-histogram.sutra.yaml", "needs": ["var"]}
+{"example": "libraries/finance/examples/var-path-full.sutra.yaml", "needs": ["var", "worst"]}
+{"example": "libraries/genomics/examples/association-manhattan-chart-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/genomics/examples/association-table-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/genomics/examples/call-quality-chart-full.sutra.yaml", "needs": ["threshold"]}
+{"example": "libraries/genomics/examples/cohort-compare-table-full.sutra.yaml", "needs": ["size-a", "size-b", "top"]}
+{"example": "libraries/genomics/examples/cohort-compare-table.sutra.yaml", "needs": ["size-a", "size-b"]}
+{"example": "libraries/genomics/examples/copy-number-chart-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/genomics/examples/pathway-burden-bars-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/genomics/examples/protein-variants-chart-full.sutra.yaml", "needs": ["protein-length", "top"]}
+{"example": "libraries/genomics/examples/protein-variants-chart.sutra.yaml", "needs": ["protein-length"]}
+{"example": "libraries/genomics/examples/sample-table-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/genomics/examples/variant-consequence-bars-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/market-risk/examples/frtb-capital-table-full.sutra.yaml", "needs": ["previous-total"]}
+{"example": "libraries/market-risk/examples/risk-factor-movers-table-full.sutra.yaml", "needs": ["top"]}
+{"example": "libraries/market-risk/examples/var-breakdown-bars-full.sutra.yaml", "needs": ["total"]}
+{"example": "libraries/market-risk/examples/var-change-waterfall-full.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/market-risk/examples/var-change-waterfall.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/regulatory/examples/capital-requirement-waterfall-full.sutra.yaml", "needs": ["actual"]}
+{"example": "libraries/regulatory/examples/capital-requirement-waterfall.sutra.yaml", "needs": ["actual"]}
+{"example": "libraries/regulatory/examples/large-exposure-table-full.sutra.yaml", "needs": ["tier1"]}
+{"example": "libraries/regulatory/examples/large-exposure-table.sutra.yaml", "needs": ["tier1"]}
+{"example": "libraries/regulatory/examples/rwa-movement-waterfall-full.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/regulatory/examples/rwa-movement-waterfall.sutra.yaml", "needs": ["opening"]}
+{"example": "libraries/treasury/examples/eve-scenario-bars-full.sutra.yaml", "needs": ["tier1"]}
+{"example": "libraries/treasury/examples/eve-scenario-bars.sutra.yaml", "needs": ["tier1"]}
