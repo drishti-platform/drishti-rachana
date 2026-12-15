@@ -487,6 +487,7 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.table.KeyedRows
 [experimental] class public final class com.ash.drishtiplatform.rachana.table.LiveScreen
 [experimental] class public final class com.ash.drishtiplatform.rachana.table.LiveTableSpec
+[experimental] class public final class com.ash.drishtiplatform.rachana.table.TableSteps
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.Ed25519
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.LangFiles
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.LibraryGates
@@ -779,6 +780,7 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.table.LiveTableSpec$Retention
 [experimental] class public static final record com.ash.drishtiplatform.rachana.table.TableSchema$Column
 [experimental] class public static final record com.ash.drishtiplatform.rachana.table.TableSchema$Ref
+[experimental] class public static final record com.ash.drishtiplatform.rachana.table.TableSteps$Lowered
 [experimental] class public static final record com.ash.drishtiplatform.rachana.tools.LibraryGates$Example
 [experimental] class public static final record com.ash.drishtiplatform.rachana.tools.LibraryGates$Result
 [experimental] class public static final record com.ash.drishtiplatform.rachana.tools.LibraryTool$Contract
@@ -3242,6 +3244,7 @@
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.DataEntry$Form com.ash.drishtiplatform.rachana.model.DataEntry.form()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.DataEntry(java.lang.String,com.ash.drishtiplatform.rachana.model.DataEntry$Form,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.Integer,java.lang.Double,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,com.ash.drishtiplatform.rachana.model.LiveOptions,com.ash.drishtiplatform.rachana.model.SourceLocation)
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.DataEntry(java.lang.String,com.ash.drishtiplatform.rachana.model.DataEntry$Form,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.Integer,java.lang.Double,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,com.ash.drishtiplatform.rachana.model.LiveOptions,java.lang.String,com.ash.drishtiplatform.rachana.model.SourceLocation)
+[experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.DataEntry(java.lang.String,com.ash.drishtiplatform.rachana.model.DataEntry$Form,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.Integer,java.lang.Double,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,com.ash.drishtiplatform.rachana.model.LiveOptions,java.lang.String,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,com.ash.drishtiplatform.rachana.model.SourceLocation)
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.DataEntry(java.lang.String,com.ash.drishtiplatform.rachana.model.DataEntry$Form,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.Object>,java.util.Map<java.lang.String, java.lang.Object>,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.Integer,java.lang.Double,boolean,java.lang.String,java.util.Map<java.lang.String, java.lang.Object>,com.ash.drishtiplatform.rachana.model.SourceLocation)
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.LiveOptions com.ash.drishtiplatform.rachana.model.DataEntry.liveOptions()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public com.ash.drishtiplatform.rachana.model.SourceLocation com.ash.drishtiplatform.rachana.model.DataEntry.location()
@@ -3261,6 +3264,7 @@
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.lang.String com.ash.drishtiplatform.rachana.model.DataEntry.where()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.util.List<java.lang.Object> com.ash.drishtiplatform.rachana.model.DataEntry.rows()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.DataEntry.key()
+[experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.model.DataEntry.steps()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.model.DataEntry.fields()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.model.DataEntry.record()
 [experimental] com.ash.drishtiplatform.rachana.model.DataEntry :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.DataEntry.KEY
@@ -4774,6 +4778,13 @@
 [experimental] com.ash.drishtiplatform.rachana.table.TableSchema$Ref :: public final java.lang.String com.ash.drishtiplatform.rachana.table.TableSchema$Ref.toString()
 [experimental] com.ash.drishtiplatform.rachana.table.TableSchema$Ref :: public java.lang.String com.ash.drishtiplatform.rachana.table.TableSchema$Ref.id()
 [experimental] com.ash.drishtiplatform.rachana.table.TableSchema$Ref :: public java.lang.String com.ash.drishtiplatform.rachana.table.TableSchema$Ref.kind()
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps :: public static com.ash.drishtiplatform.rachana.table.TableSteps$Lowered com.ash.drishtiplatform.rachana.table.TableSteps.lower(com.ash.drishtiplatform.rachana.model.DataEntry,java.util.Map<java.lang.String, com.ash.drishtiplatform.rachana.table.TableSchema>,com.ash.drishtiplatform.rachana.el.ElCompiler,com.ash.drishtiplatform.rachana.el.EvalContext,java.util.List<java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public com.ash.drishtiplatform.rachana.table.TableSteps$Lowered(java.util.Map<java.lang.String, java.lang.Object>,java.util.Map<java.lang.String, java.lang.String>)
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public final boolean com.ash.drishtiplatform.rachana.table.TableSteps$Lowered.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public final int com.ash.drishtiplatform.rachana.table.TableSteps$Lowered.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public final java.lang.String com.ash.drishtiplatform.rachana.table.TableSteps$Lowered.toString()
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.table.TableSteps$Lowered.plan()
+[experimental] com.ash.drishtiplatform.rachana.table.TableSteps$Lowered :: public java.util.Map<java.lang.String, java.lang.String> com.ash.drishtiplatform.rachana.table.TableSteps$Lowered.sources()
 [experimental] com.ash.drishtiplatform.rachana.tools.Ed25519 :: public boolean com.ash.drishtiplatform.rachana.tools.Ed25519.verify(java.lang.String,byte[],byte[])
 [experimental] com.ash.drishtiplatform.rachana.tools.Ed25519 :: public static final com.ash.drishtiplatform.rachana.tools.Ed25519 com.ash.drishtiplatform.rachana.tools.Ed25519.VERIFIER
 [experimental] com.ash.drishtiplatform.rachana.tools.Ed25519 :: public static java.lang.String com.ash.drishtiplatform.rachana.tools.Ed25519.sign(java.lang.String,byte[])

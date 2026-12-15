@@ -304,6 +304,12 @@ conformance/1/problem/wiring.yaml#emits-on-kv-row-click
 conformance/1/problem/wiring.yaml#parent-in-top-panel
 conformance/1/problem/wiring.yaml#src-without-source
 conformance/1/problem/wiring.yaml#wiring-cycle
+conformance/1/steps/steps-refused.yaml#a-limit-as-the-last-step-is-rch-2023
+conformance/1/steps/steps-refused.yaml#a-where-as-the-first-step-is-rch-2023
+conformance/1/steps/steps-refused.yaml#steps-below-1-8-is-rch-2008
+conformance/1/steps/steps-refused.yaml#steps-in-client-mode-is-rch-2023
+conformance/1/steps/steps-refused.yaml#steps-on-a-live-entry-is-rch-2023
+conformance/1/steps/steps-refused.yaml#steps-on-a-rows-entry-is-rch-2023
 conformance/1/sutra/level-1-7/chart-labels-smooth.yaml#labels-needs-level-1-7
 conformance/1/sutra/level-1-7/chart-labels-smooth.yaml#smooth-needs-a-line-series
 conformance/1/sutra/level-1-7/metric-icon.yaml#metric-value-icon-needs-level-1-7

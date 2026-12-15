@@ -6,8 +6,8 @@ each file stays readable. Every convention, section number and code of SPEC.md h
 
 ### 2.16 Level 1.8: a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets [since 1.8]
 
-Level 1.8 adds one form (a figure of a chart's `y`, and of a combo's `secondary` (2.16.1a), written as a mapping `{ field, fmt }`, 2.16.1) and four keys (a map's `drill`, 2.16.2; a box's `outliers` and
-`count`, 2.16.3; a live chart's `bucket`, 2.16.4). It adds names only; it never changes what a name of an earlier level means. The rule of 1.7 holds for each key:
+Level 1.8 adds one form (a figure of a chart's `y`, and of a combo's `secondary` (2.16.1a), written as a mapping `{ field, fmt }`, 2.16.1) and five keys (a map's `drill`, 2.16.2; a box's `outliers` and
+`count`, 2.16.3; a live chart's `bucket`, 2.16.4; a table entry's `steps`, 2.16.6). It adds names only; it never changes what a name of an earlier level means. The rule of 1.7 holds for each key:
 it names one field or one word, the server writes the figure, and a painter arranges and draws and never adds up.
 
 - **A Sutra below 1.8 that writes the form or a key of 1.8** is `RCH-2008`, with the usual words (2.1 rule 4).
@@ -83,6 +83,52 @@ required: without it `RCH-2023`. It is no wider than the narrowest choice of `la
 not one is `RCH-2012`, a value that is not text `RCH-2029`, below 1.8 `RCH-2008`. The server buckets the time `x` and combines the rows of each bucket with the chart's `agg` on
 every re-ask; the painter never adds up. The word is `bucket`: not `every` (the paint throttle of the entry), not `period` (calendar words), not `window` (rows).
 The view carries `DataChart.bucketMs` in milliseconds (contract 1.8).
+
+#### 2.16.6 `steps` of a table entry: table steps [since 1.8]
+
+```yaml
+data:
+  risky:
+    table: trades
+    where: "@.desk != 'XVA'"
+    limit: 20
+    steps:
+      - { limit: 100000 }
+      - { add: { ratio: "@.pnl / @.notional" } }
+      - { group: { by: [desk], values: [ { name: pnl, agg: sum, field: pnl }, { name: p99, agg: percentile, field: pnl, p: 0.99 } ] } }
+      - { sort: [ "pnl desc" ] }
+```
+
+`steps` is a list of 1 to 32 steps in order; each is a mapping with exactly one key. The host runs them over the entry's rows and the answer is the entry's rows: a panel
+reads `$.risky` as any other entry. Rachana does no maths: it writes the steps as a plan of the frame contract of Drishti Math (plan format v1, canonical JSON) and sends it in the
+query document (PROTOCOL 6.7); the host reads each source table as the caller and runs the plan.
+
+| Step | Form | Meaning |
+|---|---|---|
+| `where` | `"<condition over @>"` | keeps the rows the condition holds for |
+| `add` | `{ name: "<expression over @>" }` or `{ name: <window> }` | new columns, in order |
+| `columns` | `[field, ...]` | keeps these columns in this order |
+| `group` | `{ by: [field, ...], values: [ { name, agg, field?, p? } ] }` | one row per distinct `by`; `agg` is `sum`, `count`, `min`, `max`, `avg`, `distinct`, `median` or `percentile` (with `p` above 0 and below 1, rule R7); only `count` goes without `field` |
+| `join` | `{ table, on: [field, ...], how: inner \| left }` | joins the host table `table` on equal values |
+| `latest` | `{ table, on: field, by: [field, ...]?, tolerance: n? }` | to each row, the last row of `table` at or before `on` (within `tolerance`), for the same `by` |
+| `sort` | `[ "field", "field desc", ... ]` | the grid's text form; nulls last |
+| `limit` | `n` | the first `n` rows |
+| `append` | `[table, ...]` | rows of the host tables below the rows, by column name |
+| `pivot` | `{ rows: [field, ...], columns: field, values: field, agg }` | one column per value of `columns` |
+| `unpivot` | `{ keep: [field, ...], columns: [field, ...], name, value }` | one row per column of `columns` |
+
+A window value of `add` is `{ moving: sum \| avg \| min \| max \| stddev, field, window: n }` (the `n` rows up to this one), `{ running: sum, field }` or `{ lag: n, field }` (the value `n`
+rows before). `join`, `latest` and `append` name **host tables**: a name the host lacks is `RCH-2070`, a column a table or an earlier step lacks `RCH-2071`.
+
+The entry's `where` is the first filter, before the steps, and the entry's `limit` applies to the steps' answer. So a `where` as the first step and a `limit` as the last step are
+`RCH-2023` ("write it as the entry's where" or "limit"). A panel's `where` over the entry is never pushed to the host: it is read by the client, because the rows are made by steps.
+
+The expressions of `where` and `add` are the subset of Rachana-EL that has a plan form: `@.field`, literals, `+ - * /`, unary minus, comparisons, `and or not`, `abs sqrt ln exp`,
+`== null` and `!= null`, and controls and `let` values (read when the plan is made). Anything else is `RCH-2074` ("outside the table-steps subset: ...").
+
+Refusals: below 1.8 `RCH-2008`; `steps` on a `url`, `rows` or `record` entry, on a live entry or with `mode: client` `RCH-2023`; a wrong shape (not a list, a step without exactly one
+key, an unknown step key (with the nearest known name), more than 32 steps, a percentile without `p`, a window below 1, a sort item that is not `field` or `field desc`) `RCH-2029`.
+A Sutra of level 1.8 without `steps` gives the same plan as at 1.7, byte for byte. The reference cases are `conformance/1/steps/`.
 
 #### 2.16.5 ViewModel contract 1.8 [since 1.8]
 

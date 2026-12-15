@@ -1048,7 +1048,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }"
+     "use": "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path, as-of, steps }"
     },
     {
      "key": "description",
@@ -1318,6 +1318,14 @@
      "allowed": "",
      "default": "",
      "use": "Rows written in the file"
+    },
+    {
+     "key": "steps",
+     "since": "1.1",
+     "type": "list of object",
+     "allowed": "",
+     "default": "",
+     "use": "Table steps the host runs over the entry's rows, in order (language 1.8, SPEC 2.16.6): where, add, columns, group, join, latest, sort, limit, append, pivot, unpivot; each step is a mapping with one key"
     },
     {
      "key": "table",

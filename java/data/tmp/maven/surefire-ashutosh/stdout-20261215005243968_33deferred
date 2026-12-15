@@ -1,0 +1,5 @@
+built /tmp/junit-18294899053448658463/demo
+ok /tmp/junit-18294899053448658463/demo
+demo:1:1 RCH-2113 library demo is not signed, and this host requires signed libraries
+/tmp/junit-18294899053448658463/out/demo-1.2.0.rlib
+wrote /tmp/junit-18294899053448658463/rachana.lock (1 added)

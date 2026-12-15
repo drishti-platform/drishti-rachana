@@ -1,0 +1,4 @@
+usage: rachana lib build|sign|keygen|pack|verify|lock|gate|freeze|contracts|check-host ...  (the other commands: npx drishti-rachana-cli, or pip install drishti-rachana)
+rachana lib: unknown command nope
+rachana lib: missing arguments
+rachana lib: java.nio.file.NoSuchFileException: /tmp/junit-16517499930598628924/missing

@@ -13,7 +13,7 @@
   }, {
     "code" : "RCH-2008",
     "profile" : "core",
-    "raisedBy" : [ "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
+    "raisedBy" : [ "parse.DataReader", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2009",
@@ -53,7 +53,7 @@
   }, {
     "code" : "RCH-2023",
     "profile" : "core",
-    "raisedBy" : [ "parse.SutraBuilder" ],
+    "raisedBy" : [ "parse.DataReader", "parse.StepsReader", "parse.SutraBuilder", "table.TableSteps" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2024",
@@ -83,7 +83,7 @@
   }, {
     "code" : "RCH-2029",
     "profile" : "core",
-    "raisedBy" : [ "parse.SutraBuilder" ],
+    "raisedBy" : [ "parse.StepsReader", "parse.SutraBuilder", "table.TableSteps" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2030",
@@ -213,12 +213,12 @@
   }, {
     "code" : "RCH-2070",
     "profile" : "core",
-    "raisedBy" : [ "data.TableClient", "table.DataPlan" ],
+    "raisedBy" : [ "data.TableClient", "table.DataPlan", "table.TableSteps" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2071",
     "profile" : "core",
-    "raisedBy" : [ "table.DataPlan", "table.LiveTableSpec" ],
+    "raisedBy" : [ "table.DataPlan", "table.LiveTableSpec", "table.TableSteps" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2072",
@@ -233,7 +233,7 @@
   }, {
     "code" : "RCH-2074",
     "profile" : "core",
-    "raisedBy" : [ "live.LiveTable" ],
+    "raisedBy" : [ "live.LiveTable", "table.TableSteps" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2080",

@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: protocol/frame
+since: "1.8"
+profile: core
+verified: true
+description: "Table steps in the query document (PROTOCOL 6.7): the capability frame, the shape of { plan, sources }, and that only limit and params may be given beside it. What the plan computes is the host's engine and not this suite's: these cases never run a plan. Run by tools/conformance/protocol_check.py; pending for a host that has not built the addition (tools/conformance/protocol_pending.yaml)."
+cases:
+  - id: frame-without-the-capability-is-unsupported
+    kind: protocol
+    source: "PROTOCOL 6.7 (a table without can: frame answers rdp.query.unsupported with the operation frame)"
+    needs: [frame]
+    fixture:
+      name: rdp-frame0
+      schema:
+        name: rdp-frame0
+        key: [id]
+        columns: [ { name: id, type: string }, { name: n, type: integer } ]
+        can: [page, sort, filter]
+      rows: [ { id: a, n: 1 } ]
+    steps:
+      - request:
+          method: POST
+          path: /tables/rdp-frame0/query
+          body: { frame: { plan: { v: 1, root: { op: scan, inputs: [], exprs: [], attrs: { source: t } } }, sources: { t: rdp-frame0 } } }
+        expect: { status: 422, body: { error: { code: rdp.query.unsupported, operation: frame } } }
+
+  - id: frame-takes-only-limit-and-params-beside-it
+    kind: protocol
+    source: "PROTOCOL 6.7 (the steps hold the filter, the sort and the group)"
+    needs: [frame]
+    fixture: &framed
+      name: rdp-frame
+      schema:
+        name: rdp-frame
+        key: [id]
+        columns: [ { name: id, type: string }, { name: n, type: integer } ]
+        can: [page, sort, filter, frame]
+      rows: [ { id: a, n: 1 } ]
+    steps:
+      - request:
+          method: POST
+          path: /tables/rdp-frame/query
+          body: { filter: { op: ">", args: [ { col: n }, { lit: 0 } ] }, frame: { plan: { v: 1, root: { op: scan, inputs: [], exprs: [], attrs: { source: t } } }, sources: { t: rdp-frame } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request:
+          method: POST
+          path: /tables/rdp-frame/query
+          body: { sort: [ { col: n } ], frame: { plan: { v: 1, root: { op: scan, inputs: [], exprs: [], attrs: { source: t } } }, sources: { t: rdp-frame } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+
+  - id: frame-is-a-plan-and-its-sources
+    kind: protocol
+    source: "PROTOCOL 6.7 (frame is { plan, sources }, both objects)"
+    needs: [frame]
+    fixture: *framed
+    steps:
+      - request: { method: POST, path: /tables/rdp-frame/query, body: { frame: { plan: [ ], sources: { t: rdp-frame } } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/rdp-frame/query, body: { frame: { plan: { v: 1 } } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/rdp-frame/query, body: { frame: { plan: { v: 1 }, sources: { } } } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }
+      - request: { method: POST, path: /tables/rdp-frame/query, body: { frame: "t" } }
+        expect: { status: 422, body: { error: { code: rdp.query.invalid } } }

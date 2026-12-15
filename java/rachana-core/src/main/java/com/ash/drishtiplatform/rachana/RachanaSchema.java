@@ -205,7 +205,7 @@ public final class RachanaSchema {
         out.put("overlays", Level14Schema.overlays());                // level 1.4 (SPEC 2.11.5)
         out.put("submit", Level14Schema.submit());                    // level 1.4 (SPEC 2.11.22)
         out.put(com.ash.drishtiplatform.rachana.model.Interact.KEY, Level17Schema.page());   // level 1.7 (SPEC 2.15)
-        out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
+        out.put("data", Ordered.map("type", "object", "description", "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path, as-of, steps }",
                 "additionalProperties", Ordered.map("oneOf", List.of(Map.of("type", "string"), dataEntry(grammar)))));
         // the grammar's own table says which level brings which key
         com.ash.drishtiplatform.rachana.profile.Grammar.LEVEL_KEYS.forEach((key, since) -> {
@@ -233,6 +233,9 @@ public final class RachanaSchema {
         d.put("path", text("Where the rows are inside a wrapped JSON answer"));
         if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
             d.put("as-of", Level17Schema.asOf());                      // level 1.7 (SPEC 2.15)
+        }
+        if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), "1.8")) {
+            d.put("steps", Level18Schema.steps());
         }
         return Ordered.map("type", "object", "properties", d, "additionalProperties", false, "description", "One data entry: exactly one of table, url, rows, record",
                 "oneOf", List.of(Map.of("required", List.of("table")), Map.of("required", List.of("url")), Map.of("required", List.of("rows")), Map.of("required", List.of("record"))));

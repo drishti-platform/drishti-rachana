@@ -8355,6 +8355,371 @@
               },
               "type" : "array"
             },
+            "steps" : {
+              "description" : "Table steps the host runs over the entry's rows, in order (language 1.8, SPEC 2.16.6): where, add, columns, group, join, latest, sort, limit, append, pivot, unpivot; each step is a mapping with one key",
+              "items" : {
+                "oneOf" : [ {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "where" : {
+                      "minLength" : 1,
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "where" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "add" : {
+                      "additionalProperties" : {
+                        "oneOf" : [ {
+                          "minLength" : 1,
+                          "type" : "string"
+                        }, {
+                          "oneOf" : [ {
+                            "additionalProperties" : false,
+                            "properties" : {
+                              "field" : {
+                                "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                "type" : "string"
+                              },
+                              "moving" : {
+                                "enum" : [ "sum", "avg", "min", "max", "stddev" ]
+                              },
+                              "window" : {
+                                "maximum" : 100000,
+                                "minimum" : 1,
+                                "type" : "integer"
+                              }
+                            },
+                            "required" : [ "field", "moving", "window" ],
+                            "type" : "object"
+                          }, {
+                            "additionalProperties" : false,
+                            "properties" : {
+                              "field" : {
+                                "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                "type" : "string"
+                              },
+                              "running" : {
+                                "const" : "sum"
+                              }
+                            },
+                            "required" : [ "field", "running" ],
+                            "type" : "object"
+                          }, {
+                            "additionalProperties" : false,
+                            "properties" : {
+                              "field" : {
+                                "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                "type" : "string"
+                              },
+                              "lag" : {
+                                "maximum" : 100000,
+                                "minimum" : 1,
+                                "type" : "integer"
+                              }
+                            },
+                            "required" : [ "field", "lag" ],
+                            "type" : "object"
+                          } ]
+                        } ]
+                      },
+                      "minProperties" : 1,
+                      "propertyNames" : {
+                        "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+                      },
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "add" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "columns" : {
+                      "items" : {
+                        "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                        "type" : "string"
+                      },
+                      "maxItems" : 64,
+                      "minItems" : 1,
+                      "type" : "array"
+                    }
+                  },
+                  "required" : [ "columns" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "group" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "by" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 0,
+                          "type" : "array"
+                        },
+                        "values" : {
+                          "items" : {
+                            "oneOf" : [ {
+                              "additionalProperties" : false,
+                              "properties" : {
+                                "agg" : {
+                                  "const" : "count"
+                                },
+                                "field" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                },
+                                "name" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                }
+                              },
+                              "required" : [ "agg", "name" ],
+                              "type" : "object"
+                            }, {
+                              "additionalProperties" : false,
+                              "properties" : {
+                                "agg" : {
+                                  "enum" : [ "sum", "min", "max", "avg", "distinct", "median" ]
+                                },
+                                "field" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                },
+                                "name" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                }
+                              },
+                              "required" : [ "agg", "field", "name" ],
+                              "type" : "object"
+                            }, {
+                              "additionalProperties" : false,
+                              "properties" : {
+                                "agg" : {
+                                  "const" : "percentile"
+                                },
+                                "field" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                },
+                                "name" : {
+                                  "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                  "type" : "string"
+                                },
+                                "p" : {
+                                  "exclusiveMaximum" : 1,
+                                  "exclusiveMinimum" : 0,
+                                  "type" : "number"
+                                }
+                              },
+                              "required" : [ "agg", "field", "name", "p" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 1,
+                          "type" : "array"
+                        }
+                      },
+                      "required" : [ "values" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "group" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "join" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "how" : {
+                          "enum" : [ "inner", "left" ]
+                        },
+                        "on" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 1,
+                          "type" : "array"
+                        },
+                        "table" : {
+                          "maxLength" : 128,
+                          "pattern" : "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "on", "table" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "join" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "latest" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "by" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 0,
+                          "type" : "array"
+                        },
+                        "on" : {
+                          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                          "type" : "string"
+                        },
+                        "table" : {
+                          "maxLength" : 128,
+                          "pattern" : "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+                          "type" : "string"
+                        },
+                        "tolerance" : {
+                          "minimum" : 0,
+                          "type" : "number"
+                        }
+                      },
+                      "required" : [ "on", "table" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "latest" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "sort" : {
+                      "items" : {
+                        "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}( (asc|desc))?$",
+                        "type" : "string"
+                      },
+                      "maxItems" : 16,
+                      "minItems" : 1,
+                      "type" : "array"
+                    }
+                  },
+                  "required" : [ "sort" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "limit" : {
+                      "minimum" : 1,
+                      "type" : "integer"
+                    }
+                  },
+                  "required" : [ "limit" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "append" : {
+                      "items" : {
+                        "maxLength" : 128,
+                        "pattern" : "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+                        "type" : "string"
+                      },
+                      "maxItems" : 8,
+                      "minItems" : 1,
+                      "type" : "array"
+                    }
+                  },
+                  "required" : [ "append" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "pivot" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "agg" : {
+                          "enum" : [ "sum", "avg", "min", "max", "first", "last", "count" ]
+                        },
+                        "columns" : {
+                          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                          "type" : "string"
+                        },
+                        "rows" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 1,
+                          "type" : "array"
+                        },
+                        "values" : {
+                          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "agg", "columns", "rows", "values" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "pivot" ],
+                  "type" : "object"
+                }, {
+                  "additionalProperties" : false,
+                  "properties" : {
+                    "unpivot" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "columns" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 1,
+                          "type" : "array"
+                        },
+                        "keep" : {
+                          "items" : {
+                            "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                            "type" : "string"
+                          },
+                          "maxItems" : 64,
+                          "minItems" : 0,
+                          "type" : "array"
+                        },
+                        "name" : {
+                          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                          "type" : "string"
+                        },
+                        "value" : {
+                          "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "columns", "keep", "name", "value" ],
+                      "type" : "object"
+                    }
+                  },
+                  "required" : [ "unpivot" ],
+                  "type" : "object"
+                } ]
+              },
+              "maxItems" : 32,
+              "minItems" : 1,
+              "type" : "array"
+            },
             "table" : {
               "description" : "A host table (Data Protocol)",
               "type" : "string"
@@ -8371,7 +8736,7 @@
           "type" : "object"
         } ]
       },
-      "description" : "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path }",
+      "description" : "Sources read into $: name: an address, or { table | url | rows | record, key, fields, as, where, limit, refresh, live, mode, format, path, as-of, steps }",
       "type" : "object"
     },
     "description" : {

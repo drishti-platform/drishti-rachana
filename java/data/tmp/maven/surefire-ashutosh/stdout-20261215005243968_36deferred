@@ -1,0 +1,55 @@
+built /tmp/junit-5092704035927686367/libs/core
+froze core (run: rachana lib build /tmp/junit-5092704035927686367/libs/core)
+built /tmp/junit-5092704035927686367/libs/core
+pass LG1 Library valid
+pass LG2 Frozen fragments
+pass LG3 Definition of done
+     . article: 1 use in its example; two are required, a minimal and a full one
+     . audit-trail: 1 use in its example; two are required, a minimal and a full one
+     . calendar-list: 1 use in its example; two are required, a minimal and a full one
+     . change-feed: 1 use in its example; two are required, a minimal and a full one
+     . data-table: 1 use in its example; two are required, a minimal and a full one
+     . donut-breakdown: 1 use in its example; two are required, a minimal and a full one
+     . drill-table: 1 use in its example; two are required, a minimal and a full one
+     . entry-form: 1 use in its example; two are required, a minimal and a full one
+     . event-timeline: 1 use in its example; two are required, a minimal and a full one
+     . exceptions-list: 1 use in its example; two are required, a minimal and a full one
+     . field-list: 1 use in its example; two are required, a minimal and a full one
+     . gauge-figure: 1 use in its example; two are required, a minimal and a full one
+     . headline-list: 1 use in its example; two are required, a minimal and a full one
+     . headline-rail: 1 use in its example; two are required, a minimal and a full one
+     . held-changes: 1 use in its example; two are required, a minimal and a full one
+     . kpi-strip: 1 use in its example; two are required, a minimal and a full one
+     . live-table: 1 use in its example; two are required, a minimal and a full one
+     . measure-table: 1 use in its example; two are required, a minimal and a full one
+     . nav-tiles: 1 use in its example; two are required, a minimal and a full one
+     . network-graph: 1 use in its example; two are required, a minimal and a full one
+     . note: 1 use in its example; two are required, a minimal and a full one
+     . page-state: 1 use in its example; two are required, a minimal and a full one
+     . pager: 1 use in its example; two are required, a minimal and a full one
+     . pivot-table: 1 use in its example; two are required, a minimal and a full one
+     . ranked-bars: 1 use in its example; two are required, a minimal and a full one
+     . record-card: 1 use in its example; two are required, a minimal and a full one
+     . record-list: 1 use in its example; two are required, a minimal and a full one
+     . row-picker: 1 use in its example; two are required, a minimal and a full one
+     . scatter-plot: 1 use in its example; two are required, a minimal and a full one
+     . series-line: 1 use in its example; two are required, a minimal and a full one
+     . source-note: 1 use in its example; two are required, a minimal and a full one
+     . status-badges: 1 use in its example; two are required, a minimal and a full one
+     . stepped-form: 1 use in its example; two are required, a minimal and a full one
+     . steps-waterfall: 1 use in its example; two are required, a minimal and a full one
+     . tabbed-views: 1 use in its example; two are required, a minimal and a full one
+     . tile-grid: 1 use in its example; two are required, a minimal and a full one
+     . tree-table: 1 use in its example; two are required, a minimal and a full one
+     . use-bar-table: 1 use in its example; two are required, a minimal and a full one
+     . version-diff: 1 use in its example; two are required, a minimal and a full one
+     . not checked yet: edge tests (tests/), live and window cases, chart accessibility summaries, table samples (sizes)
+pass LG4 Level replay
+     . the library index for a host at level L lists only fragments whose needs.language is at most L
+pass LG5 Interface append-only
+pass LG8 Budgets
+     . 0 fragment(s) declare a budget; one without is measured against its released baseline only (a regression above 10% fails)
+     . not checked yet: bind-ms on the medium and large table samples (the samples are not built), the three-runtime and library-load budgets
+built /tmp/junit-5092704035927686367/libs/core
+built /tmp/junit-5092704035927686367/libs/core
+built /tmp/junit-5092704035927686367/libs/core

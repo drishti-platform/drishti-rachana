@@ -10,7 +10,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 |---|---|---|---|---|---|
 | `args` | 1.4 | object | — | — | The page's arguments (SPEC 2.11.1): id: { type, default?, required?, options?, min?, max?, label?, missing? }, read as args.<id> |
 | `controls` | 1.0 | list of object | — | — | Controls the reader sets: dropdowns, date ranges, search. Their values are read as ctl.<id> in expressions |
-| `data` | 1.1 | object | — | — | Sources read into $: name: an address, or { table \| url \| rows \| record, key, fields, as, where, limit, refresh, live, mode, format, path } |
+| `data` | 1.1 | object | — | — | Sources read into $: name: an address, or { table \| url \| rows \| record, key, fields, as, where, limit, refresh, live, mode, format, path, as-of, steps } |
 | `description` | 1.0 | string | — | — | One paragraph: what this layout shows and for which entities |
 | `doc` | 1.0 | docLoose | — | — | — |
 | `functions` | 1.2 | object | — | — | Functions of this Sutra: name: { params, is, doc, returns, examples } |
@@ -49,6 +49,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `record` | 1.1 | object | — | — | One record written in the file |
 | `refresh` | 1.1 | number | — | — | Seconds between re-reads |
 | `rows` | 1.1 | list of object | — | — | Rows written in the file |
+| `steps` | 1.1 | list of object | — | — | Table steps the host runs over the entry's rows, in order (language 1.8, SPEC 2.16.6): where, add, columns, group, join, latest, sort, limit, append, pivot, unpivot; each step is a mapping with one key |
 | `table` | 1.1 | string | — | — | A host table (Data Protocol) |
 | `url` | 1.1 | string | — | — | An address read whole |
 | `where` | 1.1 | string | — | — | Rachana-EL expression ($ is the document, @ the row) over each row (@) |

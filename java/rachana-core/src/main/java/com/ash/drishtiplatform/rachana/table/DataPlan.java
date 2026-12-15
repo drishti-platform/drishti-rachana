@@ -86,6 +86,10 @@ public final class DataPlan {
             List<Panel> readers = panels.stream().filter(p -> mentions(p, reads)).toList();
             boolean stripReads = sutra.strip().stream().anyMatch(s -> s.bind() != null && reads.matcher(s.bind()).find())
                     || sutra.title() != null && sutra.title().id() != null && reads.matcher(sutra.title().id()).find();
+            if (e.steps() != null) {                                   // level 1.8 (SPEC 2.16.6): the host runs the steps; the answer is the entry's rows
+                tables.add(stepsTable(e, readers, schemas, el, ctx, problems));
+                continue;
+            }
             List<Object> local = new ArrayList<>();
             List<Map<String, Object>> filters = new ArrayList<>();
             List<String> columns = new ArrayList<>();
@@ -198,6 +202,43 @@ public final class DataPlan {
         }
         out.put("problems", problems);
         return out;
+    }
+
+    /**
+     * The plan of an entry with steps: {@code query.frame} holds the plan of the frame contract and the host tables it reads
+     * ({@link TableSteps}); the entry's own {@code limit} is the query's and applies to the steps' answer; there is no {@code filter}, {@code columns} or
+     * {@code group}. A panel's {@code where} over the entry stays local: the entry's rows are made by the steps.
+     */
+    private static Map<String, Object> stepsTable(DataEntry e, List<Panel> readers, Map<String, TableSchema> schemas, ElCompiler el, EvalContext ctx, List<Object> problems) {
+        Map<String, Object> query = new LinkedHashMap<>();
+        TableSteps.Lowered lowered = TableSteps.lower(e, schemas, el, ctx, problems);
+        if (lowered != null) {
+            Map<String, Object> frame = new LinkedHashMap<>();
+            frame.put("plan", lowered.plan());
+            frame.put("sources", lowered.sources());
+            query.put("frame", frame);
+        }
+        if (e.limit() != null) {
+            query.put("limit", e.limit());
+        }
+        List<Object> local = new ArrayList<>();
+        for (Panel p : readers) {
+            String w = p.option(Panel.WHERE).orElse(null);
+            if (w != null) {
+                local.add(local(p.id(), w, "the entry's answer is made by steps"));
+            }
+        }
+        Map<String, Object> t = new LinkedHashMap<>();
+        t.put("entry", e.name());
+        t.put("name", e.table());
+        t.put("readers", readers.stream().map(Panel::id).toList());
+        t.put("live", false);
+        if (e.asOf() != null) {
+            t.put("asOf", e.asOf());
+        }
+        t.put("query", query);
+        t.put("local", local);
+        return t;
     }
 
     /** A column with {@code ref: {kind, id: <column>}} is a link only with the column that holds the id: that column is read with it (SPEC R-LINK). */

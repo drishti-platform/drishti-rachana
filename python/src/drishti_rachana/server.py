@@ -223,7 +223,7 @@ class _Table:
 
 
 _QUERY_FIELDS = frozenset(("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params", "sample", "around", "distinct",
-                           "shape", "schema"))       # shape and schema are the GET parameters the host shapes the answer by
+                           "frame", "shape", "schema"))       # shape and schema are the GET parameters the host shapes the answer by
 _NUMERIC = ("integer", "number", "decimal")
 _OPS = {"==", "!=", "<", "<=", ">", ">=", "&&", "||", "!", "in", "not-in", "is-null", "contains", "starts_with", "ends_with", "lower", "upper"}
 
@@ -529,6 +529,16 @@ class DataHost:
         for k in q:
             if k not in _QUERY_FIELDS:            # PROTOCOL 6: a document that does not validate is rdp.query.invalid (as the JVM host)
                 raise ProtocolError("rdp.query.invalid", f"unknown field '{k}' in the query document", table=t.name)
+        if q.get("frame") is not None:                    # PROTOCOL 6.7: the steps hold the filter, sort and group; the plan is the host's engine's
+            for k in q:
+                if k not in ("frame", "limit", "params"):
+                    raise ProtocolError("rdp.query.invalid", f"with frame, the steps hold the filter, sort and group; '{k}' is not given beside it", table=t.name)
+            f = q["frame"]
+            if (not isinstance(f, dict) or not isinstance(f.get("plan"), dict) or not isinstance(f.get("sources"), dict) or not f["sources"]
+                    or not all(isinstance(v, str) for v in f["sources"].values())):
+                raise ProtocolError("rdp.query.invalid", "frame is { plan: <plan object>, sources: { <name>: <table> } }", table=t.name)
+            need("frame")
+            raise ProtocolError("rdp.query.unsupported", f"{t.name} cannot run steps: this host has no frame engine", table=t.name, operation="frame")
         for c in q.get("columns") or []:
             column(c)
         graph_query.validate(q, sch, t.name, PAGE_ROWS, column)            # sample, around, distinct (PROTOCOL 6.5, 6.6)
