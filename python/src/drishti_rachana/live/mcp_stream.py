@@ -150,6 +150,7 @@ class McpStream:
         self._cursor: str = ""
         self._last_seq = 0
         self._timed = False
+        self._asked_to_wait = False          # the last read asked the server to hold the answer (wait_ms): a long poll
         self._quiet_since: Optional[float] = None
         self._state, self._since, self._reason = "waiting", self.clock(), "not opened yet"
         self._last_ok: Optional[float] = None
@@ -334,6 +335,7 @@ class McpStream:
             held = self.waiters.acquire()
             if held:
                 args["wait_ms"] = self.wait_ms
+        self._asked_to_wait = held
         try:
             res = self._call(READ_TOOL, args)
         finally:
@@ -400,6 +402,8 @@ class McpStream:
         n = 0
         while not self._stop.is_set() and (max_reads is None or n < max_reads):
             n += 1
+            began = self.clock()
+            self._asked_to_wait = False
             patch = self.read_once()
             if patch:
                 yield patch
@@ -409,7 +413,9 @@ class McpStream:
                 self.sleep(self.off_retry)
             elif self._state == "waiting" or self._timed or self._failures:
                 self.sleep(self._interval())
-            elif self.wait_ms <= 0:
+            elif not self._asked_to_wait or (not patch and self.clock() - began < self.poll_floor):
+                # no long poll was asked (wait_ms 0, or no waiter free), or a long poll answered at once with nothing (a server that ignores wait_ms):
+                # a read is never repeated without a pause, so a quiet feed is never a busy loop
                 self.sleep(self._interval())
 
     def changes(self, max_reads: Optional[int] = None) -> Iterator[tuple]:

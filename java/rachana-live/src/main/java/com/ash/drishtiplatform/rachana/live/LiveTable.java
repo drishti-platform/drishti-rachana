@@ -155,15 +155,20 @@ final class LiveTable implements LiveStream.Listener {
         }
         readSnapshot();
         synchronized (this) {
-            while (!early.isEmpty()) {
-                Object[] e = early.pollFirst();
-                if (e[0] instanceof Map<?, ?>) {
-                    apply(cast(e[0]), false);
-                } else {
-                    delete(KeyedRows.keyText(e[1]), e[2], false);
-                }
-            }
+            drainEarly(false);
             ready = true;
+        }
+    }
+
+    /** Applies what the stream sent while the snapshot was being read (under the lock): in order, each only if it is newer than what the snapshot holds. */
+    private void drainEarly(boolean push) {
+        while (!early.isEmpty()) {
+            Object[] e = early.pollFirst();
+            if (e[0] instanceof Map<?, ?>) {
+                apply(cast(e[0]), push);
+            } else {
+                delete(KeyedRows.keyText(e[1]), e[2], push);
+            }
         }
     }
 
@@ -304,11 +309,13 @@ final class LiveTable implements LiveStream.Listener {
                     rows.clear();
                     removed.clear();
                 }
+                drainEarly(false);                              // what came while the snapshot was read is part of the new epoch's first state, never lost
                 ready = true;
                 newEpoch();
             }
         } catch (Exception e) {
             synchronized (this) {
+                drainEarly(true);                               // the rows held stay: what came meanwhile reaches the readers as it would have
                 ready = true;
                 paused = "the snapshot could not be read again after a gap: " + e.getClass().getSimpleName();
             }
