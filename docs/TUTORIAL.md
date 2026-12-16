@@ -23,7 +23,7 @@ The bundles are committed (`python/src/drishti_rachana/bundle/`), and the `racha
 python3 tools/js/build_js.py
 ```
 
-In IntelliJ IDEA, PyCharm or VS Code the same build is the launcher **Rachana JS runtime bundle** ([DEVELOPING.md](DEVELOPING.md#build-and-run-in-the-ide)).
+In IntelliJ IDEA, PyCharm or VS Code the same build is the launcher **Rachana: bundle JS runtime** ([DEVELOPING.md](DEVELOPING.md#build-and-run-in-the-ide)).
 Below, `rachana` stands for `node <repository>/js/packages/rachana-cli/bin/rachana.js`; on Linux or macOS:
 
 ```bash
@@ -352,7 +352,7 @@ cd java && ./mvnw clean package -DskipTests && cd ..
 export SERVER_JAR="$PWD/$(ls java/rachana-server/target/rachana-server-*-all.jar)"
 ```
 
-In the IDE: **Rachana JS runtime bundle**, then **Rachana build all** ([DEVELOPING.md](DEVELOPING.md#build-and-run-in-the-ide)).
+In the IDE: **Rachana: bundle JS runtime**, then **Rachana build all** ([DEVELOPING.md](DEVELOPING.md#build-and-run-in-the-ide)).
 Work in a new folder `orders-demo`; every path below is inside it.
 
 ### Step 1: the table
@@ -580,8 +580,7 @@ pip install -r examples/live-orders/requirements.txt     # the package, Flask, F
 
 The run steps for Windows and Linux, and the troubleshooting, are in [examples/live-orders/README.md](../examples/live-orders/README.md).
 
-In PyCharm: open the folder
-`python/` and use the checked-in run configurations (`run-configs/`, the `Rachana: run live-orders` launchers).
+In PyCharm: open the repository root and use the checked-in run configurations (`run-configs/`, the `Rachana: run live-orders` launchers).
 
 ### Step 1: the Sutra
 

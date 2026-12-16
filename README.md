@@ -191,6 +191,7 @@ The npm workspace of Drishti Rachana's JavaScript packages (Node 20+). How to us
 | `packages/rachana` | `drishti-rachana` | the compiler bundles (`dist/`, built by `python3 tools/js/build_js.py`), the facade, `<rachana-view>`, the tables of a view over the vendored Elements `rdpSource` (the one Data Protocol wire client: HTTP and the in-process bridge; `src/rdp.js`), the static-files host |
 | `packages/rachana-cli` | `drishti-rachana-cli` | the `rachana` command: new, lint, preview, build, studio, lib, serve |
 | `packages/rachana-studio` | `drishti-rachana-studio` | Rachana Studio ([guide](docs/WRITING_SUTRAS.md#rachana-studio)) |
+| `packages/rachana-electron` | `drishti-rachana-electron` | a placeholder for the Electron host SDK (planned; no code yet) |
 | `vendor/drishti-elements/<version>/` | (the pinned painter, copied unchanged) | Drishti Elements, with its SHA-384 manifest |
 
 **One compiler.** The JavaScript compiler is generated from the Java reference (`java/rachana-js`, TeaVM) into `packages/rachana/dist`;

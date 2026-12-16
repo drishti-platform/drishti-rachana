@@ -488,7 +488,7 @@ so a declaration alone gives a screen. The live-table cases of the conformance s
 
 The Data Protocol is how a Rachana view gets **tables** from a **host** and hears about **changes** to them. Any server that speaks
 it can feed any Sutra; any client that speaks it can paint one. The normative text and its JSON Schemas are
-[spec/1/data-protocol/PROTOCOL.md](../spec/1/PROTOCOL.md) (`schema.json`, `page.json`, `filter.json`,
+[spec/1/PROTOCOL.md](../spec/1/PROTOCOL.md) (`schema.json`, `page.json`, `filter.json`,
 `patch.json`, `error.json`, `bridge.json`). This guide shows how the parts fit and which implementation to use.
 
 ### 1. The parts

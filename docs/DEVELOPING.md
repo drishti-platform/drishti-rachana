@@ -141,21 +141,30 @@ From a terminal: `java/mvnw -f js/pom.xml exec:exec@node-tests` (Windows `java\m
 |---|---|---|---|
 | Java (`java/`) | `run-configs/` (Maven, Application) | no | tasks and launch in `drishti-rachana.code-workspace` |
 | Python SDK (`python/`) | no (no Python plugin needed) | `run-configs/` (the `Rachana: test Python`, `lint`, `check` and `run live-orders` launchers); open the repository root | the same, as tasks and `debugpy` launches |
-| JavaScript (`js/`) | `run-configs/`: the Maven launchers of `js/pom.xml` (`bundle JS runtime`, `test JS (Node)`, `run Studio`, `run dev server`); no bash | the same Maven launchers | tasks (Node tests, Studio, dev server) and `node` launches |
+| JavaScript (`js/`) | `run-configs/`: the Maven launchers of `js/pom.xml` (`bundle JS runtime`, `test JS (Node)`, `run Studio`, `run dev server`); no bash | the same Maven launchers | tasks (Node tests, Studio, dev server) |
 
 Open the repository root once, in IntelliJ IDEA (Java and the Maven launchers) or in PyCharm (the Python launchers), and link `java/pom.xml` in the Maven tool window; the launchers are the same files in both. Every launcher is in `run-configs/` at the repository root and is named `<Product>: <verb> <what>` (the same names as the tasks of the VS Code workspace); open the repository root as the project. The launchers are checked by `python/tests/test_launchers.py`.
+
+#### PyCharm
+
+Python only (the Python SDK, the checks and the two live-orders apps). Open the **repository root** as the project.
+
+1. **Settings → Project → Python Interpreter**: add the Python 3.13 you chose (a system interpreter or one you made yourself; Rachana makes none). Install the extras you need into it from this checkout, for example `python3 -m pip install -e 'python[test,v8,flask]'` (add `fastapi` for the FastAPI app).
+2. Mark `python/src` as a **Sources Root** (the launchers also set `PYTHONPATH` to it).
+3. The launchers are in `run-configs/`, folder **PyCharm-rachana-<purpose>**: `Rachana: test Python` (pytest over `python/tests`), `Rachana: lint examples`, `Rachana: check examples`, `Rachana: check protocol (Python host)`, `Rachana: run live-orders (Flask)` and `Rachana: run live-orders (FastAPI)`.
 
 #### VS Code
 
 **File, Open Workspace from File**, choose `drishti-rachana.code-workspace` (a visible file at the repository root; no `.vscode` folder). Install the
 recommended extensions (Extension Pack for Java, Python and Pylance, ESLint, YAML). The workspace sets the JDK 21 runtime (edit the path:
 Windows `C:\jdk-21`), a `PYTHONPATH` to `python/src`, and has **Terminal, Run Task** entries mirroring the JetBrains launchers (Maven build, test, install
-release, JS bundles; Node tests; pytest; lint; Studio; dev server; the server example: serve, check) and **Run and Debug** configurations for the Java programs, the Flask and FastAPI
-apps, `rachana lint` and the Node commands.
+release, JS bundles; the JS runtime bundle; Node tests; pytest; lint and check examples; the protocol check; Studio; dev server; the two live-orders apps) and **Run and Debug** configurations
+(the same names) for the Java programs (the server demo and its check, `hash-password`, the reference server, the library CLI), pytest, `rachana lint`, the example and protocol checks and the Flask and FastAPI apps.
+The Node commands (Studio, dev server, Node tests) are tasks, not launch configurations.
 
 #### Where the artifacts go
 
-An install writes `~/.m2/repository/com/ash/drishtiplatform/rachana/...` (Windows `C:\Users\<user>\.m2\repository\com\ash\rachana\...`). The install order
+An install writes `~/.m2/repository/com/ash/drishtiplatform/rachana/...` (Windows `C:\Users\<user>\.m2\repository\com\ash\drishtiplatform\rachana\...`). The install order
 is **Drishti Tools (tag) → Rachana (tag) → Lake (tag) → Drishti**: each one's tag is installed, never a branch, before the next one
 builds (`rachana-server` uses Tools' `tools-csv`, version `drishti.tools.version` in `java/pom.xml`; no other module uses Tools).
 
