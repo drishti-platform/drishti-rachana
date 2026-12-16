@@ -38,7 +38,7 @@ export function fragmentsOf(lib, yaml) {
       const d = (doc && doc.doc) || {};
       best.set(m[1], { library: lib.name, version: lib.version, name: m[1], major, summary: d.summary || "", description: d.description || "",
         category: d.category || "", tags: d.tags || [], useWhen: Array.isArray(d["use-when"]) ? d["use-when"] : [], keywords: Array.isArray(d.keywords) ? d.keywords : [],
-        golden: goldenOf(lib, m[1], skipped), params });
+        example: d.example && d.example.with && typeof d.example.with === "object" ? d.example.with : {}, golden: goldenOf(lib, m[1], skipped), params });
     }
   }
   return { fragments: [...best.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)), skipped };
@@ -89,6 +89,11 @@ export function whereText(rows, columns) {
   return { text: parts.join(" and ") };
 }
 
+/** The parameter types whose value is a structure (a list of records, events, actions, a form, a phone tier): typed as YAML text in the form, read as YAML by `withOf`. */
+const STRUCTURED = /^(emits|actions|form|steps|phone|pivot|record\{|list<record)/, PREFILLED = /^(emits|actions|form|steps|pivot|list<record)/;
+/** A `columns` parameter that wants only column NAMES (`levels: [REGION, COUNTRY]`), told by the fragment's own example. */
+const nameList = (frag, name) => frag.params[name].type === "columns" && Array.isArray((frag.example || {})[name]) && frag.example[name].every((x) => typeof x === "string");
+
 const words = (s) => String(s).replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
 const sameName = (a, b) => a.toLowerCase().replace(/[^a-z0-9]/g, "") === b.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -132,6 +137,10 @@ export function formSpec(frag, tables, values = null) {
       const cols = colsOf(tableName);
       props[name] = { ...base, type: "string", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) };
       if (!values && cols.length) { const c = cols.find((x) => sameName(x.name, name)) || cols[0]; init[name] = c.name; }
+    } else if (nameList(frag, name)) {
+      const cols = colsOf(tableName);
+      props[name] = { ...base, type: "array", items: { type: "string", title: "Column", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) }, ...(p.required ? { minItems: 1 } : {}) };
+      if (!values) init[name] = cols.slice(0, 2).map((c) => c.name);
     } else if (p.type === "columns") {
       const cols = colsOf(tableName);
       props[name] = { ...base, type: "array", items: { type: "object", properties: { label: { type: "string", title: "Label" }, bind: { type: "string", title: "Column", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) },
@@ -145,16 +154,18 @@ export function formSpec(frag, tables, values = null) {
       if (p.default !== undefined) init[name] = p.default;
     } else {
       // value and name classes: text typed as it is meant (a number or date is an expression or a literal); the compiler checks it
-      const hint = VALUE_TYPES.has(p.type) && p.type !== "text" ? `${p.type}: a value or an expression` : p.type === "format" ? "a format name" : "";
+      const structured = STRUCTURED.test(p.type), hint = VALUE_TYPES.has(p.type) && p.type !== "text" ? `${p.type}: a value or an expression` : p.type === "format" ? "a format name" : structured ? "written as YAML, such as the example's" : "";
       props[name] = { ...base, type: "string", description: [p.doc, hint].filter(Boolean).join(" - ") };
+      const ex = (frag.example || {})[name];
       if (p.default !== undefined) init[name] = String(p.default);
+      else if (p.required && ex !== undefined && PREFILLED.test(p.type)) init[name] = typeof ex === "string" ? ex : JSON.stringify(ex);     // a required value with no default starts as the fragment's own example (JSON is YAML)
     }
   }
   return { schema: { type: "object", title: frag.name, properties: props, required }, values: values ?? init };
 }
 
 /** The `with:` mapping of a use, from the form's values: blank values left out (the fragment's default applies). */
-export function withOf(frag, values) {
+export function withOf(frag, values, yaml = null) {
   const out = {};
   for (const [name, p] of Object.entries(frag.params)) {
     const v = values[name];
@@ -165,10 +176,11 @@ export function withOf(frag, values) {
       for (const [k, c] of Object.entries(v.columns || {})) if (c && c !== k) map[k] = c;
       out[name] = Object.keys(map).length ? { from: `$.${v.from}`, columns: map } : `$.${v.from}`;
     } else if (p.type === "columns") {
-      out[name] = v.map((c) => { const o = { label: c.label, bind: `@.${c.bind}` }; if (c.fmt) o.fmt = c.fmt; if (c.total) o.total = true; return o; });
+      out[name] = v.map((c) => { if (typeof c === "string") return c; const o = { label: c.label, bind: `@.${c.bind}` }; if (c.fmt) o.fmt = c.fmt; if (c.total) o.total = true; return o; });
     } else if (p.type === "boolean") { if (v !== (p.default === undefined ? false : p.default) || p.required) out[name] = Boolean(v); }
     else if ((p.type === "number" || p.type === "integer") && /^-?\d+(\.\d+)?$/.test(String(v))) out[name] = Number(v);
     else if (p.default !== undefined && String(v) === String(p.default) && !p.required) continue;
+    else if (yaml && STRUCTURED.test(p.type) && typeof v === "string") { try { out[name] = yaml.load(v); } catch { out[name] = String(v); } }   // the person's YAML text is the structure
     else out[name] = String(v);
   }
   return out;
@@ -178,12 +190,13 @@ export function withOf(frag, values) {
 function line(yaml, v) {
   if (Array.isArray(v)) return `[ ${v.map((x) => line(yaml, x)).join(", ")} ]`;
   if (v && typeof v === "object") return `{ ${Object.entries(v).map(([k, x]) => `${line(yaml, k)}: ${line(yaml, x)}`).join(", ")} }`;
-  return yaml.dump(v, { lineWidth: -1 }).trim();
+  const text = yaml.dump(v, { lineWidth: -1 }).trim();
+  return typeof v === "string" && /^[^'"]/.test(text) && /[,[\]{}]/.test(text) ? JSON.stringify(v) : text;     // a word with a flow mark in it (Rates, bp) is quoted inside { } and [ ]
 }
 
 /** The block of a use, ready to sit under `panels:` at `indent`: `- use: lib/fragment@N` and its `with:`. */
 export function useText(frag, values, yaml, indent = "  ") {
-  const w = withOf(frag, values), out = [`${indent}- use: ${frag.library}/${frag.name}@${frag.major}`];
+  const w = withOf(frag, values, yaml), out = [`${indent}- use: ${frag.library}/${frag.name}@${frag.major}`];
   const keys = Object.keys(w);
   if (keys.length) { out.push(`${indent}  with:`); for (const k of keys) out.push(`${indent}    ${k}: ${line(yaml, w[k])}`); }
   return out.join("\n") + "\n";

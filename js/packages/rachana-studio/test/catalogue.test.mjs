@@ -7,7 +7,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { fragmentsOf, tablesOf, formSpec, insertUse, matches, whereText, opsFor } from "../src/rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, insertUse, matches, whereText, opsFor, withOf } from "../src/rachana_studio_model.js";
 import { PACK } from "../../rachana/test/elements_pack.mjs";
 
 const yaml = createRequire(import.meta.url)("../../../vendor/js-yaml/4.1.0/js-yaml.min.js");
@@ -119,4 +119,36 @@ test("insertUse: a filter over an entry that reads a data table reaches the tabl
   assert.ok(r.text.includes("  trades_2: { table: trades, where: \"desk == 'FX'\" }"), r.text);
   const bad = insertUse(text, f, { rows: { from: "sales", columns: { label: "label", value: "value" }, where: [{ column: "notional", op: ">", value: "x" }] } }, tablesOf(text, PROJECT, yaml), yaml, deps);
   assert.deepEqual(bad, { error: "notional takes a number" });
+});
+
+const STRUCT = `rachana: 1.8
+fragment: lists
+version: 1
+doc: { summary: S, category: c, example: { use: core/lists@1, with: { rows: "$.t", levels: [desk, label], actions: [{ id: edit, label: Edit }] } } }
+params:
+  rows: { type: table, required: true, doc: R, columns: { desk: { type: text } } }
+  levels: { type: columns, required: true, doc: Names }
+  actions: { type: emits, required: true, doc: Actions }
+panels: []
+`;
+
+test("structured parameters: a required value starts as the example, is read as YAML, and levels is a list of column names", () => {
+  const f = fragmentsOf({ name: "core", version: "1", files: { "fragments/lists.v1.fragment.yaml": STRUCT } }, yaml).fragments[0];
+  const tables = [{ name: "t", columns: [{ name: "desk", type: "text" }, { name: "label", type: "text" }], declared: true }];
+  const { schema, values } = formSpec(f, tables);
+  assert.deepEqual(schema.properties.levels.items.enum, ["desk", "label"]);
+  assert.deepEqual(values.levels, ["desk", "label"]);
+  assert.equal(values.actions, '[{"id":"edit","label":"Edit"}]');
+  const w = withOf(f, values, yaml);
+  assert.deepEqual(w.levels, ["desk", "label"]);
+  assert.deepEqual(w.actions, [{ id: "edit", label: "Edit" }]);
+  assert.equal(withOf(f, { ...values, actions: "[{ id: x" }, yaml).actions, "[{ id: x", "text that is not YAML stays as typed for the compiler to report");
+});
+
+test("a word with a flow mark in it is quoted inside the one-line form", () => {
+  const f = fragmentsOf({ name: "core", version: "1", files: { "fragments/lists.v1.fragment.yaml": STRUCT.replace("[{ id: edit, label: Edit }]", "[{ id: edit, label: \"Rates, bp\" }]") } }, yaml).fragments[0];
+  const tables = [{ name: "t", columns: [{ name: "desk", type: "text" }], declared: true }];
+  const r = insertUse("rachana: 1.8\nsutra: t\nversion: 1\ndata:\n  t: { rows: [ { desk: x } ] }\npanels: []\n", f, formSpec(f, tables).values, tables, yaml, deps);
+  assert.ok(!r.error, r.error);
+  assert.deepEqual(yaml.load(r.text).panels[0].with.actions, [{ id: "edit", label: "Rates, bp" }]);
 });
