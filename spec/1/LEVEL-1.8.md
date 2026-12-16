@@ -2,7 +2,7 @@
 # The Rachana specification, `rachana: 1`: language level 1.8, a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets
 
 **Normative.** This file is part of [the Rachana specification](SPEC.md): section 2.16 of its document model, kept in a file of its own so that
-each file stays readable. Every convention, section number and code of SPEC.md holds here. It ships in the release after Rachana 1.8.0, which carried level 1.7.
+each file stays readable. Every convention, section number and code of SPEC.md holds here. It ships in Rachana 1.9.0 (Rachana 1.8.0 carried level 1.7).
 
 ### 2.16 Level 1.8: a chart figure with its own format, a map that drills, a box with outliers, a live chart in buckets [since 1.8]
 

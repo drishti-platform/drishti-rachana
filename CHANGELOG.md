@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased (i11a)
+## 1.9.0 (2026-12-15): language level 1.8
 
 - **A drill map's shade may carry region codes (SPEC 2.16.2; i11a A3b follow-up).** With `drill`, an item of `shade` may be an ISO 3166-2 code (`AU-NSW`): drawn when the map is zoomed to its country, never at the world level. No new key, no new field (`ShadeItem.code` is a string; language and contract stay 1.8); the cut for a painter of contract 1.7 drops those items with `drill`. Test: `Contract18Test`.
 - **A gap no longer loses the rows that arrived while the snapshot was read again (Java `LiveTable.gap`).** The rows the stream sent while a gap re-read the snapshot were queued and never applied; `gap()` now applies them as `open()` does (they are part of the new epoch's first state; if the re-read fails they reach the readers as usual). Test: `LiveTablesTest.aRowThatArrivesWhileAGapReadsTheSnapshotAgainIsNotLost`.
