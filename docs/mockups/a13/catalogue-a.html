@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A13 catalogue mock-up A</title>
+<link rel="stylesheet" href="../../../js/vendor/drishti-elements/4.1.0/drishti-elements.css">
+<link rel="stylesheet" href="drishti_a13_mockup.css">
+<script src="../../../js/vendor/drishti-elements/4.1.0/drishti-elements.js"></script>
+<script src="../../../js/vendor/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="drishti_a13_data.js"></script>
+<script src="drishti_a13_mockup.js"></script>
+</head><body>
+<div class="a13-top"><b>Rachana Studio</b><span>A13 fragment catalogue, option A: a detail card at the top of Properties</span><span class="di-chip">mock-up, static, real fragment names</span><span class="grow"></span><a href="index.html">all options</a></div>
+<div class="a13-studio" style="grid-template-columns:300px 1fr 360px">
+ <section class="a13-pane"><h2>Fields</h2><div class="a13-body" id="fields"></div></section>
+ <section class="a13-pane"><h2>Page</h2><div class="a13-body"><div class="a13-canvas"><div class="a13-tile" style="grid-column:span 12">Header: Desk overview (existing panel)</div><div class="a13-tile" style="grid-column:span 7">Panel: Positions by desk (existing)</div><div class="a13-tile" style="grid-column:span 5">Panel: Alerts (existing)</div><div id="newtile" class="a13-tile new" style="grid-column:span 12" hidden></div></div></div></section>
+ <section class="a13-pane"><h2>Properties</h2><div class="a13-body" id="props" data-rs="props"><p class="a13-muted">Choose a fragment in Fields: its card and its parameters show here, above the selected panel's own properties.</p></div></section>
+</div>
+<script>
+const U=A13UI, props=document.getElementById("props"), tile=document.getElementById("newtile");
+const n=U.nav((f)=>{props.textContent="";props.append(U.card(f,{preview:true}),U.form(f,{onInsert:(g)=>{tile.hidden=false;tile.textContent="New panel from "+U.key(g)+" (selected)";}}));},{open:"core"});
+document.getElementById("fields").append(n.el); n.select(U.byKey["core/data-table"]);
+</script>
+</body></html>
