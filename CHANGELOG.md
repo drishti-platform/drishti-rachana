@@ -3,6 +3,12 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased (i12)
+
+- **Rachana Studio, fragment catalogue model (A13).** `fragmentsOf` also reads a fragment's use-when list, keywords and base golden view; `matches` is the one search over name,
+  summary, description, use-when, tags and keywords; a table parameter takes "Only rows where" filter rows (`whereText`), and `insertUse` writes them as a new data entry
+  `<table>_<n>` with a `where:` that the use reads.
+
 ## 1.9.0 (2026-12-15): language level 1.8
 
 - **A drill map's shade may carry region codes (SPEC 2.16.2; i11a A3b follow-up).** With `drill`, an item of `shade` may be an ISO 3166-2 code (`AU-NSW`): drawn when the map is zoomed to its country, never at the world level. No new key, no new field (`ShadeItem.code` is a string; language and contract stay 1.8); the cut for a painter of contract 1.7 drops those items with `drill`. Test: `Contract18Test`.
