@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased
+
+- **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.
+
 ## 1.9.0 (2026-12-15): language level 1.8
 
 - **A drill map's shade may carry region codes (SPEC 2.16.2; i11a A3b follow-up).** With `drill`, an item of `shade` may be an ISO 3166-2 code (`AU-NSW`): drawn when the map is zoomed to its country, never at the world level. No new key, no new field (`ShadeItem.code` is a string; language and contract stay 1.8); the cut for a painter of contract 1.7 drops those items with `drill`. Test: `Contract18Test`.

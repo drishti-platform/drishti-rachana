@@ -21,7 +21,7 @@ import java.util.function.DoubleUnaryOperator;
  * {@code npv}, {@code xnpv}, {@code irr}, {@code xirr}, {@code mirr}, {@code pv}, {@code fv}, {@code pmt}, {@code ipmt}, {@code ppmt},
  * {@code nper}, {@code rate}, {@code cumipmt}, {@code cumprinc}, {@code effect}, {@code nominal}, {@code fvschedule}, {@code rri},
  * {@code pduration}, {@code accrued}, {@code dollarde}, {@code dollarfr}, {@code macaulay_duration}, {@code modified_duration},
- * {@code convexity}. Pricing a trade from market data is QLRisk's, and VaR, ES, exposure, FRTB-SA and SIMM come only from their engines
+ * {@code convexity}. Pricing a trade from market data is QLRisk's, and VaR, ES, exposure and FRTB-SA come only from their engines
  * through {@code measure(...)}: nothing here builds a curve or reads market data.
  *
  * <p>Rules: Excel's signs (money paid out negative, received positive) and Excel's argument order. An empty argument gives an empty
