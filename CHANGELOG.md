@@ -10,6 +10,12 @@ Entries are written per release; the regime's unreleased work is listed after th
   `<table>_<n>` with a `where:` that the use reads. A required structured value (events, actions, form fields, steps) starts as the fragment's example and is read as YAML; a `levels`-style
   parameter is a list of column names; a word with a flow mark in it is quoted in the one-line form. Every one of the 192 library fragments inserts and compiles with no error.
 
+- **Rachana Studio, the fragment card in Properties (A13, layout A).** Choosing a fragment under Fields (headings "core (12)", the one search box) shows its card at the top of Properties:
+  `<library>/<name>` with its category chip, the summary, the description, "Use it when", the tags and keywords as chips, and a small preview painted from the fragment's golden view
+  (or "No preview: this fragment has no golden view"); below it the Parameters form (with "Only rows where" filter rows and "+ Add a filter"), the YAML Insert will write in a closed
+  Advanced block, the button "Insert <name>", and a check line after the Insert ("Inserted <library>/<name>: no problem found", or the first three problems, each a click to its line).
+  Elements parts only; no pane, tab or drawer was added.
+
 ## 1.9.0 (2026-12-15): language level 1.8
 
 - **A drill map's shade may carry region codes (SPEC 2.16.2; i11a A3b follow-up).** With `drill`, an item of `shade` may be an ISO 3166-2 code (`AU-NSW`): drawn when the map is zoomed to its country, never at the world level. No new key, no new field (`ShadeItem.code` is a string; language and contract stay 1.8); the cut for a painter of contract 1.7 drops those items with `drill`. Test: `Contract18Test`.

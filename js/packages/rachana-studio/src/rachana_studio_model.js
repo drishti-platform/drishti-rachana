@@ -129,7 +129,7 @@ export function formSpec(frag, tables, values = null) {
       const ty = (t) => (t === "text" ? "string" : t || ""), targets = Object.entries(want).map(([k, spec]) => ({ name: k, type: ty(spec.type), required: !spec.optional, description: spec.doc || "" }));
       props[name] = { ...base, type: "object", properties: { from: { type: "string", title: "Table", enum: names, widget: "select" }, ...(targets.length ? { columns: { type: "columnmap", title: "Column mapping", options: { targets, columns: cols.map((c) => ({ name: c.name, type: ty(c.type) })) } } } : {}),
         // the optional filter rows (A13): "Only rows where" a column meets a condition; written as a new data entry with `where:` by insertUse
-        where: { type: "array", title: "Only rows where", description: "Each row keeps the rows whose column meets the condition; all rows must hold",
+        where: { type: "array", title: "Only rows where", addLabel: "+ Add a filter", description: "Each row keeps the rows whose column meets the condition; all rows must hold",
           items: { type: "object", properties: { column: { type: "string", title: "Column", enum: cols.map((c) => c.name), widget: "select" },
             op: { type: "string", title: "Condition", enum: WHERE_OPS, widget: "select" }, value: { type: "string", title: "Value" } }, required: ["column", "op", "value"] } } }, required: ["from"] };
       init[name] = values && values[name] ? values[name] : { from, columns: proposeMapping(want, cols) };

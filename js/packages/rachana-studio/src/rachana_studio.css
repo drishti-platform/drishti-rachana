@@ -66,3 +66,10 @@ html, body { margin: 0; height: 100%; background: var(--d-bg); color: var(--d-in
 .rs-board[data-size=phone] .rs-pane[data-place=sheet] { position: fixed; left: 0; right: 0; bottom: 0; max-height: 70vh; z-index: 20; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); overflow: auto; }
 .rs-qbar { display: none; }
 .rs-board[data-size=phone] .rs-qbar:not([hidden]) { display: block; position: sticky; bottom: 0; width: 100%; z-index: 5; }
+
+/* the fragment catalogue card (A13): Elements tokens only */
+.rs-card { background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-control); padding: 8px 10px; margin: 4px 0 8px; }
+.rs-card-head { margin: 0 0 4px; }
+.rs-card-summary { margin: 4px 0; }
+.rs-card-preview { max-height: 240px; overflow: auto; border: 1px solid var(--d-border); background: var(--d-bg); margin-top: 6px; }
+.rs-check ul { margin: 4px 0; padding-left: 16px; }
