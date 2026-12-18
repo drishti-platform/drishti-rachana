@@ -65,7 +65,8 @@ class Reply:
 
 
 class OpenAiCompat:
-    def __init__(self, settings: dict, env: Optional[dict] = None):
+    def __init__(self, settings: dict, env: Optional[dict] = None, opener=None):
+        self.opener = opener or urllib.request.urlopen              # injected by the tests: they open no socket
         self.s = settings
         self.env = os.environ if env is None else env
         self.spent = 0.0
@@ -88,7 +89,7 @@ class OpenAiCompat:
         for attempt in range(self.s["retries"] + 1):
             t0 = time.monotonic()
             try:
-                with urllib.request.urlopen(req, timeout=self.s["timeout"]) as r:
+                with self.opener(req, timeout=self.s["timeout"]) as r:
                     data = json.loads(r.read().decode("utf-8"))
                 u = data.get("usage") or {}
                 reply = Reply(data["choices"][0]["message"]["content"] or "", int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0)),

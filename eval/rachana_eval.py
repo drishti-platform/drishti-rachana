@@ -489,7 +489,7 @@ def write_scores(path: str, results: list[dict], tasks: list[dict], label: str, 
     return line
 
 
-def main(argv=None) -> int:
+def main(argv=None, opener=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the set with a model (default: the mock)")
@@ -528,7 +528,7 @@ def main(argv=None) -> int:
         if why:
             print(why + "; hosted baseline: PENDING-KEY")
             return 0
-        client = OpenAiCompat(s)
+        client = OpenAiCompat(s, opener=opener)
     h = Harness()
     try:
         if a.cmd == "heldout":

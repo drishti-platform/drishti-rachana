@@ -1,11 +1,9 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The OpenAI-compatible provider against a stub HTTP server on 127.0.0.1 started inside the test (loopback only: the session guard of
-conftest.py lets a test marked ``loopback`` connect to 127.0.0.1 and nothing else)."""
+"""The OpenAI-compatible provider through an injected opener (the session guard of conftest.py refuses every socket)."""
 import json
 import sys
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -20,35 +18,37 @@ SECRET = "k-not-printed-1234"
 PANEL = "- { use: core/data-table@1, with: { rows: \"$.t\", columns: [], title: t } }"
 
 
+class Answer:
+    """What the opener returns: a context manager with the body (as urllib's response)."""
+
+    def __init__(self, data):
+        self.data = data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self.data
+
+
 @pytest.fixture
 def stub():
-    seen = {"bodies": [], "auth": [], "fail": 0}
+    """A fake opener (the provider's ``opener``): records each request, fails ``fail`` times with a 503, then answers. No socket."""
+    seen = {"bodies": [], "auth": [], "fail": 0, "url": "http://stub.invalid/v1"}
 
-    class H(BaseHTTPRequestHandler):
-        def do_POST(self):
-            seen["bodies"].append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            seen["auth"].append(self.headers.get("Authorization"))
-            if seen["fail"] > 0:
-                seen["fail"] -= 1
-                self.send_response(503)
-                self.end_headers()
-                return
-            out = json.dumps({"choices": [{"message": {"content": PANEL}}], "usage": {"prompt_tokens": 100, "completion_tokens": 50}}).encode()
-            self.send_response(200)
-            self.send_header("Content-Length", str(len(out)))
-            self.end_headers()
-            self.wfile.write(out)
+    def opener(req, timeout=None):
+        seen["bodies"].append(json.loads(req.data))
+        seen["auth"].append(req.get_header("Authorization"))
+        if seen["fail"] > 0:
+            seen["fail"] -= 1
+            raise urllib.error.HTTPError(req.full_url, 503, "unavailable", {}, None)
+        return Answer(json.dumps({"choices": [{"message": {"content": PANEL}}], "usage": {"prompt_tokens": 100, "completion_tokens": 50}}).encode())
 
-        def log_message(self, *a):
-            pass
-
-    srv = HTTPServer(("127.0.0.1", 0), H)
-    t = threading.Thread(target=srv.serve_forever, daemon=True)
-    t.start()
-    seen["url"] = f"http://127.0.0.1:{srv.server_port}/v1"
-    yield seen
-    srv.shutdown()
-    srv.server_close()
+    seen["opener"] = opener
+    return seen
 
 
 def settings(url, **kw):
@@ -58,34 +58,30 @@ def settings(url, **kw):
 TASK = {"question": "How big is t?", "tables": [{"name": "t"}]}
 
 
-@pytest.mark.loopback
 def test_a_chat_goes_to_the_stub_with_the_key_in_the_header_and_costs_are_counted(stub):
-    c = oc.OpenAiCompat(settings(stub["url"], price_in=1000000.0, price_out=2000000.0), env={KEYVAR: SECRET})
+    c = oc.OpenAiCompat(settings(stub["url"], price_in=1000000.0, price_out=2000000.0), env={KEYVAR: SECRET}, opener=stub["opener"])
     r = c.chat(oc.prompt_for(TASK))
     assert (r.text, r.tokens_in, r.tokens_out) == (PANEL, 100, 50)
     assert stub["auth"] == ["Bearer " + SECRET] and stub["bodies"][0]["model"] == "m"
     assert c.spent == 200.0
 
 
-@pytest.mark.loopback
 def test_a_failing_server_is_retried_then_answers(stub):
     stub["fail"] = 2
-    c = oc.OpenAiCompat(settings(stub["url"], retries=2), env={KEYVAR: SECRET})
+    c = oc.OpenAiCompat(settings(stub["url"], retries=2), env={KEYVAR: SECRET}, opener=stub["opener"])
     assert c.chat(oc.prompt_for(TASK)).text == PANEL and len(stub["bodies"]) == 3
 
 
-@pytest.mark.loopback
 def test_retries_run_out_without_the_key_in_the_message(stub):
     stub["fail"] = 9
-    c = oc.OpenAiCompat(settings(stub["url"], retries=1), env={KEYVAR: SECRET})
+    c = oc.OpenAiCompat(settings(stub["url"], retries=1), env={KEYVAR: SECRET}, opener=stub["opener"])
     with pytest.raises(oc.ProviderError) as e:
         c.chat(oc.prompt_for(TASK))
     assert SECRET not in str(e.value) and len(stub["bodies"]) == 2
 
 
-@pytest.mark.loopback
 def test_the_spend_cap_stops_the_next_request(stub):
-    c = oc.OpenAiCompat(settings(stub["url"], spend_cap=1.0, price_in=1e6), env={KEYVAR: SECRET})     # one chat costs 100: past the cap
+    c = oc.OpenAiCompat(settings(stub["url"], spend_cap=1.0, price_in=1e6), env={KEYVAR: SECRET}, opener=stub["opener"])     # one chat costs 100: past the cap
     c.chat(oc.prompt_for(TASK))
     with pytest.raises(oc.SpendCapReached):
         c.chat(oc.prompt_for(TASK))
@@ -107,14 +103,13 @@ def test_settings_order_is_cli_then_env_then_file_then_default(tmp_path):
     assert (s["model"], s["retries"], s["base_url"], s["spend_cap"]) == ("from-cli", 5, "file-url", oc.DEFAULTS["spend_cap"])
 
 
-@pytest.mark.loopback
 @pytest.mark.skipif(not ev.BUNDLE.is_file(), reason="the tools bundle is missing (python3 tools/js/build_js.py)")
 def test_a_run_through_the_stub_is_recorded_in_the_replay_format_and_replays(stub, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv(KEYVAR, SECRET)
     rec = tmp_path / "rec.jsonl"
     tid = ev.load_tasks()[0]["id"]
     args = ["run", "--model", "openai-compat", "--base-url", stub["url"], "--key-env", KEYVAR, "--provider-model", "m", "--tasks", tid, "--record", str(rec)]
-    ev.main(args)
+    ev.main(args, opener=stub["opener"])
     out = capsys.readouterr().out
     assert SECRET not in out and "hosted baseline: measured" in out
     row = json.loads(rec.read_text(encoding="utf-8").splitlines()[0])
