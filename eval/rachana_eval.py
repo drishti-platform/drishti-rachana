@@ -152,7 +152,25 @@ class MockModel(Model):
             yield Draft(text, 0, math.ceil(len(text) / 4), 0.0)
 
 
-MODELS = {"mock": MockModel}
+class ProviderModel(Model):
+    """A model behind an OpenAI-compatible server (eval/providers/openai_compat.py), built from the resolved settings."""
+
+    def __init__(self, client):
+        self.client, self.name, self.stopped = client, "openai-compat", ""
+
+    def attempts(self, task, offer, tools):
+        from providers.openai_compat import ProviderError, SpendCapReached, prompt_for
+        problems = None
+        while True:
+            try:
+                r = self.client.chat(prompt_for(task, problems))
+            except (SpendCapReached, ProviderError) as e:                  # the run goes on with the floor: no more drafts
+                self.stopped = str(e)
+                return
+            problems = yield Draft(r.text.strip().strip("`").removeprefix("yaml").strip("\n") + "\n", r.tokens_in, r.tokens_out, r.seconds)
+
+
+MODELS = {"mock": MockModel, "openai-compat": None}
 
 
 def _norm(item: Any) -> Union[Draft, Ending]:
@@ -398,6 +416,8 @@ def render(rep: dict) -> str:
          f"  first-try validity {rep['first_try_validity']:.1%} · valid within 3 attempts {rep['validity_within_3']:.1%} · fulfilment of valid boards {rep['fulfilment']:.1%}",
          f"  fallbacks {rep['fallbacks']} · declined {rep['declined']} · questions {rep.get('questions', 0)} · mean attempts {rep['attempts_mean']} · retrieval@3 {rep['retrieval_at_3']:.1%} of {rep['retrieval_needs']} needs",
          f"  problem codes of failed attempts: {rep['problem_codes'] or 'none'}"]
+    if "hosted_baseline" in rep:
+        L.append(f"  hosted baseline: {rep['hosted_baseline']} · spent {rep['spent']}" + (f" · stopped: {rep['provider_stopped']}" if rep["provider_stopped"] else ""))
     for part in ("all", "heldout"):
         b = (rep.get("scores") or {}).get(part)
         if b and b["n"]:
@@ -475,6 +495,9 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="run the set with a model (default: the mock)")
     r.add_argument("--tasks", help="comma-separated task ids")
     r.add_argument("--model", default="mock", choices=sorted(MODELS))
+    for opt in ("provider", "base-url", "key-env", "spend-cap", "retries", "settings"):
+        r.add_argument("--" + opt, help="provider setting (CLI > env DRISHTI_EVAL_* > settings file > default)")
+    r.add_argument("--provider-model", help="the model name sent to the provider server")
     r.add_argument("--record", help="write the transcripts here (JSONL)")
     r.add_argument("--json", help="write the report here")
     r.add_argument("--scores", help="write the one score line of the run here (JSONL)")
@@ -496,6 +519,16 @@ def main(argv=None) -> int:
         diff = compare(Path(a.a), Path(a.b))
         print("\n".join(diff) if diff else "the two recordings agree")
         return 1 if diff else 0
+    if a.cmd == "run" and a.model == "openai-compat":
+        from providers.openai_compat import OpenAiCompat, not_configured, resolve
+        cli = {k: getattr(a, k.replace("-", "_"), None) for k in ("provider", "base_url", "key_env", "spend_cap", "retries", "settings")}
+        cli["model"] = a.provider_model
+        s = resolve(cli)
+        why = not_configured(s)
+        if why:
+            print(why + "; hosted baseline: PENDING-KEY")
+            return 0
+        client = OpenAiCompat(s)
     h = Harness()
     try:
         if a.cmd == "heldout":
@@ -507,10 +540,13 @@ def main(argv=None) -> int:
         every = load_tasks()
         if a.cmd == "run":
             tasks = [t for t in every if not a.tasks or t["id"] in set(a.tasks.split(","))]
-            model = MODELS[a.model]()
+            model = ProviderModel(client) if a.model == "openai-compat" else MODELS[a.model]()
             results = sorted((h.run_task(t, model) for t in tasks), key=lambda x: x["id"])
             label = a.label or model.name
             rep = report(results, model.name)
+            if a.model == "openai-compat":
+                rep["hosted_baseline"] = "PENDING-KEY" if not client.s["key_env"] else "measured"      # the ship rule's "within 10 points of hosted" column
+                rep["spent"], rep["provider_stopped"] = round(client.spent, 4), model.stopped
             if a.record:
                 Path(a.record).write_text("".join(json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in results), encoding="utf-8")
         else:
