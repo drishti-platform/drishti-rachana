@@ -76,6 +76,17 @@ final class Facade {
         return Cases.run(Cases::problem, json);
     }
 
+    /** The answer schema of an offer ({@code AnswerSchema}): the offer's JSON in, the schema's JSON out. */
+    static String answerSchema(String json) {
+        try {
+            @SuppressWarnings("unchecked")
+            java.util.Map<String, Object> offer = (java.util.Map<String, Object>) Json.read(json);
+            return Json.write(com.ash.drishtiplatform.rachana.AnswerSchema.build(offer));
+        } catch (RuntimeException e) {
+            return "{\"error\":" + Json.quote(e.getClass().getSimpleName() + ": " + e.getMessage()) + "}";
+        }
+    }
+
     static String library(String json) {
         return Cases.run(Cases::lib, json);
     }

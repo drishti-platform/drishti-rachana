@@ -90,6 +90,12 @@ public final class ToolsMain {
         return Facade.plan(request);
     }
 
+    /** The per-request answer schema of a constrained model ({@code AnswerSchema}). */
+    @JSExport
+    public static String answerSchema(String request) {
+        return Facade.answerSchema(request);
+    }
+
     /** The language levels and the default of the tools ({@link Facade#levels}). */
     @JSExport
     public static String levels() {
