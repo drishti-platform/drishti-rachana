@@ -60,7 +60,7 @@ class StrictSutraTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @CsvSource(delimiter = '|', textBlock = """
+    @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """
             match.kind 42          | match: { kind: 42 }                    | RCH-2012 | 'kind' in match
             match.priority high    | match: { kind: trade, priority: high } | RCH-2012 | 'priority' in match
             match.priority 1e99    | match: { kind: trade, priority: 1e99 } | RCH-2012 | 'priority' in match
