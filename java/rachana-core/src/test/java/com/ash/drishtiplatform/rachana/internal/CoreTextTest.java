@@ -5,50 +5,38 @@
 package com.ash.drishtiplatform.rachana.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import java.util.Locale;
-import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** CoreText equals Java 21's case mapping, white space and strip for every code point and for random mixed text. */
+/**
+ * CoreText equals Java 21's case mapping, white space and strip (Unicode 15.0, decision D5-3) for every code point and for random mixed
+ * text, on any JDK: the oracle is the Java 21 record of {@link CoreTextGolden} (src/test/resources/coretext/java21-unicode15.txt), not the
+ * JDK the test runs on (Java 25 is Unicode 16.0).
+ */
 class CoreTextTest {
 
-    private static final String ALPHABET = "aAzZßİıΣσςΑαΒβ ﬀŉǅǈ'.\u0301\u0345ª1-\t\u2003\u00a0ÉéДдᾳᾼİ";
-
     @Test
-    void everyCodePointMapsAsJava21() {
-        assumeTrue(Runtime.version().feature() == 21, "the tables are Java 21's (Unicode 15.0)");
+    void everyCodePointMapsAsJava21() throws Exception {
+        CoreTextGolden.Golden g = CoreTextGolden.read();
         for (int cp = 0; cp <= 0x10FFFF; cp++) {
             if (cp >= 0xD800 && cp <= 0xDFFF) {
                 continue;
             }
             String s = new String(Character.toChars(cp));
-            assertEquals(s.toUpperCase(Locale.ROOT), CoreText.upper(s), () -> "upper " + Integer.toHexString(s.codePointAt(0)));
-            assertEquals(s.toLowerCase(Locale.ROOT), CoreText.lower(s), () -> "lower " + Integer.toHexString(s.codePointAt(0)));
-            assertEquals(Character.toUpperCase(cp), CoreText.upper(cp), s);
-            assertEquals(Character.toLowerCase(cp), CoreText.lower(cp), s);
-            assertEquals(Character.isWhitespace(cp), CoreText.isWhitespace(cp), s);
+            CoreTextGolden.Entry e = g.of(cp);
+            String at = Integer.toHexString(cp);
+            assertEquals(e.upper(), CoreText.upper(s), () -> "upper " + at);
+            assertEquals(e.lower(), CoreText.lower(s), () -> "lower " + at);
+            assertEquals(e.upperCp(), CoreText.upper(cp), () -> "upper(int) " + at);
+            assertEquals(e.lowerCp(), CoreText.lower(cp), () -> "lower(int) " + at);
+            assertEquals(e.whitespace(), CoreText.isWhitespace(cp), () -> "white space " + at);
         }
     }
 
     @Test
-    void mixedTextAsJava21() {
-        assumeTrue(Runtime.version().feature() == 21, "the tables are Java 21's (Unicode 15.0)");
-        SplittableRandom r = new SplittableRandom(7);
-        for (int n = 0; n < 200_000; n++) {
-            StringBuilder b = new StringBuilder();
-            int len = r.nextInt(1, 9);
-            for (int k = 0; k < len; k++) {
-                b.append(ALPHABET.charAt(r.nextInt(ALPHABET.length())));
-            }
-            String s = b.toString();
-            assertEquals(s.toUpperCase(Locale.ROOT), CoreText.upper(s), s);
-            assertEquals(s.toLowerCase(Locale.ROOT), CoreText.lower(s), s);
-            assertEquals(s.strip(), CoreText.strip(s), s);
-            assertEquals(s.stripLeading(), CoreText.stripLeading(s), s);
-            assertEquals(s.stripTrailing(), CoreText.stripTrailing(s), s);
-        }
+    void mixedTextAsJava21() throws Exception {
+        assertEquals(CoreTextGolden.read().mixDigest(), CoreTextGolden.mixedDigest(CoreText::upper, CoreText::lower, CoreText::strip,
+                CoreText::stripLeading, CoreText::stripTrailing), "the seeded mixed texts (upper, lower, strip, strip leading, strip trailing)");
     }
 
     @Test
