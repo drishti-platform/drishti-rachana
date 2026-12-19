@@ -84,6 +84,10 @@ class NodeEngine:
     def view(self, sutra: str, files: dict, tables: dict) -> dict:
         return self._ask({"op": "view", "sutra": sutra, "files": files, "tables": tables})
 
+    def answer_schema(self, offer: dict) -> dict:
+        """The per-request answer schema of an offer (Java ``AnswerSchema`` through the bundle): ``{"schema": {...}, "text": "<the bundle's bytes>"}``."""
+        return self._ask({"op": "schema", "offer": offer})
+
     def close(self) -> None:
         try:
             self._p.stdin.close()
@@ -170,7 +174,7 @@ class ProviderModel(Model):
             problems = yield Draft(r.text.strip().strip("`").removeprefix("yaml").strip("\n") + "\n", r.tokens_in, r.tokens_out, r.seconds)
 
 
-MODELS = {"mock": MockModel, "openai-compat": None}
+MODELS = {"mock": MockModel, "openai-compat": None, "direct": None}      # the two provider models are built in main() from the settings
 
 
 def _norm(item: Any) -> Union[Draft, Ending]:
@@ -404,7 +408,17 @@ def report(results: list[dict], label: str) -> dict:
                          "why": [a["detail"] for a in r["assertions"] if not a["ok"]] or (r["attempts"][-1]["problems"] if r["attempts"] else ["no draft"])}
                         for r in results if not r["pass"]],
            "retrieval_misses": [{"id": r["id"], **x} for r in results for x in r["retrieval"] if not x["hit"]]}
+    secs = sorted(r["t"]["seconds"] for r in results if r.get("t", {}).get("seconds"))
+    if secs:                                                        # a timed model (the mock is free of time): the speed of the run
+        out_tokens = sum(r["t"]["tokens_out"] for r in results)
+        rep["timing"] = {"tasks_timed": len(secs), "seconds_p50": _quantile(secs, 0.5), "seconds_p95": _quantile(secs, 0.95),
+                         "tokens_out_per_second": round(out_tokens / max(sum(secs), 1e-9), 1)}
     return rep
+
+
+def _quantile(xs: list, q: float) -> float:
+    """The q-quantile of sorted values (nearest rank)."""
+    return round(xs[min(len(xs) - 1, max(0, math.ceil(q * len(xs)) - 1))], 3)
 
 
 def _pct(v: Optional[float]) -> str:
@@ -416,6 +430,13 @@ def render(rep: dict) -> str:
          f"  first-try validity {rep['first_try_validity']:.1%} · valid within 3 attempts {rep['validity_within_3']:.1%} · fulfilment of valid boards {rep['fulfilment']:.1%}",
          f"  fallbacks {rep['fallbacks']} · declined {rep['declined']} · questions {rep.get('questions', 0)} · mean attempts {rep['attempts_mean']} · retrieval@3 {rep['retrieval_at_3']:.1%} of {rep['retrieval_needs']} needs",
          f"  problem codes of failed attempts: {rep['problem_codes'] or 'none'}"]
+    if "direct" in rep:
+        d = rep["direct"]
+        L.append(f"  direct profile: model {d['provider_model']} · seed {d['seed']} · card {d['card']} · {d['shots']} shots of {d['fragments']} fragments"
+                 + (f" · stopped: {d['stopped']}" if d["stopped"] else ""))
+    if "timing" in rep:
+        t = rep["timing"]
+        L.append(f"  seconds per task p50 {t['seconds_p50']} · p95 {t['seconds_p95']} · {t['tokens_out_per_second']} tokens out per second ({t['tasks_timed']} timed)")
     if "hosted_baseline" in rep:
         L.append(f"  hosted baseline: {rep['hosted_baseline']} · spent {rep['spent']}" + (f" · stopped: {rep['provider_stopped']}" if rep["provider_stopped"] else ""))
     for part in ("all", "heldout"):
@@ -495,7 +516,7 @@ def main(argv=None, opener=None) -> int:
     r = sub.add_parser("run", help="run the set with a model (default: the mock)")
     r.add_argument("--tasks", help="comma-separated task ids")
     r.add_argument("--model", default="mock", choices=sorted(MODELS))
-    for opt in ("provider", "base-url", "key-env", "spend-cap", "retries", "settings"):
+    for opt in ("provider", "base-url", "key-env", "spend-cap", "retries", "settings", "seed", "extra", "card", "shots", "fragments"):
         r.add_argument("--" + opt, help="provider setting (CLI > env DRISHTI_EVAL_* > settings file > default)")
     r.add_argument("--provider-model", help="the model name sent to the provider server")
     r.add_argument("--record", help="write the transcripts here (JSONL)")
@@ -519,16 +540,17 @@ def main(argv=None, opener=None) -> int:
         diff = compare(Path(a.a), Path(a.b))
         print("\n".join(diff) if diff else "the two recordings agree")
         return 1 if diff else 0
-    if a.cmd == "run" and a.model == "openai-compat":
+    if a.cmd == "run" and a.model in ("openai-compat", "direct"):
         from providers.openai_compat import OpenAiCompat, not_configured, resolve
-        cli = {k: getattr(a, k.replace("-", "_"), None) for k in ("provider", "base_url", "key_env", "spend_cap", "retries", "settings")}
+        cli = {k: getattr(a, k, None) for k in ("provider", "base_url", "key_env", "spend_cap", "retries", "settings", "seed", "extra", "card", "shots", "fragments")}
         cli["model"] = a.provider_model
         s = resolve(cli)
-        why = not_configured(s)
+        hosted = a.model == "openai-compat"                        # the hosted baseline needs a key; a local server for the direct profile may have none
+        why = not_configured(s, need_key=hosted)
         if why:
-            print(why + "; hosted baseline: PENDING-KEY")
+            print(why + ("; hosted baseline: PENDING-KEY" if hosted else "; the direct profile is off"))
             return 0
-        client = OpenAiCompat(s, opener=opener)
+        client = OpenAiCompat(s, opener=opener, need_key=hosted)
     h = Harness()
     try:
         if a.cmd == "heldout":
@@ -540,13 +562,19 @@ def main(argv=None, opener=None) -> int:
         every = load_tasks()
         if a.cmd == "run":
             tasks = [t for t in every if not a.tasks or t["id"] in set(a.tasks.split(","))]
-            model = ProviderModel(client) if a.model == "openai-compat" else MODELS[a.model]()
+            if a.model == "direct":
+                from providers.direct import DirectModel
+                model = DirectModel(client, h.engine, Draft)
+            else:
+                model = ProviderModel(client) if a.model == "openai-compat" else MODELS[a.model]()
             results = sorted((h.run_task(t, model) for t in tasks), key=lambda x: x["id"])
             label = a.label or model.name
             rep = report(results, model.name)
             if a.model == "openai-compat":
                 rep["hosted_baseline"] = "PENDING-KEY" if not client.s["key_env"] else "measured"      # the ship rule's "within 10 points of hosted" column
                 rep["spent"], rep["provider_stopped"] = round(client.spent, 4), model.stopped
+            elif a.model == "direct":
+                rep["direct"] = {**model.record(), "stopped": model.stopped}
             if a.record:
                 Path(a.record).write_text("".join(json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in results), encoding="utf-8")
         else:
@@ -557,7 +585,7 @@ def main(argv=None, opener=None) -> int:
             rep["replay_notes"] = notes
         if a.scores:
             rep["scores"] = write_scores(a.scores, results, [t for t in tasks if t["id"] in {x["id"] for x in results}], label, a.date,
-                                         {"name": getattr(locals().get("model"), "name", "mock")})["scores"]
+                                         model.record() if hasattr(locals().get("model"), "record") else {"name": getattr(locals().get("model"), "name", "mock")})["scores"]
         print(render(rep))
         for n in rep.get("replay_notes", []):
             print("  NOTE " + n)

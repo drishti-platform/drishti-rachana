@@ -5,6 +5,7 @@
 //   {"id": 1, "op": "check", "sutra": "...", "file": "x.sutra.yaml", "files": {"rachana_libs/core/...": "..."}}
 //   {"id": 2, "op": "view",  "sutra": "...", "files": {...}, "tables": {"sales": {"schema": [...], "rows": [...]}}, "today": "2026-01-15"}
 //   {"id": 3, "op": "lint",  "text": "...", "file": "...", "kind": "fragment"}
+//   {"id": 4, "op": "schema", "offer": {"fragments": [...], "tables": {...}, "formats": [...]}}   (the answer schema of a constrained model)
 // Offline: reads the bundle named by argv[2] (default js/packages/rachana/dist/rachana.tools.js) and nothing else.
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
@@ -24,6 +25,11 @@ function answer(req) {
         given: { record: {}, tables: req.tables || {}, ...(req.today ? { today: req.today } : {}) } })));
     case "lint":
       return JSON.parse(tools.docLint(JSON.stringify({ text: req.text, file: req.file, kind: req.kind, severity: req.severity })));
+    case "schema": {
+      const text = tools.answerSchema(JSON.stringify(req.offer || {}));
+      const schema = JSON.parse(text);
+      return schema.error ? { error: schema.error } : { schema, text };
+    }
     case "levels":
       return JSON.parse(tools.levels());
     default:

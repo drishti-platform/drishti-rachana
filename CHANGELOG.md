@@ -5,6 +5,12 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
+- **Sutra S3, the direct profile in the evaluation (`--model direct`).** One schema-held answer per attempt: the matched fragments and the tables make the offer,
+  the tools bundle makes its answer schema (engine op `schema`, byte-equal to the Java golden), the request carries `response_format` json_schema with a
+  fixed `seed`, the prompt card file (`--card`) and k-shot examples from the matched fragments (`--shots`); a refusal goes back with the compiler's problems.
+  A local server runs with no key. A timed run reports seconds p50/p95 and tokens out per second, and its score line records the deterministic settings.
+  `--extra` adds a server's own request fields. The no-network guard also scans `eval/providers/direct.py`.
+
 - **Rachana Studio, fragment catalogue model (A13).** `fragmentsOf` also reads a fragment's use-when list, keywords and base golden view; `matches` is the one search over name,
   summary, description, use-when, tags and keywords; a table parameter takes "Only rows where" filter rows (`whereText`), and `insertUse` writes them as a new data entry
   `<table>_<n>` with a `where:` that the use reads. A required structured value (events, actions, form fields, steps) starts as the fragment's example and is read as YAML; a `levels`-style
