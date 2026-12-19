@@ -5,6 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
+- **JUnit 6.1.3 (i12).** Jupiter and Platform share one number (6.1.3) in the reactor (`junit.version` in the root pom, via `junit-bom`); two `@CsvSource` tests (`StrictSutraTest`, `CheckedModeTest`) name `quoteCharacter = '"'` because JUnit 6 parses CSV strictly and their values hold apostrophes; same cases, same assertions.
+
 - **Java 25 (owner decision 2026-12-19).** The reactor and the proofs build at level 25 (`maven.compiler.release` 25, enforcer `[25,26)` "needs Java 25", compiler plugin 3.14.1, which reads the version-69 class files of `rachana-api`); Java 21 is retired from the docs, the VS Code workspace, the CI workflow, the two bundle run-configs and the tools' defaults (`build_js.py`, `make_reference.py`, `proof.py`). The reference's recorded Java 21 results (Core's maths and text tables, the conformance notes) are unchanged. `java/api-surface.txt` is regenerated on 25: JDK 25 prints the `sealed` modifier that `design.ops.Op`, `view.PanelData` and `Authoriser$Decision` already had, so their three lines are reprinted; `java/api-removals.txt` logs the old lines as non-removals (Fable ruling 2026-12-19). No API change.
 
 - **The lane gate keeps the bundles' licence header.** The pytest lane of `tools/gate/verify_lanes.py` stages the freshly built bundles into `python/src/drishti_rachana/bundle` with `build_js.add_header` (TeaVM's output in `dist` has no header), so a build no longer rewrites the committed bundles without their first line; `SHA256SUMS` names the staged bytes. `test_bundles_current.py` checks that both bundles start with the header line `build_js.py` defines.

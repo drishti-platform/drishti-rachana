@@ -67,7 +67,7 @@ class CheckedModeTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
         "trades.MTM * 2                          | AGGREGATE | RCH-9127 | wrap it: sum(trades.MTM)",
         "sum(trades.MTM)                         | ROW       | RCH-9127 | an aggregate belongs in a measure",
         "sum(trades.MTM, trades.STATUS == 'L')   | AGGREGATE | RCH-9127 | name it: where = ...",
