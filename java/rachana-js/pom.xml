@@ -15,7 +15,7 @@
   <name>rachana-js</name>
 
   <properties>
-    <teavm.version>0.16.0</teavm.version>
+    <teavm.version>0.17.1</teavm.version>
     <rachana.js.out>${project.build.directory}/js</rachana.js.out>
     <rachana.js.opt>ADVANCED</rachana.js.opt>
     <rachana.js.minify>true</rachana.js.minify>

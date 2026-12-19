@@ -41,7 +41,7 @@ COPY = ["compute/drishti-rachana/src/main/java/com/ash/drishtiplatform/framework
        ["kernel/drishti-common/src/main/java/com/ash/drishtiplatform/framework/common/" + f + ".java" for f in ("SafeRegex", "BusinessCalendar")]
 JARS = ["compute/drishti-rachana/target/drishti-rachana-*.jar", "kernel/drishti-api/target/drishti-api-*.jar",
         "kernel/drishti-common/target/drishti-common-*.jar"]
-TEAVM = "0.16.0"
+TEAVM = "0.17.1"
 
 
 def sh(cmd, **kw):
