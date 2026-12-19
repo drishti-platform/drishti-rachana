@@ -23,6 +23,11 @@ import java.util.TreeSet;
  *
  * <p>The offer: {@code {fragments: [{id, params: {name: {type, required, options}}}], tables: {name: {columns: [names]}}, formats: [names]}}.
  * {@link #fragment(String, Map)} makes a fragment entry from a library's plain fragment file.
+ *
+ * <p>The two endings without a view ride in {@code reasoning}, so the schema stays one shape: an answer whose reasoning starts with
+ * {@link #DECLINED} or {@link #ASK} is a decline or a question back, its words are the rest of the reasoning, and its panels (the one
+ * floor panel the prompt card asks for, so that the answer still fits the schema) are never drawn. {@link #read(Object)} is the one
+ * reader of an answer: the server and the evaluation (through the bundle) both call it.
  */
 public final class AnswerSchema {
 
@@ -30,6 +35,10 @@ public final class AnswerSchema {
     public static final int REASONING_MAX = 400;
     /** The most panels an answer holds. */
     public static final int PANELS_MAX = 12;
+    /** The opening of a reasoning that declines: the rest is said to the person. */
+    public static final String DECLINED = "DECLINED:";
+    /** The opening of a reasoning that asks the person back: the rest is the question. */
+    public static final String ASK = "ASK:";
 
     private AnswerSchema() {}
 
@@ -101,6 +110,28 @@ public final class AnswerSchema {
                 "panels", Ordered.map("type", "array", "items", items, "minItems", 1, "maxItems", PANELS_MAX)),
             "required", List.of("reasoning", "panels"),
             "additionalProperties", Boolean.FALSE);
+    }
+
+    /**
+     * What an answer says: {@code {ending, words, panels}}. {@code ending} is {@code "declined"} or {@code "ask"} when the reasoning
+     * starts with {@link #DECLINED} or {@link #ASK} ({@code words}: the rest of the reasoning, trimmed; {@code panels} empty: the floor
+     * panel is not drawn), else {@code ""} with the answer's panels. Null when the answer is not the schema's object (not an object, or
+     * no ending and no non-empty panels list).
+     */
+    public static Map<String, Object> read(Object answer) {
+        if (!(answer instanceof Map<?, ?> a)) {
+            return null;
+        }
+        String reasoning = a.get("reasoning") instanceof String r ? r.strip() : "";
+        for (String[] e : new String[][] {{DECLINED, "declined"}, {ASK, "ask"}}) {
+            if (reasoning.startsWith(e[0])) {
+                return Ordered.map("ending", e[1], "words", reasoning.substring(e[0].length()).strip(), "panels", new ArrayList<Object>());
+            }
+        }
+        if (!(a.get("panels") instanceof List<?> panels) || panels.isEmpty()) {
+            return null;
+        }
+        return Ordered.map("ending", "", "words", "", "panels", new ArrayList<Object>(panels));
     }
 
     private static Map<String, Object> param(String type, List<String> options, List<String> columns, List<String> formats) {

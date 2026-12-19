@@ -48,6 +48,25 @@ class AnswerSchemaTest {
     }
 
     @Test
+    void anAnswerIsReadAsADeclineAQuestionBackOrPanels() {
+        Map<String, Object> declined = AnswerSchema.read(Json.read(
+            "{\"reasoning\":\"  DECLINED: I can't show that: no limits table. \",\"panels\":[{\"use\":\"core/data-table@1\",\"with\":{}}]}"));
+        assertEquals("declined", declined.get("ending"));
+        assertEquals("I can't show that: no limits table.", declined.get("words"));
+        assertEquals(List.of(), declined.get("panels"), "the floor panel of an ending is never drawn");
+        Map<String, Object> ask = AnswerSchema.read(Json.read("{\"reasoning\":\"ASK: Do you mean A or B?\",\"panels\":[]}"));
+        assertEquals("ask", ask.get("ending"));
+        assertEquals("Do you mean A or B?", ask.get("words"));
+        Map<String, Object> view = AnswerSchema.read(Json.read("{\"reasoning\":\"a table; it was DECLINED: once\",\"panels\":[{\"use\":\"core/x@1\",\"with\":{\"a\":1}}]}"));
+        assertEquals("", view.get("ending"), "only the opening words end an answer");
+        assertEquals(1, ((List<?>) view.get("panels")).size());
+        assertEquals(null, AnswerSchema.read(Json.read("{\"reasoning\":\"x\",\"panels\":[]}")));
+        assertEquals(null, AnswerSchema.read(Json.read("[1]")));
+        assertEquals(null, AnswerSchema.read(null));
+        assertEquals(null, AnswerSchema.read(Json.read("{\"reasoning\":\"declined: lower case is not an ending\",\"panels\":[]}")));
+    }
+
+    @Test
     void everyLibrarysSchemaValidatesItsOwnExamples() throws Exception {
         int n = 0;
         try (Stream<Path> libs = Files.list(root().resolve("libraries"))) {

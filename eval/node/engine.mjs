@@ -6,6 +6,7 @@
 //   {"id": 2, "op": "view",  "sutra": "...", "files": {...}, "tables": {"sales": {"schema": [...], "rows": [...]}}, "today": "2026-01-15"}
 //   {"id": 3, "op": "lint",  "text": "...", "file": "...", "kind": "fragment"}
 //   {"id": 4, "op": "schema", "offer": {"fragments": [...], "tables": {...}, "formats": [...]}}   (the answer schema of a constrained model)
+//   {"id": 5, "op": "read", "answer": "<the model's answer text>"}   (what the answer says: {ending, words, panels}, or {error})
 // Offline: reads the bundle named by argv[2] (default js/packages/rachana/dist/rachana.tools.js) and nothing else.
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
@@ -30,6 +31,8 @@ function answer(req) {
       const schema = JSON.parse(text);
       return schema.error ? { error: schema.error } : { schema, text };
     }
+    case "read":
+      return JSON.parse(tools.answerRead(String(req.answer ?? "")));
     case "levels":
       return JSON.parse(tools.levels());
     default:

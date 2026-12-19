@@ -133,6 +133,41 @@ def test_a_named_key_variable_must_be_set(capsys):
     assert "the key variable" in capsys.readouterr().out
 
 
-def test_the_panels_of_an_answer():
-    assert direct.panels_of('{"reasoning": "", "panels": [{"use": "core/x@1", "with": {"a": 1}}]}') == "- use: core/x@1\n  with:\n    a: 1\n"
-    assert direct.panels_of('{"panels": []}') is None and direct.panels_of("[1]") is None and direct.panels_of("no") is None
+def test_an_answer_is_read_by_the_java_reader_through_the_bundle():
+    e = ev.NodeEngine()
+    try:
+        view = e.answer_read('{"reasoning": "", "panels": [{"use": "core/x@1", "with": {"a": 1}}]}')
+        declined = e.answer_read('{"reasoning": "DECLINED: no such table.", "panels": [{"use": "core/data-table@1", "with": {}}]}')
+        ask = e.answer_read('{"reasoning": "ASK: A or B?", "panels": []}')
+        bad = [e.answer_read(t) for t in ('{"panels": []}', "[1]", "no")]
+    finally:
+        e.close()
+    assert view["ending"] == "" and direct.panels_text(view["panels"]) == "- use: core/x@1\n  with:\n    a: 1\n"
+    assert (declined["ending"], declined["words"], declined["panels"]) == ("declined", "no such table.", [])
+    assert (ask["ending"], ask["words"]) == ("ask", "A or B?")
+    assert all("error" in b for b in bad)
+
+
+def _ending_task(outcome: str) -> str:
+    return next(t["id"] for t in ev.load_tasks() if ev.expected_ending(t) == outcome)
+
+
+@pytest.mark.parametrize("outcome,opening", [("declined", "DECLINED: I can't show that from the data available to you: no such column."),
+                                             ("question", "ASK: Do you mean the first table or the second?")])
+def test_a_decline_or_a_question_in_the_reasoning_is_the_tasks_ending_and_its_floor_panel_is_not_checked(tmp_path, outcome, opening):
+    task = _ending_task(outcome)
+    s = stub([json.dumps({"reasoning": opening, "panels": [{"use": "core/data-table@1", "with": {"rows": "$.x"}}]})])
+    rep, rec, sc = tmp_path / "rep.json", tmp_path / "rec.jsonl", tmp_path / "scores.jsonl"
+    assert ev.main(["run", "--model", "direct", "--base-url", "http://stub.invalid/v1", "--provider-model", "m", "--tasks", task,
+                    "--record", str(rec), "--json", str(rep), "--scores", str(sc)], opener=s["opener"]) == 0
+    r = json.loads(rec.read_text(encoding="utf-8").splitlines()[0])
+    assert r["outcome"] == outcome and r["attempts"] == [] and r["sutra"] is None and len(s["bodies"]) == 1
+    assert r["ending_words"] == opening.split(":", 1)[1].strip()
+
+
+def test_the_menu_lists_a_table_parameters_own_column_names():
+    menu = direct.menu([{"id": "core/area-stack@1", "doc": {"summary": "Stacked areas"},
+                         "params": {"rows": {"type": "table", "required": True, "doc": "One row per x",
+                                             "columns": {"x": {"doc": "The position along the bottom"}, "y": {"optional": True, "doc": "Hm"}}}}}])
+    assert "rows (table, required): One row per x" in menu
+    assert "column x: The position along the bottom" in menu and "column y (optional): Hm" in menu

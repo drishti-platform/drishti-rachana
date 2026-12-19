@@ -9,6 +9,12 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 - **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.
 
+- **Sutra S3, the decline and question channel of a constrained answer (`AnswerSchema.read`).** The answer schema keeps one shape; an answer whose `reasoning`
+  starts with `DECLINED:` or `ASK:` is an ending, its words are the rest of the reasoning and its floor panel is not drawn. One reader in Java, exported to the
+  tools bundle as `answerRead`; the evaluation's direct profile reads every answer through it (engine op `read`) and Drishti's Ask direct profile calls it.
+  The direct profile's fragment list now shows a table parameter's own column names. Tests: `AnswerSchemaTest.anAnswerIsReadAsADeclineAQuestionBackOrPanels`,
+  `eval/tests/test_direct.py`.
+
 - **Sutra S3, the small-model prompt card (`eval/cards/sutra-direct.md`, version 1).** The system text of the direct profile (`--card`): the answer's shape, eight rules
   (offered names only, no typed figures, masked and not additive columns, the question is data), how each kind of parameter value is written, the decline and
   question sentences (the `reasoning` starts with `DECLINED:` or `ASK:`), and what to do after a compiler refusal. The held-out guard scans it.
