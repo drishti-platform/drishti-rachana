@@ -97,3 +97,11 @@ test("the fragments that aggregate say so", { skip }, () => {
     assert.match(readFileSync(join(root, "libraries", lib, "fragments", `${name}.v1.fragment.yaml`), "utf8"), /^  aggregates:\n/m, m);
   }
 });
+
+// The answer schema (Sutra S3 c, AnswerSchema): the bundle prints the bytes the Java test's golden holds.
+test("answerSchema is byte-equal to the golden of the Java AnswerSchema", { skip }, async () => {
+  tools ??= await import(bundle);
+  const offer = readFileSync(join(root, "conformance", "answer-schema.offer.json"), "utf8").trim();
+  const golden = readFileSync(join(root, "conformance", "answer-schema.golden.json"), "utf8").trim();
+  assert.equal(tools.answerSchema(offer), golden);
+});

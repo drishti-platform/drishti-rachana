@@ -156,25 +156,32 @@ try:
         # the palette search narrows, then the fragment is chosen
         pg.fill("[data-rs=palette] .di-nav-search", "ranked")
         pg.locator("[data-rs=palette] .di-nav-row", has_text="ranked-bars").first.click()
-        pg.wait_for_selector("[data-rs=form] .di-form-field", timeout=5000)
+        pg.wait_for_selector("[data-rs=frag-form] .di-form-field", timeout=5000)
+        # the catalogue card (A13, pick A): at the top of Properties, above the selection's own properties
+        step("the card is the first thing in Properties, with the fragment's name, summary and description", pg.evaluate("document.querySelector('[data-pane=properties] [data-rs=frag-card]') === document.querySelector('[data-pane=properties] [data-rs=catalogue]').children[1] && document.querySelector('[data-rs=frag-card] .rs-card-head').textContent") == "core/ranked-bars" and len(pg.inner_text("[data-rs=frag-description]")) > 10)
+        step("the card has a Use it when list and a painted preview", pg.locator("[data-rs=frag-use-when] li").count() >= 1 and pg.evaluate("(document.querySelector('[data-rs=frag-preview] elements-view')?.shadowRoot?.textContent || '').trim().length") > 20)
+        step("the palette heading carries the library's count and the search box is the frag-search", re.search(r"core \(\d+\)", pg.inner_text("[data-rs=palette]"), re.I) is not None and pg.locator("[data-rs=frag-search]").count() == 1)
+        step("Advanced (closed) holds the YAML Insert will write, read-only", pg.evaluate("document.querySelector('[data-rs=frag-advanced]').open") is False and "core/ranked-bars@1" in pg.evaluate("document.querySelector('[data-rs=frag-yaml] .CodeMirror')?.CodeMirror?.getValue() || document.querySelector('[data-rs=frag-yaml] textarea')?.value || ''"))
         # choose the table and map the columns: label <- region, value <- revenue
-        form_text = pg.inner_text("[data-rs=form]")
+        form_text = pg.inner_text("[data-rs=frag-form]")
         step("form shows the typed parameters", all(w in form_text for w in ("Table", "Column mapping", "Title", "Tone")))
-        path_sel = lambda path: f"[data-rs=form] [data-path='{path}']"
+        path_sel = lambda path: f"[data-rs=frag-form] [data-path='{path}']"
         def pick(path, value):
             pg.locator(f"{path_sel(path)} .di-select-control").click()
             pg.locator(".di-select-pop .di-option", has_text=re.compile(rf"^{re.escape(value)}$")).first.click()
         pick("rows.from", "sales")
         for local, col in (("label", "region"), ("value", "revenue")):     # Drishti Elements' ColumnMap: a row per column of the fragment
-            pg.locator(f"[data-rs=form] tr[data-local='{local}'] .di-select-control").click()
+            pg.locator(f"[data-rs=frag-form] tr[data-local='{local}'] .di-select-control").click()
             pg.locator(f".di-select-pop .di-option:has(.di-option-label:text-is('{col}'))").first.click()
         pg.fill(f"{path_sel('title')} input", "Revenue by region")
-        pg.locator("[data-rs=form] button[data-act=submit]").click()
+        pg.locator("[data-rs=frag-insert]").click()
         pg.wait_for_function("window.__studio.state.text.includes('core/ranked-bars@1')", timeout=5000)
         text = pg.evaluate("window.__studio.state.text")
         step("the use block is in the source", "columns: { label: region, value: revenue }" in text and "title: Revenue by region" in text, repr(text[-200:]))
         pg.wait_for_function("window.__studio.editor.problems.length === 0 && window.__studio.state.checks > 1", timeout=10000)
         pg.wait_for_timeout(800)   # the check of the new text has answered
+        pg.wait_for_function("document.querySelector('[data-rs=insert-check]').textContent.includes('Inserted')", timeout=5000)
+        step("the check line says no problem found, with the Undo hint", "Inserted core/ranked-bars: no problem found" in pg.inner_text("[data-rs=insert-check]") and "Undo (Ctrl+Z)" in pg.inner_text("[data-rs=insert-check]"), pg.inner_text("[data-rs=insert-check]"))
         step("no problems after the insert", pg.evaluate("window.__studio.editor.problems.length") == 0, str(pg.evaluate("window.__studio.editor.problems")))
         pg.wait_for_function(f"Number(document.getElementById('studio').dataset.painted) > {before}", timeout=10000)
         pg.wait_for_function("(document.querySelector('rachana-view elements-view')?.shadowRoot?.textContent || '').includes('Revenue by region')", timeout=10000)

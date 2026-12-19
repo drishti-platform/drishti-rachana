@@ -81,7 +81,7 @@ public final class Checks {
             if (o.containsKey("hierarchy") && !o.containsKey("wells")) {
                 report.problem("RCH-2303", "panel '" + p.id() + "' drills along a hierarchy and has no wells to drill: write wells", at);
             }
-            if (o.containsKey("at")) {
+            if (o.containsKey("at") && p.kind() != com.ash.drishtiplatform.rachana.model.PanelKind.THREAD) {     // a thread names its time column at: no grid cell
                 AnalyticPages.Page pg = pages == null ? null : pages.pageOf(p.id());
                 if (pg == null || !pg.placed()) {
                     report.problem("RCH-2305", "panel '" + p.id() + "' has at:, which needs a page whose layout is { grid: placed }", at);

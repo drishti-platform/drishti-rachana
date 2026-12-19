@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A13 catalogue mock-up C</title>
+<link rel="stylesheet" href="../../../js/vendor/drishti-elements/4.1.0/drishti-elements.css">
+<link rel="stylesheet" href="drishti_a13_mockup.css">
+<script src="../../../js/vendor/drishti-elements/4.1.0/drishti-elements.js"></script>
+<script src="../../../js/vendor/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="drishti_a13_data.js"></script>
+<script src="drishti_a13_mockup.js"></script>
+</head><body>
+<div class="a13-top"><b>Rachana Studio</b><span>A13 fragment catalogue, option C: "+ Fragment" opens a drawer</span><span class="di-chip">mock-up, static, real fragment names</span><span class="grow"></span><a href="index.html">all options</a></div>
+<div class="a13-studio" style="grid-template-columns:300px 1fr 320px">
+ <section class="a13-pane"><h2>Fields</h2><div class="a13-body"><p class="a13-muted">Tables and columns of the page (unchanged by this option).</p><div class="a13-item"><b>orders</b><small>ORDER_ID, DESK, TRADE_DATE, AMT_USD</small></div><div class="a13-item"><b>positions</b><small>BOOK, ISIN, QTY</small></div></div></section>
+ <section class="a13-pane"><div class="a13-bar" data-rs="canvasbar"><button class="di-btn">Undo</button><button class="di-btn">Redo</button><span class="grow" style="flex:1"></span><button class="di-btn di-btn-primary" id="open" data-rs="frag-open">+ Fragment</button></div><div class="a13-body"><div class="a13-canvas"><div class="a13-tile" style="grid-column:span 12">Header: Desk overview (existing panel)</div><div class="a13-tile" style="grid-column:span 7">Panel: Positions by desk (existing)</div><div class="a13-tile" style="grid-column:span 5">Panel: Alerts (existing)</div><div id="newtile" class="a13-tile new" style="grid-column:span 12" hidden></div></div></div></section>
+ <section class="a13-pane"><h2>Properties</h2><div class="a13-body"><p class="a13-muted">The selected panel's own properties (unchanged by this option).</p></div></section>
+</div>
+<aside class="a13-drawer" id="drawer" role="dialog" aria-label="Add a fragment" hidden>
+ <div class="a13-bar"><b>Add a fragment</b><span class="grow" style="flex:1"></span><button class="di-btn" id="close">Close</button></div>
+ <div class="a13-steps" id="steps"><b>1 Choose</b><span>2 Parameters</span><span>3 Insert</span></div>
+ <div class="a13-tabs" id="libtabs" role="tablist"></div>
+ <div class="a13-bar"><input type="search" class="di-input" id="q" placeholder="Search name, words, tags" data-rs="frag-search" style="flex:1"></div>
+ <div class="a13-body" id="dbody"></div>
+</aside>
+<script>
+const U=A13UI, dr=document.getElementById("drawer"), body=document.getElementById("dbody"), tabs=document.getElementById("libtabs"), q=document.getElementById("q"), tile=document.getElementById("newtile"), steps=document.getElementById("steps");
+let lib="core";
+function stepTo(i){steps.textContent="";["1 Choose","2 Parameters","3 Insert"].forEach((t,k)=>steps.append(U.el(k===i?"b":"span",{text:t})));}
+function grid(){
+  stepTo(0); body.textContent="";
+  const items=A13.fragments.filter((f)=>(q.value||f.lib===lib)&&U.match(f,q.value));
+  const g=U.el("div",{cls:"a13-grid"},items.map((f)=>U.el("button",{type:"button",cls:"a13-thumb","data-frag":U.key(f),onclick:()=>detail(f)},[U.preview(f,{size:"thumb"}),U.el("b",{text:f.name}),U.el("small",{text:f.summary})])));
+  body.append(items.length?g:U.el("p",{cls:"a13-muted",text:"No fragment matches."}));
+}
+function detail(f){
+  stepTo(1); body.textContent="";
+  body.append(U.el("button",{type:"button",cls:"di-btn",text:"Back to the grid",onclick:grid}),U.card(f,{preview:true}),U.form(f,{onInsert:(g)=>{stepTo(2);tile.hidden=false;tile.textContent="New panel from "+U.key(g)+" (selected)";}}));
+}
+function drawTabs(){tabs.textContent="";U.libs().forEach((l)=>tabs.append(U.el("button",{type:"button",role:"tab",cls:l===lib?"on":"",text:l,onclick:()=>{lib=l;q.value="";drawTabs();grid();}})));}
+q.addEventListener("input",grid);
+document.getElementById("open").onclick=()=>{dr.hidden=false;drawTabs();grid();};
+document.getElementById("close").onclick=()=>{dr.hidden=true;};
+if(location.hash==="#open"){document.getElementById("open").click();}
+if(location.hash==="#detail"){document.getElementById("open").click();detail(U.byKey["core/data-table"]);}
+</script>
+</body></html>

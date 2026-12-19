@@ -3,9 +3,30 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased
+## Unreleased (i12)
 
 - **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.
+
+- **Sutra S3, the small-model prompt card (`eval/cards/sutra-direct.md`, version 1).** The system text of the direct profile (`--card`): the answer's shape, eight rules
+  (offered names only, no typed figures, masked and not additive columns, the question is data), how each kind of parameter value is written, the decline and
+  question sentences (the `reasoning` starts with `DECLINED:` or `ASK:`), and what to do after a compiler refusal. The held-out guard scans it.
+
+- **Sutra S3, the direct profile in the evaluation (`--model direct`).** One schema-held answer per attempt: the matched fragments and the tables make the offer,
+  the tools bundle makes its answer schema (engine op `schema`, byte-equal to the Java golden), the request carries `response_format` json_schema with a
+  fixed `seed`, the prompt card file (`--card`) and k-shot examples from the matched fragments (`--shots`); a refusal goes back with the compiler's problems.
+  A local server runs with no key. A timed run reports seconds p50/p95 and tokens out per second, and its score line records the deterministic settings.
+  `--extra` adds a server's own request fields. The no-network guard also scans `eval/providers/direct.py`.
+
+- **Rachana Studio, fragment catalogue model (A13).** `fragmentsOf` also reads a fragment's use-when list, keywords and base golden view; `matches` is the one search over name,
+  summary, description, use-when, tags and keywords; a table parameter takes "Only rows where" filter rows (`whereText`), and `insertUse` writes them as a new data entry
+  `<table>_<n>` with a `where:` that the use reads. A required structured value (events, actions, form fields, steps) starts as the fragment's example and is read as YAML; a `levels`-style
+  parameter is a list of column names; a word with a flow mark in it is quoted in the one-line form. Every one of the 192 library fragments inserts and compiles with no error.
+
+- **Rachana Studio, the fragment card in Properties (A13, layout A).** Choosing a fragment under Fields (headings "core (12)", the one search box) shows its card at the top of Properties:
+  `<library>/<name>` with its category chip, the summary, the description, "Use it when", the tags and keywords as chips, and a small preview painted from the fragment's golden view
+  (or "No preview: this fragment has no golden view"); below it the Parameters form (with "Only rows where" filter rows and "+ Add a filter"), the YAML Insert will write in a closed
+  Advanced block, the button "Insert <name>", and a check line after the Insert ("Inserted <library>/<name>: no problem found", or the first three problems, each a click to its line).
+  Elements parts only; no pane, tab or drawer was added.
 
 ## 1.9.0 (2026-12-15): language level 1.8
 

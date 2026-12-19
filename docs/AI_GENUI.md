@@ -347,8 +347,17 @@ recordings. `heldout` reports retrieval on its own question set.
 
 A model is a plug-in: `Model.attempts(task, offer, tools)` is a generator that yields a `Draft` (panels text, tokens, seconds) or an `Ending` (`declined`
 or `question`, and its words) and receives, by `send()`, the problems of its last draft (`"<code> <message>"`). A draft that names another level than the
-task's is refused with `EVAL-LEVEL`. Only the offline `mock` exists; adapters for hosted and local models come with their stages. No test opens a socket and
-no code of the run names an address or a model.
+task's is refused with `EVAL-LEVEL`. Three models: the offline `mock`; `openai-compat`, today's loop on a hosted model (`eval/providers/openai_compat.py`,
+the S2 baseline; with no key it says "off: not configured" and the baseline stays PENDING-KEY); and `direct`, the direct profile of a constrained model
+(`eval/providers/direct.py`, S3). The direct profile matches `--fragments` fragments to the question and the tables (`search_fragments`), builds the offer from
+them and the tables, asks the tools bundle for its answer schema (Java `AnswerSchema`, the one generator), and sends the prompt card (`--card`, a versioned
+file under `eval/cards`: `eval/cards/sutra-direct.md` is the small-model card; a one-line default without it), `--shots` k-shot examples made from the matched fragments' own examples, and the question with the
+tables. Each attempt is one answer held to the schema (`response_format` json_schema, strict); its `reasoning` is dropped and its panels are checked; a
+refusal goes back with the compiler's problems, at most three times, then the floor. Every setting is CLI > `DRISHTI_EVAL_<NAME>` > settings file > default
+(`--base-url`, `--provider-model`, `--key-env`, `--seed`, `--extra`, a JSON object of the server's own request fields such as its thinking switch, which
+never overrides a field the run sets); a local server needs no key, a named key variable must be set. A timed run reports seconds per task (median and 95th
+percentile) and tokens out per second; its score line records the model, the seed, the temperature, the card's hash, the shots and the fragments. No test
+opens a socket (the tests inject a fake opener) and no code of the run names an address or a model.
 
 Uses: (1) a **release gate** for the prompt kit; (2) the **problem-code histogram** drives the work; (3) comparison of models and kit sizes, reported with
 the date and model ids in `docs/admin/BENCHMARK.md` of the Drishti repository; (4) recorded runs replay offline in CI to protect the tools and the loop.

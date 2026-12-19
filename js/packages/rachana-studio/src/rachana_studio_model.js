@@ -10,6 +10,19 @@
 const FRAGMENT = /(?:^|\/)fragments\/([\w-]+)\.v(\d+)\.fragment\.yaml$/;
 const VALUE_TYPES = new Set(["text", "number", "integer", "decimal", "boolean", "date", "datetime", "duration", "money"]);
 
+/** The base golden view of a fragment (`goldens/<name>.viewmodel.json`, never the `-full` one) from the library's files: the parsed JSON, or null (a file that does not parse is also reported in `skipped`). */
+function goldenOf(lib, name, skipped) {
+  const want = `goldens/${name}.viewmodel.json`, key = Object.keys(lib.files).find((k) => k === want || k.endsWith(`/${want}`));
+  if (key === undefined) return null;
+  try { return JSON.parse(lib.files[key]); } catch (e) { skipped.push(`${key}: ${e.message.split("\n")[0]}`); return null; }
+}
+
+/** Whether a fragment answers a search: every word of `q` (case-insensitive) is found in its name, summary, description, use-when, tags or keywords. */
+export function matches(frag, q) {
+  const text = [frag.name, frag.summary, frag.description, ...(frag.useWhen || []), ...(frag.tags || []), ...(frag.keywords || [])].join(" ").toLowerCase();
+  return String(q || "").toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+}
+
 /** The typed fragments of one library (as the server sends it: {name, version, files}): the highest major of each name. */
 export function fragmentsOf(lib, yaml) {
   const best = new Map(), skipped = [];
@@ -21,9 +34,12 @@ export function fragmentsOf(lib, yaml) {
     const params = doc && doc.params;
     if (!params || typeof params !== "object" || !Object.values(params).every((v) => v && typeof v === "object" && v.type)) { skipped.push(`${path}: not in the typed form`); continue; }
     const major = Number(m[2]);
-    if (!best.has(m[1]) || best.get(m[1]).major < major)
-      best.set(m[1], { library: lib.name, version: lib.version, name: m[1], major, summary: (doc.doc && doc.doc.summary) || "", description: (doc.doc && doc.doc.description) || "",
-        category: (doc.doc && doc.doc.category) || "", tags: (doc.doc && doc.doc.tags) || [], params });
+    if (!best.has(m[1]) || best.get(m[1]).major < major) {
+      const d = (doc && doc.doc) || {};
+      best.set(m[1], { library: lib.name, version: lib.version, name: m[1], major, summary: d.summary || "", description: d.description || "",
+        category: d.category || "", tags: d.tags || [], useWhen: Array.isArray(d["use-when"]) ? d["use-when"] : [], keywords: Array.isArray(d.keywords) ? d.keywords : [],
+        example: d.example && d.example.with && typeof d.example.with === "object" ? d.example.with : {}, golden: goldenOf(lib, m[1], skipped), params });
+    }
   }
   return { fragments: [...best.values()].sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)), skipped };
 }
@@ -46,6 +62,37 @@ export function tablesOf(text, project, yaml) {
   for (const t of project) if (!out.some((o) => o.name === t.name) && !used.has(t.name)) out.push({ name: t.name, columns: t.columns, declared: false });
   return out;
 }
+
+const NUMERIC = new Set(["number", "integer", "decimal", "money"]);
+/** The conditions of a filter row. */
+export const WHERE_OPS = ["==", "!=", ">", ">=", "<", "<="];
+/** The conditions a column of this type takes: all six for a number, `==` and `!=` for the rest. */
+export const opsFor = (type) => (NUMERIC.has(String(type || "")) ? WHERE_OPS : ["==", "!="]);
+
+/** The filter rows (`[{column, op, value}]`) of a table parameter as the text of a `where:`: numbers bare, text and dates as `'v'`, joined by `and`. {text} (empty with no rows) or {error}. */
+export function whereText(rows, columns) {
+  const parts = [];
+  for (const r of rows || []) {
+    if (!r || !r.column) continue;
+    const col = columns.find((c) => c.name === r.column);
+    if (!col) return { error: `${r.column} is not a column of the table` };
+    const op = r.op || "==", value = String(r.value ?? "");
+    if (!opsFor(col.type).includes(op)) return { error: `${r.column} takes only == and !=` };
+    if (NUMERIC.has(col.type)) {
+      if (!/^-?\d+(\.\d+)?$/.test(value.trim())) return { error: `${r.column} takes a number` };
+      parts.push(`${r.column} ${op} ${value.trim()}`);
+    } else {
+      if (value.includes("'")) return { error: "a quote cannot be used in a filter here; write it in Advanced" };
+      parts.push(`${r.column} ${op} '${value}'`);
+    }
+  }
+  return { text: parts.join(" and ") };
+}
+
+/** The parameter types whose value is a structure (a list of records, events, actions, a form, a phone tier): typed as YAML text in the form, read as YAML by `withOf`. */
+const STRUCTURED = /^(emits|actions|form|steps|phone|pivot|record\{|list<record)/, PREFILLED = /^(emits|actions|form|steps|pivot|list<record)/;
+/** A `columns` parameter that wants only column NAMES (`levels: [REGION, COUNTRY]`), told by the fragment's own example. */
+const nameList = (frag, name) => frag.params[name].type === "columns" && Array.isArray((frag.example || {})[name]) && frag.example[name].every((x) => typeof x === "string");
 
 const words = (s) => String(s).replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
 const sameName = (a, b) => a.toLowerCase().replace(/[^a-z0-9]/g, "") === b.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -80,12 +127,20 @@ export function formSpec(frag, tables, values = null) {
       const want = p.columns || {}, from = values && values[name] ? values[name].from : (names[0] ?? ""), cols = colsOf(from);
       // the column mapping is Drishti Elements' ColumnMap field: the fragment's own columns (targets) on the table's (text is its "string")
       const ty = (t) => (t === "text" ? "string" : t || ""), targets = Object.entries(want).map(([k, spec]) => ({ name: k, type: ty(spec.type), required: !spec.optional, description: spec.doc || "" }));
-      props[name] = { ...base, type: "object", properties: { from: { type: "string", title: "Table", enum: names, widget: "select" }, ...(targets.length ? { columns: { type: "columnmap", title: "Column mapping", options: { targets, columns: cols.map((c) => ({ name: c.name, type: ty(c.type) })) } } } : {}) }, required: ["from"] };
+      props[name] = { ...base, type: "object", properties: { from: { type: "string", title: "Table", enum: names, widget: "select" }, ...(targets.length ? { columns: { type: "columnmap", title: "Column mapping", options: { targets, columns: cols.map((c) => ({ name: c.name, type: ty(c.type) })) } } } : {}),
+        // the optional filter rows (A13): "Only rows where" a column meets a condition; written as a new data entry with `where:` by insertUse
+        where: { type: "array", title: "Only rows where", addLabel: "+ Add a filter", description: "Each row keeps the rows whose column meets the condition; all rows must hold",
+          items: { type: "object", properties: { column: { type: "string", title: "Column", enum: cols.map((c) => c.name), widget: "select" },
+            op: { type: "string", title: "Condition", enum: WHERE_OPS, widget: "select" }, value: { type: "string", title: "Value" } }, required: ["column", "op", "value"] } } }, required: ["from"] };
       init[name] = values && values[name] ? values[name] : { from, columns: proposeMapping(want, cols) };
     } else if (p.type === "id") {
       const cols = colsOf(tableName);
       props[name] = { ...base, type: "string", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) };
       if (!values && cols.length) { const c = cols.find((x) => sameName(x.name, name)) || cols[0]; init[name] = c.name; }
+    } else if (nameList(frag, name)) {
+      const cols = colsOf(tableName);
+      props[name] = { ...base, type: "array", items: { type: "string", title: "Column", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) }, ...(p.required ? { minItems: 1 } : {}) };
+      if (!values) init[name] = cols.slice(0, 2).map((c) => c.name);
     } else if (p.type === "columns") {
       const cols = colsOf(tableName);
       props[name] = { ...base, type: "array", items: { type: "object", properties: { label: { type: "string", title: "Label" }, bind: { type: "string", title: "Column", ...(cols.length ? { enum: cols.map((c) => c.name), widget: "select" } : {}) },
@@ -99,16 +154,18 @@ export function formSpec(frag, tables, values = null) {
       if (p.default !== undefined) init[name] = p.default;
     } else {
       // value and name classes: text typed as it is meant (a number or date is an expression or a literal); the compiler checks it
-      const hint = VALUE_TYPES.has(p.type) && p.type !== "text" ? `${p.type}: a value or an expression` : p.type === "format" ? "a format name" : "";
+      const structured = STRUCTURED.test(p.type), hint = VALUE_TYPES.has(p.type) && p.type !== "text" ? `${p.type}: a value or an expression` : p.type === "format" ? "a format name" : structured ? "written as YAML, such as the example's" : "";
       props[name] = { ...base, type: "string", description: [p.doc, hint].filter(Boolean).join(" - ") };
+      const ex = (frag.example || {})[name];
       if (p.default !== undefined) init[name] = String(p.default);
+      else if (p.required && ex !== undefined && PREFILLED.test(p.type)) init[name] = typeof ex === "string" ? ex : JSON.stringify(ex);     // a required value with no default starts as the fragment's own example (JSON is YAML)
     }
   }
   return { schema: { type: "object", title: frag.name, properties: props, required }, values: values ?? init };
 }
 
 /** The `with:` mapping of a use, from the form's values: blank values left out (the fragment's default applies). */
-export function withOf(frag, values) {
+export function withOf(frag, values, yaml = null) {
   const out = {};
   for (const [name, p] of Object.entries(frag.params)) {
     const v = values[name];
@@ -119,10 +176,11 @@ export function withOf(frag, values) {
       for (const [k, c] of Object.entries(v.columns || {})) if (c && c !== k) map[k] = c;
       out[name] = Object.keys(map).length ? { from: `$.${v.from}`, columns: map } : `$.${v.from}`;
     } else if (p.type === "columns") {
-      out[name] = v.map((c) => { const o = { label: c.label, bind: `@.${c.bind}` }; if (c.fmt) o.fmt = c.fmt; if (c.total) o.total = true; return o; });
+      out[name] = v.map((c) => { if (typeof c === "string") return c; const o = { label: c.label, bind: `@.${c.bind}` }; if (c.fmt) o.fmt = c.fmt; if (c.total) o.total = true; return o; });
     } else if (p.type === "boolean") { if (v !== (p.default === undefined ? false : p.default) || p.required) out[name] = Boolean(v); }
     else if ((p.type === "number" || p.type === "integer") && /^-?\d+(\.\d+)?$/.test(String(v))) out[name] = Number(v);
     else if (p.default !== undefined && String(v) === String(p.default) && !p.required) continue;
+    else if (yaml && STRUCTURED.test(p.type) && typeof v === "string") { try { out[name] = yaml.load(v); } catch { out[name] = String(v); } }   // the person's YAML text is the structure
     else out[name] = String(v);
   }
   return out;
@@ -132,12 +190,13 @@ export function withOf(frag, values) {
 function line(yaml, v) {
   if (Array.isArray(v)) return `[ ${v.map((x) => line(yaml, x)).join(", ")} ]`;
   if (v && typeof v === "object") return `{ ${Object.entries(v).map(([k, x]) => `${line(yaml, k)}: ${line(yaml, x)}`).join(", ")} }`;
-  return yaml.dump(v, { lineWidth: -1 }).trim();
+  const text = yaml.dump(v, { lineWidth: -1 }).trim();
+  return typeof v === "string" && /^[^'"]/.test(text) && /[,[\]{}]/.test(text) ? JSON.stringify(v) : text;     // a word with a flow mark in it (Rates, bp) is quoted inside { } and [ ]
 }
 
 /** The block of a use, ready to sit under `panels:` at `indent`: `- use: lib/fragment@N` and its `with:`. */
 export function useText(frag, values, yaml, indent = "  ") {
-  const w = withOf(frag, values), out = [`${indent}- use: ${frag.library}/${frag.name}@${frag.major}`];
+  const w = withOf(frag, values, yaml), out = [`${indent}- use: ${frag.library}/${frag.name}@${frag.major}`];
   const keys = Object.keys(w);
   if (keys.length) { out.push(`${indent}  with:`); for (const k of keys) out.push(`${indent}    ${k}: ${line(yaml, w[k])}`); }
   return out.join("\n") + "\n";
@@ -165,7 +224,23 @@ export function insertUse(text, frag, values, tables, yaml, patch, at = {}) {
   for (const m of list.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) held = held == null || typeof held !== "object" ? undefined : m[2] !== undefined ? held[Number(m[2])] : held[m[1]];
   if (at.list && !Array.isArray(held)) return { error: `there is no list ${list} to add the fragment to` };
   const have = at.index !== undefined ? at.index : Array.isArray(held) ? held.length : 0;
-  const placed = patch.insertItemText(text, list, have, useText(frag, values, yaml, "").replace(/\n$/, "").split("\n"));
+  // filter rows (A13): a table parameter with rows reads a NEW data entry `<table>_<n>` { table, where }; the use's `from` names it, and the entry is declared below
+  const filters = new Map(), use = { ...values }, taken = new Set([...tables.map((t) => t.name), ...Object.keys(doc && doc.data && typeof doc.data === "object" ? doc.data : {})]);
+  for (const [name, p] of Object.entries(frag.params)) {
+    const v = values[name];
+    if (p.type !== "table" || !v || !v.from || !Array.isArray(v.where) || !v.where.length) continue;
+    const t = tables.find((x) => x.name === v.from), w = whereText(v.where, t ? t.columns : []);
+    if (w.error) return { error: w.error };
+    if (!w.text) continue;
+    const under = doc && doc.data && doc.data[v.from] ? doc.data[v.from].table : v.from;
+    if (!under) return { error: `${v.from} has rows written in the text: a filter needs a data table; write the filter in Advanced` };
+    let n = 2;
+    while (taken.has(`${under}_${n}`)) n++;
+    taken.add(`${under}_${n}`);
+    filters.set(name, { entry: `${under}_${n}`, text: `{ table: ${under}, where: ${JSON.stringify(w.text)} }` });
+    use[name] = { ...v, from: `${under}_${n}`, where: undefined };
+  }
+  const placed = patch.insertItemText(text, list, have, useText(frag, use, yaml, "").replace(/\n$/, "").split("\n"));
   if (placed.error) return { error: /inline/.test(placed.error) ? "panels: is written inline; Studio adds to a block list (edit it in Advanced)" : placed.error };
   // the document's own bytes are kept: a BOM, each line's ending (new lines take the first ending found), a missing final newline
   const bom = placed.text.charCodeAt(0) === 0xFEFF ? "\uFEFF" : "";
@@ -176,10 +251,11 @@ export function insertUse(text, frag, values, tables, yaml, patch, at = {}) {
   const eol = eols.find((e) => e) || "\n";
   const put = (at, ...items) => { lines.splice(at, 0, ...items); eols.splice(at, 0, ...items.map(() => eol)); };
   const done = () => ({ text: bom + lines.map((l, i) => l + (i === lines.length - 1 && noFinal ? "" : eols[i] || eol)).join(""), select: [`${list}[${have}]`] });
-  const wanted = Object.entries(frag.params).filter(([, p]) => p.type === "table").map(([n]) => values[n] && values[n].from).filter(Boolean);
-  const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false);
+  const wanted = Object.entries(frag.params).filter(([n, p]) => p.type === "table" && !filters.has(n)).map(([n]) => values[n] && values[n].from).filter(Boolean);
+  const declare = [...new Set(wanted)].filter((n) => (tables.find((t) => t.name === n) || {}).declared === false), entries = declare.map((n) => `{ table: ${n} }`);
+  for (const f of filters.values()) { declare.push(f.entry); entries.push(f.text); }
   if (declare.length) {
-    const di = lines.findIndex((l) => /^data:/.test(l)), entries = declare.map((n) => `{ table: ${n} }`);
+    const di = lines.findIndex((l) => /^data:/.test(l));
     if (di >= 0 && !/^data:\s*(#.*)?$/.test(lines[di])) return { error: "data: is written inline; Studio adds to a block of entries" };
     if (di >= 0) {
       const first = lines.slice(di + 1).find((l) => /^\s+\S/.test(l)), ind = first ? first.match(/^(\s*)/)[1] : "  ";

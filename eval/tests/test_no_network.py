@@ -20,7 +20,7 @@ def test_a_socket_is_refused():
 
 
 # The files an eval run executes: the guard scans exactly these. A module the runner imports from eval/ must be listed here.
-RUN_FILES = ["rachana_eval.py", "scores.py", "taskset.py"]
+RUN_FILES = ["rachana_eval.py", "scores.py", "taskset.py", "providers/openai_compat.py", "providers/direct.py"]
 RUN_GLOBS = ["gen/*.py"]
 BAD = re.compile(r"https?://|localhost|127\.0\.0\.1|qwen|llama|mistral|gemma|phi-|gpt-|claude|ollama", re.I)
 

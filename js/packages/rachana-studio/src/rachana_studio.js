@@ -7,13 +7,14 @@
 // form) and Advanced (the Sutra text with the compiler bundle's problems, and the changes). Elements' pane layout model says which
 // panes show where, at the width of the window. Everything the Studio needs from outside comes through the StudioHost port
 // (studio_host.js): it never reads a server itself. Every control is a Drishti Elements widget.
-import { fragmentsOf, tablesOf, formSpec, proposeMapping, editorProblems, fieldNodes, fieldIndex, modelCompletions, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
+import { fragmentsOf, tablesOf, formSpec, proposeMapping, insertUse, whereText, editorProblems, fieldNodes, fieldIndex, modelCompletions, lineMap, marksWords, errorWords } from "./rachana_studio_model.js";
 import { SutraWriter, panelItems } from "./rachana_studio_writer.js";
 import { structuralCommands, VISUAL_KINDS, listOf } from "./rachana_studio_commands.js";
 import { dragResize } from "./rachana_studio_drag.js";
 import { designLint, testFindings } from "./rachana_studio_lint.js";
 import { propertyCommands } from "./rachana_studio_edits.js";
 import { buildProperties } from "./rachana_studio_props.js";
+import { buildCatalogue, whereErrors } from "./rachana_studio_catalogue.js";
 import { buildPassage } from "./rachana_studio_passage_pane.js";
 import { staticFilesHost, missingMethods, supports, absent, portProblem } from "./studio_host.js";
 import { makeBoard, applyLayout, focusPane, paneOf, PANE_LABELS } from "./rachana_studio_panes.js";
@@ -36,7 +37,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const lacking = missingMethods(host);
   if (lacking.length) throw new Error(`not a StudioHost: missing ${lacking.join(", ")}`);
   const E = window.Drishti.elements, core = E.kernel, D = E.designer,
-    inputs = { Select: E.inputs_core.Select, NavList: E.inputs_core.NavList, Form: E.inputs_forms.Form, CodeDiff: E.inputs_code.CodeDiff },      // Elements 4.0: one library per family
+    inputs = { Select: E.inputs_core.Select, NavList: E.inputs_core.NavList, Form: E.inputs_forms.Form, CodeDiff: E.inputs_code.CodeDiff, CodeEditor: E.inputs_code.CodeEditor },      // Elements 4.0: one library per family
     yaml = window.jsyaml, doc = root.ownerDocument;
   /** The arrangement of each shell layout, from Elements' rows (the shell names them: studio = A, side-by-side = B, terminal = C). */
   const ARRANGEMENT_OF = Object.fromEntries(Object.values(D.PANE_ARRANGEMENTS).map((a) => [a.shell, a.id]));
@@ -109,11 +110,12 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     drawPerspective();
   };
   const addBtn = supports(host, "addData") ? h("button", { cls: "di-btn", text: "Add data", attrs: { type: "button", title: "Add a table through the host's Add data drawer" }, data: { rs: "add-data" }, on: { click: () => addData().catch(fail) } }) : null;
-  const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: f.library, frag: f }));
+  const items = fragments.map((f) => ({ id: `${f.library}/${f.name}`, label: f.name, detail: [f.category, f.summary].filter(Boolean).join(" - "), group: `${f.library} (${fragments.filter((x) => x.library === f.library).length})`, frag: f }));
   const byId = new Map(items.map((i) => [i.id, i.frag]));
   const count = h("div", { cls: "rs-count", text: `${items.length} fragments from ${libs.map((l) => `${l.name} ${l.version}`).join(", ") || "no library"}` });
   const palBody = h("div", { data: { rs: "palette" } });
   const nav = new inputs.NavList(palBody, { items, label: "Fragments", placeholder: "Search fragments...", empty: "No fragment matches" });
+  nav.query.dataset.rs = "frag-search";
   nav.on("change", ({ value }) => { if (byId.has(value) && byId.get(value) !== st.frag) chooseFragment(byId.get(value)); });
   const drawPalette = () => { if (st.frag) nav.setValue(`${st.frag.library}/${st.frag.name}`); };
 
@@ -167,8 +169,8 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
 
   // ---- Properties: the facts of the selection, then the form of the chosen fragment
   const factsHost = h("div", { data: { rs: "facts" } });
-  const formTitle = h("h3", { text: "Insert a fragment" });
-  const formHost = h("div", { data: { rs: "form" } }, [h("p", { cls: "rs-note", text: "Choose a fragment under Fields to set its parameters and insert it." })]);
+  const cat = buildCatalogue({ h, inputs, core, doc });                // the fragment's card, its Parameters form, the YAML Insert writes and the check line (A13)
+  const formHost = cat.formHost;
 
   // ---- Advanced: the Sutra text (with the check as its lint) and the changes
   const srcHost = h("div", { cls: "rs-code", data: { rs: "source" } });
@@ -179,7 +181,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     fields: { title: "Fields", body: [h("h3", { text: "Tables and columns" }), perspBox, searchBox, treeHost, ...(addBtn ? [addBtn] : []), h("h3", { text: "Fragments" }), count, palBody] },
     passage: { title: "Passage", body: passageBody },
     page: { title: "Page", body: [canvasBar, previewNote, stage, marksNote] },
-    properties: { title: "Properties", body: [h("h3", { text: "Selection" }), factsHost, formTitle, formHost] },
+    properties: { title: "Properties", body: [cat.el, h("h3", { text: "Selection" }), factsHost] },
     advanced: { title: "Advanced text", body: [h("div", { cls: "rs-code-wrap" }, [srcHost]), diffTitle, diffHost] }
   });
   const tabBtn = (id, text, cls) => h("button", { cls: `di-btn ${cls}`, text, attrs: { type: "button", "aria-pressed": "false" }, data: { rs: `tool-${id}` }, on: { click: () => toolClick(id) } });
@@ -381,6 +383,7 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     if (mine !== st.checks) return;
     st.compiled = editorProblems(res);
     showProblems();
+    if (st.inserted) { cat.setCheck(st.inserted, st.compiled, goToProblem); st.inserted = null; }
     scheduleTests(text);
   }
 
@@ -609,27 +612,37 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
     st.frag = frag;
     drawPalette();
     const tables = tablesOf(writer.text, project.tables, yaml), spec = formSpec(frag, tables, values);
-    formTitle.textContent = `Insert a fragment - ${frag.library}/${frag.name}@${frag.major}`;
+    cat.show(frag);
     formHost.textContent = "";
-    formHost.append(h("p", { cls: "rs-note", text: frag.summary }));
     const box = h("div");
     formHost.append(box);
     if (form) form.destroy();
-    form = new inputs.Form(box, { schema: spec.schema, value: spec.values, submitLabel: "Insert into Sutra", resetButton: false, doneText: "", onSubmit: (v) => insert(frag, v) });
+    form = new inputs.Form(box, { schema: spec.schema, value: spec.values, submitLabel: `Insert ${frag.name}`, resetButton: false, doneText: "", onSubmit: (v) => insert(frag, v) });
+    const submit = box.querySelector("[data-act=submit]"); if (submit) submit.dataset.rs = "frag-insert";
+    const filter = box.querySelector("[data-path$='.where']"); if (filter) filter.dataset.rs = "frag-filter";
+    const words = (v) => { form.setErrors(whereErrors(frag, v, tablesOf(writer.text, project.tables, yaml), whereText)); drawYaml(frag, v); };
+    drawYaml(frag, spec.values);
     form.on("change", ({ path, values: v }) => {
       const m = path.match(/^([\w-]+)\.from$/);
-      if (!m) return;
+      if (!m) { words(v); return; }
       const t = tablesOf(writer.text, project.tables, yaml).find((x) => x.name === v[m[1]].from);
       v[m[1]].columns = proposeMapping(frag.params[m[1]].columns || {}, t ? t.columns : []);
       chooseFragment(frag, v);
     });
     root.dataset.form = `${frag.library}/${frag.name}`;
   }
+  /** The text Insert would write now (read-only, in the closed Advanced block): the Sutra with the use, and the new data entry when a filter is set. */
+  function drawYaml(frag, values) {
+    const r = insertUse(writer.text, frag, values, tablesOf(writer.text, project.tables, yaml), yaml, writer.deps, insertPlace());
+    cat.setYaml(r.error ? `# ${r.error}\n` : r.text);
+  }
   function insert(frag, values) {
     const r = writer.insertFragment(frag, values, tablesOf(writer.text, project.tables, yaml), insertPlace());
     if (r.error) { fail(new Error(r.error)); return; }
     if (r.select) select(r.select[0] || null, "command");
     core.toast({ text: `Inserted ${frag.name}` });
+    st.inserted = frag;                                                // the first check after the insert says what it found
+    schedule(true);
   }
 
   // ---- the canvas: structural commands by button and by key. Each is a producer run through writer.change (one command, the selection after it, undo puts the selection back).

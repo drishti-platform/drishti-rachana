@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A13 fragment catalogue: mock-up options</title>
+<link rel="stylesheet" href="../../../js/vendor/drishti-elements/4.1.0/drishti-elements.css">
+<link rel="stylesheet" href="drishti_a13_mockup.css">
+</head><body>
+<div class="a13-top"><b>Rachana Studio</b><span>A13 fragment catalogue: mock-up options</span><span class="di-chip">mock-up, static</span></div>
+<div style="max-width:980px;margin:0 auto;padding:12px">
+<p class="a13-muted">Static pages over the vendored Elements 4.1.0 and js-yaml; real fragment names, descriptions and goldens from <code>libraries/</code>. Each page shows library groups, search, one selected fragment (summary, description, use-when), the golden preview, the insert form with a filter row (Advanced shows the YAML written) and the line <i>Inserted core/data-table: no problem found</i>.</p>
+<table class="a13-yaml" style="width:100%"><tr><th>Option</th><th>Shape</th><th>Elements parts</th><th>Cost</th></tr>
+<tr><td><a href="catalogue-a.html">A</a></td><td>Fields keeps its palette. A fragment's detail card fills the top of Properties: summary, description, use-when, small golden, then the form.</td><td>NavList, Form, rachana-view, existing panes</td><td>about 8 h</td></tr>
+<tr><td><a href="catalogue-b.html">B</a></td><td>A Fragments pane of its own (a tab beside Fields and Passage): libraries left, card and large preview centre, form right.</td><td>as A, plus a makeBoard pane entry</td><td>about 10 h</td></tr>
+<tr><td><a href="catalogue-c.html#open">C</a></td><td>"+ Fragment" on the canvas bar opens a drawer: library tabs, a grid of golden thumbnails, then Parameters and Insert.</td><td>as A, plus kernel openDrawer</td><td>about 11 h</td></tr></table>
+<h3>Build checklist (the acceptance reference for slice S and the browser case; the picked option only)</h3>
+<ul>
+<li><b>All options:</b> one list of libraries as groups, each fragment showing name and summary.</li>
+<li>A search box that finds words in name, summary, description, use-when, tags and keywords (<code>data-rs="frag-search"</code>).</li>
+<li>A card (<code>frag-card</code>) with the name, category, summary, description (<code>frag-description</code>), use-when list (<code>frag-use-when</code>) and tags.</li>
+<li>A preview box (<code>frag-preview</code>) painting the fragment's golden; with none, the words "No preview: this fragment has no golden view".</li>
+<li>The form (<code>frag-form</code>): plain-word parameters; for a table parameter a "Only rows where" list with Column, Condition and Value per row, Remove, and "+ Add a filter"; a condition list fitted to the column type.</li>
+<li>Advanced (closed by default) shows the YAML that Insert writes, including the new <code>orders_2</code> data entry when a filter is set.</li>
+<li>Insert writes the use, runs the check at once and shows <code>insert-check</code>: "Inserted &lt;lib&gt;/&lt;name&gt;: no problem found" or the first three problems, plus "Undo (Ctrl+Z) removes the insert".</li>
+<li><b>A only:</b> the card sits at the top of Properties; nothing is added to the board.</li>
+<li><b>B only:</b> a "Fragments" tab beside Fields and Passage; the card has a large preview; list, card and form show together.</li>
+<li><b>C only:</b> a "+ Fragment" button on the canvas bar; a drawer with library tabs, a search box, a thumbnail grid (a small golden, name, summary), a step line (Choose, Parameters, Insert) and "Back to the grid".</li>
+</ul></div></body></html>
