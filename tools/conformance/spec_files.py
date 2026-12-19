@@ -7,7 +7,7 @@ tables by java/rachana-tools LangFiles at the newest language level (Grammar.DEF
     python3 tools/conformance/spec_files.py            check: exit 1 when stale
     python3 tools/conformance/spec_files.py --write    regenerate both files
 
-Build first: cd java && ./mvnw clean package -DskipTests. Run on Java 21."""
+Build first: cd java && ./mvnw clean package -DskipTests. Run on Java 25."""
 import argparse
 import difflib
 import os

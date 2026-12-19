@@ -12,7 +12,7 @@
   <packaging>jar</packaging>
 
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <teavm.version>0.16.0</teavm.version>
@@ -55,7 +55,7 @@
   <build>
     <sourceDirectory>${proof.work}/src</sourceDirectory>
     <plugins>
-      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><compilerArgs><arg>-nowarn</arg></compilerArgs></configuration></plugin>
+      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version><configuration><compilerArgs><arg>-nowarn</arg></compilerArgs></configuration></plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
         <executions><execution><id>sources</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>

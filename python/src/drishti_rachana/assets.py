@@ -50,7 +50,7 @@ def runtime_present() -> bool:
 
 
 RUNTIME_MISSING = ("rachana.runtime.js is missing: the browser would show an empty board. It is shipped in python/src/drishti_rachana/bundle/ "
-                   "(restore it with git checkout, or unzip the platform again); to rebuild it: python3 tools/js/build_js.py (needs JDK 21).")
+                   "(restore it with git checkout, or unzip the platform again); to rebuild it: python3 tools/js/build_js.py (needs JDK 25).")
 
 
 def find(rel: str) -> Optional[tuple[bytes, str]]:

@@ -24,7 +24,7 @@ With --gallery, the gallery of each library is built with Rachana itself (tools/
 
 The Rachana jars are read from results/libraries/rachana-jars/ (RACHANA_JARS overrides). By default they are copied there from this repository's own build (java/, after `./mvnw clean package -DskipTests`; nothing is installed);
 --rachana-java DIR names another `java` folder.
-Java 21 or later: JAVA_HOME, else `java` on the PATH. Exit status 0 when every step passed.
+Java 25: JAVA_HOME, else `java` on the PATH. Exit status 0 when every step passed.
 """
 import argparse
 import os

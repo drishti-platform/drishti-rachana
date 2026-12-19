@@ -5,7 +5,7 @@ summary: A declarative UI platform - describe a screen in a short YAML Sutra, su
 language: "rachana: 1 (levels 1.0 to 1.8)"
 version: 1.9.0
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA, Sutra test set]
-runtimes: [JVM (Java 21), Node 20+, browsers, Python 3.10+ on V8]
+runtimes: [JVM (Java 25), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
 licence: proprietary (LICENSE); specification and conformance suite under LICENSE-SPEC.md
 author: Ashutosh Sinha
@@ -75,7 +75,7 @@ Rachana is installed from this checkout, or from a wheel or jar file you built f
 | Python | 3.13 (3.10 is the package's minimum) | the Python SDK, the JavaScript bundle build, the conformance runner and the checks |
 
 ```bash
-python3 tools/js/build_js.py                       # optional: rebuild the compiler bundles (JDK 21); committed copies are in python/src/drishti_rachana/bundle
+python3 tools/js/build_js.py                       # optional: rebuild the compiler bundles (JDK 25); committed copies are in python/src/drishti_rachana/bundle
 cd java && ./mvnw clean verify -DskipTests && cd ..   # the jars (server, library tool)
 python3 -m pip install -e 'python[v8,flask]'       # the Python package, editable, from this checkout, into the Python you chose
 ```

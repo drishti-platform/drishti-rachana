@@ -4,7 +4,7 @@
 reproducible script. Results: the Proofs paragraph of docs/DESIGN.md.
 
 Prepare your environment (once):
-  JDK 21 at $JAVA_HOME (the builds and the reference); Maven 3.9; Node 22; Python 3.12+ with a virtual environment holding
+  JDK 25 at $JAVA_HOME (the builds and the reference); Maven 3.9; Node 22; Python 3.12+ with a virtual environment holding
   tools/proofs/requirements.txt; Playwright's browsers installed for that Playwright version; a Drishti checkout whose
   compiler jars are built (compute/drishti-rachana, kernel/drishti-api, kernel/drishti-common target/*.jar) at --commit.
 
@@ -50,7 +50,7 @@ def sh(cmd, **kw):
 
 
 def java(tool="java"):
-    home = os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64")
+    home = os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk-amd64")
     return str(pathlib.Path(home) / "bin" / tool)
 
 

@@ -31,7 +31,7 @@
   </modules>
 
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <junit.version>5.11.4</junit.version>
@@ -51,6 +51,8 @@
     <rachana.java.root>${maven.multiModuleProjectDirectory}</rachana.java.root>
     <rachana.repo.root>${maven.multiModuleProjectDirectory}/..</rachana.repo.root>
     <rachana.release>false</rachana.release>
+    <!-- Every test fork on Java 25 (i12): native access granted up front; the modules that set their own argLine start it with this property. -->
+    <rachana.test.jvm>--enable-native-access=ALL-UNNAMED</rachana.test.jvm>
   </properties>
 
   <dependencyManagement>
@@ -76,9 +78,9 @@
   <build>
     <pluginManagement>
       <plugins>
-        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
         <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
-          <configuration><systemPropertyVariables><java.io.tmpdir>${rachana.tmp}</java.io.tmpdir></systemPropertyVariables></configuration></plugin>
+          <configuration><argLine>${rachana.test.jvm}</argLine><systemPropertyVariables><java.io.tmpdir>${rachana.tmp}</java.io.tmpdir></systemPropertyVariables></configuration></plugin>
         <plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
         <plugin><artifactId>maven-install-plugin</artifactId><version>3.1.3</version></plugin>
         <plugin><artifactId>maven-enforcer-plugin</artifactId><version>3.5.0</version></plugin>
@@ -102,7 +104,7 @@
             <goals><goal>enforce</goal></goals>
             <configuration>
               <rules>
-                <requireJavaVersion><version>[21,)</version></requireJavaVersion>
+                <requireJavaVersion><message>needs Java 25</message><version>[25,26)</version></requireJavaVersion>
                 <bannedDependencies>
                   <!-- SPLIT EXEMPTIONS (SPLIT_EXEMPTIONS.md): allowed only until the named step; this list only shrinks. -->
                   <includes>

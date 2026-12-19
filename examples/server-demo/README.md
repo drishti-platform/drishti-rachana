@@ -11,7 +11,7 @@ nothing; never reuse it.
 
 ## Prerequisites
 
-- Java 21 (JDK, to build once; a JRE 21 is enough to run the built jar). Check: `java -version`.
+- Java 25 (JDK, to build once; a JRE 25 is enough to run the built jar). Check: `java -version`.
 - The Maven wrapper in `java/` (no separate Maven install) and access to a Maven repository for the first build (the build downloads
   its dependencies; on a machine without access, use an offline repository you have prepared).
 - No Python and no Node are needed. The browser runtime bundle comes from `python/src/drishti_rachana/bundle/` (committed).
@@ -65,7 +65,7 @@ Node 20).
 
 | You see | Cause and fix |
 |---|---|
-| `'java' is not recognised` or `UnsupportedClassVersionError` | Java 21 is not installed or is not the first `java` on the PATH: install a JDK 21 and open a new window |
+| `'java' is not recognised` or `UnsupportedClassVersionError` | Java 25 is not installed or is not the first `java` on the PATH: install a JDK 25 and open a new window |
 | `Unable to access jarfile ...-all.jar` | the jar is not built, or its version differs: run the build step and use the file name it wrote (`dir java\rachana-server\target\*-all.jar`) |
 | the build cannot download dependencies | no Maven repository access: use a network that has it, or point `-Dmaven.repo.local=` at a prepared repository |
 | `Address already in use` / `BindException` | port 8090 is taken: add `--port 8091` to `serve` |

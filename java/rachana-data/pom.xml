@@ -26,7 +26,7 @@
     <plugins>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
-        <configuration><argLine>${rachana.arrow.opens}</argLine></configuration>
+        <configuration><argLine>${rachana.test.jvm} ${rachana.arrow.opens}</argLine></configuration>
       </plugin>
       <!-- Arrow's own dependencies, in this module only (the parent bans them everywhere else). -->
       <plugin>

@@ -30,7 +30,7 @@ Never install from a branch.
 
 ## Java reactor
 
-The Java reference implementation of Rachana: a Maven reactor, group `com.ash.drishtiplatform.rachana`, Java 21. Each module is a named Java
+The Java reference implementation of Rachana: a Maven reactor, group `com.ash.drishtiplatform.rachana`, Java 25. Each module is a named Java
 module (`module-info.java`).
 
 ### Modules
@@ -61,11 +61,11 @@ pinned copy under `js/vendor/drishti-elements/<drishti.elements.version>/data/`;
 
 ```text
 cd java
-./mvnw clean verify                 # every module, its unit tests and the guards (JDK 21)
+./mvnw clean verify                 # every module, its unit tests and the guards (JDK 25)
 ```
 
-Windows: `mvnw.cmd clean verify`. The wrapper needs `JAVA_HOME` (or `java` on the PATH) to be JDK 21: a shell whose `JAVA_HOME` is
-Java 8 must point it at the JDK 21 folder first.
+Windows: `mvnw.cmd clean verify`. The wrapper needs `JAVA_HOME` (or `java` on the PATH) to be JDK 25: a shell whose `JAVA_HOME` is
+Java 8 must point it at the JDK 25 folder first.
 
 Never `install` a snapshot: only a release tag is installed, for Drishti (see [Installing a release for Drishti](#installing-a-release-for-drishti)).
 
@@ -81,14 +81,14 @@ Java only: no Python, no Python plugin. The same Maven runs in the IDE and in a 
 
 | You need | How |
 |---|---|
-| **A JDK 21** | Linux `/usr/lib/jvm/java-21-openjdk-amd64`, Windows `C:\jdk-21`, macOS `/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home` |
+| **A JDK 25** | Linux `/usr/lib/jvm/java-25-openjdk-amd64`, Windows `C:\jdk-25`, macOS `/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home` |
 | **IntelliJ IDEA** (Community or Ultimate) | its bundled Maven builds everything; `./mvnw` is the same Maven for a terminal |
 
 #### Open the project
 
 1. **File → Open**, choose the repository root, **Open as Project**, then in the Maven tool window **+** add `java/pom.xml`. Wait for the Maven import and
    the indexing; the Maven tool window lists the `rachana-*` modules. The launchers are in `run-configs/` at the root.
-2. **File → Project Structure → Project → SDK**: **Add SDK → JDK…**, choose the JDK 21 folder; **Language level** *SDK default*.
+2. **File → Project Structure → Project → SDK**: **Add SDK → JDK…**, choose the JDK 25 folder; **Language level** *SDK default*.
 3. **Settings → Build, Execution, Deployment → Build Tools → Maven → Runner → JRE**: *Use Project JDK*. Maven in the IDE ignores your
    shell's `JAVA_HOME`. An *invalid target release* or *release version 21 not supported* error means the wrong JDK is set here.
 4. The drop-down at the top right lists the configurations of `run-configs/` under the folders **IntelliJ-rachana-...** and **PyCharm-rachana-...**: the Maven launchers,
@@ -156,8 +156,8 @@ Python only (the Python SDK, the checks and the two live-orders apps). Open the 
 #### VS Code
 
 **File, Open Workspace from File**, choose `drishti-rachana.code-workspace` (a visible file at the repository root; no `.vscode` folder). Install the
-recommended extensions (Extension Pack for Java, Python and Pylance, ESLint, YAML). The workspace sets the JDK 21 runtime (edit the path:
-Windows `C:\jdk-21`), a `PYTHONPATH` to `python/src`, and has **Terminal, Run Task** entries mirroring the JetBrains launchers (Maven build, test, install
+recommended extensions (Extension Pack for Java, Python and Pylance, ESLint, YAML). The workspace sets the JDK 25 runtime (edit the path:
+Windows `C:\jdk-25`), a `PYTHONPATH` to `python/src`, and has **Terminal, Run Task** entries mirroring the JetBrains launchers (Maven build, test, install
 release, JS bundles; the JS runtime bundle; Node tests; pytest; lint and check examples; the protocol check; Studio; dev server; the two live-orders apps) and **Run and Debug** configurations
 (the same names) for the Java programs (the server demo and its check, `hash-password`, the reference server, the library CLI), pytest, `rachana lint`, the example and protocol checks and the Flask and FastAPI apps.
 The Node commands (Studio, dev server, Node tests) are tasks, not launch configurations.
@@ -228,7 +228,7 @@ Run the Java programs on Java 21, the reference's production runtime: `fisher_in
 
 ### Reference bridge
 
-`tools/reference-bridge/RefBridge.java` is a runtime program in the sense of the runner contract (cases on standard input, actual documents on standard output) written against another implementation of the same language: it lets the driver compare that implementation with Rachana's, case by case. It implements `expr`, `expr-error`, `format`, `problem` and `edit`; `RefBridgeSutra.java` answers `sutra` cases and `SchemaDump.java` writes that implementation's ViewModel schema. It is run with `python3 tools/conformance/rachana_conformance.py --classpath-file CP.txt`, `CP.txt` holding the class path of the other implementation's jars; run `java` 21 or later.
+`tools/reference-bridge/RefBridge.java` is a runtime program in the sense of the runner contract (cases on standard input, actual documents on standard output) written against another implementation of the same language: it lets the driver compare that implementation with Rachana's, case by case. It implements `expr`, `expr-error`, `format`, `problem` and `edit`; `RefBridgeSutra.java` answers `sutra` cases and `SchemaDump.java` writes that implementation's ViewModel schema. It is run with `python3 tools/conformance/rachana_conformance.py --classpath-file CP.txt`, `CP.txt` holding the class path of the other implementation's jars; run `java` 25.
 
 ### YAML differential
 

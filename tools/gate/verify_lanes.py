@@ -148,7 +148,7 @@ LANES = {"conformance": conformance, "protocol": protocol, "pytest": pytest_lane
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("lane", choices=sorted(LANES))
-    ap.add_argument("--java-home", default=os.environ.get("JAVA_HOME", ""), help="the JDK the build runs on: its bin/ comes first on the PATH of every program the lane starts (the Java 21 results)")
+    ap.add_argument("--java-home", default=os.environ.get("JAVA_HOME", ""), help="the JDK the build runs on: its bin/ comes first on the PATH of every program the lane starts (the Java 25 results)")
     a = ap.parse_args()
     env = dict(os.environ, PLAYWRIGHT_SKIP_BROWSER_GC="1")      # an install must not remove the browsers other checkouts pinned
     if a.java_home:

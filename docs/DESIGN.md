@@ -193,7 +193,7 @@ record; tables are fields of it.
 drishti-rachana/
   spec/1/                      the specification, its generated language files, the Data Protocol
   conformance/1/               the cases (section 6)
-  java/                        Maven reactor, group com.ash.drishtiplatform.rachana, Java 21
+  java/                        Maven reactor, group com.ash.drishtiplatform.rachana, Java 25
     rachana-api/               Node, NodeFactory; zero dependencies
     rachana-core/              YAML reader, model, EL, functions, aggregates, formats, checker, binder, patches, profiles, libraries
     rachana-tools/             library tool and gates, signing, the generated language files
@@ -250,7 +250,7 @@ buffers are transferred, not copied.
 #### 4.1a The build
 
 `java/rachana-js` builds both bundles with TeaVM 0.16.0 (in every reactor build, before `rachana-guards` runs the Node suite on them, which fails when they are missing; `python3 tools/js/build_js.py` adds the conformance check, or `./mvnw package -pl rachana-js
--am`; JDK 21, nothing installed). Rachana's own classes reach TeaVM unpacked into the module, so three same-named classes of the
+-am`; JDK 25, nothing installed). Rachana's own classes reach TeaVM unpacked into the module, so three same-named classes of the
 JavaScript build replace Core's: `internal.NumberText` (the engine's shortest digits, Java's layout and number grammar)
 and `internal.Bits` (the words of a double through a `DataView`, no
 `BigInt`). Two TeaVM files are patched (`StatementRenderer`: the right operand of `+` and `*` keeps its parentheses, DECISIONS D15-2;
@@ -1330,7 +1330,7 @@ sealed interface Decision { record Allow() …; record Refuse(String reason) …
 |---|---|
 | `rachana-core` `com.ash.drishtiplatform.rachana.table` | `LiveTableSpec` (model, checker, schema generation), `KeyedRows` version rule. Compiled to JavaScript with the rest of Core, so Studio and `rachana lint` check declarations |
 | `rachana-data` `com.ash.drishtiplatform.rachana.data` | `ProtocolHost` (routes, bridge, encodings over any `TableProvider`), `Subscription` window, `TableClient.write` and `window`, the reference server serving both providers |
-| **`rachana-live`** (new) `com.ash.drishtiplatform.rachana.live` | `LiveTables` (registry, flush, upkeep), `LiveTable`, `StoreOverlay`, `WriteGuard`, `Outbox`, `PollingDiff`; `…live.spi`: `SnapshotSource`, `LiveStream`, `Authoriser`, `AuditSink`, `ChangeSink`, `OutboxStore`, `ChangeWriter`. JDK 21, depends on `rachana-data` only; no Kafka, no lake, no database driver, no web framework |
+| **`rachana-live`** (new) `com.ash.drishtiplatform.rachana.live` | `LiveTables` (registry, flush, upkeep), `LiveTable`, `StoreOverlay`, `WriteGuard`, `Outbox`, `PollingDiff`; `…live.spi`: `SnapshotSource`, `LiveStream`, `Authoriser`, `AuditSink`, `ChangeSink`, `OutboxStore`, `ChangeWriter`. JDK 25, depends on `rachana-data` only; no Kafka, no lake, no database driver, no web framework |
 | `rachana-server` | `live:` in `rachana-server.yaml`: file and JDBC snapshot sources, polling diff, a JDBC `ChangeWriter`, the file journal, an authoriser over its users and roles |
 | `js/packages/rachana` | `rdpSource.write`, windowed `subscribe`, `setWindow` (the vendored Elements), `<rachana-view>` server-mode table panels |
 | Drishti Elements (its repository) | the grid's live mode takes pages and window patches from a data client (no fetch of its own) |

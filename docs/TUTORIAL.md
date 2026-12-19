@@ -13,7 +13,7 @@ static site that any web server can serve. About 20 minutes. Guides behind each 
 
 | You need | Check |
 |---|---|
-| JDK 21 (to build the compiler bundles) | `java -version` |
+| JDK 25 (to build the compiler bundles) | `java -version` |
 | Node 20 or later | `node --version` |
 | Python 3 | `python3 --version` |
 
@@ -344,7 +344,7 @@ second user approve the change before it is written back to the file. Guides: [S
 
 ### Prepare your environment (part 3)
 
-JDK 21, Python 3 and `curl`. From the repository root, build the runtime bundle first, then the jars (the server jar carries the bundle):
+JDK 25, Python 3 and `curl`. From the repository root, build the runtime bundle first, then the jars (the server jar carries the bundle):
 
 ```bash
 python3 tools/js/build_js.py
