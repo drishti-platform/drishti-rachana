@@ -330,7 +330,6 @@
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.bind.TableProvider
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.control.BusinessDays
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.data.TableProvider
-[experimental] class public abstract interface com.ash.drishtiplatform.rachana.design.ops.Op
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.el.FunctionProvider
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.el.check.Fields
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.lib.SignatureVerifier
@@ -343,19 +342,20 @@
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.live.spi.SnapshotSource
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.parse.FragmentResolver
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.profile.SutraKey
-[experimental] class public abstract interface com.ash.drishtiplatform.rachana.view.PanelData
 [experimental] class public abstract interface com.ash.drishtiplatform.rachana.wire.TableRows
+[experimental] class public abstract sealed interface com.ash.drishtiplatform.rachana.design.ops.Op
+[experimental] class public abstract sealed interface com.ash.drishtiplatform.rachana.view.PanelData
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.el.Calendars$Calendar
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.el.Calendars$Resolver
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.el.FragmentColumns$Tables
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.el.FunctionProvider$Grouping
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.live.LiveTables$Resolver
-[experimental] class public abstract static interface com.ash.drishtiplatform.rachana.live.spi.Authoriser$Decision
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.live.spi.ChangeSink$Listener
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.live.spi.LiveStream$Listener
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.parse.TypedFragment$Caller
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.profile.SutraKey$Context
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.stream.StreamAssembler$Compiler
+[experimental] class public abstract static sealed interface com.ash.drishtiplatform.rachana.live.spi.Authoriser$Decision
 [experimental] class public final class com.ash.drishtiplatform.rachana.AnswerSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.DocSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.RachanaSchema
