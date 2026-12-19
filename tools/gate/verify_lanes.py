@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLAYWRIGHT = "playwright==1.64.0"
 sys.path.insert(0, str(ROOT / "tools" / "js"))
-from build_js import bundle_levels  # noqa: E402  (the language levels come from the bundle: Core writes them once)
+from build_js import add_header, bundle_levels  # noqa: E402  (the language levels come from the bundle: Core writes them once)
 
 
 def run(cmd: list[str], env: dict[str, str], cwd: Path = ROOT, quiet: bool = False) -> subprocess.CompletedProcess:
@@ -105,9 +105,10 @@ def pytest_lane(env: dict[str, str]) -> list[str]:
     bundle.mkdir(parents=True, exist_ok=True)
     sums = ""
     import hashlib
-    for b in ("rachana.runtime.js", "rachana.tools.js"):                    # what tools/js/build_js.py puts there (git-ignored)
+    for b in ("rachana.runtime.js", "rachana.tools.js"):                    # the committed bundles, staged from this build as tools/js/build_js.py writes them
         shutil.copyfile(dist / b, bundle / b)
-        sums += f"{hashlib.sha256((dist / b).read_bytes()).hexdigest()}  {b}\n"
+        add_header(bundle / b)                                              # the licence header line: TeaVM's output (dist) carries none
+        sums += f"{hashlib.sha256((bundle / b).read_bytes()).hexdigest()}  {b}\n"
     (bundle / "SHA256SUMS").write_text(sums, encoding="utf-8")
     base = Path(tempfile.mkdtemp(prefix="rachana-pytest-"))              # pytest's own base folder (it keeps the last three runs otherwise): removed with the lane
     try:

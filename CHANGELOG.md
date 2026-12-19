@@ -5,6 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
+- **The lane gate keeps the bundles' licence header.** The pytest lane of `tools/gate/verify_lanes.py` stages the freshly built bundles into `python/src/drishti_rachana/bundle` with `build_js.add_header` (TeaVM's output in `dist` has no header), so a build no longer rewrites the committed bundles without their first line; `SHA256SUMS` names the staged bytes. `test_bundles_current.py` checks that both bundles start with the header line `build_js.py` defines.
+
 - **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.
 
 - **Sutra S3, the small-model prompt card (`eval/cards/sutra-direct.md`, version 1).** The system text of the direct profile (`--card`): the answer's shape, eight rules
