@@ -7,6 +7,7 @@ default equal `language` of spec/1/rachana.lang.json (the bundle's levels() is C
 When it fails: python3 tools/js/build_js.py, then commit the bundles."""
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "python/src/drishti_rachana/bundle"
 LANGUAGE = str(json.loads((ROOT / "spec/1/rachana.lang.json").read_text(encoding="utf-8"))["language"])
 NAMES = ("rachana.runtime.js", "rachana.tools.js")
+#: the one header line, as tools/js/build_js.py (the writer of the bundles) defines it
+HEADER = re.search(r'^HEADER = "(.*)\\n"$', (ROOT / "tools/js/build_js.py").read_text(encoding="utf-8"), re.M).group(1) + "\n"
 
 
 def levels(name: str) -> dict:
@@ -44,3 +47,10 @@ def test_sha256sums_names_the_committed_bytes():
     sums = dict(reversed(line.split()) for line in (BUNDLE / "SHA256SUMS").read_text(encoding="utf-8").splitlines() if line.strip())
     for name in NAMES:
         assert sums.get(name) == hashlib.sha256((BUNDLE / name).read_bytes()).hexdigest(), f"{name} does not match SHA256SUMS"
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_the_bundle_starts_with_the_licence_header(name):
+    """Every writer of the bundles (tools/js/build_js.py, the lanes of tools/gate/verify_lanes.py) keeps the header line: a build must not rewrite
+    a committed bundle without it."""
+    assert (BUNDLE / name).read_bytes().startswith(HEADER.encode("utf-8")), f"{name} does not start with the licence header line of tools/js/build_js.py"

@@ -9,7 +9,7 @@ carries JSON text across.
     r.evaluate("$.a * 2", record={"a": 21})        # {'value': 42, 'type': 'number', 'text': '42', 'reads': ['$.a']}
     r.check(open("trade.sutra.yaml").read())       # {'ok': True, 'problems': []}  (compile and lint: parse, then check)
 
-The bundles are built by tools/js/build_js.py into drishti_rachana/bundle/ (git-ignored; a wheel carries them). Needs the
+The bundles are built by tools/js/build_js.py into drishti_rachana/bundle/ (committed; a wheel carries them). Needs the
 ``v8`` extra (``mini-racer``)."""
 from __future__ import annotations
 
