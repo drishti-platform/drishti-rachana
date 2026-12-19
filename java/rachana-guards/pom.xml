@@ -50,7 +50,7 @@
            The lanes (phase verify, tools/gate/verify_lanes.py: conformance at every level on the JVM and Node, the protocol cases on all hosts, the Python SDK tests, a Chromium
            lane) need uv and run with nothing skipped; -Drachana.lanes.skip=true or -DskipTests leaves them out. -->
       <plugin>
-        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.6.3</version>
+        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.8.0</version>
         <executions>
           <execution><id>node-tests</id><phase>test</phase><goals><goal>exec</goal></goals><configuration>
             <skip>${rachana.node.skip}</skip>

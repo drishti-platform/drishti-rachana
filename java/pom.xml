@@ -78,18 +78,18 @@
   <build>
     <pluginManagement>
       <plugins>
-        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
-        <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.16.0</version></plugin>
+        <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.7.0</version>
           <configuration><argLine>${rachana.test.jvm}</argLine><systemPropertyVariables><java.io.tmpdir>${rachana.tmp}</java.io.tmpdir></systemPropertyVariables></configuration></plugin>
-        <plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
-        <plugin><artifactId>maven-install-plugin</artifactId><version>3.1.3</version></plugin>
-        <plugin><artifactId>maven-enforcer-plugin</artifactId><version>3.5.0</version></plugin>
+        <plugin><artifactId>maven-jar-plugin</artifactId><version>3.5.1</version></plugin>
+        <plugin><artifactId>maven-install-plugin</artifactId><version>3.2.0</version></plugin>
+        <plugin><artifactId>maven-enforcer-plugin</artifactId><version>3.7.0</version></plugin>
       </plugins>
     </pluginManagement>
     <plugins>
       <!-- the reactor's temporary folder: made empty when the build starts (this module is first); rachana-guards checks it at the end -->
       <plugin>
-        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.6.3</version>
+        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.8.0</version>
         <inherited>false</inherited>
         <executions><execution><id>tmp-create</id><phase>initialize</phase><goals><goal>exec</goal></goals><configuration>
           <executable>${python3}</executable>

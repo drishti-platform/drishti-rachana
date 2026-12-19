@@ -41,7 +41,7 @@
     <plugins>
       <plugin>
         <artifactId>maven-dependency-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.11.0</version>
         <executions>
           <execution>
             <id>rachana-classes</id>
@@ -60,7 +60,7 @@
       </plugin>
       <!-- the bundle builder and the two patched TeaVM classes (src/build/java), compiled with the module -->
       <plugin>
-        <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
+        <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.9.0</version>
         <executions><execution><id>build-sources</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
           <configuration><sources><source>${project.basedir}/src/build/java</source></sources></configuration>
         </execution></executions>
@@ -71,7 +71,7 @@
       </plugin>
       <!-- TeaVM through its tool API in a JVM of its own: this module's classes first, so the patched StatementRenderer and PreciseDependencyAnalyzer win -->
       <plugin>
-        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.6.3</version>
+        <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.8.0</version>
         <executions><execution><id>bundles</id><phase>process-classes</phase><goals><goal>exec</goal></goals>
           <configuration>
             <executable>${java.home}/bin/java</executable>

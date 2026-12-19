@@ -17,7 +17,7 @@
     <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-csv</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <!-- A JDBC driver for the JDBC source's tests only (test scope; DependencyAllowListTest allows it here and nowhere else). -->
-    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version><scope>test</scope></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.5.252</version><scope>test</scope></dependency>
   </dependencies>
   <properties>
     <!-- The vendored Drishti Elements pack the pages load (js/vendor/drishti-elements/<this>; the CLI's site.js names the same one). -->
@@ -34,7 +34,7 @@
            <rachana-view> and its modules, the vendored Elements pack, the runtime bundle when built (tools/js/build_js.py), libraries/. -->
       <plugin>
         <artifactId>maven-resources-plugin</artifactId>
-        <version>3.3.1</version>
+        <version>3.5.0</version>
         <executions>
           <execution>
             <id>page-assets</id>
@@ -78,7 +78,7 @@
       <!-- `java -jar rachana-server-<version>-all.jar`: one runnable jar with its dependencies (Arrow's need java.nio opened: Add-Opens). -->
       <plugin>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.6.0</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>

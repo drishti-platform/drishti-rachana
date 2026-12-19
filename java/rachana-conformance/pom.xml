@@ -18,7 +18,7 @@
       <!-- The runtime's module path, for tools/conformance/rachana_conformance.py with the jvm option. -->
       <plugin>
         <artifactId>maven-dependency-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.11.0</version>
         <executions>
           <execution>
             <id>runtime-classpath</id>
