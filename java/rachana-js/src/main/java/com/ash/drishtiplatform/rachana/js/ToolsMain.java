@@ -96,6 +96,12 @@ public final class ToolsMain {
         return Facade.answerSchema(request);
     }
 
+    /** What a constrained model's answer says ({@code AnswerSchema.read}): a decline, a question back, or panels. */
+    @JSExport
+    public static String answerRead(String answer) {
+        return Facade.answerRead(answer);
+    }
+
     /** The language levels and the default of the tools ({@link Facade#levels}). */
     @JSExport
     public static String levels() {

@@ -352,8 +352,11 @@ the S2 baseline; with no key it says "off: not configured" and the baseline stay
 (`eval/providers/direct.py`, S3). The direct profile matches `--fragments` fragments to the question and the tables (`search_fragments`), builds the offer from
 them and the tables, asks the tools bundle for its answer schema (Java `AnswerSchema`, the one generator), and sends the prompt card (`--card`, a versioned
 file under `eval/cards`: `eval/cards/sutra-direct.md` is the small-model card; a one-line default without it), `--shots` k-shot examples made from the matched fragments' own examples, and the question with the
-tables. Each attempt is one answer held to the schema (`response_format` json_schema, strict); its `reasoning` is dropped and its panels are checked; a
-refusal goes back with the compiler's problems, at most three times, then the floor. Every setting is CLI > `DRISHTI_EVAL_<NAME>` > settings file > default
+tables. Each attempt is one answer held to the schema (`response_format` json_schema, strict), read by Java `AnswerSchema.read` through the bundle (the
+one reader; Drishti's Ask direct profile calls the same method): a `reasoning` that starts with `DECLINED:` or `ASK:` is the task's ending (declined, or a
+question back) and its one floor panel is not drawn; otherwise the reasoning is dropped and the panels are checked; a
+refusal goes back with the compiler's problems, at most three times, then the floor. Each offered fragment is listed with its parameters, and a table
+parameter with its own column names (the keys its `columns` mapping takes), so a fragment with no k-shot example still shows them. Every setting is CLI > `DRISHTI_EVAL_<NAME>` > settings file > default
 (`--base-url`, `--provider-model`, `--key-env`, `--seed`, `--extra`, a JSON object of the server's own request fields such as its thinking switch, which
 never overrides a field the run sets); a local server needs no key, a named key variable must be set. A timed run reports seconds per task (median and 95th
 percentile) and tokens out per second; its score line records the model, the seed, the temperature, the card's hash, the shots and the fragments. No test

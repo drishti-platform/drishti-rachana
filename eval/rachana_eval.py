@@ -63,14 +63,18 @@ class NodeEngine:
                                    text=True, cwd=ROOT)
         self._n = 0
 
-    def _ask(self, req: dict) -> dict:
+    def _raw(self, req: dict) -> dict:
+        """One request and its answer as written (an ``error`` in it is the engine's answer, not raised)."""
         self._n += 1
         self._p.stdin.write(json.dumps({"id": self._n, **req}) + "\n")
         self._p.stdin.flush()
         line = self._p.stdout.readline()
         if not line:
             raise RuntimeError("the node engine stopped")
-        out = json.loads(line)
+        return json.loads(line)
+
+    def _ask(self, req: dict) -> dict:
+        out = self._raw(req)
         if "error" in out and "problems" not in out and "viewModel" not in out:
             raise RuntimeError(out["error"])
         return out
@@ -87,6 +91,11 @@ class NodeEngine:
     def answer_schema(self, offer: dict) -> dict:
         """The per-request answer schema of an offer (Java ``AnswerSchema`` through the bundle): ``{"schema": {...}, "text": "<the bundle's bytes>"}``."""
         return self._ask({"op": "schema", "offer": offer})
+
+    def answer_read(self, text: str) -> dict:
+        """What a constrained model's answer says (Java ``AnswerSchema.read`` through the bundle): ``{"ending": "declined"|"ask"|"",
+        "words", "panels"}``, or ``{"error": ...}`` when the text is not the schema's object."""
+        return self._raw({"op": "read", "answer": text})
 
     def close(self) -> None:
         try:
@@ -564,7 +573,7 @@ def main(argv=None, opener=None) -> int:
             tasks = [t for t in every if not a.tasks or t["id"] in set(a.tasks.split(","))]
             if a.model == "direct":
                 from providers.direct import DirectModel
-                model = DirectModel(client, h.engine, Draft)
+                model = DirectModel(client, h.engine, Draft, Ending)
             else:
                 model = ProviderModel(client) if a.model == "openai-compat" else MODELS[a.model]()
             results = sorted((h.run_task(t, model) for t in tasks), key=lambda x: x["id"])

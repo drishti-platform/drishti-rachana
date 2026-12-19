@@ -356,6 +356,7 @@
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.parse.TypedFragment$Caller
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.profile.SutraKey$Context
 [experimental] class public abstract static interface com.ash.drishtiplatform.rachana.stream.StreamAssembler$Compiler
+[experimental] class public final class com.ash.drishtiplatform.rachana.AnswerSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.DocSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.RachanaSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.SutraExpressions
@@ -898,6 +899,13 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.wire.ScreenWire$Screen
 [experimental] class public static final record com.ash.drishtiplatform.rachana.wire.ScreenWire$Selection
 [experimental] class public static final record com.ash.drishtiplatform.rachana.wire.ScreenWire$Submitted
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static final int com.ash.drishtiplatform.rachana.AnswerSchema.PANELS_MAX
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static final int com.ash.drishtiplatform.rachana.AnswerSchema.REASONING_MAX
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static final java.lang.String com.ash.drishtiplatform.rachana.AnswerSchema.ASK
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static final java.lang.String com.ash.drishtiplatform.rachana.AnswerSchema.DECLINED
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.AnswerSchema.build(java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.AnswerSchema.fragment(java.lang.String,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.AnswerSchema.read(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.DocSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.DocSchema.defs()
 [experimental] com.ash.drishtiplatform.rachana.RachanaSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.RachanaSchema.build(java.util.Collection<java.lang.String>,com.ash.drishtiplatform.rachana.profile.Grammar)
 [experimental] com.ash.drishtiplatform.rachana.SutraExpressions :: public com.ash.drishtiplatform.rachana.SutraExpressions(com.ash.drishtiplatform.rachana.el.ElCompiler)

@@ -87,6 +87,17 @@ final class Facade {
         }
     }
 
+    /** What a constrained model's answer says ({@code AnswerSchema.read}): the answer's JSON text in, {@code {ending, words, panels}} out, or {@code {error}}. */
+    static String answerRead(String json) {
+        java.util.Map<String, Object> r;
+        try {
+            r = com.ash.drishtiplatform.rachana.AnswerSchema.read(Json.read(json));
+        } catch (RuntimeException e) {
+            return "{\"error\":\"the answer is not JSON\"}";
+        }
+        return r == null ? "{\"error\":\"the answer is not the schema's object\"}" : Json.write(r);
+    }
+
     static String library(String json) {
         return Cases.run(Cases::lib, json);
     }
