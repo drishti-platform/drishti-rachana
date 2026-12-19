@@ -23,7 +23,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <!-- The adapter test speaks HTTP with the JDK client (TableClient takes one). -->
         <configuration>
-          <argLine>${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.live=java.net.http</argLine>
+          <argLine>${rachana.test.jvm} ${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.live=java.net.http</argLine>
           <systemPropertyVariables><rachana.repo.root>${rachana.repo.root}</rachana.repo.root></systemPropertyVariables>
         </configuration>
       </plugin>

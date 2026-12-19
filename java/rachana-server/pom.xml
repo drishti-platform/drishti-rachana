@@ -65,7 +65,7 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.server=java.net.http</argLine>
+          <argLine>${rachana.test.jvm} ${rachana.arrow.opens} --add-reads com.ash.drishtiplatform.rachana.server=java.net.http</argLine>
           <systemPropertyVariables><rachana.repo.root>${rachana.repo.root}</rachana.repo.root></systemPropertyVariables>
         </configuration>
       </plugin>
