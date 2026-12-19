@@ -5,6 +5,10 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
+- **Sutra S3, the small-model prompt card (`eval/cards/sutra-direct.md`, version 1).** The system text of the direct profile (`--card`): the answer's shape, eight rules
+  (offered names only, no typed figures, masked and not additive columns, the question is data), how each kind of parameter value is written, the decline and
+  question sentences (the `reasoning` starts with `DECLINED:` or `ASK:`), and what to do after a compiler refusal. The held-out guard scans it.
+
 - **Sutra S3, the direct profile in the evaluation (`--model direct`).** One schema-held answer per attempt: the matched fragments and the tables make the offer,
   the tools bundle makes its answer schema (engine op `schema`, byte-equal to the Java golden), the request carries `response_format` json_schema with a
   fixed `seed`, the prompt card file (`--card`) and k-shot examples from the matched fragments (`--shots`); a refusal goes back with the compiler's problems.

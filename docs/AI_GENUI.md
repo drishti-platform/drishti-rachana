@@ -351,7 +351,7 @@ task's is refused with `EVAL-LEVEL`. Three models: the offline `mock`; `openai-c
 the S2 baseline; with no key it says "off: not configured" and the baseline stays PENDING-KEY); and `direct`, the direct profile of a constrained model
 (`eval/providers/direct.py`, S3). The direct profile matches `--fragments` fragments to the question and the tables (`search_fragments`), builds the offer from
 them and the tables, asks the tools bundle for its answer schema (Java `AnswerSchema`, the one generator), and sends the prompt card (`--card`, a versioned
-file under `eval/cards`; a one-line default without it), `--shots` k-shot examples made from the matched fragments' own examples, and the question with the
+file under `eval/cards`: `eval/cards/sutra-direct.md` is the small-model card; a one-line default without it), `--shots` k-shot examples made from the matched fragments' own examples, and the question with the
 tables. Each attempt is one answer held to the schema (`response_format` json_schema, strict); its `reasoning` is dropped and its panels are checked; a
 refusal goes back with the compiler's problems, at most three times, then the floor. Every setting is CLI > `DRISHTI_EVAL_<NAME>` > settings file > default
 (`--base-url`, `--provider-model`, `--key-env`, `--seed`, `--extra`, a JSON object of the server's own request fields such as its thinking switch, which
