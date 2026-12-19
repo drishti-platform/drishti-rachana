@@ -15,7 +15,7 @@
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
-    <teavm.version>0.16.0</teavm.version>
+    <teavm.version>0.17.1</teavm.version>
     <!-- work/: the cut copy of the compiler made by proof.py (git-ignored); java/: this proof's own sources -->
     <proof.work>${project.basedir}/work</proof.work>
     <proof.entry>js</proof.entry>

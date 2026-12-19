@@ -1,7 +1,7 @@
 /*
  *  Copyright 2012 Alexey Andreev. Licensed under the Apache License, Version 2.0 (below).
  *  Modified by Ashutosh Sinha for Drishti Rachana (2026, G1 R1): domainOptimizationEnabled() returns false (marked "Drishti
- *  Rachana patch"); otherwise TeaVM 0.16.0's file as published in its sources jar.
+ *  Rachana patch"); otherwise TeaVM 0.17.1's file as published in its sources jar.
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
