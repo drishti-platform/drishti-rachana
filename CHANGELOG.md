@@ -5,6 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
+- **Java 25 (owner decision 2026-12-19).** The reactor and the proofs build at level 25 (`maven.compiler.release` 25, enforcer `[25,26)` "needs Java 25", compiler plugin 3.14.1, which reads the version-69 class files of `rachana-api`); Java 21 is retired from the docs, the VS Code workspace, the CI workflow, the two bundle run-configs and the tools' defaults (`build_js.py`, `make_reference.py`, `proof.py`). The reference's recorded Java 21 results (Core's maths and text tables, the conformance notes) are unchanged.
+
 - **The lane gate keeps the bundles' licence header.** The pytest lane of `tools/gate/verify_lanes.py` stages the freshly built bundles into `python/src/drishti_rachana/bundle` with `build_js.add_header` (TeaVM's output in `dist` has no header), so a build no longer rewrites the committed bundles without their first line; `SHA256SUMS` names the staged bytes. `test_bundles_current.py` checks that both bundles start with the header line `build_js.py` defines.
 
 - **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.

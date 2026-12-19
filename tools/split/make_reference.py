@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     ap.add_argument("--drishti", required=True, help="a Drishti clone (read only: only `git worktree add` is run in it)")
     ap.add_argument("--commit", required=True, help="the commit or tag to take the reference from (i7a: its release tag)")
     ap.add_argument("--out", required=True, help="the reference results file to write")
-    ap.add_argument("--java-home", default=os.environ.get("RACHANA_JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64"))
+    ap.add_argument("--java-home", default=os.environ.get("RACHANA_JAVA_HOME", "/usr/lib/jvm/java-25-openjdk-amd64"))
     a = ap.parse_args(argv)
     env = dict(os.environ, JAVA_HOME=a.java_home)
     scratch = Path(tempfile.mkdtemp(prefix="rachana-ref-"))

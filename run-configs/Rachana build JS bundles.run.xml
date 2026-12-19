@@ -2,7 +2,7 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
   Drishti Rachana. Proprietary: see LICENSE.
 
-  Rachana: build JS bundles: the JavaScript bundles (TeaVM, JDK 21) into java/rachana-js/target/js/; plain Maven. The copy into js/packages/rachana/dist/ is 'bundle JS runtime'.
+  Rachana: build JS bundles: the JavaScript bundles (TeaVM, JDK 25) into java/rachana-js/target/js/; plain Maven. The copy into js/packages/rachana/dist/ is 'bundle JS runtime'.
   Use it when: you changed the compiler or the runtime.
   Shared, so it is in git: copy the configuration (Ctrl+D) to change it; a pull overwrites this file.
 -->

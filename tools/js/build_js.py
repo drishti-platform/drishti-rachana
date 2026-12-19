@@ -8,7 +8,7 @@ conformance suite in Node on BOTH bundles, at every language level (check_bundle
 case, or when the runtime bundle answers a case differently from the tools bundle (G1 R1: a runtime bundle broken by TeaVM was
 shipped once because nothing ran it).
 
-Usage: python3 tools/js/build_js.py [--java-home <JDK 21>] [--opt ADVANCED|SIMPLE|FULL] [--no-minify] [--bench] [--json <file>]
+Usage: python3 tools/js/build_js.py [--java-home <JDK 25>] [--opt ADVANCED|SIMPLE|FULL] [--no-minify] [--bench] [--json <file>]
        python3 tools/js/build_js.py --check-only     (the check alone, on the bundles in js/packages/rachana/dist)"""
 import argparse, gzip, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -105,7 +105,7 @@ def check_bundles(dist: Path, work: Path) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--java-home", default=os.environ.get("RACHANA_JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64"))
+    ap.add_argument("--java-home", default=os.environ.get("RACHANA_JAVA_HOME", "/usr/lib/jvm/java-25-openjdk-amd64"))
     ap.add_argument("--opt", default="ADVANCED")
     ap.add_argument("--no-minify", action="store_true")
     ap.add_argument("--json", help="also write the sizes and hashes here")

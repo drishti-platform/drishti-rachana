@@ -74,7 +74,7 @@ def main():
     ap.add_argument("--tag", default="v2.9.11.i_7a")
     ap.add_argument("--version", help="corpus folder name; default: the tag as the jars name it (v2.9.11.i_7a -> 2.9.11.i7a)")
     ap.add_argument("--classpath-file", default=str(ROOT / "java/rachana-conformance/target/runtime-classpath.txt"), help="Core's class path (the conformance module's runtime class path)")
-    ap.add_argument("--java", default=os.environ.get("RACHANA_JAVA", "java"), help="a Java 21 launcher")
+    ap.add_argument("--java", default=os.environ.get("RACHANA_JAVA", "java"), help="a Java 25 launcher")
     ap.add_argument("--out", help="default compat/customers/drishti/<version>")
     a = ap.parse_args()
     drishti = Path(a.drishti).expanduser().resolve()
