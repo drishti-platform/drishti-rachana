@@ -5,47 +5,37 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (i12)
 
-- **Elements 4.2.0 vendored** (`js/vendor/drishti-elements/4.2.0`, the release pack of the tag `v4.2.0`; `drishti.elements.version` and every page that loads the pack name it). Charts are drawn by
-  one path, repeated updates of a panel are drawn once with the newest, and a map names the places it cannot show.
+**Needs Java 25.** Every Java part of Rachana (the compiler, the data and live hosts, the server, the Java command line) is built for Java 25 and no longer runs on Java 21. The JavaScript bundles,
+the Python package and the painted page do not need Java.
 
-- **TeaVM 0.17.1 (from 0.16.0) and the one bundle re-record on Java 25.** `java/rachana-js` and the proofs build with TeaVM 0.17.1; the two patched TeaVM classes (`StatementRenderer`: the right operand of + and * keeps its parentheses; `PreciseDependencyAnalyzer`: no domain merging) are re-ported onto the 0.17.1 sources with the same two changes. Both bundles are rebuilt once: conformance on both at the 7 levels with 0 errors, every case's result byte-equal to the 0.16.0 build; Brotli 11 runtime 640,243 bytes, tools 675,583 (about 3 KB more each, under the size guard, which is not raised). SHA-256: runtime `4401cbcd92f500dcac930571123631b41c8d9090a49f1e7ca0abf9524536599d`, tools `c388c2c8891e651ce8ce25a539ea72a23c129d71cf985f19cad40e562810d181`.
+The language level stays 1.8 and the ViewModel contract is unchanged: a Sutra written for 1.9.0 compiles to the same result.
 
-- **Java 25 (owner decision 2026-12-19).** The reactor and the proofs build at level 25 (`maven.compiler.release` 25, enforcer `[25,26)` "needs Java 25", compiler plugin 3.14.1, which reads the version-69 class files of `rachana-api`); Java 21 is retired from the docs, the VS Code workspace, the CI workflow, the two bundle run-configs and the tools' defaults (`build_js.py`, `make_reference.py`, `proof.py`). The reference's recorded Java 21 results (Core's maths and text tables, the conformance notes) are unchanged. `java/api-surface.txt` is regenerated on 25: JDK 25 prints the `sealed` modifier that `design.ops.Op`, `view.PanelData` and `Authoriser$Decision` already had, so their three lines are reprinted; `java/api-removals.txt` logs the old lines as non-removals (Fable ruling 2026-12-19). No API change. `CoreTextTest` no longer needs a Java 21 JVM: its oracle is the recorded Java 21 mapping (`CoreTextGolden`, written once on JDK 21 into `src/test/resources/coretext/java21-unicode15.txt`, Unicode 15.0; proved equal to JDK 21 on every code point), so both checks run on 25 and Core's text results stay Java 21's (Fable ruling 2026-12-19; Unicode 16 is a later language decision).
-- **JUnit 6.1.3 (i12).** Jupiter and Platform share one number (6.1.3) in the reactor (`junit.version` in the root pom, via `junit-bom`); two `@CsvSource` tests (`StrictSutraTest`, `CheckedModeTest`) name `quoteCharacter = '"'` because JUnit 6 parses CSV strictly and their values hold apostrophes; same cases, same assertions.
-- **Arrow 20.0.0 (i12).** `arrow.version` in `rachana-data` 19.0.0 to 20.0.0 (one Arrow version across the platform libraries).
+### New
 
-- **Java 25 (owner decision 2026-12-19).** The reactor and the proofs build at level 25 (`maven.compiler.release` 25, enforcer `[25,26)` "needs Java 25", compiler plugin 3.14.1, which reads the version-69 class files of `rachana-api`); Java 21 is retired from the docs, the VS Code workspace, the CI workflow, the two bundle run-configs and the tools' defaults (`build_js.py`, `make_reference.py`, `proof.py`). The reference's recorded Java 21 results (Core's maths and text tables, the conformance notes) are unchanged. `java/api-surface.txt` is regenerated on 25: JDK 25 prints the `sealed` modifier that `design.ops.Op`, `view.PanelData` and `Authoriser$Decision` already had, so their three lines are reprinted; `java/api-removals.txt` logs the old lines as non-removals (Fable ruling 2026-12-19). No API change.
+- **A fragment card in Rachana Studio.** Choosing a fragment shows what it is for ("Use it when"), its tags, a small preview painted from its reference view, its parameters as a form, and the YAML that Insert
+  will write. One search box covers names, descriptions, use cases, tags and keywords. A table parameter takes "Only rows where" filters. After Insert a line says whether the Sutra still compiles, and each
+  problem is a click to its line. Every fragment of the shipped libraries inserts and compiles without an error.
+- **An AI answer can decline or ask back.** A model that answers through Rachana's answer schema may say that it cannot answer (`DECLINED:`) or ask a question (`ASK:`) instead of drawing panels.
+  `AnswerSchema` (Java, experimental: `build`, `fragment`, `read`) builds the schema from the fragments and tables you offer and reads the answer; the tools bundle has the same reader as `answerRead`.
+- **The evaluation can test a local or small model.** `--model direct` asks for one schema-held answer per attempt and sends the compiler's problems back after a refusal; `--card` gives the model a prompt card
+  (`eval/cards/sutra-direct.md`), `--shots` examples from the matching fragments, `--extra` further request fields. A local server needs no key. A timed run reports seconds (p50, p95) and tokens per second.
 
-- **The lane gate keeps the bundles' licence header.** The pytest lane of `tools/gate/verify_lanes.py` stages the freshly built bundles into `python/src/drishti_rachana/bundle` with `build_js.add_header` (TeaVM's output in `dist` has no header), so a build no longer rewrites the committed bundles without their first line; `SHA256SUMS` names the staged bytes. `test_bundles_current.py` checks that both bundles start with the header line `build_js.py` defines.
+### Changed
 
-- **SIMM removed from the Drishti platform (owner decision 2026-12-17).** The only mention in the code (the finance-functions comment) is gone; the frozen compat corpus of the customer release 2.9.11.i7b keeps its SIMM Sutras as history.
+- **Drishti Elements 4.2.0** (from 4.1.0), in the folder `vendor/drishti-elements/4.2.0`. Every chart is drawn by one path, several updates of one panel in a row draw it once with the newest, and a map names
+  the places it cannot show.
+- **Drishti Tools 1.3.0** (`rachana-server`) and **Apache Arrow Java 20.0.0** (`rachana-data`, from 19.0.0).
+- The compiler bundles are rebuilt with TeaVM 0.17.1. Their results are unchanged: every conformance case gives the same bytes as before, at every language level. Each is about 3 KB larger (Brotli).
+- For contributors: JUnit 6.1.3; the build and its tools need a Java 25 JDK; a build no longer rewrites the committed bundles without their licence line.
 
-- **Sutra S3, the decline and question channel of a constrained answer (`AnswerSchema.read`).** The answer schema keeps one shape; an answer whose `reasoning`
-  starts with `DECLINED:` or `ASK:` is an ending, its words are the rest of the reasoning and its floor panel is not drawn. One reader in Java, exported to the
-  tools bundle as `answerRead`; the evaluation's direct profile reads every answer through it (engine op `read`) and Drishti's Ask direct profile calls it.
-  The direct profile's fragment list now shows a table parameter's own column names. Tests: `AnswerSchemaTest.anAnswerIsReadAsADeclineAQuestionBackOrPanels`,
-  `eval/tests/test_direct.py`.
+### When you upgrade from 1.9.0
 
-- **Sutra S3, the small-model prompt card (`eval/cards/sutra-direct.md`, version 1).** The system text of the direct profile (`--card`): the answer's shape, eight rules
-  (offered names only, no typed figures, masked and not additive columns, the question is data), how each kind of parameter value is written, the decline and
-  question sentences (the `reasoning` starts with `DECLINED:` or `ASK:`), and what to do after a compiler refusal. The held-out guard scans it.
+1. Run the Java parts on Java 25.
+2. Change the Elements folder in your pages from `vendor/drishti-elements/4.1.0/` to `vendor/drishti-elements/4.2.0/` (the script and the style sheet). With the Python package, take it from
+   `drishti_rachana.assets.ELEMENTS_VERSION`.
+3. If your project pins Drishti Tools or Apache Arrow Java beside Rachana, move them to 1.3.0 and 20.0.0.
 
-- **Sutra S3, the direct profile in the evaluation (`--model direct`).** One schema-held answer per attempt: the matched fragments and the tables make the offer,
-  the tools bundle makes its answer schema (engine op `schema`, byte-equal to the Java golden), the request carries `response_format` json_schema with a
-  fixed `seed`, the prompt card file (`--card`) and k-shot examples from the matched fragments (`--shots`); a refusal goes back with the compiler's problems.
-  A local server runs with no key. A timed run reports seconds p50/p95 and tokens out per second, and its score line records the deterministic settings.
-  `--extra` adds a server's own request fields. The no-network guard also scans `eval/providers/direct.py`.
-
-- **Rachana Studio, fragment catalogue model (A13).** `fragmentsOf` also reads a fragment's use-when list, keywords and base golden view; `matches` is the one search over name,
-  summary, description, use-when, tags and keywords; a table parameter takes "Only rows where" filter rows (`whereText`), and `insertUse` writes them as a new data entry
-  `<table>_<n>` with a `where:` that the use reads. A required structured value (events, actions, form fields, steps) starts as the fragment's example and is read as YAML; a `levels`-style
-  parameter is a list of column names; a word with a flow mark in it is quoted in the one-line form. Every one of the 192 library fragments inserts and compiles with no error.
-
-- **Rachana Studio, the fragment card in Properties (A13, layout A).** Choosing a fragment under Fields (headings "core (12)", the one search box) shows its card at the top of Properties:
-  `<library>/<name>` with its category chip, the summary, the description, "Use it when", the tags and keywords as chips, and a small preview painted from the fragment's golden view
-  (or "No preview: this fragment has no golden view"); below it the Parameters form (with "Only rows where" filter rows and "+ Add a filter"), the YAML Insert will write in a closed
-  Advanced block, the button "Insert <name>", and a check line after the Insert ("Inserted <library>/<name>: no problem found", or the first three problems, each a click to its line).
-  Elements parts only; no pane, tab or drawer was added.
+Your Sutras, fragments and data services need no change. No public Java API was removed.
 
 ## 1.9.0 (2026-12-15): language level 1.8
 

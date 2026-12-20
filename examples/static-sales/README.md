@@ -67,7 +67,7 @@ Press Ctrl+C in the window that runs `dev` (or end its process by id). `build` e
 | You see | Cause and fix |
 |---|---|
 | `node` is not recognised | Node.js 20 or later is not installed or not on the PATH: install it, open a new window |
-| `rachana.tools.js is missing: build it with ...` | `python\src\drishti_rachana\bundle\rachana.tools.js` is missing from your copy: unzip the platform again (or `git checkout` it); to rebuild: `python3 tools/js/build_js.py` (JDK 21) |
+| `rachana.tools.js is missing: build it with ...` | `python\src\drishti_rachana\bundle\rachana.tools.js` is missing from your copy: unzip the platform again (or `git checkout` it); to rebuild: `python3 tools/js/build_js.py` (JDK 25) |
 | `EADDRINUSE` / port in use | choose another: `--port 4720` |
 | the built site shows a blank page | it was opened from `file://`; serve the `site` folder as shown above |
 | `lint` reports a problem | you edited a Sutra or CSV: the message names the file, line and rule ([Language](../../docs/WRITING_SUTRAS.md#the-rachana-language-level-12)) |

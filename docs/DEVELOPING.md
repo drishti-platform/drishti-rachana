@@ -224,7 +224,7 @@ cd .. && python3 tools/conformance/rachana_conformance.py --jvm --profiles core 
 | `protocol_check.py` | the Data Protocol cases against a running host (`--reference` the JVM host, `--python` the Python host, `--live`) |
 | `reach_report.py` | the package-reach report of the reference (prints to the output; nothing is stored in the repository) |
 
-Run the Java programs on Java 21, the reference's production runtime: `fisher_inv` differs in its last digit on Java 25.
+The Java programs need Java 25. The reference's recorded results come from Java 21: `fisher_inv` differs from them in its last digit on Java 25.
 
 ### Reference bridge
 

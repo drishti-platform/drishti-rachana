@@ -103,7 +103,7 @@ nothing changes or the console shows an error (needs `pip install playwright` an
 | `ModuleNotFoundError: drishti_rachana` | the package is not installed in this Python: run the install step above with the same `py -3.13` you run the app with |
 | `ModuleNotFoundError: flask` (or `fastapi`, `uvicorn`) | same: `py -3.13 -m pip install -r examples\live-orders\requirements.txt` |
 | `No module named fastapi_app` or `gen_orders` | you are not in `examples\live-orders`: `cd` there first |
-| a page "Rachana runtime bundle missing", or a blank page and 404 for `rachana.runtime.js` in the browser console | the file `python\src\drishti_rachana\bundle\rachana.runtime.js` is missing from your copy: unzip the platform again (or `git checkout` it); to rebuild it: `python3 tools/js/build_js.py` (JDK 21, Node 20) |
+| a page "Rachana runtime bundle missing", or a blank page and 404 for `rachana.runtime.js` in the browser console | the file `python\src\drishti_rachana\bundle\rachana.runtime.js` is missing from your copy: unzip the platform again (or `git checkout` it); to rebuild it: `python3 tools/js/build_js.py` (JDK 25, Node 20) |
 | `Address already in use` / `only one usage of each socket address` | port 5000 (Flask) or 8000 (FastAPI) is taken: Flask: `py -3.13 flask_app.py 5001`; uvicorn: add `--port 8001` |
 | the board paints but never changes | the page shows an old copy: reload with Ctrl+F5; check `curl -N "http://127.0.0.1:5000/dash/data/changes?table=orders"` prints events |
 | `pip` says "Readme file does not exist" or "no matching distribution" | you run `pip` from a folder other than `drishti-rachana`, or `python/README.md` is missing: run it from the repository root |
