@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased (i12)
+## 1.10.0 (2026-12-19): language level 1.8
 
 **Needs Java 25.** Every Java part of Rachana (the compiler, the data and live hosts, the server, the Java command line) is built for Java 25 and no longer runs on Java 21. The JavaScript bundles,
 the Python package and the painted page do not need Java.

@@ -3,7 +3,7 @@
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
 language: "rachana: 1 (levels 1.0 to 1.8)"
-version: 1.9.0
+version: 1.10.0
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA, Sutra test set]
 runtimes: [JVM (Java 25), Node 20+, browsers, Python 3.10+ on V8]
 install-order: [tools, Rachana, Lake, Drishti]  # the platform build order
@@ -144,6 +144,7 @@ Elements version a platform release ships with is in the index repository's `COM
 | 1.7.0 | 1.6 | 1.6 | 3.5.1 |
 | 1.8.0 | 1.7 | 1.7 | 4.0.1 |
 | 1.9.0 | 1.8 | 1.8 | 4.1.0 |
+| 1.10.0 | 1.8 | 1.8 | 4.2.0 |
 
 A Sutra of an older level compiles byte for byte in a later release; a painter older than a view's contract refuses it (`RCH-5004`).
 
