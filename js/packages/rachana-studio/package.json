@@ -1,6 +1,6 @@
 {
   "name": "drishti-rachana-studio",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "private": true,
   "description": "Rachana Studio: the canvas (fields, passage, page, properties, advanced text in three arrangements), served by rachana studio",
   "license": "SEE LICENSE IN ../../../LICENSE",
