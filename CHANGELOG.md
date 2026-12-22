@@ -3,6 +3,10 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased
+
+- **Elements 4.2.1 vendored** (`js/vendor/drishti-elements/4.2.1`, the same libraries as before): a chart category the reader may not see is drawn as the mask, a bar thinner than a pixel can be clicked, and a slow live answer is no longer cancelled by the next tick. `drishti.elements.version` and every page that loads the pack name it.
+
 ## 1.10.0 (2026-12-19): language level 1.8
 
 **Needs Java 25.** Every Java part of Rachana (the compiler, the data and live hosts, the server, the Java command line) is built for Java 25 and no longer runs on Java 21. The JavaScript bundles,

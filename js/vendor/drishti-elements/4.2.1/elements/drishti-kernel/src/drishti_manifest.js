@@ -21,7 +21,7 @@
  *  A library's parts (files beside its bundle, loaded by loadPart) are named with their file and style sheets.
  *  @type {{elements: string, libraries: Object<string, {bundle: string, entry: string, global: string, requires: string[], css: string[], scripts: string[], module: string, parts: Object<string, {file: string, css: string[]}>}>}} */
 export const MANIFEST = Object.freeze(expand({
-  "elements": "4.2.0",
+  "elements": "4.2.1",
   "libraries": {
     "drishti-app": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-resize"], "css": ["css/drishti_command-palette.css", "css/drishti_dock.css", "css/drishti_shell.css", "css/drishti_asof.css", "css/drishti_asof-strip.css"]},
     "drishti-kernel": {"css": ["css/drishti_tokens.css", "css/drishti_toast.css"]},
