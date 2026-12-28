@@ -3721,7 +3721,7 @@ drishti_profile:
   - {name: "by", type: "fields", keyword_only: true}
   returns: "decimal"
   scopes: ["aggregate", "context"]
-  description: "A two-level aggregate: agg per value of by (within each group of the answer), then the average of those values (the explicit iteration DEL has instead of DAX context transition)."
+  description: "A two-level aggregate: agg per value of by (within each group of the answer), then the average of those values (the explicit iteration DEL has instead of an implicit context transition)."
   edge_cases: {"nulls": "Groups of by whose aggregate is null are left out of the average.", "empty": "null when no group of by has rows.", "masked": "A masked field in by is refused (DRS-9161): the inner groups would split on hidden values."}
   examples:
   - {expr: "avg_by(sum(trades.MTM), by = [trades.TRADE_DATE])", says: "the average daily MTM"}

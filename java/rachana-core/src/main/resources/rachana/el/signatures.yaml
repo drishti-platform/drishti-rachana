@@ -161,7 +161,7 @@ functions:
   description: True when the text starts with the prefix, ignoring case.
   examples:
   - {expr: 'starts_with(trades.PORTFOLIO, ''BOOK-RATES-'')', says: the rates books}
-  - {expr: 'calc(count(trades), where = starts_with(trades.TRADE_ID, ''BBG''))', says: how many Bloomberg-booked trades}
+  - {expr: 'calc(count(trades), where = starts_with(trades.TRADE_ID, ''BBG''))', says: how many trades have an id starting BBG}
   edge-cases: {nulls: 'startswith(null, ''x'') is null.'}
 - name: ends_with
   family: scalar
@@ -495,7 +495,7 @@ functions:
   returns: decimal
   scopes: [aggregate, context]
   description: 'A two-level aggregate: agg per value of by (within each group of the answer), then the average of those values (the explicit iteration DEL has instead
-    of DAX context transition).'
+    of an implicit context transition).'
   examples:
   - {expr: 'avg_by(sum(trades.MTM), by = [trades.TRADE_DATE])', says: the average daily MTM}
   - {expr: 'avg_by(count(trades), by = [trades.PORTFOLIO])', says: 'trades per book, on average'}
