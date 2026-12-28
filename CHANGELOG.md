@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased
 
+- **A guard keeps other companies' product names out.** `config/names-not-used.txt` lists them; the commit gate (`guard names-not-used`) fails on any of them in a tracked file or a file name. Vendored folders and released changelog sections are not read.
 - **Elements 4.2.1 vendored** (`js/vendor/drishti-elements/4.2.1`, the same libraries as before): a chart category the reader may not see is drawn as the mask, a bar thinner than a pixel can be clicked, and a slow live answer is no longer cancelled by the next tick. `drishti.elements.version` and every page that loads the pack name it.
 
 ## 1.10.0 (2026-12-19): language level 1.8

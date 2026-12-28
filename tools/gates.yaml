@@ -46,6 +46,8 @@ commit:
     run: guard leg-commands
   - name: guard-parse
     run: guard parse
+  - name: guard-names-not-used
+    run: guard names-not-used
   - name: js-bundles-conformance
     run: python3 tools/js/build_js.py --check-only
     paths: [js/**, tools/js/**, spec/**]
