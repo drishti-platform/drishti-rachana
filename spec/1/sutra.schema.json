@@ -9462,7 +9462,7 @@
         "items" : {
           "minProperties" : 1,
           "propertyNames" : {
-            "enum" : [ "set", "toggle", "clear", "notify", "tone", "refresh", "open", "close", "when", "field" ]
+            "enum" : [ "set", "toggle", "clear", "notify", "refresh", "open", "close", "when", "field", "tone" ]
           },
           "type" : "object"
         },
