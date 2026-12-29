@@ -20,7 +20,9 @@ compiled page raises no "earlier spelling" line in the browser console.
   rdp.write.unsupported`). The reader's own rights by default; a service-account table needs a row rule or `everyone: true`. Limits refuse with
   `rdp.limit.rows`, `rdp.limit.time`, `rdp.limit.rate`. One audit line per read without a value. `DataHost.set_caller` names the caller from the
   request's headers; `python -m drishti_rachana data introspect | check | query | describe`. The Kit's setting `data_sources` loads the file and
-  describe_data answers its tables (refused with `backend: drishti`). Proof: the protocol cases run against SQLite tables and answer as the
+  describe_data answers its tables (refused with `backend: drishti`). `==`/`!=` against an empty value answer as SPEC 4.6 says (empty equals
+  empty) in the Python host and in SQL; Postgres reads start with `SET TRANSACTION READ ONLY`; `headers` is a reserved claim name; a host
+  with no `audit` function gets the read line in the log. Proof: the protocol cases run against SQLite tables and answer as the
   in-memory host. Example: `examples/kalpana-data`.
 - **One step vendors an Elements release** (`tools/js/vendor_elements.py --elements <checkout> --version <v>`): the pack Rachana reads, Elements'
   `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it, every pin of the version moved (the poms, the Python assets, the command line, the tests and

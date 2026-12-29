@@ -35,13 +35,13 @@ log = logging.getLogger("drishti_rachana.sources.sql")
 
 TRUE, FALSE = "1=1", "1=0"
 
-# Per-database presets: identifier quote, paging form, the session statement that makes the session read only, the right-hand
+# Per-database presets: identifier quote, paging form, the statement that makes each read (or the session) read only, the right-hand
 # substring (ends_with) and the keyword of the connect time-out. A source may override read-only-sql; a database not listed uses
 # `generic` (OFFSET ... FETCH, read only by grants).
 PRESETS: dict[str, dict] = {
     "sqlite":    {"quote": '"', "paging": "limit", "read_only_sql": "", "substr": "substr", "right": "substr({x}, -{n})",
                   "connect_timeout": None, "text": "CAST({x} AS TEXT)"},
-    "postgres":  {"quote": '"', "paging": "limit", "read_only_sql": "SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY",
+    "postgres":  {"quote": '"', "paging": "limit", "read_only_sql": "SET TRANSACTION READ ONLY",
                   "substr": "SUBSTR", "right": "RIGHT({x}, {n})", "connect_timeout": ("connect_timeout", 1), "text": "CAST({x} AS TEXT)"},
     "oracle":    {"quote": '"', "paging": "fetch", "read_only_sql": "SET TRANSACTION READ ONLY", "substr": "SUBSTR",
                   "right": "SUBSTR({x}, -{n})", "connect_timeout": ("tcp_connect_timeout", 1), "text": "TO_CHAR({x})"},
@@ -202,7 +202,8 @@ def out_value(v: Any, c: Column) -> Any:
 # -- the filter tree as SQL (PROTOCOL 7) ------------------------------------------------------------------------------------------
 class FilterSql:
     """Writes a condition of the filter language as SQL with bound parameters, with the in-memory host's answers: an ordering
-    comparison against empty is false, ``==`` with an empty side is false and ``!=`` true, ``contains`` ignores case."""
+    comparison against empty is false, ``==`` with an empty side is true only when both are and ``!=`` is its negation (SPEC 4.6),
+    ``contains`` ignores case."""
 
     def __init__(self, st: Statement, types: dict[str, str], table: str) -> None:
         self.st, self.types, self.table, self.d = st, types, table, st.d
@@ -269,11 +270,15 @@ class FilterSql:
             if (t in _NUMERIC) != (u in _NUMERIC) or (t not in _NUMERIC and t != u):
                 raise _unsupported(self.table, "filter", f"comparing a {t} with a {u} column")
             x2, y2 = (self.d.numeric(x, t), self.d.numeric(y, u)) if t in _NUMERIC else (x, y)
+            if op == "==":
+                return f"(({x} IS NULL AND {y} IS NULL) OR {x2} = {y2})"
             if op == "!=":
-                return f"({x} IS NULL OR {y} IS NULL OR {x2} <> {y2})"
+                return f"(({x} IS NULL AND {y} IS NOT NULL) OR ({x} IS NOT NULL AND {y} IS NULL) OR {x2} <> {y2})"
             return f"({x2} {sql_op} {y2})"
         if "lit" not in b:
             raise _unsupported(self.table, "filter", "only a column, a literal, lower or upper may be compared here")
+        if b["lit"] is None:                                        # empty == empty; an ordering against empty is false
+            return {"==": f"({x} IS NULL)", "!=": f"({x} IS NOT NULL)"}.get(op, FALSE)
         ok, p = to_param(b["lit"], t, b.get("type"), self.d, self.table)
         if not ok:
             return TRUE if op == "!=" else FALSE
@@ -401,6 +406,8 @@ class SqlSource:
             self.off = f"the environment variable {self.spec['password-env']} (password-env) is not set"
         if self.dialect.sqlite and not self.spec.get("database"):
             self.off = "a sqlite3 source names its database file (database:)"
+        if (self.spec.get("connect") or {}).get("autocommit") and self.read_only_sql.upper().startswith("SET TRANSACTION"):
+            self.off = "connect.autocommit cannot be used: the read-only statement holds for a transaction only"
 
     @property
     def read_only_sql(self) -> str:

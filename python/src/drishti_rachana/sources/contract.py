@@ -156,6 +156,8 @@ def _filter_nodes(node: Any, where: str, depth: int = 0) -> None:
     if "caller" in node:
         if set(node) != {"caller"} or not ENV.match(str(node["caller"])):
             raise DeclarationError(f"{where}: {{caller: <claim name>}}")
+        if str(node["caller"]).lower() == "headers":
+            raise DeclarationError(f"{where}: 'headers' is a reserved claim name (the request's headers), not a claim of a person")
         return
     if "op" in node and node["op"] not in _OPS:
         raise DeclarationError(f"{where}: the operation '{node['op']}' is not in the filter language")
@@ -292,7 +294,10 @@ def parse(doc: Union[dict, str, Path]) -> Declaration:
         if tab.row_rule is not None and tab.everyone:
             raise DeclarationError(f"{where}: give row-rule or everyone: true, not both")
         tables[str(name)] = tab
-    return Declaration(sources, tables, masks, str(doc.get("unmask-claim", "unmask")), path)
+    unmask = str(doc.get("unmask-claim", "unmask"))
+    if unmask.lower() == "headers":
+        raise DeclarationError("unmask-claim: 'headers' is a reserved claim name (the request's headers)")
+    return Declaration(sources, tables, masks, unmask, path)
 
 
 def service_rule_problem(t: Table, src: Source) -> Optional[str]:
