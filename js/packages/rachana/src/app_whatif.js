@@ -117,7 +117,7 @@ export class WhatIfClock {
 
   /** Runs fn now, or once `every` ms after the last run (the newest call wins); answers a promise of fn's answer or null when superseded. */
   ask(name, every, fn) {
-    const ms = Math.max(200, Math.min(10000, Number(every) || 500)), t = this.now(), last = this.last.get(name) || -Infinity;
+    const ms = Math.max(200, Math.min(10000, Number(every) || 500)), t = this.now(), last = this.last.has(name) ? this.last.get(name) : -Infinity;
     const prev = this.waiting.get(name);
     if (prev) { clearTimeout(prev.timer); prev.resolve(null); this.waiting.delete(name); }
     if (t - last >= ms) { this.last.set(name, t); return Promise.resolve(fn()); }

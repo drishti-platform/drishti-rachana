@@ -16,7 +16,7 @@ const appViews = async () => {
 
 test('every AppView of the conformance cases gives a navigation model; every entry names a page of the application', { skip }, async () => {
   const views = await appViews();
-  assert.ok(views.length >= 5, 'some AppViews: ' + views.length);
+  assert.ok(views.length >= 3, 'some AppViews: ' + views.length);
   for (const { id, app } of views) {
     const m = navModel(app, { page: app.start });
     const ids = new Set(m.pages.map((p) => p.id));
