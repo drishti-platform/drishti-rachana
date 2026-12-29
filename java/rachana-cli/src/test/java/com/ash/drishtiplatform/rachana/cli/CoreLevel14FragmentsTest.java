@@ -15,6 +15,7 @@ import com.ash.drishtiplatform.rachana.lib.LibrarySet;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import com.ash.drishtiplatform.rachana.table.LiveScreen;
 import com.ash.drishtiplatform.rachana.view.ViewJson;
+import com.ash.drishtiplatform.rachana.view.ViewModel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -42,7 +43,7 @@ class CoreLevel14FragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.8
+            rachana: LEVEL
             sutra: level-14-fragments-test
             version: 1
             libraries: [core@1]
@@ -55,7 +56,7 @@ class CoreLevel14FragmentsTest {
               people: { rows: [ { ID: u1, FULL: Asha Rao, MAIL: "asha@example.org", STATE: active }, { ID: u2, FULL: Ben Cole, MAIL: "ben@example.org", STATE: disabled } ] }
               pages: { rows: [ { NAME: Users, BLURB: Add people, GO: admin.users }, { NAME: Formats, BLURB: What can be loaded, GO: "help.article?name=formats" } ] }
             panels:
-            """;
+            """.replace("rachana: LEVEL", "rachana: " + ViewModel.NEWEST);
 
     @Test
     void pageStateWithOnlyTheRequiredWordsStillMakesAnAlert() throws Exception {
