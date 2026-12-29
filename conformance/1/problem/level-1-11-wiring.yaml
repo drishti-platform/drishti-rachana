@@ -197,7 +197,7 @@ cases:
           props: { columns: [ { field: DESK } ] }
           data: { rows: pnl }
           on:
-            drill-through: [ { set: { state: picked, to: "event.context.DESK" } } ]
+            drill-through: [ { set: { state: picked, to: "event.context.coords.DESK" } } ]
             density-changed: [ { set: { state: open, to: "event.density == 'compact'" } } ]
     expect: {"ok": true, "problems": []}
 
