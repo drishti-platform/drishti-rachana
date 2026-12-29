@@ -25,3 +25,8 @@ Power BI
 Tableau
 Qlik
 Looker
+Metabase
+ThoughtSpot
+MicroStrategy
+Spotfire
+Sisense

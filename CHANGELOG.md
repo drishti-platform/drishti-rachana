@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased
 
+- **More BI product names on the guard's list** (`config/names-not-used.txt`).
 - **Language level 1.9: clearer names for seven grid layout words** (SPEC 2.17, `spec/1/LEVEL-1.9.md`): `showWhen`, `fixedPlace` and `fixedPin` on a column;
   `filterRow`, `statusItems`, `sidePanel` and `grandTotalAt` on a grid or live panel. The earlier spellings stay valid at every level: a Sutra of 1.0 to 1.8
   compiles as before, byte for byte; at 1.9 an earlier spelling is the warning `RCH-2049` naming the new key, both spellings written is `RCH-2050`, and a new
