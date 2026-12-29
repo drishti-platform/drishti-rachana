@@ -48,7 +48,8 @@ public final class Grammar {
     public static final String MAJOR_ONLY = LEVEL;
 
     /** The language levels this runtime implements, oldest first. */
-    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE, com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE, com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE);
+    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE, com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE, com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE,
+            com.ash.drishtiplatform.rachana.model.ElementsManifest.SINCE, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE);
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a
@@ -214,7 +215,41 @@ public final class Grammar {
     private Grammar carry(Grammar next) {
         next.apps = apps;
         next.actions = actions;
+        next.elements = elements;
+        next.code = code;
         return next;
+    }
+
+    /** The Elements kind manifest of the {@code elements} profile (language level 1.11, SPEC 2.19.1), or null when the host has not loaded the profile. */
+    private com.ash.drishtiplatform.rachana.model.ElementsManifest elements;
+    /** Whether the host loaded the {@code code} profile (language level 1.12, SPEC 2.20). */
+    private boolean code;
+
+    /**
+     * This grammar with the {@code elements} profile (SPEC 2.19.1): the kinds of {@code manifest} ({@link com.ash.drishtiplatform.rachana.model.ElementsManifest#none()}
+     * for the profile with no manifest); null takes the profile away.
+     */
+    public Grammar withElements(com.ash.drishtiplatform.rachana.model.ElementsManifest manifest) {
+        Grammar out = carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, hostKinds, profileNames));
+        out.elements = manifest;
+        return out;
+    }
+
+    /** This grammar with ({@code on}) or without the {@code code} profile (SPEC 2.20). */
+    public Grammar withCode(boolean on) {
+        Grammar out = carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, hostKinds, profileNames));
+        out.code = on;
+        return out;
+    }
+
+    /** The Elements kind manifest of the {@code elements} profile, or null when it is not loaded. */
+    public com.ash.drishtiplatform.rachana.model.ElementsManifest elements() {
+        return elements;
+    }
+
+    /** Whether the {@code code} profile is loaded. */
+    public boolean hasCode() {
+        return code;
     }
 
     /** This grammar with the applications a host serves (language level 1.10, SPEC 2.18.1, 2.18.2): a page's {@code app:} is resolved there. */
@@ -248,6 +283,10 @@ public final class Grammar {
 
     /** Whether the profile named {@code name} is one of the profiles this grammar was made from ({@code analytic}). */
     public boolean hasProfile(String name) {
+        if (com.ash.drishtiplatform.rachana.model.ElementsManifest.PROFILE.equals(name) && elements != null
+                || com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_PROFILE.equals(name) && code) {
+            return true;
+        }
         return profileNames.contains(name);
     }
 

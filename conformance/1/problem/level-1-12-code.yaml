@@ -1,0 +1,1867 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-12-code
+since: "1.12"
+profile: [core, code]
+verified: false
+description: "Code panels (SPEC 2.20.1-2.20.3, language 1.12, L3 contract 1.0 section 6): the keys, the declaration parts and their checks, where a code panel may sit and the panel limit. A case gives the application and its action contracts as the level 1.10 cases do. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-minimal-code-panel
+    kind: problem
+    source: "SPEC 2.20.1 (id, kind, bundle, why, alt; every declaration part empty)"
+    files: &curves
+      curves.app.yaml: |
+        rachana: 1.12
+        app: curves
+        version: 1
+        title: Curves
+        doc: { summary: "The application the code panel cases belong to." }
+        start: curve
+        pages:
+          curve: { sutra: curve@1, title: Curve }
+          other: { sutra: other@1, title: Other }
+        state:
+          desk:  { type: text }
+          shift: { type: number }
+        events:
+          curve-picked: { tenor: text, value: number }
+        actions: [ curves.propose-shift, curves.approve-shift, curves.drop-shift, curves.note, curves.flag, curves.price ]
+      actions.yaml: |
+        contracts:
+          - name: curves.propose-shift
+            mode: write
+            label: Propose a shift of the curve
+            requires: curves.propose
+            approval: four-eyes
+            confirm: "Shift ${tenor} by ${bp} bp"
+            input:
+              tenor: { type: text, required: true }
+              bp:    { type: number, required: true, min: -500, max: 500 }
+          - name: curves.approve-shift
+            mode: write
+            label: Approve a shift
+            requires: curves.approve
+            confirm: "Approve the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.drop-shift
+            mode: write
+            label: Drop a shift
+            requires: curves.propose
+            confirm: "Drop the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.note
+            mode: write
+            label: Note on a tenor
+            requires: curves.propose
+            confirm: "Add a note to ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+              text:  { type: text, required: true }
+          - name: curves.flag
+            mode: write
+            label: Flag a tenor
+            requires: curves.propose
+            confirm: "Flag ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.price
+            mode: compute
+            label: Price the curve
+            requires: curves.read
+            input:
+              bp: { type: number, required: true }
+            output:
+              as: rows
+              fields: { tenor: text, pv: number }
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": true, "problems": []}
+
+  - id: the-worked-example
+    kind: problem
+    source: "SPEC 2.20.1 (the worked example)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          title: Curve editor
+          reads: { points: curve }
+          state: { in: [ picked ], out: [ bump ] }
+          emits: { point-moved: { tenor: text, value: number } }
+          actions: [ curves.propose-shift ]
+          on:
+            point-moved: [ { set: { state: picked, to: "event.tenor" } }, { refresh: { data: [ curve ] } } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: in-a-group-without-each
+    kind: problem
+    source: "SPEC 2.20.2 rule 2 (a group without each)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: around
+          kind: group
+          panels:
+            - id: cp
+              kind: code
+              bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+              why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+              alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": true, "problems": []}
+
+  - id: in-a-layout-tab
+    kind: problem
+    source: "SPEC 2.20.2 rule 2 (a panel the page's layout.tabs shows: the contract's tab)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      layout:
+        areas: [ "main side" ]
+        tabs: [ side ]
+      panels:
+        - { id: m, kind: markdown, area: main, text: "Curve" }
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          area: side
+    expect: {"ok": true, "problems": []}
+
+  - id: three-code-panels-on-a-page
+    kind: problem
+    source: "SPEC 2.20.2 rule 3 (at most three)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: one
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+        - id: two
+          kind: code
+          bundle: "sha256:933bd27c41821e6ecc9c45e93703dab09705c3c490b7e8c9a3b335a6ea1b3698"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+        - id: three
+          kind: code
+          bundle: "sha256:742e25b982e8b87b5843445008de9f32ace7213ad37ee23c94298091536e7802"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": true, "problems": []}
+
+  - id: application-state-by-its-bare-id
+    kind: problem
+    source: "SPEC 2.20.3 (state names page or application state by its bare id)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { in: [ desk ], out: [ shift ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: fire-an-application-event-from-the-detail
+    kind: problem
+    source: "SPEC 2.20.3 (on: fire, the payload from event.<field>)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { point-moved: { tenor: text, value: number } }
+          on:
+            point-moved: [ { fire: curve-picked, with: { tenor: "event.tenor", value: "event.value" } } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: refresh-the-page
+    kind: problem
+    source: "SPEC 2.20.3 (on: refresh)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { saved: {} }
+          on:
+            saved: [ { refresh: page } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: set-with-a-when
+    kind: problem
+    source: "SPEC 2.20.3 (an effect's when)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { point-moved: { tenor: text, value: number } }
+          on:
+            point-moved: [ { set: { state: bump, to: "event.value" }, when: "event.value > 0" } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: the-layout-keys
+    kind: problem
+    source: "SPEC 2.20.1 (the layout keys a code panel takes; height is grid rows)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          title: Curve editor
+          description: The curve, to drag
+          span: 8
+          height: 10
+          order: 2
+          collapsible: true
+          when: "state.flag"
+          requires: curves.read
+    expect: {"ok": true, "problems": []}
+
+  - id: a-write-contract-it-may-ask-for
+    kind: problem
+    source: "SPEC 2.20.3 (actions: write contracts of the application)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          actions: [ curves.propose-shift, curves.drop-shift ]
+    expect: {"ok": true, "problems": []}
+
+  - id: every-field-type
+    kind: problem
+    source: "SPEC 2.20.3 (emits: text, number, boolean, date)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { marked: { tenor: text, value: number, final: boolean, day: date } }
+    expect: {"ok": true, "problems": []}
+
+  - id: two-reads
+    kind: problem
+    source: "SPEC 2.20.3 (reads: server table entries)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: curve, past: hist }
+    expect: {"ok": true, "problems": []}
+
+  - id: every-state-type
+    kind: problem
+    source: "SPEC 2.20.3 (state of the bridge's types)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { in: [ picked, flag, day ], out: [ bump, tags ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-core-panel-shows-what-the-code-wrote
+    kind: problem
+    source: "SPEC 2.20.4 (a tainted value may be shown by a Core panel)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { out: [ bump ] }
+        - { id: shown, kind: metric, value: "state.bump", label: "'Shift'" }
+    expect: {"ok": true, "problems": []}
+
+  - id: two-events-two-lists
+    kind: problem
+    source: "SPEC 2.20.3"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { point-moved: { tenor: text, value: number }, reset: {} }
+          on:
+            point-moved: [ { set: { state: picked, to: "event.tenor" } }, { fire: curve-picked, with: { tenor: "event.tenor", value: "event.value" } } ]
+            reset: [ { set: { state: bump, to: "0" } } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: eight-reads-are-allowed
+    kind: problem
+    source: "SPEC 2.20.3 (at most 8 reads)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { a: curve, b: hist, c: curve, d: hist, e: curve, f: hist, g: curve, h: hist }
+    expect: {"ok": true, "problems": []}
+
+  - id: outside-a-page-of-an-application
+    kind: problem
+    source: "SPEC 2.20.2 rule 1 (only in a page of an application)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2180", "path": "/panels/0"}]}
+
+  - id: not-in-an-overlay
+    kind: problem
+    source: "SPEC 2.20.2 rule 2 (not in an overlay)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      overlays:
+        detail:
+          kind: dialog
+          title: Detail
+          panels:
+            - id: cp
+              kind: code
+              bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+              why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+              alt: "Curve editor: the points of the curve are in the table below"
+      panels:
+        - { id: m, kind: markdown, text: "Curve", actions: [ { label: Open, do: [ { open: detail } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2180", "path": "/overlays/detail/panels/0"}]}
+
+  - id: not-in-a-repeated-group
+    kind: problem
+    source: "SPEC 2.20.2 rule 2 (not in a group with each)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: each-row
+          kind: group
+          each: "$.lit"
+          panels:
+            - id: cp
+              kind: code
+              bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+              why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+              alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2180", "path": "/panels/0/panels/0"}]}
+
+  - id: a-key-it-does-not-take
+    kind: problem
+    source: "SPEC 2.20.1 (RCH-2180: a key outside the declaration and the layout keys; contract I23)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          props: { size: 3 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2180", "path": "/panels/0/props"}]}
+
+  - id: the-header-tag-is-not-taken
+    kind: problem
+    source: "SPEC 2.20.1 (the common key code is not taken)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          code: L3
+    expect: {"ok": false, "problems": [{"code": "RCH-2180", "path": "/panels/0/code"}]}
+
+  - id: a-bundle-is-required
+    kind: problem
+    source: "SPEC 2.20.1 (bundle required)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2181", "path": "/panels/0"}]}
+
+  - id: a-bundle-is-named-by-its-hash
+    kind: problem
+    source: "SPEC 2.20.1 (sha256: and 64 lower-case hex digits)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "curve-editor@3"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2181", "path": "/panels/0/bundle"}]}
+
+  - id: a-bundle-hash-in-upper-case
+    kind: problem
+    source: "SPEC 2.20.1 (lower-case hex only)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:D6D58C7F48B55D1D34378DAF53DE9F82064FCD76D46F2C72C22495E3FE230D60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2181", "path": "/panels/0/bundle"}]}
+
+  - id: why-is-required
+    kind: problem
+    source: "SPEC 2.20.1 (why required)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2182", "path": "/panels/0"}]}
+
+  - id: why-too-short
+    kind: problem
+    source: "SPEC 2.20.1 (why: 10 to 300 characters)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "drag it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2182", "path": "/panels/0/why"}]}
+
+  - id: alt-is-plain-text
+    kind: problem
+    source: "SPEC 2.20.1 (alt is plain text, not a template: a reviewed capability does not change with data)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve of ${state.picked}"
+    expect: {"ok": false, "problems": [{"code": "RCH-2182", "path": "/panels/0/alt"}]}
+
+  - id: alt-too-short
+    kind: problem
+    source: "SPEC 2.20.1 (alt: 3 to 300 characters)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "cv"
+    expect: {"ok": false, "problems": [{"code": "RCH-2182", "path": "/panels/0/alt"}]}
+
+  - id: reads-an-entry-the-page-does-not-have
+    kind: problem
+    source: "SPEC 2.20.3 (reads: an entry of the page)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: trades }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-literal-rows
+    kind: problem
+    source: "SPEC 2.20.3 (reads: a server table entry only)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: lit }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-a-name-of-the-wrong-form
+    kind: problem
+    source: "SPEC 2.20.3 (a local name matches [a-z][a-z0-9-]{0,39})"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { Points: curve }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/Points"}]}
+
+  - id: reads-more-than-eight
+    kind: problem
+    source: "SPEC 2.20.3 (at most 8)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { a: curve, b: hist, c: curve, d: hist, e: curve, f: hist, g: curve, h: hist, i: curve }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads"}]}
+
+  - id: state-the-page-does-not-hold
+    kind: problem
+    source: "SPEC 2.20.3 (state: declared page or application state)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { in: [ level ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2184", "path": "/panels/0/state/in/0"}]}
+
+  - id: state-in-and-out
+    kind: problem
+    source: "SPEC 2.20.3 (an out id is readable too: write it once, in out)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { in: [ bump ], out: [ bump ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2184", "path": "/panels/0/state/out/0"}]}
+
+  - id: state-both-page-and-application-hold
+    kind: problem
+    source: "SPEC 2.20.3 (an id both page and application hold is ambiguous); open question 1"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+        desk:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { in: [ desk ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2184", "path": "/panels/0/state/in/0"}]}
+
+  - id: state-out-more-than-eight
+    kind: problem
+    source: "SPEC 2.20.3 (out: at most 8)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+        extra:  { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          state: { out: [ picked, bump, flag, tags, day, note, desk, shift, extra ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2184", "path": "/panels/0/state/out"}]}
+
+  - id: an-emitted-field-of-another-type
+    kind: problem
+    source: "SPEC 2.20.3 (field types: text, number, boolean, date)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { where: record } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2185", "path": "/panels/0/emits/moved/where"}]}
+
+  - id: an-emitted-event-name-of-the-wrong-form
+    kind: problem
+    source: "SPEC 2.20.3 (event names match [a-z][a-z0-9-]{0,39})"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { Moved: { tenor: text } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2185", "path": "/panels/0/emits/Moved"}]}
+
+  - id: an-action-the-application-does-not-list
+    kind: problem
+    source: "SPEC 2.20.3 (actions in the application's actions:)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          actions: [ trades.cancel ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2186", "path": "/panels/0/actions/0"}]}
+
+  - id: a-compute-contract-is-no-action
+    kind: problem
+    source: "SPEC 2.20.3 (write contracts only)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          actions: [ curves.price ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2186", "path": "/panels/0/actions/0"}]}
+
+  - id: more-than-four-actions
+    kind: problem
+    source: "SPEC 2.20.3 (at most 4)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          actions: [ curves.propose-shift, curves.approve-shift, curves.drop-shift, curves.note, curves.flag ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2186", "path": "/panels/0/actions"}]}
+
+  - id: on-an-event-not-emitted
+    kind: problem
+    source: "SPEC 2.20.3 (on: keys are declared emits)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { tenor: text } }
+          on:
+            clicked: [ { refresh: page } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2187", "path": "/panels/0/on/clicked"}]}
+
+  - id: on-may-not-go
+    kind: problem
+    source: "SPEC 2.20.3 (set, refresh and fire only; contract 6.2 rule 3)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { tenor: text } }
+          on:
+            moved: [ { go: other } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2187", "path": "/panels/0/on/moved/0/go"}]}
+
+  - id: on-may-not-ask-a-host-action
+    kind: problem
+    source: "SPEC 2.20.3 (a write is asked by the bundle through request, never wired from its event)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { tenor: text } }
+          on:
+            moved: [ { host: curves.flag, with: { tenor: "event.tenor" } } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2187", "path": "/panels/0/on/moved/0/host"}]}
+
+  - id: on-may-not-notify
+    kind: problem
+    source: "SPEC 2.20.3 (set, refresh and fire only)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { tenor: text } }
+          on:
+            moved: [ { notify: "Moved ${event.tenor}" } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2187", "path": "/panels/0/on/moved/0/notify"}]}
+
+  - id: an-event-field-not-declared
+    kind: problem
+    source: "SPEC 2.20.3 (event.<field> reads only what emits declares)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          emits: { moved: { tenor: text } }
+          on:
+            moved: [ { set: { state: bump, to: "event.value" } } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2187", "path": "/panels/0/on/moved/0/set/to"}]}
+
+  - id: four-code-panels-on-a-page
+    kind: problem
+    source: "SPEC 2.20.2 rule 3 (the fourth is refused)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: one
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+        - id: two
+          kind: code
+          bundle: "sha256:933bd27c41821e6ecc9c45e93703dab09705c3c490b7e8c9a3b335a6ea1b3698"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+        - id: three
+          kind: code
+          bundle: "sha256:742e25b982e8b87b5843445008de9f32ace7213ad37ee23c94298091536e7802"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+        - id: four
+          kind: code
+          bundle: "sha256:de83db718ca435e04b9c3e4699f097d5e40673f6d467db380538903d19dedcaa"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": false, "problems": [{"code": "RCH-2189", "path": "/panels/3"}]}
+
+  - id: reads-an-entry-with-table-only
+    kind: problem
+    source: "SPEC 2.20.3 (an entry {table} with no key)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        bare:  { table: curve_points }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: bare }
+    expect: {"ok": true, "problems": []}
+
+  - id: reads-an-entry-with-where
+    kind: problem
+    source: "SPEC 2.20.3 (where on a read entry: RCH-2183)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        wide:  { table: curve_points, key: TENOR, where: "@.TENOR != ''" }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: wide }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-an-entry-with-limit
+    kind: problem
+    source: "SPEC 2.20.3 (limit on a read entry)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        wide:  { table: curve_points, key: TENOR, limit: 50 }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: wide }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-an-entry-as-a-record
+    kind: problem
+    source: "SPEC 2.20.3 (as on a read entry)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        wide:  { table: curve_points, as: record }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: wide }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-an-entry-with-fields
+    kind: problem
+    source: "SPEC 2.20.3 (fields on a read entry)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        wide:  { table: curve_points, key: TENOR, fields: { RATE: { type: number } } }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: wide }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}
+
+  - id: reads-an-entry-with-a-refresh
+    kind: problem
+    source: "SPEC 2.20.3 (refresh on a read entry)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        wide:  { table: curve_points, key: TENOR, refresh: 30 }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: wide }
+    expect: {"ok": false, "problems": [{"code": "RCH-2183", "path": "/panels/0/reads/points"}]}

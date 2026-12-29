@@ -56,6 +56,15 @@ public final class FormViews {
      */
     public static PanelView attach(Panel p, PanelView v, java.util.function.UnaryOperator<Node> redact, Node rows,
             Function<Wiring.Source, List<Node>> lookup, Function<Wiring.Source, List<Map.Entry<String, Node>>> entities) {
+        return attach(p, v, redact, rows, lookup, entities, when -> null);
+    }
+
+    /**
+     * As above, with each field's {@code shown} (level 1.10, SPEC 2.18.6): {@code shown} gives a field's {@code when} over the bound values
+     * (true, false), or null when it is not told (then left out).
+     */
+    public static PanelView attach(Panel p, PanelView v, java.util.function.UnaryOperator<Node> redact, Node rows,
+            Function<Wiring.Source, List<Node>> lookup, Function<Wiring.Source, List<Map.Entry<String, Node>>> entities, Function<String, Boolean> shown) {
         if (v == null || p.form().isEmpty()) {
             return v;
         }
@@ -137,6 +146,10 @@ public final class FormViews {
             }
             if (rawField(p, fd.id()).get(com.ash.drishtiplatform.rachana.model.AppKeys.WHEN) instanceof String when) {
                 m.put("when", when);                                      // level 1.10 (SPEC 2.18.6): shown only while it holds
+                Boolean on = shown.apply(when);
+                if (on != null) {
+                    m.put("shown", on);                                   // the field's when over the bound values
+                }
             }
             fields.add(m);
         }

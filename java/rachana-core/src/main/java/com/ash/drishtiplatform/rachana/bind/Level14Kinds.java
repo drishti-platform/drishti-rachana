@@ -241,6 +241,9 @@ final class Level14Kinds {
      * when it fires.
      */
     PanelData host(Panel p, BindContext c) {
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.KIND) != null || p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_KEY) != null) {
+            return genui(p, c);                                         // levels 1.11 and 1.12 (SPEC 2.19.9, 2.20.7)
+        }
         com.ash.drishtiplatform.rachana.model.HostKind kind = (com.ash.drishtiplatform.rachana.model.HostKind) p.options().get(com.ash.drishtiplatform.rachana.model.Effects.HOST_KIND);
         Map<String, Object> options = new LinkedHashMap<>();
         if (p.options().get(com.ash.drishtiplatform.rachana.model.Effects.HOST_OPTIONS) instanceof Map<?, ?> written) {
@@ -273,6 +276,65 @@ final class Level14Kinds {
             });
         }
         return new PanelData.HostPanel(kind.kind(), options, rendered(p.option("alt").orElse(kind.alt()), c.eval()), on.isEmpty() ? null : on);
+    }
+
+    /**
+     * An element panel (contract 1.11) or a code panel (contract 1.12) as the view carries it: {@code HostPanel} with the element's options
+     * in written order (a literal as written, an expression evaluated, null when it fails), the bound properties after them (their states'
+     * values), its tag, library, data places and binds; a code panel's {@code options} empty and its {@code why}.
+     */
+    private PanelData genui(Panel p, BindContext c) {
+        Map<String, Object> on = new LinkedHashMap<>();
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.Effects.HOST_ON) instanceof Map<?, ?> lists) {
+            lists.forEach((t, l) -> {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> list = (List<Map<String, Object>>) l;
+                on.put(String.valueOf(t), binder.effects(list, c.eval()));
+            });
+        }
+        String alt = p.option("alt").map(String::valueOf).orElse(null);
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_KEY) != null) {
+            return new PanelData.HostPanel(com.ash.drishtiplatform.rachana.model.ElementPanel.CODE, new LinkedHashMap<>(), alt, on.isEmpty() ? null : on, null, null,
+                    null, null, (String) p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.WHY));
+        }
+        com.ash.drishtiplatform.rachana.model.ElementKind kind = (com.ash.drishtiplatform.rachana.model.ElementKind) p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.KIND);
+        Map<String, Object> options = new LinkedHashMap<>();
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.OPTIONS) instanceof Map<?, ?> written) {
+            written.forEach((k, v) -> options.put(String.valueOf(k), v instanceof com.ash.drishtiplatform.rachana.model.ElementPanel.Expression x ? evaluated(x.source(), c) : v));
+        }
+        List<PanelData.ElementBind> binds = new ArrayList<>();
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.BIND) instanceof List<?> l) {
+            for (Object o : l) {
+                Map<?, ?> b = (Map<?, ?>) o;
+                String state = String.valueOf(b.get("state"));
+                options.put(String.valueOf(b.get("prop")), evaluated(state, c));
+                binds.add(new PanelData.ElementBind(String.valueOf(b.get("prop")), String.valueOf(b.get("event")), String.valueOf(b.get("detail")), state));
+            }
+        }
+        List<PanelData.ElementData> data = new ArrayList<>();
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.DATA) instanceof List<?> l) {
+            for (Object o : l) {
+                Map<?, ?> d = (Map<?, ?>) o;
+                @SuppressWarnings("unchecked")
+                Map<String, String> parts = d.get("parts") instanceof Map<?, ?> pm ? (Map<String, String>) pm : null;
+                data.add(new PanelData.ElementData(String.valueOf(d.get("path")), String.valueOf(d.get("shape")), d.get("dataset") == null ? null : String.valueOf(d.get("dataset")),
+                        parts));
+            }
+        }
+        return new PanelData.HostPanel(kind.kind(), options, alt == null ? null : rendered(alt, c.eval()), on.isEmpty() ? null : on, kind.tag(), kind.library(),
+                data.isEmpty() ? null : data, binds.isEmpty() ? null : binds, null);
+    }
+
+    /** An expression's value over the screen: null when it fails, is masked or is missing. */
+    private Object evaluated(String source, BindContext c) {
+        Object x;
+        try {
+            x = Values.simplify(binder.eval(source, c.eval()));
+        } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
+            return null;
+        }
+        return x == null || Values.isNull(x) || Values.masked(x) ? null : x instanceof Node n ? (n.isMissing() ? null : n.unwrap()) : x;
     }
 
     /**

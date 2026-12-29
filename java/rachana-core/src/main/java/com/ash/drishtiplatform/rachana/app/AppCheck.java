@@ -41,7 +41,7 @@ public final class AppCheck {
     }
 
     /** One page as the whole check reads it: its file, its declared arguments and what its compile gathered. */
-    private record Read(String id, String file, String text, Map<String, Map<String, Object>> args, AppPage.Sites sites, List<SutraProblem> problems) {}
+    private record Read(String id, String file, String text, Map<String, Map<String, Object>> args, AppPage.Sites sites, List<SutraProblem> problems, PNode root) {}
 
     /**
      * The problems of {@code appText} ({@code file}) and its pages; {@code pages} maps a file name ({@code <name>.v<N>.sutra.yaml}) to its
@@ -111,7 +111,7 @@ public final class AppCheck {
             } catch (SutraException e) {
                 own.addAll(e.problems());
             }
-            reads.add(new Read(p.id(), pageFile, text, args, sites, own));
+            reads.add(new Read(p.id(), pageFile, text, args, sites, own, root));
         }
         Set<String> fired = new LinkedHashSet<>();
         reads.forEach(r -> {
@@ -121,6 +121,7 @@ public final class AppCheck {
         });
         Map<String, Read> byId = new LinkedHashMap<>();
         reads.forEach(r -> byId.put(r.id(), r));
+        Map<String, List<SutraProblem>> taint = taint(reads, doc, grammar);   // level 1.12 (SPEC 2.20.4): a sink reached through another page
         for (Read r : reads) {
             List<SutraProblem> found = new ArrayList<>(r.problems());
             ProblemPlaces places = ProblemPlaces.of(r.text(), r.file());
@@ -155,8 +156,76 @@ public final class AppCheck {
                     }
                 });
             }
+            taint.getOrDefault(r.id(), List.of()).forEach(t -> found.add(places.place(t)));
             out.addAll(found);
         }
+        return out;
+    }
+
+    /**
+     * Output taint across the pages (SPEC 2.20.4, language level 1.12): what other pages taint (application states written from a tainted
+     * value, a fire payload's tainted fields, a go's tainted arguments) carried into every page until nothing more is tainted; each sink
+     * reached only that way is {@code RCH-2188} once, in the file of the sink (a page's own sinks are its compile's). By page id; empty
+     * when no page holds a code panel.
+     */
+    private static Map<String, List<SutraProblem>> taint(List<Read> reads, AppDocument doc, Grammar grammar) {
+        Map<String, List<SutraProblem>> out = new LinkedHashMap<>();
+        if (reads.stream().noneMatch(r -> com.ash.drishtiplatform.rachana.parse.CodeTaint.holdsCode(r.root()))) {
+            return out;
+        }
+        Set<String> appStates = doc.state() == null ? Set.of() : doc.state().keySet();
+        Set<String> app = new LinkedHashSet<>();
+        Map<String, Set<String>> events = new LinkedHashMap<>();
+        Map<String, Set<String>> args = new LinkedHashMap<>();
+        Map<String, com.ash.drishtiplatform.rachana.parse.CodeTaint.Result> results = new LinkedHashMap<>();
+        int size = -1;
+        for (int round = 0; round < 16 && size != app.size() + count(events) + count(args); round++) {
+            size = app.size() + count(events) + count(args);
+            for (Read r : reads) {
+                if (r.root() == null) {
+                    continue;
+                }
+                var seeds = new com.ash.drishtiplatform.rachana.parse.CodeTaint.Seeds(Set.copyOf(app), copy(events), Set.copyOf(args.getOrDefault(r.id(), Set.of())));
+                var res = com.ash.drishtiplatform.rachana.parse.CodeTaint.run(r.root(), seeds, appStates, grammar::hostKind);
+                results.put(r.id(), res);
+                app.addAll(res.appStates());
+                res.fires().forEach((e, f) -> events.computeIfAbsent(e, k -> new LinkedHashSet<>()).addAll(f));
+                res.goArgs().forEach((pg, a) -> args.computeIfAbsent(pg, k -> new LinkedHashSet<>()).addAll(a));
+            }
+        }
+        for (Read r : reads) {
+            var res = results.get(r.id());
+            if (res == null || res.sinks().isEmpty()) {
+                continue;
+            }
+            Set<String> own = new LinkedHashSet<>();
+            if (com.ash.drishtiplatform.rachana.parse.CodeTaint.holdsCode(r.root())) {
+                com.ash.drishtiplatform.rachana.parse.CodeTaint.run(r.root(), com.ash.drishtiplatform.rachana.parse.CodeTaint.Seeds.NONE, appStates, grammar::hostKind)
+                        .sinks().forEach(x -> own.add(x.path()));
+            }
+            List<SutraProblem> list = new ArrayList<>();
+            for (var sink : res.sinks()) {
+                if (!own.contains(sink.path())) {
+                    list.add(new SutraProblem("RCH-2188", "error", sink.message() + " (through another page of the application)",
+                            new SourceLocation(r.file(), sink.at().line(), sink.at().column()), sink.path(), null));
+                }
+            }
+            out.put(r.id(), list);
+        }
+        return out;
+    }
+
+    private static int count(Map<String, Set<String>> m) {
+        int n = 0;
+        for (Set<String> x : m.values()) {
+            n += x.size();
+        }
+        return n;
+    }
+
+    private static Map<String, Set<String>> copy(Map<String, Set<String>> m) {
+        Map<String, Set<String>> out = new LinkedHashMap<>();
+        m.forEach((k, v) -> out.put(k, Set.copyOf(v)));
         return out;
     }
 

@@ -1480,8 +1480,53 @@ public sealed interface PanelData {
      * @param options its manifest's options in written order, evaluated over the screen (an expression's value, a template's text)
      * @param alt the text alternative
      * @param on the effect lists of its events, trigger to {@code [EffectView]}, the event's values filled in when it fires
+     * @param tag an element panel's custom element (contract 1.11, SPEC 2.19.9), from the manifest; null for another host panel
+     * @param library the library of {@code tag} (contract 1.11)
+     * @param data an element panel's data places, each with the dataset that fills it (contract 1.11)
+     * @param bind an element panel's two-way binds (contract 1.11)
+     * @param why a code panel's {@code why}, for the host's bar (contract 1.12, SPEC 2.20.7)
      */
     @Include(Include.Rule.NON_NULL)
     record HostPanel(String kind, @Include(Include.Rule.ALWAYS) Map<String, Object> options, String alt,
-            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on, String tag, String library, @Include(Include.Rule.NON_EMPTY) List<ElementData> data,
+            @Include(Include.Rule.NON_EMPTY) List<ElementBind> bind, String why) implements PanelData {
+
+        /** A host kind's panel of contract 1.10 and before (no element, no code panel). */
+        public HostPanel(String kind, Map<String, Object> options, String alt, Map<String, Object> on) {
+            this(kind, options, alt, on, null, null, null, null, null);
+        }
+
+        /** The same panel for a painter of contract 1.10 and before: no tag, library, data, bind or why (SPEC 2.19.9, 2.20.7). */
+        public HostPanel cut110() {
+            return new HostPanel(kind, options, alt, on);
+        }
+
+        /** The same panel for a painter of contract 1.11: no why (SPEC 2.20.7). */
+        public HostPanel cut111() {
+            return new HostPanel(kind, options, alt, on, tag, library, data, bind, null);
+        }
+    }
+
+    /**
+     * A data place of an element panel (contract 1.11, SPEC 2.19.9): the dataset that fills it, or for a type shape the dataset of each of
+     * its lists.
+     *
+     * @param path the place, as the manifest writes it
+     * @param shape {@code rows}, {@code record} or a type's name
+     * @param dataset the entry that fills it (shapes {@code rows} and {@code record})
+     * @param parts a type shape's lists, each to its entry
+     */
+    @Include(Include.Rule.NON_NULL)
+    record ElementData(String path, String shape, String dataset, Map<String, String> parts) {}
+
+    /**
+     * A two-way bind of an element panel (contract 1.11, SPEC 2.19.5): the painter sets {@code prop} from the state and, on {@code event},
+     * writes {@code detail} of the event's detail to the state.
+     *
+     * @param prop the element's property
+     * @param event the event that writes it back
+     * @param detail the detail field it reads
+     * @param state {@code state.<id>} or {@code app.state.<id>}
+     */
+    record ElementBind(String prop, String event, String detail, String state) {}
 }

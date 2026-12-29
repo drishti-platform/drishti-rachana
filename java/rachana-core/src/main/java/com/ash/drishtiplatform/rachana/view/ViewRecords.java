@@ -449,6 +449,27 @@ final class ViewRecords {
                 ViewJson.put(m, "options", r.options(), Rule.ALWAYS);
                 ViewJson.put(m, "alt", r.alt(), Rule.NON_NULL);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                ViewJson.put(m, "tag", r.tag(), Rule.NON_NULL);
+                ViewJson.put(m, "library", r.library(), Rule.NON_NULL);
+                ViewJson.put(m, "data", r.data(), Rule.NON_EMPTY);
+                ViewJson.put(m, "bind", r.bind(), Rule.NON_EMPTY);
+                ViewJson.put(m, "why", r.why(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.ElementData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "path", r.path(), Rule.NON_NULL);
+                ViewJson.put(m, "shape", r.shape(), Rule.NON_NULL);
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "parts", r.parts(), Rule.NON_NULL);
+                yield m;
+            }
+            case PanelData.ElementBind r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "prop", r.prop(), Rule.ALWAYS);
+                ViewJson.put(m, "event", r.event(), Rule.ALWAYS);
+                ViewJson.put(m, "detail", r.detail(), Rule.ALWAYS);
+                ViewJson.put(m, "state", r.state(), Rule.ALWAYS);
                 yield m;
             }
             case PanelData.Image r -> {
@@ -895,6 +916,7 @@ final class ViewRecords {
                 ViewJson.put(m, "submit", r.submit(), Rule.NON_EMPTY);
                 ViewJson.put(m, "app", r.app(), Rule.NON_EMPTY);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                ViewJson.put(m, "elements", r.elements(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.ArgView r -> {

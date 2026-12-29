@@ -64,7 +64,23 @@ public record ViewModel(
         PanelData.Alert pageState,
         @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> submit,
         @Include(Include.Rule.NON_EMPTY) Map<String, Object> app,
-        @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) {
+        @Include(Include.Rule.NON_EMPTY) Map<String, Object> on,
+        @Include(Include.Rule.NON_EMPTY) Map<String, Object> elements) {
+
+    /** A view of contract 1.10: no element panel (language level 1.11, SPEC 2.19.9 adds elements, the elements pin). */
+    public ViewModel(Ref ref, String mnemonic, TitleView title, List<Cell> strip, List<PanelView> panels, List<KeyView> keys,
+            Provenance provenance, Map<String, Double> timings, List<ControlView> controls, List<SelectView> selects, Map<String, Object> layout,
+            String contract, Map<String, Object> phone, Map<String, Dataset> datasets, List<StateView> state, Map<String, String> maskReasons,
+            AsOf asOf, boolean historical, List<ArgView> args, PageView page, List<OverlayView> overlays, PanelData.Alert pageState,
+            List<Map<String, Object>> submit, Map<String, Object> app, Map<String, Object> on) {
+        this(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons,
+                asOf, historical, args, page, overlays, pageState, submit, app, on, null);
+    }
+
+    /** The same view with the elements pin of its element panels (contract 1.11, SPEC 2.19.1, 2.19.9); null or empty for none. */
+    public ViewModel withElements(Map<String, Object> next) {
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, next);
+    }
 
     /** A view of contract 1.9: not a page of an application (language level 1.10, SPEC 2.18.2 adds app and on). */
     public ViewModel(Ref ref, String mnemonic, TitleView title, List<Cell> strip, List<PanelView> panels, List<KeyView> keys,
@@ -115,7 +131,7 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.10";
+    public static final String NEWEST = "1.12";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
@@ -209,6 +225,8 @@ public record ViewModel(
         if (controls.stream().anyMatch(c -> c != null && c.on() != null)) {   // a control's effect list is contract 1.2
             contract = raised(contract, 2);
         }
+        elements = elements == null || elements.isEmpty() ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(elements));
+        contract = raised(contract, Contract111.needs(panels, overlays, elements));   // contracts 1.11 and 1.12: element and code panels (SPEC 2.19.9, 2.20.7)
     }
 
     /** The stamp: the one given, raised to {@code 1.1} when the document uses what contract 1.1 adds (the smallest minor that describes it). */
@@ -327,52 +345,52 @@ public record ViewModel(
 
     /** The same view with another provenance. */
     public ViewModel withProvenance(Provenance p) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, p, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, p, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with its controls and selects. */
     public ViewModel withControls(List<ControlView> controls, List<SelectView> selects) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with its screen layout (RACHANA_REFERENCE.md 13). */
     public ViewModel withLayout(Map<String, Object> layout) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with its datasets (contract 1.1), or none (null or empty); the stamp follows. */
     public ViewModel withDatasets(Map<String, Dataset> datasets) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with what its Sutra says about the phone (docs/WRITING_SUTRAS.md section 5), or none (null). */
     public ViewModel withPhone(Map<String, Object> phone) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with the host's mask reasons (contract 1.3): each word with the words people read; none (null or empty) leaves them out. */
     public ViewModel withMaskReasons(Map<String, String> next) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, next, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, next, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view reading the point {@code at} of the data's history, {@code historical} when it is an earlier one (contract 1.3); null reads now. */
     public ViewModel withReading(AsOf at, boolean historical) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, at, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, at, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with other panels (the stamp follows). */
     public ViewModel withPanels(List<PanelView> next) {
-        return new ViewModel(ref, mnemonic, title, strip, next, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, next, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with the contract stamp raised to {@code stamp} when that is newer (a document that carries a contract-1.3 cell or value). */
     public ViewModel withStamp(String stamp) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, stamp, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, stamp, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with the page's arguments (contract 1.5, SPEC 2.11.1), or none (null or empty); the stamp follows. */
     public ViewModel withArgs(List<ArgView> next) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, next, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, next, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view standing for a whole-page state (contract 1.5, SPEC 2.11.6): its panels are then none; null: the body is shown. */
@@ -383,7 +401,7 @@ public record ViewModel(
 
     /** The same view with what the page asks of the host's chrome (contract 1.5, SPEC 2.11.2), or none (null); the stamp follows. */
     public ViewModel withPage(PageView next) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, next, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, next, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with the submit buttons of its controls ({@code [{label, controls?}]}, contract 1.5, SPEC 2.11.22), or none (null or empty). */
@@ -393,7 +411,7 @@ public record ViewModel(
 
     /** The same view with its dialogs and drawers (contract 1.5, SPEC 2.11.5), or none (null or empty); the stamp follows. */
     public ViewModel withOverlays(List<OverlayView> next) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, next, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, next, pageState, submit, app, on, elements);
     }
 
     /**
@@ -440,12 +458,12 @@ public record ViewModel(
 
     /** The same view as a page of an application (contract 1.10, SPEC 2.18.2): its {@code {name, version, page}} and its page {@code on}. */
     public ViewModel withApp(Map<String, Object> app, Map<String, Object> on) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /** The same view with its state values (contract 1.2), or none (null or empty); the stamp follows. */
     public ViewModel withState(List<StateView> state) {
-        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on);
+        return new ViewModel(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, layout, contract, phone, datasets, state, maskReasons, asOf, historical, args, page, overlays, pageState, submit, app, on, elements);
     }
 
     /**

@@ -170,6 +170,7 @@ final class SutraBuilder {
         final com.ash.drishtiplatform.rachana.analytic.Prepass.Result pre = analyticOn()
                 ? com.ash.drishtiplatform.rachana.analytic.Prepass.run(source, this::problem) : null;      // SPEC 2.14.5: controls and effects of the profile
         final PNode root = pre == null ? source : pre.root();
+        sutraRoot = root;
         if (pre == null && !grammar.hasProfile(com.ash.drishtiplatform.rachana.analytic.Analytic.NAME)
                 && SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.analytic.Analytic.SINCE)) {
             com.ash.drishtiplatform.rachana.analytic.Prepass.refuse(source, this::problem);      // RCH-2060: the profile is not loaded
@@ -445,6 +446,9 @@ final class SutraBuilder {
             com.ash.drishtiplatform.rachana.analytic.Checks.run(extensions, com.ash.drishtiplatform.rachana.analytic.Lowering.flatten(panels), pre.controls(), pre.refs(),
                     controls.stream().map(com.ash.drishtiplatform.rachana.model.Control::id).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new)), root, this::problem);
         }
+        if (genui != null) {
+            genui.finish(root, file, problems, extensions);                  // levels 1.11, 1.12: output taint, the elements pin, the stored forms
+        }
         if (!problems.isEmpty()) {
             return null;
         }
@@ -615,6 +619,10 @@ final class SutraBuilder {
         }
         Map<String, PNode> m = n.map();
         String kindText = requiredText(m, "kind", n);
+        Object g = hostPass || !GenuiPanels.genuiKind(kindText) ? GenuiPanels.NOT_MINE : genui().read(n, kindText, nested || inEach, nested, genuiPlace, inUse > 0);
+        if (g != GenuiPanels.NOT_MINE) {                            // levels 1.11 and 1.12 (SPEC 2.19, 2.20): an element panel, a code panel
+            return (Panel) g;
+        }
         com.ash.drishtiplatform.rachana.model.HostKind host = hostPass ? null : grammar.hostKind(kindText);
         if (host != null) {                                         // level 1.4 (SPEC 2.11.14): a module's own kind
             return hostPanel(n, host, nested);
@@ -826,6 +834,9 @@ final class SutraBuilder {
             m.forEach((opt, val) -> {
                 if (kind == PanelKind.FLOW && "flow".equals(opt)) {
                     return;                                                   // level 1.10: read with the flow (flowPanel)
+                }
+                if (!hostPass && genui().foreignKey(opt, val, kind.id())) {
+                    return;                                                   // levels 1.11 and 1.12: a key of an element or a code panel
                 }
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
@@ -1072,7 +1083,7 @@ final class SutraBuilder {
         if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)) {
             return;
         }
-        FlowReader.Flow f = FlowReader.read(appPage, n, flow, p -> panel(p, false), new EffectsReader(file, problems).level14(true));
+        FlowReader.Flow f = FlowReader.read(appPage, n, flow, p -> placed("the panels of a flow step", () -> panel(p, false)), new EffectsReader(file, problems).level14(true));
         if (f == null) {
             return;
         }
@@ -1228,7 +1239,7 @@ final class SutraBuilder {
             overlays = pages().overlays(m.get("overlays"), list -> {
                 List<Panel> out = new ArrayList<>();
                 for (PNode n : listOf(list, "panels")) {
-                    Panel p = panel(n, false);
+                    Panel p = placed("an overlay", () -> panel(n, false));
                     if (p != null) {
                         out.add(p);
                     }
@@ -1258,6 +1269,97 @@ final class SutraBuilder {
 
     /** True while the common keys of a host kind's panel are read as a panel of kind {@code host}. */
     private boolean hostPass;
+
+    /** The root of the Sutra being read; where the panels being read sit when it is not the page or a group ({@code an overlay}), else null. */
+    private PNode sutraRoot;
+    private String genuiPlace;
+    private GenuiPanels genui;
+
+    private <T> T placed(String where, java.util.function.Supplier<T> read) {
+        String outer = genuiPlace;
+        genuiPlace = where;
+        try {
+            return read.get();
+        } finally {
+            genuiPlace = outer;
+        }
+    }
+
+    /** The panels of levels 1.11 and 1.12 of this Sutra (made on first use). */
+    private GenuiPanels genui() {
+        if (genui == null) {
+            genui = new GenuiPanels(new GenuiHost(), grammar);
+        }
+        return genui;
+    }
+
+    /** What the element and code panels read of the Sutra being read. */
+    private final class GenuiHost implements ElementPanels.Host {
+        public void problem(String code, String message, PNode at) {
+            problemAtNode(code, message, at);
+        }
+
+        public int problems() {
+            return problems.size();
+        }
+
+        public Panel frame(PNode rest) {
+            hostPass = true;
+            try {
+                return panel(rest, false);
+            } finally {
+                hostPass = false;
+            }
+        }
+
+        public List<com.ash.drishtiplatform.rachana.model.DataEntry> data() {
+            return dataEntries == null ? List.of() : dataEntries;
+        }
+
+        public Map<String, String> states() {
+            Map<String, String> out = new LinkedHashMap<>();
+            PNode st = sutraRoot == null ? null : sutraRoot.map().get("state");
+            if (st != null && st.isMap()) {
+                st.map().forEach((id, v) -> out.put(id, v.isMap() && v.map().get("type") != null ? v.map().get("type").text() : "text"));
+            }
+            return out;
+        }
+
+        public Map<String, String> appStates() {
+            if (appPage == null || appPage.app == null) {
+                return null;
+            }
+            Map<String, String> out = new LinkedHashMap<>();
+            if (appPage.app.state() != null) {
+                appPage.app.state().forEach((id, st) -> out.put(id, st.type()));
+            }
+            return out;
+        }
+
+        public EffectsReader effects() {
+            return new EffectsReader(file, problems).level14(true);
+        }
+
+        public String pointer(PNode n) {
+            return SutraBuilder.this.pointer(n);
+        }
+
+        public boolean member() {
+            return appPage != null && appPage.member();
+        }
+
+        public com.ash.drishtiplatform.rachana.app.AppDocument app() {
+            return appPage == null ? null : appPage.app;
+        }
+
+        public com.ash.drishtiplatform.rachana.app.ActionContracts actions() {
+            return grammar.actions();
+        }
+
+        public PNode dataNode() {
+            return sutraRoot == null ? null : sutraRoot.map().get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY);
+        }
+    }
 
     /**
      * A panel of a host kind (SPEC 2.11.14): its manifest's options checked and kept as written ({@link com.ash.drishtiplatform.rachana.model.Effects#HOST_OPTIONS}),
@@ -1793,9 +1895,13 @@ final class SutraBuilder {
             for (PNode n : listOf(list, "panels")) {
                 if (n.isMap()) {
                     boolean refused = false;
+                    boolean genuiKind = GenuiPanels.genuiKind(n.map().get("kind") == null ? null : n.map().get("kind").text());
                     for (Map.Entry<String, PNode> e : n.map().entrySet()) {
                         String k = e.getKey();
-                        if (NOT_IN_GROUP.contains(k) || WiringReader.isWiring(k, e.getValue())) {
+                        if (genuiKind && inEach) {
+                            break;                                            // levels 1.11, 1.12: refused where it sits (RCH-2160, RCH-2180)
+                        }
+                        if (NOT_IN_GROUP.contains(k) || !genuiKind && WiringReader.isWiring(k, e.getValue())) {
                             problem("RCH-2023", "a panel inside a group cannot have '" + k + "' at this level; put it on the group", e.getValue());
                             refused = true;
                         } else if (inEach && NOT_IN_EACH.contains(k)) {

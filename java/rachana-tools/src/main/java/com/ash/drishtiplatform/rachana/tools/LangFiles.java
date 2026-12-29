@@ -187,7 +187,21 @@ public final class LangFiles {
             }
             out.put(place, l);
         });
+        profileKeys(out, "elementPanel", com.ash.drishtiplatform.rachana.model.ElementsManifest.PROFILE, com.ash.drishtiplatform.rachana.model.ElementsManifest.SINCE,
+                List.of("alt", "bind", "data", "on", "props"));                        // SPEC 2.19.2: an element panel's own keys
+        profileKeys(out, "codePanel", com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_PROFILE, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE,
+                List.of("actions", "alt", "bundle", "emits", "on", "reads", "state", "why"));   // SPEC 2.20.2: a code panel's own keys
         return out;
+    }
+
+    /** The keys of a profile's panel (levels 1.11 and 1.12), each with the profile and level, from the level that brought them. */
+    private void profileKeys(Map<String, Object> out, String place, String profile, String since, List<String> names) {
+        if (!atLeast(level, since)) {
+            return;
+        }
+        List<Object> l = new ArrayList<>();
+        new TreeSet<>(names).forEach(n -> l.add(entry(n, profile, since)));
+        out.put(place, l);
     }
 
     private List<Object> panelKinds() {
@@ -197,6 +211,13 @@ public final class LangFiles {
             Map<String, Object> e = entry(k.id(), Grammar.PROFILE_KINDS.contains(k) ? "drishti" : "core", k.since());
             e.put("required", new TreeSet<>(k.required()));
             e.put("optional", new TreeSet<>(k.optional(level)));
+            out.add(e);
+        }
+        if (atLeast(level, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE)) {             // SPEC 2.20.1: kind code, the code profile's one kind
+            Map<String, Object> e = entry(com.ash.drishtiplatform.rachana.model.ElementPanel.CODE, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_PROFILE,
+                    com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE);
+            e.put("required", new TreeSet<>(List.of("alt", "bundle", "why")));
+            e.put("optional", new TreeSet<>(List.of("actions", "emits", "on", "reads", "state")));
             out.add(e);
         }
         out.sort(Comparator.comparing(m -> (String) ((Map<?, ?>) m).get("name")));
