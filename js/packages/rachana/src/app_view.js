@@ -23,7 +23,8 @@
 //   pageHref({page, args}) -> absolute address | null; notify, confirm, allowed, check, post, log, clipboard: as Elements' host hooks.
 //   elements() -> the head of the loaded Elements kind manifest {elementsVersion, manifestVersion, schemaSubset, schemas} (or o.elements)
 //   elementLibrary(name) -> Promise          loads an Elements library (else the panel painter's own loader)
-//   codeVersion({name, version, page}) -> the stored version the sandbox mounts (a hex prefix; else the view's version as text)
+//   codeVersion({name, version, page}) -> the stored version the sandbox mounts: 16 to 60 lower-case hex digits of its content hash, taken
+//                                          only from the store's answer that opened this page; no answer: the code panel is its alt
 //   codeStatus(panel, status)                 each change of a code panel's sandbox status
 import { adaptEffects, tailOf, EffectRunner, compareLevels, TAIL_ACTION } from './app_effects.js';
 import { flowKind, flowView } from './app_flow.js';
@@ -138,8 +139,8 @@ export class AppPage {
     const app = isObj(this.vm) && isObj(this.vm.app) ? this.vm.app : null;
     const sandbox = this.sandbox || globalThis.DrishtiSandbox || null;
     if (!app) return { sandbox, app: '', page: '', version: '' };
-    let version = app.version == null ? '' : String(app.version);
-    if (typeof this.host.codeVersion === 'function') { try { const v = this.host.codeVersion({ name: app.name, version: app.version, page: app.page }); if (v) version = String(v); } catch (e) { /* the view's own */ } }
+    let version = '';                         // never the view's integer (gate GB ruling 7): the store's version comes only from the host
+    if (typeof this.host.codeVersion === 'function') { try { const v = this.host.codeVersion({ name: app.name, version: app.version, page: app.page }); if (v) version = String(v); } catch (e) { /* no version */ } }
     const status = typeof this.host.codeStatus === 'function' ? (panel, s) => { try { this.host.codeStatus(panel, s); } catch (e) { /* the host's own error */ } } : undefined;
     return Object.assign({ sandbox, app: String(app.name), page: String(app.page), version, store: this.store }, this.sandboxApi ? { apiBase: this.sandboxApi } : {}, status ? { onStatus: status } : {});
   }

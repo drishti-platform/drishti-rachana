@@ -37,10 +37,38 @@ test('no sandbox library: the panel is its alt, its why and the reason; nothing 
 
 test('the layer off or the sandbox unhealthy (available answers no): alt, why and the code with its reason; mount is never asked', async () => {
   const sb = sandbox({ ok: false, code: 'SBX-100', reason: 'the code layer is off' }), body = fakeDocument().createElement('div');
-  await codeKind.paint(body, { id: 'cp', kind: 'host', data: CODE }, ctxOf({ sandbox: sb, app: 'curves', page: 'curve', version: '1' })).ready;
+  await codeKind.paint(body, { id: 'cp', kind: 'host', data: CODE }, ctxOf({ sandbox: sb, app: 'curves', page: 'curve', version: 'a1b2c3d4e5f60718' })).ready;
   assert.equal(sb.mounted.length, 0);
   assert.match(body.textContent, /SBX-100: the code layer is off$/);
   assert.ok(body.textContent.includes('Why custom code: '));
+});
+
+test('a stored version that is not 16 to 60 lower-case hex digits (the view\'s integer, a short or upper-case prefix, none) mounts nothing', async () => {
+  for (const version of ['1', 1, '', null, 'a1b2c3d4e5f6071', 'A1B2C3D4E5F60718', 'a1b2c3d4e5f60718'.padEnd(61, '0'), 'a1b2c3d4e5f6071g', ' a1b2c3d4e5f60718']) {
+    const sb = sandbox({ ok: true }), body = fakeDocument().createElement('div');
+    await codeKind.paint(body, { id: 'cp', kind: 'host', data: CODE }, ctxOf({ sandbox: sb, app: 'curves', page: 'curve', version })).ready;
+    assert.equal(sb.mounted.length, 0, String(version));
+    assert.match(body.textContent, /no stored version/, String(version));
+    assert.ok(body.textContent.startsWith(CODE.alt), 'the panel is its alt');
+  }
+  for (const version of ['0123456789abcdef', 'f'.repeat(60)]) {
+    const sb = sandbox({ ok: true }), body = fakeDocument().createElement('div');
+    await codeKind.paint(body, { id: 'cp', kind: 'host', data: CODE }, ctxOf({ sandbox: sb, app: 'curves', page: 'curve', version })).ready;
+    assert.equal(sb.mounted.length, 1, version);
+  }
+});
+
+test('the application page never falls back to the view\'s integer version: no codeVersion hook, or one that answers nothing, mounts nothing', async () => {
+  for (const host of [{}, { codeVersion: () => null }, { codeVersion: () => { throw new Error('no store answer'); } }, { codeVersion: ({ version }) => version }]) {
+    const sb = sandbox({ ok: true }), p = fakePainter();
+    const page = new AppPage({ painter: p, host, views: { registerKind() {} }, sandbox: sb });
+    await page.paint({ contract: '1.12', app: { name: 'curves', version: 1, page: 'curve' }, panels: [{ id: 'cp', kind: 'host', data: CODE }], state: STATES, datasets: {} });
+    const m = p.options.host.codeMount();
+    const body = fakeDocument().createElement('div');
+    await codeKind.paint(body, { id: 'cp', kind: 'host', data: CODE }, ctxOf(m)).ready;
+    assert.equal(sb.mounted.length, 0, JSON.stringify(m.version));
+    assert.match(body.textContent, /no stored version/);
+  }
 });
 
 test('a code panel outside a page of an application is not mounted', async () => {

@@ -3,7 +3,8 @@
 //
 // Code panels in the painter (SPEC 2.20, the `code` profile; ViewModel contract 1.12; GenUI L3 contract 1.0, section 2): a host panel whose
 // HostPanel.kind is `code` is mounted through the sandbox host library (DrishtiSandbox of Drishti Elements' drishti-sandbox) by names only:
-// the application, its version, the page and the panel. The view carries no bundle, no address and no declaration; the library learns them
+// the application, its stored version (a hex prefix of the store's content hash, from the host; never the view's integer), the page and
+// the panel. The view carries no bundle, no address and no declaration; the library learns them
 // from the server's mount answer and draws its own bar, frame and refusals. The painter hands it the page's state store and one effect
 // runner: a valid emit runs the panel's own `on.<event>` list through the panel painter's fire (contract 2 rule 6). Where the library is not
 // loaded, the layer is off or the sandbox is not healthy, nothing is mounted: the panel is its alt, its why and one line with the reason.
@@ -17,12 +18,15 @@ const text = (v) => (v == null ? '' : String(v));
 export const CODE_KIND = 'code';
 /** A name the sandbox takes for an application, page or panel (contract 2: names only). */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
+/** The stored version a code panel is mounted at: a prefix of the store's content hash (gate GB ruling 7), never the view's integer. */
+export const CODE_VERSION = /^[0-9a-f]{16,60}$/;
 
 /** The words the code panel painter uses (a host may pass its own through options.messages). */
 export const CODE_WORDS = Object.freeze({
   codeWhy: 'Why custom code: {why}',
   codeNoLibrary: 'Generated code is not available here: the sandbox library is not loaded',
   codeNoApp: 'Generated code runs only in a page of an application',
+  codeNoVersion: 'Generated code is not available here: the host gave no stored version of the application',
   codeOff: 'Generated code is not available here'
 });
 
@@ -106,7 +110,8 @@ export const codeKind = {
       const m = hook('codeMount') ? hook('codeMount')() : null;
       const box = m && m.sandbox;
       if (!box || typeof box.mount !== 'function' || typeof box.available !== 'function') return refuse(say(words, 'codeNoLibrary'));
-      if (!NAME.test(text(m.app)) || !NAME.test(text(m.page)) || !NAME.test(pid) || !text(m.version)) return refuse(say(words, 'codeNoApp'));
+      if (!NAME.test(text(m.app)) || !NAME.test(text(m.page)) || !NAME.test(pid)) return refuse(say(words, 'codeNoApp'));
+      if (!CODE_VERSION.test(text(m.version))) return refuse(say(words, 'codeNoVersion'));
       let a;
       try { a = await box.available(m.apiBase ? { apiBase: m.apiBase } : undefined); } catch (e) { a = { ok: false, code: 'SBX-109', reason: 'the server could not be asked' }; }
       if (gone) return null;

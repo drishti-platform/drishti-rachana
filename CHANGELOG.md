@@ -5,6 +5,16 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
+- **Gate GB conditions (Rachana).** `checkApp`: a page link (`link: {page, args}`) and a nav entry's `args` carry output taint into the
+  page they open as a `go` does, and the cross-page taint runs to a true fixpoint (no 16-round stop; a 40-page chain test). `check_code`:
+  hostile nests (patterns, `new`, `**`) are refused as `RCH-2190`, `+` and class chains are walked without recursion, a stack error is a
+  refusal, never a 500; a barred name counts as declared only at the top level (a local or parameter `self` is the bundle's own); text is
+  refused only where it is a key (a computed member, a pattern key, an `Object.*` / `Reflect.*` argument): names, not data; `with` and a
+  hashbang are `RCH-2190`. `RGK-212` never refuses what the check cannot see: props that are not an object literal, spread props, a
+  computed prop name and `drishti.h` passed as a value set `facts.interactive`; `inputEvents` sorted; the ladder's words are a nudge
+  ("or say in why what is needed"). The painter mounts a code panel only with a stored version of 16 to 60 lower-case hex digits from
+  the host's `codeVersion` (never the view's integer); without one the panel is its `alt`. `render-vocabulary-1.json`: the `_comment`
+  only (contract 1.0 minor; vocabulary 1 unchanged).
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic

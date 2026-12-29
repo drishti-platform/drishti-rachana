@@ -743,7 +743,7 @@ off or the sandbox is not healthy, the panel shows its `alt`, its `why` and the 
 |---|---|---|
 | `elements()` | the elements pin | the head of the loaded Elements kind manifest |
 | `elementLibrary(name)` | an element whose tag the page has not defined | a promise that settles once the library is loaded (default: the panel painter's loader) |
-| `codeVersion({name, version, page})` | a code panel's mount | the stored version the sandbox mounts (a hex prefix of its hash); default the view's version |
+| `codeVersion({name, version, page})` | a code panel's mount | the stored version the sandbox mounts: 16 to 60 lower-case hex digits of its content hash, taken only from your store's answer that opened the page; without it (or with anything else) the panel shows its `alt` and nothing runs. The view's integer `version` is never used |
 | `codeStatus(panel, status)` | every change of a code panel's sandbox status | |
 
 ### Python
