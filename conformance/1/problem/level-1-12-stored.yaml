@@ -1,0 +1,215 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-12-stored
+since: "1.12"
+profile: [core, code]
+verified: false
+description: "The stored form of a code panel (SPEC 2.20.6, L3 contract 6.1, I21): what the server stores, compares and approves; absent parts written empty, layout keys left out, lists of ids sorted, two spellings one form. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-minimal-panel-stored
+    kind: problem
+    source: "SPEC 2.20.6 rules 1 and 5"
+    files: &curves
+      curves.app.yaml: |
+        rachana: 1.12
+        app: curves
+        version: 1
+        title: Curves
+        doc: { summary: "The application the code panel cases belong to." }
+        start: curve
+        pages:
+          curve: { sutra: curve@1, title: Curve }
+          other: { sutra: other@1, title: Other }
+        state:
+          desk:  { type: text }
+          shift: { type: number }
+        events:
+          curve-picked: { tenor: text, value: number }
+        actions: [ curves.propose-shift, curves.approve-shift, curves.drop-shift, curves.note, curves.flag, curves.price ]
+      actions.yaml: |
+        contracts:
+          - name: curves.propose-shift
+            mode: write
+            label: Propose a shift of the curve
+            requires: curves.propose
+            approval: four-eyes
+            confirm: "Shift ${tenor} by ${bp} bp"
+            input:
+              tenor: { type: text, required: true }
+              bp:    { type: number, required: true, min: -500, max: 500 }
+          - name: curves.approve-shift
+            mode: write
+            label: Approve a shift
+            requires: curves.approve
+            confirm: "Approve the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.drop-shift
+            mode: write
+            label: Drop a shift
+            requires: curves.propose
+            confirm: "Drop the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.note
+            mode: write
+            label: Note on a tenor
+            requires: curves.propose
+            confirm: "Add a note to ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+              text:  { type: text, required: true }
+          - name: curves.flag
+            mode: write
+            label: Flag a tenor
+            requires: curves.propose
+            confirm: "Flag ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.price
+            mode: compute
+            label: Price the curve
+            requires: curves.read
+            input:
+              bp: { type: number, required: true }
+            output:
+              as: rows
+              fields: { tenor: text, pv: number }
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+    expect: {"ok": true, "problems": [], "declarations": {"cp": {"actions": [], "alt": "Curve editor: the points of the curve are in the table below", "bundle": "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60", "emits": {}, "id": "cp", "kind": "code", "reads": {}, "state": {"in": [], "out": []}, "why": "Drag points of a curve with the pointer; no element and no Core kind offers it"}}}
+
+  - id: empty-parts-written-out-store-the-same
+    kind: problem
+    source: "SPEC 2.20.6 rules 1 and 2 (two spellings, one form: I21)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: {}
+          state: { in: [], out: [] }
+          emits: {}
+          actions: []
+          title: Curve
+          span: 6
+    expect: {"ok": true, "problems": [], "declarations": {"cp": {"actions": [], "alt": "Curve editor: the points of the curve are in the table below", "bundle": "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60", "emits": {}, "id": "cp", "kind": "code", "reads": {}, "state": {"in": [], "out": []}, "why": "Drag points of a curve with the pointer; no element and no Core kind offers it"}}}
+
+  - id: a-full-panel-stored
+    kind: problem
+    source: "SPEC 2.20.6 rules 3 and 4 (keys and id lists sorted, effect lists in written order)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          reads: { points: curve, past: hist }
+          state: { in: [ picked, flag ], out: [ tags, bump ] }
+          emits: { point-moved: { value: number, tenor: text } }
+          actions: [ curves.propose-shift, curves.drop-shift ]
+          on:
+            point-moved: [ { set: { state: picked, to: "event.tenor" } }, { refresh: { data: [ curve ] } } ]
+    expect: {"ok": true, "problems": [], "declarations": {"cp": {"actions": ["curves.drop-shift", "curves.propose-shift"], "alt": "Curve editor: the points of the curve are in the table below", "bundle": "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60", "emits": {"point-moved": {"tenor": "text", "value": "number"}}, "id": "cp", "kind": "code", "on": {"point-moved": [{"set": {"state": "picked", "to": "event.tenor"}}, {"refresh": {"data": ["curve"]}}]}, "reads": {"past": "hist", "points": "curve"}, "state": {"in": ["flag", "picked"], "out": ["bump", "tags"]}, "why": "Drag points of a curve with the pointer; no element and no Core kind offers it"}}}
+
+  - id: the-same-panel-written-in-another-order
+    kind: problem
+    source: "SPEC 2.20.6 (two spellings, one form: I21)"
+    files: *curves
+    sutra: |
+      rachana: 1.12
+      sutra: curve
+      version: 1
+      match: { kind: record }
+      app: curves
+      title: { id: "'curve'" }
+      state:
+        picked: { type: text }
+        bump:   { type: number }
+        flag:   { type: boolean }
+        tags:   { type: list }
+        day:    { type: date }
+        note:   { type: text }
+      data:
+        curve: { table: curve_points, key: TENOR }
+        hist:  { table: curve_history, key: DAY }
+        lit:   { rows: [ { a: 1 } ] }
+        rec:   { record: { a: 1 } }
+      panels:
+        - id: cp
+          kind: code
+          bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+          why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+          alt: "Curve editor: the points of the curve are in the table below"
+          actions: [ curves.drop-shift, curves.propose-shift ]
+          on:
+            point-moved: [ { set: { state: picked, to: "event.tenor" } }, { refresh: { data: [ curve ] } } ]
+          emits: { point-moved: { tenor: text, value: number } }
+          state: { out: [ bump, tags ], in: [ flag, picked ] }
+          reads: { past: hist, points: curve }
+    expect: {"ok": true, "problems": [], "declarations": {"cp": {"actions": ["curves.drop-shift", "curves.propose-shift"], "alt": "Curve editor: the points of the curve are in the table below", "bundle": "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60", "emits": {"point-moved": {"tenor": "text", "value": "number"}}, "id": "cp", "kind": "code", "on": {"point-moved": [{"set": {"state": "picked", "to": "event.tenor"}}, {"refresh": {"data": ["curve"]}}]}, "reads": {"past": "hist", "points": "curve"}, "state": {"in": ["flag", "picked"], "out": ["bump", "tags"]}, "why": "Drag points of a curve with the pointer; no element and no Core kind offers it"}}}

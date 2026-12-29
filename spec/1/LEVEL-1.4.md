@@ -703,4 +703,4 @@ The refusals of the application path, each a problem in the shape of 6.1 with it
 | `RGK-208` | an `export` in a generated page where the site turned exports off for generated applications |
 | `RGK-209` | a Sutra's own `confirm:` on an action whose effects invoke a write contract (2.18.9): model-written words never sit on a confirmation |
 
-`RGK-210` and above belong to later levels and are defined with them.
+`RGK-210` and above belong to later levels and are defined with them: `RGK-210`, `211` and `214` with level 1.11 ([LEVEL-1.11.md](LEVEL-1.11.md) 2.19.10, which also widens `RGK-134` to the `el.*` kinds), `RGK-212`..`214` with level 1.12 ([LEVEL-1.12.md](LEVEL-1.12.md) 2.20.9).

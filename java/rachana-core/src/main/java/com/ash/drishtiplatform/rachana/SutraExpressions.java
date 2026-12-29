@@ -291,6 +291,16 @@ public final class SutraExpressions {
             p.option("text").ifPresent(t -> template(t, p.location(), out));
         }
         level14(p, out);
+        if (p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.OPTIONS) instanceof Map<?, ?> written
+                && p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.KIND) != null) {   // level 1.11 (SPEC 2.19.3): an element's expression options
+            Map<?, ?> at = p.options().get(com.ash.drishtiplatform.rachana.model.ElementPanel.AT) instanceof Map<?, ?> a ? a : Map.of();
+            written.forEach((k, v) -> {
+                if (v instanceof com.ash.drishtiplatform.rachana.model.ElementPanel.Expression x) {
+                    expr(x.source(), p.location(), at.get(k) == null ? null : String.valueOf(at.get(k)), out);
+                }
+            });
+            p.option("alt").ifPresent(t -> template(String.valueOf(t), p.location(), out));
+        }
         for (Map<String, Object> a : com.ash.drishtiplatform.rachana.model.Effects.actions(p)) {   // level 1.2, I1: an action's label and question
             template(String.valueOf(a.get("label")), p.location(), out);
             if (a.get("confirm") instanceof String q) {

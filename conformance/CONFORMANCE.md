@@ -99,6 +99,10 @@ conformance/
     stream/      stream cases (framed streaming: frames in, painter ops out)
     app/         app cases (level 1.10: an application document compiled alone, or checked whole with its pages)
     <area>/examples/   hand-written examples of this format, one file per kind; ordinary cases, run like any other
+  fixtures/
+    elements/<name>/   input files a host's ElementsResolver serves (level 1.11): drishti_kinds.json and the option schemas at the
+                       paths it names; a case names one with given.elements. Not case files: no runner walks them as cases and
+                       FROZEN.sha384 does not list them; a fixture copied from an Elements release is never edited
 ```
 
 - One YAML file per **group** of related cases: `conformance/1/<area>/<group>.yaml`, at most one folder level below
@@ -238,6 +242,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |
 | `profiles` | profiles loaded, beyond `core` (the runner loads at least what `profile` names) | all |
+| `elements` | level 1.11: the fixture folder `conformance/fixtures/elements/<name>/` whose kind manifest and option schemas the host's `ElementsResolver` serves to the `elements` profile (SPEC 2.19.1); absent: the profile, when loaded, holds no kind | `sutra`, `problem`, `patch`, `fire` |
 | `limits` | host-lowered bounds of SPEC 4.12: `{ depth, length }` | `expr`, `expr-error`, `check`, `problem` |
 
 A masked input is a `{ $masked: true }` in `record`, `row`, `tables` or `src`, standing for the host's `Masker`.
@@ -331,7 +336,8 @@ such as `RCH-2120`). From level 1.1 each actual problem of the file compiled car
 and end, each with `line`, `column`, `offset`); at level 1.0 a runtime writes `range.start` with `line` and `column` only, the
 shape level 1.0 was recorded in (SPEC 6.1). When the Sutra uses libraries (level 1.2), the actual also has `libraries`, each
 `{name, version, sha384}` sorted by name: the compile result's record of the library bytes it stands on; `expect.libraries`
-compares it whole. For every `problem` case whose actual problems carry
+compares it whole. From level 1.12, when the Sutra compiles without an error and holds a code panel, the actual also has
+`declarations`: the stored form of each code panel by panel id (SPEC 2.20.6), and `expect.declarations` compares it whole. For every `problem` case whose actual problems carry
 a `fix`, the runner also applies every fix, compiles again and fails the case if the number of problems grew
 (SPEC 6.1); a case need not ask for this.
 

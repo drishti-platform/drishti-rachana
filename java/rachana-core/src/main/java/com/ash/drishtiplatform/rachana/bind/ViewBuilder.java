@@ -554,6 +554,11 @@ public final class ViewBuilder {
                 view = view.withDatasets(marked);
             }
         }
+        if (s.extension(com.ash.drishtiplatform.rachana.model.ElementPanel.PIN) instanceof Map<?, ?> pin) {   // contract 1.11 (SPEC 2.19.9): the elements pin
+            @SuppressWarnings("unchecked")
+            Map<String, Object> p = (Map<String, Object>) pin;
+            view = view.withElements(p);
+        }
         return com.ash.drishtiplatform.rachana.view.Contract110.uses(view) == null ? view : view.withStamp("1.10");
     }
 
@@ -633,6 +638,10 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 12 && com.ash.drishtiplatform.rachana.view.Contract111.uses(view) != null) {   // contracts 1.11, 1.12: cut, never refused
+            view = com.ash.drishtiplatform.rachana.view.Contract111.forPainter(view, minor(r.painter()));
+            view = view.withStamp(com.ash.drishtiplatform.rachana.view.Contract110.uses(view) != null ? "1.10" : ViewModel.CONTRACT);
+        }
         if (r.painter() != null && minor(r.painter()) < 10 && view.contract() != null && minor(view.contract()) >= 10) {   // contract 1.10: what the reader acts on is refused, never cut
             String why = com.ash.drishtiplatform.rachana.view.Contract110.uses(view);
             if (why != null) {

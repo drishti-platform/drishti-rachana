@@ -190,7 +190,27 @@ public final class ScreenWire {
         return FormViews.attach(p, v, s.redact(), FormViews.rows(p, el, s.ctx().eval()), src -> {
             Pair got = read(s, src, s.rawEval());
             return got.seen() instanceof Node a && a.kind() == Node.Kind.ARRAY ? List.<Node>copyOf(a.elements()) : List.of();
-        }, src -> entities(s, src));
+        }, src -> entities(s, src), when -> shown(s, p, when));
+    }
+
+    /**
+     * A form field's {@code shown} (level 1.10, SPEC 2.18.6): its {@code when} over the bound values, each field's id naming the value of the
+     * record field it binds, the screen's names as at the bind; false when it fails or is masked.
+     */
+    private Boolean shown(Screen s, Panel p, String when) {
+        EvalContext eval = s.ctx().eval();
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (com.ash.drishtiplatform.rachana.model.Form.Field fd : p.form().get().fields()) {
+            Node x = eval.root() == null || fd.recordField() == null ? null : eval.root().get(fd.recordField());
+            values.put(fd.id(), x == null || x.isMissing() ? null : x.unwrap());
+        }
+        try {
+            Object v = Values.simplify(el.compile(when).eval(eval.withRow(Node.of(values), 0)));
+            return !Values.masked(v) && Values.truthy(v);
+        } catch (RuntimeException e) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(e);   // the budget is never swallowed (SPEC 4.12 B5)
+            return false;
+        }
     }
 
     /**

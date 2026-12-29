@@ -111,3 +111,8 @@ names:                 # 277 names; none is a Core function of 1.0, and none is 
 
 promoted:               # 68 names among `names` that Drishti supplies today: its profile's windows, time and money functions, and its engine's list functions (X18)
   drishti: [avedev, avg_once, bounds, convert, corr, count_once, covar, covar_pop, cummax, cummin, cumprod, cumsum, cv, dense_rank, devsq, ewma, fiscal_ytd, geomean, harmean, intercept, iqr, isoutlier, kth_largest, kth_smallest, kurtosis, lag, lead, maxk, mink, mode, mode_multi, moving_avg, moving_max, moving_min, moving_sum, movmean, movmedian, movstd, movsum, mtd, nmiss, percent_rank, percent_rank_of, percentile_exc, polyfit, prior_period, product, qtd, range, rank, rank_avg, rescale, rsq, running, same_period_last_year, skewness, skewness_pop, slope, stderr, steyx, string_agg, sum_once, sumproduct, sumsq, trimmean, winsorize, ytd, zscore]
+
+# Levels 1.11 and 1.12 reserve no token and no function name. Their names are not expression names and are held where they are defined:
+# the panel kind prefix `el.` belongs to the `elements` profile (LEVEL-1.11.md 2.19.2, 2.19.14), the panel kind `code` to the `code` profile
+# (LEVEL-1.12.md 2.20.1). The context name `event` (SPEC 4.3) is not new: a form's `on:` (2.8 item 5) and a page's `on:` (2.18.4) already read
+# it; levels 1.11 and 1.12 add two more places, an element panel's and a code panel's `on:`, each reading its own event's declared detail.

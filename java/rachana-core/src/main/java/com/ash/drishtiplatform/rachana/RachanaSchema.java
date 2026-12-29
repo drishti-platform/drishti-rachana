@@ -179,6 +179,10 @@ public final class RachanaSchema {
         if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {
             Level110Schema.apply(s);                                      // level 1.10 (SPEC 2.18.11)
         }
+        if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ElementsManifest.SINCE)) {
+            Level111Schema.apply(s, grammar.level() == null                // levels 1.11 and 1.12 (SPEC 2.19.11, 2.20.10)
+                    || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE));
+        }
         return s;
     }
 

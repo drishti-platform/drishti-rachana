@@ -33,6 +33,17 @@ public final class JvmRuntime {
             files = files.subList(2, files.size());
         }
         Cases.init(profiles, files);
+        if (!files.isEmpty()) {                                          // level 1.11: the fixture folders beside the case files (FORMAT 5.1 given.elements)
+            java.nio.file.Path fixtures = java.nio.file.Path.of(files.get(0)).toAbsolutePath().getParent().getParent().getParent().resolve("conformance/fixtures/elements");
+            Cases.fixtures = path -> {
+                try {
+                    java.nio.file.Path f = fixtures.resolve(path).normalize();
+                    return f.startsWith(fixtures) && java.nio.file.Files.isRegularFile(f) ? java.nio.file.Files.readString(f, StandardCharsets.UTF_8) : null;
+                } catch (java.io.IOException e) {
+                    return null;
+                }
+            };
+        }
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), false, StandardCharsets.UTF_8);
         in.readLine();                                                   // the driver's greeting

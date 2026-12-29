@@ -109,3 +109,96 @@ def test_core_kinds_match_the_spec():
         pytest.skip("spec not present")
     kinds = {k["name"] for k in json.loads(spec.read_text())["panelKinds"] if k["profile"] == "core"}
     assert kinds == set(checker.CORE_KINDS)
+
+
+# ---- levels 1.11 and 1.12: the generated-path refusals of the elements and code layers (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9) ----
+import re
+from pathlib import Path
+
+REPO = Path(KIT).resolve().parents[1]
+LAYERS = json.loads((KIT / "tests" / "fixtures" / "generated_layers_cases.json").read_text())
+LAYER_CODES = {"RGK-134", "RGK-210", "RGK-211", "RGK-212", "RGK-213", "RGK-214"}
+FIXTURES = REPO / "conformance" / "fixtures" / "elements"
+
+
+def _manifest(name):
+    return json.loads((FIXTURES / name / "drishti_kinds.json").read_text())
+
+
+def _ladder():
+    """The ladder rows and the no-Core-equal list of LEVEL-1.11 2.19.10, read from the text (one home for the table)."""
+    text = (REPO / "spec" / "1" / "LEVEL-1.11.md").read_text()
+    section = text[text.index("#### 2.19.10"):text.index("#### 2.19.11")]
+    rows = re.findall(r"^\| `(el\.[a-z0-9-]+)` \|", section, re.M)
+    plain = section[section.index("**No Core equal.**"):]
+    plain = plain[:plain.index("\n\n")]
+    return rows, re.findall(r"`(el\.[a-z0-9-]+)`", plain)
+
+
+@pytest.mark.parametrize("case", LAYERS["cases"], ids=[c["id"] for c in LAYERS["cases"]])
+def test_a_layer_case_stands(case):
+    """Each case names known kinds of its fixture and expects only the layer codes; the answers are verified once the checker has them."""
+    assert {e["code"] for e in case["expect"]} <= LAYER_CODES, case["id"]
+    ctx = case["context"]
+    if "elements" in ctx:
+        kinds = {m["kind"] for m in _manifest(ctx["elements"])["kinds"]}
+        for k in re.findall(r"kind: (el\.[a-z0-9-]+)", case["sutra"]):
+            assert k in kinds, f"{case['id']}: {k} is not a kind of {ctx['elements']}"
+        assert set(ctx.get("offered", [])) <= kinds
+
+
+def test_every_offered_kind_is_on_the_ladder_or_has_no_core_equal():
+    rows, plain = _ladder()
+    offered = {m["kind"] for m in _manifest("kinds-format-1")["kinds"] if m["genui"] == "offered"}
+    assert not set(rows) & set(plain), "a kind both on the ladder and without a Core equal"
+    missing = offered - set(rows) - set(plain)
+    assert not missing, f"offered kinds in neither list of LEVEL-1.11 2.19.10: {sorted(missing)}"
+    assert not (set(rows) | set(plain)) - offered, "the ladder names a kind the manifest does not offer"
+
+
+def test_every_ladder_row_has_a_refusal_case():
+    rows, _ = _ladder()
+    refused = set()
+    for c in LAYERS["cases"]:
+        if any(e["code"] == "RGK-210" for e in c["expect"]):
+            refused |= set(re.findall(r"kind: (el\.[a-z0-9-]+)", c["sutra"]))
+    assert set(rows) <= refused, f"ladder rows without an RGK-210 case: {sorted(set(rows) - refused)}"
+
+
+def _closed(schema):
+    return isinstance(schema, dict) and schema.get("type") == "object" and schema.get("additionalProperties") is False
+
+
+def _detail_stands(detail, defs):
+    """The event detail forms of LEVEL-1.11 2.19.1: a closed object, null, a $ref to a closed object, anyOf of one closed object and null."""
+    if _closed(detail) or detail == {"type": "null"}:
+        return True
+    if set(detail) == {"$ref"}:
+        return _closed(defs.get(detail["$ref"].rsplit("/", 1)[-1]))
+    alts = detail.get("anyOf")
+    if isinstance(alts, list) and len(alts) == 2 and {"type": "null"} in alts:
+        other = alts[0] if alts[1] == {"type": "null"} else alts[1]
+        return _closed(other) or (set(other) == {"$ref"} and _closed(defs.get(other["$ref"].rsplit("/", 1)[-1])))
+    return False
+
+
+def _left_out_for_details(name):
+    """The kinds a profile built from fixture `name` leaves out for their details (a kind with use or slots is kept: it answers RCH-2161)."""
+    manifest, out = _manifest(name), []
+    for m in manifest["kinds"]:
+        if m.get("use") or m.get("slots") or m.get("stability") != "stable":
+            continue
+        defs = json.loads((FIXTURES / name / m["schema"].split("#")[0]).read_text()).get("$defs", {})
+        if not all(_detail_stands(e["detail"], defs) for e in m["eventDetail"].values()):
+            out.append((m["kind"], m["genui"]))
+    return out
+
+
+def test_no_offered_kind_is_left_out_for_its_details():
+    """An offered kind left out for its details is a defect of the Elements release (LEVEL-1.11 2.19.1). The fixture is the release
+    candidate (elementsVersion 5.0.0) until it is copied again at the release tag; from then on it leaves out no kind at all."""
+    left = _left_out_for_details("kinds-format-1")
+    assert not [k for k, g in left if g == "offered"], left
+    if _manifest("kinds-format-1")["elementsVersion"] != "5.0.0":
+        assert not left, f"the fixture copied at the release tag leaves out kinds for their details: {left}"
+    assert [k for k, _ in _left_out_for_details("synthetic-format-1")] == ["el.test-open"]
