@@ -11,7 +11,7 @@ import java.util.List;
  * The names an expression or a template reads, by its tokens (the language's own lexer), for the checks of language level 1.12 that follow
  * values without evaluating them: {@code event.<field>} in a code panel's {@code on:} (SPEC 2.20.3) and output taint (2.20.4). A name is a
  * dotted chain that starts the reading of a value ({@code state.picked}, {@code app.state.desk}, {@code args.tenor}, {@code label}, a
- * {@code let}), never a field after {@code @}, {@code $} or a dot. Text that does not lex reads nothing. Static, stateless.
+ * {@code let}, {@code @<panel>} as {@code "@<panel>"}), never a field after {@code $} or a dot. Text that does not lex reads nothing. Static, stateless.
  */
 public final class TaintText {
 
@@ -72,7 +72,14 @@ public final class TaintText {
                 continue;
             }
             Token prev = i == 0 ? null : ts.get(i - 1);
-            if (prev != null && (prev.type() == Token.Type.DOT || prev.type() == Token.Type.DOLLAR || prev.type() == Token.Type.AT)) {
+            if (prev != null && prev.type() == Token.Type.AT) {          // @<panel>: what that panel emitted, named "@<panel>" (taint of a code panel's events)
+                names.add("@" + t.text());
+                if (inLink != null && linkDepth >= 0) {
+                    inLink.add("@" + t.text());
+                }
+                continue;
+            }
+            if (prev != null && (prev.type() == Token.Type.DOT || prev.type() == Token.Type.DOLLAR)) {
                 continue;
             }
             if ("link".equals(t.text()) && i + 1 < ts.size() && ts.get(i + 1).type() == Token.Type.LPAREN && linkDepth < 0) {

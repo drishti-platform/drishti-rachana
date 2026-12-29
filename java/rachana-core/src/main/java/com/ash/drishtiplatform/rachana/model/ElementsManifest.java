@@ -101,7 +101,7 @@ public final class ElementsManifest {
             }
             Map<String, Object> doc = map(com.ash.drishtiplatform.rachana.parse.Json.read(body), file);
             for (String k : doc.keySet()) {
-                if (!TOP.contains(k) && !k.startsWith("x-")) {
+                if (!TOP.contains(k)) {                       // an x- key the format does not define refuses too (GA A8d)
                     throw new IllegalArgumentException(file + ": '" + k + "' is not a key of a schema file of format 1");
                 }
             }
@@ -230,7 +230,58 @@ public final class ElementsManifest {
         if (d.get("$ref") instanceof String ref && ref.startsWith("#/$defs/") && defs.get(ref.substring("#/$defs/".length())) instanceof Map<?, ?> target) {
             d = cast(target);
         }
-        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) ? d : null;
+        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) && fieldsTyped(d, defs, 0) ? d : null;
+    }
+
+    /**
+     * Whether every field of a closed object is read with a type all the way down (gate GB): a nested object is closed, a map typed by its
+     * {@code additionalProperties} schema, {@code x-loose} or {@code x-code}; an open nested object ({@code {"type": "object"}}) is not.
+     */
+    private static boolean fieldsTyped(Map<String, Object> d, Map<String, Object> defs, int depth) {
+        if (depth > 32) {
+            return false;
+        }
+        if (d.get("properties") instanceof Map<?, ?> props) {
+            for (Object v : props.values()) {
+                if (!typed(v, defs, depth + 1)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean typed(Object raw, Map<String, Object> defs, int depth) {
+        if (depth > 32 || !(raw instanceof Map<?, ?> rm)) {
+            return depth <= 32;
+        }
+        Map<String, Object> s = cast(rm);
+        if (s.get("$ref") instanceof String ref && ref.startsWith("#/$defs/")) {
+            Object t = defs.get(ref.substring("#/$defs/".length()));
+            return t instanceof Map<?, ?> tm && (cast(tm).containsKey("x-loose") || cast(tm).containsKey("x-code") || typed(t, defs, depth + 1));
+        }
+        if (Boolean.TRUE.equals(s.get("x-loose")) || s.containsKey("x-code")) {
+            return true;
+        }
+        if (s.get("anyOf") instanceof List<?> any) {
+            for (Object a : any) {
+                if (!typed(a, defs, depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if ("object".equals(s.get("type")) || s.containsKey("properties")) {
+            Object ap = s.get("additionalProperties");
+            if (Boolean.FALSE.equals(ap)) {
+                return fieldsTyped(s, defs, depth + 1);
+            }
+            return ap instanceof Map<?, ?> && typed(ap, defs, depth + 1) && fieldsTyped(s, defs, depth + 1);
+        }
+        if (s.get("items") != null) {
+            return typed(s.get("items"), defs, depth + 1);
+        }
+        return true;
     }
 
     /** Refuses a keyword outside subset 1, an {@code x-} mark the format does not define, and a {@code $ref} out of the file. */

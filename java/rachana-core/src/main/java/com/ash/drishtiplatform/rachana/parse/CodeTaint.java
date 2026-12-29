@@ -41,6 +41,8 @@ public final class CodeTaint {
     private final Set<String> appStateNames;
     private final Set<String> lets = new LinkedHashSet<>();
     private final Set<String> tainted = new LinkedHashSet<>();
+    /** The panels whose emitted events are tainted ({@code @<panel>}): every code panel, and an element panel that launders (ruling 9). */
+    private final Set<String> taintedPanels = new LinkedHashSet<>();
     private final Set<String> appOut = new LinkedHashSet<>();
     private final Map<String, Set<String>> fires = new LinkedHashMap<>();
     private final Map<String, Set<String>> goArgs = new LinkedHashMap<>();
@@ -101,7 +103,7 @@ public final class CodeTaint {
         seedCodePanels(root.get("panels"));
         int size;
         do {
-            size = tainted.size() + appOut.size() + count(fires) + count(goArgs);
+            size = tainted.size() + taintedPanels.size() + appOut.size() + count(fires) + count(goArgs);
             propagate(new PNode(root, 1, 1), null);
             if (root.get("let") != null) {
                 root.get("let").map().forEach((name, v) -> {
@@ -110,8 +112,14 @@ public final class CodeTaint {
                     }
                 });
             }
-        } while (size != tainted.size() + appOut.size() + count(fires) + count(goArgs));
-        root.forEach((k, v) -> sinks(v, "/" + esc(k), k, null));
+        } while (size != tainted.size() + taintedPanels.size() + appOut.size() + count(fires) + count(goArgs));
+        root.forEach((k, v) -> {
+            if ("on".equals(k) && v.isMap()) {                                  // a page's on: lists hear their events (checkApp's seeds)
+                v.map().forEach((event, list) -> sinks(list, "/on/" + esc(event), event, null, new Ctx(false, event)));
+            } else {
+                sinks(v, "/" + esc(k), k, null, null);
+            }
+        });
     }
 
     /**
@@ -170,6 +178,9 @@ public final class CodeTaint {
                 continue;
             }
             if (code(p)) {
+                if (p.map().get("id") != null && p.map().get("id").value() instanceof String pid) {
+                    taintedPanels.add(pid);
+                }
                 PNode st = p.map().get("state");
                 PNode out = st == null ? null : st.map().get("out");
                 if (out != null) {
@@ -243,6 +254,17 @@ public final class CodeTaint {
                 }
             });
         }
+        boolean laundered = laundered(n);
+        if (laundered && m.get("id") != null && m.get("id").value() instanceof String lid) {
+            taintedPanels.add(lid);
+        }
+        if (laundered && m.get("bind") != null && m.get("bind").isMap()) {    // ruling 9: its bind writes are tainted
+            m.get("bind").map().values().forEach(b -> {
+                if (b.value() instanceof String target) {
+                    taintTarget(target);
+                }
+            });
+        }
         for (Map.Entry<String, PNode> e : m.entrySet()) {
             Ctx inner = ctx;
             if ("on".equals(e.getKey()) && e.getValue().isMap()) {
@@ -250,9 +272,74 @@ public final class CodeTaint {
                     e.getValue().map().forEach((event, list) -> propagate(list, new Ctx(false, event)));
                     continue;
                 }
-                inner = code(n) ? new Ctx(true, null) : null;
+                inner = onCtx(n, laundered);
             }
             propagate(e.getValue(), inner);
+        }
+    }
+
+    /** The context of a panel's {@code on:} lists: every {@code event.*} tainted in a code panel's and a laundering element panel's. */
+    private Ctx onCtx(PNode panel, boolean laundered) {
+        return code(panel) || laundered ? new Ctx(true, null) : null;
+    }
+
+    /** An element panel ({@code kind: el.<name>}) whose props or binds read a tainted name (gate GB ruling 9: element laundering). */
+    private boolean laundered(PNode n) {
+        if (!n.isMap() || !(n.map().get("kind") != null && n.map().get("kind").value() instanceof String k && k.startsWith("el."))) {
+            return false;
+        }
+        if (readsDeep(n.map().get("props"))) {
+            return true;
+        }
+        PNode bind = n.map().get("bind");
+        if (bind != null && bind.isMap()) {
+            for (PNode b : bind.map().values()) {
+                if (b.value() instanceof String target && first(List.of(target), null) != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether any text below {@code n} (maps and lists walked) reads a tainted name. */
+    private boolean readsDeep(PNode n) {
+        return firstDeep(n) != null;
+    }
+
+    /** The first scalar text below {@code n} that reads a tainted name, with its node, or null. */
+    private PNode firstDeep(PNode n) {
+        if (n == null) {
+            return null;
+        }
+        java.util.ArrayDeque<PNode> todo = new java.util.ArrayDeque<>();
+        todo.push(n);
+        while (!todo.isEmpty()) {
+            PNode x = todo.pop();
+            if (x.isMap()) {
+                List<PNode> vs = new ArrayList<>(x.map().values());
+                for (int i = vs.size() - 1; i >= 0; i--) {
+                    todo.push(vs.get(i));
+                }
+            } else if (x.isList()) {
+                for (int i = x.list().size() - 1; i >= 0; i--) {
+                    todo.push(x.list().get(i));
+                }
+            } else if (x.value() instanceof String src && reads(src, false, null)) {
+                return x;
+            }
+        }
+        return null;
+    }
+
+    /** A state written from a tainted value: {@code state.<id>}, {@code app.state.<id>} or a bare id. */
+    private void taintTarget(String target) {
+        String id = target.startsWith("app.state.") ? target.substring("app.state.".length())
+                : target.startsWith("state.") ? target.substring("state.".length()) : target;
+        String name = target.startsWith("app.state.") ? target : target.startsWith("state.") ? "state." + id : stateName(id);
+        tainted.add(name);
+        if (name.startsWith("app.state.")) {
+            appOut.add(id);
         }
     }
 
@@ -266,6 +353,12 @@ public final class CodeTaint {
         for (String n : names) {
             String[] parts = n.split("\\.");
             String key;
+            if (n.startsWith("@")) {                                   // @<panel>: tainted when that panel is a code panel or launders
+                if (taintedPanels.contains(parts[0].substring(1))) {
+                    return n;
+                }
+                continue;
+            }
             if (n.startsWith("app.state.") && parts.length >= 3) {
                 key = "app.state." + parts[2];
             } else if ((n.startsWith("state.") || n.startsWith("args.")) && parts.length >= 2) {
@@ -293,18 +386,21 @@ public final class CodeTaint {
 
     // ---- the sinks ------------------------------------------------------------------------------------------------------------------
 
-    private void sinks(PNode n, String path, String key, Map<String, PNode> panel) {
+    private void sinks(PNode n, String path, String key, Map<String, PNode> panel, Ctx ctx) {
         if (n.isList()) {
             for (int i = 0; i < n.list().size(); i++) {
-                sinks(n.list().get(i), path + "/" + i, key, panel);
+                sinks(n.list().get(i), path + "/" + i, key, panel, ctx);
             }
             return;
         }
         if (n.isMap()) {
             Map<String, PNode> m = n.map();
             boolean isPanel = m.get("kind") != null && m.get("id") != null;
-            if (isPanel && code(n)) {
-                return;                                                // the code panel's own lists: set, refresh and fire only
+            if (isPanel && code(n)) {                                  // the code panel's own lists, read with every event.* tainted (link() there too)
+                if (m.get("on") != null && m.get("on").isMap()) {
+                    m.get("on").map().forEach((event, list) -> sinks(list, path + "/on/" + esc(event), event, m, new Ctx(true, null)));
+                }
+                return;
             }
             Map<String, PNode> here = isPanel ? m : panel;
             if (isPanel) {
@@ -314,13 +410,13 @@ public final class CodeTaint {
                 PNode c = m.get("copy");
                 PNode text = c.isMap() ? c.map().get("text") : c;
                 String at = c.isMap() ? path + "/copy/text" : path + "/copy";
-                if (text != null && text.value() instanceof String src && reads(src, true, null)) {
+                if (text != null && text.value() instanceof String src && reads(src, true, ctx)) {
                     sink(at, text, "the text of copy (it leaves the page through the clipboard)", src);
                 }
             }
             if (m.get("export") != null && m.get("export").isMap() && m.get("export").map().get("name") != null) {
                 PNode name = m.get("export").map().get("name");
-                if (name.value() instanceof String src && reads(src, true, null)) {
+                if (name.value() instanceof String src && reads(src, true, ctx)) {
                     sink(path + "/export/name", name, "the file name of export", src);
                 }
             }
@@ -328,22 +424,23 @@ public final class CodeTaint {
                 PNode args = m.get("args");
                 if (m.get("route") != null && args != null && args.isMap()) {
                     args.map().forEach((a, v) -> {
-                        if (v.value() instanceof String src && reads(src, false, null)) {
+                        if (v.value() instanceof String src && reads(src, false, ctx)) {
                             sink(path + "/args/" + esc(a), v, "an argument of a route link (an address)", src);
                         }
                     });
                 }
             }
             if ("columns".equals(key) && m.get("bind") != null && Boolean.TRUE.equals(m.get("link") == null ? null : m.get("link").value())
-                    && m.get("bind").value() instanceof String src && reads(src, false, null)) {
+                    && m.get("bind").value() instanceof String src && reads(src, false, ctx)) {
                 sink(path + "/bind", m.get("bind"), "a cell with link: true (a link value)", src);
             }
-            m.forEach((k, v) -> sinks(v, path + "/" + esc(k), k, here));
+            boolean laundered = isPanel && laundered(n);
+            m.forEach((k, v) -> sinks(v, path + "/" + esc(k), k, here, isPanel && "on".equals(k) ? onCtx(n, laundered) : ctx));
             return;
         }
         if (n.value() instanceof String src && src.contains("link")) {
             List<String> inLink = TaintText.linkNames(src, src.contains("${"));
-            if (first(inLink, null) != null) {
+            if (first(inLink, ctx) != null) {
                 sink(path, n, "link() (a link value: its id, kind or label)", src);
             }
         }
@@ -360,9 +457,10 @@ public final class CodeTaint {
         }
         if (hostKinds != null && hostKinds.apply(kind) instanceof com.ash.drishtiplatform.rachana.model.HostKind hk) {
             hk.options().keySet().forEach(o -> {
-                PNode v = m.get(o);
-                if (v != null && v.value() instanceof String src && reads(src, false, null)) {
-                    sink(path + "/" + esc(o), v, "an option of the host kind '" + kind + "' (the compiler cannot know which of its options is an address)", src);
+                PNode v = firstDeep(m.get(o));                         // a map or a list option is read all the way down (gate GB)
+                if (v != null) {
+                    sink(path + "/" + esc(o), v, "an option of the host kind '" + kind + "' (the compiler cannot know which of its options is an address)",
+                            String.valueOf(v.value()));
                 }
             });
         }

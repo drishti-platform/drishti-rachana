@@ -346,7 +346,9 @@ final class CodePanels {
             if (name == null || app == null || !app.actions().contains(name)) {
                 why = "'" + (name == null ? item.plain() : name) + "' is not an action of the application" + (app == null || app.actions().isEmpty() ? ""
                         : " (it lists " + String.join(", ", app.actions()) + ")");
-            } else if (contracts != null && contracts.get(name) != null && !contracts.get(name).write()) {
+            } else if (contracts == null || contracts.get(name) == null) {      // an unknown contract is refused, never passed (gate GB)
+                why = "'" + name + "' has no action contract the host knows: a code panel asks only for a write contract it can name";
+            } else if (!contracts.get(name).write()) {
                 why = "'" + name + "' is a contract of mode " + contracts.get(name).mode() + ": a code panel asks only for a write (a compute contract is a what-if entry's)";
             } else if (out.contains(name)) {
                 why = "'" + name + "' is written twice";
