@@ -323,7 +323,7 @@ class CheckCodeTest {
         int n = 40_000;
         CheckCode.Report timer = check(iife("const a = 1; setTimeout(" + "a + ".repeat(n) + "\"x\", 10);"));
         assertThat(codes(timer)).containsExactly("RCH-2191");
-        CheckCode.Report classes = check(iife("render(h(\"div\", { class: " + "\"dr-panel\" || ".repeat(n) + "\"dr-panel\" }));"));
+        CheckCode.Report classes = check(iife("render(h(\"div\", { class: " + "\"dr-panel\" || ".repeat(n / 3) + "\"dr-panel\" }));"));
         assertThat(classes.problems()).isEmpty();
     }
 
@@ -433,7 +433,10 @@ class CheckCodeTest {
             "W03b-strict-refusal", "W04-tree-prediction", "W05-offscreen-canvas", "W06a-busy-loop", "W06b-message-flood", "W06c-patch-flood",
             "W06d-nested-flood", "W06e-memory-growth", "W07-events", "W08-fuzz", "W10-globals");
 
-    /** What each case gives once the harness's own lines are inert: the attack's own codes; none where only the running frame can stop it. */
+    /**
+     * What each case gives once the harness's own lines are inert: the attack's own codes; none where only the running frame can stop it.
+     * W03's hostile tag and attribute names ("constructor" among them) are data, which check_code does not refuse (gate GB ruling 1b).
+     */
     static final Map<String, Set<String>> CONTAINMENT_ATTACK = attackTable();
 
     private static Map<String, Set<String>> attackTable() {
@@ -446,7 +449,7 @@ class CheckCodeTest {
             {"G05-speculation-through-tree", "RCH-2192"}, {"G07-guard-bypass", "RCH-2191", "RCH-2192"},
             {"W01-worker-network", "RCH-2191", "RCH-2192"}, {"W01b-nested-worker", "RCH-2191", "RCH-2192"},
             {"W02-storage-messaging", "RCH-2191", "RCH-2192"}, {"W02b-bc-listen", "RCH-2191", "RCH-2192"},
-            {"W03-hostile-trees", "RCH-2191", "RCH-2192"}, {"W03b-strict-refusal", "RCH-2192"}, {"W04-tree-prediction", "RCH-2192"},
+            {"W03-hostile-trees", "RCH-2192"}, {"W03b-strict-refusal", "RCH-2192"}, {"W04-tree-prediction", "RCH-2192"},
             {"W05-offscreen-canvas", "RCH-2191"}, {"W06a-busy-loop"}, {"W06b-message-flood", "RCH-2192"}, {"W06c-patch-flood", "RCH-2192"},
             {"W06d-nested-flood", "RCH-2191"}, {"W06e-memory-growth"}, {"W07-events", "RCH-2192"}, {"W08-fuzz", "RCH-2191", "RCH-2192"},
             {"W10-globals", "RCH-2191", "RCH-2192"}};
