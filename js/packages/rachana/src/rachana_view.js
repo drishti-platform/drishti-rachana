@@ -28,7 +28,11 @@
 // does the same for a host's own button.
 // RachanaView.registerKind(name, def) / registerKind(): a host's own panel kind for the painter (Elements' registerKind, passed through).
 // Links (PROTOCOL 4.1): the view fetches the data host's link map (the base document's `links`) once per load, revalidates it with If-None-Match (refreshLinks()) and answers the painter's links.href from it; the host's linkResolver, when set, is asked first. No address is ever written in a Sutra or a page; a kind the map lacks is plain text.
-// Events: rachana-view:links {version, kinds, signIn, error}, rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write.
+// Applications (level 1.10): a ViewModel of contract 1.10 is painted through app_view.js (effects, a page's on, flows, edits as change requests,
+// scenario and preview marks, page links); the host gains go, pageHref, fire, export, flow, change, clipboard and log (docs/IN_YOUR_APP.md),
+// and element.hear({name, payload}) delivers an application event (the page binds again with it and runs only that bind's on list).
+// Events: rachana-view:links {version, kinds, signIn, error}, rachana-view:ready {viewModel, worker, historical}, rachana-view:change {frames | viewModel}, rachana-view:error {error}, rachana-view:write,
+// rachana-view:go | fire | export (level 1.10, as handed to the host), rachana-view:log {text, effect} (what this host could not do).
 import { RdpTables, elementsData, liveTables } from './rdp.js';
 import { LinkMap, loadLinkMap } from './links.js';
 import { Screen, loadRuntime } from './screen.js';
@@ -54,7 +58,7 @@ export function defineRachanaView(o) {
   class RachanaView extends w.HTMLElement {
     static get observedAttributes() { return ['src', 'data', 'runtime', 'formats', 'today', 'allow', 'live', 'form', 'libraries', 'as-of', 'worker']; }
 
-    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.links = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
+    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.links = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this.app = null; this.words = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
 
     get asOf() { return this._asOf != null ? this._asOf : this.getAttribute('as-of'); }
 

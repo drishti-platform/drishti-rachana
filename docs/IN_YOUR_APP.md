@@ -691,6 +691,39 @@ handling of `notify` and `host` effects), `linkResolver`, `fetch`, `files`. Even
 `rachana-view:error`, `rachana-view:write`. Three more things: the `worker` attribute binds the Sutra in a Web Worker (the page's main thread then only paints; the same ViewModel comes either way, and the view falls back to the main thread by itself when Workers are unavailable, `fetch` was given or wrapped, or `form="arrow"`); `as-of="2026-11-27"` (or an ISO instant, or the host's own position text) reads every table as of that point, the view is `historical` (no write, no live follow); `registerKind(name, def)` (exported by `rachana_view.js`, also `RachanaView.registerKind`) adds a panel kind of the host's own to the painter. The painter is Drishti Elements, vendored under `js/vendor/drishti-elements/4.2.1/`; it is also the one Data Protocol client (`rdpSource` of `drishti-data-rdp`: HTTP, Arrow, NDJSON, the bridge, the change stream), so a page loads `drishti-elements.js` with `drishti-data` before `rachana_view.js`.
 The full list is the header of [rachana_view.js](../js/packages/rachana/src/rachana_view.js).
 
+#### A page of an application (level 1.10)
+
+A Sutra that declares `app:` compiles to a ViewModel of contract 1.10, and `<rachana-view>` paints it through the application painter
+(`app_view.js`); the panels are still Elements'. Your page is the application's host: it draws the chrome (navigation, title bar,
+addresses) and decides every action. Give the element a `host` object; every hook is optional, and a missing one means "not on this host"
+(the view raises `rachana-view:log` with the words and does nothing else):
+
+| Hook | Called for | Answer |
+|---|---|---|
+| `go({page, args, target})` | the effect `go` and a page link (a cell whose route names a page) | the host opens the page; it builds the address |
+| `pageHref({page, args})` | the address a page link shows | an absolute address, or null (the link is then its text) |
+| `fire({name, payload})` | the effect `fire` | the host hands the event to every page open for this reader, calling each element's `hear(event)`; without the hook the page hears its own event |
+| `export({panel, format, fileName, scenario})` | the effect `export` | the host's server writes the file; `scenario: true` for a what-if panel |
+| `run(effect, where, {contract, pageConfirm})` | a `host` effect | on an action contract the host draws the confirmation: the server's words first, then `pageConfirm` (the page's own words, at most 200 characters) |
+| `flow(request)` | a flow's `send`, `keep` and `cancel` | `send` goes to the flow's action through your front door for writes and answers a `FormAnswer` (with `status`) |
+| `change({panel, action, key, values, version})` | an edited table or grid row whose form names an action | the host confirms, its server decides; answers a `FormAnswer` |
+| `clipboard(text)`, `notify(effect)`, `confirm(text)`, `allowed(name)`, `log(text, effect)` | as named | |
+
+What the view does itself: `copy` (the one effect a painter runs: at most 10,000 characters, a cut text is said), a page's `on.enter` once
+after the first bind, a flow's checks and moves between steps (the runtime checks the step and says which step comes next), and `refresh`
+(the view reads its tables again). Events raised: `rachana-view:go`, `rachana-view:fire`, `rachana-view:export`, `rachana-view:log`.
+
+An event reaches a page through `element.hear({name, payload})`: the page is bound again **with** the event and only that bind's
+`on.<name>` list runs; a list evaluated without the event is never run. A panel that reads a what-if entry carries the scenario mark
+("Scenario: not an official figure"); while the server computes a new answer, the page may draw the entry's `preview` (evaluated by the
+runtime over the last answer and the new inputs) with the preview mark, and replaces it with the answer. An edited row is sent as one change
+request; with `optimistic` off the row keeps the server's values and shows as pending until the answer, and a change that waits for an
+approval shows as such until the server's data says otherwise.
+
+The navigation model for your chrome comes from the application document's compile (`compileApp`, the AppView): `navModel(appView,
+{page, args})` (exported by `js/packages/rachana/src/index.js`) answers the sections, the entries with the current one marked, and every
+page (a page reached only by `go` is listed with `inNav: false`). The AppView already leaves out what the reader may not open.
+
 ### Python
 
 The package `drishti-rachana` (folder `python/`, import `drishti_rachana`) holds no language logic of its own: it runs the JavaScript
