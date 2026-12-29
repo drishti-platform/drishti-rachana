@@ -12,35 +12,32 @@ panels:
   title: Hedge proposal
   flow:
     action: hedges.submit-proposal
+    fields:
+    - {id: book, label: Book, type: text, required: true, step: exposure}
+    - id: risk
+      label: Risk
+      type: enum
+      options: [rates, fx, credit, equity]
+      required: true
+      step: exposure
+    - id: instrument_type
+      label: Instrument type
+      type: enum
+      options: [swap, future, option, forward]
+      required: true
+      step: instrument
+    - {id: notional_usd, label: Notional (USD), type: number, required: true, step: instrument}
+    - {id: strike, label: Strike, type: number, required: true, step: option}
+    - {id: expiry, label: Expiry, type: date, required: true, step: option}
     steps:
-    - id: exposure
-      label: What to cover
-      fields:
-      - {id: book, label: Book, type: text, required: true}
-      - id: risk
-        label: Risk
-        type: enum
-        options: [rates, fx, credit, equity]
-        required: true
+    - {id: exposure, label: What to cover}
     - id: instrument
       label: Instrument
-      fields:
-      - id: instrument_type
-        label: Instrument type
-        type: enum
-        options: [swap, future, option, forward]
-        required: true
-      - {id: notional_usd, label: Notional (USD), type: number, required: true}
       rules:
       - rule: notional_usd > 0
         message: Give a notional above zero
         fields: [notional_usd]
-    - id: option
-      label: Option terms
-      when: flow.values.instrument_type == 'option'
-      fields:
-      - {id: strike, label: Strike, type: number, required: true}
-      - {id: expiry, label: Expiry, type: date, required: true}
+    - {id: option, label: Option terms, when: flow.values.instrument_type == 'option'}
     - id: review
       label: Review
       panels:

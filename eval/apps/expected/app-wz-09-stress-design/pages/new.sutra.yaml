@@ -12,29 +12,25 @@ panels:
   title: New stress scenario
   flow:
     action: stress.submit-scenario
-    steps:
+    fields:
+    - {id: name, label: Name, type: text, required: true, step: kind}
     - id: kind
       label: Kind
-      fields:
-      - {id: name, label: Name, type: text, required: true}
-      - id: kind
-        label: Kind
-        type: enum
-        options: [historical, hypothetical]
-        required: true
-    - id: period
-      label: Period
-      when: flow.values.kind == 'historical'
-      fields:
-      - {id: period_start, label: Period start, type: date, required: true}
-      - {id: period_end, label: Period end, type: date, required: true}
+      type: enum
+      options: [historical, hypothetical]
+      required: true
+      step: kind
+    - {id: period_start, label: Period start, type: date, required: true, step: period}
+    - {id: period_end, label: Period end, type: date, required: true, step: period}
+    - {id: rates_bp, label: Rates bp, type: number, required: true, step: shocks}
+    - {id: equity_pct, label: Equity %, type: number, required: true, step: shocks}
+    - {id: fx_pct, label: Fx %, type: number, required: true, step: shocks}
+    - {id: rationale, label: Rationale, type: textarea, required: true, step: shocks}
+    steps:
+    - {id: kind, label: Kind}
+    - {id: period, label: Period, when: flow.values.kind == 'historical'}
     - id: shocks
       label: Shocks
-      fields:
-      - {id: rates_bp, label: Rates bp, type: number, required: true}
-      - {id: equity_pct, label: Equity %, type: number, required: true}
-      - {id: fx_pct, label: Fx %, type: number, required: true}
-      - {id: rationale, label: Rationale, type: textarea, required: true}
       rules:
       - rule: len(rationale) >= 30
         message: Give a rationale of at least 30 characters

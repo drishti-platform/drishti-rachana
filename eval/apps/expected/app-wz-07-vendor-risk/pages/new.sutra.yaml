@@ -12,31 +12,29 @@ panels:
   title: Third party assessment
   flow:
     action: vendors.submit-assessment
+    fields:
+    - {id: service, label: Service, type: text, required: true, step: service}
+    - id: criticality
+      label: Criticality
+      type: enum
+      options: [low, medium, critical]
+      required: true
+      step: service
+    - id: data_class
+      label: Data class
+      type: enum
+      options: [public, internal, restricted]
+      required: true
+      step: data
+    - {id: location, label: Location, type: text, required: true, step: data}
+    - {id: exit_plan, label: Exit plan, type: textarea, required: true, step: resilience}
+    - {id: recovery_hours, label: Recovery hours, type: number, required: true, step: resilience}
     steps:
-    - id: service
-      label: Service
-      fields:
-      - {id: service, label: Service, type: text, required: true}
-      - id: criticality
-        label: Criticality
-        type: enum
-        options: [low, medium, critical]
-        required: true
-    - id: data
-      label: Data
-      fields:
-      - id: data_class
-        label: Data class
-        type: enum
-        options: [public, internal, restricted]
-        required: true
-      - {id: location, label: Location, type: text, required: true}
+    - {id: service, label: Service}
+    - {id: data, label: Data}
     - id: resilience
       label: Resilience
       when: flow.values.criticality == 'critical'
-      fields:
-      - {id: exit_plan, label: Exit plan, type: textarea, required: true}
-      - {id: recovery_hours, label: Recovery hours, type: number, required: true}
       rules:
       - rule: recovery_hours > 0
         message: Recovery time is above zero hours

@@ -12,40 +12,38 @@ panels:
   title: New product approval
   flow:
     action: products.submit-proposal
+    fields:
+    - {id: product, label: Product, type: text, required: true, step: basics}
+    - {id: desk, label: Desk, type: text, required: true, step: basics}
+    - id: complexity
+      label: Complexity
+      type: enum
+      options: [vanilla, complex]
+      required: true
+      step: basics
+    - {id: max_notional_usd, label: Max notional (USD), type: number, required: true, step: risk}
+    - id: main_risk
+      label: Main risk
+      type: enum
+      options: [market, credit, liquidity, operational]
+      required: true
+      step: risk
+    - id: model_needed
+      label: Model needed
+      type: enum
+      options: ['yes', 'no']
+      required: true
+      step: extra
+    - {id: valuation_note, label: Valuation note, type: textarea, required: true, step: extra}
     steps:
-    - id: basics
-      label: The product
-      fields:
-      - {id: product, label: Product, type: text, required: true}
-      - {id: desk, label: Desk, type: text, required: true}
-      - id: complexity
-        label: Complexity
-        type: enum
-        options: [vanilla, complex]
-        required: true
+    - {id: basics, label: The product}
     - id: risk
       label: Risk assessment
-      fields:
-      - {id: max_notional_usd, label: Max notional (USD), type: number, required: true}
-      - id: main_risk
-        label: Main risk
-        type: enum
-        options: [market, credit, liquidity, operational]
-        required: true
       rules:
       - rule: max_notional_usd > 0
         message: Give a notional above zero
         fields: [max_notional_usd]
-    - id: extra
-      label: Complex product checks
-      when: flow.values.complexity == 'complex'
-      fields:
-      - id: model_needed
-        label: Model needed
-        type: enum
-        options: ['yes', 'no']
-        required: true
-      - {id: valuation_note, label: Valuation note, type: textarea, required: true}
+    - {id: extra, label: Complex product checks, when: flow.values.complexity == 'complex'}
     - id: review
       label: Review
       panels:

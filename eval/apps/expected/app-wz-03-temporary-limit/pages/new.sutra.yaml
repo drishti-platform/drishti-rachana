@@ -12,31 +12,27 @@ panels:
   title: Temporary limit increase
   flow:
     action: limits.submit-request
+    fields:
+    - {id: desk, label: Desk, type: text, required: true, step: size}
+    - {id: increase_usd, label: Increase (USD), type: number, required: true, step: size}
+    - {id: until, label: Until, type: date, required: true, step: size}
+    - id: driver
+      label: Driver
+      type: enum
+      options: [client-flow, market-move, hedging]
+      required: true
+      step: why
+    - {id: reason, label: Reason, type: textarea, required: true, step: why}
+    - {id: hedge_plan, label: Hedge plan, type: textarea, required: true, step: hedge}
     steps:
     - id: size
       label: Size
-      fields:
-      - {id: desk, label: Desk, type: text, required: true}
-      - {id: increase_usd, label: Increase (USD), type: number, required: true}
-      - {id: until, label: Until, type: date, required: true}
       rules:
       - rule: increase_usd > 0
         message: The increase is above zero
         fields: [increase_usd]
-    - id: why
-      label: Why
-      fields:
-      - id: driver
-        label: Driver
-        type: enum
-        options: [client-flow, market-move, hedging]
-        required: true
-      - {id: reason, label: Reason, type: textarea, required: true}
-    - id: hedge
-      label: Hedge plan
-      when: number(flow.values.increase_usd) > 5000000
-      fields:
-      - {id: hedge_plan, label: Hedge plan, type: textarea, required: true}
+    - {id: why, label: Why}
+    - {id: hedge, label: Hedge plan, when: number(flow.values.increase_usd) > 5000000}
     - id: review
       label: Review
       panels:

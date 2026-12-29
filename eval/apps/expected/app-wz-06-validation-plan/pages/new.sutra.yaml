@@ -12,36 +12,33 @@ panels:
   title: Model validation plan
   flow:
     action: validation.submit-plan
+    fields:
+    - {id: model, label: Model, type: text, required: true, step: scope}
+    - id: tier
+      label: Tier
+      type: enum
+      options: ['1', '2', '3']
+      required: true
+      step: scope
+    - id: test_set
+      label: Test set
+      type: enum
+      options: [backtest, benchmark, sensitivity, all]
+      required: true
+      step: tests
+    - {id: start, label: Start, type: date, required: true, step: tests}
+    - {id: end, label: End, type: date, required: true, step: tests}
+    - {id: independent_lead, label: Independent lead, type: text, required: true, step: senior}
+    - {id: challenge_topics, label: Challenge topics, type: textarea, required: true, step: senior}
     steps:
-    - id: scope
-      label: Scope
-      fields:
-      - {id: model, label: Model, type: text, required: true}
-      - id: tier
-        label: Tier
-        type: enum
-        options: ['1', '2', '3']
-        required: true
+    - {id: scope, label: Scope}
     - id: tests
       label: Tests
-      fields:
-      - id: test_set
-        label: Test set
-        type: enum
-        options: [backtest, benchmark, sensitivity, all]
-        required: true
-      - {id: start, label: Start, type: date, required: true}
-      - {id: end, label: End, type: date, required: true}
       rules:
       - rule: end > start
         message: The end is after the start
         fields: [end]
-    - id: senior
-      label: Senior review
-      when: flow.values.tier == '1'
-      fields:
-      - {id: independent_lead, label: Independent lead, type: text, required: true}
-      - {id: challenge_topics, label: Challenge topics, type: textarea, required: true}
+    - {id: senior, label: Senior review, when: flow.values.tier == '1'}
     - id: review
       label: Review
       panels:

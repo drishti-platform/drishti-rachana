@@ -12,31 +12,28 @@ panels:
   title: Loss event capture
   flow:
     action: losses.submit-event
+    fields:
+    - {id: business_line, label: Business line, type: text, required: true, step: what}
+    - {id: discovered, label: Discovered, type: date, required: true, step: what}
+    - {id: description, label: Description, type: textarea, required: true, step: what}
+    - {id: gross_loss_usd, label: Gross loss (USD), type: number, required: true, step: money}
+    - {id: recovered_usd, label: Recovered (USD), type: number, step: money}
+    - id: cause
+      label: Cause
+      type: enum
+      options: [people, process, system, external]
+      required: true
+      step: cause
+    - {id: action_plan, label: Action plan, type: textarea, required: true, step: cause}
     steps:
-    - id: what
-      label: What happened
-      fields:
-      - {id: business_line, label: Business line, type: text, required: true}
-      - {id: discovered, label: Discovered, type: date, required: true}
-      - {id: description, label: Description, type: textarea, required: true}
+    - {id: what, label: What happened}
     - id: money
       label: The money
-      fields:
-      - {id: gross_loss_usd, label: Gross loss (USD), type: number, required: true}
-      - {id: recovered_usd, label: Recovered (USD), type: number}
       rules:
       - rule: recovered_usd <= gross_loss_usd
         message: A recovery is not above the loss
         fields: [recovered_usd]
-    - id: cause
-      label: Root cause
-      fields:
-      - id: cause
-        label: Cause
-        type: enum
-        options: [people, process, system, external]
-        required: true
-      - {id: action_plan, label: Action plan, type: textarea, required: true}
+    - {id: cause, label: Root cause}
     - id: review
       label: Review
       panels:

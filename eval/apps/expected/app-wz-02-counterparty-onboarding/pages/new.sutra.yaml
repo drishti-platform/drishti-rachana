@@ -12,36 +12,35 @@ panels:
   title: Counterparty setup
   flow:
     action: onboarding.submit-application
+    fields:
+    - {id: entity_ref, label: Entity ref, type: text, required: true, step: identity}
+    - {id: country, label: Country, type: text, required: true, step: identity}
+    - id: entity_type
+      label: Entity type
+      type: enum
+      options: [bank, fund, corporate]
+      required: true
+      step: identity
+    - {id: limit_usd, label: Limit (USD), type: number, required: true, step: limits}
+    - {id: tenor_years, label: Tenor years, type: number, required: true, step: limits}
+    - id: master_agreement
+      label: Master agreement
+      type: enum
+      options: [signed, pending, none]
+      required: true
+      step: docs
+    - id: csa
+      label: Csa
+      type: enum
+      options: ['yes', 'no']
+      required: true
+      step: docs
+    - {id: threshold_usd, label: Threshold (USD), type: number, step: docs}
     steps:
-    - id: identity
-      label: Who
-      fields:
-      - {id: entity_ref, label: Entity ref, type: text, required: true}
-      - {id: country, label: Country, type: text, required: true}
-      - id: entity_type
-        label: Entity type
-        type: enum
-        options: [bank, fund, corporate]
-        required: true
-    - id: limits
-      label: Limits
-      fields:
-      - {id: limit_usd, label: Limit (USD), type: number, required: true}
-      - {id: tenor_years, label: Tenor years, type: number, required: true}
+    - {id: identity, label: Who}
+    - {id: limits, label: Limits}
     - id: docs
       label: Documents
-      fields:
-      - id: master_agreement
-        label: Master agreement
-        type: enum
-        options: [signed, pending, none]
-        required: true
-      - id: csa
-        label: Csa
-        type: enum
-        options: ['yes', 'no']
-        required: true
-      - {id: threshold_usd, label: Threshold (USD), type: number}
       rules:
       - rule: csa == 'no' || threshold_usd >= 0
         message: Give the collateral threshold

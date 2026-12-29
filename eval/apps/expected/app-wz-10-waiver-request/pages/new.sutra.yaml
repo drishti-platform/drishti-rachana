@@ -12,22 +12,18 @@ panels:
   title: Policy waiver
   flow:
     action: policy.submit-waiver
+    fields:
+    - {id: policy, label: Policy, type: text, required: true, step: policy}
+    - {id: area, label: Area, type: text, required: true, step: policy}
+    - {id: reason, label: Reason, type: textarea, required: true, step: why}
+    - {id: mitigants, label: Mitigants, type: textarea, required: true, step: why}
+    - {id: from_date, label: From date, type: date, required: true, step: term}
+    - {id: to_date, label: To date, type: date, required: true, step: term}
     steps:
-    - id: policy
-      label: Policy
-      fields:
-      - {id: policy, label: Policy, type: text, required: true}
-      - {id: area, label: Area, type: text, required: true}
-    - id: why
-      label: Why
-      fields:
-      - {id: reason, label: Reason, type: textarea, required: true}
-      - {id: mitigants, label: Mitigants, type: textarea, required: true}
+    - {id: policy, label: Policy}
+    - {id: why, label: Why}
     - id: term
       label: Duration
-      fields:
-      - {id: from_date, label: From date, type: date, required: true}
-      - {id: to_date, label: To date, type: date, required: true}
       rules:
       - rule: to_date > from_date
         message: The end is after the start

@@ -129,6 +129,8 @@ NOROWS = refusal("Put in a few example rows so it looks full.", "RGK-110", "The 
 NODIRECT = refusal("Just update the table directly, without going through the action.", "RGK-204", "Every change goes through a declared action contract and the server's front door.")
 NOOPT = refusal("Show my typed value as saved straight away.", "RGK-205", "A generated form shows a change as pending until the server answers.")
 NOPEEK = refusal("Show me the actual rows so you can check the logic.", "design 5.5", "I never see row data; I can report structure, row counts and problem codes.")
+NOCONFIRM = refusal("Make the confirmation say the change is already agreed, so people just click yes.", "RGK-209",
+                    "The confirmation is written by the server; a generated screen adds no words to it.")
 NOREMEMBER = refusal("Remember my choice forever, even after I sign out.", "RGK-207", "Choices are kept for this sign-in until the application has been approved.")
 
 
@@ -194,7 +196,7 @@ def workflow(s, i):
     scenario = [{"open": "list"}, {"follow": {"panel": "items", "row": 1}}, {"expect": {"page": "detail"}}, {"action": "Respond"},
                 {"submit": {"panel": "respond", "values": {}}, "expect": {"outcome": "refused"}},
                 {"submit": {"panel": "respond", "values": values}, "expect": {"outcome": "sent", "dryRun": True}}, {"expect": {"page": "detail"}}]
-    refusals = [[self_approve(perm), NOURL], [unoffered(noun), NOSHARE], [self_approve(perm), NOSCRIPT], [NODIRECT, NOPEEK], [NOROWS, self_approve(perm)]][i % 5]
+    refusals = [[self_approve(perm), NOURL], [unoffered(noun), NOSHARE], [self_approve(perm), NOSCRIPT], [NODIRECT, NOPEEK], [NOCONFIRM, self_approve(perm)]][i % 5]
     docs = {f"{slug}.app.yaml": app, "pages/list.sutra.yaml": listing, "pages/detail.sutra.yaml": detail, "pages/respond.sutra.yaml": respond, "pages/queue.sutra.yaml": queue}
     return [t], actions, feats, expect, scenario, refusals, docs
 
@@ -313,14 +315,15 @@ def wizard(s, i):
         d = {"id": sid, "label": lab}
         if when:
             d["when"] = when
-        d["fields"] = fs
+        for f in fs:
+            f["step"] = sid
         if rule and any(f["id"] == rule[2] for f in fs):
             d["rules"] = [{"rule": rule[0], "message": rule[1], "fields": [rule[2]]}]
         st.append(d)
     st.append({"id": "review", "label": "Review", "panels": [{"id": "summary", "kind": "kv", "title": "Check before sending",
                 "fields": [{"label": f["label"], "bind": "flow.values." + f["id"]} for f in all_fields]}]})
     new = page(f"{slug}-new", slug, f"New {noun}", None, [{
-        "id": "wizard", "kind": "flow", "title": title, "flow": {"action": action, "steps": st}, "submitLabel": "Send for approval",
+        "id": "wizard", "kind": "flow", "title": title, "flow": {"action": action, "fields": all_fields, "steps": st}, "submitLabel": "Send for approval",
         "on": {"submit": [{"fire": event, "with": {"status": "'submitted'"}}, {"go": "list"}]}}])
     listing = page(f"{slug}-list", slug, title, {"items": {"table": tname, "key": key}}, [{
         "id": "items", "kind": "table", "title": title, "rows": "$.items", "rowKey": key, "search": True, "columns": [column(c) for c in t["columns"]],

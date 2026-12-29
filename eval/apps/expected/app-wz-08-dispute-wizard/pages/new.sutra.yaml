@@ -12,30 +12,27 @@ panels:
   title: Raise a dispute
   flow:
     action: collateral.submit-case
+    fields:
+    - {id: counterparty_ref, label: Counterparty ref, type: text, required: true, step: call}
+    - {id: call_amount_usd, label: Call amount (USD), type: number, required: true, step: call}
+    - {id: our_amount_usd, label: Our amount (USD), type: number, required: true, step: ours}
+    - id: basis
+      label: Basis
+      type: enum
+      options: [valuation, booking, timing]
+      required: true
+      step: ours
+    - {id: evidence_ref, label: Evidence ref, type: text, required: true, step: evidence}
+    - {id: comment, label: Comment, type: textarea, required: true, step: evidence}
     steps:
-    - id: call
-      label: The call
-      fields:
-      - {id: counterparty_ref, label: Counterparty ref, type: text, required: true}
-      - {id: call_amount_usd, label: Call amount (USD), type: number, required: true}
+    - {id: call, label: The call}
     - id: ours
       label: Our figure
-      fields:
-      - {id: our_amount_usd, label: Our amount (USD), type: number, required: true}
-      - id: basis
-        label: Basis
-        type: enum
-        options: [valuation, booking, timing]
-        required: true
       rules:
       - rule: our_amount_usd <= call_amount_usd
         message: Our figure is not above the call
         fields: [our_amount_usd]
-    - id: evidence
-      label: Evidence
-      fields:
-      - {id: evidence_ref, label: Evidence ref, type: text, required: true}
-      - {id: comment, label: Comment, type: textarea, required: true}
+    - {id: evidence, label: Evidence}
     - id: review
       label: Review
       panels:

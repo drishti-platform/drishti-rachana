@@ -22,6 +22,10 @@ KEYS = {"id", "kind", "category", "domain", "level", "question", "layer", "table
         "expected", "heldout", "source"}
 
 
+QUIET = {"set", "toggle", "clear", "notify", "tone", "to", "refresh", "open", "close"}      # what a list not started by a gesture may hold
+RESERVED_FIELDS = {"args", "state", "app", "ctl", "flow", "input"}
+
+
 class _Loader(yaml.SafeLoader):
     """``on`` is a key in Rachana, not YAML 1.1's boolean."""
 
@@ -72,6 +76,9 @@ def check_documents(task: dict, root: Path = APPS) -> list[str]:
     for d in app.get("state", {}).values():
         if d.get("remember") == "user":
             no(apps[0].name, "remember: user before approval")
+    for event in app.get("events", {}):
+        if event == "enter" or not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", event):
+            no(apps[0].name, f"event name: {event}")
     for pid, entry in pages.items():
         path = folder / "pages" / f"{pid}.sutra.yaml"
         if not path.is_file():
@@ -90,6 +97,9 @@ def check_documents(task: dict, root: Path = APPS) -> list[str]:
                 no(pid, f"table not offered: {d['table']}")
             if "what-if" in d and (d["what-if"] not in named or contracts.get(d["what-if"], {}).get("mode") != "compute"):
                 no(pid, f"what-if is not a compute contract of the application: {d['what-if']}")
+        for effects in doc.get("on", {}).values():
+            if any(set(e) - {"when"} - QUIET for e in effects):
+                no(pid, "a page's on: runs only set, toggle, clear, notify, refresh, open and close")
         panels = [p for p in _walk(doc) if "kind" in p and "id" in p and p["kind"] not in ("dialog", "segmented", "dropdown")]
         if len(panels) > 60 or len(doc.get("overlays", {})) > 4:
             no(pid, "too many panels or overlays")
@@ -105,8 +115,21 @@ def check_documents(task: dict, root: Path = APPS) -> list[str]:
                 given, declared = set(m.get("with", {})), contracts[m["host"]]["input"]
                 if given - set(declared) or {n for n, d in declared.items() if d.get("required")} - given:
                     no(pid, f"inputs of {m['host']} do not fit its contract")
+            form = m.get("flow") if isinstance(m.get("flow"), dict) else m.get("form") if isinstance(m.get("form"), dict) else {}
+            steps = {x["id"] for x in form.get("steps", [])}
+            for f in form.get("fields", []):
+                if f["id"] in RESERVED_FIELDS:
+                    no(pid, f"a field id a rule would read as the screen: {f['id']}")
+                if steps and f.get("step") not in steps:
+                    no(pid, f"field {f['id']} names no step")
+            if isinstance(m.get("flow"), dict) and any("fields" in x for x in form.get("steps", [])):
+                no(pid, "a flow's fields are flat, each naming its step")
+            if "confirm" in m:
+                no(pid, "a generated screen writes no confirmation words")
             if m.get("optimistic"):
                 no(pid, "optimistic: true")
+            if "fire" in m and m["fire"] in ("enter",):
+                no(pid, "an event named enter")
             if "fire" in m and m["fire"] not in app.get("events", {}):
                 no(pid, f"event not declared: {m['fire']}")
     return bad
