@@ -29,6 +29,13 @@ public final class Cases {
     static String profiles = "core";
     private static List<String> formatFiles = List.of();
     private static com.ash.drishtiplatform.rachana.Rachana withAnalytic;
+    /**
+     * Level 1.11 (FORMAT 5.1 {@code given.elements}): the text of a file of {@code conformance/fixtures/elements/}, by its path below that
+     * folder ({@code kinds-format-1/drishti_kinds.json}), or null; set by the runtime that can read files. A case may instead carry the
+     * folder's files inline as {@code elementsFiles} (the Node runner does).
+     */
+    static java.util.function.Function<String, String> fixtures = path -> null;
+    private static final Map<String, com.ash.drishtiplatform.rachana.model.ElementsManifest> MANIFESTS = new LinkedHashMap<>();
 
     /** Builds the instance the cases run on: {@code profiles} as {@code core,drishti}; the format files as {@link #instance} reads them. */
     public static void init(String profileList, List<String> files) {
@@ -43,7 +50,7 @@ public final class Cases {
 
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
-        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles.contains("analytic") ? profiles : profiles + ",analytic")
+        return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList((profiles.contains("analytic") ? profiles : profiles + ",analytic") + ",elements,code")
                 + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\",\"app\"]}";
     }
 
@@ -367,6 +374,15 @@ public final class Cases {
      * its problems to {@code problems}.
      */
     static com.ash.drishtiplatform.rachana.profile.Grammar grammar(com.ash.drishtiplatform.rachana.profile.Grammar base, Map<String, Object> c, List<com.ash.drishtiplatform.rachana.SutraProblem> problems) {
+        boolean bare = obj(c.get("given")).get("profiles") instanceof List<?> none && none.isEmpty();
+        if (!bare && c.get("profile") instanceof List<?> named) {           // levels 1.11 and 1.12: the elements and code profiles a case names
+            if (named.contains(com.ash.drishtiplatform.rachana.model.ElementsManifest.PROFILE)) {
+                base = base.withElements(manifest(c));
+            }
+            if (named.contains(com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_PROFILE)) {
+                base = base.withCode(true);
+            }
+        }
         if (obj(c.get("given")).get("hostKinds") instanceof List<?> kinds) {   // level 1.4 (SPEC 2.11.14): the host's modules' kind manifests
             List<com.ash.drishtiplatform.rachana.model.HostKind> read = new ArrayList<>();
             kinds.forEach(k -> read.add(com.ash.drishtiplatform.rachana.model.HostKind.of(obj(k))));
@@ -543,11 +559,25 @@ public final class Cases {
         sb.append("}}}");
     }
 
+    /** The Elements manifest a case names ({@code given.elements}), read once per folder; {@code none()} when it names none. */
+    static com.ash.drishtiplatform.rachana.model.ElementsManifest manifest(Map<String, Object> c) {
+        Object name = obj(c.get("given")).get("elements");
+        if (!(name instanceof String folder)) {
+            return com.ash.drishtiplatform.rachana.model.ElementsManifest.none();
+        }
+        Map<String, Object> inline = obj(c.get("elementsFiles"));
+        if (!inline.isEmpty()) {
+            return com.ash.drishtiplatform.rachana.model.ElementsManifest.load(path -> inline.get(path) instanceof String t ? t : null);
+        }
+        return MANIFESTS.computeIfAbsent(folder, f -> com.ash.drishtiplatform.rachana.model.ElementsManifest.load(path -> fixtures.apply(f + "/" + path)));
+    }
+
     /** The Sutra is parsed, then its expressions are checked: the problems in the order found. */
     public static void problem(Map<String, Object> c, StringBuilder sb) {
         List<com.ash.drishtiplatform.rachana.SutraProblem> ps = new ArrayList<>();
         List<com.ash.drishtiplatform.rachana.SutraProblem> warnings = List.of();
         List<com.ash.drishtiplatform.rachana.model.UsedLibrary> libraries = List.of();
+        Object declarations = null;
         String file = c.get("file") == null ? "case.sutra.yaml" : text(c.get("file"));
         try {
             boolean noProfile = obj(c.get("given")).get("profiles") instanceof List<?> l && l.isEmpty();   // FORMAT 5.7: a runtime with no profile loaded
@@ -556,6 +586,7 @@ public final class Cases {
             ps.addAll(new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra));
             warnings = sutra.advisories();
             libraries = sutra.libraries();
+            declarations = sutra.extension(com.ash.drishtiplatform.rachana.model.ElementPanel.DECLARATIONS);   // level 1.12 (FORMAT 5.8): the stored forms
         } catch (com.ash.drishtiplatform.rachana.SutraException e) {
             ps.addAll(e.problems());
         }
@@ -575,6 +606,9 @@ public final class Cases {
                         .append(",\"sha384\":").append(str(l.sha384())).append('}');
             }
             sb.append(']');
+        }
+        if (declarations != null && ps.isEmpty()) {
+            sb.append(",\"declarations\":").append(com.ash.drishtiplatform.rachana.app.CodeDeclarations.json(declarations));
         }
         sb.append('}');
     }
