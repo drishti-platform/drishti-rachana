@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## 1.10.1 (2026-12-29): language level 1.8
+## 1.11.0 (unreleased)
 
 **The release of language level 1.9 and Drishti Elements 5.0.0.** A Sutra written for 1.8 compiles to the same result, byte for byte. The fragment
 libraries are written for 1.9, and a Sutra uses fragments of its own level or below: a Sutra that uses a library fragment declares `rachana: 1.9`
@@ -24,6 +24,9 @@ compiled page raises no "earlier spelling" line in the browser console.
   `problem/level-1-9-grid-names`; the cases of 1.7 are unchanged.
 - **A guard keeps other companies' product names out.** `config/names-not-used.txt` lists them; the commit gate (`guard names-not-used`) fails on any of them in a tracked file or a file name. Vendored folders and released changelog sections are not read.
 - **Other BI product names are out of the text.** The slicer hint and the function descriptions describe the behaviour; the names are added to the guard's list.
+
+## 1.10.1 (2026-12-29): language level 1.8
+
 - **Elements 4.2.1 vendored** (`js/vendor/drishti-elements/4.2.1`, the same libraries as before): a chart category the reader may not see is drawn as the mask, a bar thinner than a pixel can be clicked, and a slow live answer is no longer cancelled by the next tick. `drishti.elements.version` and every page that loads the pack name it.
 
 ## 1.10.0 (2026-12-19): language level 1.8
