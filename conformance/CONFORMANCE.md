@@ -242,7 +242,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |
 | `profiles` | profiles loaded, beyond `core` (the runner loads at least what `profile` names) | all |
-| `elements` | level 1.11: the fixture folder `conformance/fixtures/elements/<name>/` whose kind manifest and option schemas the host's `ElementsResolver` serves to the `elements` profile (SPEC 2.19.1); absent: the profile, when loaded, holds no kind | `sutra`, `problem`, `patch`, `fire` |
+| `elements` | level 1.11: the fixture folder `conformance/fixtures/elements/<name>/` whose kind manifest and option schemas the host's `ElementsResolver` serves to the `elements` profile (SPEC 2.19.1); absent or `null`: the profile, when loaded, holds no kind (a case writes `null` to override a file-level fixture, since `given` merges key by key) | `sutra`, `problem`, `patch`, `fire` |
 | `limits` | host-lowered bounds of SPEC 4.12: `{ depth, length }` | `expr`, `expr-error`, `check`, `problem` |
 
 A masked input is a `{ $masked: true }` in `record`, `row`, `tables` or `src`, standing for the host's `Masker`.
