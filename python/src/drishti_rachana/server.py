@@ -276,8 +276,13 @@ def _eval(node: dict, row: dict, types: Optional[dict] = None) -> Any:
         except TypeError:
             return False
 
+    def eq() -> bool:
+        if a[0] is None or a[1] is None:          # SPEC 4.6: with an empty side, true only when both are
+            return a[0] is None and a[1] is None
+        return bool(cmp(lambda x, y: x == y))
+
     table: dict[str, Callable[[], Any]] = {
-        "==": lambda: cmp(lambda x, y: x == y), "!=": lambda: not cmp(lambda x, y: x == y),
+        "==": eq, "!=": lambda: not eq(),
         "<": lambda: cmp(lambda x, y: x < y), "<=": lambda: cmp(lambda x, y: x <= y),
         ">": lambda: cmp(lambda x, y: x > y), ">=": lambda: cmp(lambda x, y: x >= y),
         "&&": lambda: all(bool(x) for x in a), "||": lambda: any(bool(x) for x in a), "!": lambda: not a[0],

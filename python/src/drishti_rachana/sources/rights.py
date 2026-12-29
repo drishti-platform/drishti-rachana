@@ -9,7 +9,7 @@
 * A **mask** (``mask: <reason>`` on a column) hides the column from every caller whose ``unmask`` claim does not list that reason:
   the column is never read for that caller, its cells are ``{"$masked": true, "reason": <reason>}`` (PROTOCOL 3.2, 11).
 * **Forwarded headers** (REST ``auth: {mode: caller, forward: [...]}``): only the headers named, only from the caller's own request,
-  only to that source's origin."""
+  only to that source's origin. ``headers`` is a reserved claim name (no row rule reads it): a host passes only what it forwards."""
 from __future__ import annotations
 
 from typing import Any, Optional
