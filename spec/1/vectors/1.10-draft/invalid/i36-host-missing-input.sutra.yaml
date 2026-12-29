@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A required input (comment) not given.
+# expect: RCH-2154 at /panels/0/on/submit/0/with
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-detail
+version: 1
+app: desk
+title: { id: "'desk-detail'" }
+panels:
+  - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.reject, with: { breach: "'B1'" } } ] } }

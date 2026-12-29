@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# optimistic needs an action.
+# expect: RCH-2152 at /panels/0/form/optimistic
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-list
+version: 1
+app: desk
+title: { id: "'desk-list'" }
+data:
+  limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+
+panels:
+  - id: limits
+    kind: table
+    rows: "$.limits"
+    columns: [ { label: Limit, bind: "@.limit" } ]
+    form: { key: desk, edit: cells, optimistic: true, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }

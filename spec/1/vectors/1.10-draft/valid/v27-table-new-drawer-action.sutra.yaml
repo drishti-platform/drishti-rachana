@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# The New drawer's record goes to the same write contract.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-list
+version: 1
+app: desk
+title: { id: "'desk-list'" }
+data:
+  limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+
+panels:
+  - id: limits
+    kind: table
+    rows: "$.limits"
+    columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit", fmt: amount0 } ]
+    form:
+      new: drawer
+      new-label: New limit
+      action: limits.update-limit
+      steps: [ { id: who, label: Desk }, { id: how, label: Limit } ]
+      fields:
+        - { id: desk, label: Desk, bind: desk, required: true, step: who }
+        - { id: limit, label: Limit, bind: limit, type: number, min: 0, required: true, step: how }

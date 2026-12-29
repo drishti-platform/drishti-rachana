@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# host: names an action contract the application lists; its inputs fit the contract.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-approve
+version: 1
+app: desk
+title: { id: "'desk-approve'" }
+data:
+  waiting: { rows: [ { breach: B1, kind: hedge, by: ana }, { breach: B2, kind: reduce, by: li } ] }
+panels:
+  - id: waiting
+    kind: table
+    rows: "$.waiting"
+    columns: [ { label: Breach, bind: "@.breach" }, { label: Action, bind: "@.kind" }, { label: By, bind: "@.by" } ]
+    row-actions:
+      - { id: approve, label: Approve, tone: ok, requires: limits.approve, do: [ { host: limits.approve, with: { breach: "@.breach" } } ] }

@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A file is an application or a screen, never both.
+# expect: RCH-2140 at /sutra
+rachana: 1.10
+app: both
+sutra: both
+pages:
+  home: { sutra: both-home@1 }

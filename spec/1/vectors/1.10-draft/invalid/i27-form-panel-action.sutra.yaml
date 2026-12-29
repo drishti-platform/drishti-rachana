@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A form panel sends with its on: submit.
+# expect: RCH-2152 at /panels/0/form/action
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-detail
+version: 1
+app: desk
+title: { id: "'desk-detail'" }
+panels:
+  - id: f
+    kind: form
+    form:
+      action: limits.approve
+      fields: [ { id: breach, label: Breach } ]

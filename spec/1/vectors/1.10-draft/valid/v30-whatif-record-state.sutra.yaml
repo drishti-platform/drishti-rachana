@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A what-if answer read as a record, inputs from state, arguments and a literal.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-whatif
+version: 1
+app: desk
+title: { id: "'desk-whatif'" }
+args: { book: { type: text, default: MAIN } }
+state: { shift: { type: number, default: 25 } }
+data:
+  total:
+    what-if: risk.shock-pnl
+    inputs: { shift_bp: "state.shift", book: "args.book", hedge: 0 }
+    as: record
+panels:
+  - { id: total, kind: metric, label: P&L under the shift, value: "$.total.pnl", fmt: amount0 }

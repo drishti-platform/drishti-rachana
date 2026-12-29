@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A what-if entry takes no other source.
+# expect: RCH-2073 at /data/pnl
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-whatif
+version: 1
+app: desk
+title: { id: "'desk-whatif'" }
+data:
+  pnl: { what-if: risk.shock-pnl, table: pnl, inputs: { shift_bp: 10 } }
+panels:
+  - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A Sutra of 1.9 compiles at a host of 1.10 exactly as before.
+# expect: ok
+rachana: 1.9
+sutra: targets
+version: 1
+title: { id: "'Targets'" }
+data:
+  targets: { rows: [ { region: North, target: 10 } ] }
+panels:
+  - id: targets
+    kind: table
+    rows: "$.targets"
+    columns: [ { label: Region, bind: "@.region" }, { label: Target, bind: "@.target" } ]
+    form:
+      key: region
+      edit: beside
+      fields: [ { id: target, label: Target, bind: target, type: number, min: 0 } ]
+      rules: [ { rule: "target < 1000", message: "Below 1,000" } ]

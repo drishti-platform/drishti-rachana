@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../../LICENSE-SPEC.md.
+# Page 1 of the worked example: today's breaches, filtered by the shared desk and status; a click opens the detail page.
+rachana: 1.10
+sutra: breach-list
+version: 1
+app: limit-breaches
+title: { id: "'Limit breaches'" }
+doc: { summary: "Today's limit breaches, by desk and status." }
+controls:
+  - { id: desk, kind: dropdown, label: Desk, options: [ FX, Rates, Credit, Equities ], initial: "app.state.desk",
+      on: { change: [ { set: { state: app.state.desk, to: event } } ] } }
+  - { id: status, kind: segmented, label: Status, options: [ open, submitted, approved, rejected ], initial: "app.state.status",
+      on: { change: [ { set: { state: app.state.status, to: event } } ] } }
+data:
+  breaches: { table: limit_breaches, key: [ id ] }
+on:
+  breach-changed: [ { refresh: { data: [ breaches ] } } ]
+strip:
+  - { label: Open, bind: "count($.breaches[?@.status == 'open'])", fmt: amount0, tone: warn }
+  - { label: Waiting for approval, bind: "count($.breaches[?@.status == 'submitted'])", fmt: amount0 }
+panels:
+  - id: list
+    kind: table
+    title: Breaches
+    rows: "$.breaches"
+    where: "(app.state.desk == '' || @.desk == app.state.desk) && @.status == app.state.status"
+    columns:
+      - { label: Breach, bind: "@.id", link: { page: detail, args: { id: "@.id" } } }
+      - { label: Desk, bind: "@.desk" }
+      - { label: Limit, bind: "@.limit_name", sub: "${@.measure}" }
+      - { label: Used, bind: "@.used", fmt: amount0 }
+      - { label: Limit value, bind: "@.limit", fmt: amount0 }
+      - { label: Over, bind: "@.used / @.limit - 1", fmt: pct1, tone: sign }
+      - { label: Status, bind: "@.status", tone: status }
+    row-actions:
+      - { id: act, label: Propose an action, icon: edit, requires: limits.propose, when: "@.status == 'open'",
+          do: [ { go: act, args: { id: "@.id" } } ] }
+    actions:
+      - { id: csv, label: Export, icon: download, do: [ { export: { panel: list, format: xlsx, name: "breaches" } } ] }

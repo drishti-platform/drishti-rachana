@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A flow of three steps sent to a write contract.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-act
+version: 1
+app: desk
+title: { id: "'desk-act'" }
+args: { id: { type: text, required: true } }
+panels:
+  - id: propose
+    kind: flow
+    flow:
+      action: limits.propose-action
+      steps:
+      - id: what
+        label: What happened
+        fields:
+          - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true }
+          - { id: note, label: Note, type: textarea, max-length: 2000 }
+      - id: action
+        label: Action
+        fields:
+          - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true }
+      - id: review
+        label: Review
+        panels:
+          - { id: summary, kind: kv, fields: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+    submitLabel: Send for approval
+    on:
+      submit: [ { go: detail, args: { id: "args.id" } } ]

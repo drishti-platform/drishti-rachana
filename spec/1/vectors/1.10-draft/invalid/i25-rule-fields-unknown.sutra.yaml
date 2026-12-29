@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A rule's fields name fields of the form.
+# expect: RCH-2151 at /panels/0/form/rules/0/fields/0
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-detail
+version: 1
+app: desk
+title: { id: "'desk-detail'" }
+panels:
+  - id: f
+    kind: form
+    form:
+      fields: [ { id: amount, label: Amount, type: number } ]
+      rules: [ { rule: "amount > 0", message: "Above zero", fields: [ amout ] } ]
+    on: { submit: [ { notify: "Sent" } ] }

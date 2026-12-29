@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# The smallest application: one page; start, title and navigation by default.
+# expect: ok
+rachana: 1.10
+app: minimal
+pages:
+  home: { sutra: minimal-home@1 }

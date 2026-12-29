@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A preview the painter draws while the server computes.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-whatif
+version: 1
+app: desk
+title: { id: "'desk-whatif'" }
+controls:
+  - { id: shock, kind: dropdown, label: Shift (bp), options: [ "-100", "-50", "0", "50", "100" ], default: "0" }
+state: { hedge: { type: number, default: 0 } }
+data:
+  pnl:
+    what-if: risk.shock-pnl
+    inputs: { shift_bp: "value(ctl.shock)", hedge: "state.hedge" }
+    every: 300
+    preview: { pnl: "@.pnl_base - @.dv01 * input.shift_bp" }
+panels:
+  - id: grid
+    kind: grid
+    rows: "$.pnl"
+    columns: [ { label: Desk, bind: "@.desk" }, { label: P&L, bind: "@.pnl", fmt: amount0 } ]

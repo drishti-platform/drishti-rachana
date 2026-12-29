@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# form: on a grid needs level 1.10.
+# expect: RCH-2008 at /panels/0/form
+rachana: 1.9
+sutra: old-grid
+version: 1
+title: { id: "'Old'" }
+data:
+  limits: { rows: [ { desk: FX, limit: 100 } ] }
+panels:
+  - id: limits
+    kind: grid
+    rows: "$.limits"
+    rowKey: desk
+    form: { edit: cells, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }

@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A page hears an application event in its top-level on:.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-list
+version: 1
+app: desk
+title: { id: "'desk-list'" }
+data:
+  breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+
+on:
+  breach-changed: [ { refresh: { data: [ breaches ] }, when: "event.status != 'draft'" } ]
+panels:
+  - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }

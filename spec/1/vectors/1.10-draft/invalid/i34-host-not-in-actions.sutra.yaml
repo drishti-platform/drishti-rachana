@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A page names only the actions its application lists.
+# expect: RCH-2154 at /panels/0/on/submit/0/host
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-detail
+version: 1
+app: desk
+title: { id: "'desk-detail'" }
+panels:
+  - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: trades.cancel, with: { id: "'T1'" } } ] } }

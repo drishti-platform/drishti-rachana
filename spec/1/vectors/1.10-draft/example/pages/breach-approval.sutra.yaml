@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../../LICENSE-SPEC.md.
+# Page 4 of the worked example: the approver's list. Approve and reject are write contracts; the host draws the confirmation.
+rachana: 1.10
+sutra: breach-approval
+version: 1
+app: limit-breaches
+title: { id: "'Waiting for approval'" }
+state:
+  picked: { type: text }
+data:
+  waiting: { table: limit_proposals, key: [ breach ], where: "@.status == 'submitted'" }
+on:
+  breach-changed: [ { refresh: { data: [ waiting ] } } ]
+overlays:
+  reject:
+    kind: dialog
+    title: "Reject the action on ${state.picked}"
+    panels:
+      - id: why
+        kind: form
+        submitLabel: Reject
+        form:
+          fields: [ { id: comment, label: Why, type: textarea, required: true, max-length: 2000 } ]
+        on:
+          submit:
+            - { host: limits.reject, with: { breach: "state.picked", comment: event.comment } }
+            - { fire: breach-changed, with: { id: "state.picked", status: "'rejected'" } }
+            - { close: reject }
+          cancel: [ { close: reject } ]
+panels:
+  - id: waiting
+    kind: table
+    title: Proposals
+    rows: "$.waiting"
+    columns:
+      - { label: Breach, bind: "@.breach", link: { page: detail, args: { id: "@.breach" } } }
+      - { label: Action, bind: "@.kind" }
+      - { label: New limit, bind: "@.new_limit", fmt: amount0 }
+      - { label: Proposed by, bind: "@.proposed_by", sub: "${@.proposed_at}" }
+      - { label: Note, bind: "@.note" }
+    row-actions:
+      - { id: approve, label: Approve, tone: ok, requires: limits.approve,
+          do: [ { host: limits.approve, with: { breach: "@.breach" } }, { fire: breach-changed, with: { id: "@.breach", status: "'approved'" } } ] }
+      - { id: reject, label: Reject, tone: bad, requires: limits.approve,
+          do: [ { set: { state: picked, to: "@.breach" } }, { open: reject } ] }

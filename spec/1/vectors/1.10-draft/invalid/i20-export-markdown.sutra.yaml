@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A panel with no data has nothing to export.
+# expect: RCH-2148 at /panels/0/actions/0/do/0/export/panel
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-list
+version: 1
+app: desk
+title: { id: "'desk-list'" }
+panels:
+  - { id: words, kind: markdown, text: "Read me", actions: [ { label: Export, do: [ { export: { panel: words, format: pdf } } ] } ] }

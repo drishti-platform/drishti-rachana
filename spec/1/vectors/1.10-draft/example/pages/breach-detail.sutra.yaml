@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../../LICENSE-SPEC.md.
+# Page 2 of the worked example: one breach, its history, and the way to act on it.
+rachana: 1.10
+sutra: breach-detail
+version: 1
+app: limit-breaches
+title: { id: "'Breach ' + args.id" }
+args:
+  id: { type: text, required: true, label: Breach, missing: "Pick a breach in the list" }
+page:
+  breadcrumb: [ { label: Breaches, link: { page: list } }, { label: "${args.id}" } ]
+  tools:
+    - { id: act, label: Propose an action, icon: edit, requires: limits.propose, do: [ { go: act, args: { id: "args.id" } } ] }
+    - { id: copy, label: Copy the reference, icon: copy, do: [ { copy: "Limit breach ${args.id}" }, { notify: "Copied", tone: ok } ] }
+data:
+  breach:  { table: limit_breaches, key: [ id ], where: "@.id == args.id" }
+  history: { table: limit_history, where: "@.breach == args.id" }
+on:
+  breach-changed: [ { refresh: page, when: "event.id == args.id" } ]
+panels:
+  - id: facts
+    kind: kv
+    title: The breach
+    rows: "$.breach"
+    fields:
+      - { label: Desk, bind: "@.desk" }
+      - { label: Limit, bind: "@.limit_name" }
+      - { label: Used, bind: "@.used", fmt: amount0 }
+      - { label: Limit value, bind: "@.limit", fmt: amount0 }
+      - { label: Status, bind: "@.status", tone: status }
+  - id: used
+    kind: line
+    title: Use of the limit, last 30 days
+    rows: "$.history"
+    x: date
+    y: used
+    fmt: amount0
+  - id: events
+    kind: timeline
+    title: What happened
+    rows: "sort($.history, @.date)"
+    date: date
+    label: event
+    status: status

@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../../LICENSE-SPEC.md.
+# Page 3 of the worked example: the wizard. One flow of three steps, kept as a draft per breach, sent to a write contract.
+rachana: 1.10
+sutra: breach-action
+version: 1
+app: limit-breaches
+title: { id: "'Propose an action on ' + args.id" }
+args:
+  id: { type: text, required: true, label: Breach }
+page:
+  breadcrumb: [ { label: Breaches, link: { page: list } }, { label: "${args.id}", link: { page: detail, args: { id: "args.id" } } }, { label: Propose an action } ]
+data:
+  breach: { table: limit_breaches, key: [ id ], where: "@.id == args.id" }
+panels:
+  - id: propose
+    kind: flow
+    title: Propose an action
+    flow:
+      action: limits.propose-action
+      key: "args.id"
+      rules:
+        - { rule: "kind != 'raise-limit' || note != ''", message: "Say why the limit should rise", fields: [ note ] }
+      steps:
+        - id: what
+          label: What happened
+          fields:
+            - { id: breach, label: Breach, type: hidden }
+            - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true }
+            - { id: note, label: Note, type: textarea, max-length: 2000 }
+        - id: action
+          label: Action
+          fields:
+            - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true }
+            - { id: new_limit, label: New limit, type: money, currency: USD, required: true, when: "kind == 'raise-limit'" }
+          rules:
+            - { rule: "new_limit > $.breach[0].limit", message: "The new limit is above the current one", fields: [ new_limit ],
+                when: "kind == 'raise-limit'" }
+        - id: review
+          label: Review
+          panels:
+            - id: summary
+              kind: kv
+              fields:
+                - { label: Cause, bind: "flow.values.cause" }
+                - { label: Action, bind: "flow.values.kind" }
+                - { label: New limit, bind: "flow.values.new_limit", fmt: amount0 }
+                - { label: Note, bind: "flow.values.note" }
+    initial: { breach: "args.id" }
+    submitLabel: Send for approval
+    cancelLabel: Back to the breach
+    on:
+      submit:
+        - { fire: breach-changed, with: { id: "args.id", status: "'submitted'" } }
+        - { notify: "Sent for approval", tone: ok }
+        - { go: detail, args: { id: "args.id" } }
+      cancel: [ { go: detail, args: { id: "args.id" } } ]

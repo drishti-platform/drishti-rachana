@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A flow of one step is a form panel.
+# expect: RCH-2149 at /panels/0/flow/steps
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-act
+version: 1
+app: desk
+title: { id: "'desk-act'" }
+panels:
+  - id: one
+    kind: flow
+    flow:
+      steps:
+        - { id: only, label: Only, fields: [ { id: a, label: A } ] }

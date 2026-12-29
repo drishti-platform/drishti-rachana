@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# Navigation with a section, an entry with a condition, page permissions and fixed page arguments.
+# expect: ok
+rachana: 1.10
+app: limits-admin
+version: 3
+title: "Limits administration"
+requires: [ limits.read, limits.admin ]
+start: overview
+pages:
+  overview: { sutra: admin-overview@2, title: Overview, icon: home }
+  limits:   { sutra: admin-limits@1, title: Limits }
+  audit:    { sutra: admin-audit@1, title: Audit, requires: limits.audit }
+  desk:     { sutra: admin-desk@1, title: Desk, args: { region: EMEA } }
+nav:
+  - { page: overview }
+  - { label: Limits, icon: table, entries: [ { page: limits }, { page: desk, label: "EMEA desk" } ] }
+  - { page: audit, when: "app.state.expert" }
+state:
+  expert: { type: boolean, default: false }

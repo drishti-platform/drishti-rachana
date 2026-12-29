@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A what-if names a compute contract, never a write.
+# expect: RCH-2153 at /data/x/what-if
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-whatif
+version: 1
+app: desk
+title: { id: "'desk-whatif'" }
+data:
+  x: { what-if: limits.approve, inputs: { breach: "'B1'" } }
+panels:
+  - { id: t, kind: table, rows: "$.x", columns: [ { label: A, bind: "@.a" } ] }

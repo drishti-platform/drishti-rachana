@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A what-if entry computed by the server from a control.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-whatif
+version: 1
+app: desk
+title: { id: "'desk-whatif'" }
+controls:
+  - { id: shock, kind: segmented, label: Parallel shift (bp), options: [ "-50", "-25", "0", "25", "50" ], default: "0" }
+data:
+  pnl:
+    what-if: risk.shock-pnl
+    inputs: { shift_bp: "value(ctl.shock)" }
+panels:
+  - { id: by-desk, kind: chart, rows: "$.pnl", x: desk, y: pnl, type: bar, fmt: amount0 }

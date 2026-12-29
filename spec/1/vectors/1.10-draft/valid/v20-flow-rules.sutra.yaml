@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# Rules of a step, a rule across steps, and a rule that reads the record.
+# expect: ok
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-act
+version: 1
+app: desk
+title: { id: "'desk-act'" }
+args: { id: { type: text, required: true } }
+data:
+  breach: { record: { id: B1, limit: 100, used: 120 } }
+panels:
+  - id: propose
+    kind: flow
+    flow:
+      action: limits.propose-action
+      key: "args.id"
+      rules:
+        - { rule: "kind != 'raise-limit' || note != ''", message: "Say why the limit should rise", fields: [ note ] }
+      steps:
+        - id: what
+          label: What happened
+          fields:
+            - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true }
+            - { id: note, label: Note, type: textarea }
+        - id: action
+          label: Action
+          fields:
+            - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true }
+            - { id: new_limit, label: New limit, type: money, currency: USD, when: "kind == 'raise-limit'", required: true }
+          rules:
+            - { rule: "new_limit > $.breach.limit", message: "The new limit is above the current one", fields: [ new_limit ], when: "kind == 'raise-limit'" }

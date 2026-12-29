@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# Application state of every type; remember defaults to session.
+# expect: ok
+rachana: 1.10
+app: watchlist
+pages:
+  main: { sutra: watch-main@1 }
+state:
+  book:     { type: text, remember: user }
+  asof:     { type: date }
+  expanded: { type: boolean, default: true, remember: session }
+  tags:     { type: list, default: [ fx, rates ] }
+  limit:    { type: number, default: 100 }

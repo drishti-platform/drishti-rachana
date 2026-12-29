@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# set names an application state the application does not hold.
+# expect: RCH-2020 at /panels/0/on/row-click/0/set/state
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-list
+version: 1
+app: desk
+title: { id: "'desk-list'" }
+data:
+  breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+
+panels:
+  - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { set: { state: app.state.region, to: "@.desk" } } ] } }

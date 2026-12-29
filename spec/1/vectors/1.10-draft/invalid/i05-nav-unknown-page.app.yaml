@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A nav entry names a page the application does not have.
+# expect: RCH-2142 at /nav/0/entries/1/page
+rachana: 1.10
+app: navs
+pages:
+  home: { sutra: navs-home@1 }
+nav:
+  - { label: Main, entries: [ { page: home }, { page: reports } ] }

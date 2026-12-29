@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# A page's Sutra is written name@version.
+# expect: RCH-2141 at /pages/home/sutra
+rachana: 1.10
+app: pages
+pages:
+  home: { sutra: pages-home }

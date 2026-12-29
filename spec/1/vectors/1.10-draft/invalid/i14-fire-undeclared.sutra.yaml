@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
+# fire names an event the application does not declare.
+# expect: RCH-2145 at /panels/0/on/submit/0/fire
+# with: apps/desk.app.yaml, apps/desk.actions.yaml
+rachana: 1.10
+sutra: desk-detail
+version: 1
+app: desk
+title: { id: "'desk-detail'" }
+panels:
+  - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { fire: breach-closed, with: { id: "'B1'" } } ] } }
