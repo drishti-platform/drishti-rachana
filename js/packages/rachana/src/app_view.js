@@ -26,6 +26,8 @@ import { markScenarios } from './app_whatif.js';
 export const PAINTER_CONTRACT = '1.10';
 /** The prefix of a page link handed to the panel painter as a route (its address comes from the host's pageHref, its click goes to the host's go). */
 export const PAGE_ROUTE = 'rachana-app-page:';
+/** The pause in typing after which a flow's draft is handed to the host to keep. */
+export const KEEP_PAUSE_MS = 600;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -221,7 +223,14 @@ export class AppPage {
 
   /** @private a flow's draft as the painter holds it (get, set) */
   draft(req) {
-    if (req.op === 'set') { this.drafts.set(String(req.panel), Object.assign({}, req.values)); if (typeof this.host.flow === 'function') this.host.flow({ op: 'keep', panel: req.panel, values: Object.assign({}, req.values) }); return null; }
+    if (req.op === 'set') {                                                  // kept here at once; handed to the host's server after a pause in typing
+      const id = String(req.panel);
+      this.drafts.set(id, Object.assign({}, req.values));
+      this.keeping = this.keeping || new Map();
+      clearTimeout(this.keeping.get(id));
+      if (typeof this.host.flow === 'function') this.keeping.set(id, setTimeout(() => { this.keeping.delete(id); this.host.flow({ op: 'keep', panel: id, values: Object.assign({}, this.drafts.get(id) || {}) }); }, KEEP_PAUSE_MS));
+      return null;
+    }
     return this.drafts.get(String(req.panel)) || null;
   }
 
@@ -236,7 +245,7 @@ export class AppPage {
     const r = (await this.host.flow(Object.assign({}, req))) || {};
     if (Array.isArray(r.problems) && r.problems.length) return r;
     const step = was && before.data.steps.find((s) => isObj(s) && s.id === was.current);
-    if (req.op === 'send' || req.op === 'cancel') this.drafts.delete(String(req.panel));
+    if (req.op === 'send' || req.op === 'cancel') { this.drafts.delete(String(req.panel)); if (this.keeping) { clearTimeout(this.keeping.get(String(req.panel))); this.keeping.delete(String(req.panel)); } }
     if (isObj(r.viewModel)) await this.paint(r.viewModel);
     const lists = before && isObj(before.data.on) ? before.data.on : {};
     const run = (l, t) => (Array.isArray(l) && l.length ? this.runner.run(l, { panel: req.panel, trigger: t }) : null);

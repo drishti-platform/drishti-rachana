@@ -198,7 +198,8 @@ const leftovers = (vm) => {
     if (v === null || typeof v !== 'object') return;
     if (typeof v.do === 'string' && (isAppEffect(v) || v.contract !== undefined)) found.push(path + ' effect ' + v.do);
     if (typeof v.page === 'string' && v.route === undefined && path.match(/route$/)) found.push(path + ' page link');
-    for (const k of ['scenario', 'whatIf', 'preview', 'remember']) if (k in v) found.push(path + '/' + k);
+    for (const k of ['scenario', 'whatIf', 'preview']) if (k in v) found.push(path + '/' + k);
+    if ('remember' in v && /^\/state\/\d+$/.test(path)) found.push(path + '/remember');      // a control's remember (1.2) stays
     for (const k of Object.keys(v)) walk(v[k], path + '/' + k);
   };
   walk(vm, '');
