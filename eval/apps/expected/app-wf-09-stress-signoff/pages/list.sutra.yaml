@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: stress-signoff-list
+version: 1
+app: stress-signoff
+title: {id: '''Stress sign-off'''}
+data:
+  items: {table: stress_results, key: result_id}
+on:
+  result-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Stress sign-off
+  rows: $.items
+  rowKey: result_id
+  search: true
+  columns:
+  - label: Result id
+    bind: '@.result_id'
+    link:
+      page: detail
+      args: {id: '@.result_id'}
+  - {label: Scenario, bind: '@.scenario'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Loss (USD), bind: '@.loss_usd', fmt: amount0}
+  - {label: Appetite (USD), bind: '@.appetite_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Run date, bind: '@.run_date', fmt: date}

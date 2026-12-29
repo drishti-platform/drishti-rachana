@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: new-product
+version: 1
+title: New product approval
+doc: {summary: New product approval.}
+requires: [products.read]
+start: list
+pages:
+  list: {sutra: new-product-list@1, title: New product approval}
+  new: {sutra: new-product-new@1, title: New proposal, requires: products.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  proposal-changed: {status: text}
+actions: [products.submit-proposal, products.approve-proposal]

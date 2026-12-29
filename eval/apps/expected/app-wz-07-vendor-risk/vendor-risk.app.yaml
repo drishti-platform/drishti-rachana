@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: vendor-risk
+version: 1
+title: Third party assessment
+doc: {summary: Third party assessment.}
+requires: [vendors.read]
+start: list
+pages:
+  list: {sutra: vendor-risk-list@1, title: Third party assessment}
+  new: {sutra: vendor-risk-new@1, title: New assessment, requires: vendors.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  assessment-changed: {status: text}
+actions: [vendors.submit-assessment, vendors.approve-assessment]

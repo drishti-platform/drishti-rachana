@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: credit-portal
+version: 1
+title: Credit portal
+doc: {summary: Credit portal.}
+requires: [risk.read]
+start: watchlist
+pages:
+  watchlist: {sutra: credit-portal-watchlist@1, title: Watchlist}
+  reviews: {sutra: credit-portal-reviews@1, title: Reviews due}
+  sectors: {sutra: credit-portal-sectors@1, title: Exposure}
+nav:
+- label: Watch
+  entries:
+  - {page: watchlist}
+  - {page: reviews}
+- label: Book
+  entries:
+  - {page: sectors}
+state:
+  sector: {type: text, default: '', remember: session}
+events:
+  watchlist-changed: {sector: text}
+actions: []

@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: var-exceptions-list
+version: 1
+app: var-exceptions
+title: {id: '''Backtest exceptions'''}
+data:
+  master: {table: var_exceptions, key: exception_id}
+panels:
+- id: master
+  kind: table
+  title: Backtest exceptions
+  rows: $.master
+  rowKey: exception_id
+  search: true
+  columns:
+  - label: Exception id
+    bind: '@.exception_id'
+    link:
+      page: detail
+      args: {id: '@.exception_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Business date, bind: '@.business_date', fmt: date}
+  - {label: Pnl (USD), bind: '@.pnl_usd', fmt: amount0}
+  - {label: Var (USD), bind: '@.var_usd', fmt: amount0}

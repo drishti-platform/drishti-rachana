@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: book-positions
+version: 1
+title: Books and positions
+doc: {summary: Books and positions.}
+requires: [risk.read]
+start: list
+pages:
+  list: {sutra: book-positions-list@1, title: Books and positions}
+nav:
+- {page: list}
+actions: []

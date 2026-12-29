@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: climate-desk-gaps
+version: 1
+app: climate-desk
+title: {id: '''Data gaps'''}
+data:
+  items: {table: data_gaps, key: row_id}
+on:
+  gaps-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Data gaps
+  rows: $.items
+  where: app.state.region == '' || @.region == app.state.region
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Region, bind: '@.region'}
+  - {label: Item, bind: '@.item'}
+  - {label: Missing %, bind: '@.missing_pct', fmt: amount0}
+  actions:
+  - label: Next page
+    do:
+    - {go: physical}
+  - label: All regions
+    do:
+    - {clear: app.state.region}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.region, to: '@.region'}
+    - fire: gaps-changed
+      with: {region: '@.region'}

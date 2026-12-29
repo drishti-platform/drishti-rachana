@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: new-limit-respond
+version: 1
+app: new-limit
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: limit_requests, key: request_id, as: record, where: '@.request_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this request
+  form:
+    fields:
+    - id: measure
+      label: Measure
+      type: enum
+      options: [var-99, dv01, notional]
+      required: true
+    - {id: requested_usd, label: Requested (USD), type: number, required: true}
+    - {id: expiry, label: Expiry, type: date, required: true}
+    - {id: reason, label: Reason, type: textarea, required: true}
+    rules:
+    - rule: requested_usd > 0
+      message: The requested limit must be above zero
+      fields: [requested_usd]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: limits.submit-request
+      with: {id: args.id, measure: event.measure, requested_usd: event.requested_usd, expiry: event.expiry, reason: event.reason}
+    - fire: request-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: model-inventory
+version: 1
+title: Model inventory
+doc: {summary: Model inventory.}
+requires: [risk.read]
+start: models
+pages:
+  models: {sutra: model-inventory-models@1, title: Models}
+  findings: {sutra: model-inventory-findings@1, title: Findings}
+  committee: {sutra: model-inventory-committee@1, title: Committee, requires: models.committee}
+nav:
+- label: Inventory
+  entries:
+  - {page: models}
+  - {page: findings}
+- label: Committee
+  entries:
+  - {page: committee}
+state:
+  tier: {type: text, default: '', remember: session}
+events:
+  findings-changed: {tier: text}
+actions: []

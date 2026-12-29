@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: vendor-risk-list
+version: 1
+app: vendor-risk
+title: {id: '''Third party assessment'''}
+data:
+  items: {table: vendor_assessments, key: assessment_id}
+on:
+  assessment-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Third party assessment
+  rows: $.items
+  rowKey: assessment_id
+  search: true
+  columns:
+  - {label: Assessment id, bind: '@.assessment_id'}
+  - {label: Service, bind: '@.service'}
+  - {label: Criticality, bind: '@.criticality'}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New assessment
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: vendors.approve
+    do:
+    - host: vendors.approve-assessment
+      with: {id: '@.assessment_id'}
+    - refresh:
+        data: [items]

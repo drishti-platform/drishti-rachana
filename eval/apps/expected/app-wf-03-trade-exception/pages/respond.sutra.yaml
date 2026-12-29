@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: trade-exception-respond
+version: 1
+app: trade-exception
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: trade_exceptions, key: exception_id, as: record, where: '@.exception_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this exception
+  form:
+    fields:
+    - id: verdict
+      label: Verdict
+      type: enum
+      options: [accept, amend, cancel]
+      required: true
+    - {id: explanation, label: Explanation, type: textarea, required: true}
+    - {id: review_by, label: Review by, type: date, required: true}
+    rules:
+    - rule: len(explanation) >= 20
+      message: Explain in at least 20 characters
+      fields: [explanation]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: exceptions.submit-exception
+      with: {id: args.id, verdict: event.verdict, explanation: event.explanation, review_by: event.review_by}
+    - fire: exception-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

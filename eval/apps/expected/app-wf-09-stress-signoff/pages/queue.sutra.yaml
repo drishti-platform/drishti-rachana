@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: stress-signoff-queue
+version: 1
+app: stress-signoff
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: stress_results, key: result_id, where: '@.status == ''submitted'''}
+on:
+  result-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: result_id
+  columns:
+  - label: Result id
+    bind: '@.result_id'
+    link:
+      page: detail
+      args: {id: '@.result_id'}
+  - {label: Scenario, bind: '@.scenario'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Loss (USD), bind: '@.loss_usd', fmt: amount0}
+  - {label: Appetite (USD), bind: '@.appetite_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Run date, bind: '@.run_date', fmt: date}
+  row-actions:
+  - label: Approve
+    do:
+    - host: stress.approve-result
+      with: {id: '@.result_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: stress.reject-result
+      with: {id: '@.result_id'}
+    - refresh:
+        data: [items]

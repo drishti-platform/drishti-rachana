@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: credit-portal-watchlist
+version: 1
+app: credit-portal
+title: {id: '''Watchlist'''}
+data:
+  items: {table: watchlist, key: row_id}
+on:
+  watchlist-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Watchlist
+  rows: $.items
+  where: app.state.sector == '' || @.sector == app.state.sector
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Obligor ref, bind: '@.obligor_ref'}
+  - {label: Grade, bind: '@.grade'}
+  actions:
+  - label: Next page
+    do:
+    - {go: reviews}
+  - label: All sectors
+    do:
+    - {clear: app.state.sector}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.sector, to: '@.sector'}
+    - fire: watchlist-changed
+      with: {sector: '@.sector'}

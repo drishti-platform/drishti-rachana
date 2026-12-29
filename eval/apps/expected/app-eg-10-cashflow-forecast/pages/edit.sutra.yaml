@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: cashflow-forecast-edit
+version: 1
+app: cashflow-forecast
+title: {id: '''Cash forecast'''}
+data:
+  items: {table: cash_forecast, key: row_id}
+panels:
+- id: edit
+  kind: grid
+  title: Cash forecast
+  rows: $.items
+  rowKey: row_id
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Currency, bind: '@.currency'}
+  - {label: Bucket, bind: '@.bucket'}
+  - {label: Inflow (USD), bind: '@.inflow_usd', fmt: amount0}
+  - {label: Outflow (USD), bind: '@.outflow_usd', fmt: amount0}
+  form:
+    edit: cells
+    key: row_id
+    action: reference.change-cashflow-forecast
+    fields:
+    - {id: inflow_usd, label: Inflow (USD), bind: inflow_usd, type: number}
+    - {id: outflow_usd, label: Outflow (USD), bind: outflow_usd, type: number}
+    rules:
+    - rule: inflow_usd >= 0 && outflow_usd >= 0
+      message: Flows are not negative
+      fields: [inflow_usd]
+  search: true

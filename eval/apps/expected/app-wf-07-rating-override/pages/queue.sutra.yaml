@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: rating-override-queue
+version: 1
+app: rating-override
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: obligor_reviews, key: review_id, where: '@.status == ''submitted'''}
+on:
+  review-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: review_id
+  columns:
+  - label: Review id
+    bind: '@.review_id'
+    link:
+      page: detail
+      args: {id: '@.review_id'}
+  - {label: Obligor ref, bind: '@.obligor_ref'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Scored grade, bind: '@.scored_grade'}
+  - {label: Exposure (USD), bind: '@.exposure_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Due, bind: '@.due', fmt: date}
+  row-actions:
+  - label: Approve
+    do:
+    - host: ratings.approve-review
+      with: {id: '@.review_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: ratings.reject-review
+      with: {id: '@.review_id'}
+    - refresh:
+        data: [items]

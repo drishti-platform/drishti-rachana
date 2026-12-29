@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: var-exceptions
+version: 1
+title: Backtest exceptions
+doc: {summary: Backtest exceptions.}
+requires: [risk.read]
+start: list
+pages:
+  list: {sutra: var-exceptions-list@1, title: Backtest exceptions}
+  detail: {sutra: var-exceptions-detail@1, title: Detail}
+nav:
+- {page: list}
+actions: []

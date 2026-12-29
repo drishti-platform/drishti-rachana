@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: dispute-wizard-new
+version: 1
+app: dispute-wizard
+title: {id: '''New case'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Raise a dispute
+  flow:
+    action: collateral.submit-case
+    steps:
+    - id: call
+      label: The call
+      fields:
+      - {id: counterparty_ref, label: Counterparty ref, type: text, required: true}
+      - {id: call_amount_usd, label: Call amount (USD), type: number, required: true}
+    - id: ours
+      label: Our figure
+      fields:
+      - {id: our_amount_usd, label: Our amount (USD), type: number, required: true}
+      - id: basis
+        label: Basis
+        type: enum
+        options: [valuation, booking, timing]
+        required: true
+      rules:
+      - rule: our_amount_usd <= call_amount_usd
+        message: Our figure is not above the call
+        fields: [our_amount_usd]
+    - id: evidence
+      label: Evidence
+      fields:
+      - {id: evidence_ref, label: Evidence ref, type: text, required: true}
+      - {id: comment, label: Comment, type: textarea, required: true}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Counterparty ref, bind: flow.values.counterparty_ref}
+        - {label: Call amount (USD), bind: flow.values.call_amount_usd}
+        - {label: Our amount (USD), bind: flow.values.our_amount_usd}
+        - {label: Basis, bind: flow.values.basis}
+        - {label: Evidence ref, bind: flow.values.evidence_ref}
+        - {label: Comment, bind: flow.values.comment}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: case-changed
+      with: {status: '''submitted'''}
+    - {go: list}

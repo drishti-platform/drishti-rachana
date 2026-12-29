@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: loss-event-new
+version: 1
+app: loss-event
+title: {id: '''New event'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Loss event capture
+  flow:
+    action: losses.submit-event
+    steps:
+    - id: what
+      label: What happened
+      fields:
+      - {id: business_line, label: Business line, type: text, required: true}
+      - {id: discovered, label: Discovered, type: date, required: true}
+      - {id: description, label: Description, type: textarea, required: true}
+    - id: money
+      label: The money
+      fields:
+      - {id: gross_loss_usd, label: Gross loss (USD), type: number, required: true}
+      - {id: recovered_usd, label: Recovered (USD), type: number}
+      rules:
+      - rule: recovered_usd <= gross_loss_usd
+        message: A recovery is not above the loss
+        fields: [recovered_usd]
+    - id: cause
+      label: Root cause
+      fields:
+      - id: cause
+        label: Cause
+        type: enum
+        options: [people, process, system, external]
+        required: true
+      - {id: action_plan, label: Action plan, type: textarea, required: true}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Business line, bind: flow.values.business_line}
+        - {label: Discovered, bind: flow.values.discovered}
+        - {label: Description, bind: flow.values.description}
+        - {label: Gross loss (USD), bind: flow.values.gross_loss_usd}
+        - {label: Recovered (USD), bind: flow.values.recovered_usd}
+        - {label: Cause, bind: flow.values.cause}
+        - {label: Action plan, bind: flow.values.action_plan}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: event-changed
+      with: {status: '''submitted'''}
+    - {go: list}

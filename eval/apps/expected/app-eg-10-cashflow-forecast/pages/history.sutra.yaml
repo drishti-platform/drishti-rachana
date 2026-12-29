@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: cashflow-forecast-history
+version: 1
+app: cashflow-forecast
+title: {id: '''Changes'''}
+data:
+  changes: {table: cash_forecast_changes, key: change_id}
+panels:
+- id: changes
+  kind: table
+  title: Changes
+  rows: $.changes
+  rowKey: change_id
+  search: true
+  columns:
+  - {label: Change id, bind: '@.change_id'}
+  - {label: Record id, bind: '@.record_id'}
+  - {label: Field name, bind: '@.field_name'}
+  - {label: Old value, bind: '@.old_value'}
+  - {label: New value, bind: '@.new_value'}
+  - {label: State, bind: '@.state'}
+  - {label: Changed, bind: '@.changed', fmt: date}
+  - {label: Approver role, bind: '@.approver_role'}

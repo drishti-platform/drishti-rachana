@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: new-product-list
+version: 1
+app: new-product
+title: {id: '''New product approval'''}
+data:
+  items: {table: product_proposals, key: proposal_id}
+on:
+  proposal-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: New product approval
+  rows: $.items
+  rowKey: proposal_id
+  search: true
+  columns:
+  - {label: Proposal id, bind: '@.proposal_id'}
+  - {label: Product, bind: '@.product'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Complexity, bind: '@.complexity'}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New proposal
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: products.approve
+    do:
+    - host: products.approve-proposal
+      with: {id: '@.proposal_id'}
+    - refresh:
+        data: [items]

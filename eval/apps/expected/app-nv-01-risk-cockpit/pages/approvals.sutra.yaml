@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: risk-cockpit-approvals
+version: 1
+app: risk-cockpit
+title: {id: '''Approvals'''}
+data:
+  items: {table: pending_items, key: row_id}
+on:
+  items-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Approvals
+  rows: $.items
+  where: app.state.desk == '' || @.desk == app.state.desk
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Item, bind: '@.item'}
+  - {label: Status, bind: '@.status'}
+  actions:
+  - label: Next page
+    do:
+    - {go: var}
+  - label: All desks
+    do:
+    - {clear: app.state.desk}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.desk, to: '@.desk'}
+    - fire: items-changed
+      with: {desk: '@.desk'}

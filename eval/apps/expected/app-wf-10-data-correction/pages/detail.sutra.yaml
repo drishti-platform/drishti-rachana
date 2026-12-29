@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: data-correction-detail
+version: 1
+app: data-correction
+title: {id: '''Issue'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: data_issues, key: issue_id, as: record, where: '@.issue_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Issue
+  rows: $.item
+  fields:
+  - {label: Issue id, bind: '@.issue_id'}
+  - {label: Dataset, bind: '@.dataset'}
+  - {label: Field name, bind: '@.field_name'}
+  - {label: Current value, bind: '@.current_value'}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: Respond
+    do:
+    - go: respond
+      args: {id: args.id}

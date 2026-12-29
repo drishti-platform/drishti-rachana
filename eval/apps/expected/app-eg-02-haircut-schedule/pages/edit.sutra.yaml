@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: haircut-schedule-edit
+version: 1
+app: haircut-schedule
+title: {id: '''Haircut schedule'''}
+data:
+  items: {table: haircuts, key: haircut_id}
+panels:
+- id: edit
+  kind: table
+  title: Haircut schedule
+  rows: $.items
+  rowKey: haircut_id
+  columns:
+  - {label: Haircut id, bind: '@.haircut_id'}
+  - {label: Asset class, bind: '@.asset_class'}
+  - {label: Band, bind: '@.band'}
+  - {label: Haircut %, bind: '@.haircut_pct', fmt: amount0}
+  - {label: Effective, bind: '@.effective', fmt: date}
+  form:
+    edit: cells
+    key: haircut_id
+    action: reference.change-haircut-schedule
+    fields:
+    - {id: haircut_pct, label: Haircut %, bind: haircut_pct, type: number}
+    - {id: effective, label: Effective, bind: effective, type: date}
+    rules:
+    - rule: haircut_pct >= 0 && haircut_pct < 100
+      message: A haircut is from 0 up to 100
+      fields: [haircut_pct]

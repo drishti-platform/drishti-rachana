@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: risk-acceptance-respond
+version: 1
+app: risk-acceptance
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: risk_issues, key: issue_id, as: record, where: '@.issue_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this issue
+  form:
+    fields:
+    - {id: expiry, label: Expiry, type: date, required: true}
+    - {id: compensating_control, label: Compensating control, type: textarea, required: true}
+    - id: residual
+      label: Residual
+      type: enum
+      options: [low, medium, high]
+      required: true
+    rules:
+    - rule: residual != 'high' || len(compensating_control) >= 30
+      message: A high residual risk needs the control described
+      fields: [compensating_control]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: issues.submit-issue
+      with: {id: args.id, expiry: event.expiry, compensating_control: event.compensating_control, residual: event.residual}
+    - fire: issue-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

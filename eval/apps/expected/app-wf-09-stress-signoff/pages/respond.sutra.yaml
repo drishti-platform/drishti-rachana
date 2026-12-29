@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: stress-signoff-respond
+version: 1
+app: stress-signoff
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: stress_results, key: result_id, as: record, where: '@.result_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this result
+  form:
+    fields:
+    - {id: comment, label: Comment, type: textarea, required: true}
+    - id: follow_up
+      label: Follow up
+      type: enum
+      options: [none, monitor, reduce]
+      required: true
+    - id: owner_ok
+      label: Owner ok
+      type: enum
+      options: ['yes', 'no']
+      required: true
+    rules:
+    - rule: follow_up == 'none' || len(comment) >= 20
+      message: Say what will be followed up
+      fields: [comment]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: stress.submit-result
+      with: {id: args.id, comment: event.comment, follow_up: event.follow_up, owner_ok: event.owner_ok}
+    - fire: result-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

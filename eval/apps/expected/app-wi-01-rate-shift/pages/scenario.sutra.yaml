@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: rate-shift-scenario
+version: 1
+app: rate-shift
+title: {id: '''Rate shift'''}
+controls:
+- id: shift_bp
+  kind: segmented
+  label: Parallel shift (bp)
+  options: ['-50', '-25', '0', '25', '50']
+  default: '-50'
+data:
+  scenario:
+    what-if: risk.shock-rates
+    inputs: {shift_bp: number(ctl.shift_bp)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.shift_bp'}
+  current: {table: desk_risk, key: desk}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Pnl (USD), bind: '@.pnl_usd', fmt: amount0}
+  - {label: Dv01 (USD), bind: '@.dv01_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Rate shift by desk, rows: $.scenario, label: desk, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: waiver-request-list
+version: 1
+app: waiver-request
+title: {id: '''Policy waiver'''}
+data:
+  items: {table: waivers, key: waiver_id}
+on:
+  waiver-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Policy waiver
+  rows: $.items
+  rowKey: waiver_id
+  search: true
+  columns:
+  - {label: Waiver id, bind: '@.waiver_id'}
+  - {label: Policy, bind: '@.policy'}
+  - {label: Area, bind: '@.area'}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New waiver
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: policy.approve
+    do:
+    - host: policy.approve-waiver
+      with: {id: '@.waiver_id'}
+    - refresh:
+        data: [items]

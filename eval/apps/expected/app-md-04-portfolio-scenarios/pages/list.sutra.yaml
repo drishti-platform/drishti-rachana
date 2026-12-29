@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: portfolio-scenarios-list
+version: 1
+app: portfolio-scenarios
+title: {id: '''Portfolio scenarios'''}
+state:
+  picked: {type: text, default: ''}
+data:
+  master: {table: portfolios, key: portfolio_id}
+  children: {table: scenario_losses, key: loss_id}
+overlays:
+  quick:
+    kind: dialog
+    title: Scenario losses
+    panels:
+    - id: children
+      kind: table
+      title: Scenario losses
+      rows: $.children[?@.portfolio_id == state.picked]
+      rowKey: loss_id
+      columns:
+      - {label: Loss id, bind: '@.loss_id'}
+      - {label: Scenario, bind: '@.scenario'}
+      - {label: Loss (USD), bind: '@.loss_usd', fmt: amount0}
+panels:
+- id: master
+  kind: table
+  title: Portfolio scenarios
+  rows: $.master
+  rowKey: portfolio_id
+  search: true
+  columns:
+  - label: Portfolio id
+    bind: '@.portfolio_id'
+    link:
+      page: detail
+      args: {id: '@.portfolio_id'}
+  - {label: Owner, bind: '@.owner'}
+  - {label: Market value (USD), bind: '@.market_value_usd', fmt: amount0}
+  - {label: Worst loss (USD), bind: '@.worst_loss_usd', fmt: amount0}
+  on:
+    row-click:
+    - set: {state: picked, to: '@.portfolio_id'}
+    - {open: quick}

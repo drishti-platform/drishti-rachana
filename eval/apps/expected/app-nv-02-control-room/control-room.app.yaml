@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: control-room
+version: 1
+title: Control room
+doc: {summary: Control room.}
+requires: [risk.read]
+start: incidents
+pages:
+  incidents: {sutra: control-room-incidents@1, title: Incidents}
+  controls: {sutra: control-room-controls@1, title: Controls}
+  issues: {sutra: control-room-issues@1, title: Issues}
+nav:
+- label: Events
+  entries:
+  - {page: incidents}
+- label: Controls
+  entries:
+  - {page: controls}
+  - {page: issues}
+state:
+  area: {type: text, default: '', remember: session}
+events:
+  issues-changed: {area: text}
+actions: []

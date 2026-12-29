@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: provision-scenario-scenario
+version: 1
+app: provision-scenario
+title: {id: '''Provision scenario'''}
+controls:
+- id: downturn_pct
+  kind: segmented
+  label: Downturn weight (%)
+  options: ['10', '20', '30', '50']
+  default: '10'
+data:
+  scenario:
+    what-if: credit.scenario-weight
+    inputs: {downturn_pct: number(ctl.downturn_pct)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.downturn_pct'}
+  current: {table: portfolio_provision, key: portfolio}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: portfolio
+  columns:
+  - {label: Portfolio, bind: '@.portfolio'}
+  - {label: Expected loss (USD), bind: '@.expected_loss_usd', fmt: amount0}
+  - {label: Downturn delta (USD), bind: '@.downturn_delta_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Provision scenario by portfolio, rows: $.scenario, label: portfolio, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: portfolio
+  columns:
+  - {label: Portfolio, bind: '@.portfolio'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

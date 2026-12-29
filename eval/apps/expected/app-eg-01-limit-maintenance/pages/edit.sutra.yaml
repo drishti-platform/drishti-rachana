@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: limit-maintenance-edit
+version: 1
+app: limit-maintenance
+title: {id: '''Limit maintenance'''}
+data:
+  items: {table: desk_limits, key: limit_id}
+panels:
+- id: edit
+  kind: grid
+  title: Limit maintenance
+  rows: $.items
+  rowKey: limit_id
+  columns:
+  - {label: Limit id, bind: '@.limit_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Measure, bind: '@.measure'}
+  - {label: Limit (USD), bind: '@.limit_usd', fmt: amount0}
+  - {label: Warn %, bind: '@.warn_pct', fmt: amount0}
+  - {label: Expiry, bind: '@.expiry', fmt: date}
+  form:
+    edit: cells
+    key: limit_id
+    action: reference.change-limit-maintenance
+    fields:
+    - {id: limit_usd, label: Limit (USD), bind: limit_usd, type: number}
+    - {id: warn_pct, label: Warn %, bind: warn_pct, type: number}
+    - {id: expiry, label: Expiry, bind: expiry, type: date}
+    rules:
+    - rule: warn_pct > 0 && warn_pct <= 100
+      message: Warning level is between 0 and 100
+      fields: [warn_pct]
+  search: true

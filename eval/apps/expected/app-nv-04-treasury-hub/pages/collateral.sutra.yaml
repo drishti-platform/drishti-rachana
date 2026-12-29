@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: treasury-hub-collateral
+version: 1
+app: treasury-hub
+title: {id: '''Collateral'''}
+data:
+  items: {table: collateral_pool, key: row_id}
+on:
+  funding-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Collateral
+  rows: $.items
+  where: app.state.currency == '' || @.currency == app.state.currency
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Currency, bind: '@.currency'}
+  - {label: Asset class, bind: '@.asset_class'}
+  - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
+  actions:
+  - label: Next page
+    do:
+    - {go: ladder}
+  - label: All currencys
+    do:
+    - {clear: app.state.currency}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.currency, to: '@.currency'}
+    - fire: funding-changed
+      with: {currency: '@.currency'}

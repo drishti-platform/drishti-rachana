@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: risk-weights-edit
+version: 1
+app: risk-weights
+title: {id: '''Risk weights'''}
+data:
+  items: {table: risk_weights, key: weight_id}
+panels:
+- id: edit
+  kind: table
+  title: Risk weights
+  rows: $.items
+  rowKey: weight_id
+  columns:
+  - {label: Weight id, bind: '@.weight_id'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Grade, bind: '@.grade'}
+  - {label: Weight %, bind: '@.weight_pct', fmt: amount0}
+  form:
+    edit: cells
+    key: weight_id
+    action: reference.change-risk-weights
+    fields:
+    - {id: weight_pct, label: Weight %, bind: weight_pct, type: number}
+    rules:
+    - rule: weight_pct >= 0 && weight_pct <= 1250
+      message: A weight is from 0 to 1250
+      fields: [weight_pct]

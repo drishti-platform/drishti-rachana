@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: new-limit-list
+version: 1
+app: new-limit
+title: {id: '''Limit requests'''}
+data:
+  items: {table: limit_requests, key: request_id}
+on:
+  request-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Limit requests
+  rows: $.items
+  rowKey: request_id
+  search: true
+  columns:
+  - label: Request id
+    bind: '@.request_id'
+    link:
+      page: detail
+      args: {id: '@.request_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Measure, bind: '@.measure'}
+  - {label: Current (USD), bind: '@.current_usd', fmt: amount0}
+  - {label: Requested (USD), bind: '@.requested_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}

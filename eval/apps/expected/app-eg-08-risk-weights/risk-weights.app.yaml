@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: risk-weights
+version: 1
+title: Risk weights
+doc: {summary: Risk weights.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: risk-weights-edit@1, title: Risk weights, requires: reference.propose}
+nav:
+- {page: edit}
+actions: [reference.change-risk-weights]

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: dispute-wizard
+version: 1
+title: Raise a dispute
+doc: {summary: Raise a dispute.}
+requires: [collateral.read]
+start: list
+pages:
+  list: {sutra: dispute-wizard-list@1, title: Raise a dispute}
+  new: {sutra: dispute-wizard-new@1, title: New case, requires: collateral.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  case-changed: {status: text}
+actions: [collateral.submit-case, collateral.approve-case]

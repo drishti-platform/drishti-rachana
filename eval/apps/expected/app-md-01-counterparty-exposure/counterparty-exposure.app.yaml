@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: counterparty-exposure
+version: 1
+title: Counterparty exposure
+doc: {summary: Counterparty exposure.}
+requires: [risk.read]
+start: list
+pages:
+  list: {sutra: counterparty-exposure-list@1, title: Counterparty exposure}
+  detail: {sutra: counterparty-exposure-detail@1, title: Detail}
+nav:
+- {page: list}
+actions: []

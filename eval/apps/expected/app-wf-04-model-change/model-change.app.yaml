@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: model-change
+version: 1
+title: Model changes
+doc: {summary: Model changes.}
+requires: [models.read]
+start: list
+pages:
+  list: {sutra: model-change-list@1, title: Model changes}
+  detail: {sutra: model-change-detail@1, title: Change}
+  respond: {sutra: model-change-respond@1, title: Respond, requires: models.propose}
+  queue: {sutra: model-change-queue@1, title: Waiting for approval, requires: models.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  change-changed: {id: text, status: text}
+actions: [models.submit-change, models.approve-change, models.reject-change]

@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: counterparty-onboarding-list
+version: 1
+app: counterparty-onboarding
+title: {id: '''Counterparty setup'''}
+data:
+  items: {table: cp_applications, key: application_id}
+on:
+  application-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Counterparty setup
+  rows: $.items
+  rowKey: application_id
+  search: true
+  columns:
+  - {label: Application id, bind: '@.application_id'}
+  - {label: Entity ref, bind: '@.entity_ref'}
+  - {label: Country, bind: '@.country'}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New application
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: onboarding.approve
+    do:
+    - host: onboarding.approve-application
+      with: {id: '@.application_id'}
+    - refresh:
+        data: [items]

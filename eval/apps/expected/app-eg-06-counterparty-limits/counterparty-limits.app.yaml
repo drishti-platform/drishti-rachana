@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: counterparty-limits
+version: 1
+title: Counterparty limits
+doc: {summary: Counterparty limits.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: counterparty-limits-edit@1, title: Counterparty limits, requires: reference.propose}
+nav:
+- {page: edit}
+actions: [reference.change-counterparty-limits]

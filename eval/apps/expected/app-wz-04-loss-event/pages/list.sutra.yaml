@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: loss-event-list
+version: 1
+app: loss-event
+title: {id: '''Loss event capture'''}
+data:
+  items: {table: loss_events, key: event_id}
+on:
+  event-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Loss event capture
+  rows: $.items
+  rowKey: event_id
+  search: true
+  columns:
+  - {label: Event id, bind: '@.event_id'}
+  - {label: Business line, bind: '@.business_line'}
+  - {label: Gross loss (USD), bind: '@.gross_loss_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Discovered, bind: '@.discovered', fmt: date}
+  actions:
+  - label: New event
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: losses.approve
+    do:
+    - host: losses.approve-event
+      with: {id: '@.event_id'}
+    - refresh:
+        data: [items]

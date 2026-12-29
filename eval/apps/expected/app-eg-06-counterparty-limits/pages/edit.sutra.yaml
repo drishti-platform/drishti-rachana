@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: counterparty-limits-edit
+version: 1
+app: counterparty-limits
+title: {id: '''Counterparty limits'''}
+data:
+  items: {table: cp_limits, key: cp_id}
+panels:
+- id: edit
+  kind: grid
+  title: Counterparty limits
+  rows: $.items
+  rowKey: cp_id
+  columns:
+  - {label: Cp id, bind: '@.cp_id'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Grade, bind: '@.grade'}
+  - {label: Limit (USD), bind: '@.limit_usd', fmt: amount0}
+  - {label: Exposure (USD), bind: '@.exposure_usd', fmt: amount0}
+  - {label: Review date, bind: '@.review_date', fmt: date}
+  form:
+    edit: cells
+    key: cp_id
+    action: reference.change-counterparty-limits
+    fields:
+    - {id: limit_usd, label: Limit (USD), bind: limit_usd, type: number}
+    - {id: review_date, label: Review date, bind: review_date, type: date}
+    rules:
+    - rule: limit_usd >= 0
+      message: A limit cannot be negative
+      fields: [limit_usd]
+  search: true

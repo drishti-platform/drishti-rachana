@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: equity-drop-scenario
+version: 1
+app: equity-drop
+title: {id: '''Equity drop'''}
+controls:
+- id: drop_pct
+  kind: segmented
+  label: Index fall (%)
+  options: ['0', '5', '10', '20', '30']
+  default: '0'
+- id: vol_up
+  kind: segmented
+  label: Volatility up (points)
+  options: ['0', '5', '10']
+  default: '0'
+data:
+  scenario:
+    what-if: risk.shock-equity
+    inputs: {drop_pct: number(ctl.drop_pct), vol_up: number(ctl.vol_up)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.drop_pct'}
+  current: {table: desk_risk, key: desk}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
+  - {label: Delta (USD), bind: '@.delta_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Equity drop by desk, rows: $.scenario, label: desk, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

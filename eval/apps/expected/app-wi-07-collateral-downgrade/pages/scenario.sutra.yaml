@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: collateral-downgrade-scenario
+version: 1
+app: collateral-downgrade
+title: {id: '''Downgrade triggers'''}
+controls:
+- id: notches
+  kind: segmented
+  label: Notches down
+  options: ['0', '1', '2', '3']
+  default: '0'
+data:
+  scenario:
+    what-if: collateral.downgrade
+    inputs: {notches: number(ctl.notches)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.notches'}
+  current: {table: agreement_triggers, key: agreement}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: agreement
+  columns:
+  - {label: Agreement, bind: '@.agreement'}
+  - {label: Posted (USD), bind: '@.posted_usd', fmt: amount0}
+  - {label: Trigger (USD), bind: '@.trigger_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Downgrade triggers by agreement, rows: $.scenario, label: agreement, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: agreement
+  columns:
+  - {label: Agreement, bind: '@.agreement'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

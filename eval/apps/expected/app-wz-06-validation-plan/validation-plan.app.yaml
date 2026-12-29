@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: validation-plan
+version: 1
+title: Model validation plan
+doc: {summary: Model validation plan.}
+requires: [validation.read]
+start: list
+pages:
+  list: {sutra: validation-plan-list@1, title: Model validation plan}
+  new: {sutra: validation-plan-new@1, title: New plan, requires: validation.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  plan-changed: {status: text}
+actions: [validation.submit-plan, validation.approve-plan]

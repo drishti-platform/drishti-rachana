@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: reg-calendar
+version: 1
+title: Reporting calendar
+doc: {summary: Reporting calendar.}
+requires: [risk.read]
+start: due
+pages:
+  due: {sutra: reg-calendar-due@1, title: Due}
+  late: {sutra: reg-calendar-late@1, title: Late}
+  signoff: {sutra: reg-calendar-signoff@1, title: Sign-off, requires: returns.sign}
+nav:
+- label: Returns
+  entries:
+  - {page: due}
+  - {page: late}
+- label: Sign
+  entries:
+  - {page: signoff}
+state:
+  entity: {type: text, default: '', remember: session}
+events:
+  returns-changed: {entity: text}
+actions: []

@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: pnl-adjustments-edit
+version: 1
+app: pnl-adjustments
+title: {id: '''P&L adjustments'''}
+data:
+  items: {table: book_adjustments, key: adjustment_id}
+panels:
+- id: edit
+  kind: grid
+  title: P&L adjustments
+  rows: $.items
+  rowKey: adjustment_id
+  columns:
+  - {label: Adjustment id, bind: '@.adjustment_id'}
+  - {label: Book, bind: '@.book'}
+  - {label: Official pnl (USD), bind: '@.official_pnl_usd', fmt: amount0}
+  - {label: Adjustment (USD), bind: '@.adjustment_usd', fmt: amount0}
+  - {label: Reason, bind: '@.reason'}
+  form:
+    edit: beside
+    key: adjustment_id
+    action: reference.change-pnl-adjustments
+    fields:
+    - {id: adjustment_usd, label: Adjustment (USD), bind: adjustment_usd, type: number}
+    - {id: reason, label: Reason, bind: reason, type: text}
+    rules:
+    - rule: len(reason) > 0
+      message: Give a reason
+      fields: [reason]
+  search: true

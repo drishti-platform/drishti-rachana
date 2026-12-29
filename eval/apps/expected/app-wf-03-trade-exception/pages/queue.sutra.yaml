@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: trade-exception-queue
+version: 1
+app: trade-exception
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: trade_exceptions, key: exception_id, where: '@.status == ''submitted'''}
+on:
+  exception-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: exception_id
+  columns:
+  - label: Exception id
+    bind: '@.exception_id'
+    link:
+      page: detail
+      args: {id: '@.exception_id'}
+  - {label: Trade ref, bind: '@.trade_ref'}
+  - {label: Rule, bind: '@.rule'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Notional (USD), bind: '@.notional_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Booked, bind: '@.booked', fmt: date}
+  row-actions:
+  - label: Approve
+    do:
+    - host: exceptions.approve-exception
+      with: {id: '@.exception_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: exceptions.reject-exception
+      with: {id: '@.exception_id'}
+    - refresh:
+        data: [items]

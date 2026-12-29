@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: reg-calendar-late
+version: 1
+app: reg-calendar
+title: {id: '''Late'''}
+data:
+  items: {table: returns_late, key: row_id}
+on:
+  returns-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Late
+  rows: $.items
+  where: app.state.entity == '' || @.entity == app.state.entity
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Entity, bind: '@.entity'}
+  - {label: Return name, bind: '@.return_name'}
+  - {label: Days late, bind: '@.days_late', fmt: amount0}
+  actions:
+  - label: Refresh
+    do:
+    - {refresh: page}
+  - label: All entitys
+    do:
+    - {clear: app.state.entity}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.entity, to: '@.entity'}
+    - fire: returns-changed
+      with: {entity: '@.entity'}

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: audit-follow-up-evidence
+version: 1
+app: audit-follow-up
+title: {id: '''Evidence'''}
+data:
+  items: {table: audit_evidence, key: row_id}
+on:
+  findings-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Evidence
+  rows: $.items
+  where: app.state.audit == '' || @.audit == app.state.audit
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Audit, bind: '@.audit'}
+  - {label: Item, bind: '@.item'}
+  - {label: Received, bind: '@.received', fmt: date}
+  actions:
+  - label: Refresh
+    do:
+    - {refresh: page}
+  - label: All audits
+    do:
+    - {clear: app.state.audit}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.audit, to: '@.audit'}
+    - fire: findings-changed
+      with: {audit: '@.audit'}

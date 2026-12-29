@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: counterparty-onboarding-new
+version: 1
+app: counterparty-onboarding
+title: {id: '''New application'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Counterparty setup
+  flow:
+    action: onboarding.submit-application
+    steps:
+    - id: identity
+      label: Who
+      fields:
+      - {id: entity_ref, label: Entity ref, type: text, required: true}
+      - {id: country, label: Country, type: text, required: true}
+      - id: entity_type
+        label: Entity type
+        type: enum
+        options: [bank, fund, corporate]
+        required: true
+    - id: limits
+      label: Limits
+      fields:
+      - {id: limit_usd, label: Limit (USD), type: number, required: true}
+      - {id: tenor_years, label: Tenor years, type: number, required: true}
+    - id: docs
+      label: Documents
+      fields:
+      - id: master_agreement
+        label: Master agreement
+        type: enum
+        options: [signed, pending, none]
+        required: true
+      - id: csa
+        label: Csa
+        type: enum
+        options: ['yes', 'no']
+        required: true
+      - {id: threshold_usd, label: Threshold (USD), type: number}
+      rules:
+      - rule: csa == 'no' || threshold_usd >= 0
+        message: Give the collateral threshold
+        fields: [threshold_usd]
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Entity ref, bind: flow.values.entity_ref}
+        - {label: Country, bind: flow.values.country}
+        - {label: Entity type, bind: flow.values.entity_type}
+        - {label: Limit (USD), bind: flow.values.limit_usd}
+        - {label: Tenor years, bind: flow.values.tenor_years}
+        - {label: Master agreement, bind: flow.values.master_agreement}
+        - {label: Csa, bind: flow.values.csa}
+        - {label: Threshold (USD), bind: flow.values.threshold_usd}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: application-changed
+      with: {status: '''submitted'''}
+    - {go: list}

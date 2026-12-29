@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: control-room-issues
+version: 1
+app: control-room
+title: {id: '''Issues'''}
+data:
+  items: {table: control_issues, key: row_id}
+on:
+  issues-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Issues
+  rows: $.items
+  where: app.state.area == '' || @.area == app.state.area
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Area, bind: '@.area'}
+  - {label: Severity, bind: '@.severity'}
+  - {label: State, bind: '@.state'}
+  actions:
+  - label: Next page
+    do:
+    - {go: incidents}
+  - label: All areas
+    do:
+    - {clear: app.state.area}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.area, to: '@.area'}
+    - fire: issues-changed
+      with: {area: '@.area'}

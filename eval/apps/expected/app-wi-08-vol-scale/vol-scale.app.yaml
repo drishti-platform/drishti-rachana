@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: vol-scale
+version: 1
+title: Volatility regime
+doc: {summary: Volatility regime.}
+requires: [risk.read]
+start: scenario
+pages:
+  scenario: {sutra: vol-scale-scenario@1, title: Volatility regime}
+actions: [risk.scale-vol]

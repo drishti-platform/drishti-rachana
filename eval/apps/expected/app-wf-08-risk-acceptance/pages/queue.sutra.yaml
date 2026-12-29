@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: risk-acceptance-queue
+version: 1
+app: risk-acceptance
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: risk_issues, key: issue_id, where: '@.status == ''submitted'''}
+on:
+  issue-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: issue_id
+  columns:
+  - label: Issue id
+    bind: '@.issue_id'
+    link:
+      page: detail
+      args: {id: '@.issue_id'}
+  - {label: Area, bind: '@.area'}
+  - {label: Severity, bind: '@.severity'}
+  - {label: Loss estimate (USD), bind: '@.loss_estimate_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  row-actions:
+  - label: Approve
+    do:
+    - host: issues.approve-issue
+      with: {id: '@.issue_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: issues.reject-issue
+      with: {id: '@.issue_id'}
+    - refresh:
+        data: [items]

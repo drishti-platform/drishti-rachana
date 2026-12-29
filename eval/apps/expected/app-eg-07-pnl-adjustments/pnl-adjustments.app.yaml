@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: pnl-adjustments
+version: 1
+title: P&L adjustments
+doc: {summary: P&L adjustments.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: pnl-adjustments-edit@1, title: P&L adjustments, requires: reference.propose}
+  history: {sutra: pnl-adjustments-history@1, title: Changes}
+nav:
+- {page: edit}
+- {page: history}
+actions: [reference.change-pnl-adjustments]

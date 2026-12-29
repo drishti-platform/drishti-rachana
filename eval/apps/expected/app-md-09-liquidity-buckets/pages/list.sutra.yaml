@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: liquidity-buckets-list
+version: 1
+app: liquidity-buckets
+title: {id: '''Liquidity ladder'''}
+state:
+  picked: {type: text, default: ''}
+data:
+  master: {table: currency_gaps, key: ccy_id}
+  children: {table: gap_buckets, key: bucket_id}
+overlays:
+  quick:
+    kind: dialog
+    title: Gap buckets
+    panels:
+    - id: children
+      kind: table
+      title: Gap buckets
+      rows: $.children[?@.ccy_id == state.picked]
+      rowKey: bucket_id
+      columns:
+      - {label: Bucket id, bind: '@.bucket_id'}
+      - {label: Bucket, bind: '@.bucket'}
+      - {label: Inflow (USD), bind: '@.inflow_usd', fmt: amount0}
+      - {label: Outflow (USD), bind: '@.outflow_usd', fmt: amount0}
+panels:
+- id: master
+  kind: table
+  title: Liquidity ladder
+  rows: $.master
+  rowKey: ccy_id
+  search: true
+  columns:
+  - label: Ccy id
+    bind: '@.ccy_id'
+    link:
+      page: detail
+      args: {id: '@.ccy_id'}
+  - {label: Net gap (USD), bind: '@.net_gap_usd', fmt: amount0}
+  - {label: Buffer (USD), bind: '@.buffer_usd', fmt: amount0}
+  on:
+    row-click:
+    - set: {state: picked, to: '@.ccy_id'}
+    - {open: quick}

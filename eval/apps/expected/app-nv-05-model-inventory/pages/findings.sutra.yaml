@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: model-inventory-findings
+version: 1
+app: model-inventory
+title: {id: '''Findings'''}
+data:
+  items: {table: findings, key: row_id}
+on:
+  findings-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Findings
+  rows: $.items
+  where: app.state.tier == '' || @.tier == app.state.tier
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Tier, bind: '@.tier'}
+  - {label: Severity, bind: '@.severity'}
+  - {label: Due, bind: '@.due', fmt: date}
+  actions:
+  - label: Refresh
+    do:
+    - {refresh: page}
+  - label: All tiers
+    do:
+    - {clear: app.state.tier}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.tier, to: '@.tier'}
+    - fire: findings-changed
+      with: {tier: '@.tier'}

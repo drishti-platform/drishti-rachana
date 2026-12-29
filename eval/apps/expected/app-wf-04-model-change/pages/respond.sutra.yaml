@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: model-change-respond
+version: 1
+app: model-change
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: model_changes, key: change_id, as: record, where: '@.change_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this change
+  form:
+    fields:
+    - id: materiality
+      label: Materiality
+      type: enum
+      options: [minor, material]
+      required: true
+    - {id: summary, label: Summary, type: textarea, required: true}
+    - {id: effective, label: Effective, type: date, required: true}
+    - {id: rollback_plan, label: Rollback plan, type: textarea}
+    rules:
+    - rule: materiality != 'material' || len(rollback_plan) > 0
+      message: A material change needs a rollback plan
+      fields: [rollback_plan]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: models.submit-change
+      with: {id: args.id, materiality: event.materiality, summary: event.summary, effective: event.effective, rollback_plan: event.rollback_plan}
+    - fire: change-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

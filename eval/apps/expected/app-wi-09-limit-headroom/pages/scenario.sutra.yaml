@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: limit-headroom-scenario
+version: 1
+app: limit-headroom
+title: {id: '''Headroom check'''}
+controls:
+- id: trade_usd
+  kind: segmented
+  label: Trade size (USD m)
+  options: ['1', '5', '10', '25', '50']
+  default: '1'
+data:
+  scenario:
+    what-if: limits.headroom
+    inputs: {trade_usd: number(ctl.trade_usd)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.trade_usd'}
+  current: {table: limit_room, key: limit_name}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: limit_name
+  columns:
+  - {label: Limit name, bind: '@.limit_name'}
+  - {label: Headroom (USD), bind: '@.headroom_usd', fmt: amount0}
+  - {label: Usage per m (USD), bind: '@.usage_per_m_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Headroom check by limit name, rows: $.scenario, label: limit_name, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: limit_name
+  columns:
+  - {label: Limit name, bind: '@.limit_name'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}
+  - label: Propose
+    do:
+    - host: limits.request
+      with: {trade_usd: number(ctl.trade_usd)}

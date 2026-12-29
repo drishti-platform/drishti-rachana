@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: limit-maintenance
+version: 1
+title: Limit maintenance
+doc: {summary: Limit maintenance.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: limit-maintenance-edit@1, title: Limit maintenance, requires: reference.propose}
+  history: {sutra: limit-maintenance-history@1, title: Changes}
+nav:
+- {page: edit}
+- {page: history}
+actions: [reference.change-limit-maintenance]

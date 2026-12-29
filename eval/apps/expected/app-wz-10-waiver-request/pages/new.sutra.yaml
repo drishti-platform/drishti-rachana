@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: waiver-request-new
+version: 1
+app: waiver-request
+title: {id: '''New waiver'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Policy waiver
+  flow:
+    action: policy.submit-waiver
+    steps:
+    - id: policy
+      label: Policy
+      fields:
+      - {id: policy, label: Policy, type: text, required: true}
+      - {id: area, label: Area, type: text, required: true}
+    - id: why
+      label: Why
+      fields:
+      - {id: reason, label: Reason, type: textarea, required: true}
+      - {id: mitigants, label: Mitigants, type: textarea, required: true}
+    - id: term
+      label: Duration
+      fields:
+      - {id: from_date, label: From date, type: date, required: true}
+      - {id: to_date, label: To date, type: date, required: true}
+      rules:
+      - rule: to_date > from_date
+        message: The end is after the start
+        fields: [to_date]
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Policy, bind: flow.values.policy}
+        - {label: Area, bind: flow.values.area}
+        - {label: Reason, bind: flow.values.reason}
+        - {label: Mitigants, bind: flow.values.mitigants}
+        - {label: From date, bind: flow.values.from_date}
+        - {label: To date, bind: flow.values.to_date}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: waiver-changed
+      with: {status: '''submitted'''}
+    - {go: list}

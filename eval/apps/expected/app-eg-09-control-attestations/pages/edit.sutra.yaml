@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: control-attestations-edit
+version: 1
+app: control-attestations
+title: {id: '''Control attestations'''}
+data:
+  items: {table: controls_register, key: control_id}
+panels:
+- id: edit
+  kind: grid
+  title: Control attestations
+  rows: $.items
+  rowKey: control_id
+  columns:
+  - {label: Control id, bind: '@.control_id'}
+  - {label: Process, bind: '@.process'}
+  - {label: Frequency, bind: '@.frequency'}
+  - {label: Attestation, bind: '@.attestation'}
+  - {label: Comment, bind: '@.comment'}
+  - {label: Due, bind: '@.due', fmt: date}
+  form:
+    edit: cells
+    key: control_id
+    action: reference.change-control-attestations
+    fields:
+    - {id: attestation, label: Attestation, bind: attestation, type: text}
+    - {id: comment, label: Comment, bind: comment, type: text}
+  search: true

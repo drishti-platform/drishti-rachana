@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: collateral-dispute
+version: 1
+title: Collateral disputes
+doc: {summary: Collateral disputes.}
+requires: [collateral.read]
+start: list
+pages:
+  list: {sutra: collateral-dispute-list@1, title: Collateral disputes}
+  detail: {sutra: collateral-dispute-detail@1, title: Dispute}
+  respond: {sutra: collateral-dispute-respond@1, title: Respond, requires: collateral.propose}
+  queue: {sutra: collateral-dispute-queue@1, title: Waiting for approval, requires: collateral.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  dispute-changed: {id: text, status: text}
+actions: [collateral.submit-dispute, collateral.approve-dispute, collateral.reject-dispute]

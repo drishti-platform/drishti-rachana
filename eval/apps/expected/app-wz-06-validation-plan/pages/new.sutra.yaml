@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: validation-plan-new
+version: 1
+app: validation-plan
+title: {id: '''New plan'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Model validation plan
+  flow:
+    action: validation.submit-plan
+    steps:
+    - id: scope
+      label: Scope
+      fields:
+      - {id: model, label: Model, type: text, required: true}
+      - id: tier
+        label: Tier
+        type: enum
+        options: ['1', '2', '3']
+        required: true
+    - id: tests
+      label: Tests
+      fields:
+      - id: test_set
+        label: Test set
+        type: enum
+        options: [backtest, benchmark, sensitivity, all]
+        required: true
+      - {id: start, label: Start, type: date, required: true}
+      - {id: end, label: End, type: date, required: true}
+      rules:
+      - rule: end > start
+        message: The end is after the start
+        fields: [end]
+    - id: senior
+      label: Senior review
+      when: flow.values.tier == '1'
+      fields:
+      - {id: independent_lead, label: Independent lead, type: text, required: true}
+      - {id: challenge_topics, label: Challenge topics, type: textarea, required: true}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Model, bind: flow.values.model}
+        - {label: Tier, bind: flow.values.tier}
+        - {label: Test set, bind: flow.values.test_set}
+        - {label: Start, bind: flow.values.start}
+        - {label: End, bind: flow.values.end}
+        - {label: Independent lead, bind: flow.values.independent_lead}
+        - {label: Challenge topics, bind: flow.values.challenge_topics}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: plan-changed
+      with: {status: '''submitted'''}
+    - {go: list}

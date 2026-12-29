@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: dispute-wizard-list
+version: 1
+app: dispute-wizard
+title: {id: '''Raise a dispute'''}
+data:
+  items: {table: dispute_cases, key: case_id}
+on:
+  case-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Raise a dispute
+  rows: $.items
+  rowKey: case_id
+  search: true
+  columns:
+  - {label: Case id, bind: '@.case_id'}
+  - {label: Counterparty ref, bind: '@.counterparty_ref'}
+  - {label: Disputed (USD), bind: '@.disputed_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New case
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: collateral.approve
+    do:
+    - host: collateral.approve-case
+      with: {id: '@.case_id'}
+    - refresh:
+        data: [items]

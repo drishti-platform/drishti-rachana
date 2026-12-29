@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: model-change-detail
+version: 1
+app: model-change
+title: {id: '''Change'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: model_changes, key: change_id, as: record, where: '@.change_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Change
+  rows: $.item
+  fields:
+  - {label: Change id, bind: '@.change_id'}
+  - {label: Model, bind: '@.model'}
+  - {label: Owner, bind: '@.owner'}
+  - {label: Tier, bind: '@.tier'}
+  - {label: Impact %, bind: '@.impact_pct', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Submitted, bind: '@.submitted', fmt: date}
+  actions:
+  - label: Respond
+    do:
+    - go: respond
+      args: {id: args.id}

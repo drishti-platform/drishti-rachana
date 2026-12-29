@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: hedge-size-scenario
+version: 1
+app: hedge-size
+title: {id: '''Hedge sizing'''}
+controls:
+- id: hedge_usd
+  kind: segmented
+  label: Hedge notional (USD m)
+  options: ['0', '10', '25', '50', '100']
+  default: '0'
+data:
+  scenario:
+    what-if: risk.hedge-dv01
+    inputs: {hedge_usd: number(ctl.hedge_usd)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.hedge_usd'}
+  current: {table: tenor_risk, key: tenor}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: tenor
+  columns:
+  - {label: Tenor, bind: '@.tenor'}
+  - {label: Dv01 (USD), bind: '@.dv01_usd', fmt: amount0}
+  - {label: Hedge dv01 (USD), bind: '@.hedge_dv01_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Hedge sizing by tenor, rows: $.scenario, label: tenor, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: tenor
+  columns:
+  - {label: Tenor, bind: '@.tenor'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}
+  - label: Propose
+    do:
+    - host: hedges.propose
+      with: {hedge_usd: number(ctl.hedge_usd)}

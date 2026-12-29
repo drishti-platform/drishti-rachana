@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: treasury-hub
+version: 1
+title: Treasury hub
+doc: {summary: Treasury hub.}
+requires: [risk.read]
+start: ladder
+pages:
+  ladder: {sutra: treasury-hub-ladder@1, title: Liquidity}
+  funding: {sutra: treasury-hub-funding@1, title: Funding}
+  collateral: {sutra: treasury-hub-collateral@1, title: Collateral}
+nav:
+- label: Cash
+  entries:
+  - {page: ladder}
+  - {page: funding}
+- label: Collateral
+  entries:
+  - {page: collateral}
+state:
+  currency: {type: text, default: '', remember: session}
+events:
+  funding-changed: {currency: text}
+actions: []

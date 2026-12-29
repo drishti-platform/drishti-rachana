@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: price-override-respond
+version: 1
+app: price-override
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: price_checks, key: check_id, as: record, where: '@.check_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this check
+  form:
+    fields:
+    - {id: proposed_price, label: Proposed price, type: number, required: true}
+    - {id: evidence, label: Evidence, type: text, required: true}
+    - {id: reason, label: Reason, type: textarea, required: true}
+    rules:
+    - rule: proposed_price > 0
+      message: A price must be above zero
+      fields: [proposed_price]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: prices.submit-check
+      with: {id: args.id, proposed_price: event.proposed_price, evidence: event.evidence, reason: event.reason}
+    - fire: check-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

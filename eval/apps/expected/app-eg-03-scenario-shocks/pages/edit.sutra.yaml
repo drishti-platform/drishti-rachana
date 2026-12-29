@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: scenario-shocks-edit
+version: 1
+app: scenario-shocks
+title: {id: '''Scenario shocks'''}
+data:
+  items: {table: scenario_shocks, key: shock_id}
+panels:
+- id: edit
+  kind: grid
+  title: Scenario shocks
+  rows: $.items
+  rowKey: shock_id
+  columns:
+  - {label: Shock id, bind: '@.shock_id'}
+  - {label: Scenario, bind: '@.scenario'}
+  - {label: Risk factor, bind: '@.risk_factor'}
+  - {label: Shock, bind: '@.shock', fmt: amount0}
+  - {label: Unit, bind: '@.unit'}
+  - {label: Comment, bind: '@.comment'}
+  form:
+    edit: beside
+    key: shock_id
+    action: reference.change-scenario-shocks
+    fields:
+    - {id: shock, label: Shock, bind: shock, type: number}
+    - {id: comment, label: Comment, bind: comment, type: text}
+  search: true

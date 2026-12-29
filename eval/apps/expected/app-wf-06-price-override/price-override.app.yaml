@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: price-override
+version: 1
+title: Price overrides
+doc: {summary: Price overrides.}
+requires: [prices.read]
+start: list
+pages:
+  list: {sutra: price-override-list@1, title: Price overrides}
+  detail: {sutra: price-override-detail@1, title: Check}
+  respond: {sutra: price-override-respond@1, title: Respond, requires: prices.propose}
+  queue: {sutra: price-override-queue@1, title: Waiting for approval, requires: prices.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  check-changed: {id: text, status: text}
+actions: [prices.submit-check, prices.approve-check, prices.reject-check]

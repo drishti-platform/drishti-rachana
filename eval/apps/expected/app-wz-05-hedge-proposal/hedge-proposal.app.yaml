@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: hedge-proposal
+version: 1
+title: Hedge proposal
+doc: {summary: Hedge proposal.}
+requires: [hedges.read]
+start: list
+pages:
+  list: {sutra: hedge-proposal-list@1, title: Hedge proposal}
+  new: {sutra: hedge-proposal-new@1, title: New proposal, requires: hedges.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  proposal-changed: {status: text}
+actions: [hedges.submit-proposal, hedges.approve-proposal]

@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: collateral-dispute-queue
+version: 1
+app: collateral-dispute
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: disputes, key: dispute_id, where: '@.status == ''submitted'''}
+on:
+  dispute-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: dispute_id
+  columns:
+  - label: Dispute id
+    bind: '@.dispute_id'
+    link:
+      page: detail
+      args: {id: '@.dispute_id'}
+  - {label: Counterparty ref, bind: '@.counterparty_ref'}
+  - {label: Called (USD), bind: '@.called_usd', fmt: amount0}
+  - {label: Agreed (USD), bind: '@.agreed_usd', fmt: amount0}
+  - {label: Age days, bind: '@.age_days', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  row-actions:
+  - label: Approve
+    do:
+    - host: collateral.approve-dispute
+      with: {id: '@.dispute_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: collateral.reject-dispute
+      with: {id: '@.dispute_id'}
+    - refresh:
+        data: [items]

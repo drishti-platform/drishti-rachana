@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: audit-follow-up
+version: 1
+title: Audit follow-up
+doc: {summary: Audit follow-up.}
+requires: [risk.read]
+start: overview
+pages:
+  overview: {sutra: audit-follow-up-overview@1, title: Overview}
+  actions: {sutra: audit-follow-up-actions@1, title: Actions}
+  evidence: {sutra: audit-follow-up-evidence@1, title: Evidence}
+  closure: {sutra: audit-follow-up-closure@1, title: Closure, requires: audit.close}
+nav:
+- label: Work
+  entries:
+  - {page: overview}
+  - {page: actions}
+  - {page: evidence}
+- label: Close
+  entries:
+  - {page: closure}
+state:
+  audit: {type: text, default: '', remember: session}
+events:
+  findings-changed: {audit: text}
+actions: []

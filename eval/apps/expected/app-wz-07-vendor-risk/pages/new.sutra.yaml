@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: vendor-risk-new
+version: 1
+app: vendor-risk
+title: {id: '''New assessment'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Third party assessment
+  flow:
+    action: vendors.submit-assessment
+    steps:
+    - id: service
+      label: Service
+      fields:
+      - {id: service, label: Service, type: text, required: true}
+      - id: criticality
+        label: Criticality
+        type: enum
+        options: [low, medium, critical]
+        required: true
+    - id: data
+      label: Data
+      fields:
+      - id: data_class
+        label: Data class
+        type: enum
+        options: [public, internal, restricted]
+        required: true
+      - {id: location, label: Location, type: text, required: true}
+    - id: resilience
+      label: Resilience
+      when: flow.values.criticality == 'critical'
+      fields:
+      - {id: exit_plan, label: Exit plan, type: textarea, required: true}
+      - {id: recovery_hours, label: Recovery hours, type: number, required: true}
+      rules:
+      - rule: recovery_hours > 0
+        message: Recovery time is above zero hours
+        fields: [recovery_hours]
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Service, bind: flow.values.service}
+        - {label: Criticality, bind: flow.values.criticality}
+        - {label: Data class, bind: flow.values.data_class}
+        - {label: Location, bind: flow.values.location}
+        - {label: Exit plan, bind: flow.values.exit_plan}
+        - {label: Recovery hours, bind: flow.values.recovery_hours}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: assessment-changed
+      with: {status: '''submitted'''}
+    - {go: list}

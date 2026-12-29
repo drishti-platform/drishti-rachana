@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: issuer-holdings-detail
+version: 1
+app: issuer-holdings
+title: {id: '''Detail'''}
+args:
+  id: {type: text, required: true}
+data:
+  one: {table: issuers, key: issuer_id, as: record, where: '@.issuer_id == args.id'}
+  children: {table: holdings, key: holding_id, where: '@.issuer_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Summary
+  rows: $.one
+  fields:
+  - {label: Issuer id, bind: '@.issuer_id'}
+  - {label: Country, bind: '@.country'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Holding (USD), bind: '@.holding_usd', fmt: amount0}
+- id: children
+  kind: table
+  title: Holdings
+  rows: $.children
+  rowKey: holding_id
+  columns:
+  - {label: Holding id, bind: '@.holding_id'}
+  - {label: Bond ref, bind: '@.bond_ref'}
+  - {label: Maturity, bind: '@.maturity', fmt: date}
+  - {label: Value (USD), bind: '@.value_usd', fmt: amount0}

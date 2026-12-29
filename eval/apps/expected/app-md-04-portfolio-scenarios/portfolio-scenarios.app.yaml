@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: portfolio-scenarios
+version: 1
+title: Portfolio scenarios
+doc: {summary: Portfolio scenarios.}
+requires: [risk.read]
+start: list
+pages:
+  list: {sutra: portfolio-scenarios-list@1, title: Portfolio scenarios}
+  detail: {sutra: portfolio-scenarios-detail@1, title: Detail}
+nav:
+- {page: list}
+actions: []

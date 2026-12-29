@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: temporary-limit-list
+version: 1
+app: temporary-limit
+title: {id: '''Temporary limit increase'''}
+data:
+  items: {table: temp_limits, key: request_id}
+on:
+  request-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Temporary limit increase
+  rows: $.items
+  rowKey: request_id
+  search: true
+  columns:
+  - {label: Request id, bind: '@.request_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Increase (USD), bind: '@.increase_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New request
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: limits.approve
+    do:
+    - host: limits.approve-request
+      with: {id: '@.request_id'}
+    - refresh:
+        data: [items]

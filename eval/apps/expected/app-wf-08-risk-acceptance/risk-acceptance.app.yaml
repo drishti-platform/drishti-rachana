@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: risk-acceptance
+version: 1
+title: Risk acceptances
+doc: {summary: Risk acceptances.}
+requires: [issues.read]
+start: list
+pages:
+  list: {sutra: risk-acceptance-list@1, title: Risk acceptances}
+  detail: {sutra: risk-acceptance-detail@1, title: Issue}
+  respond: {sutra: risk-acceptance-respond@1, title: Respond, requires: issues.propose}
+  queue: {sutra: risk-acceptance-queue@1, title: Waiting for approval, requires: issues.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  issue-changed: {id: text, status: text}
+actions: [issues.submit-issue, issues.approve-issue, issues.reject-issue]

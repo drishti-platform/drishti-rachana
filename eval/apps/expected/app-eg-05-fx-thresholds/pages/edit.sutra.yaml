@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: fx-thresholds-edit
+version: 1
+app: fx-thresholds
+title: {id: '''Reporting thresholds'''}
+data:
+  items: {table: thresholds, key: threshold_id}
+panels:
+- id: edit
+  kind: table
+  title: Reporting thresholds
+  rows: $.items
+  rowKey: threshold_id
+  columns:
+  - {label: Threshold id, bind: '@.threshold_id'}
+  - {label: Currency, bind: '@.currency'}
+  - {label: Threshold, bind: '@.threshold', fmt: amount0}
+  - {label: Basis, bind: '@.basis'}
+  - {label: Effective, bind: '@.effective', fmt: date}
+  form:
+    edit: beside
+    key: threshold_id
+    action: reference.change-fx-thresholds
+    fields:
+    - {id: threshold, label: Threshold, bind: threshold, type: number}
+    - {id: effective, label: Effective, bind: effective, type: date}
+    rules:
+    - rule: threshold > 0
+      message: A threshold is above zero
+      fields: [threshold]

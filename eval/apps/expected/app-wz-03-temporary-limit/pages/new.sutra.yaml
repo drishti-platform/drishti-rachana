@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: temporary-limit-new
+version: 1
+app: temporary-limit
+title: {id: '''New request'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Temporary limit increase
+  flow:
+    action: limits.submit-request
+    steps:
+    - id: size
+      label: Size
+      fields:
+      - {id: desk, label: Desk, type: text, required: true}
+      - {id: increase_usd, label: Increase (USD), type: number, required: true}
+      - {id: until, label: Until, type: date, required: true}
+      rules:
+      - rule: increase_usd > 0
+        message: The increase is above zero
+        fields: [increase_usd]
+    - id: why
+      label: Why
+      fields:
+      - id: driver
+        label: Driver
+        type: enum
+        options: [client-flow, market-move, hedging]
+        required: true
+      - {id: reason, label: Reason, type: textarea, required: true}
+    - id: hedge
+      label: Hedge plan
+      when: number(flow.values.increase_usd) > 5000000
+      fields:
+      - {id: hedge_plan, label: Hedge plan, type: textarea, required: true}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Desk, bind: flow.values.desk}
+        - {label: Increase (USD), bind: flow.values.increase_usd}
+        - {label: Until, bind: flow.values.until}
+        - {label: Driver, bind: flow.values.driver}
+        - {label: Reason, bind: flow.values.reason}
+        - {label: Hedge plan, bind: flow.values.hedge_plan}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: request-changed
+      with: {status: '''submitted'''}
+    - {go: list}

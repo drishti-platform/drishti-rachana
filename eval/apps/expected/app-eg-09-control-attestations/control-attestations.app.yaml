@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: control-attestations
+version: 1
+title: Control attestations
+doc: {summary: Control attestations.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: control-attestations-edit@1, title: Control attestations, requires: reference.propose}
+nav:
+- {page: edit}
+actions: [reference.change-control-attestations]

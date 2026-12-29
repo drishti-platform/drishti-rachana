@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: limit-breach-list
+version: 1
+app: limit-breach
+title: {id: '''Limit breaches'''}
+data:
+  items: {table: limit_breaches, key: breach_id}
+on:
+  breach-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Limit breaches
+  rows: $.items
+  rowKey: breach_id
+  search: true
+  columns:
+  - label: Breach id
+    bind: '@.breach_id'
+    link:
+      page: detail
+      args: {id: '@.breach_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Limit name, bind: '@.limit_name'}
+  - {label: Used (USD), bind: '@.used_usd', fmt: amount0}
+  - {label: Limit (USD), bind: '@.limit_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Opened, bind: '@.opened', fmt: date}

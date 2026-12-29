@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: margin-calls-list
+version: 1
+app: margin-calls
+title: {id: '''Margin calls'''}
+state:
+  picked: {type: text, default: ''}
+data:
+  master: {table: margin_calls, key: call_id}
+  children: {table: posted_collateral, key: item_id}
+overlays:
+  quick:
+    kind: dialog
+    title: Posted collateral
+    panels:
+    - id: children
+      kind: table
+      title: Posted collateral
+      rows: $.children[?@.call_id == state.picked]
+      rowKey: item_id
+      columns:
+      - {label: Item id, bind: '@.item_id'}
+      - {label: Asset class, bind: '@.asset_class'}
+      - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
+      - {label: Haircut %, bind: '@.haircut_pct', fmt: amount0}
+panels:
+- id: master
+  kind: table
+  title: Margin calls
+  rows: $.master
+  rowKey: call_id
+  search: true
+  columns:
+  - {label: Call id, bind: '@.call_id'}
+  - {label: Counterparty ref, bind: '@.counterparty_ref'}
+  - {label: Amount (USD), bind: '@.amount_usd', fmt: amount0}
+  - {label: Due, bind: '@.due', fmt: date}
+  - {label: Status, bind: '@.status'}
+  on:
+    row-click:
+    - set: {state: picked, to: '@.call_id'}
+    - {open: quick}

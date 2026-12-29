@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: deposit-run-scenario
+version: 1
+app: deposit-run
+title: {id: '''Deposit outflow'''}
+controls:
+- id: runoff_pct
+  kind: segmented
+  label: Deposits leaving (%)
+  options: ['5', '10', '20', '30', '40']
+  default: '5'
+data:
+  scenario:
+    what-if: liquidity.run-off
+    inputs: {runoff_pct: number(ctl.runoff_pct)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.runoff_pct'}
+  current: {table: currency_liquidity, key: currency}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: currency
+  columns:
+  - {label: Currency, bind: '@.currency'}
+  - {label: Buffer (USD), bind: '@.buffer_usd', fmt: amount0}
+  - {label: Deposits (USD), bind: '@.deposits_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Deposit outflow by currency, rows: $.scenario, label: currency, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: currency
+  columns:
+  - {label: Currency, bind: '@.currency'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

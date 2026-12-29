@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: model-inventory-models
+version: 1
+app: model-inventory
+title: {id: '''Models'''}
+data:
+  items: {table: models, key: row_id}
+on:
+  findings-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Models
+  rows: $.items
+  where: app.state.tier == '' || @.tier == app.state.tier
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Tier, bind: '@.tier'}
+  - {label: Model, bind: '@.model'}
+  - {label: Owner role, bind: '@.owner_role'}
+  actions:
+  - label: Next page
+    do:
+    - {go: findings}
+  - label: All tiers
+    do:
+    - {clear: app.state.tier}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.tier, to: '@.tier'}
+    - fire: findings-changed
+      with: {tier: '@.tier'}

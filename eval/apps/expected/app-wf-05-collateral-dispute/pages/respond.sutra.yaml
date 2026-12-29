@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: collateral-dispute-respond
+version: 1
+app: collateral-dispute
+title: {id: '''Respond'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: disputes, key: dispute_id, as: record, where: '@.dispute_id == args.id'}
+panels:
+- id: respond
+  kind: form
+  title: Respond to this dispute
+  form:
+    fields:
+    - {id: agreed_usd, label: Agreed (USD), type: number, required: true}
+    - id: reason
+      label: Reason
+      type: enum
+      options: [valuation, timing, eligibility, booking]
+      required: true
+    - {id: comment, label: Comment, type: textarea}
+    rules:
+    - rule: agreed_usd >= 0
+      message: The agreed amount cannot be negative
+      fields: [agreed_usd]
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: collateral.submit-dispute
+      with: {id: args.id, agreed_usd: event.agreed_usd, reason: event.reason, comment: event.comment}
+    - fire: dispute-changed
+      with: {id: args.id, status: '''submitted'''}
+    - go: detail
+      args: {id: args.id}

@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: climate-desk
+version: 1
+title: Climate risk
+doc: {summary: Climate risk.}
+requires: [risk.read]
+start: physical
+pages:
+  physical: {sutra: climate-desk-physical@1, title: Physical}
+  transition: {sutra: climate-desk-transition@1, title: Transition}
+  gaps: {sutra: climate-desk-gaps@1, title: Data gaps}
+nav:
+- label: Exposure
+  entries:
+  - {page: physical}
+  - {page: transition}
+- label: Quality
+  entries:
+  - {page: gaps}
+state:
+  region: {type: text, default: '', remember: session}
+events:
+  gaps-changed: {region: text}
+actions: []

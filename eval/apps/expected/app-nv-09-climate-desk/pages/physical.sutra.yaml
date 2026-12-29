@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: climate-desk-physical
+version: 1
+app: climate-desk
+title: {id: '''Physical'''}
+data:
+  items: {table: physical_risk, key: row_id}
+on:
+  gaps-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Physical
+  rows: $.items
+  where: app.state.region == '' || @.region == app.state.region
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Region, bind: '@.region'}
+  - {label: Hazard, bind: '@.hazard'}
+  - {label: Exposure (USD), bind: '@.exposure_usd', fmt: amount0}
+  actions:
+  - label: Next page
+    do:
+    - {go: transition}
+  - label: All regions
+    do:
+    - {clear: app.state.region}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.region, to: '@.region'}
+    - fire: gaps-changed
+      with: {region: '@.region'}

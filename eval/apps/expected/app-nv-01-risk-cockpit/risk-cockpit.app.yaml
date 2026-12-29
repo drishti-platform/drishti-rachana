@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: risk-cockpit
+version: 1
+title: Risk cockpit
+doc: {summary: Risk cockpit.}
+requires: [risk.read]
+start: var
+pages:
+  var: {sutra: risk-cockpit-var@1, title: VaR}
+  pnl: {sutra: risk-cockpit-pnl@1, title: P&L}
+  exposure: {sutra: risk-cockpit-exposure@1, title: Exposure}
+  approvals: {sutra: risk-cockpit-approvals@1, title: Approvals, requires: cockpit.approve}
+nav:
+- label: Market
+  entries:
+  - {page: var}
+  - {page: pnl}
+- label: Credit
+  entries:
+  - {page: exposure}
+- label: Decide
+  entries:
+  - {page: approvals}
+state:
+  desk: {type: text, default: '', remember: session}
+events:
+  items-changed: {desk: text}
+actions: []

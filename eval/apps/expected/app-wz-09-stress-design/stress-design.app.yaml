@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: stress-design
+version: 1
+title: New stress scenario
+doc: {summary: New stress scenario.}
+requires: [stress.read]
+start: list
+pages:
+  list: {sutra: stress-design-list@1, title: New stress scenario}
+  new: {sutra: stress-design-new@1, title: New scenario, requires: stress.propose}
+nav:
+- {page: list}
+- {page: new}
+events:
+  scenario-changed: {status: text}
+actions: [stress.submit-scenario, stress.approve-scenario]

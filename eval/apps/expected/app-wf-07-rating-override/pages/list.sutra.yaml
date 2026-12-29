@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: rating-override-list
+version: 1
+app: rating-override
+title: {id: '''Rating overrides'''}
+data:
+  items: {table: obligor_reviews, key: review_id}
+on:
+  review-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Rating overrides
+  rows: $.items
+  rowKey: review_id
+  search: true
+  columns:
+  - label: Review id
+    bind: '@.review_id'
+    link:
+      page: detail
+      args: {id: '@.review_id'}
+  - {label: Obligor ref, bind: '@.obligor_ref'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Scored grade, bind: '@.scored_grade'}
+  - {label: Exposure (USD), bind: '@.exposure_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Due, bind: '@.due', fmt: date}

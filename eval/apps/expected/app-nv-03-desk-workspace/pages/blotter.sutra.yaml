@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: desk-workspace-blotter
+version: 1
+app: desk-workspace
+title: {id: '''Trades'''}
+data:
+  items: {table: trades, key: row_id}
+on:
+  limits-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Trades
+  rows: $.items
+  where: app.state.book == '' || @.book == app.state.book
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Book, bind: '@.book'}
+  - {label: Product, bind: '@.product'}
+  - {label: Notional (USD), bind: '@.notional_usd', fmt: amount0}
+  actions:
+  - label: Next page
+    do:
+    - {go: positions}
+  - label: All books
+    do:
+    - {clear: app.state.book}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.book, to: '@.book'}
+    - fire: limits-changed
+      with: {book: '@.book'}

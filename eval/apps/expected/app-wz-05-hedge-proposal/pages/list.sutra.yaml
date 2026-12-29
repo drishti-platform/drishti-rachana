@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: hedge-proposal-list
+version: 1
+app: hedge-proposal
+title: {id: '''Hedge proposal'''}
+data:
+  items: {table: hedge_proposals, key: proposal_id}
+on:
+  proposal-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Hedge proposal
+  rows: $.items
+  rowKey: proposal_id
+  search: true
+  columns:
+  - {label: Proposal id, bind: '@.proposal_id'}
+  - {label: Book, bind: '@.book'}
+  - {label: Instrument type, bind: '@.instrument_type'}
+  - {label: Notional (USD), bind: '@.notional_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: New proposal
+    do:
+    - {go: new}
+  row-actions:
+  - label: Approve
+    requires: hedges.approve
+    do:
+    - host: hedges.approve-proposal
+      with: {id: '@.proposal_id'}
+    - refresh:
+        data: [items]

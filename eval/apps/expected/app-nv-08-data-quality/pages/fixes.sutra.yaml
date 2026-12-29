@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: data-quality-fixes
+version: 1
+app: data-quality
+title: {id: '''Fixes'''}
+data:
+  items: {table: data_fixes, key: row_id}
+on:
+  breaks-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Fixes
+  rows: $.items
+  where: app.state.feed == '' || @.feed == app.state.feed
+  rowKey: row_id
+  search: true
+  columns:
+  - {label: Row id, bind: '@.row_id'}
+  - {label: Feed, bind: '@.feed'}
+  - {label: Owner role, bind: '@.owner_role'}
+  - {label: State, bind: '@.state'}
+  actions:
+  - label: Next page
+    do:
+    - {go: feeds}
+  - label: All feeds
+    do:
+    - {clear: app.state.feed}
+    - {refresh: page}
+  on:
+    row-click:
+    - set: {state: app.state.feed, to: '@.feed'}
+    - fire: breaks-changed
+      with: {feed: '@.feed'}

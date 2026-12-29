@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: fx-thresholds
+version: 1
+title: Reporting thresholds
+doc: {summary: Reporting thresholds.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: fx-thresholds-edit@1, title: Reporting thresholds, requires: reference.propose}
+  history: {sutra: fx-thresholds-history@1, title: Changes}
+nav:
+- {page: edit}
+- {page: history}
+actions: [reference.change-fx-thresholds]

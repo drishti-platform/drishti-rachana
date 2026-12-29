@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: owner-assignment
+version: 1
+title: Limit owners
+doc: {summary: Limit owners.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: owner-assignment-edit@1, title: Limit owners, requires: reference.propose}
+nav:
+- {page: edit}
+actions: [reference.change-owner-assignment]

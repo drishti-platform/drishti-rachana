@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: trade-lifecycle-list
+version: 1
+app: trade-lifecycle
+title: {id: '''Trade lifecycle'''}
+data:
+  master: {table: trades, key: trade_id}
+panels:
+- id: master
+  kind: table
+  title: Trade lifecycle
+  rows: $.master
+  rowKey: trade_id
+  search: true
+  columns:
+  - label: Trade id
+    bind: '@.trade_id'
+    link:
+      page: detail
+      args: {id: '@.trade_id'}
+  - {label: Book, bind: '@.book'}
+  - {label: Product, bind: '@.product'}
+  - {label: Notional (USD), bind: '@.notional_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}

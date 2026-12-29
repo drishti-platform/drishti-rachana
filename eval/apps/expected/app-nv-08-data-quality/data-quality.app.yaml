@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: data-quality
+version: 1
+title: Data quality
+doc: {summary: Data quality.}
+requires: [risk.read]
+start: feeds
+pages:
+  feeds: {sutra: data-quality-feeds@1, title: Feed status}
+  breaks: {sutra: data-quality-breaks@1, title: Breaks}
+  fixes: {sutra: data-quality-fixes@1, title: Fixes}
+nav:
+- label: Feeds
+  entries:
+  - {page: feeds}
+  - {page: breaks}
+- label: Fix
+  entries:
+  - {page: fixes}
+state:
+  feed: {type: text, default: '', remember: session}
+events:
+  breaks-changed: {feed: text}
+actions: []

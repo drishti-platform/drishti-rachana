@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: incidents
+version: 1
+title: Operational incidents
+doc: {summary: Operational incidents.}
+requires: [risk.read]
+start: list
+pages:
+  list: {sutra: incidents-list@1, title: Operational incidents}
+  detail: {sutra: incidents-detail@1, title: Detail}
+nav:
+- {page: list}
+actions: []

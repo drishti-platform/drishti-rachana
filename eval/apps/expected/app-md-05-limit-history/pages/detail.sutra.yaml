@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: limit-history-detail
+version: 1
+app: limit-history
+title: {id: '''Detail'''}
+args:
+  id: {type: text, required: true}
+data:
+  one: {table: limits, key: limit_id, as: record, where: '@.limit_id == args.id'}
+  children: {table: limit_usage, key: usage_id, where: '@.limit_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Summary
+  rows: $.one
+  fields:
+  - {label: Limit id, bind: '@.limit_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Measure, bind: '@.measure'}
+  - {label: Limit (USD), bind: '@.limit_usd', fmt: amount0}
+  - {label: Used (USD), bind: '@.used_usd', fmt: amount0}
+- id: children
+  kind: table
+  title: Limit usage
+  rows: $.children
+  rowKey: usage_id
+  columns:
+  - {label: Usage id, bind: '@.usage_id'}
+  - {label: Business date, bind: '@.business_date', fmt: date}
+  - {label: Used (USD), bind: '@.used_usd', fmt: amount0}

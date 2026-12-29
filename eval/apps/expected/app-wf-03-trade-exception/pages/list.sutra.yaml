@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: trade-exception-list
+version: 1
+app: trade-exception
+title: {id: '''Trade exceptions'''}
+data:
+  items: {table: trade_exceptions, key: exception_id}
+on:
+  exception-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Trade exceptions
+  rows: $.items
+  rowKey: exception_id
+  search: true
+  columns:
+  - label: Exception id
+    bind: '@.exception_id'
+    link:
+      page: detail
+      args: {id: '@.exception_id'}
+  - {label: Trade ref, bind: '@.trade_ref'}
+  - {label: Rule, bind: '@.rule'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Notional (USD), bind: '@.notional_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Booked, bind: '@.booked', fmt: date}

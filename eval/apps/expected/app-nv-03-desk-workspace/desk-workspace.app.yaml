@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: desk-workspace
+version: 1
+title: Desk workspace
+doc: {summary: Desk workspace.}
+requires: [risk.read]
+start: positions
+pages:
+  positions: {sutra: desk-workspace-positions@1, title: Positions}
+  limits: {sutra: desk-workspace-limits@1, title: Limits}
+  blotter: {sutra: desk-workspace-blotter@1, title: Trades}
+nav:
+- label: Desk
+  entries:
+  - {page: positions}
+  - {page: limits}
+  - {page: blotter}
+state:
+  book: {type: text, default: '', remember: session}
+events:
+  limits-changed: {book: text}
+actions: []

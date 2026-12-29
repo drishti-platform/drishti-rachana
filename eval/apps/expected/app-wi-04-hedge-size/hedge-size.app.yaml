@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: hedge-size
+version: 1
+title: Hedge sizing
+doc: {summary: Hedge sizing.}
+requires: [risk.read]
+start: scenario
+pages:
+  scenario: {sutra: hedge-size-scenario@1, title: Hedge sizing}
+actions: [risk.hedge-dv01, hedges.propose]

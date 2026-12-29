@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: hedge-proposal-new
+version: 1
+app: hedge-proposal
+title: {id: '''New proposal'''}
+panels:
+- id: wizard
+  kind: flow
+  title: Hedge proposal
+  flow:
+    action: hedges.submit-proposal
+    steps:
+    - id: exposure
+      label: What to cover
+      fields:
+      - {id: book, label: Book, type: text, required: true}
+      - id: risk
+        label: Risk
+        type: enum
+        options: [rates, fx, credit, equity]
+        required: true
+    - id: instrument
+      label: Instrument
+      fields:
+      - id: instrument_type
+        label: Instrument type
+        type: enum
+        options: [swap, future, option, forward]
+        required: true
+      - {id: notional_usd, label: Notional (USD), type: number, required: true}
+      rules:
+      - rule: notional_usd > 0
+        message: Give a notional above zero
+        fields: [notional_usd]
+    - id: option
+      label: Option terms
+      when: flow.values.instrument_type == 'option'
+      fields:
+      - {id: strike, label: Strike, type: number, required: true}
+      - {id: expiry, label: Expiry, type: date, required: true}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: Check before sending
+        fields:
+        - {label: Book, bind: flow.values.book}
+        - {label: Risk, bind: flow.values.risk}
+        - {label: Instrument type, bind: flow.values.instrument_type}
+        - {label: Notional (USD), bind: flow.values.notional_usd}
+        - {label: Strike, bind: flow.values.strike}
+        - {label: Expiry, bind: flow.values.expiry}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: proposal-changed
+      with: {status: '''submitted'''}
+    - {go: list}

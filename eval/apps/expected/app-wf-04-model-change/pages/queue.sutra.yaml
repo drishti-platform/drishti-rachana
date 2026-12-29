@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: model-change-queue
+version: 1
+app: model-change
+title: {id: '''Waiting for approval'''}
+data:
+  items: {table: model_changes, key: change_id, where: '@.status == ''submitted'''}
+on:
+  change-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: queue
+  kind: table
+  title: Waiting for approval
+  rows: $.items
+  rowKey: change_id
+  columns:
+  - label: Change id
+    bind: '@.change_id'
+    link:
+      page: detail
+      args: {id: '@.change_id'}
+  - {label: Model, bind: '@.model'}
+  - {label: Owner, bind: '@.owner'}
+  - {label: Tier, bind: '@.tier'}
+  - {label: Impact %, bind: '@.impact_pct', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Submitted, bind: '@.submitted', fmt: date}
+  row-actions:
+  - label: Approve
+    do:
+    - host: models.approve-change
+      with: {id: '@.change_id'}
+    - refresh:
+        data: [items]
+  - label: Reject
+    do:
+    - host: models.reject-change
+      with: {id: '@.change_id'}
+    - refresh:
+        data: [items]

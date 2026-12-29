@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: collateral-dispute-detail
+version: 1
+app: collateral-dispute
+title: {id: '''Dispute'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: disputes, key: dispute_id, as: record, where: '@.dispute_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Dispute
+  rows: $.item
+  fields:
+  - {label: Dispute id, bind: '@.dispute_id'}
+  - {label: Counterparty ref, bind: '@.counterparty_ref'}
+  - {label: Called (USD), bind: '@.called_usd', fmt: amount0}
+  - {label: Agreed (USD), bind: '@.agreed_usd', fmt: amount0}
+  - {label: Age days, bind: '@.age_days', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  actions:
+  - label: Respond
+    do:
+    - go: respond
+      args: {id: args.id}

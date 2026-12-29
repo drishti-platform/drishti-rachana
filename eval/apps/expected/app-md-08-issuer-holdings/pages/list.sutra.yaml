@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: issuer-holdings-list
+version: 1
+app: issuer-holdings
+title: {id: '''Issuer concentration'''}
+data:
+  master: {table: issuers, key: issuer_id}
+panels:
+- id: master
+  kind: table
+  title: Issuer concentration
+  rows: $.master
+  rowKey: issuer_id
+  search: true
+  columns:
+  - label: Issuer id
+    bind: '@.issuer_id'
+    link:
+      page: detail
+      args: {id: '@.issuer_id'}
+  - {label: Country, bind: '@.country'}
+  - {label: Sector, bind: '@.sector'}
+  - {label: Holding (USD), bind: '@.holding_usd', fmt: amount0}

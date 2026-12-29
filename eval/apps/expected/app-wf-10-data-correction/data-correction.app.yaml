@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: data-correction
+version: 1
+title: Data corrections
+doc: {summary: Data corrections.}
+requires: [data.read]
+start: list
+pages:
+  list: {sutra: data-correction-list@1, title: Data corrections}
+  detail: {sutra: data-correction-detail@1, title: Issue}
+  respond: {sutra: data-correction-respond@1, title: Respond, requires: data.propose}
+  queue: {sutra: data-correction-queue@1, title: Waiting for approval, requires: data.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  issue-changed: {id: text, status: text}
+actions: [data.submit-issue, data.approve-issue, data.reject-issue]

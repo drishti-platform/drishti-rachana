@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: vol-scale-scenario
+version: 1
+app: vol-scale
+title: {id: '''Volatility regime'''}
+controls:
+- id: scale
+  kind: segmented
+  label: Volatility multiplier
+  options: ['1', '1.5', '2', '3']
+  default: '1'
+data:
+  scenario:
+    what-if: risk.scale-vol
+    inputs: {scale: number(ctl.scale)}
+    as: rows
+    preview: {scenario_usd: '@.base_usd + @.sensitivity * input.scale'}
+  current: {table: desk_var, key: desk}
+panels:
+- id: current
+  kind: table
+  title: Official figures today
+  rows: $.current
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Var (USD), bind: '@.var_usd', fmt: amount0}
+- {id: chart, kind: hbar, title: Volatility regime by desk, rows: $.scenario, label: desk, value: scenario_usd, fmt: amount0}
+- id: detail
+  kind: table
+  title: Scenario figures
+  rows: $.scenario
+  rowKey: desk
+  columns:
+  - {label: Desk, bind: '@.desk'}
+  - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
+  - {label: Sensitivity, bind: '@.sensitivity', fmt: amount0}
+  - {label: Scenario (USD), bind: '@.scenario_usd', fmt: amount0}
+  actions:
+  - label: Export
+    do:
+    - export: {panel: detail, format: xlsx}

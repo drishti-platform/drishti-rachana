@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: stress-signoff
+version: 1
+title: Stress sign-off
+doc: {summary: Stress sign-off.}
+requires: [stress.read]
+start: list
+pages:
+  list: {sutra: stress-signoff-list@1, title: Stress sign-off}
+  detail: {sutra: stress-signoff-detail@1, title: Result}
+  respond: {sutra: stress-signoff-respond@1, title: Respond, requires: stress.propose}
+  queue: {sutra: stress-signoff-queue@1, title: Waiting for approval, requires: stress.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  result-changed: {id: text, status: text}
+actions: [stress.submit-result, stress.approve-result, stress.reject-result]

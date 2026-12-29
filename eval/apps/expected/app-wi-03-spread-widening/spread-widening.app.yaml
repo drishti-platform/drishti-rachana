@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: spread-widening
+version: 1
+title: Spread widening
+doc: {summary: Spread widening.}
+requires: [risk.read]
+start: scenario
+pages:
+  scenario: {sutra: spread-widening-scenario@1, title: Spread widening}
+actions: [risk.shock-spreads]

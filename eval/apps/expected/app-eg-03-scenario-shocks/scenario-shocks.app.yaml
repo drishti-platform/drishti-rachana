@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: scenario-shocks
+version: 1
+title: Scenario shocks
+doc: {summary: Scenario shocks.}
+requires: [reference.read]
+start: edit
+pages:
+  edit: {sutra: scenario-shocks-edit@1, title: Scenario shocks, requires: reference.propose}
+  history: {sutra: scenario-shocks-history@1, title: Changes}
+nav:
+- {page: edit}
+- {page: history}
+actions: [reference.change-scenario-shocks]

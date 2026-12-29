@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: risk-acceptance-detail
+version: 1
+app: risk-acceptance
+title: {id: '''Issue'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: risk_issues, key: issue_id, as: record, where: '@.issue_id == args.id'}
+panels:
+- id: summary
+  kind: kv
+  title: Issue
+  rows: $.item
+  fields:
+  - {label: Issue id, bind: '@.issue_id'}
+  - {label: Area, bind: '@.area'}
+  - {label: Severity, bind: '@.severity'}
+  - {label: Loss estimate (USD), bind: '@.loss_estimate_usd', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: Raised, bind: '@.raised', fmt: date}
+  actions:
+  - label: Respond
+    do:
+    - go: respond
+      args: {id: args.id}

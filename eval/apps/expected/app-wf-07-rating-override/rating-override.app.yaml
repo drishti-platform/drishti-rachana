@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+app: rating-override
+version: 1
+title: Rating overrides
+doc: {summary: Rating overrides.}
+requires: [ratings.read]
+start: list
+pages:
+  list: {sutra: rating-override-list@1, title: Rating overrides}
+  detail: {sutra: rating-override-detail@1, title: Review}
+  respond: {sutra: rating-override-respond@1, title: Respond, requires: ratings.propose}
+  queue: {sutra: rating-override-queue@1, title: Waiting for approval, requires: ratings.approve}
+nav:
+- label: Work
+  entries:
+  - {page: list}
+  - {page: queue}
+events:
+  review-changed: {id: text, status: text}
+actions: [ratings.submit-review, ratings.approve-review, ratings.reject-review]

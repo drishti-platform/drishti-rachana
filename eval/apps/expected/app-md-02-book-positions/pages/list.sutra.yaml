@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: book-positions-list
+version: 1
+app: book-positions
+title: {id: '''Books and positions'''}
+state:
+  picked: {type: text, default: ''}
+data:
+  master: {table: books, key: book_id}
+  children: {table: positions, key: position_id}
+overlays:
+  quick:
+    kind: dialog
+    title: Positions
+    panels:
+    - id: children
+      kind: table
+      title: Positions
+      rows: $.children[?@.book_id == state.picked]
+      rowKey: position_id
+      columns:
+      - {label: Position id, bind: '@.position_id'}
+      - {label: Instrument, bind: '@.instrument'}
+      - {label: Quantity, bind: '@.quantity', fmt: amount0}
+      - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
+panels:
+- id: master
+  kind: table
+  title: Books and positions
+  rows: $.master
+  rowKey: book_id
+  search: true
+  columns:
+  - {label: Book id, bind: '@.book_id'}
+  - {label: Desk, bind: '@.desk'}
+  - {label: Pnl (USD), bind: '@.pnl_usd', fmt: amount0}
+  - {label: Var (USD), bind: '@.var_usd', fmt: amount0}
+  on:
+    row-click:
+    - set: {state: picked, to: '@.book_id'}
+    - {open: quick}

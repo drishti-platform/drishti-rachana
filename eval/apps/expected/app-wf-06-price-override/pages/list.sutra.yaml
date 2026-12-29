@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Expected answer of an application task (level 1.10, draft). Synthetic content.
+rachana: 1.10
+sutra: price-override-list
+version: 1
+app: price-override
+title: {id: '''Price overrides'''}
+data:
+  items: {table: price_checks, key: check_id}
+on:
+  check-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Price overrides
+  rows: $.items
+  rowKey: check_id
+  search: true
+  columns:
+  - label: Check id
+    bind: '@.check_id'
+    link:
+      page: detail
+      args: {id: '@.check_id'}
+  - {label: Instrument, bind: '@.instrument'}
+  - {label: Source price, bind: '@.source_price', fmt: amount0}
+  - {label: Challenge price, bind: '@.challenge_price', fmt: amount0}
+  - {label: Gap %, bind: '@.gap_pct', fmt: amount0}
+  - {label: Status, bind: '@.status'}
+  - {label: As of, bind: '@.as_of', fmt: date}
