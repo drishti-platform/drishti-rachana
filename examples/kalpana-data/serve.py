@@ -7,6 +7,7 @@ the same three lines - load, install, set_caller - go there).
 
     python serve.py --port 19610                   # prints: kalpana data host on http://127.0.0.1:19610/rdp/data
     open http://127.0.0.1:19610/rdp/data/tables    # the browser asks you to sign in: ana / ana-demo or ben / ben-demo
+    python serve.py --tail 3                       # the last three lines of the read log
 
 The demo people (never real credentials): ana reads the RATES desk; ben reads FX and CREDIT and may see client names (unmask: pii).
 Every read is one line of kalpana-audit.jsonl beside this file: who, which table, the filter's shape, rows, time; never a value.
@@ -102,7 +103,13 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=19610)
     ap.add_argument("--sources", default=str(HERE / "kalpana-data.yaml"))
     ap.add_argument("--audit", default=str(HERE / "kalpana-audit.jsonl"))
+    ap.add_argument("--tail", type=int, default=0, help="print the last N lines of the audit file and stop (no server)")
     a = ap.parse_args()
+    if a.tail:
+        lines = Path(a.audit).read_text(encoding="utf-8").splitlines() if Path(a.audit).is_file() else []
+        for line in lines[-a.tail:]:
+            print(line)
+        return 0
     host, found = make(Path(a.sources), Path(a.audit))
     for name, why in found.off.items():
         print(f"table {name} is off: {why}", flush=True)

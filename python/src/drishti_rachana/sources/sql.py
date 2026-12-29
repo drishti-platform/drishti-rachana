@@ -312,6 +312,8 @@ class FilterSql:
         if t != "string" or not isinstance(b, dict) or not isinstance(b.get("lit"), str):
             raise _unsupported(self.table, op, f"{op} of a text column with a text literal only")
         s = b["lit"]
+        if "\x00" in s:
+            raise _unsupported(self.table, op, f"{op} of a text holding a NUL character")
         if op == "contains":
             pattern = "%" + s.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
             return f"(LOWER({x}) LIKE {self.st.bind(pattern)} ESCAPE '!')"
@@ -349,6 +351,21 @@ def _sqlite_functions(conn: Any) -> None:
     for name, agg, ctype in (("rdp_dsum", "sum", "decimal"), ("rdp_dmin", "min", "decimal"), ("rdp_dmax", "max", "decimal"),
                              ("rdp_nsum", "sum", "number")):
         conn.create_aggregate(name, 2, type(name, (_ExactAgg,), {"agg": agg, "ctype": ctype}))
+
+
+def _stopper(conn: Any, fired: threading.Event):
+    """What a read's timer calls: the driver's interrupt or cancel where it has one, else the connection is closed."""
+    def stop() -> None:
+        fired.set()
+        for name in ("interrupt", "cancel", "close"):
+            fn = getattr(conn, name, None)
+            if callable(fn):
+                try:
+                    fn()
+                    return
+                except Exception:  # noqa: BLE001
+                    continue
+    return stop
 
 
 # -- the source: driver, connections, read-only session ------------------------------------------------------------------------
@@ -463,18 +480,7 @@ class SqlSource:
         closed): ``rdp.limit.time``."""
         conn = self.acquire(ms)
         fired = threading.Event()
-
-        def stop() -> None:
-            fired.set()
-            for name in ("interrupt", "cancel", "close"):
-                fn = getattr(conn, name, None)
-                if callable(fn):
-                    try:
-                        fn()
-                        return
-                    except Exception:  # noqa: BLE001
-                        continue
-        timer = threading.Timer(ms / 1000, stop)
+        timer = threading.Timer(ms / 1000, _stopper(conn, fired))
         timer.daemon = True
         ok = False
         try:
@@ -519,6 +525,9 @@ class SqlSource:
         """The driver's description of ``SELECT * FROM <base> WHERE 1=0``: zero rows read."""
         conn = self.acquire(ms)
         ok = False
+        timer = threading.Timer(ms / 1000, _stopper(conn, threading.Event()))
+        timer.daemon = True
+        timer.start()
         try:
             cur = conn.cursor()
             if self.read_only_sql:
@@ -529,6 +538,7 @@ class SqlSource:
             ok = True
             return desc
         finally:
+            timer.cancel()
             self.release(conn, ok)
 
 

@@ -165,8 +165,11 @@ class Sources:
         service account, result code. Never a cell value."""
         if self.audit is None:
             return
-        line = {"kind": "read", "caller": who or "-", "source": r.src.name, "table": r.t.name,
-                "columns": list(q.get("columns") or [c.name for c in r.t.columns]), "filter": rights.rule_shape(q.get("filter")),
+        known = frozenset(c.name for c in r.t.columns)
+        asked = q.get("columns") if isinstance(q.get("columns"), list) else None
+        line = {"kind": "read", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "caller": who or "-", "source": r.src.name, "table": r.t.name,
+                "columns": [c if c in known else "?" for c in asked] if asked else sorted(known, key=[c.name for c in r.t.columns].index),
+                "filter": rights.rule_shape(q.get("filter"), known),
                 "group": bool(q.get("group")), "rows": count, "ms": int((time.monotonic() - started) * 1000), "auth": r.src.auth_mode,
                 "account": r.src.account if r.src.auth_mode == "service" else "", "result": code}
         try:

@@ -28,7 +28,7 @@ tables:
       - { name: BOOK, type: string }
       - { name: INSTRUMENT, type: string }
       - { name: CLIENT_NAME, type: string, mask: pii }
-      - { name: NOTIONAL, type: decimal, scale: 2, unit: USD, fmt: amount0 }
+      - { name: NOTIONAL, type: decimal, scale: 2, fmt: amount0, hint: in the position's own currency }
       - { name: CURRENCY, type: string }
       - { name: AS_OF, type: date, label: As of }
     limits: { pageRows: 1000, queryMs: 5000 }

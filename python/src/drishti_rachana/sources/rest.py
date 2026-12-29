@@ -194,7 +194,7 @@ class RestTable:
             left = self.lim.queryMs - int((time.monotonic() - started) * 1000)
             if left <= 0:
                 raise L.too_slow(t.name, self.lim.queryMs)
-            doc = s.get(url, s.headers(forward), t.name, left, budget, caller_id if forward else "")
+            doc = s.get(url, s.headers(forward), t.name, left, budget, caller_id)        # a cache (off by default) is kept per caller
             budget -= len(json.dumps(doc))
             got = _at(doc, t.rows_at) if t.rows_at else doc
             if not isinstance(got, list) or not all(isinstance(r, dict) for r in got):

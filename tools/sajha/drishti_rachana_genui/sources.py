@@ -24,7 +24,7 @@ HOST: Optional[Any] = None                # the Kit's own DataHost when the appl
 
 
 def _audit(line: dict) -> None:
-    fields = {k: v for k, v in line.items() if k != "kind"}
+    fields = {k: v for k, v in line.items() if k not in ("kind", "at")}       # the audit event carries its own time
     audit.event("read", **fields)
 
 

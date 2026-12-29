@@ -113,6 +113,21 @@ def _page_text(doc: dict) -> str:
     return "{\n" + ",\n".join(lines) + "\n}"
 
 
+def _describe_text(tables: list) -> str:
+    """The describe answer as JSON with one line per field and per column (readable in a terminal, still JSON)."""
+    import json
+    out = []
+    for t in tables:
+        fields = []
+        for k, v in t.items():
+            if k == "columns":
+                fields.append('      "columns": [\n' + ",\n".join("        " + json.dumps(c, ensure_ascii=False) for c in v) + "\n      ]")
+            else:
+                fields.append(f"      {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}")
+        out.append("    {\n" + ",\n".join(fields) + "\n    }")
+    return '{\n  "tables": [\n' + ",\n".join(out) + "\n  ]\n}"
+
+
 def data_main(a: argparse.Namespace) -> int:
     import json
     from . import sources
@@ -134,7 +149,7 @@ def data_main(a: argparse.Namespace) -> int:
     found = sources.load(a.file)
     try:
         if a.action == "describe":
-            print(json.dumps({"tables": found.describe()}, indent=2, ensure_ascii=False))
+            print(_describe_text(found.describe()))
             return 0
         caller = _caller(a.caller, a.claim, a.header)
         host = DataHost("")

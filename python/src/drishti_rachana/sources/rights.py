@@ -99,14 +99,16 @@ def forwarded(spec_forward: list, caller: Any) -> dict:
     return {h: str(have[h.lower()]) for h in spec_forward if h.lower() in have}
 
 
-def rule_shape(node: Any) -> Any:
-    """The shape of a filter for the audit line: operators and column names, never a literal."""
+def rule_shape(node: Any, known: frozenset = frozenset()) -> Any:
+    """The shape of a filter for the audit line: operators and declared column names, never a literal (and never a name the table
+    does not declare: a request may put anything there)."""
     if not isinstance(node, dict):
         return None
     if "col" in node:
-        return {"col": node["col"]}
+        return {"col": node["col"] if node["col"] in known else "?"}
     if "lit" in node or "caller" in node:
         return "?"
     if "list" in node:
         return "?list"
-    return {"op": node.get("op"), "args": [rule_shape(a) for a in node.get("args", [])]}
+    op = node.get("op")
+    return {"op": op if isinstance(op, str) and len(op) <= 16 else "?", "args": [rule_shape(a, known) for a in node.get("args", [])]}
