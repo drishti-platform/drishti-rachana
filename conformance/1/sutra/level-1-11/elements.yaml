@@ -115,5 +115,5 @@ cases:
           props: { columns: [ { field: DESK } ] }
           data: { rows: pnl }
           on:
-            drill-through: [ { set: { state: picked, to: "event.context.DESK" } } ]
+            drill-through: [ { set: { state: picked, to: "event.context.coords.DESK" } } ]
     expect: {"at": {"/panels/0/data/on/drill-through/0/do": "set", "/panels/0/data/on/drill-through/0/state": "picked"}}
