@@ -152,6 +152,12 @@ public final class ToolsMain {
         return Cases.run(Cases::docLint, request);
     }
 
+    /** {@code check_code} of a code panel's bundle (level 1.12): {@code {script, declaration, maxBytes?}} answered by the report ({@link Facade#checkCode}). */
+    @JSExport
+    public static String checkCode(String request) {
+        return Facade.checkCode(request);
+    }
+
     @JSExport
     public static String viewModelSchema() {
         return Json.write(ViewModelSchema.build());

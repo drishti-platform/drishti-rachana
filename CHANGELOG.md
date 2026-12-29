@@ -3,6 +3,20 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased (language level 1.12)
+
+- **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
+  (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
+  `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic
+  scripts that runs nothing, with its scopes resolved, and checked against the panel's stored declaration and the contract's
+  `render-vocabulary-1.json` (read from the file, no second list). Codes `RCH-2190`..`2196` under their own heading `bundleCodes` in
+  `spec/1/language-tables.yaml`; each problem has its line and column. A pass names the bundle by its hash; the report also lists what the
+  bundle does (the input events it hears, `capture`, `canvas`, `measure`: the facts the ladder refusal `RGK-212` is decided from) and what the
+  check could not see.
+- **The declaration hash goes through the one canonical writer** (`app.CodeDeclarations`, 2.20.6): `CheckCode.declarationHash` builds a
+  panel's stored form from its map (absent parts empty, state lists and actions sorted, keys sorted by code point) and hashes it, so the
+  compiler, the tools bundle and the server's store write the same bytes. The report's facts name the input events `inputEvents`.
+
 ## Unreleased (S15): language level 1.10, draft
 
 **Applications (`spec/1/LEVEL-1.10.md`), checked as the GU1 gate asked.**

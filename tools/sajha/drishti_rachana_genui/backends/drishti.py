@@ -187,6 +187,12 @@ class DrishtiBackend:
             out["check_token"] = out.get("sutra_hash", "")
         return out
 
+    def check_code(self, a):
+        # The same implementation as the standalone backend: the bundle check reads only the script, the declaration and the render
+        # vocabulary, so it runs here on V8; the server runs the same code again when a bundle is stored (POST .../sandbox/bundles).
+        from .. import checker
+        return checker.check_code(a["script"], a["declaration"])
+
     def publish(self, a):
         tables = a.get("tables") or {}
         if any("rows" in (t or {}) for t in tables.values()):
