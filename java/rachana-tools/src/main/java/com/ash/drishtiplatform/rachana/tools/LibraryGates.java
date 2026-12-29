@@ -282,7 +282,7 @@ public final class LibraryGates {
         List<String> out = new ArrayList<>();
         LibraryExports.entries(LibraryTool.read(libraryDir)).forEach((n, e) -> {
             String need = e.get("needs") instanceof Map<?, ?> m ? String.valueOf(m.get("language")) : "1.0";
-            if (need.compareTo(level) <= 0) {
+            if (com.ash.drishtiplatform.rachana.model.PanelKind.compareLevels(need, level) <= 0) {
                 out.add(n);
             }
         });

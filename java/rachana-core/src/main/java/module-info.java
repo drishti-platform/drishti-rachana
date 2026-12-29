@@ -13,6 +13,7 @@ module com.ash.drishtiplatform.rachana.core {
 
     exports com.ash.drishtiplatform.rachana;
     exports com.ash.drishtiplatform.rachana.analytic;
+    exports com.ash.drishtiplatform.rachana.app;
     exports com.ash.drishtiplatform.rachana.agg;
     exports com.ash.drishtiplatform.rachana.bind;
     exports com.ash.drishtiplatform.rachana.control;

@@ -28,6 +28,7 @@ test('the pack ships the fire vectors, and they are the cases of conformance/1/f
     const text = readFileSync(resolve(dir, f), 'utf8');
     const since = (text.match(/^since: "?([0-9.]+)"?/m) || [null, '1.0'])[1];
     if (minor(since) >= 4 && minor(CONTRACT) < 5) { continue; }  // level 1.4 cases need a painter of contract 1.5: the pack's vectors come with it
+    if (minor(since) >= 10 && minor(CONTRACT) < 10) { continue; }  // level 1.10 cases need a painter of contract 1.10: the pack's vectors come with it
     for (const m of text.matchAll(/^  - id: (\S+)/gm)) ids.add('fire/' + f.replace(/\.yaml$/, '') + '/' + m[1]);
   }
   const have = new Set(CASES.map((c) => c.id));

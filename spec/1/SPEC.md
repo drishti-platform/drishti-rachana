@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.9 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md), level 1.8 in [LEVEL-1.8.md](LEVEL-1.8.md), level 1.9 in [LEVEL-1.9.md](LEVEL-1.9.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.10 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md), level 1.8 in [LEVEL-1.8.md](LEVEL-1.8.md), level 1.9 in [LEVEL-1.9.md](LEVEL-1.9.md), level 1.10 in [LEVEL-1.10.md](LEVEL-1.10.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -14,6 +14,7 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | [LEVEL-1.7.md](LEVEL-1.7.md) | section 2.15 of this text: language level 1.7, linked brushing (`interact`) and the page clock (a data entry's `as-of`) |
 | [LEVEL-1.8.md](LEVEL-1.8.md) | section 2.16 of this text: language level 1.8, a chart figure with its own format (`y: [ { field, fmt } ]`), a map's `drill`, a box's `outliers` and `count`, a live chart's `bucket`; ViewModel contract 1.8 |
 | [LEVEL-1.9.md](LEVEL-1.9.md) | section 2.17 of this text: language level 1.9, clearer names for seven grid layout words (`showWhen`, `fixedPlace`, `fixedPin`, `filterRow`, `statusItems`, `sidePanel`, `grandTotalAt`); the earlier spellings stay valid; ViewModel contract 1.9 |
+| [LEVEL-1.10.md](LEVEL-1.10.md) | section 2.18 of this text: language level 1.10, applications (the application document `<name>.app.yaml`, a page's `app:` and `on:`, the effects `go`, `submit`, `refresh`, `fire`, `export`, `copy`, the kind `flow`, cross-field rules, `form:` with an action, what-if entries, action contracts); ViewModel contract 1.10 |
 | [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
@@ -21,6 +22,7 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | [reserved.yaml](reserved.yaml) | the tokens and names held back for later minors, and the profile names to be promoted (4.15) |
 | `rachana.lang.json`, `sutra.schema.json` | every key, kind, option; document structure (generated) |
 | [viewmodel.schema.json](viewmodel.schema.json) | the ViewModel |
+| [app.schema.json](app.schema.json), [action-contract.schema.json](action-contract.schema.json) | the application document and an action contract as a compile sees it (level 1.10, 2.18) |
 | [PROTOCOL.md](PROTOCOL.md) and the JSON Schemas in [data-protocol/](data-protocol/) | the Data Protocol v1: tables, rows, query and filter tree, live patches, errors, bridge |
 
 ## 0. Conventions
@@ -67,6 +69,9 @@ problem codes). A profile MUST NOT change the meaning of anything in Core and MU
    total@1 is written for Rachana 1.0 and the Sutra that uses it for 1.2: a Sutra uses fragments of its own level only (write the fragment at the Sutra's level)"), so one screen never mixes two meanings of the same text. A file is read at the level it declares and nothing rewrites it to a later level (cases `problem/level-declaration`, `sutra/level-declaration`).
 5. An unknown key is an error with its position (`RCH-2011`; `RCH-2023` for a panel option), never ignored. A key that
    belongs to a profile the implementation does not have is `RCH-2060` with words that name the profile, not "unknown".
+6. **An application document** (level 1.10, 2.18.1) is one YAML document in one file named `<name>.app.yaml` whose header key is `app:` in
+   the place of `sutra:`; it describes the pages of one application and holds no panel. Rule 1 is unchanged: a `.sutra.yaml` file is one
+   screen. A file's kind is read from its header (`sutra:`, `fragment:`, `app:`); `app:` and `sutra:` in one file is `RCH-2140`.
 
 ```yaml
 rachana: 1
@@ -105,6 +110,8 @@ panels:
 | `args` | | mapping id → `{type, default?, required?, …}` (≤ 16) | `{}` | the page's arguments (2.11.1): read as `args.<id>`, given by the request | since 1.4 |
 | `page` | | mapping | | what the page asks of the host's chrome (2.11.2): `title`, `breadcrumb`, `section`, `notices`, `tools`, `chrome` | since 1.4 |
 | `overlays` | | mapping id → `{kind, title, panels, …}` (≤ 12) | `{}` | dialogs and drawers (2.11.5), opened by the effect `open` | since 1.4 |
+| `app` | | text matching `[a-z][a-z0-9-]{1,63}` | | the application this Sutra is a page of (2.18.2): opens `app.state.<id>`, `go`, `fire`, page links and `on:` | since 1.10 |
+| `on` | | mapping trigger → effect list | `{}` | only in a page of an application (2.18.4): `enter` and the application's events, with the effects no gesture needs | since 1.10 |
 | `messages` | | | | **reserved** for message tables (2.11.9 item 3): `RCH-2011` at every level | reserved |
 
 `match` and `domain` exist today but belong to the `drishti` profile (decision D12). A Core implementation answers
@@ -236,6 +243,11 @@ contract 1.1, [the ViewModel contract](#the-viewmodel-contract-1x)) as raw value
 Also since 1.4: `row-actions` on `table` and `ladder` (2.11.10), a column's `sub` (2.11.11) and `icon` on a panel and an
 action (2.11.7).
 
+**Since 1.10:** the kind `flow` (2.18.5), a form in steps written in the form's grammar, with a draft the server keeps and a status the server
+owns. It shares a word and nothing else with the four flow kinds of 1.3 (`spans`, `sequence`, `thread`, `board`), which draw rows that flow.
+Also since 1.10: `form:` on a `grid` (2.18.7). Both are `RCH-2008` below 1.10, and the `expected` lists of `RCH-2021` at lower levels are
+byte-identical to what they were.
+
 At language level 1.0 these kinds are not offered (the `expected` list of `RCH-2021` is the twenty-two of 1.0) and
   using one is `RCH-2008` (section 7.2). Which options hold an expression, a template, a field name or a
 plain word is fixed per kind in `rachana.lang.json` [CS]; the translation rules, section 3 states each one's effect.
@@ -264,6 +276,7 @@ A source written as a mapping has **exactly one** of these (`RCH-2073` otherwise
 | `url: <address>` | a file or endpoint read whole; `format: json \| csv \| ndjson \| arrow` (from the extension when absent); `path` picks rows out of a wrapped JSON answer. The host's allow-list decides addresses; an address is never built by an expression |
 | `rows: [ … ]` | rows written in the file |
 | `record: { … }` | one record written in the file |
+| `what-if: <action>` | (since 1.10, 2.18.8) a computation the host's server runs from the reader's `inputs`: a scenario, never an official figure |
 
 Common keys: `key` (field or list of fields identifying a row; required for live changes, selection and drills,
 `RCH-2072`), `fields` (`{name: {type, label?, fmt?}}`), `as: rows | record`, `where` (expression over each row `@`;
@@ -458,7 +471,9 @@ number's sign, none for 0, empty or non-numbers), `status` (→ `bad` for text c
    `cell-click`, `change`, `open`, `close`), a trigger the panel's kind does not fire, and the other effects (`open`,
    `close`, `go`, `fire`, `submit`, `refresh`, `export`, `copy`) are `RCH-2023` until their step. From level 1.4 the
    effects `open: <overlay>` and `close: <overlay>` (`close: true`, the one on top) are built (2.11.5), and an overlay
-   fires `open` and `close` (its own `on:`). `on:` is not offered inside a tab.
+   fires `open` and `close` (its own `on:`). From level 1.10 the effects `go`, `submit`, `refresh`, `fire`, `export` and `copy` are built
+   (2.18.3); below it they are `RCH-2023` with the same words. Level 1.10 also adds the trigger `enter` (a page's top-level `on:`, with the
+   effects no gesture needs, 2.18.4) and a flow's triggers `step` and `cancel` (2.18.5). `on:` is not offered inside a tab.
 5. **The form panel** (`kind: form`, SUTRA_EXPANSION 3.6): a standalone form, its `form:` required (`RCH-2022`) and the
    panel itself (no `edit`, `new`, `new-label` or `key`, `RCH-2058`; the fields, rules and hints of RACHANA_REFERENCE 10).
    `initial: { <field>: <expression> }` gives starting values over state and controls (a name that is not a field,
@@ -633,13 +648,22 @@ host kinds (a module's kind manifest), 2.11.15 `requires` answered with a reason
 ### 2.12 Generated Sutras: what a model may write [since 1.4]
 
 In [LEVEL-1.4.md](LEVEL-1.4.md): what a generated Sutra may use, and the
-refusals `RGK-131` to `RGK-134` every host of generated Sutras gives.
+refusals `RGK-131` to `RGK-134` every host of generated Sutras gives; from level 1.10 (2.12.1) what a page of a generated application may
+write beyond them and the refusals `RGK-201` to `RGK-209` of the application path.
 
 ### 2.17 Level 1.9: clearer names for seven grid layout words [since 1.9]
 
 The text of level 1.9 is in [LEVEL-1.9.md](LEVEL-1.9.md), normative as this text: seven layout words of a grid or live panel (2.15.11) get clearer
 names, the earlier spellings stay valid at every level (`RCH-2049`, a warning, at 1.9; both spellings written is `RCH-2050`), and ViewModel contract 1.9
 carries the new names. A Sutra of level 1.0 to 1.8 compiles as before, byte for byte.
+
+### 2.18 Level 1.10: applications [since 1.10]
+
+The text of level 1.10 is in [LEVEL-1.10.md](LEVEL-1.10.md), normative as this text: 2.18.1 the application document (`<name>.app.yaml`), 2.18.2
+a page's `app:`, 2.18.3 the effects `go`, `submit`, `refresh`, `fire`, `export` and `copy` and a route link's `page`, 2.18.4 a page's `on:`, 2.18.5
+the kind `flow`, 2.18.6 cross-field rules and a field's `when`, 2.18.7 `form:` with an action (and on a `grid`), 2.18.8 what-if entries, 2.18.9
+action contracts and their confirmation, 2.18.10 master–detail, 2.18.11 the machine forms, 2.18.12 ViewModel contract 1.10, 2.18.13 the codes
+`RCH-2140`..`2157`, 2.18.14 the reading proof, 2.18.15 the conformance suites. A Sutra of level 1.0 to 1.9 compiles as before, byte for byte.
 
 ## 3. Where expressions appear
 
@@ -736,6 +760,9 @@ boolean → `true`/`false`; link → its label, else its id; list → `[n]`; obj
 | `state.<id>` | the current value of state `id` (2.8; level 1.2, read so only in a Sutra that holds state) | empty when not set |
 | `args.<id>` | the value of page argument `id` (2.11.1; level 1.4, read so only in a Sutra that declares `args:`) | empty when not given and without a default |
 | `brand.name` | the name the host is branded with (2.11.16; level 1.4, in every Sutra of that level) | empty when the host gives none |
+| `app.state.<id>` | the application's state value `id` (2.18.2; level 1.10, read so only in a Sutra that declares `app:`) | a path over a field `app`; empty when not set |
+| `flow.<name>` | inside a flow panel (2.18.5; level 1.10): `flow.values.<field>`, `flow.step`, `flow.status`, `flow.key` | a field named `flow` |
+| `input.<name>` | inside a what-if entry's `preview` (2.18.8; level 1.10): the new value of input `name` | a field named `input` |
 | `@<panel>` | what panel `<panel>` emitted: `{event: payload}`; `@parent` the parent panel's | empty until it fires |
 | `$src` | what the panel's own `source:` names | empty |
 | `@acc` | inside `reduce`'s third argument only: the value so far | elsewhere: the events of a panel `acc` |
@@ -1396,6 +1423,7 @@ Core keeps the reference's numbers with the prefix `RCH-` (decision D8; Drishti 
 | `RCH-2090`..`2099` | deprecation, style (warnings) | `2090` deprecated spelling, `2091` a sign before a `**` power without parentheses (level 1.1, checked mode: `-x ** n` is `-(x ** n)`; EL1-2; `-x ^ n` does not compile), `2092` a declared name a later level reserves (the local one wins; 2.7), `2093` a doc block missing or too thin (2.9; an error in a library's gate) |
 | `RCH-2110`..`2119` | libraries and typed fragments (since 1.2) | `2110` library not found, `2111` not in the lock or another major, `2112` invalid library, `2113` integrity, `2114` unknown parameter or slot, `2115` required parameter missing, `2116` wrong type or constraint, `2117` reads outside its scope, `2118` slot content; `2119` reserved (a library needs a profile or level the host lacks); `2120` advisory (warning): a column mapping the fragment never reads (L-21) |
 | `RCH-2130`..`2139` | pages, arguments, overlays, nesting, documents, pictures (since 1.4; 2.11) | `2130` a screen-only key (`page`, `args`, `overlays`) in a fragment, a block or a library file, `2131` argument declaration, `2132` an overlay that `open` or `close` cannot name, `2133` group nesting, `2134` prose text written with HTML or an address it does not take, `2135` icon name or picture source, `2136` unknown route, `2137` a row action that cannot stand, `2138` a cell's second line on a column that takes none; `2139` reserved |
+| `RCH-2140`..`2159` | applications (since 1.10; 2.18.13) | `2140` an application document that cannot stand, `2141` a page entry, `2142` navigation, `2143` application state, `2144` a `go` or page link, `2145` an event or a page trigger, `2146` `submit`, `2147` `refresh`, `2148` `export` or `copy`, `2149` a flow, `2150` a write of what the server owns, `2151` a cross-field rule, a field's `when` or a field id, `2152` a form's `action` or `optimistic`, `2153` a what-if entry, `2154` an action contract, `2155` an application construct outside a page of an application or an application the host cannot resolve, `2156` (warning) an event heard and never fired, `2157` an effect a page's `on:` does not take; `2158`, `2159` reserved |
 | `RCH-2080`..`2089` | live table declarations (`<name>.live.yaml`) | `2080` `edit` needs a key and a `version` column, `2081` a column that cannot be edited (the key, the version, `changed-by`, `changed-at`) or an edit field that binds none, `2082` a heavy column where a list needs it (key, order, grouping, narrowing), `2083` retention; `2084`..`2089` reserved |
 | `RCH-2101`, `2102` | expressions | `2101` does not compile (syntax, unknown function, arity, literal check, limits); `2102` evaluation error |
 | `RCH-9127`, `9129`, `9152`, `9161` | checked mode | type or scope; not yet available; unknown name; masked field filtered |
@@ -1478,8 +1506,9 @@ less the profile keys. Settled additions ([planned] above: optional `version`, t
    `rachana: 1` Sutra exactly as a host of 1.0 does. At level L a name with `since` above L is not offered (problem lists, schema) and using it is `RCH-2008`
    ("'grid' panels need Rachana 1.1; this host runs 1.0 (raise the host's language level)"). A conformance case runs at
    the level of its `since`, so a case pins the bytes of the level it was written for. Levels implemented: 1.0, 1.1
-   (the dataset kinds of section 2.3), 1.2 (typed fragments, `libraries:`, library uses; section 2.5), 1.3 (the flow kinds, `load`, `select`, bulk actions) and 1.4 (part A of
-   [LEVEL-1.4.md](LEVEL-1.4.md)). The generated `rachana.lang.json` and `sutra.schema.json` still describe 1.0
+   (the dataset kinds of section 2.3), 1.2 (typed fragments, `libraries:`, library uses; section 2.5), 1.3 (the flow kinds, `load`, `select`, bulk actions), 1.4 (part A of
+   [LEVEL-1.4.md](LEVEL-1.4.md)), 1.5 to 1.9 (sections 2.13 to 2.17) and 1.10 (applications,
+   [LEVEL-1.10.md](LEVEL-1.10.md)). The generated `rachana.lang.json` and `sutra.schema.json` still describe 1.0
    (they are generated from the reference's tables); the 1.1 names are listed here until the generator reads Rachana's own.
 
    **The level of a Sutra and of a host.** A Sutra's `rachana:` key names its level (2.1 rule 4): `rachana: 1` is 1.0 (until levels
@@ -1505,8 +1534,10 @@ Core's conformance suite MUST pass with every profile loaded.
 An implementation conforms to `rachana: 1.x` when it passes every case of `conformance/1/` with `since` ≤ x, as
 [CONFORMANCE.md](../../conformance/CONFORMANCE.md#the-runner-contract) section 7 states. The case kinds are those of
 [CONFORMANCE.md](../../conformance/CONFORMANCE.md#conformance-case-format-rachana-1) section 5: `expr`, `expr-error`, `check`, `grammar`, `format`,
-`sutra` (Sutra + data → ViewModel, see the translation rules), `problem`, `patch`, `plan`, `edit` and, for Data Protocol
-hosts, `protocol`. The suite pins, in particular:
+`sutra` (Sutra + data → ViewModel, see the translation rules), `problem`, `patch`, `plan`, `edit`, `fire`, `lib`, `live`, `stream`,
+`app` (level 1.10: `compileApp` and `checkApp` over an application document and its pages) and, for Data Protocol hosts, `protocol`. The
+suites of level 1.10 are listed in 2.18.15 (`app/level-1-10`, `problem/level-1-10-*`, `sutra/level-1-10/*`, `fire/level-1-10`). The suite
+pins, in particular:
 
 1. the text form of non-whole numbers, NaN and the infinities (4.2), and every result of 4.16;
 2. text ordering and lengths by code point, outside the Basic Multilingual Plane too (4.13);
@@ -2232,6 +2263,19 @@ below level 1.7 never has either.
 
 A build for a painter that speaks 1.6 (`Request.forPainter("1.6")`) **cuts** what 1.7 adds and refuses nothing: the panels are drawn unlinked, on
 today's rows, as before.
+
+### Contract 1.10
+
+Appended to 1.9 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry `x-since: "1.10"`). It
+carries what language level 1.10 adds (SPEC 2.18); the table of fields is LEVEL-1.10.md 2.18.12 and the machine form
+this folder's [viewmodel.schema.json](viewmodel.schema.json) (each addition with `x-since: "1.10"`). `contract` is `"1.10"` only when the view carries one of them; a document of a Sutra
+below level 1.10 never has any. The new records: `AppRef` (`ViewModel.app`), `FlowPanel` (the data of a `flow` panel: `FormPanel`'s fields
+plus `{action?, key?, status, step, readonly, cancel?, steps}`) and `FlowStep` (the form's step plus `{shown, panels?, next?, back?}`), the
+what-if dataset's `whatIf`, `EffectView`'s fields of the six effects and `contract`; `AppView` is `compileApp`'s result, not part of a page's
+ViewModel.
+
+A build for a painter that speaks 1.9 or below **refuses** (`RCH-5004`) a view that carries a 1.10 effect, a flow, a form with `action` or a
+what-if dataset, and **cuts** `app`, `StateView.remember` and `RouteRef.page` (a page link then draws as its text alone).
 
 ### Differences found (for N3)
 

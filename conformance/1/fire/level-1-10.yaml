@@ -1,0 +1,310 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: fire/level-1-10
+since: "1.10"
+profile: core
+verified: true
+description: "Level 1.10 triggers fired as a painter fires them (SPEC 2.18.3 to 2.18.5, FORMAT 5.15): the effects handed to the host, a flow's next, submit and cancel, a page hearing enter and an event. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: a-row-click-sets-the-application-state-and-goes
+    kind: fire
+    source: "SPEC 2.18.2, 2.18.3.1"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { set: { state: app.state.desk, to: "@.desk" } }, { go: detail, args: { id: "@.id" } } ] } }
+    steps:
+      - {"panel": "list", "trigger": "row-click", "mark": 1}
+    expect: {"steps": [{"effects": [{"do": "set", "state": "app.state.desk", "value": "Rates"}, {"do": "go", "page": "detail", "args": {"id": "B2"}}]}]}
+
+  - id: copy-then-notify
+    kind: fire
+    source: "SPEC 2.18.3.6"
+    files: *desk
+    given: {"app": {"desk": "FX"}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], actions: [ { id: copy, label: Copy, do: [ { copy: "Breaches of ${app.state.desk}" }, { notify: "Copied", tone: ok } ] } ] }
+    steps:
+      - {"panel": "list", "trigger": "action"}
+    expect: {"steps": [{"effects": [{"do": "copy", "text": "Breaches of FX"}, {"do": "notify", "text": "Copied", "tone": "ok"}]}]}
+
+  - id: a-sent-form-fires-an-event
+    kind: fire
+    source: "SPEC 2.18.3.4"
+    files: *desk
+    given: {"args": {"id": "B1"}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      args: { id: { type: text, required: true } }
+      panels:
+        - id: close
+          kind: form
+          form:
+            fields: [ { id: comment, label: Comment, type: textarea, required: true } ]
+          on:
+            submit:
+              - { host: limits.reject, with: { breach: "args.id", comment: event.comment } }
+              - { fire: breach-changed, with: { id: "args.id", status: "'closed'" } }
+    steps:
+      - {"panel": "close", "trigger": "submit", "values": {"comment": "Hedged"}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "limits.reject", "with": {"breach": "B1", "comment": "Hedged"}, "contract": {"mode": "write"}}, {"do": "fire", "name": "breach-changed", "payload": {"id": "B1", "status": "closed"}}]}]}
+
+  - id: next-checks-the-step-before-it-moves
+    kind: fire
+    source: "SPEC 2.18.5 (the draft; a step's checks)"
+    files: *desk
+    given: {"args": {"id": "B1"}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      app: desk
+      title: { id: "'desk-act'" }
+      args: { id: { type: text, required: true } }
+      panels:
+        - id: propose
+          kind: flow
+          flow:
+            action: limits.propose-action
+            steps:
+              - { id: what, label: What happened }
+              - { id: action, label: Action }
+              - id: review
+                label: Review
+                panels:
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+            fields:
+              - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
+              - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
+              - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true, step: action }
+    steps:
+      - {"panel": "propose", "trigger": "next", "values": {}}
+      - {"panel": "propose", "trigger": "next", "values": {"cause": "new-trade"}}
+    expect: {"steps": [{"problems": [{"code": "RCH-5003"}], "effects": []}, {"problems": [], "at": {"/panels/0/data/step": "action"}}]}
+
+  - id: a-sent-flow-runs-its-submit-list
+    kind: fire
+    source: "SPEC 2.18.5 (triggers)"
+    files: *desk
+    given: {"args": {"id": "B1"}, "flows": {"propose": {"step": "review"}}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      app: desk
+      title: { id: "'desk-act'" }
+      args: { id: { type: text, required: true } }
+      panels:
+        - id: propose
+          kind: flow
+          flow:
+            action: limits.propose-action
+            steps:
+              - { id: what, label: What happened }
+              - { id: action, label: Action }
+              - id: review
+                label: Review
+                panels:
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+            fields:
+              - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
+              - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
+              - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true, step: action }
+          on:
+            submit:
+              - { fire: breach-changed, with: { id: "args.id", status: "'submitted'" } }
+              - { go: detail, args: { id: "args.id" } }
+    steps:
+      - {"panel": "propose", "trigger": "submit", "values": {"cause": "new-trade", "kind": "hedge"}}
+    expect: {"steps": [{"problems": [], "effects": [{"do": "fire", "name": "breach-changed", "payload": {"id": "B1", "status": "submitted"}}, {"do": "go", "page": "detail", "args": {"id": "B1"}}]}]}
+
+  - id: cancel-runs-its-list
+    kind: fire
+    source: "SPEC 2.18.5 (cancel)"
+    files: *desk
+    given: {"args": {"id": "B1"}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      app: desk
+      title: { id: "'desk-act'" }
+      args: { id: { type: text, required: true } }
+      panels:
+        - id: propose
+          kind: flow
+          flow:
+            action: limits.propose-action
+            cancel: discard
+            steps:
+              - { id: what, label: What happened }
+              - { id: action, label: Action }
+              - id: review
+                label: Review
+                panels:
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+            fields:
+              - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
+              - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
+              - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true, step: action }
+          on:
+            cancel: [ { go: detail, args: { id: "args.id" } } ]
+    steps:
+      - {"panel": "propose", "trigger": "cancel"}
+    expect: {"steps": [{"effects": [{"do": "go", "page": "detail", "args": {"id": "B1"}}]}]}
+
+  - id: enter-sets-state-from-an-argument
+    kind: fire
+    source: "SPEC 2.18.4 (enter)"
+    files: *desk
+    given: {"args": {"desk": "Rates"}}
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      args: { desk: { type: text } }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { set: { state: app.state.desk, to: "args.desk" }, when: "args.desk != ''" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    steps:
+      - {"event": "enter"}
+    expect: {"steps": [{"effects": [{"do": "set", "state": "app.state.desk", "value": "Rates"}], "state": {"app.state.desk": "Rates"}}]}
+
+  - id: an-event-refreshes-when-its-payload-says
+    kind: fire
+    source: "SPEC 2.18.4 (an event's payload)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        breach-changed: [ { refresh: { data: [ breaches ] }, when: "event.status != 'draft'" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    steps:
+      - {"event": "breach-changed", "payload": {"id": "B1", "status": "submitted"}}
+      - {"event": "breach-changed", "payload": {"id": "B1", "status": "draft"}}
+    expect: {"steps": [{"effects": [{"do": "refresh", "scope": "data", "names": ["breaches"]}]}, {"effects": []}]}
+
+  - id: an-event-the-application-does-not-declare
+    kind: fire
+    source: "FORMAT 5.15 (RCH-5001)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    steps:
+      - {"event": "breach-closed", "payload": {"id": "B1"}}
+    expect: {"steps": [{"problems": [{"code": "RCH-5001"}], "effects": []}]}

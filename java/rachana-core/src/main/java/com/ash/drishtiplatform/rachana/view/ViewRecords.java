@@ -26,6 +26,7 @@ final class ViewRecords {
                 ViewJson.put(m, "effects", r.effects(), Rule.NON_EMPTY);
                 ViewJson.put(m, "notice", r.notice(), Rule.NON_NULL);
                 ViewJson.put(m, "go", r.go(), Rule.NON_NULL);
+                ViewJson.put(m, "status", r.status(), Rule.NON_NULL);
                 yield m;
             }
             case FormAnswer.FormProblem r -> {
@@ -266,6 +267,31 @@ final class ViewRecords {
                 ViewJson.put(m, "ev", r.ev(), Rule.NON_NULL);
                 ViewJson.put(m, "set", r.set(), Rule.NON_EMPTY);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                yield m;
+            }
+            case PanelData.FlowPanel r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "values", r.values(), Rule.ALWAYS);
+                ViewJson.put(m, "submitLabel", r.submitLabel(), Rule.NON_NULL);
+                ViewJson.put(m, "cancelLabel", r.cancelLabel(), Rule.NON_NULL);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                ViewJson.put(m, "action", r.action(), Rule.NON_NULL);
+                ViewJson.put(m, "key", r.key(), Rule.NON_NULL);
+                ViewJson.put(m, "status", r.status(), Rule.ALWAYS);
+                ViewJson.put(m, "step", r.step(), Rule.ALWAYS);
+                ViewJson.put(m, "readonly", r.readonly(), Rule.ALWAYS);
+                ViewJson.put(m, "cancel", r.cancel(), Rule.NON_NULL);
+                ViewJson.put(m, "steps", r.steps(), Rule.ALWAYS);
+                yield m;
+            }
+            case PanelData.FlowStep r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "id", r.id(), Rule.ALWAYS);
+                ViewJson.put(m, "label", r.label(), Rule.ALWAYS);
+                ViewJson.put(m, "shown", r.shown(), Rule.ALWAYS);
+                ViewJson.put(m, "panels", r.panels(), Rule.NON_EMPTY);
+                ViewJson.put(m, "next", r.next(), Rule.NON_NULL);
+                ViewJson.put(m, "back", r.back(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.FormPanel r -> {
@@ -575,6 +601,7 @@ final class ViewRecords {
             }
             case PanelData.RouteRef r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
                 ViewJson.put(m, "route", r.route(), Rule.NON_NULL);
                 ViewJson.put(m, "args", r.args(), Rule.NON_EMPTY);
                 ViewJson.put(m, "target", r.target(), Rule.NON_NULL);
@@ -866,6 +893,8 @@ final class ViewRecords {
                 ViewJson.put(m, "overlays", r.overlays(), Rule.NON_EMPTY);
                 ViewJson.put(m, "pageState", r.pageState(), Rule.NON_NULL);
                 ViewJson.put(m, "submit", r.submit(), Rule.NON_EMPTY);
+                ViewJson.put(m, "app", r.app(), Rule.NON_EMPTY);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.ArgView r -> {
@@ -960,6 +989,8 @@ final class ViewRecords {
                 ViewJson.put(m, "live", r.live(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "rdp", r.rdp(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "feed", r.feed(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "whatIf", r.whatIf(), Rule.NON_NULL);
+                ViewJson.put(m, "preview", r.preview(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.FeedState r -> {
@@ -1102,6 +1133,7 @@ final class ViewRecords {
                 ViewJson.put(m, "asOf", r.asOf(), Rule.NON_NULL);
                 ViewJson.put(m, "entry", r.entry(), Rule.NON_NULL);
                 ViewJson.put(m, "srcLine", r.srcLine(), Rule.NON_NULL);
+                ViewJson.put(m, "scenario", r.scenario(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.Provenance r -> {
@@ -1160,6 +1192,7 @@ final class ViewRecords {
                 ViewJson.put(m, "value", r.value(), Rule.ALWAYS);
                 ViewJson.put(m, "url", r.url(), Rule.ALWAYS);
                 ViewJson.put(m, "reads", r.reads(), Rule.ALWAYS);
+                ViewJson.put(m, "remember", r.remember(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.TitleView r -> {

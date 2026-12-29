@@ -157,6 +157,7 @@ public final class ViewCodeGenerator {
         record(ViewModel.class, defs);
         record(Frame.class, defs);
         record(FormAnswer.class, defs);                  // contract 1.5: the answer to a sent form (SPEC 2.11.13)
+        copyRefs(Map.of("$ref", "#/$defs/AppView"), defs);   // level 1.10 (SPEC 2.18.1): compileApp's result, the host shell's; the specification's verbatim
         for (Class<?> c : PanelData.class.getPermittedSubclasses()) {
             record(c, defs);
         }
@@ -237,7 +238,12 @@ public final class ViewCodeGenerator {
      * they name. The test {@code ViewModelSchemaMatchesSpecTest} then holds the generated schema equal to the specification.
      */
     static final List<String> FROM_SPEC = List.of("PanelView.actions", "Bar.on", "Candle.on", "Chart.on", "ControlView.on", "Event.on", "Fields.on",
-            "FormPanel.on", "FormPanel.values", "Gauge.on", "PageView.tools", "OverlayView.on", "HostPanel.on", "FormAnswer.effects", "Metric.on", "Point.on", "Row.on", "Row.actions", "Step.on", "Surface.ev", "Surface.on", "Surface.set");
+            "FormPanel.on", "FormPanel.values", "Gauge.on", "PageView.tools", "OverlayView.on", "HostPanel.on", "FormAnswer.effects", "Metric.on", "Point.on", "Row.on", "Row.actions", "Step.on", "Surface.ev", "Surface.on", "Surface.set",
+            // contract 1.10 (SPEC 2.18.12): the types the specification states, verbatim
+            "ViewModel.app", "ViewModel.on", "StateView.remember", "RouteRef.page", "PanelView.scenario", "Dataset.whatIf", "Dataset.preview", "FormAnswer.status",
+            "FlowPanel.values", "FlowPanel.submitLabel", "FlowPanel.cancelLabel", "FlowPanel.on", "FlowPanel.action", "FlowPanel.key", "FlowPanel.status",
+            "FlowPanel.step", "FlowPanel.readonly", "FlowPanel.cancel", "FlowPanel.steps",
+            "FlowStep.id", "FlowStep.label", "FlowStep.shown", "FlowStep.panels", "FlowStep.next", "FlowStep.back");
 
     private static Map<String, Object> specDefs;
 

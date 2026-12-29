@@ -35,7 +35,8 @@ public final class Grammar {
      * (linked brushing, SPEC 2.15), level 1.7.
      */
     public static final Map<String, String> LEVEL_KEYS = Ordered.map(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, "1.1", "libraries", "1.2",
-            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4", com.ash.drishtiplatform.rachana.model.Interact.KEY, com.ash.drishtiplatform.rachana.model.Interact.SINCE);
+            "let", "1.2", "functions", "1.2", "state", "1.2", "args", "1.4", "page", "1.4", "overlays", "1.4", "submit", "1.4", com.ash.drishtiplatform.rachana.model.Interact.KEY, com.ash.drishtiplatform.rachana.model.Interact.SINCE,
+            com.ash.drishtiplatform.rachana.model.AppKeys.KEY, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE, com.ash.drishtiplatform.rachana.model.AppKeys.ON, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE);
 
     /** The panel kinds of the grammar that a profile brings (the rest are Core's). */
     public static final Set<PanelKind> PROFILE_KINDS = Collections.unmodifiableSet(EnumSet.of(PanelKind.LINKS, PanelKind.PROVENANCE));
@@ -47,7 +48,7 @@ public final class Grammar {
     public static final String MAJOR_ONLY = LEVEL;
 
     /** The language levels this runtime implements, oldest first. */
-    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE, com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE, com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19);
+    public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE, com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE, com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE);
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a
@@ -157,7 +158,7 @@ public final class Grammar {
         if (!LEVELS.contains(next)) {
             throw new IllegalArgumentException("language level '" + next + "' is not one of " + String.join(", ", LEVELS));
         }
-        return next.equals(level) ? this : new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries, hostKinds, profileNames);
+        return next.equals(level) ? this : carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, next, libraries, hostKinds, profileNames));
     }
 
     /**
@@ -172,7 +173,7 @@ public final class Grammar {
             return this;
         }
         Grammar g = atLevel(fileLevel);
-        Grammar out = new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries, g.hostKinds, g.profileNames);
+        Grammar out = carry(new Grammar(g.keys, g.profileKinds, g.sourceForms, g.formSave, g.fragments, g.level, g.libraries, g.hostKinds, g.profileNames));
         out.declared = true;
         return out;
     }
@@ -193,7 +194,7 @@ public final class Grammar {
 
     /** This grammar with another fragment resolver in place of its profile's (a test, a tool reading a folder of fragments). */
     public Grammar withFragments(FragmentResolver resolver) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries, hostKinds, profileNames);
+        return carry(new Grammar(keys, profileKinds, sourceForms, formSave, resolver == null ? FragmentResolver.none() : resolver, level, libraries, hostKinds, profileNames));
     }
 
     /**
@@ -201,7 +202,43 @@ public final class Grammar {
      * find their library, the lock that pins it and the signatures it trusts. Read from level 1.2.
      */
     public Grammar withLibraries(com.ash.drishtiplatform.rachana.lib.LibrarySet set) {
-        return new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.drishtiplatform.rachana.lib.LibrarySet.none() : set, hostKinds, profileNames);
+        return carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, set == null ? com.ash.drishtiplatform.rachana.lib.LibrarySet.none() : set, hostKinds, profileNames));
+    }
+
+    /** The applications the host's {@code AppResolver} serves (language level 1.10, SPEC 2.18.1); none unless a host gives some. */
+    private com.ash.drishtiplatform.rachana.app.AppResolver apps = com.ash.drishtiplatform.rachana.app.AppResolver.none();
+    /** The action contracts the host's {@code ActionResolver} serves (SPEC 2.18.9), or null when the host gave the compile none. */
+    private com.ash.drishtiplatform.rachana.app.ActionContracts actions;
+
+    /** {@code next} with this grammar's applications and action contracts (every derived grammar keeps them). */
+    private Grammar carry(Grammar next) {
+        next.apps = apps;
+        next.actions = actions;
+        return next;
+    }
+
+    /** This grammar with the applications a host serves (language level 1.10, SPEC 2.18.1, 2.18.2): a page's {@code app:} is resolved there. */
+    public Grammar withApps(com.ash.drishtiplatform.rachana.app.AppResolver resolver) {
+        Grammar out = carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, hostKinds, profileNames));
+        out.apps = resolver == null ? com.ash.drishtiplatform.rachana.app.AppResolver.none() : resolver;
+        return out;
+    }
+
+    /** This grammar with the action contracts a host serves (SPEC 2.18.9); null: the host gave the compile none. */
+    public Grammar withActions(com.ash.drishtiplatform.rachana.app.ActionContracts contracts) {
+        Grammar out = carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, hostKinds, profileNames));
+        out.actions = contracts;
+        return out;
+    }
+
+    /** The applications it resolves a page's {@code app:} with (language level 1.10). */
+    public com.ash.drishtiplatform.rachana.app.AppResolver apps() {
+        return apps;
+    }
+
+    /** The action contracts the host gave the compile, or null (SPEC 2.18.9: then the host checks when the action runs). */
+    public com.ash.drishtiplatform.rachana.app.ActionContracts actions() {
+        return actions;
     }
 
     /** The libraries it reads from ({@link com.ash.drishtiplatform.rachana.lib.LibrarySet#none()} unless a host gives some). */
@@ -243,7 +280,7 @@ public final class Grammar {
     public Grammar withHostKinds(java.util.Collection<com.ash.drishtiplatform.rachana.model.HostKind> add) {
         Map<String, com.ash.drishtiplatform.rachana.model.HostKind> next = new LinkedHashMap<>(hostKinds);
         add.forEach(h -> next.put(h.kind(), h));
-        Grammar out = new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, next, profileNames);
+        Grammar out = carry(new Grammar(keys, profileKinds, sourceForms, formSave, fragments, level, libraries, next, profileNames));
         out.declared = declared;
         return out;
     }

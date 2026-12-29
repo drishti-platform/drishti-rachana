@@ -116,6 +116,11 @@ final class Facade {
         return Cases.run(Cases::fire, json);
     }
 
+    /** An application document (FORMAT 5.17, level 1.10): compileApp, or with {@code check: whole} checkApp: {@code {ok, problems, appView}}. */
+    static String app(String json) {
+        return Cases.run(Cases::app, json);
+    }
+
     /** What the runtime asks of each table of {@code data:} (FORMAT 5.10): {@code {plan: {tables, problems}}}. */
     static String plan(String json) {
         return Cases.run(Cases::plan, json);

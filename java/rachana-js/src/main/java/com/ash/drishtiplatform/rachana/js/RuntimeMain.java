@@ -85,6 +85,12 @@ public final class RuntimeMain {
         return Facade.fire(request);
     }
 
+    /** An application document (FORMAT 5.17, level 1.10): compileApp, or with {@code check: whole} checkApp: {@code {ok, problems, appView}}. */
+    @JSExport
+    public static String app(String request) {
+        return Facade.app(request);
+    }
+
     @JSExport
     public static String plan(String request) {
         return Facade.plan(request);

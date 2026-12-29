@@ -99,6 +99,8 @@ def refused(validator):
             d = load(f.read_text(encoding="utf-8"))
         except yaml.YAMLError:
             continue
+        if beyond_schema(d):
+            continue
         for c in (d.get("cases") or []) if isinstance(d, dict) else []:
             if not (isinstance(c.get("sutra"), str) and expected_to_fail(c)) or names_analytic(d, c):
                 continue
@@ -115,6 +117,19 @@ def refused(validator):
             yield f"{f.relative_to(ROOT)}#{c['id']}", not any(True for _ in validator.iter_errors(doc))
 
 
+def schema_level():
+    """The highest level the published sutra.schema.json takes (its rachana enum): a case file of a later level is the next schema's."""
+    s = json.loads((ROOT / "spec" / "1" / "sutra.schema.json").read_text(encoding="utf-8"))
+    words = [w for alt in s["properties"]["rachana"]["anyOf"] for w in alt["enum"] if isinstance(w, str)]
+    return max(tuple(map(int, w.split("."))) for w in words)
+
+
+def beyond_schema(doc):
+    """A case file whose since is above the published schema's level (a level specified before its schema is generated)."""
+    since = str(doc.get("since", "1.0")) if isinstance(doc, dict) else "1.0"
+    return tuple(map(int, since.split("."))) > schema_level()
+
+
 def names_analytic(doc, case):
     """A case of the analytic profile (language 1.6: top-level model, tests, pages...): the published schema checked here is Core's; analytic.schema.json is the profile's."""
     p = case.get("profile", doc.get("profile"))
@@ -126,6 +141,8 @@ def sutras():
         try:
             d = load(f.read_text(encoding="utf-8"))
         except yaml.YAMLError:
+            continue
+        if beyond_schema(d):
             continue
         for c in (d.get("cases") or []) if isinstance(d, dict) else []:
             if isinstance(c.get("sutra"), str) and not expected_to_fail(c) and not names_analytic(d, c):

@@ -99,6 +99,7 @@ names:                 # 277 names; none is a Core function of 1.0, and none is 
     functions: [badge, bar, bullet, delta, heat, icon, spark]
   - addition: X36      # screen state
     functions: [control_label, controls, drill_level, drill_path, is_set, panel_rows, selection, viewer, width_class]
+  # Level 1.10's data key what-if (SPEC 2.18.8) is a key of a data entry, not a call: it defines none of the X37 names, which stay reserved.
   - addition: X37      # what-if
     functions: [goal_seek, grid, sensitivity, what_if]
   - addition: X38      # live-row state

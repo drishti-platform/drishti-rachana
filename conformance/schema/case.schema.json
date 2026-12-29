@@ -204,6 +204,9 @@
         "design": { "description": "true: a design build; every panel of the ViewModel also says srcLine, the line of the item that made it. Absent: no such key.", "type": "boolean" },
         "args": { "description": "The page's arguments the request gives (language level 1.4, SPEC 2.11.1): text per argument id, a list for a list argument.", "type": "object", "additionalProperties": { "anyOf": [ { "type": ["string", "number", "boolean", "null"] }, { "type": "array", "items": { "type": "string" } } ] } },
         "chrome": { "description": "The chrome mode the host builds the view in (language level 1.4, SPEC 2.11.2); absent: the Sutra's.", "enum": ["full", "bare", "embed", "print"] },
+        "app": { "description": "Level 1.10 (SPEC 2.18.1): the application state the host hands to the bind, id to value (app.state.<id>).", "type": "object", "additionalProperties": { "$ref": "#/$defs/value" } },
+        "flows": { "description": "Level 1.10 (SPEC 2.18.5): what the host gives each flow panel at the bind, by panel id: its draft and the status its server keeps.", "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false,
+          "properties": { "status": { "type": "string" }, "step": { "type": "string" }, "values": { "type": "object" } } } },
         "overlay": { "description": "The overlay the bind request names (language level 1.4, SPEC 2.11.5): its panels are bound with their data.", "type": "string" },
         "brand": { "description": "The name the host is branded with (language level 1.4, SPEC 2.11.16), read as brand.name.", "type": "string" },
         "reasons": { "description": "The host's words for a permission the reader does not hold (language level 1.4, SPEC 2.11.15): an action that requires it is written disabled with them; a permission not held and not listed leaves the action out.", "type": "object", "additionalProperties": { "type": "string" } },
@@ -285,7 +288,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
         "kind": {
-          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live", "stream"]
+          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live", "stream", "app"]
         },
         "since": { "$ref": "#/$defs/minor" },
         "until": { "$ref": "#/$defs/minor" },
@@ -310,7 +313,8 @@
         { "if": { "properties": { "kind": { "const": "protocol" } } }, "then": { "$ref": "#/$defs/protocolCase" } },
         { "if": { "properties": { "kind": { "const": "lib" } } }, "then": { "$ref": "#/$defs/libCase" } },
         { "if": { "properties": { "kind": { "const": "live" } } }, "then": { "$ref": "#/$defs/liveCase" } },
-        { "if": { "properties": { "kind": { "const": "stream" } } }, "then": { "$ref": "#/$defs/streamCase" } }
+        { "if": { "properties": { "kind": { "const": "stream" } } }, "then": { "$ref": "#/$defs/streamCase" } },
+        { "if": { "properties": { "kind": { "const": "app" } } }, "then": { "$ref": "#/$defs/appCase" } }
       ],
       "unevaluatedProperties": false
     },
@@ -624,15 +628,17 @@
         "steps": {
           "type": "array", "minItems": 1,
           "items": {
-            "type": "object", "required": ["trigger"], "additionalProperties": false,
-            "oneOf": [ { "required": ["panel"] }, { "required": ["control"] } ],
+            "type": "object", "additionalProperties": false,
+            "oneOf": [ { "required": ["panel", "trigger"] }, { "required": ["control", "trigger"] }, { "required": ["event"], "not": { "anyOf": [ { "required": ["panel"] }, { "required": ["control"] }, { "required": ["trigger"] } ] } } ],
             "properties": {
               "panel": { "type": "string" },
               "control": { "type": "string" },
               "trigger": { "type": "string" },
               "mark": { "type": "integer", "minimum": 0 },
               "values": { "type": "object" },
-              "value": {}
+              "value": {},
+              "event": { "description": "Level 1.10 (FORMAT 5.15): the page hears a trigger of its top-level on: (enter, or an event of the application).", "type": "string" },
+              "payload": { "description": "Level 1.10: the event's payload.", "type": "object" }
             }
           }
         },
@@ -653,6 +659,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "appCase": {
+      "description": "FORMAT 5.17: an application document (level 1.10) compiled alone (compileApp) or checked whole with its pages (checkApp).",
+      "required": ["app", "expect"],
+      "properties": {
+        "app": { "type": "string", "minLength": 1 },
+        "file": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.app\\.yaml$" },
+        "files": { "type": "object", "additionalProperties": { "type": "string" } },
+        "check": { "enum": ["compile", "whole"] },
+        "given": { "$ref": "#/$defs/given" },
+        "expect": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "ok": { "type": "boolean" },
+            "problems": { "$ref": "#/$defs/problems" },
+            "appView": { "type": ["object", "null"] },
+            "at": { "$ref": "#/$defs/atMap" }
           }
         }
       }

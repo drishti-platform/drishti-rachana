@@ -26,7 +26,14 @@ public record BindContext(
         Map<String, MapSupport.Lookup> maps,
         Object host,
         Map<String, com.ash.drishtiplatform.rachana.view.ViewModel.Dataset> datasets,
-        String level) {
+        String level,
+        Map<String, Map<String, Object>> flows) {
+
+    /** A binding that gives no flow its draft (level 1.10). */
+    public BindContext(Entity doc, Layout layout, EvalContext eval, Map<EntityRef, Entity> linked, Set<EntityRef> pending, Set<EntityRef> denied,
+            Map<String, MapSupport.Lookup> maps, Object host, Map<String, com.ash.drishtiplatform.rachana.view.ViewModel.Dataset> datasets, String level) {
+        this(doc, layout, eval, linked, pending, denied, maps, host, datasets, level, null);
+    }
 
     /** A binding of a Sutra whose level is not known (every rule of the level it was written at holds below 1.4). */
     public BindContext(Entity doc, Layout layout, EvalContext eval, Map<EntityRef, Entity> linked, Set<EntityRef> pending, Set<EntityRef> denied,
@@ -47,12 +54,13 @@ public record BindContext(
         pending = pending == null ? Set.of() : pending;
         denied = denied == null ? Set.of() : denied;
         maps = maps == null ? Map.of() : maps;
+        flows = flows == null ? Map.of() : flows;
     }
 
     /** A context of one entity with nothing linked. */
     /** The same binding of a Sutra of language level {@code next}. */
     public BindContext atLevel(String next) {
-        return new BindContext(doc, layout, eval, linked, pending, denied, maps, host, datasets, next);
+        return new BindContext(doc, layout, eval, linked, pending, denied, maps, host, datasets, next, flows);
     }
 
     /** Whether the Sutra bound is of language level {@code minimum} or later. */
@@ -66,6 +74,6 @@ public record BindContext(
 
     /** The same binding read in another evaluation context (a tab's element is {@code @}). */
     public BindContext withEval(EvalContext next) {
-        return new BindContext(doc, layout, next, linked, pending, denied, maps, host, datasets, level);
+        return new BindContext(doc, layout, next, linked, pending, denied, maps, host, datasets, level, flows);
     }
 }

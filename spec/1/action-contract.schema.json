@@ -1,0 +1,179 @@
+{
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.9. The shape in which a host's ActionResolver hands action contracts to a compile; the actions.yaml files of the conformance cases are fixtures in this shape, not a Rachana document kind.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/action-contract.schema.json",
+  "title": "Action contracts",
+  "type": "object",
+  "required": [
+    "contracts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contracts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contract"
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "required": [
+        "name",
+        "mode",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+        },
+        "mode": {
+          "enum": [
+            "write",
+            "compute"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": [
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "as": {
+              "enum": [
+                "rows",
+                "record"
+              ]
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "text",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "date",
+                  "list"
+                ]
+              }
+            }
+          }
+        },
+        "requires": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+        },
+        "confirm": {
+          "type": "string"
+        },
+        "approval": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+          "description": "none, four-eyes or a policy name"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "compute"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "confirm"
+                  ]
+                },
+                {
+                  "required": [
+                    "approval"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "write"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "output"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "list",
+            "record"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "doc": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

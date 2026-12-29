@@ -176,6 +176,9 @@ public final class RachanaSchema {
                     : Ordered.map("min", e.getValue()[0], "max", e.getValue()[1], "oldSpellingOf", now));
         });
         s.put("x-rachana-functions", fns);
+        if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {
+            Level110Schema.apply(s);                                      // level 1.10 (SPEC 2.18.11)
+        }
         return s;
     }
 
