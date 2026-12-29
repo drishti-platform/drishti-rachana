@@ -63,7 +63,7 @@ On Windows use `py -3.13 -m pip install -e "python[flask,fastapi]" uvicorn`. (Fo
 `pip install -r examples/live-orders/requirements.txt` does the same.)
 
 An editable install reads the assets from the checkout's `js/` folder. For a wheel (a deployment that is not a checkout): build the
-bundle first, then `python -m build python/`; the wheel then carries the element, Elements 3.5, Arrow JS and the bundle as package
+bundle first, then `python -m build python/`; the wheel then carries the element, Drishti Elements, Arrow JS and the bundle as package
 data (`pyproject.toml`: `force-include`). *The wheel build was not run for this guide.*
 
 You can also run without installing: `PYTHONPATH=python/src python -m uvicorn ...` (this is what the checked-in IDE launchers do).

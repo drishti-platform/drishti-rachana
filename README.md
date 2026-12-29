@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
-language: "rachana: 1 (levels 1.0 to 1.8)"
+language: "rachana: 1 (levels 1.0 to 1.9)"
 version: 1.10.1
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA, Sutra test set]
 runtimes: [JVM (Java 25), Node 20+, browsers, Python 3.10+ on V8]
@@ -43,7 +43,7 @@ panels:
 
 | Part | What it does | Where |
 |---|---|---|
-| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.8: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)), and linked brushing (`interact`) and the page clock of 1.7 ([LEVEL-1.7.md](spec/1/LEVEL-1.7.md)), and, at 1.8 ([LEVEL-1.8.md](spec/1/LEVEL-1.8.md)), a chart figure with its own format, the looks of a chart, a map that drills, a box with outliers, a live chart in buckets and table `steps`; framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
+| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.9: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)), and linked brushing (`interact`) and the page clock of 1.7 ([LEVEL-1.7.md](spec/1/LEVEL-1.7.md)), and, at 1.8 ([LEVEL-1.8.md](spec/1/LEVEL-1.8.md)), a chart figure with its own format, the looks of a chart, a map that drills, a box with outliers, a live chart in buckets and table `steps`; framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule, and the clearer grid layout words of 1.9 ([LEVEL-1.9.md](spec/1/LEVEL-1.9.md)), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
 | **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping, graph sampling and distinct values; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
 | **Conformance suite** | cases in fourteen areas under `conformance/1/` (a Sutra plus data in, the exact expected result out), and a generated split run that streams each `sutra` case in frames and checks it against the whole compile; any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
 | **Compiler** | one reference implementation in Java; built for JavaScript (TeaVM); Python runs that bundle on V8; byte-identical answers everywhere | [DESIGN.md](docs/DESIGN.md), [DEVELOPING.md](docs/DEVELOPING.md) |
@@ -70,7 +70,7 @@ Rachana is installed from this checkout, or from a wheel or jar file you built f
 
 | Need | Version | For |
 |---|---|---|
-| JDK | 21 | the Java build, the compiler, the server, the CLI (`java/mvnw` downloads Maven) |
+| JDK | 25 | the Java build, the compiler, the server, the CLI (`java/mvnw` downloads Maven) |
 | Node | 20 or later | the JavaScript packages, Studio, the dev server |
 | Python | 3.13 (3.10 is the package's minimum) | the Python SDK, the JavaScript bundle build, the conformance runner and the checks |
 
@@ -161,16 +161,16 @@ Typed fragments, grouped by domain, built and released with Rachana. Each librar
 
 | Library | Version | Size | What it holds |
 |---|---|---|---|
-| [core](libraries/core/README.md) | 1.5.0 | 46 fragments; language 1.3 | Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments. |
-| [finance](libraries/finance/README.md) | 1.1.1 | 57 fragments; language 1.3 | Trading, P&L, market risk, limits, counterparty and collateral, market data and funds as typed fragments, in generic terms; every figure arrives as data. |
-| [market-risk](libraries/market-risk/README.md) | 1.0.0 | 9 fragments; 1 page recipe; language 1.4 | Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data. |
-| [credit-risk](libraries/credit-risk/README.md) | 1.0.0 | 10 fragments; 1 page recipe; language 1.4 | Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data. |
-| [liquidity](libraries/liquidity/README.md) | 1.0.0 | 7 fragments; 1 page recipe; language 1.4 | Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data. |
-| [treasury](libraries/treasury/README.md) | 1.0.0 | 8 fragments; 1 page recipe; language 1.4 | Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data. |
-| [regulatory](libraries/regulatory/README.md) | 1.0.0 | 8 fragments; 1 page recipe; language 1.4 | Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data. |
-| [genomics](libraries/genomics/README.md) | 1.0.0 | 35 fragments; 6 page recipes; language 1.4 | Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data. |
-| [ops](libraries/ops/README.md) | 1.0.1 | 7 fragments; language 1.3 | Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data. |
-| [ai](libraries/ai/README.md) | 1.0.1 | 5 fragments; language 1.3 | Conversations, calls, evaluations, answers and their sources as typed fragments, with no product or framework named; every figure arrives as data. |
+| [core](libraries/core/README.md) | 1.5.0 | 46 fragments; language 1.9 | Generic screens for any domain - figures, records, tables, basic charts, forms, states and history - as typed fragments. |
+| [finance](libraries/finance/README.md) | 1.1.1 | 57 fragments; language 1.9 | Trading, P&L, market risk, limits, counterparty and collateral, market data and funds as typed fragments, in generic terms; every figure arrives as data. |
+| [market-risk](libraries/market-risk/README.md) | 1.0.0 | 9 fragments; 1 page recipe; language 1.9 | Risk measures through time, by desk and by driver, backtest exceptions and P&L explain, as typed fragments; every figure arrives as data. |
+| [credit-risk](libraries/credit-risk/README.md) | 1.0.0 | 10 fragments; 1 page recipe; language 1.9 | Counterparty exposure, concentration, rating quality, impairment stages and loss parameters as typed fragments; every figure arrives as data. |
+| [liquidity](libraries/liquidity/README.md) | 1.0.0 | 7 fragments; 1 page recipe; language 1.9 | Liquidity ratios, the buffer and flows behind them, funding gaps and stress survival as typed fragments in generic banking terms; every figure arrives as data. |
+| [treasury](libraries/treasury/README.md) | 1.0.0 | 8 fragments; 1 page recipe; language 1.9 | Interest rate gaps, earnings and value sensitivity, balance sheet, margin and funding maturities as typed fragments in generic banking terms; every figure arrives as data. |
+| [regulatory](libraries/regulatory/README.md) | 1.0.0 | 8 fragments; 1 page recipe; language 1.9 | Capital ratios, risk-weighted assets, large exposures, limit breaches and regulatory returns as typed fragments in generic banking terms; every figure arrives as data. |
+| [genomics](libraries/genomics/README.md) | 1.0.0 | 35 fragments; 6 page recipes; language 1.9 | Variants, genes, cohorts, samples, association results and call-set quality as typed fragments, for research and clinical-research display only; every figure arrives as data. |
+| [ops](libraries/ops/README.md) | 1.0.1 | 7 fragments; language 1.9 | Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data. |
+| [ai](libraries/ai/README.md) | 1.0.1 | 5 fragments; language 1.9 | Conversations, calls, evaluations, answers and their sources as typed fragments, with no product or framework named; every figure arrives as data. |
 
 Ten libraries, 192 fragments, 11 of them page recipes. Each fragment has a full `doc:` block, a minimal and a full example on synthetic data and a golden ViewModel; the six domain libraries also carry a `vocabulary.yaml`. How the libraries are found, described and searched, and how SAJHA serves them to agents: [FRAGMENT_LIBRARIES.md](docs/FRAGMENT_LIBRARIES.md).
 

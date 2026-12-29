@@ -345,7 +345,7 @@ compares every runtime's file with the JVM's, byte for byte.
 | Node | `tools/conformance/rachana_conformance.py --node`, `js/packages/rachana/runners/conformance.mjs` | every build |
 | browsers | `js/packages/rachana/runners/run_browsers.py` under Playwright: Chromium, Firefox, WebKit | every build |
 | Python on V8 | `python -m drishti_rachana.engine` as a runtime program of the runner contract (cases on stdin) | every build |
-| a third-party port | `rachana conformance run --cmd "<their binary>"` (cases on stdin, results on stdout) | their CI |
+| a third-party port | `tools/conformance/rachana_conformance.py --cmd "<their binary>"` (cases on stdin, results on stdout) | their CI |
 
 "Is Rachana" means: passes `conformance/<major>/` for the profile claimed. That sentence is the open specification's
 test of an implementation.
@@ -484,8 +484,7 @@ opening a fragment. A fragment file not listed is private to the library (a buil
 
 #### 3.3 Rules
 
-1. A library name is lower-case letters, digits and `-`, at most 32 characters. First-party names are reserved in
-   `compat/reserved-libraries.yaml`; a private library carries its owner's prefix (`acme-risk`).
+1. A library name is lower-case letters, digits and `-`, at most 32 characters. A private library carries its owner's prefix (`acme-risk`).
 2. `depends` forms no cycle and is at most 4 deep. A library uses only libraries it declares.
 3. A library with `profiles: []` uses only Core names. A library that declares a profile (`profiles: [drishti]`)
    may use that profile's kinds, sources and action catalogue, runs only on a host with that profile, and must be

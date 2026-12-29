@@ -125,7 +125,7 @@ Generative UI is built on Rachana, not inside it: the language has no AI key and
 this is what it still has to deliver beyond them.
 
 - The kit's **MCP tools ship only as a sajhamcpserver plugin** (`tools/sajha/`: `search_fragments`, `get_fragment`, `check_sutra`,
-  `publish_ui`; owner decision, 2026-11-28). There is no standalone Rachana MCP server and no `drishti-rachana-mcp` package: the
+  `publish_ui`). There is no standalone Rachana MCP server and no `drishti-rachana-mcp` package: the
   governed tool catalogue is the one host, and what is still to build (`describe_table`, `update_dashboard`, a check of a Sutra against
   the host's table schemas without reading data, resources for the prompt kit, an MCP prompt carrying the system block) is added to that
   plugin. A host with its own MCP surface calls the same functions in process (`tools/sajha/drishti_rachana_genui`).
