@@ -18,7 +18,6 @@ panels:
   title: Feed status
   rows: $.items
   where: app.state.feed == '' || @.feed == app.state.feed
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

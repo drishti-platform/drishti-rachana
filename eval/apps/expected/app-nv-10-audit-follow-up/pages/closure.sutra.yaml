@@ -18,7 +18,6 @@ panels:
   title: Closure
   rows: $.items
   where: app.state.audit == '' || @.audit == app.state.audit
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

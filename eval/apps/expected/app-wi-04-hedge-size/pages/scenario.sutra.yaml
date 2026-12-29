@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: risk.hedge-dv01
-    inputs: {hedge_usd: number(ctl.hedge_usd)}
+    inputs: {hedge_usd: value(ctl.hedge_usd)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.hedge_usd'}
   current: {table: tenor_risk, key: tenor}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: tenor
   columns:
   - {label: Tenor, bind: '@.tenor'}
   - {label: Dv01 (USD), bind: '@.dv01_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: tenor
   columns:
   - {label: Tenor, bind: '@.tenor'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
@@ -47,4 +45,4 @@ panels:
   - label: Propose
     do:
     - host: hedges.propose
-      with: {hedge_usd: number(ctl.hedge_usd)}
+      with: {hedge_usd: value(ctl.hedge_usd)}

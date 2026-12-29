@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Model validation plan
   rows: $.items
-  rowKey: plan_id
   search: true
   columns:
   - {label: Plan id, bind: '@.plan_id'}

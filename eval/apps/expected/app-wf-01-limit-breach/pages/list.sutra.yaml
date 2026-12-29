@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Limit breaches
   rows: $.items
-  rowKey: breach_id
   search: true
   columns:
   - label: Breach id

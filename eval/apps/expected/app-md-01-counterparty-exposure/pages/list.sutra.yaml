@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Counterparty exposure
   rows: $.master
-  rowKey: cp_id
   search: true
   columns:
   - label: Cp id

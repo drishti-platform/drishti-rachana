@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Gap buckets
   rows: $.children
-  rowKey: bucket_id
   columns:
   - {label: Bucket id, bind: '@.bucket_id'}
   - {label: Bucket, bind: '@.bucket'}

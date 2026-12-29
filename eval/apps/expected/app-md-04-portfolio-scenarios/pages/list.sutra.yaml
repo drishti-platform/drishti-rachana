@@ -20,7 +20,6 @@ overlays:
       kind: table
       title: Scenario losses
       rows: $.children[?@.portfolio_id == state.picked]
-      rowKey: loss_id
       columns:
       - {label: Loss id, bind: '@.loss_id'}
       - {label: Scenario, bind: '@.scenario'}
@@ -30,7 +29,6 @@ panels:
   kind: table
   title: Portfolio scenarios
   rows: $.master
-  rowKey: portfolio_id
   search: true
   columns:
   - label: Portfolio id

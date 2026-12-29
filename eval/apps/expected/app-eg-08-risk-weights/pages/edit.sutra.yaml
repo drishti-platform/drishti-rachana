@@ -10,7 +10,7 @@ data:
   items: {table: risk_weights, key: weight_id}
 panels:
 - id: edit
-  kind: table
+  kind: grid
   title: Risk weights
   rows: $.items
   rowKey: weight_id
@@ -29,3 +29,4 @@ panels:
     - rule: weight_pct >= 0 && weight_pct <= 1250
       message: A weight is from 0 to 1250
       fields: [weight_pct]
+  search: true

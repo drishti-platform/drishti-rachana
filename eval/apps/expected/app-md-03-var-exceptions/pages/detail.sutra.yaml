@@ -26,7 +26,6 @@ panels:
   kind: table
   title: Pnl drivers
   rows: $.children
-  rowKey: driver_id
   columns:
   - {label: Driver id, bind: '@.driver_id'}
   - {label: Risk factor, bind: '@.risk_factor'}

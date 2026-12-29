@@ -18,7 +18,6 @@ panels:
   title: Issues
   rows: $.items
   where: app.state.area == '' || @.area == app.state.area
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

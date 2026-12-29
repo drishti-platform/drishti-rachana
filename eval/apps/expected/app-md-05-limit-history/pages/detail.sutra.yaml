@@ -26,7 +26,6 @@ panels:
   kind: table
   title: Limit usage
   rows: $.children
-  rowKey: usage_id
   columns:
   - {label: Usage id, bind: '@.usage_id'}
   - {label: Business date, bind: '@.business_date', fmt: date}

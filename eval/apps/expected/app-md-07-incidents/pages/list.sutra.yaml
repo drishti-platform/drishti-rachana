@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Operational incidents
   rows: $.master
-  rowKey: incident_id
   search: true
   columns:
   - label: Incident id

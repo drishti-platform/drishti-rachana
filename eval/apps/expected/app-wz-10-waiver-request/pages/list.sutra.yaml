@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Policy waiver
   rows: $.items
-  rowKey: waiver_id
   search: true
   columns:
   - {label: Waiver id, bind: '@.waiver_id'}

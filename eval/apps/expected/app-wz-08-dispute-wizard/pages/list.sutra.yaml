@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Raise a dispute
   rows: $.items
-  rowKey: case_id
   search: true
   columns:
   - {label: Case id, bind: '@.case_id'}

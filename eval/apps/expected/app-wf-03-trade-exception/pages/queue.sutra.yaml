@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Waiting for approval
   rows: $.items
-  rowKey: exception_id
   columns:
   - label: Exception id
     bind: '@.exception_id'

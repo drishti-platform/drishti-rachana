@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Collateral disputes
   rows: $.items
-  rowKey: dispute_id
   search: true
   columns:
   - label: Dispute id

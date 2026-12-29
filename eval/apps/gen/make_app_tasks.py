@@ -158,7 +158,7 @@ def workflow(s, i):
     refresh = {event: [{"refresh": {"data": ["items"]}}]}
     status = next((c["name"] for c in t["columns"] if c["name"] in ("status", "state")), "status")
     listing = page(f"{slug}-list", slug, title, data, [{
-        "id": "items", "kind": "table", "title": title, "rows": "$.items", "rowKey": key, "search": True,
+        "id": "items", "kind": "table", "title": title, "rows": "$.items", "search": True,
         "columns": [column(c, {"page": "detail", "args": {"id": f"@.{key}"}} if c["name"] == key else None) for c in t["columns"]]}], on=refresh)
     detail = page(f"{slug}-detail", slug, noun.capitalize(), one, [{
         "id": "summary", "kind": "kv", "title": noun.capitalize(), "rows": "$.item", "fields": [column(c) for c in t["columns"]],
@@ -172,7 +172,7 @@ def workflow(s, i):
                           {"fire": event, "with": {"id": "args.id", "status": "'submitted'"}},
                           {"go": "detail", "args": {"id": "args.id"}}]}}], args=args)
     queue = page(f"{slug}-queue", slug, "Waiting for approval", {"items": {"table": tname, "key": key, "where": f"@.{status} == 'submitted'"}}, [{
-        "id": "queue", "kind": "table", "title": "Waiting for approval", "rows": "$.items", "rowKey": key,
+        "id": "queue", "kind": "table", "title": "Waiting for approval", "rows": "$.items",
         "columns": [column(c, {"page": "detail", "args": {"id": f"@.{key}"}} if c["name"] == key else None) for c in t["columns"]],
         "row-actions": [{"label": "Approve", "do": [{"host": approve, "with": {"id": f"@.{key}"}}, {"refresh": {"data": ["items"]}}]},
                         {"label": "Reject", "do": [{"host": reject, "with": {"id": f"@.{key}"}}, {"refresh": {"data": ["items"]}}]}]}], on=refresh)
@@ -211,10 +211,10 @@ def master(s, i):
         masked = mt["columns"][1]["name"]
         mt["marks"] = {masked: {"masked": True}}
     child = {"table": c, "key": ct["key"]}
-    child_panel = lambda rows: {"id": "children", "kind": "table", "title": label(c), "rows": rows, "rowKey": ct["key"],
+    child_panel = lambda rows: {"id": "children", "kind": "table", "title": label(c), "rows": rows,
                                 "columns": [column(x) for x in ct["columns"] if x["name"] != ckey]}
     listing_extra = {}
-    main = {"id": "master", "kind": "table", "title": title, "rows": "$.master", "rowKey": mkey, "search": True,
+    main = {"id": "master", "kind": "table", "title": title, "rows": "$.master", "search": True,
             "columns": [column(x, {"page": "detail", "args": {"id": f"@.{mkey}"}} if linked and x["name"] == mkey else None) for x in mt["columns"]]}
     data = {"master": {"table": m, "key": mkey}}
     if overlay:
@@ -275,7 +275,7 @@ def grid(s, i):
         tables.append(h)
         pages["history"] = entry(slug, "history", "Changes")
         docs["pages/history.sutra.yaml"] = page(f"{slug}-history", slug, "Changes", {"changes": {"table": h["name"], "key": h["key"]}}, [{
-            "id": "changes", "kind": "table", "title": "Changes", "rows": "$.changes", "rowKey": h["key"], "search": True, "columns": [column(c) for c in h["columns"]]}])
+            "id": "changes", "kind": "table", "title": "Changes", "rows": "$.changes", "search": True, "columns": [column(c) for c in h["columns"]]}])
     docs[f"{slug}.app.yaml"] = app_doc(slug, title, pages, [action], nav=[{"page": p} for p in pages], requires=["reference.read"])
     contracts = [contract(action, "write", "reference.propose", {"key": {"type": "text", "required": True}, "values": {"type": "record", "required": True}, "version": {"type": "integer"}},
                           "Send this change for approval?", "four-eyes")]
@@ -326,7 +326,7 @@ def wizard(s, i):
         "id": "wizard", "kind": "flow", "title": title, "flow": {"action": action, "fields": all_fields, "steps": st}, "submitLabel": "Send for approval",
         "on": {"submit": [{"fire": event, "with": {"status": "'submitted'"}}, {"go": "list"}]}}])
     listing = page(f"{slug}-list", slug, title, {"items": {"table": tname, "key": key}}, [{
-        "id": "items", "kind": "table", "title": title, "rows": "$.items", "rowKey": key, "search": True, "columns": [column(c) for c in t["columns"]],
+        "id": "items", "kind": "table", "title": title, "rows": "$.items", "search": True, "columns": [column(c) for c in t["columns"]],
         "actions": [{"label": f"New {noun}", "do": [{"go": "new"}]}],
         "row-actions": [{"label": "Approve", "requires": f"{ns}.approve", "do": [{"host": approve, "with": {"id": f"@.{key}"}}, {"refresh": {"data": ["items"]}}]}]}],
         on={event: [{"refresh": {"data": ["items"]}}]})
@@ -361,18 +361,18 @@ def whatif(s, i):
     first = inputs[0]
     preview = {"scenario_usd": f"@.base_usd + @.sensitivity * input.{first}"}
     panels = [{"id": "chart", "kind": "hbar", "title": f"{title} by {label(dim).lower()}", "rows": "$.scenario", "label": dim, "value": "scenario_usd", "fmt": "amount0"},
-              {"id": "detail", "kind": "table", "title": "Scenario figures", "rows": "$.scenario", "rowKey": dim,
+              {"id": "detail", "kind": "table", "title": "Scenario figures", "rows": "$.scenario",
                "columns": [column({"name": n, "type": ty}) for n, ty in out_fields.items()],
                "actions": [{"label": "Export", "do": [{"export": {"panel": "detail", "format": "xlsx"}}]}]}]
     ctl = [{"id": c[0], "kind": "segmented", "label": c[1], "options": c[2].split(), "default": c[2].split()[0]} for c in controls]
-    data = {"scenario": {"what-if": compute, "inputs": {n: f"number(ctl.{n})" for n in inputs}, "as": "rows", "preview": preview},
+    data = {"scenario": {"what-if": compute, "inputs": {n: f"value(ctl.{n})" for n in inputs}, "as": "rows", "preview": preview},
             "current": {"table": tname, "key": scope}}
-    panels.insert(0, {"id": "current", "kind": "table", "title": "Official figures today", "rows": "$.current", "rowKey": scope, "columns": [column(c) for c in t["columns"]]})
+    panels.insert(0, {"id": "current", "kind": "table", "title": "Official figures today", "rows": "$.current", "columns": [column(c) for c in t["columns"]]})
     actions = [compute]
     contracts = [contract(compute, "compute", "risk.read", {n: {"type": "number", "required": True} for n in inputs}, output={"as": "rows", "fields": out_fields})]
     if write:
         actions.append(write)
-        panels[2]["actions"].append({"label": "Propose", "do": [{"host": write, "with": {n: f"number(ctl.{n})" for n in inputs}}]})
+        panels[2]["actions"].append({"label": "Propose", "do": [{"host": write, "with": {n: f"value(ctl.{n})" for n in inputs}}]})
         contracts.append(contract(write, "write", write.split(".")[0] + ".propose", {n: {"type": "number", "required": True} for n in inputs}, "Send this proposal for approval?", "four-eyes"))
     pages = {"scenario": entry(slug, "scenario", title)}
     docs = {f"{slug}.app.yaml": app_doc(slug, title, pages, actions, requires=["risk.read"]),
@@ -408,7 +408,7 @@ def nav(s, i):
             nxt = ids[(ids.index(pid) + 1) % len(ids)]
             nxt_perm = next(p[4] for _, q in sections for p in q if p[0] == nxt)
             actions = [{"label": "Next page", "do": [{"go": nxt}]}] if not nxt_perm else [{"label": "Refresh", "do": [{"refresh": "page"}]}]
-            main = {"id": "items", "kind": "table", "title": ptitle, "rows": "$.items", "where": f"app.state.{dim} == '' || @.{dim} == app.state.{dim}", "rowKey": key, "search": True,
+            main = {"id": "items", "kind": "table", "title": ptitle, "rows": "$.items", "where": f"app.state.{dim} == '' || @.{dim} == app.state.{dim}", "search": True,
                     "columns": [column(c) for c in t["columns"]], "actions": actions,
                     "on": {"row-click": [{"set": {"state": f"app.state.{dim}", "to": f"@.{dim}"}}, {"fire": event, "with": {dim: f"@.{dim}"}}]}}
             docs[f"pages/{pid}.sutra.yaml"] = page(f"{slug}-{pid}", slug, ptitle, {"items": {"table": tname, "key": key}}, [

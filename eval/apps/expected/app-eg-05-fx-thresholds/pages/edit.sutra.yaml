@@ -10,7 +10,7 @@ data:
   items: {table: thresholds, key: threshold_id}
 panels:
 - id: edit
-  kind: table
+  kind: grid
   title: Reporting thresholds
   rows: $.items
   rowKey: threshold_id
@@ -31,3 +31,4 @@ panels:
     - rule: threshold > 0
       message: A threshold is above zero
       fields: [threshold]
+  search: true

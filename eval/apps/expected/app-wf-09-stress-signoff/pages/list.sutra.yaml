@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Stress sign-off
   rows: $.items
-  rowKey: result_id
   search: true
   columns:
   - label: Result id

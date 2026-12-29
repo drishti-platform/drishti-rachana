@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: limits.headroom
-    inputs: {trade_usd: number(ctl.trade_usd)}
+    inputs: {trade_usd: value(ctl.trade_usd)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.trade_usd'}
   current: {table: limit_room, key: limit_name}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: limit_name
   columns:
   - {label: Limit name, bind: '@.limit_name'}
   - {label: Headroom (USD), bind: '@.headroom_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: limit_name
   columns:
   - {label: Limit name, bind: '@.limit_name'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}
@@ -47,4 +45,4 @@ panels:
   - label: Propose
     do:
     - host: limits.request
-      with: {trade_usd: number(ctl.trade_usd)}
+      with: {trade_usd: value(ctl.trade_usd)}
