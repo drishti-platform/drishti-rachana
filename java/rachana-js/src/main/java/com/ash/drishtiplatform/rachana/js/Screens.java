@@ -24,7 +24,7 @@ import java.util.Map;
  *       record, ctl, tables}}) → {@code {id, tables: [names], problems?}}</li>
  *   <li>{@code plan}: {@code {id, schemas: {name: schema}, ctl?, state?, args?}} → the plan document</li>
  *   <li>{@code table}: {@code {id, name, schema?, rows}} → {@code {}}</li>
- *   <li>{@code view}: {@code {id, ctl?, state?, args?, overlay?, chrome?, brand?}} (state: text per state id, null for a cleared one; level 1.2; args: the page's arguments, overlay: the overlay whose panels are bound, chrome: the chrome mode, brand: the host's brand name, level 1.4) → {@code {viewModel}}</li>
+ *   <li>{@code view}: {@code {id, ctl?, state?, args?, overlay?, chrome?, brand?, flows?, event?}} (state: text per state id, null for a cleared one; level 1.2; args: the page's arguments, overlay: the overlay whose panels are bound, chrome: the chrome mode, brand: the host's brand name, level 1.4; flows: what the host gives each flow panel, by panel id {@code {status?, step?, values?}}, kept until the next {@code flows}, null clears; event: {@code {name, payload?}} the application event this one bind hears, so that the answer's {@code on.<name>} is evaluated with it, level 1.10, SPEC 2.18.4, 2.18.5) → {@code {viewModel}}</li>
  *   <li>{@code patch}: {@code {id, table, patch}} → {@code {frames}} or, when the screen's shape changed, {@code {viewModel}}</li>
  *   <li>{@code close}: {@code {id}} → {@code {}}</li>
  * </ul>
@@ -83,6 +83,30 @@ final class Screens {
                     }
                     if (r.containsKey("brand")) {                       // level 1.4 (SPEC 2.11.16): the name the host is branded with
                         s.brand(r.get("brand") == null ? null : String.valueOf(r.get("brand")));
+                    }
+                    if (r.containsKey("flows")) {                       // level 1.10 (SPEC 2.18.5): each flow panel's draft, status and step
+                        Map<String, Map<String, Object>> flows = null;
+                        if (r.get("flows") instanceof Map<?, ?>) {
+                            flows = new LinkedHashMap<>();
+                            for (Map.Entry<String, Object> e : Cases.obj(r.get("flows")).entrySet()) {
+                                flows.put(e.getKey(), Cases.obj(e.getValue()));
+                            }
+                        }
+                        s.flows(flows);
+                    }
+                    if (r.get("event") instanceof Map<?, ?> ev) {          // level 1.10 (SPEC 2.18.4): this bind hears the event, and only this one
+                        Map<String, Object> e = Cases.obj(ev);
+                        Map<String, Object> heard = new LinkedHashMap<>();
+                        heard.put("name", String.valueOf(e.get("name")));
+                        heard.put("payload", e.get("payload") instanceof Map<?, ?> ? Cases.obj(e.get("payload")) : new LinkedHashMap<>());
+                        s.event(heard);
+                        String out;
+                        try {
+                            out = "{\"viewModel\":" + ViewJson.write(s.view()) + "}";
+                        } finally {
+                            s.event(null);
+                        }
+                        yield out;
                     }
                     yield "{\"viewModel\":" + ViewJson.write(s.view()) + "}";
                 }
