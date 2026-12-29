@@ -9,6 +9,8 @@
 // with the Elements release the page loaded; on any difference, or a tag that is not a custom element name, the panel is its alt and one
 // line that says why. Everything is built with DOM calls and text nodes: nothing from the view or from an event is ever parsed as markup.
 
+import { el, attr, nodes } from './nodes.js';
+
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
 const own = Object.prototype.hasOwnProperty;
@@ -177,15 +179,6 @@ export async function elementOptions(d, rowsOf) {
   return opts;
 }
 
-const el = (doc, tag, attrs, kids) => {
-  const n = doc.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === 'text') n.textContent = String(v); else n.setAttribute(k, v === true ? '' : String(v));
-  }
-  (kids || []).forEach((c) => { if (c) n.appendChild(c); });
-  return n;
-};
 
 /** The panel's alt and, when given, one line that says why the element is not drawn: muted words, never markup. */
 export function altBox(doc, d, why, cls) {
@@ -245,9 +238,7 @@ export const elementKind = {
         if (!reg.get(d.tag)) return refuse(say(words, 'elLibrary', { library: d.library }));
       }
       clear();
-      node = doc.createElement(d.tag);
-      node.setAttribute('data-element-panel', pid);
-      if (d.alt) node.setAttribute('aria-label', text(d.alt));
+      node = nodes(doc).build(d.tag, { 'data-element-panel': pid, 'aria-label': d.alt ? text(d.alt) : null });
       shown = node;
       body.appendChild(node);
       wire();
@@ -261,7 +252,7 @@ export const elementKind = {
         const next = isObj(p && p.data) ? p.data : {};
         const same = node && next.tag === d.tag && next.library === d.library && JSON.stringify(next.bind || []) === JSON.stringify(d.bind || []) && JSON.stringify(Object.keys(next.on || {})) === JSON.stringify(Object.keys(d.on || {}));
         d = next;
-        if (same && !pinWhy()) { if (d.alt) node.setAttribute('aria-label', text(d.alt)); return hand(node); }
+        if (same && !pinWhy()) { if (d.alt) attr(doc, node, 'aria-label', text(d.alt)); return hand(node); }
         return draw();
       },
       dispose() { gone = true; clear(); }

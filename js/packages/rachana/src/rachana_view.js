@@ -38,6 +38,7 @@ import { LinkMap, loadLinkMap } from './links.js';
 import { Screen, loadRuntime } from './screen.js';
 import { workerSupported, startWorker } from './worker_screen.js';
 import { AppPage, isAppView } from './app_view.js';
+import { element } from './nodes.js';
 
 export const RACHANA_VIEW = 'rachana-view';
 const DATE = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/;
@@ -149,7 +150,7 @@ export function defineRachanaView(o) {
       this.historical = !!screen.historical;
       const vm = stampReading(await screen.view(), asOf, this.historical);
       let painter = this.painter;
-      if (!painter) { painter = w.document.createElement('elements-view'); this.appendChild(painter); }
+      if (!painter) { painter = element(w.document, 'elements-view'); this.appendChild(painter); }
       // links: the host's own linkResolver first, then the link map of the data host (PROTOCOL 4.1), the one source of an address; no map, no address
       const links = client ? new LinkMap({ fetch: f, headers: client.o.headers, credentials: client.o.credentials }) : null;
       this.links = links;

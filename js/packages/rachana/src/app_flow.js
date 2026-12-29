@@ -8,6 +8,8 @@
 // back), check, keep, send and cancel is asked of the host (options.host.flow), whose answer is a new bind. A field the bind did not give is
 // drawn empty, never filled in here.
 
+import { el, attr } from './nodes.js';
+
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
 
@@ -56,15 +58,6 @@ export function fieldText(field, value, words) {
   return one(value);
 }
 
-const el = (doc, tag, attrs, kids) => {
-  const n = doc.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === 'text') n.textContent = text(v); else if (k === 'on') Object.entries(v).forEach(([e, fn]) => n.addEventListener(e, fn)); else n.setAttribute(k, v === true ? '' : text(v));
-  }
-  (kids || []).filter(Boolean).forEach((c) => n.appendChild(c));
-  return n;
-};
 
 /**
  * The kind painter Elements calls for a `flow` panel: paint(body, panel, ctx) (Elements' registerKind contract). `ctx.hook('flow')` is the
@@ -93,7 +86,7 @@ export const flowKind = {
       const ps = (Array.isArray(problems) ? problems : []).filter((p) => isObj(p) && p.message);
       problemsAt.textContent = '';
       ps.forEach((p) => problemsAt.appendChild(el(doc, 'p', { text: p.message })));
-      if (ps.length) problemsAt.removeAttribute('hidden'); else problemsAt.setAttribute('hidden', '');
+      attr(doc, problemsAt, 'hidden', ps.length ? null : true);
       return ps;
     };
     const go = async (op, values) => {
@@ -103,7 +96,7 @@ export const flowKind = {
       return r;
     };
     if (v.readonly) {                                                                             // every shown step's values, read only, with the status; no send
-      box.setAttribute('data-readonly', '');
+      attr(doc, box, 'data-readonly', '');
       box.appendChild(el(doc, 'p', { class: 'rv-flow-ro', text: say(words, 'flowReadonly') }));
       v.steps.forEach((s) => {
         const fs = v.fieldsOf(s.id);
@@ -115,9 +108,8 @@ export const flowKind = {
     }
     const cur = v.steps[v.index] || null;
     let stepView = null, form = null, gone = false;
-    if (cur && cur.panels.length && doc.createElement) {                                           // a step's own panels: painted by the panel painter, as bound
-      stepView = doc.createElement('elements-view');
-      stepView.setAttribute('data-step-panels', cur.id);
+    if (cur && cur.panels.length) {                                                                // a step's own panels: painted by the panel painter, as bound
+      stepView = el(doc, 'elements-view', { 'data-step-panels': cur.id });
       box.appendChild(stepView);
       const vm = { contract: '1.9', title: { id: v.id + '-' + cur.id }, strip: [], keys: [], panels: cur.panels };
       try { stepView.options = { complete: true, header: 'none' }; stepView.viewModel = vm; } catch (e) { /* a page without Elements draws the fields alone */ }
@@ -136,7 +128,7 @@ export const flowKind = {
       const own = { id: v.id, form: { fields: v.fields }, data: { values: typed } };
       const schema = views && views.formSchema ? views.formSchema(own) : { type: 'object', properties: Object.fromEntries(v.fields.map((f) => [f.id, { type: 'string', title: f.label || f.id }])), required: v.fields.filter((f) => f.required).map((f) => f.id), order: v.fields.map((f) => f.id) };
       const value = Object.fromEntries(Object.entries(typed).filter(([k, x]) => x !== null && x !== undefined && v.fields.some((f) => f.id === k)));
-      if (!F || typeof F.Form !== 'function') { fieldsAt.setAttribute('data-unpainted', ''); return; }
+      if (!F || typeof F.Form !== 'function') { attr(doc, fieldsAt, 'data-unpainted', ''); return; }
       form = new F.Form(fieldsAt, {
         schema, value, label: text(panel.title || v.id), doneText: '', resetButton: false, layout: 'stacked',
         submitLabel: v.canSend ? (v.submitLabel || say(words, 'flowSend')) : say(words, 'flowNext'),
@@ -144,7 +136,7 @@ export const flowKind = {
         onSubmit: (values) => { remember(values); return forward(typed); }
       });
       if (typeof form.on === 'function') form.on('change', (e) => remember(e && (e.values || (e.detail && e.detail.values))));
-      fieldsAt.setAttribute('data-drawn', '');
+      attr(doc, fieldsAt, 'data-drawn', '');
       if (typeof ctx.emit === 'function') ctx.emit('drawn', { panel: v.id, kind: 'flow' });
     }).catch((e) => { if (!gone) { fieldsAt.textContent = 'The fields could not be drawn'; if (typeof ctx.emit === 'function') ctx.emit('error', { code: 'panel.paint', panel: v.id, error: e }); } });
     return {

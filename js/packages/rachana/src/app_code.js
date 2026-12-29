@@ -10,6 +10,7 @@
 // loaded, the layer is off or the sandbox is not healthy, nothing is mounted: the panel is its alt, its why and one line with the reason.
 
 import { altBox, plainData, stateValue } from './app_elements.js';
+import { el } from './nodes.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
@@ -116,9 +117,7 @@ export const codeKind = {
       try { a = await box.available(m.apiBase ? { apiBase: m.apiBase } : undefined); } catch (e) { a = { ok: false, code: 'SBX-109', reason: 'the server could not be asked' }; }
       if (gone) return null;
       if (!a || a.ok !== true) return refuse((a && a.code ? a.code + ': ' : '') + text((a && a.reason) || say(words, 'codeOff')));
-      const holder = doc.createElement('div');
-      holder.setAttribute('class', 'rv-code');
-      holder.setAttribute('data-code-panel', pid);
+      const holder = el(doc, 'div', { class: 'rv-code', 'data-code-panel': pid });
       body.appendChild(holder);
       shown = holder;
       const effects = (event, detail) => {
@@ -141,8 +140,5 @@ export const codeKind = {
 };
 
 function textP(doc, cls, words) {
-  const p = doc.createElement('p');
-  p.setAttribute('class', cls);
-  p.textContent = String(words);
-  return p;
+  return el(doc, 'p', { class: cls, text: String(words) });
 }
