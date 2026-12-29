@@ -14,7 +14,15 @@ Entries are written per release; the regime's unreleased work is listed after th
   computed prop name and `drishti.h` passed as a value set `facts.interactive`; `inputEvents` sorted; the ladder's words are a nudge
   ("or say in why what is needed"). The painter mounts a code panel only with a stored version of 16 to 60 lower-case hex digits from
   the host's `codeVersion` (never the view's integer); without one the panel is its `alt`. `render-vocabulary-1.json`: the `_comment`
-  only (contract 1.0 minor; vocabulary 1 unchanged).
+  only (contract 1.0 minor; vocabulary 1 unchanged), pinned by `RenderVocabularyHashTest` (the specification file and the class-path
+  copy against one SHA-256). Output taint: a code panel's own `on` lists, `@<panel>` of a code panel, and an element panel whose props or
+  binds read a tainted name (laundering: its `event.*`, bind writes and `@<panel>` are tainted) reach every sink; a host kind's options
+  are walked to any depth; an action with no contract the host knows is `RCH-2186`. Elements manifests: an `x-` key outside the format
+  refuses the file; a closed detail is closed all the way down (a nested open object leaves the kind out; a recursive `$ref` is fine).
+  The painter's element panel hears only its own node's events (a nested element's bubbling event writes no bind). Conformance: kind
+  `bundle` (FORMAT 5.18) with each of `RCH-2190`..`2196` passing and refused (contract I19); the bundle codes under their own heading in
+  2.20.12 and `rachana.lang.json` (GA D5); five 1.11/1.12 cases corrected (tabs of two panels, a host without the profile, the
+  effect's path).
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic

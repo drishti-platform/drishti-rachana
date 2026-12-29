@@ -118,6 +118,23 @@ test('a bound property: the bind\'s event writes the state through the page, the
   assert.deepEqual(ctx.fired.map((f) => f.trigger), ['moved']);
 });
 
+test('a nested element\'s event that bubbles to the panel\'s node writes no bind and runs no list (gate GB)', async () => {
+  const writes = [], body = fakeDocument().createElement('div');
+  const ctx = ctxOf({ hooks: { elementSet: async (effects, where) => { writes.push({ effects, where }); } } });
+  const d = { kind: 'el.test-dial', options: { max: 1000, value: 250 }, alt: 'The scale', tag: 'drishti-test-dial', library: 'drishti-test-kit',
+    bind: [{ prop: 'value', event: 'moved', detail: 'value', state: 'state.scale' }], on: { moved: [{ do: 'notify', text: 'moved' }] } };
+  await elementKind.paint(body, { id: 'dial', kind: 'el.test-dial', data: d }, ctx).ready;
+  const panelNode = body.children[0], nested = panelNode.ownerDocument.createElement('drishti-other-dial');
+  panelNode.appendChild(nested);
+  panelNode.dispatch('drishti:moved', { value: 999 }, nested);
+  await settle();
+  assert.deepEqual(writes, [], 'no bind written from a nested element');
+  assert.deepEqual(ctx.fired, [], 'no list run for a nested element');
+  panelNode.dispatch('drishti:moved', { value: 400 });
+  await settle();
+  assert.equal(writes.length, 1, 'its own event still writes');
+});
+
 test('a pin that differs from the loaded release: the panel is its alt and one line that says why; no element is placed', async () => {
   const body = fakeDocument().createElement('div');
   const ctx = ctxOf({ hooks: { elementsPin: () => 'This panel was made for Elements 5.0.0; this page has 4.2.1' } });

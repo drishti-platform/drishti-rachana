@@ -428,6 +428,7 @@ cases:
           area: side
           props: { columns: [ { field: DESK } ] }
           data: { rows: pnl }
+        - { id: n, kind: markdown, area: side, text: "Notes" }
     expect: {"ok": true, "problems": []}
 
   - id: the-panels-own-keys
@@ -1133,7 +1134,7 @@ cases:
           data: { rows: pnl }
           on:
             drill-through: [ { go: detail } ]
-    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/on/drill-through/0/go"}]}
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/on/drill-through/0"}]}
 
   - id: a-detail-by-reference
     kind: problem

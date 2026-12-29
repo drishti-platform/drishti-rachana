@@ -260,8 +260,8 @@ public final class CodeTaint {
         }
         if (laundered && m.get("bind") != null && m.get("bind").isMap()) {    // ruling 9: its bind writes are tainted
             m.get("bind").map().values().forEach(b -> {
-                if (b.value() instanceof String target) {
-                    taintTarget(target);
+                if (b.value() instanceof String bound) {
+                    taintTarget(bound);
                 }
             });
         }

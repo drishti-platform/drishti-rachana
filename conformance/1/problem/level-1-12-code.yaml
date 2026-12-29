@@ -209,6 +209,7 @@ cases:
           why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
           alt: "Curve editor: the points of the curve are in the table below"
           area: side
+        - { id: n, kind: markdown, area: side, text: "Notes" }
     expect: {"ok": true, "problems": []}
 
   - id: three-code-panels-on-a-page

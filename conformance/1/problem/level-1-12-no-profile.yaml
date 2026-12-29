@@ -76,7 +76,6 @@ cases:
             output:
               as: rows
               fields: { tenor: text, pv: number }
-    given: {"profiles": []}
     sutra: |
       rachana: 1.12
       sutra: curve

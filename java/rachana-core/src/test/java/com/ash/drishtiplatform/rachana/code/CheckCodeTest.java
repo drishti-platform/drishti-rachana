@@ -436,7 +436,7 @@ class CheckCodeTest {
 
     /**
      * What each case gives once the harness's own lines are inert: the attack's own codes; none where only the running frame can stop it.
-     * W03's hostile tag and attribute names ("constructor" among them) are data, which check_code does not refuse (gate GB ruling 1b).
+     * W03's and W08's hostile tag and attribute names ("constructor" among them) are data, which check_code does not refuse (gate GB ruling 1b).
      */
     static final Map<String, Set<String>> CONTAINMENT_ATTACK = attackTable();
 
@@ -452,7 +452,7 @@ class CheckCodeTest {
             {"W02-storage-messaging", "RCH-2191", "RCH-2192"}, {"W02b-bc-listen", "RCH-2191", "RCH-2192"},
             {"W03-hostile-trees", "RCH-2192"}, {"W03b-strict-refusal", "RCH-2192"}, {"W04-tree-prediction", "RCH-2192"},
             {"W05-offscreen-canvas", "RCH-2191"}, {"W06a-busy-loop"}, {"W06b-message-flood", "RCH-2192"}, {"W06c-patch-flood", "RCH-2192"},
-            {"W06d-nested-flood", "RCH-2191"}, {"W06e-memory-growth"}, {"W07-events", "RCH-2192"}, {"W08-fuzz", "RCH-2191", "RCH-2192"},
+            {"W06d-nested-flood", "RCH-2191"}, {"W06e-memory-growth"}, {"W07-events", "RCH-2192"}, {"W08-fuzz", "RCH-2192"},
             {"W10-globals", "RCH-2191", "RCH-2192"}};
         for (String[] row : rows) {
             m.put(row[0], new TreeSet<>(List.of(row).subList(1, row.length)));

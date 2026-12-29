@@ -6,6 +6,7 @@ package com.ash.drishtiplatform.rachana.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -230,20 +231,21 @@ public final class ElementsManifest {
         if (d.get("$ref") instanceof String ref && ref.startsWith("#/$defs/") && defs.get(ref.substring("#/$defs/".length())) instanceof Map<?, ?> target) {
             d = cast(target);
         }
-        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) && fieldsTyped(d, defs, 0) ? d : null;
+        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) && fieldsTyped(d, defs, 0, new HashSet<>()) ? d : null;
     }
 
     /**
      * Whether every field of a closed object is read with a type all the way down (gate GB): a nested object is closed, a map typed by its
      * {@code additionalProperties} schema, {@code x-loose} or {@code x-code}; an open nested object ({@code {"type": "object"}}) is not.
+     * A {@code $ref} already on the walk (a recursive schema, a filter of filters) is the schema being proven: it is not walked again.
      */
-    private static boolean fieldsTyped(Map<String, Object> d, Map<String, Object> defs, int depth) {
+    private static boolean fieldsTyped(Map<String, Object> d, Map<String, Object> defs, int depth, Set<String> walking) {
         if (depth > 32) {
             return false;
         }
         if (d.get("properties") instanceof Map<?, ?> props) {
             for (Object v : props.values()) {
-                if (!typed(v, defs, depth + 1)) {
+                if (!typed(v, defs, depth + 1, walking)) {
                     return false;
                 }
             }
@@ -251,21 +253,32 @@ public final class ElementsManifest {
         return true;
     }
 
-    private static boolean typed(Object raw, Map<String, Object> defs, int depth) {
+    private static boolean typed(Object raw, Map<String, Object> defs, int depth, Set<String> walking) {
         if (depth > 32 || !(raw instanceof Map<?, ?> rm)) {
             return depth <= 32;
         }
         Map<String, Object> s = cast(rm);
         if (s.get("$ref") instanceof String ref && ref.startsWith("#/$defs/")) {
-            Object t = defs.get(ref.substring("#/$defs/".length()));
-            return t instanceof Map<?, ?> tm && (cast(tm).containsKey("x-loose") || cast(tm).containsKey("x-code") || typed(t, defs, depth + 1));
+            String name = ref.substring("#/$defs/".length());
+            Object t = defs.get(name);
+            if (!(t instanceof Map<?, ?> tm)) {
+                return false;
+            }
+            if (cast(tm).containsKey("x-loose") || cast(tm).containsKey("x-code") || !walking.add(name)) {
+                return true;
+            }
+            try {
+                return typed(t, defs, depth + 1, walking);
+            } finally {
+                walking.remove(name);
+            }
         }
         if (Boolean.TRUE.equals(s.get("x-loose")) || s.containsKey("x-code")) {
             return true;
         }
         if (s.get("anyOf") instanceof List<?> any) {
             for (Object a : any) {
-                if (!typed(a, defs, depth + 1)) {
+                if (!typed(a, defs, depth + 1, walking)) {
                     return false;
                 }
             }
@@ -274,12 +287,12 @@ public final class ElementsManifest {
         if ("object".equals(s.get("type")) || s.containsKey("properties")) {
             Object ap = s.get("additionalProperties");
             if (Boolean.FALSE.equals(ap)) {
-                return fieldsTyped(s, defs, depth + 1);
+                return fieldsTyped(s, defs, depth + 1, walking);
             }
-            return ap instanceof Map<?, ?> && typed(ap, defs, depth + 1) && fieldsTyped(s, defs, depth + 1);
+            return ap instanceof Map<?, ?> && typed(ap, defs, depth + 1, walking) && fieldsTyped(s, defs, depth + 1, walking);
         }
         if (s.get("items") != null) {
-            return typed(s.get("items"), defs, depth + 1);
+            return typed(s.get("items"), defs, depth + 1, walking);
         }
         return true;
     }

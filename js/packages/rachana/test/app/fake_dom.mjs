@@ -26,7 +26,7 @@ class Node {
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }
   addEventListener(n, fn) { (this.listeners.get(n) || this.listeners.set(n, []).get(n)).push(fn); }
   removeEventListener(n, fn) { const l = this.listeners.get(n); if (l) this.listeners.set(n, l.filter((x) => x !== fn)); }
-  dispatch(n, detail) { const ev = { type: n, detail, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; (this.listeners.get(n) || []).forEach((fn) => fn(ev)); return ev; }
+  dispatch(n, detail, target) { const ev = { type: n, detail, target: target || this, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; (this.listeners.get(n) || []).forEach((fn) => fn(ev)); return ev; }
   click() { return this.dispatch('click'); }
   /** every descendant (depth first) that passes the test */
   all(test) { const out = []; const w = (n) => n.children.forEach((c) => { if (test(c)) out.push(c); w(c); }); w(this); return out; }

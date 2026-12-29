@@ -37,7 +37,7 @@ class AppTaintFixpointTest {
 
     @BeforeEach
     void fresh() {
-        Cases.init("core", List.of());
+        Cases.init("core,drishti", List.of());   // as the suite runs: the host profile takes match
     }
 
     static String id(int i) {
@@ -81,6 +81,7 @@ class AppTaintFixpointTest {
         }
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("kind", "app");
+        c.put("profile", List.of("core", "code"));
         c.put("check", "whole");
         c.put("given", Map.of("today", "2026-01-15"));
         c.put("files", files);

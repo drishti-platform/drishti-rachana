@@ -68,17 +68,17 @@ public final class TaintText {
                     linkDepth = -1;
                 }
             }
-            if (t.type() != Token.Type.IDENT) {
-                continue;
-            }
-            Token prev = i == 0 ? null : ts.get(i - 1);
-            if (prev != null && prev.type() == Token.Type.AT) {          // @<panel>: what that panel emitted, named "@<panel>" (taint of a code panel's events)
+            if (t.type() == Token.Type.EVENT) {                         // @<panel> (one token): what that panel emitted, named "@<panel>" (taint of a code panel's events)
                 names.add("@" + t.text());
                 if (inLink != null && linkDepth >= 0) {
                     inLink.add("@" + t.text());
                 }
                 continue;
             }
+            if (t.type() != Token.Type.IDENT) {
+                continue;
+            }
+            Token prev = i == 0 ? null : ts.get(i - 1);
             if (prev != null && (prev.type() == Token.Type.DOT || prev.type() == Token.Type.DOLLAR)) {
                 continue;
             }

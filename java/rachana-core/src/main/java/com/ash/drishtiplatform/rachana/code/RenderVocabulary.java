@@ -27,6 +27,13 @@ final class RenderVocabulary {
     /** The class-path copy, built from {@code spec/1/l3-contract/render-vocabulary-1.json} (no second copy in the sources). */
     static final String RESOURCE = "/rachana/code/render-vocabulary-1.json";
 
+    /**
+     * The SHA-256 (lower-case hex) of {@code render-vocabulary-1.json} as released with L3 contract 1.0 (its {@code _comment} of gate GB
+     * included). Every copy (the Drishti server's, the Elements sandbox manifest's) carries these bytes; a test fails when the file
+     * changes without this line, and every change to an entry is a security change (contract section 11).
+     */
+    static final String SHA256 = "7bb7da52743f97de357865c88ae663f42fb370e771289e5294488db9f030810d";
+
     final String version;
     final Map<String, Set<String>> html;
     final Map<String, Set<String>> svg;

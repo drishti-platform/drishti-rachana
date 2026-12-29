@@ -10,7 +10,6 @@ cases:
   - id: an-elements-kind-without-the-profile
     kind: problem
     source: "SPEC 2.19 (RCH-2060 with words that name the profile)"
-    given: {"profiles": []}
     sutra: |
       rachana: 1.11
       sutra: board

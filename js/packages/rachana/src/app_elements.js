@@ -210,8 +210,10 @@ export const elementKind = {
       const binds = Array.isArray(d.bind) ? d.bind.filter(isObj) : [];
       const lists = isObj(d.on) ? d.on : {};
       const names = [...new Set(binds.map((b) => text(b.event)).concat(Object.keys(lists)))].filter((n) => /^[a-z][a-z0-9-]{0,63}$/.test(n));
+      const mine = node;
       for (const name of names) {
         listen(name, async (ev) => {
+          if (!ev || ev.target !== mine) return;                  // a nested element's event (it bubbles) is never this panel's (gate GB)
           const detail = plainData(ev && ev.detail);
           const writes = bindWrites(binds, name, detail === undefined ? null : detail);
           const set = hook('elementSet');
