@@ -726,10 +726,10 @@ public final class Cases {
         List<Map<String, Object>> effects = List.of();
         List<Map<String, Object>> problems = new ArrayList<>();
         if (!"enter".equals(name) && !appEvents(c, s.sutra()).contains(name)) {
-            problems.add(new LinkedHashMap<>(Map.of("code", com.ash.drishtiplatform.rachana.control.Fire.REFUSED, "message",
-                    "the application declares no event '" + name + "'", "severity", "error")));
+            problems.add(com.ash.drishtiplatform.rachana.model.Ordered.map("code", com.ash.drishtiplatform.rachana.control.Fire.REFUSED, "message",
+                    "the application declares no event '" + name + "'", "severity", "error"));
         } else {
-            s.event(Map.of("name", name, "payload", payload));
+            s.event(com.ash.drishtiplatform.rachana.model.Ordered.map("name", name, "payload", payload));
             var heard = s.view();
             s.event(null);
             effects = com.ash.drishtiplatform.rachana.control.Fire.run(heard.on() == null ? null : heard.on().get(name), state, payload);
