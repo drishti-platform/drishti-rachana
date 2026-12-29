@@ -283,6 +283,9 @@ class CheckCodeTest {
     @MethodSource("barred")
     void aBarredNameAsDataOrAsALocalNamePasses(String name) {
         assertThat(check(iife("const x = \"" + name + "\"; render(h(\"div\", null, x, `${x}`));")).problems()).as(name + " as a value").isEmpty();
+        if (name.equals("eval")) {
+            return;                                                    // strict code never binds eval
+        }
         assertThat(check(iife("{ let " + name + " = 0; drishti.size(" + name + "); }")).problems()).as(name + " as a block local").isEmpty();
         assertThat(check(iife("const f = (" + name + ") => " + name + " + 1; f(1);")).problems()).as(name + " as a parameter").isEmpty();
     }
