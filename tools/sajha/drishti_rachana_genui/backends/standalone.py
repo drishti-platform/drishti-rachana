@@ -93,6 +93,9 @@ class StandaloneBackend:
     def check(self, arguments):
         return checker.check(arguments["sutra"], arguments.get("tables") or None)
 
+    def check_code(self, arguments):
+        return checker.check_code(arguments["script"], arguments["declaration"])
+
     # framed streaming (spec/1/STREAMING.md): the kit's own assembler session, beside its boards
     def begin(self, arguments):
         return boards.STORE.streams.begin(arguments)

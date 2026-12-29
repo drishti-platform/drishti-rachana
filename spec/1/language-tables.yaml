@@ -14,6 +14,8 @@
 #                     A level not yet built lists its codes with raisedBy: [] (the compiler build of that level names the classes).
 #                     The exception codes of RachanaCode (SPEC 7) are not Sutra problems and are not listed. ProblemCodesTest fails
 #                     when a code literal of the main sources is neither listed nor one of RachanaCode's.
+#   bundleCodes       the codes of check_code (level 1.12, 2.20.5; L3 contract 6.4): a code panel's bundle carries them, never a Sutra, so they
+#                     are not in codes and never in a compile's problem list (RCH-2197..2199 stay reserved by the contract)
 #   profileFunctions  the Drishti profile's functions (SPEC 5.11), which the compiler does not implement: name, family, arity, since; coreSince, when Core defines it from a later level (string_agg, 1.4: from there its entry is Core's)
 reference: {"1.0": "Drishti 2.9.11.i7a"}
 schemaText:
@@ -176,6 +178,14 @@ codes:
 - {code: "RCH-9129", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}
 - {code: "RCH-9152", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}
 - {code: "RCH-9161", profile: core, since: "1.0", raisedBy: [el.CheckedMode, el.check.Checker, el.check.Problem]}
+bundleCodes:
+- {code: "RCH-2190", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2191", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2192", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2193", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2194", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2195", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
+- {code: "RCH-2196", profile: code, since: "1.12", raisedBy: [code.CheckCode]}
 profileFunctions:
 - {name: as_of, family: measures, min: 2, max: 2, since: "1.0"}
 - {name: avedev, family: aggregates, min: 1, max: 2, since: "1.0"}

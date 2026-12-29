@@ -91,6 +91,19 @@ def doc_lint(text: str, file: str, kind: str) -> list[dict]:
         return [{**p, "file": file} for p in eng.doc_lint(text, file, kind, "warning")]
 
 
+def check_code(script: str, declaration: dict) -> dict:
+    """``check_code`` (level 1.12, 2.20.5): a code panel's bundle checked against its panel's stored declaration by the compiler's own
+    code on V8, the same code the Drishti server runs on the JVM (no copy of its rules here). The answer is the compiler's report
+    ``{ok, hash, checker, problems, facts, declaration}``; ``RGK-150`` when the engine is not here. A pass names the bundle by its hash; a
+    host still stores a bundle only after its own check of the stored declaration."""
+    eng = engine()
+    if eng is None or not hasattr(eng, "check_code"):
+        return {"ok": False, "hash": None, "problems": [{"code": "RGK-150", "line": 0, "column": 0, "message":
+                "the compiler is not available here (pip install 'drishti-rachana[v8]' and its bundle)"}], "facts": {}}
+    with _elock:
+        return eng.check_code(script, declaration)
+
+
 def _index(text: str) -> dict[str, yaml.Node]:
     """JSON Pointer -> YAML node, for placing a problem."""
     out: dict[str, yaml.Node] = {}

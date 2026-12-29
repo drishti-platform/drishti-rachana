@@ -30,6 +30,12 @@
         <includes><include>functions.yaml</include></includes>
         <targetPath>rachana/el</targetPath>
       </resource>
+      <!-- check_code reads the L3 render vocabulary from the contract's own file (one source, RenderVocabulary). -->
+      <resource>
+        <directory>${rachana.repo.root}/spec/1/l3-contract</directory>
+        <includes><include>render-vocabulary-1.json</include></includes>
+        <targetPath>rachana/code</targetPath>
+      </resource>
     </resources>
   </build>
 </project>

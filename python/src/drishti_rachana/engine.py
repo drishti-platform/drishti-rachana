@@ -143,6 +143,19 @@ class Rachana:
             raise RuntimeError(out["error"])
         return out["problems"]
 
+    def check_code(self, script: str, declaration: dict[str, Any], max_bytes: int | None = None) -> dict[str, Any]:
+        """``check_code`` (level 1.12, 2.20.5; L3 contract 6.4): the static check of one code-panel bundle against its panel's stored
+        declaration, the same code the server runs (tools bundle). Answers ``{ok, hash, checker, problems, facts, declaration}``: the
+        bundle's name, the problems (``RCH-2190``..``2196``, each with line, column and words), what the bundle does (the facts the ladder
+        refusal ``RGK-212`` is decided from) and the declaration's hash."""
+        req: dict[str, Any] = {"script": script, "declaration": declaration}
+        if max_bytes is not None:
+            req["maxBytes"] = max_bytes
+        out = self._call("checkCode", req)
+        if "error" in out:
+            raise ValueError(out["error"])
+        return out
+
     def format(self, value: Any, format: str | None = None) -> dict[str, Any]:
         request: dict[str, Any] = {"value": value}
         if format:
