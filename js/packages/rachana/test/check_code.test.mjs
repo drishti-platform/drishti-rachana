@@ -35,6 +35,7 @@ test("the curve panel passes, named by the SHA-256 of its UTF-8 bytes", { skip }
   assert.equal(out.ok, true);
   assert.equal(out.hash, "sha256:" + createHash("sha256").update(script, "utf8").digest("hex"));
   assert.equal(out.facts.interactive, true);
+  assert.ok(out.facts.inputEvents.includes("pointerdown"));
   assert.match(out.declaration, /^sha256:[0-9a-f]{64}$/);
 });
 

@@ -4,7 +4,9 @@
  */
 package com.ash.drishtiplatform.rachana.code;
 
+import com.ash.drishtiplatform.rachana.app.CodeDeclarations;
 import com.ash.drishtiplatform.rachana.code.JsNode.Binding;
+import com.ash.drishtiplatform.rachana.lib.Sha256;
 import com.ash.drishtiplatform.rachana.model.Ordered;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -139,6 +141,39 @@ public final class CheckCode {
     }
 
     /** The index of the first lone surrogate (text that has no UTF-8 form), or -1. */
+    /** {@code sha256:} and the lower-case hex SHA-256 of a bundle's bytes exactly as submitted (contract 6.3), or null when the text is not UTF-8. */
+    public static String bundleName(String script) {
+        return script == null || utf8Problem(script) >= 0 ? null : "sha256:" + Sha256.hex(script.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * The declaration hash (2.20.6) of a panel's declaration as a plain map: its stored form ({@link CodeDeclarations#stored}, the one
+     * canonical writer: absent parts empty, the state lists and the actions sorted, keys sorted) hashed by {@link CodeDeclarations#hash}.
+     */
+    @SuppressWarnings("unchecked")
+    public static String declarationHash(Map<String, ?> d) {
+        Map<String, ?> state = d.get("state") instanceof Map<?, ?> m ? (Map<String, ?>) m : Map.of();
+        return CodeDeclarations.hash(CodeDeclarations.stored(text(d.get("id")), text(d.get("bundle")), text(d.get("why")), text(d.get("alt")),
+                (Map<String, ?>) mapOrNull(d.get("reads")), texts(state.get("in")), texts(state.get("out")), (Map<String, ?>) mapOrNull(d.get("emits")),
+                texts(d.get("actions")), (Map<String, ?>) mapOrNull(d.get("on"))));
+    }
+
+    private static String text(Object v) {
+        return v == null ? null : String.valueOf(v);
+    }
+
+    private static Map<?, ?> mapOrNull(Object v) {
+        return v instanceof Map<?, ?> m ? m : null;
+    }
+
+    private static List<String> texts(Object v) {
+        List<String> out = new ArrayList<>();
+        if (v instanceof List<?> l) {
+            l.forEach(x -> out.add(String.valueOf(x)));
+        }
+        return out;
+    }
+
     static int utf8Problem(String s) {
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -268,7 +303,7 @@ public final class CheckCode {
             facts.put("emits", List.copyOf(factEmits));
             facts.put("requests", List.copyOf(factRequests));
             facts.put("tags", List.copyOf(factTags));
-            facts.put("events", List.copyOf(factEvents));
+            facts.put("inputEvents", List.copyOf(factEvents));
             facts.put("capture", capture);
             facts.put("canvas", canvas);
             facts.put("measure", measure);
@@ -468,6 +503,9 @@ public final class CheckCode {
             if (p != null && (p.is("Declarator") && p.b == r || p.is("Assign") && p.b == r && "=".equals(p.name)) && p.a.is("ObjectPattern")) {
                 destructure(p.a);
                 return;
+            }
+            if (p != null && p.is("Unary") && "typeof".equals(p.name)) {
+                return;                                            // typeof drishti: asks only whether it is there
             }
             add("RCH-2194", r, "drishti taken as a value: the check cannot follow its calls; use drishti.<member> or take h, render, measure, focus, ready, size out of it");
         }
