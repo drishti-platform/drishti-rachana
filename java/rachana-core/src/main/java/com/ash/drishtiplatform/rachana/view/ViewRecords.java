@@ -601,11 +601,11 @@ final class ViewRecords {
             }
             case PanelData.RouteRef r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
-                ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
                 ViewJson.put(m, "route", r.route(), Rule.NON_NULL);
                 ViewJson.put(m, "args", r.args(), Rule.NON_EMPTY);
                 ViewJson.put(m, "target", r.target(), Rule.NON_NULL);
                 ViewJson.put(m, "anchor", r.anchor(), Rule.NON_NULL);
+                ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Row r -> {

@@ -86,8 +86,11 @@ public final class AppKeys {
     public static final String OPTIMISTIC = "optimistic";
     public static final String WHEN = "when";
 
-    /** The field ids a form or flow of a 1.10 Sutra may not take (SPEC 2.18.6): first names of the screen's context. */
-    public static final List<String> RESERVED_FIELDS = List.of("args", "state", "app", "ctl", "flow", "input");
+    /**
+     * The field ids a form or flow of a 1.10 Sutra may not take (SPEC 2.18.6): first names of the screen's context, and {@code event} (the
+     * payload a page's {@code on:} and a form's lists read, 2.18.4).
+     */
+    public static final List<String> RESERVED_FIELDS = List.of("args", "state", "app", "ctl", "flow", "input", "event");
 
     /** A data entry's what-if keys (SPEC 2.18.8). */
     public static final String WHAT_IF = "what-if";
