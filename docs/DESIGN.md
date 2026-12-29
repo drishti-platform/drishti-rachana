@@ -345,7 +345,7 @@ compares every runtime's file with the JVM's, byte for byte.
 | Node | `tools/conformance/rachana_conformance.py --node`, `js/packages/rachana/runners/conformance.mjs` | every build |
 | browsers | `js/packages/rachana/runners/run_browsers.py` under Playwright: Chromium, Firefox, WebKit | every build |
 | Python on V8 | `python -m drishti_rachana.engine` as a runtime program of the runner contract (cases on stdin) | every build |
-| a third-party port | `rachana conformance run --cmd "<their binary>"` (cases on stdin, results on stdout) | their CI |
+| a third-party port | `tools/conformance/rachana_conformance.py --cmd "<their binary>"` (cases on stdin, results on stdout) | their CI |
 
 "Is Rachana" means: passes `conformance/<major>/` for the profile claimed. That sentence is the open specification's
 test of an implementation.

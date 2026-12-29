@@ -37,8 +37,8 @@ a defect in one of them and a release blocker; until it is fixed, the case wins 
 ## Running
 
 ```text
-rachana conformance run                              # this runtime, conformance/1, results/<runtime>.jsonl
-rachana conformance run --cmd "./my-port --stdio"    # a third-party runtime, cases on stdin
+python3 tools/conformance/rachana_conformance.py --jvm                       # the reference, conformance/1, results/<runtime>.jsonl
+python3 tools/conformance/rachana_conformance.py --cmd "./my-port --stdio"   # a third-party runtime, cases on stdin
 rachana conformance protocol --base http://host/data/v1
 ```
 
@@ -580,7 +580,7 @@ its own rules and is not this.
 ## The runner contract
 
 Frozen with [FORMAT](#conformance-case-format-rachana-1). Every runtime's runner
-implements this contract: the JVM reference, Node, the browsers, Python over WebAssembly, and any third-party port.
+implements this contract: the JVM reference, Node, the browsers, Python on V8, and any third-party port.
 What a case *is* and how it is compared is FORMAT.md; this is how a runner is called and what it writes.
 
 ### 1. Runners
@@ -588,17 +588,17 @@ What a case *is* and how it is compared is FORMAT.md; this is how a runner is ca
 | Runtime name | Runner | Reads cases | Notes |
 |---|---|---|---|
 | `jvm` | `rachana-conformance` (JUnit dynamic tests; one test per case) | from the folder, or the pinned cases jar | **the reference**; the only one with record mode (section 6) |
-| `node` | `js/packages/rachana/test/conformance.mjs` | from the folder | |
+| `node` | `js/packages/rachana/runners/conformance.mjs`, driven by `rachana_conformance.py --node` | from the folder | |
 | `chromium`, `firefox`, `webkit` | the same module under Playwright | handed in by the Node side | one runtime name per browser |
-| `python-wasm` | `python/tests/test_conformance.py` under `wasmtime` | from the folder | from R2 |
-| any other name | a third party's program, driven by `rachana conformance run --cmd` (section 5) | on stdin | the driver writes the results file |
+| `python-v8` | `tools/conformance/pyv8_runtime.py` (the Python package's engine on V8) | on stdin | |
+| any other name | a third party's program, driven by `rachana_conformance.py --cmd` (section 5) | on stdin | the driver writes the results file |
 
 A runtime name is `[a-z][a-z0-9-]{0,31}`. A runner that runs inside a test framework still writes the results file of
 section 4; the framework's own report is extra.
 
 ### 2. Inputs
 
-Every runner accepts these options (the names are those of `rachana conformance run`; a test-framework runner takes
+Every runner accepts these options (the names are those of `tools/conformance/rachana_conformance.py`; a test-framework runner takes
 the same values as system properties or environment variables `RACHANA_CONFORMANCE_<NAME>`, upper case, `-` as `_`).
 
 | Option | Default | Meaning |
@@ -693,7 +693,7 @@ CI treats `3` as red: every case of the frozen suite is `verified: true`, so cod
 
 ### 5. Third-party runtimes: cases on stdin
 
-`rachana conformance run --cmd "<program and arguments>"` (any launcher) runs a program that is not
+`tools/conformance/rachana_conformance.py --cmd "<program and arguments>"` (any launcher) runs a program that is not
 written against this repository's code. The **driver** reads and validates the case files, starts the program once,
 and talks JSON lines over its standard input and output; the program never reads case files and never compares.
 
