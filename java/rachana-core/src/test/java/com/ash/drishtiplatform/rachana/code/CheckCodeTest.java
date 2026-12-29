@@ -400,7 +400,8 @@ class CheckCodeTest {
             attrs.addAll(v.html.containsKey(tag) ? v.htmlGlobal : v.svgGlobal);
             StringBuilder props = new StringBuilder();
             for (String a : attrs) {
-                props.append('"').append(a).append("\": \"1\", ");
+                String value = a.equals("class") ? v.classes.iterator().next() : "1";   // class takes the vocabulary's classes
+                props.append('"').append(a).append("\": \"").append(value).append("\", ");
             }
             if (tag.equals("canvas")) {
                 props.append("onCanvas: (c) => 0, ");
