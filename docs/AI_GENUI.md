@@ -39,7 +39,7 @@ flowchart LR
 ## 2. The prompt kit
 
 A versioned set of files generated from the specification, so it can never describe a language the compiler does not
-accept. Published in `spec/1/ai/` and returned by the tools.
+accept. It is not built yet: it would be published in `spec/1/ai/` and returned by the tools.
 
 | File | Size target | Contents |
 |---|---|---|

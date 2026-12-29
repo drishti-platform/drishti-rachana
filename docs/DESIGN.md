@@ -484,8 +484,7 @@ opening a fragment. A fragment file not listed is private to the library (a buil
 
 #### 3.3 Rules
 
-1. A library name is lower-case letters, digits and `-`, at most 32 characters. First-party names are reserved in
-   `compat/reserved-libraries.yaml`; a private library carries its owner's prefix (`acme-risk`).
+1. A library name is lower-case letters, digits and `-`, at most 32 characters. A private library carries its owner's prefix (`acme-risk`).
 2. `depends` forms no cycle and is at most 4 deep. A library uses only libraries it declares.
 3. A library with `profiles: []` uses only Core names. A library that declares a profile (`profiles: [drishti]`)
    may use that profile's kinds, sources and action catalogue, runs only on a host with that profile, and must be
