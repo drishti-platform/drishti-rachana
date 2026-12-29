@@ -11,7 +11,7 @@ libraries are written for 1.9, and a Sutra uses fragments of its own level or be
 warning `RCH-2049` naming the new key. The painter is Elements 5.0.0, whose grid takes clearer option names; the compiler writes only those, so a
 compiled page raises no "earlier spelling" line in the browser console.
 
-- **Drishti Elements 5.0.0 is vendored** (`js/vendor/drishti-elements/5.0.0/`, replacing 4.2.1; the pack of commit `c1f7a004`, a release candidate
+- **Drishti Elements 5.0.0 is vendored** (`js/vendor/drishti-elements/5.0.0/`, replacing 4.2.1; the pack of commit `00b27953`, a release candidate
   until the release cut), with Elements' `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it. Every pin moved with it: the poms, the Python assets and
   their wheel mapping, the command line's site, Studio, the test pages and the guides.
 - **One step vendors an Elements release** (`tools/js/vendor_elements.py --elements <checkout> --version <v>`): the pack Rachana reads, Elements'
