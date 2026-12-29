@@ -115,7 +115,6 @@ def main(argv: list[str] | None = None) -> int:
     row = re.search(r"^\| `drishti-elements/[^`]+/` \|.*$", text, re.M).group(0)
     cells = row.split(" | ")
     what = re.sub(r"Drishti Elements [\d.]+ \([^)]*\)", f"Drishti Elements {new} (the pack of commit `{commit}`; a release candidate until the release cut, which checks its digest against the tagged build)", cells[1], count=1)
-    what = what.replace("`drishti-grid-ag`, ", "")
     if "THIRD-PARTY-NOTICES.txt" not in what:
         what += "; Elements' `LICENSE` and `THIRD-PARTY-NOTICES.txt` (the third-party libraries inside the bundles) beside the pack"
     new_row = f"| `drishti-elements/{new}/` | {what} | `{command}` on the drishti-elements commit `{commit}`; `drishti-elements.js` sha384 `{sha}`; the two notice files copied from the release tree (`cli.py dist`) |"
