@@ -1,0 +1,427 @@
+{
+ "comment": "Copyright (c) 2026 Ashutosh Sinha. Proprietary: see the LICENSE file at the root of this repository. The generated-path refusals of levels 1.11 and 1.12 (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9): a generated Sutra, the host's context (layers offered to the person, the Elements fixture of conformance/fixtures/elements/, the kinds the site offers, the person's permissions, and for a code panel the four facts check_code reports about its bundle), and the error problems expected as (code, JSON Pointer), RGK-210..214 and RGK-134 only. Every host of generated Sutras reads this file. verified: false: no checker implements them yet (the kit build of these levels wires it into test_check_cases.py beside check_cases.json).",
+ "verified": false,
+ "cases": [
+  {
+   "id": "ladder-grid-covered-by-core",
+   "description": "an element grid that writes only what Core's grid says",
+   "source": "LEVEL-1.11 2.19.10 (the ladder table: el.grid -> grid)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: board\n    kind: el.grid\n    props: { columns: [ { field: DESK, header: Desk } ], density: compact, statusItems: [ rows ] }\n    data: { rows: pnl }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-grid-climbs-with-row-rules",
+   "description": "row rules are beyond Core's grid: the element is the right rung",
+   "source": "LEVEL-1.11 2.19.10",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: board\n    kind: el.grid\n    props: { columns: [ { field: DESK } ], rowRules: [ { when: { field: PNL, op: lt, value: 0 }, class: neg } ] }\n    data: { rows: pnl }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-grid-climbs-with-an-event",
+   "description": "an event list is beyond Core's grid",
+   "source": "LEVEL-1.11 2.19.10 (writing an on: climbs)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: board\n    kind: el.grid\n    props: { columns: [ { field: DESK } ] }\n    data: { rows: pnl }\n    on:\n      drill-through: [ { notify: \"Drilled\" } ]\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-chart-bar-is-core",
+   "description": "a bar chart is Core's chart",
+   "source": "LEVEL-1.11 2.19.10 (el.chart -> chart)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: c\n    kind: el.chart\n    props: { spec: { kind: bar, title: Desks, x: { field: DESK }, y: { field: PNL } } }\n    data: { spec.data: pnl }\n    alt: \"P&L by desk\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-chart-candlestick-is-core-candlestick",
+   "description": "a candlestick names Core's own kind",
+   "source": "LEVEL-1.11 2.19.10 (the message names candlestick)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: c\n    kind: el.chart\n    props: { spec: { kind: candlestick } }\n    data: { spec.data: pnl }\n    alt: \"Prices\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-chart-sankey-climbs",
+   "description": "Core has no sankey",
+   "source": "LEVEL-1.11 2.19.10",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: c\n    kind: el.chart\n    props: { spec: { kind: sankey } }\n    data: { spec.data: pnl }\n    alt: \"Flows between desks\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-graph-covered",
+   "description": "nodes and edges with a layout are Core's graph",
+   "source": "LEVEL-1.11 2.19.10 (el.graph -> graph)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: g\n    kind: el.graph\n    props: { layout: force }\n    data: { data: { nodes: nodes, edges: edges } }\n    alt: \"Books\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-graph-climbs-with-types",
+   "description": "typed nodes are beyond Core's graph",
+   "source": "LEVEL-1.11 2.19.10",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: g\n    kind: el.graph\n    props: { layout: force, types: { book: { label: Book } } }\n    data: { data: { nodes: nodes, edges: edges } }\n    alt: \"Books\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-form-covered",
+   "description": "a schema form is Core's form with an action",
+   "source": "LEVEL-1.11 2.19.10 (el.form -> form)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: f\n    kind: el.form\n    props: { schema: { type: object, properties: { limit: { type: number } } }, submitLabel: \"'Send'\" }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-form-climbs-with-four-eyes",
+   "description": "four eyes in the form is beyond Core's form",
+   "source": "LEVEL-1.11 2.19.10",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: f\n    kind: el.form\n    props: { schema: { type: object }, fourEyes: { requireComment: true } }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "a-kind-the-site-does-not-offer",
+   "description": "the site offers el.grid only",
+   "source": "LEVEL-1.11 2.19.10 (RGK-211)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: c\n    kind: el.chart\n    props: { spec: { kind: sankey } }\n    data: { spec.data: pnl }\n    alt: \"Flows\"\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-211",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "the-elements-layer-off",
+   "description": "the site offers the sutra layer only",
+   "source": "LEVEL-1.11 2.19.10 (RGK-214)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: board\n    kind: el.grid\n    props: { columns: [ { field: DESK } ], rowRules: [ { when: { field: PNL, op: lt, value: 0 }, class: neg } ] }\n    data: { rows: pnl }\n",
+   "context": {
+    "layers": [
+     "sutra"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-214",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "a-module-host-kind-stays-refused",
+   "description": "RGK-134 still holds for every host kind that is not el.*",
+   "source": "LEVEL-1.11 2.19.10 (the widening is for el.* only)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\ndata:\n  pnl: { table: pnl, key: DESK }\n  nodes: { table: nodes, key: id }\n  edges: { table: edges }\npanels:\n  - id: r\n    kind: bi.report\n    report: sales\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-134",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "a-code-panel-that-draws-without-interaction",
+   "description": "check_code reports no input, no capture, no canvas, no measure",
+   "source": "LEVEL-1.12 2.20.9 (RGK-212: the message names table or grid for one rows read)",
+   "sutra": "rachana: 1.12\nsutra: curve\nversion: 1\napp: curves\ntitle: { id: \"'Curve'\" }\nstate:\n  picked: { type: text }\ndata:\n  curve: { table: curve_points, key: TENOR }\npanels:\n  - id: cp\n    kind: code\n    bundle: \"sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60\"\n    why: \"Drag points of a curve with the pointer; no element and no Core kind offers it\"\n    alt: \"Curve editor: the points are in the table below\"\n    reads: { points: curve }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements",
+     "code"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ],
+    "permissions": [
+     "genui:code"
+    ],
+    "checkCode": {
+     "inputs": false,
+     "capture": false,
+     "canvas": false,
+     "measure": false
+    }
+   },
+   "expect": [
+    {
+     "code": "RGK-212",
+     "path": "/panels/0/bundle"
+    }
+   ]
+  },
+  {
+   "id": "a-code-panel-with-a-drag",
+   "description": "a drag is what no element offers",
+   "source": "LEVEL-1.12 2.20.9",
+   "sutra": "rachana: 1.12\nsutra: curve\nversion: 1\napp: curves\ntitle: { id: \"'Curve'\" }\nstate:\n  picked: { type: text }\ndata:\n  curve: { table: curve_points, key: TENOR }\npanels:\n  - id: cp\n    kind: code\n    bundle: \"sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60\"\n    why: \"Drag points of a curve with the pointer; no element and no Core kind offers it\"\n    alt: \"Curve editor: the points are in the table below\"\n    reads: { points: curve }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements",
+     "code"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ],
+    "permissions": [
+     "genui:code"
+    ],
+    "checkCode": {
+     "inputs": true,
+     "capture": true,
+     "canvas": false,
+     "measure": true
+    }
+   },
+   "expect": []
+  },
+  {
+   "id": "a-code-panel-without-the-permission",
+   "description": "the author does not hold genui:code",
+   "source": "LEVEL-1.12 2.20.9 (RGK-213)",
+   "sutra": "rachana: 1.12\nsutra: curve\nversion: 1\napp: curves\ntitle: { id: \"'Curve'\" }\nstate:\n  picked: { type: text }\ndata:\n  curve: { table: curve_points, key: TENOR }\npanels:\n  - id: cp\n    kind: code\n    bundle: \"sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60\"\n    why: \"Drag points of a curve with the pointer; no element and no Core kind offers it\"\n    alt: \"Curve editor: the points are in the table below\"\n    reads: { points: curve }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements",
+     "code"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ],
+    "permissions": [],
+    "checkCode": {
+     "inputs": true,
+     "capture": true,
+     "canvas": false,
+     "measure": true
+    }
+   },
+   "expect": [
+    {
+     "code": "RGK-213",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "the-code-layer-off",
+   "description": "the site offers sutra and elements only",
+   "source": "LEVEL-1.12 2.20.9 (RGK-214)",
+   "sutra": "rachana: 1.12\nsutra: curve\nversion: 1\napp: curves\ntitle: { id: \"'Curve'\" }\nstate:\n  picked: { type: text }\ndata:\n  curve: { table: curve_points, key: TENOR }\npanels:\n  - id: cp\n    kind: code\n    bundle: \"sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60\"\n    why: \"Drag points of a curve with the pointer; no element and no Core kind offers it\"\n    alt: \"Curve editor: the points are in the table below\"\n    reads: { points: curve }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.chart",
+     "el.form",
+     "el.graph",
+     "el.grid"
+    ],
+    "permissions": [
+     "genui:code"
+    ],
+    "checkCode": {
+     "inputs": true,
+     "capture": true,
+     "canvas": false,
+     "measure": true
+    }
+   },
+   "expect": [
+    {
+     "code": "RGK-214",
+     "path": "/panels/0/kind"
+    }
+   ]
+  }
+ ]
+}

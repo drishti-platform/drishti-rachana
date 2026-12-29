@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. -->
 # The Rachana specification, `rachana: 1`
 
-**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.10 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md), level 1.8 in [LEVEL-1.8.md](LEVEL-1.8.md), level 1.9 in [LEVEL-1.9.md](LEVEL-1.9.md), level 1.10 in [LEVEL-1.10.md](LEVEL-1.10.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
+**Normative.** This is the specification of `rachana: 1`, the language of Sutra files, at levels 1.0 to 1.12 (level 1.4 in [LEVEL-1.4.md](LEVEL-1.4.md), level 1.5 in [LEVEL-1.5.md](LEVEL-1.5.md), level 1.6 in [LEVEL-1.6.md](LEVEL-1.6.md), level 1.7 in [LEVEL-1.7.md](LEVEL-1.7.md), level 1.8 in [LEVEL-1.8.md](LEVEL-1.8.md), level 1.9 in [LEVEL-1.9.md](LEVEL-1.9.md), level 1.10 in [LEVEL-1.10.md](LEVEL-1.10.md), level 1.11 in [LEVEL-1.11.md](LEVEL-1.11.md), level 1.12 in [LEVEL-1.12.md](LEVEL-1.12.md)): the document model, Rachana-EL, the Core function catalogue, the error model, versions and what conformance pins. The conformance suite (`conformance/1/`) is its executable form; where a case and this text disagree, the case wins until the defect is fixed in one of them.
 
 Companion files in this folder (the end of this text, "Files of this folder", says which is generated and which is written):
 
@@ -15,6 +15,8 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | [LEVEL-1.8.md](LEVEL-1.8.md) | section 2.16 of this text: language level 1.8, a chart figure with its own format (`y: [ { field, fmt } ]`), a map's `drill`, a box's `outliers` and `count`, a live chart's `bucket`; ViewModel contract 1.8 |
 | [LEVEL-1.9.md](LEVEL-1.9.md) | section 2.17 of this text: language level 1.9, clearer names for seven grid layout words (`showWhen`, `fixedPlace`, `fixedPin`, `filterRow`, `statusItems`, `sidePanel`, `grandTotalAt`); the earlier spellings stay valid; ViewModel contract 1.9 |
 | [LEVEL-1.10.md](LEVEL-1.10.md) | section 2.18 of this text: language level 1.10, applications (the application document `<name>.app.yaml`, a page's `app:` and `on:`, the effects `go`, `submit`, `refresh`, `fire`, `export`, `copy`, the kind `flow`, cross-field rules, `form:` with an action, what-if entries, action contracts); ViewModel contract 1.10 |
+| [LEVEL-1.11.md](LEVEL-1.11.md) | section 2.19 of this text: language level 1.11, the `elements` profile (the `el.*` kinds a host's Elements kind manifest declares: `props`, `data`, `bind`, `on` with `event.<field>`, `alt`); ViewModel contract 1.11 |
+| [LEVEL-1.12.md](LEVEL-1.12.md) | section 2.20 of this text: language level 1.12, the `code` profile (the kind `code`: a reviewed code panel's declaration, the output-taint rule, the stored form); ViewModel contract 1.12 |
 | [STREAMING.md](STREAMING.md) | framed streaming: a screen written while it is drawn (a host rule, no language change) |
 | [rachana-el.ebnf](rachana-el.ebnf) | expression syntax (ISO 14977) |
 | [functions.yaml](functions.yaml) | every Core function: signature, types, nulls, errors, examples |
@@ -23,6 +25,8 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | `rachana.lang.json`, `sutra.schema.json` | every key, kind, option; document structure (generated) |
 | [viewmodel.schema.json](viewmodel.schema.json) | the ViewModel |
 | [app.schema.json](app.schema.json), [action-contract.schema.json](action-contract.schema.json) | the application document and an action contract as a compile sees it (level 1.10, 2.18) |
+| [sutra-1.11.schema.json](sutra-1.11.schema.json), [sutra-1.12.schema.json](sutra-1.12.schema.json), [viewmodel-1.11.schema.json](viewmodel-1.11.schema.json), [viewmodel-1.12.schema.json](viewmodel-1.12.schema.json) | the additions of levels 1.11 and 1.12 as definitions only, until the generated schemas carry them (2.19.11, 2.20.10) |
+| [l3-contract/](l3-contract/) | the code panel's declaration, bridge, request and report schemas (level 1.12, 2.20), copied from the L3 contract 1.0 |
 | [PROTOCOL.md](PROTOCOL.md) and the JSON Schemas in [data-protocol/](data-protocol/) | the Data Protocol v1: tables, rows, query and filter tree, live patches, errors, bridge |
 
 ## 0. Conventions
@@ -665,6 +669,22 @@ the kind `flow`, 2.18.6 cross-field rules and a field's `when`, 2.18.7 `form:` w
 action contracts and their confirmation, 2.18.10 master–detail, 2.18.11 the machine forms, 2.18.12 ViewModel contract 1.10, 2.18.13 the codes
 `RCH-2140`..`2157`, 2.18.14 the reading proof, 2.18.15 the conformance suites. A Sutra of level 1.0 to 1.9 compiles as before, byte for byte.
 
+### 2.19 Level 1.11: the `elements` profile [since 1.11]
+
+The text of level 1.11 is in [LEVEL-1.11.md](LEVEL-1.11.md), normative as this text: 2.19.1 the kind manifest a host reads, 2.19.2 an element
+panel's keys and where it may sit, 2.19.3 `props` and the option classes, 2.19.4 `data`, 2.19.5 `bind`, 2.19.6 `on` and `event.<field>`, 2.19.7
+`alt`, 2.19.8 kinds a Sutra never places, 2.19.9 ViewModel contract 1.11, 2.19.10 the generated path (`RGK-210`, `211`, `214`), 2.19.11 the machine
+forms, 2.19.12 the codes `RCH-2160`..`2176`, 2.19.13 the conformance suites, 2.19.14 the reading proof, 2.19.15 the open questions. A Sutra of
+level 1.0 to 1.10 compiles as before, byte for byte.
+
+### 2.20 Level 1.12: the `code` profile [since 1.12]
+
+The text of level 1.12 is in [LEVEL-1.12.md](LEVEL-1.12.md), normative as this text: 2.20.1 the kind `code` and its declaration, 2.20.2 where a
+code panel may sit, 2.20.3 the checks of the declaration, 2.20.4 output taint, 2.20.5 the bundle, 2.20.6 the stored form, 2.20.7 ViewModel
+contract 1.12, 2.20.8 the language card, 2.20.9 the generated path (`RGK-212`..`214`), 2.20.10 the machine forms, 2.20.11 the reading proof,
+2.20.12 the codes `RCH-2180`..`2189` and the conformance suites, 2.20.13 the open questions. A Sutra of level 1.0 to 1.11 compiles as before,
+byte for byte.
+
 ## 3. Where expressions appear
 
 A YAML string in a Sutra is one of four things, fixed per key [CS]:
@@ -763,6 +783,7 @@ boolean → `true`/`false`; link → its label, else its id; list → `[n]`; obj
 | `app.state.<id>` | the application's state value `id` (2.18.2; level 1.10, read so only in a Sutra that declares `app:`) | a path over a field `app`; empty when not set |
 | `flow.<name>` | inside a flow panel (2.18.5; level 1.10): `flow.values.<field>`, `flow.step`, `flow.status`, `flow.key` | a field named `flow` |
 | `input.<name>` | inside a what-if entry's `preview` (2.18.8; level 1.10): the new value of input `name` | a field named `input` |
+| `event.<field>` | in the effects of an element panel's or a code panel's `on:` (2.19.6, 2.20.3; levels 1.11, 1.12): field `<field>` of the event's detail, as its manifest or `emits` declares it | a field named `event` |
 | `@<panel>` | what panel `<panel>` emitted: `{event: payload}`; `@parent` the parent panel's | empty until it fires |
 | `$src` | what the panel's own `source:` names | empty |
 | `@acc` | inside `reduce`'s third argument only: the value so far | elsewhere: the events of a panel `acc` |
@@ -1424,6 +1445,8 @@ Core keeps the reference's numbers with the prefix `RCH-` (decision D8; Drishti 
 | `RCH-2110`..`2119` | libraries and typed fragments (since 1.2) | `2110` library not found, `2111` not in the lock or another major, `2112` invalid library, `2113` integrity, `2114` unknown parameter or slot, `2115` required parameter missing, `2116` wrong type or constraint, `2117` reads outside its scope, `2118` slot content; `2119` reserved (a library needs a profile or level the host lacks); `2120` advisory (warning): a column mapping the fragment never reads (L-21) |
 | `RCH-2130`..`2139` | pages, arguments, overlays, nesting, documents, pictures (since 1.4; 2.11) | `2130` a screen-only key (`page`, `args`, `overlays`) in a fragment, a block or a library file, `2131` argument declaration, `2132` an overlay that `open` or `close` cannot name, `2133` group nesting, `2134` prose text written with HTML or an address it does not take, `2135` icon name or picture source, `2136` unknown route, `2137` a row action that cannot stand, `2138` a cell's second line on a column that takes none; `2139` reserved |
 | `RCH-2140`..`2159` | applications (since 1.10; 2.18.13) | `2140` an application document that cannot stand, `2141` a page entry, `2142` navigation, `2143` application state, `2144` a `go` or page link, `2145` an event or a page trigger, `2146` `submit`, `2147` `refresh`, `2148` `export` or `copy`, `2149` a flow, `2150` a write of what the server owns, `2151` a cross-field rule, a field's `when` or a field id, `2152` a form's `action` or `optimistic`, `2153` a what-if entry, `2154` an action contract, `2155` an application construct outside a page of an application or an application the host cannot resolve, `2156` (warning) an event heard and never fired, `2157` an effect a page's `on:` does not take; `2158`, `2159` reserved |
+| `RCH-2160`..`2179` | element panels (since 1.11, profile `elements`; 2.19.12) | `2160` a key or a place an element panel does not take, `2161` a kind whose manifest names `use` or `slots`, `2162`..`2173` the option checks (unknown, code-only, host, untyped, data written by hand, a data place, required, type, value, range, pattern, depth), `2174` `bind`, `2175` `on` and `event.<field>`, `2176` `alt`; `2177`..`2179` reserved |
+| `RCH-2180`..`2199` | code panels (since 1.12, profile `code`; 2.20.12) | `2180` a key or a place a code panel does not take, `2181` `bundle`, `2182` `why` or `alt`, `2183` `reads`, `2184` `state`, `2185` `emits`, `2186` `actions`, `2187` `on`, `2188` a tainted value in a sink, `2189` more than three code panels on a page; `2190`..`2199` the bundle checker's (`check_code`, L3 contract), never raised by a compile |
 | `RCH-2080`..`2089` | live table declarations (`<name>.live.yaml`) | `2080` `edit` needs a key and a `version` column, `2081` a column that cannot be edited (the key, the version, `changed-by`, `changed-at`) or an edit field that binds none, `2082` a heavy column where a list needs it (key, order, grouping, narrowing), `2083` retention; `2084`..`2089` reserved |
 | `RCH-2101`, `2102` | expressions | `2101` does not compile (syntax, unknown function, arity, literal check, limits); `2102` evaluation error |
 | `RCH-9127`, `9129`, `9152`, `9161` | checked mode | type or scope; not yet available; unknown name; masked field filtered |

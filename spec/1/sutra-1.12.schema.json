@@ -1,0 +1,185 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/sutra-1.12.schema.json",
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Level 1.12 (LEVEL-1.12.md 2.20): a code panel as a Sutra writes it, as $defs only, until the compiler build of level 1.12 writes it into the generated sutra.schema.json and deletes this file (2.20.10). The stored form is l3-contract/declaration-1.schema.json codePanel (2.20.6).",
+ "$defs": {
+  "codePanel": {
+   "type": "object",
+   "description": "a panel kind: code (2.20.1)",
+   "required": [
+    "id",
+    "kind",
+    "bundle",
+    "why",
+    "alt"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,39}$"
+    },
+    "kind": {
+     "const": "code"
+    },
+    "bundle": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "why": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 300
+    },
+    "alt": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300
+    },
+    "reads": {
+     "type": "object",
+     "maxProperties": 8,
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9_-]{0,39}$"
+     }
+    },
+    "state": {
+     "type": "object",
+     "properties": {
+      "in": {
+       "type": "array",
+       "maxItems": 16,
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9_-]{0,39}$"
+       }
+      },
+      "out": {
+       "type": "array",
+       "maxItems": 8,
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9_-]{0,39}$"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "emits": {
+     "type": "object",
+     "maxProperties": 8,
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "maxProperties": 12,
+      "propertyNames": {
+       "pattern": "^[a-z][a-z0-9-]{0,39}$"
+      },
+      "additionalProperties": {
+       "enum": [
+        "text",
+        "number",
+        "boolean",
+        "date"
+       ]
+      }
+     }
+    },
+    "actions": {
+     "type": "array",
+     "maxItems": 4,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*){1,5}$",
+      "maxLength": 80
+     }
+    },
+    "on": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+     },
+     "additionalProperties": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "minProperties": 1,
+       "maxProperties": 2,
+       "$comment": "set, refresh or fire, with an optional when (2.20.3)",
+       "anyOf": [
+        {
+         "required": [
+          "set"
+         ]
+        },
+        {
+         "required": [
+          "refresh"
+         ]
+        },
+        {
+         "required": [
+          "fire"
+         ]
+        }
+       ],
+       "propertyNames": {
+        "enum": [
+         "set",
+         "refresh",
+         "fire",
+         "when",
+         "with"
+        ]
+       }
+      }
+     }
+    },
+    "title": {},
+    "description": {
+     "type": "string"
+    },
+    "area": {
+     "type": "string"
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 999
+    },
+    "section": {
+     "type": "string"
+    },
+    "span": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 24
+    },
+    "collapsible": {
+     "type": "boolean"
+    },
+    "when": {
+     "type": "string"
+    },
+    "requires": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+}
