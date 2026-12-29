@@ -90,6 +90,7 @@ cases:
       rachana: 1.10
       sutra: desk-approve
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-approve'" }
       data:
@@ -112,6 +113,7 @@ cases:
       rachana: 1.10
       sutra: desk-approve
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-approve'" }
       panels:
@@ -126,6 +128,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -140,6 +143,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -155,6 +159,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -169,6 +174,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -183,6 +189,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -197,6 +204,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -215,6 +223,7 @@ cases:
       rachana: 1.10
       sutra: lonely
       version: 1
+      match: { kind: record }
       title: { id: "'lonely'" }
       panels:
         - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: orders.cancel, with: { id: "'O1'" } } ] } }
@@ -231,6 +240,7 @@ cases:
       rachana: 1.10
       sutra: lonely
       version: 1
+      match: { kind: record }
       title: { id: "'lonely'" }
       panels:
         - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.approve, with: { id: "'B1'" } } ] } }

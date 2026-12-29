@@ -199,6 +199,44 @@ public record Form(String title, String key, String edit, String create, String 
 
     // ---- reading ------------------------------------------------------------------------------------------------------------------
 
+    /**
+     * A written form without what language level 1.10 adds (SPEC 2.18.6, 2.18.7: {@code action}, {@code optimistic}, a field's and a rule's
+     * {@code when}), checked apart; on a grid also without {@code key}, {@code edit} and {@code new} (the grid's {@code rowKey} is the key).
+     * Anything else is returned as it is.
+     */
+    public static Object strip110(Object raw, boolean grid) {
+        if (!(raw instanceof Map<?, ?> m)) {
+            return raw;
+        }
+        Map<Object, Object> out = new LinkedHashMap<>(m);
+        out.remove("action");
+        out.remove("optimistic");
+        if (grid) {
+            out.remove("key");
+            out.remove("edit");
+            out.remove("new");
+        }
+        for (String list : List.of("fields", "rules")) {
+            if (out.get(list) instanceof List<?> l) {
+                List<Object> copy = new ArrayList<>();
+                for (Object o : l) {
+                    if (o instanceof Map<?, ?> om && om.containsKey("when")) {
+                        Map<Object, Object> c = new LinkedHashMap<>(om);
+                        c.remove("when");
+                        copy.add(c);
+                    } else {
+                        copy.add(o);
+                    }
+                }
+                out.put(list, copy);
+            }
+        }
+        return out;
+    }
+
+    /** The first names a rule of language level 1.10 may read beside the fields (SPEC 2.18.6): the screen's. */
+    public static final Set<String> SCREEN_NAMES = Ordered.set("args", "state", "app", "ctl");
+
     /** The panel option back as a Form; empty when absent or unreadable (the Sutra would not have loaded). */
     public static Optional<Form> fromOption(Object raw) {
         return fromOption(raw, false);
@@ -206,10 +244,11 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** As {@link #fromOption(Object)}; {@code standalone} for a form panel's form (level 1.2), which opens as the panel itself. */
     public static Optional<Form> fromOption(Object raw, boolean standalone) {
-        if (!(raw instanceof Map<?, ?>) || !problems(raw, standalone, true).isEmpty()) {   // read at its level when the Sutra was
+        Object plain = strip110(raw, false);
+        if (!(plain instanceof Map<?, ?>) || !problems(plain, standalone, true, true).isEmpty()) {   // read at its level when the Sutra was
             return Optional.empty();
         }
-        return Optional.of(read((Map<?, ?>) raw));
+        return Optional.of(read((Map<?, ?>) plain));
     }
 
     /** What is wrong with a written {@code form:}, in words (empty when it reads). */
@@ -227,6 +266,11 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** As {@link #problems(Object, boolean)} at a language level ({@code level14}: the field types and keys of 1.4, SPEC 2.11.13). */
     public static List<String> problems(Object raw, boolean standalone, boolean level14) {
+        return problems(raw, standalone, level14, false);
+    }
+
+    /** As above; {@code screen}: a rule may read the screen (language level 1.10, SPEC 2.18.6: {@link #SCREEN_NAMES}, {@code $}, a let). */
+    public static List<String> problems(Object raw, boolean standalone, boolean level14, boolean screen) {
         List<String> out = new ArrayList<>();
         if (!(raw instanceof Map<?, ?> m)) {
             out.add("'form' is a mapping: { fields: [...], rules: [...], edit: beside|cells, new: drawer }");
@@ -293,7 +337,7 @@ public record Form(String title, String key, String edit, String create, String 
                 out.add("'form.rules' is a list of { rule, message, severity }");
             } else {
                 for (Object r : rl) {
-                    rule(r, types.keySet(), out);
+                    rule(r, screen ? withScreen(types.keySet()) : types.keySet(), out);
                 }
             }
         }
@@ -305,10 +349,17 @@ public record Form(String title, String key, String edit, String create, String 
                 out.add("'form.hints' is a list of { label, value, of, fmt, step }");
             } else {
                 for (Object h : hl) {
-                    hint(h, types.keySet(), steps, out);
+                    hint(h, screen ? withScreen(types.keySet()) : types.keySet(), steps, out);
                 }
             }
         }
+        return out;
+    }
+
+    /** The fields' names and the screen's first names: what a rule of 1.10 reads. */
+    private static Set<String> withScreen(Set<String> fields) {
+        Set<String> out = new LinkedHashSet<>(fields);
+        out.addAll(SCREEN_NAMES);
         return out;
     }
 
@@ -547,8 +598,9 @@ public record Form(String title, String key, String edit, String create, String 
     }
 
     private static void expr(String text, Set<String> fields, String what, List<String> out) {
+        boolean screen = fields.containsAll(SCREEN_NAMES);                   // a rule of 1.10 (withScreen): it may read the screen
         try {
-            for (String n : FormExpr.parse(text).names()) {
+            for (String n : (screen ? FormExpr.parseScreen(text) : FormExpr.parse(text)).names()) {
                 if (!fields.contains(n)) {
                     out.add(what + " '" + text + "' reads '" + n + "', which is not a field of the form");
                 }
@@ -658,7 +710,7 @@ public record Form(String title, String key, String edit, String create, String 
         if (m.get("rules") instanceof List<?> l) {
             for (Object o : l) {
                 Map<?, ?> r = (Map<?, ?>) o;
-                rules.add(new Rule(FormExpr.parse(str(r.get("rule"))), str(r.get("message")), r.get("severity") == null ? "error" : str(r.get("severity")),
+                rules.add(new Rule(FormExpr.parseScreen(str(r.get("rule"))), str(r.get("message")), r.get("severity") == null ? "error" : str(r.get("severity")),
                         strs(r.get("fields"))));
             }
         }

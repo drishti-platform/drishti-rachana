@@ -175,7 +175,7 @@ public final class Binder {
             case TREEMAP -> more.treemap(p, c);                           // language 1.2
             case BULLET -> more.bullet(p, c);
             case GRID, TREE, CHART, LIVE, SPANS, SEQUENCE, THREAD, BOARD -> datasets.bind(p, c);          // language 1.1 (1.2: live): the rows go into the view's datasets
-            case FORM -> form(p, c);                                       // language 1.2: a standalone form
+            case FORM, FLOW -> form(p, c);                                      // language 1.2: a standalone form
             case GROUP -> level14.group(p, c);                             // language 1.4 (SPEC 2.11): nesting, documents, pictures, states
             case PROSE -> level14.prose(p, c);
             case IMAGE -> level14.image(p, c);

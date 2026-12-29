@@ -15,6 +15,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -29,6 +30,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -43,6 +45,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -57,6 +60,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -71,6 +75,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -85,6 +90,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -99,6 +105,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'old-list'" }
       data:
@@ -114,6 +121,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -130,6 +138,7 @@ cases:
       rachana: 1.9
       sutra: old
       version: 1
+      match: { kind: record }
       title: { id: "'old'" }
       panels:
         - id: two
@@ -150,6 +159,7 @@ cases:
       rachana: 1.9
       sutra: old-grid
       version: 1
+      match: { kind: record }
       title: { id: "'old-grid'" }
       data:
         limits: { rows: [ { desk: FX, limit: 100 } ] }
@@ -168,6 +178,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         breaches: { rows: [ { id: B1, desk: FX } ] }
@@ -182,6 +193,7 @@ cases:
       rachana: 1.9
       sutra: old-list
       version: 1
+      match: { kind: record }
       title: { id: "'old-list'" }
       data:
         limits: { rows: [ { desk: FX, limit: 100 } ] }
@@ -196,6 +208,7 @@ cases:
       rachana: 1.9
       sutra: old-form
       version: 1
+      match: { kind: record }
       title: { id: "'old-form'" }
       panels:
         - { id: f, kind: form, form: { fields: [ { id: a, label: A }, { id: b, label: B, when: "a == 'x'" } ] } }
@@ -208,6 +221,7 @@ cases:
       rachana: 1.9
       sutra: old
       version: 1
+      match: { kind: record }
       title: { id: "'old'" }
       data:
         pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10 } }
@@ -223,6 +237,7 @@ cases:
       rachana: 1.9
       sutra: targets
       version: 1
+      match: { kind: record }
       title: { id: "'targets'" }
       data:
         targets: { rows: [ { region: North, target: 10 } ] }
@@ -234,7 +249,7 @@ cases:
           form:
             key: region
             edit: beside
-            fields: [ { id: target, label: Target, bind: target, type: number, min: 0 } ]
+            fields: [ { id: region, label: Region, bind: region, readonly: true }, { id: target, label: Target, bind: target, type: number, min: 0 } ]
             rules: [ { rule: "target < 1000", message: "Below 1,000" } ]
     expect: {"ok": true, "problems": []}
 
@@ -245,6 +260,7 @@ cases:
       rachana: 1.9
       sutra: old-form
       version: 1
+      match: { kind: record }
       title: { id: "'old-form'" }
       panels:
         - { id: f, kind: form, form: { fields: [ { id: state, label: State } ] }, on: { submit: [ { notify: Sent } ] } }

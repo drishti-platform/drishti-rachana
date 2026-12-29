@@ -90,6 +90,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       controls:
@@ -110,6 +111,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       controls:
@@ -136,6 +138,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       args: { book: { type: text, default: MAIN } }
@@ -157,6 +160,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -173,6 +177,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -189,6 +194,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -205,6 +211,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -221,6 +228,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       state: { hedge: { type: number } }
@@ -241,6 +249,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -260,6 +269,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -276,6 +286,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -292,6 +303,7 @@ cases:
       rachana: 1.10
       sutra: desk-whatif
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-whatif'" }
       data:
@@ -388,6 +400,7 @@ cases:
       rachana: 1.10
       sutra: other-home
       version: 1
+      match: { kind: record }
       app: other
       title: { id: "'other-home'" }
       data:

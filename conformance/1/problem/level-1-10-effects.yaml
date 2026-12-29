@@ -90,6 +90,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -106,6 +107,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -116,7 +118,7 @@ cases:
           rows: "$.breaches"
           columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ]
           row-actions:
-            - { id: open, label: Open in a new tab, icon: external, do: [ { go: detail, args: { id: "@.id" }, target: new } ] }
+            - { id: open, label: Open in a new tab, icon: external-link, do: [ { go: detail, args: { id: "@.id" }, target: new } ] }
     expect: {"ok": true, "problems": []}
 
   - id: a-page-link-in-a-cell
@@ -127,6 +129,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -148,6 +151,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       args: { id: { type: text, required: true } }
@@ -172,6 +176,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -194,6 +199,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -212,6 +218,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       args: { id: { type: text, required: true } }
@@ -235,6 +242,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -257,6 +265,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -278,6 +287,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       args: { id: { type: text, required: true } }
@@ -303,6 +313,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -319,6 +330,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -335,6 +347,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -351,6 +364,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -370,6 +384,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -385,6 +400,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -399,6 +415,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -413,6 +430,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -431,6 +449,7 @@ cases:
       rachana: 1.10
       sutra: desk-detail
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-detail'" }
       panels:
@@ -445,6 +464,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -461,6 +481,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -477,6 +498,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -493,6 +515,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -509,6 +532,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       panels:
@@ -523,6 +547,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:
@@ -540,6 +565,7 @@ cases:
       rachana: 1.10
       sutra: desk-list
       version: 1
+      match: { kind: record }
       app: desk
       title: { id: "'desk-list'" }
       data:

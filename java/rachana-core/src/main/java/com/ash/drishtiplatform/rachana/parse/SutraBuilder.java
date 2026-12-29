@@ -103,7 +103,54 @@ final class SutraBuilder {
         problem(refusal.substring(0, refusal.indexOf('|')), refusal.substring(refusal.indexOf('|') + 1), at);
     }
 
+    /** The page being read when the Sutra is of language level 1.10 or later (SPEC 2.18.2), else null. */
+    private AppPage appPage;
+
     Sutra build(PNode source, String domain) {
+        if (!source.isMap() || !com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level())) {
+            return buildAt(source, domain);
+        }
+        appPage = AppPages.open(source, grammar, file, problems);
+        return appPage.during(() -> buildAt(source, domain));
+    }
+
+    /** The text's root and the pointers of its nodes, built on the first problem that names its node's pointer (level 1.10 words). */
+    private PNode pointerRoot;
+    private java.util.IdentityHashMap<PNode, String> pointerIndex;
+
+    /** The JSON Pointer of a node of this Sutra's own text, or null. */
+    private String pointer(PNode n) {
+        if (appPage != null) {
+            return appPage.pointer(n);
+        }
+        if (pointerIndex == null) {
+            pointerIndex = new java.util.IdentityHashMap<>();
+            index(pointerRoot, "");
+        }
+        return pointerIndex.get(n);
+    }
+
+    private void index(PNode n, String path) {
+        if (n == null) {
+            return;
+        }
+        pointerIndex.putIfAbsent(n, path);
+        if (n.isMap()) {
+            n.map().forEach((k, v) -> index(v, path + "/" + k.replace("~", "~0").replace("/", "~1")));
+        } else if (n.isList()) {
+            for (int i = 0; i < n.list().size(); i++) {
+                index(n.list().get(i), path + "/" + i);
+            }
+        }
+    }
+
+    /** A problem at a node with the node's pointer (a block mapping's own place, not its first key's). */
+    private void problemAtNode(String code, String message, PNode at) {
+        problems.add(new SutraProblem(code, "error", message, new SourceLocation(file, at.line(), at.column()), pointer(at), null));
+    }
+
+    private Sutra buildAt(PNode source, String domain) {
+        pointerRoot = source;
         if (!source.isMap()) {
             problem("RCH-2012", "a Sutra must be a mapping", source);
             return null;
@@ -126,7 +173,11 @@ final class SutraBuilder {
         }
         Map<String, PNode> m = root.map();
         m.forEach((k, v) -> {
-            if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) != null) {    // a later level's key, used below it
+            if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) != null && (k.equals(com.ash.drishtiplatform.rachana.model.AppKeys.KEY)
+                    || k.equals(com.ash.drishtiplatform.rachana.model.AppKeys.ON))) {        // level 1.10's keys: placed at the key's pointer
+                problemAtNode("RCH-2008", "'" + k + "' needs Rachana " + com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) + "; "
+                        + grammar.levelWords(com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k)), v);
+            } else if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) != null) {    // a later level's key, used below it
                 problem("RCH-2008", "'" + k + "' needs Rachana " + com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k) + "; "
                         + grammar.levelWords(com.ash.drishtiplatform.rachana.profile.Grammar.keySince(k)), v);
             } else if (!grammar.hasKey(k) && com.ash.drishtiplatform.rachana.analytic.Analytic.TOP_KEYS.contains(k) && analyticRefusal("'" + k + "'") != null) {
@@ -226,6 +277,9 @@ final class SutraBuilder {
                 ? de.stream().filter(com.ash.drishtiplatform.rachana.model.DataEntry.class::isInstance).map(com.ash.drishtiplatform.rachana.model.DataEntry.class::cast).toList() : List.of();
         calls = new SutraBlocks.Calls(callerColumns(extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
         calls.levelWords = grammar::levelWords;
+        if (appPage != null) {
+            AppPages.top(appPage, m, root, extensions, new EffectsReader(file, problems).level14(true));      // level 1.10 (SPEC 2.18.2, 2.18.4)
+        }
         Title title = title(m.get("title"));
         List<StripItem> strip = strip(m.get("strip"));
         List<Panel> panels = new ArrayList<>();
@@ -327,9 +381,13 @@ final class SutraBuilder {
             state.addAll(effects.state(m.get("state"), names));
         }
         state.addAll(calls.state());
-        if (state.size() > com.ash.drishtiplatform.rachana.model.StateEntry.MAX) {
+        int ownState = state.size();
+        if (appPage != null && appPage.app != null) {                          // level 1.10 (SPEC 2.18.2): the application's state, app.state.<id>
+            state.addAll(appPage.app.stateEntries());
+        }
+        if (ownState > com.ash.drishtiplatform.rachana.model.StateEntry.MAX) {
             problem("RCH-2012", "a Sutra holds at most " + com.ash.drishtiplatform.rachana.model.StateEntry.MAX + " state values, its fragments' private state included; "
-                    + "this one holds " + state.size(), m.getOrDefault("state", root));
+                    + "this one holds " + ownState, m.getOrDefault("state", root));
         }
         if (state.stream().filter(com.ash.drishtiplatform.rachana.model.StateEntry::url).count() > com.ash.drishtiplatform.rachana.model.StateEntry.MAX_URL) {
             problem("RCH-2012", "a Sutra keeps at most " + com.ash.drishtiplatform.rachana.model.StateEntry.MAX_URL + " state values in the address (url: true); an address is short",
@@ -362,6 +420,9 @@ final class SutraBuilder {
         if (grammar.declaredBelowHost()) {                                   // SPEC 2.1: its expressions compile at its own level
             declarations = declarations.atLevel(grammar.level());
         }
+        if (appPage != null && appPage.member()) {                             // level 1.10: app.state.<id> reads the application's state
+            declarations = declarations.asAppPage();
+        }
         if (declarations != com.ash.drishtiplatform.rachana.el.Declarations.NONE) {
             extensions.put(Sutra.DECLARATIONS, declarations);
         }
@@ -384,6 +445,9 @@ final class SutraBuilder {
         }
         if (places != null) {
             extensions.put(Sutra.PLACES, places);
+        }
+        if (appPage != null && appPage.member()) {
+            extensions.put(AppPage.KEY, appPage.sites());
         }
         if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty() || !spellingAdvisories.isEmpty()) {
             List<SutraProblem> all = new ArrayList<>(declAdvisories);
@@ -680,15 +744,22 @@ final class SutraBuilder {
             }
         }
         PNode form = m.get(com.ash.drishtiplatform.rachana.model.Form.KEY);          // RACHANA_REFERENCE.md 10: how people edit its records
+        boolean l110 = com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level());
+        if (form != null && SutraBlocks.atLeast(grammar.level(), "1.4")
+                && !Forms110.check(form, kind, m, l110, grammar::levelWords, this::problemAtNode)) {   // level 1.10 (SPEC 2.18.6, 2.18.7)
+            form = null;
+        }
         if (form != null) {
-            Object raw = form.isScalar() ? form.value() : plain(form);
+            Object written = form.isScalar() ? form.value() : plain(form);
+            Object raw = SutraBlocks.atLeast(grammar.level(), "1.4") ? Forms110.strip(written, kind == PanelKind.GRID) : written;
             List<String> why = nested ? List.of("a form edits a whole panel's records: put it on the tabs panel")
                     : !grammar.formSave() && raw instanceof Map<?, ?> fm && fm.containsKey("save")
                     ? List.of("'form.save' (where a submitted form goes) comes with a profile that brings it; this grammar has none")
-                    : com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM, l14on());
-            why.forEach(w -> problem("RCH-2058", w, form));
+                    : com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM || kind == PanelKind.GRID, l14on(), l110);
+            PNode formAt = form;
+            why.forEach(w -> problem("RCH-2058", w, formAt));
             if (why.isEmpty()) {
-                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, raw);
+                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, written);
             }
         }
         boolean on = m.containsKey(com.ash.drishtiplatform.rachana.model.Effects.KEY) && SutraBlocks.atLeast(grammar.level(), "1.2");   // I1: the effect list
@@ -696,7 +767,20 @@ final class SutraBuilder {
             if (nested) {
                 problem("RCH-2012", "a panel inside a tab cannot have on: of its own", m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
             } else {
-                EffectsReader.Read r = new EffectsReader(file, problems).level14(l14on()).panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
+                String outerPanel = appPage == null ? null : appPage.panel;
+                if (appPage != null) {
+                    appPage.panel = id;
+                    appPage.inFlow = kind == PanelKind.FLOW;
+                }
+                EffectsReader.Read r;
+                try {
+                    r = new EffectsReader(file, problems).level14(l14on()).panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
+                } finally {
+                    if (appPage != null) {
+                        appPage.panel = outerPanel;
+                        appPage.inFlow = false;
+                    }
+                }
                 if (r != null && !r.sets().isEmpty()) {
                     options.put(com.ash.drishtiplatform.rachana.model.Effects.KEY, r.sets());
                 }
@@ -1262,6 +1346,7 @@ final class SutraBuilder {
     private Level14Reader l14() {
         if (level14Reader == null) {
             level14Reader = new Level14Reader(file, problems);
+            level14Reader.levelWords = grammar::levelWords;
         }
         return level14Reader;
     }

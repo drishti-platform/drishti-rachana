@@ -204,10 +204,13 @@ public record Sutra(
      * The top-level keys only a screen has (SPEC 2.11, {@code RCH-2130}): a fragment, a block or a library file is part of a page and asks
      * for none of them.
      */
-    public static final java.util.Set<String> SCREEN_ONLY = Ordered.set("page", "args", "overlays");
+    public static final java.util.Set<String> SCREEN_ONLY = Ordered.set("page", "args", "overlays", AppKeys.KEY);
 
     /** The words of {@code RCH-2130} for {@code key} in a {@code what} ({@code a fragment}, {@code a block}, {@code a library file}). */
     public static String screenOnly(String key, String what) {
+        if (AppKeys.KEY.equals(key)) {                                   // language level 1.10 (SPEC 2.18.2)
+            return "'app' makes a screen a page of an application: " + what + " is part of a page and belongs to no application";
+        }
         return "'" + key + "' belongs to a screen: " + what + " is part of a page and asks for no " + key;
     }
 

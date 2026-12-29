@@ -115,6 +115,15 @@ public final class FormRules {
 
     /** Reads {@code text}; an {@link IllegalArgumentException} says what is wrong, in words. */
     public static Compiled compile(String text) {
+        return compile(text, false);
+    }
+
+    /**
+     * As {@link #compile(String)}; {@code screen}: a rule of language level 1.10 (SPEC 2.18.6), which may read the screen too: a path from
+     * {@code $} or from a first name the form does not hold ({@code args.id}, {@code app.state.desk}) at any depth. Such a value is the
+     * bind's; over the form's values alone it cannot be told (empty).
+     */
+    public static Compiled compile(String text, boolean screen) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("an expression is empty");
         }
@@ -133,7 +142,7 @@ public final class FormRules {
             }
             throw new IllegalArgumentException(words + " (in '" + text + "')");
         }
-        check(p.expr(), text);
+        check(p.expr(), text, screen);
         return new Compiled(text, src, p.expr(), p.spans());
     }
 
@@ -145,24 +154,34 @@ public final class FormRules {
     // ---- the part of the language a form reads ----------------------------------------------------------------------------------
 
     private static void check(Expr e, String text) {
+        check(e, text, false);
+    }
+
+    /** Whether a path starts at {@code $} or at a first name ({@code a.b.c}): what a rule of 1.10 reads of the screen. */
+    private static boolean screenPath(Expr e) {
+        return e instanceof Expr.Root || e instanceof Expr.RowOrRoot || e instanceof Expr.Field f && screenPath(f.target());
+    }
+
+    private static void check(Expr e, String text, boolean screen) {
         switch (e) {
             case Expr.Lit l -> { }
+            case Expr.Field f when screen && screenPath(f) -> { }
             case Expr.Field f -> {
                 if (!(f.target() instanceof Expr.RowOrRoot)
                         && !(f.target() instanceof Expr.Field g && g.target() instanceof Expr.RowOrRoot)) {
                     throw new IllegalArgumentException("'" + path(f) + "' is a field (notional) or a lookup's value (counterparty.LIMIT)");
                 }
             }
-            case Expr.Not n -> check(n.e(), text);
-            case Expr.Minus n -> check(n.e(), text);
-            case Expr.And a -> { check(a.l(), text); check(a.r(), text); }
-            case Expr.Or o -> { check(o.l(), text); check(o.r(), text); }
+            case Expr.Not n -> check(n.e(), text, screen);
+            case Expr.Minus n -> check(n.e(), text, screen);
+            case Expr.And a -> { check(a.l(), text, screen); check(a.r(), text, screen); }
+            case Expr.Or o -> { check(o.l(), text, screen); check(o.r(), text, screen); }
             case Expr.Op b -> {
                 if (b.op().equals("%")) {
                     throw new IllegalArgumentException("'%' is not part of the form expressions (in '" + text + "')");
                 }
-                check(b.l(), text);
-                check(b.r(), text);
+                check(b.l(), text, screen);
+                check(b.r(), text, screen);
             }
             case Expr.Call c -> {
                 Integer arity = FUNCTIONS.get(c.name());
@@ -172,7 +191,7 @@ public final class FormRules {
                 if (c.args().size() != arity || !c.named().isEmpty()) {
                     throw new IllegalArgumentException(c.name() + "() takes " + arity + (arity == 1 ? " value" : " values"));
                 }
-                c.args().forEach(a -> check(a, text));
+                c.args().forEach(a -> check(a, text, screen));
             }
             default -> throw new IllegalArgumentException("'" + text + "' uses a part of Rachana-EL a form does not read (fields, numbers, "
                     + "texts, + - * /, comparisons, and, or, not, empty, len, abs, min, max)");
@@ -189,6 +208,9 @@ public final class FormRules {
                 Expr.Field head = f;
                 while (!(head.target() instanceof Expr.RowOrRoot) && head.target() instanceof Expr.Field g) {
                     head = g;
+                }
+                if (!(head.target() instanceof Expr.RowOrRoot)) {
+                    return;                                               // a path from $ (level 1.10): the screen's, not a field
                 }
                 if (head != f || !"today".equals(f.name())) {        // today alone is the date, not a field
                     out.add(head.name());
@@ -213,7 +235,10 @@ public final class FormRules {
             }
             return norm(v.get(f.name()));
         }
-        Object head = v.get(((Expr.Field) f.target()).name());
+        if (!(f.target() instanceof Expr.Field g) || !(g.target() instanceof Expr.RowOrRoot)) {
+            return null;                                                  // the screen's (level 1.10): the bind's, not the form's values
+        }
+        Object head = v.get(g.name());
         return head instanceof Map<?, ?> m ? norm(m.get(f.name())) : null;
     }
 

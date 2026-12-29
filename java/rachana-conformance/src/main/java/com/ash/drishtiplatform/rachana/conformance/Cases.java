@@ -44,7 +44,7 @@ public final class Cases {
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
         return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList(profiles.contains("analytic") ? profiles : profiles + ",analytic")
-                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\"]}";
+                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\",\"app\"]}";
     }
 
     /** One case line answered: its results line (RUNNER 4), without the line end. */
@@ -69,6 +69,7 @@ public final class Cases {
                 case "lib" -> lib(c, sb);
                 case "live" -> live(c, sb);
                 case "stream" -> StreamCases.run(c, sb);
+                case "app" -> app(c, sb);
                 default -> throw new IllegalStateException("kind not implemented: " + kind);
             }
         } catch (Throwable t) {
@@ -380,9 +381,17 @@ public final class Cases {
         com.ash.drishtiplatform.rachana.lib.LibraryLock lock = null;
         String lockBody = null;
         Map<String, String> contracts = new TreeMap<>();
+        List<com.ash.drishtiplatform.rachana.app.AppDocument> apps = new ArrayList<>();
         for (Map.Entry<String, Object> f : files.entrySet()) {
             String path = f.getKey(), body = text(f.getValue());
-            if (path.startsWith("rachana_libs/")) {
+            if (path.endsWith(".app.yaml")) {                                        // level 1.10 (FORMAT 5.17): the host's AppResolver
+                var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(body, path.substring(path.lastIndexOf('/') + 1), base.level(), EL);
+                if (read.doc() != null && read.ok()) {
+                    apps.add(read.doc());
+                }
+            } else if (path.equals(com.ash.drishtiplatform.rachana.app.ActionContracts.FILE)) {   // level 1.10: the host's ActionResolver
+                base = base.withActions(com.ash.drishtiplatform.rachana.app.ActionContracts.read(body));
+            } else if (path.startsWith("rachana_libs/")) {
                 String rest = path.substring("rachana_libs/".length());
                 int slash = rest.indexOf('/');
                 libs.computeIfAbsent(rest.substring(0, slash), k -> new TreeMap<>()).put(rest.substring(slash + 1), body);
@@ -398,6 +407,12 @@ public final class Cases {
                     problems.addAll(e.problems());
                 }
             }
+        }
+        if (!apps.isEmpty()) {
+            base = base.withApps(com.ash.drishtiplatform.rachana.app.AppResolver.of(apps));
+        }
+        if (blocks.isEmpty() && libs.isEmpty() && lock == null && contracts.isEmpty()) {
+            return base;
         }
         com.ash.drishtiplatform.rachana.lib.LibrarySet set = LibraryMemo.of(libs, lockBody, lock);
         return base.withFragments(com.ash.drishtiplatform.rachana.parse.FragmentResolver.of(blocks, contracts)).withLibraries(set);
@@ -678,6 +693,50 @@ public final class Cases {
             first = false;
         }
         sb.append("]}");
+    }
+
+    /**
+     * FORMAT 5.17 {@code app} (level 1.10): {@code compileApp} (the document alone: {@code {ok, problems, appView}}) or, with
+     * {@code check: whole}, {@code checkApp} (the document and every page it names, each compiled as a page of it).
+     */
+    public static void app(Map<String, Object> c, StringBuilder sb) {
+        String file = c.get("file") == null ? com.ash.drishtiplatform.rachana.app.AppDocument.FILE : text(c.get("file"));
+        Map<String, Object> g = obj(c.get("given"));
+        List<com.ash.drishtiplatform.rachana.SutraProblem> unread = new ArrayList<>();
+        var gr = grammar("core".equals(text(c.get("profile"))) ? com.ash.drishtiplatform.rachana.profile.Grammar.core().atLevel(level(c)) : at(c).grammar(), c, unread);
+        boolean whole = "whole".equals(text(c.get("check")));
+        List<com.ash.drishtiplatform.rachana.SutraProblem> ps;
+        Map<String, Object> view = null;
+        if (whole) {
+            Map<String, String> pages = new LinkedHashMap<>();
+            obj(c.get("files")).forEach((k, v) -> {
+                if (k.endsWith(".sutra.yaml")) {
+                    pages.put(k, text(v));
+                }
+            });
+            ps = com.ash.drishtiplatform.rachana.app.AppCheck.check(text(c.get("app")), file, gr, pages, EL,
+                    (grammar, text, f) -> new com.ash.drishtiplatform.rachana.parse.SutraParser(grammar).parse(text, f, "conformance"),
+                    (grammar, sutra) -> new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), grammar.level())).check(sutra));
+        } else {
+            var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(text(c.get("app")), file, gr.level(), EL);
+            ps = read.problems();
+            if (read.ok() && read.doc() != null) {
+                java.util.Set<String> perms = g.get("permissions") instanceof List<?> l ? new java.util.LinkedHashSet<>(l.stream().map(Cases::text).toList()) : null;
+                view = com.ash.drishtiplatform.rachana.app.AppViews.view(read.doc(), perms, g.get("app") instanceof Map<?, ?> ? obj(g.get("app")) : Map.of(), EL);
+            }
+        }
+        boolean ok = ps.stream().noneMatch(p -> "error".equals(p.severity()));
+        sb.append("{\"ok\":").append(ok).append(",\"problems\":[");
+        for (int i = 0; i < ps.size(); i++) {
+            if (i > 0) { sb.append(','); }
+            problemWithFile(ps.get(i), sb);
+        }
+        sb.append("],\"appView\":").append(view == null ? "null" : Json.write(view)).append('}');
+    }
+
+    /** A problem of {@code checkApp} or {@code compileApp}: SPEC 6.1's shape with the file it is in. */
+    static void problemWithFile(com.ash.drishtiplatform.rachana.SutraProblem p, StringBuilder sb) {
+        problem(p, true, "", sb);
     }
 
     /** FORMAT 5.10 {@code plan}: what the runtime asks of each table ({@code given.schemas} by table name), the plan document of B1. */
