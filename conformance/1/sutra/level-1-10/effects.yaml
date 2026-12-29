@@ -112,7 +112,7 @@ cases:
         breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
       panels:
         - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id", link: { page: detail, args: { id: "@.id" } } } ] }
-    expect: {"at": {"/panels/0/data/rows/0/cells/0/route": {"page": "detail", "args": {"id": "B1"}}}}
+    expect: {"at": {"/panels/0/data/rows/0/cells/0/route": {"args": {"id": "B1"}, "page": "detail"}}}
 
   - id: refresh-and-export-on-buttons
     kind: sutra

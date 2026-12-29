@@ -253,6 +253,22 @@ checked as every template (`RCH-2101`).
 `enter` (the page has been opened and its first bind painted; `event` is empty) and the name of every event the application declares
 (`event.<field>` reads the payload). A page hears its own `fire`. The list is evaluated over the screen (no row).
 
+**`event.<field>` is typed.** In `on.<event>`, `event.<field>` reads a field of the payload the application declares for that event
+(2.18.1 `events:`), with the declared type; a field the event does not declare is `RCH-2145` ("the event breach-changed carries id, status:
+'event.colour' is not one of them"). `enter` carries no event: any `event.<field>` under `enter` is `RCH-2145`. `event` is therefore a
+reserved field id in a form or flow of a 1.10 Sutra (2.18.6).
+
+**Who evaluates the list: the bind, for one trigger.** `ViewModel.on.<trigger>` is evaluated by the bind (its `when`s, its values), never by
+the painter. A bind made without an event evaluates every list with an empty `event`, so only its `on.enter` means anything. The contract
+between painter and host is:
+
+1. On the first bind of a page the painter runs `on.enter` of that answer, once, and nothing else of its `on`.
+2. When a declared event comes (a `fire` of this page or of another page of the application, for the same reader), the painter hands
+   `{name, payload}` to its host; the host binds the page again **with that event** (a `fire` case step `{event, payload}`, FORMAT 5.15) and the painter
+   runs only `on.<name>` of **that** answer.
+3. A painter never runs `on.<name>` of a bind made without the event: its `when`s over `event.<field>` were evaluated over an empty event
+   (`event.id == args.id` would drop the effect, `event.status != 'draft'` would keep it), so that list says nothing about the event.
+
 **Only what no gesture needs.** A page's `on:` runs because data arrived or the page opened, not because the reader did something; an action
 or a navigation started that way could run unseen, and `go` or `fire` there could loop. So a page's `on:` takes only `set`, `toggle`,
 `clear`, `notify`, `refresh`, `open` and `close`. `go`, `fire`, `submit`, `host`, `export` and `copy` there are `RCH-2157`; `set: <control>`
@@ -265,8 +281,9 @@ on:
   enter: [ { set: { state: app.state.desk, to: "args.desk" }, when: "args.desk != ''" } ]
 ```
 
-**Compile result.** `ViewModel.on` (contract 1.10): trigger to `[EffectView]`. **Errors.** `RCH-2145` a trigger that is neither `enter` nor
-an event the application declares; `RCH-2157` an effect of the list above; `RCH-2155` `on:` at the top of a Sutra of 1.10 that declares no
+**Compile result.** `ViewModel.on` (contract 1.10): trigger to `[EffectView]`, evaluated for the trigger the bind was made for (above).
+**Errors.** `RCH-2145` a trigger that is neither `enter` nor an event the application declares, an `event.<field>` its event does not
+carry (any under `enter`); `RCH-2157` an effect of the list above; `RCH-2155` `on:` at the top of a Sutra of 1.10 that declares no
 `app:`; below 1.10 the key is `RCH-2008` (2.1 rule 4).
 
 #### 2.18.5 Flows: the panel kind `flow` [since 1.10]
@@ -377,7 +394,8 @@ what must hold together:
    neither checked nor sent. A `required` field is required only while shown.
 
 **Names that a level bump would make ambiguous.** Because a rule at 1.10 reads the screen, a bare field id must never be a first name of the
-screen's context: in a form or flow of a 1.10 Sutra a field id equal to `args`, `state`, `app`, `ctl`, `flow` or `input` is `RCH-2151`. A form
+screen's context: in a form or flow of a 1.10 Sutra a field id equal to `args`, `state`, `app`, `ctl`, `flow`, `input` or `event` (the payload a page's
+`on:` and a form's lists read, 2.18.4) is `RCH-2151`. A form
 of a lower level is read at its level, where those ids stay fields.
 
 **The server is the judge.** The painter evaluates rules as the reader types and says each failing one in its words; the host's server
@@ -404,7 +422,8 @@ adds what a full application needs: where an edited row goes, the same on a `gri
 
 - **On a `grid`** (2.3, 1.1) `form:` is accepted from 1.10 with the same keys as on a `table`; `edit: cells` edits the grid's cells,
   `edit: beside` opens the form beside it. The grid's `rowKey` is the record's key (`form.key`, when written, must be the same field,
-  `RCH-2152`). Its columns stay the grid's; a field binds a column by its field name.
+  `RCH-2152`) and **need not be one of the form's fields**: the row key identifies the record, it is not a value people change.
+  `RCH-2058` ("form.key names one of the form's fields") stays for every other form, a `table`'s included. Its columns stay the grid's; a field binds a column by its field name.
 - **Columns.** The fields of `form:` are the columns people may change; every other column stays read only. A field the reader may not change
   (the host's write rights, `editable-by`, `readonly`) is shown locked with its reason, as today.
 - **Every change is a change request.** The painter never writes a figure it was not given back: it sends, the host confirms it (2.18.9: for
@@ -557,6 +576,14 @@ input-ref     = "input", ".", identifier ;                        (* inside a wh
 (* Outside its scope each first name is an ordinary field name, as before: app.x, flow.y and input.z read @ or $.    *)
 ```
 
+**Every expression is checked, once, the same way.** Each expression and template level 1.10 adds goes through the one expression check
+of 4.3 (`RCH-2101`, reported at its own node), exactly as every earlier expression does: a nav entry's `label`, `when` and `args` (2.18.1);
+`go`'s `args`, `fire`'s `with`, `export`'s `name`, `copy`'s text and every effect's `when` and values, wherever the list is (a panel's, an
+action's, a head tool's, a page's `on:`, a flow's `next`, `back` and `on:`; 2.18.3, 2.18.4); a step's `label` and `when` and `flow.key`
+(2.18.5); a rule's and a field's `when`, read as the form's rules are (2.18.6); a what-if entry's `inputs` and `preview` (2.18.8). An unknown
+function, a syntax error or a name out of its scope in any of them makes the document refused, never a broken view (pinned one position each
+by `problem/level-1-10-expressions` and `app/level-1-10`).
+
 The context table of 4.3 gains three rows at this level: `app.state.<id>` (a page of an application; empty when not set), `flow.<name>`
 (inside a flow panel; outside it a field) and `input.<name>` (inside a preview; nowhere else).
 
@@ -566,8 +593,8 @@ Appended to 1.9 by the same rules (optional, after the fields of its record, lef
 
 | Field | Where | What |
 |---|---|---|
-| `ViewModel.app` | after `page` | `AppRef {name, version, page}` (2.18.2) |
-| `ViewModel.on` | after `overlays` | trigger to `[EffectView]`: `enter` and the application's events (2.18.4) |
+| `ViewModel.app` | last (after `submit`) | `AppRef {name, version, page}` (2.18.2) |
+| `ViewModel.on` | last (after `app`) | trigger to `[EffectView]`: `enter` and the application's events, evaluated for the trigger the bind was made for; a painter runs only that trigger's list (2.18.4) |
 | `StateView.remember` | after `reads` | `session` or `user` for an application state (`app.state.<id>`); absent for a page's own |
 | `EffectView.do` | | adds `go`, `submit`, `refresh`, `fire`, `export`, `copy` (2.18.3) |
 | `EffectView.page`, `args`, `target` | `go` | the page, its arguments as text, `same` or `new` |
@@ -577,13 +604,13 @@ Appended to 1.9 by the same rules (optional, after the fields of its record, lef
 | `EffectView.format`, `fileName` | `export` | the format; the file's name rendered (the Sutra's `name`) |
 | `EffectView.text` | `copy` | the rendered text (the field `notify` already uses) |
 | `EffectView.contract` | `host` | `{mode, approval?}` when the action is a contract (2.18.9) |
-| `RouteRef.page` | after `route` | a page of the application (2.18.3.1) |
+| `RouteRef.page` | last (after `anchor`) | a page of the application (2.18.3.1) |
 | `PanelView.kind` `flow`, `FlowPanel`, `FlowStep` | | 2.18.5: `FlowPanel` is `FormPanel`'s fields plus `{action?, key?, status, step, readonly, cancel?, steps}`; `FlowStep` is the form's step plus `{shown, panels?, next?, back?}` |
 | `FormAnswer.status` | after `go` | a flow's status after the send (2.18.5) |
 | `PanelView.form.action`, `.optimistic`; a grid's `PanelView.form` | | 2.18.7 |
 | a form rule's `when`, a form field's `when` and `shown` (in `PanelView.form`) | | 2.18.6 |
-| `PanelView.scenario` | after `landmark` | `true` for a panel that reads a what-if entry (2.18.8) |
-| `Dataset.whatIf`, `Dataset.preview` | after `live` | 2.18.8 |
+| `PanelView.scenario` | last (after `srcLine`) | `true` for a panel that reads a what-if entry (2.18.8) |
+| `Dataset.whatIf`, `Dataset.preview` | last (after `feed`) | 2.18.8 |
 | `AppView` and its parts | `compileApp` | 2.18.1; not part of a page's `ViewModel` |
 
 **Older painters.** A build for a painter of contract 1.9 or below **refuses** a view that carries a 1.10 effect, a flow, a form with
@@ -602,7 +629,7 @@ The range `RCH-2140`..`2159` is the applications family (6.2 gains the row); `21
 | `RCH-2142` | a nav entry or section that cannot stand (2.18.1) |
 | `RCH-2143` | application state that cannot stand: `remember` (2.18.1) |
 | `RCH-2144` | a `go` or page link that cannot reach its page with those arguments (2.18.3.1) |
-| `RCH-2145` | an event that is not declared, a payload that does not fit, an event name that cannot stand, a page trigger that is not one (2.18.1, 2.18.3.4, 2.18.4) |
+| `RCH-2145` | an event that is not declared, a payload that does not fit, an event name that cannot stand, a page trigger that is not one, an `event.<field>` its event does not carry (2.18.1, 2.18.3.4, 2.18.4) |
 | `RCH-2146` | a `submit` that names no form or flow of the page (2.18.3.2) |
 | `RCH-2147` | a `refresh` that names what the page does not have (2.18.3.3) |
 | `RCH-2148` | an `export` or a `copy` that cannot stand (2.18.3.5, 2.18.3.6) |
@@ -639,7 +666,7 @@ document can hold:
 | `form:` on a `grid` | refused (`RCH-2023`) | below 1.10 it stays refused (`RCH-2008`); no released case pins `RCH-2023` there |
 | a form rule's `when`, a field's `when` | refused (`RCH-2058`) | a rule or field without `when` is checked exactly as before |
 | a form rule reading the screen (`args.`, `state.`, `ctl.`, `$`) | at 1.0 to 1.9 such a name in a rule is read as a field of the form (bare name) or refused | widened only in a Sutra that declares 1.10: a rule of a lower level is read at its level (2.1 rule 4) |
-| a field id `args`, `state`, `app`, `ctl`, `flow`, `input` | a field id like any other | refused only in a form of a 1.10 Sutra (`RCH-2151`); a lower level reads it as before |
+| a field id `args`, `state`, `app`, `ctl`, `flow`, `input`, `event` | a field id like any other | refused only in a form of a 1.10 Sutra (`RCH-2151`); a lower level reads it as before |
 | a data entry's `what-if`, `inputs`, `preview`, `every` | refused (`RCH-2073`, an entry with no source; `RCH-2011`) | new keys; no valid earlier entry has them |
 | codes `RCH-2140`..`2159` | unused (6.2) | new codes; no code changes meaning |
 
@@ -667,6 +694,7 @@ runtime of a lower level:
 | `problem/level-1-10-flows` | the kind `flow` in the form's grammar, `cancel`, the status (2.18.5) |
 | `problem/level-1-10-forms` | cross-field rules, a field's `when`, the field ids of 2.18.6, `form.action`, `optimistic`, `form:` on a grid (2.18.6, 2.18.7) |
 | `problem/level-1-10-what-if` | the what-if entry (2.18.8) |
+| `problem/level-1-10-expressions` | every expression position of 1.10 through the one expression check, one unknown function each (2.18.11) |
 | `problem/level-1-10-actions` | action contracts: naming, inputs, mode (2.18.9) |
 | `problem/level-1-10-levels` | below 1.10: the six effects keep `RCH-2023` and today's words; every other name is `RCH-2008`; a Sutra of 1.9 is unchanged (2.18, 2.18.14) |
 | `sutra/level-1-10/*` | the view each construct gives (contract 1.10) |

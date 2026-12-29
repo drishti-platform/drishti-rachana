@@ -661,3 +661,45 @@ cases:
       events:
         changed: { id: text }
     expect: {"ok": true, "problems": [{"code": "RCH-2156", "severity": "warning", "file": "minimal-home.v1.sutra.yaml"}]}
+
+  - id: a-nav-when-is-checked
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2101): a nav entry's when is an expression, checked as every expression"
+    app: |
+      rachana: 1.10
+      app: navs
+      pages:
+        home: { sutra: navs-home@1 }
+      nav:
+        - { page: home, when: "nosuch(app.state.expert)" }
+      state:
+        expert: { type: boolean, default: false }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/nav/0/when"}], "appView": null}
+
+  - id: a-nav-label-is-checked
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2101): a nav entry's label is a template, checked as every template"
+    app: |
+      rachana: 1.10
+      app: navs
+      pages:
+        home: { sutra: navs-home@1 }
+      nav:
+        - { page: home, label: "Home ${nosuch(app.state.desk)}" }
+      state:
+        desk: { type: text }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/nav/0/label"}], "appView": null}
+
+  - id: a-nav-argument-is-checked
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2101): a nav entry's args are expressions, checked as every expression"
+    app: |
+      rachana: 1.10
+      app: navs
+      pages:
+        home: { sutra: navs-home@1 }
+      nav:
+        - { page: home, args: { desk: "nosuch(app.state.desk)" } }
+      state:
+        desk: { type: text }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/nav/0/args/desk"}], "appView": null}

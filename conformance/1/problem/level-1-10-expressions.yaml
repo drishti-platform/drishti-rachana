@@ -1,0 +1,407 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-expressions
+since: "1.10"
+profile: core
+verified: true
+description: "Every expression and template position of level 1.10 goes through the one expression check (RCH-2101, SPEC 2.18.2): a what-if entry's inputs and preview, a step's when, flow.key, a step's next and back lists, a form's rule and field when, go's args, fire's with, export's name, copy's text, a page on: list's when. One unknown function per position. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: a-what-if-input-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): what-if inputs"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-whatif'" }
+      controls:
+        - { id: shock, kind: dropdown, label: Shift (bp), options: [ "-50", "0", "50" ], default: "0" }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: "nosuch(ctl.shock)" }
+      panels:
+        - { id: by-desk, kind: chart, rows: "$.pnl", x: desk, y: pnl, type: bar, fmt: amount0 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/data/pnl/inputs/shift_bp"}]}
+
+  - id: a-what-if-preview-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): what-if preview"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-whatif'" }
+      controls:
+        - { id: shock, kind: dropdown, label: Shift (bp), options: [ "-50", "0", "50" ], default: "0" }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: "value(ctl.shock)" }
+          preview: { pnl: "nosuch(@.pnl_base) - @.dv01 * input.shift_bp" }
+      panels:
+        - { id: by-desk, kind: chart, rows: "$.pnl", x: desk, y: pnl, type: bar, fmt: amount0 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/data/pnl/preview/pnl"}]}
+
+  - id: a-step-when-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a step's when"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-act'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A }
+              - { id: b, label: B, when: "nosuch(flow.values.x) > 1" }
+            fields:
+              - { id: x, label: X, type: number, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: a-flow-key-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): flow.key"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-act'" }
+      args: { id: { type: text, required: true } }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            key: "nosuch(args.id)"
+            steps:
+              - { id: a, label: A }
+              - { id: b, label: B }
+            fields:
+              - { id: x, label: X, type: number, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: a-step-next-list-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a step's next list"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-act'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A, next: [ { notify: "Saved ${nosuch(1)}" } ] }
+              - { id: b, label: B }
+            fields:
+              - { id: x, label: X, type: number, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: a-step-back-list-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a step's back list"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-act'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A, back: [ { set: { state: app.state.picked, to: "nosuch(1)" } } ] }
+              - { id: b, label: B }
+            fields:
+              - { id: x, label: X, type: number, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: a-rule-when-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a rule's when"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: change
+          kind: form
+          form:
+            fields:
+              - { id: amount, label: Amount, type: number, required: true }
+            rules:
+              - { rule: "amount > 0", message: "Above zero", fields: [ amount ], when: "nosuch(amount)" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/form/rules/0/when"}]}
+
+  - id: a-field-when-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a field's when"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: change
+          kind: form
+          form:
+            fields:
+              - { id: amount, label: Amount, type: number, required: true }
+              - { id: reason, label: Reason, when: "nosuch(amount) > 100" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/form/fields/1/when"}]}
+
+  - id: go-args-are-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): go args"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.breaches"
+          columns: [ { label: Breach, bind: "@.id" } ]
+          row-actions:
+            - { id: open, label: Open, do: [ { go: detail, args: { id: "nosuch(@.id)" } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: fire-with-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): fire with"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.breaches"
+          columns: [ { label: Breach, bind: "@.id" } ]
+          row-actions:
+            - { id: tell, label: Tell, do: [ { fire: breach-changed, with: { id: "nosuch(@.id)", status: "@.status" } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: export-name-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): export name"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      page:
+        tools: [ { id: out, label: Export, do: [ { export: { panel: list, format: csv, name: "Breaches ${nosuch(1)}" } } ] } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/page/tools/0"}]}
+
+  - id: copy-text-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): copy text"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.breaches"
+          columns: [ { label: Breach, bind: "@.id" } ]
+          row-actions:
+            - { id: cp, label: Copy, do: [ { copy: "Breach ${nosuch(@.id)}" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}
+
+  - id: a-page-on-when-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a page on: list's when"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      on:
+        breach-changed: [ { refresh: { data: [ breaches ] }, when: "nosuch(event.status)" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/on/breach-changed"}]}
+
+  - id: a-page-on-effect-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a page on: list's effect"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      on:
+        enter: [ { set: { state: app.state.picked, to: "nosuch(1)" } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/on/enter"}]}
+
+  - id: a-step-label-is-checked
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2101): a step's label (a template)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-act'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: "A ${nosuch(1)}" }
+              - { id: b, label: B }
+            fields:
+              - { id: x, label: X, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/id"}]}

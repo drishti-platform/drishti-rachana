@@ -11,6 +11,7 @@ import com.ash.drishtiplatform.rachana.model.PanelKind;
 import com.ash.drishtiplatform.rachana.model.SourceLocation;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -80,6 +81,14 @@ final class Forms110 {
                 r.problem("RCH-2152", "a grid's form.key is its rowKey (" + (rk == null ? "none written" : rk) + "), not '" + m.get("key").value() + "'", m.get("key"));
             }
         }
+        Set<String> fieldIds = new java.util.LinkedHashSet<>();
+        if (m.get("fields") != null && m.get("fields").isList()) {
+            m.get("fields").list().forEach(f -> {
+                if (f.isMap() && f.map().get("id") != null && f.map().get("id").isScalar()) {
+                    fieldIds.add(f.map().get("id").text());
+                }
+            });
+        }
         if (m.get("fields") != null && m.get("fields").isList()) {
             for (PNode f : m.get("fields").list()) {
                 if (!f.isMap()) {
@@ -95,24 +104,24 @@ final class Forms110 {
                     PNode type = f.map().get("type");
                     if (type != null && "hidden".equals(type.text())) {
                         r.problem("RCH-2151", "a hidden field is never shown: it takes no when", when);
-                    } else {
-                        rowRead(when, "a field's when", r);
+                    } else if (rowRead(when, "a field's when", r)) {
+                        compiles(when, fieldIds, flow, r);
                     }
                 }
             }
         }
-        rules(m.get("rules"), r);
+        rules(m.get("rules"), fieldIds, flow, r);
         if (flow && m.get("steps") != null && m.get("steps").isList()) {
             m.get("steps").list().forEach(s -> {
                 if (s.isMap()) {
-                    rules(s.map().get("rules"), r);
+                    rules(s.map().get("rules"), fieldIds, flow, r);
                 }
             });
         }
         return bad[0] == 0;
     }
 
-    private static void rules(PNode rules, Report r) {
+    private static void rules(PNode rules, Set<String> fieldIds, boolean flow, Report r) {
         if (rules == null || !rules.isList()) {
             return;
         }
@@ -121,22 +130,32 @@ final class Forms110 {
                 if (x.map().get("rule") != null) {
                     rowRead(x.map().get("rule"), "a rule", r);
                 }
-                if (x.map().get(AppKeys.WHEN) != null) {
-                    rowRead(x.map().get(AppKeys.WHEN), "a rule's when", r);
+                if (x.map().get(AppKeys.WHEN) != null && rowRead(x.map().get(AppKeys.WHEN), "a rule's when", r)) {
+                    compiles(x.map().get(AppKeys.WHEN), fieldIds, flow, r);
                 }
             }
         }
     }
 
-    /** A rule or a when that reads a row ({@code @}, {@code ^}, {@code #index}): {@code RCH-2151}. */
-    private static void rowRead(PNode n, String what, Report r) {
+    /** A rule or a when that reads a row ({@code @}, {@code ^}, {@code #index}): {@code RCH-2151}. True when it reads no row. */
+    private static boolean rowRead(PNode n, String what, Report r) {
         String text = n.isScalar() && n.value() != null ? String.valueOf(n.value()) : null;
         if (text == null) {
             r.problem("RCH-2012", what + " is an expression", n);
-            return;
+            return false;
         }
         if (readsRow(text)) {
             r.problem("RCH-2151", what + " reads the form's fields and the screen, never a row (@, ^, #index): '" + text + "'", n);
+            return false;
+        }
+        return true;
+    }
+
+    /** A rule's or a field's {@code when} read as a rule is (SPEC 2.18.6): one that does not is {@code RCH-2101}, as every expression. */
+    private static void compiles(PNode when, Set<String> fieldIds, boolean flow, Report r) {
+        String why = com.ash.drishtiplatform.rachana.model.Form.whenProblem(String.valueOf(when.value()), fieldIds, flow);
+        if (why != null) {
+            r.problem("RCH-2101", why, when);
         }
     }
 

@@ -356,6 +356,20 @@ public record Form(String title, String key, String edit, String create, String 
         return out;
     }
 
+    /**
+     * What is wrong with a rule's or a field's {@code when} of language level 1.10 (SPEC 2.18.6: an expression over the fields and the
+     * screen, read as a rule is; in a flow also {@code flow.<name>}), in words; null when it reads.
+     */
+    public static String whenProblem(String text, Set<String> fields, boolean flow) {
+        Set<String> names = withScreen(fields);
+        if (flow) {
+            names.add("flow");
+        }
+        List<String> out = new ArrayList<>();
+        expr(text, names, "when", out);
+        return out.isEmpty() ? null : out.get(0);
+    }
+
     /** The fields' names and the screen's first names: what a rule of 1.10 reads. */
     private static Set<String> withScreen(Set<String> fields) {
         Set<String> out = new LinkedHashSet<>(fields);

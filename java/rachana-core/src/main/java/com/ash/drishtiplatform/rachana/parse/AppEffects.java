@@ -410,8 +410,12 @@ final class AppEffects {
                 page.problem("RCH-2012", "on." + trigger + " is a list of effects, run in order", e.getValue());
                 continue;
             }
+            Map<String, String> payload = AppKeys.ENTER.equals(trigger) ? Map.of() : page.app.events().get(trigger);
             List<Map<String, Object>> list = new ArrayList<>();
             for (PNode x : e.getValue().list()) {
+                if (!eventFields(page, trigger, payload, x)) {
+                    continue;
+                }
                 String word = x.isMap() ? x.map().keySet().stream().filter(k -> !"when".equals(k) && !com.ash.drishtiplatform.rachana.model.Effects.EXTRAS_110.contains(k))
                         .findFirst().orElse(null) : null;
                 if (word != null && !AppKeys.PAGE_ON_EFFECTS.contains(word) && (AppKeys.EFFECTS.contains(word) || "host".equals(word))) {
@@ -435,6 +439,60 @@ final class AppEffects {
             }
         }
         return page.problems.size() > before ? null : out;
+    }
+
+    /** {@code event.<field>} outside a quoted text, not part of a longer path ({@code $.event.x}, {@code @.event.x} are fields). */
+    private static final Pattern EVENT_FIELD = Pattern.compile("(?<![A-Za-z0-9_.$@^#])event\\.([A-Za-z_][A-Za-z0-9_-]*)");
+    private static final Pattern QUOTED = Pattern.compile("'[^']*'|\"[^\"]*\"");
+    private static final Pattern TEMPLATE_PART = Pattern.compile("\\$\\{([^}]*)\\}");
+
+    /**
+     * SPEC 2.18.4: in a page's {@code on.<trigger>} list, {@code event.<field>} reads the payload the application declares for that event
+     * ({@code enter} carries none); a field it does not declare is {@code RCH-2145}. False when one is found (reported at its node).
+     */
+    private static boolean eventFields(AppPage page, String trigger, Map<String, String> payload, PNode x) {
+        List<PNode> bad = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        walk(x, null, (n, template) -> {
+            String text = String.valueOf(n.value());
+            StringBuilder read = new StringBuilder();
+            if (template) {
+                java.util.regex.Matcher t = TEMPLATE_PART.matcher(text);
+                while (t.find()) {
+                    read.append(' ').append(t.group(1));
+                }
+            } else {
+                read.append(text);
+            }
+            java.util.regex.Matcher m = EVENT_FIELD.matcher(QUOTED.matcher(read).replaceAll("''"));
+            while (m.find()) {
+                if (!payload.containsKey(m.group(1)) && bad.isEmpty()) {
+                    bad.add(n);
+                    names.add(m.group(1));
+                }
+            }
+        });
+        if (bad.isEmpty()) {
+            return true;
+        }
+        page.problem("RCH-2145", AppKeys.ENTER.equals(trigger) ? "enter carries no event: 'event." + names.get(0) + "' reads nothing (the page's arguments are args.<name>)"
+                : "the event " + trigger + " carries " + (payload.isEmpty() ? "no field" : String.join(", ", payload.keySet())) + ": 'event." + names.get(0)
+                + "' is not one of them", bad.get(0));
+        return false;
+    }
+
+    /** Every text scalar under {@code n}, with whether it is a template ({@code notify}'s and {@code copy}'s words, a {@code name}). */
+    private static void walk(PNode n, String key, java.util.function.BiConsumer<PNode, Boolean> each) {
+        if (n == null) {
+            return;
+        }
+        if (n.isMap()) {
+            n.map().forEach((k, v) -> walk(v, k, each));
+        } else if (n.isList()) {
+            n.list().forEach(v -> walk(v, key, each));
+        } else if (n.value() instanceof String) {
+            each.accept(n, "notify".equals(key) || "copy".equals(key) || "name".equals(key) || "text".equals(key));
+        }
     }
 
     private static SourceLocation loc(AppPage page, PNode n) {

@@ -1431,14 +1431,15 @@ public sealed interface PanelData {
     /**
      * A page of the host by its route, or this page with other arguments (contract 1.5, SPEC 2.11.8): the host builds the address.
      *
-     * @param page a page of this page's application (contract 1.10, SPEC 2.18.3.1), its id; or none
      * @param route the route's dotted name, or none (this page)
      * @param args the arguments, name to text
      * @param target {@code same} or {@code new}, or none (the host's default)
      * @param anchor the place in that page the address ends at (SPEC 2.11.8: the host writes the fragment), without a {@code #}; or none
+     * @param page a page of this page's application (contract 1.10, SPEC 2.18.3.1), its id; or none. Last: a field a contract adds is
+     *     written after the fields of its record (SPEC 2.18.12)
      */
     @Include(Include.Rule.NON_NULL)
-    record RouteRef(String page, String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor) {
+    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor, String page) {
 
         /** A link without an anchor. */
         public RouteRef(String route, Map<String, String> args, String target) {
@@ -1447,7 +1448,7 @@ public sealed interface PanelData {
 
         /** A link to a page of the host (not one of an application's: contract 1.10, SPEC 2.18.3.1). */
         public RouteRef(String route, Map<String, String> args, String target, String anchor) {
-            this(null, route, args, target, anchor);
+            this(route, args, target, anchor, null);
         }
     }
 
