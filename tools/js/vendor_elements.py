@@ -6,8 +6,8 @@
     python3 tools/js/vendor_elements.py --elements PATH_TO_ELEMENTS_CHECKOUT --version 5.0.0 [--pack BUILT_PACK] [--dist BUILT_TREE] [--dry]
 
 The pack is the one Rachana has always vendored (one script, one style sheet, the lazy parts under ``elements/``, ``fixtures/fire_cases.json``):
-``python3 tools/elements/cli.py pack --with-uses --libs <LIBS> --data --label <version>``, run in the Elements checkout (a clean checkout of the
-release tag) unless ``--pack`` names a folder that command already wrote. Elements' ``LICENSE`` and ``THIRD-PARTY-NOTICES.txt`` (the
+``python3 tools/elements/cli.py pack --with-uses --libs <LIBS> --data --label <version>``, run in the Elements checkout (a clean checkout of the commit to ship;
+no tag is needed before the release cut) unless ``--pack`` names a folder that command already wrote. Elements' ``LICENSE`` and ``THIRD-PARTY-NOTICES.txt`` (the
 third-party libraries inside the bundles) are copied beside the pack from the release tree (``cli.py dist``; ``--dist`` names it, else it is
 built). Then the folder of the earlier version is removed, the pins below move to the new version, and the row of ``js/vendor/README.md`` is
 rewritten with the commit, the command and the pack's SHA-384. Nothing is fetched from a network; only this repository is written.
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     text = README.read_text(encoding="utf-8")
     row = re.search(r"^\| `drishti-elements/[^`]+/` \|.*$", text, re.M).group(0)
     cells = row.split(" | ")
-    what = re.sub(r"Drishti Elements [\d.]+ \([^)]*\)", f"Drishti Elements {new} (the pack of commit `{commit}`, tag v{new})", cells[1], count=1)
+    what = re.sub(r"Drishti Elements [\d.]+ \([^)]*\)", f"Drishti Elements {new} (the pack of commit `{commit}`; a release candidate until the release cut, which checks its digest against the tagged build)", cells[1], count=1)
     what = what.replace("`drishti-grid-ag`, ", "")
     if "THIRD-PARTY-NOTICES.txt" not in what:
         what += "; Elements' `LICENSE` and `THIRD-PARTY-NOTICES.txt` (the third-party libraries inside the bundles) beside the pack"
