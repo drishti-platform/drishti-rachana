@@ -186,4 +186,8 @@ test('the application page registers each Elements kind its view places, checks 
   await other.paint(vm);
   assert.match(other.pinProblem(), /made for Elements 5\.0\.0; this page has 4\.2\.1/);
   assert.equal(forPanelPainter(vm).vm.elements, undefined);
+  const paged = { contract: '1.11', panels: [{ id: 'g', kind: 'host', data: Object.assign({}, GRID, { options: { pagination: { page: '2' } } }) }, { id: 't', kind: 'table', data: { link: { page: 'detail' } } }] };
+  const handed = forPanelPainter(paged).vm;
+  assert.deepEqual(handed.panels[0].data.options, { pagination: { page: '2' } }, 'an element\'s options are never read as page links');
+  assert.deepEqual(handed.panels[1].data.link, { route: 'rachana-app-page:detail' });
 });

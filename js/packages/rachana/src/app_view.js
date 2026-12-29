@@ -29,7 +29,7 @@ import { adaptEffects, tailOf, EffectRunner, compareLevels, TAIL_ACTION } from '
 import { flowKind, flowView } from './app_flow.js';
 import { ChangeRequests, editOf, findPanel } from './app_edit.js';
 import { markScenarios } from './app_whatif.js';
-import { elementKind, elementKinds, pinProblem } from './app_elements.js';
+import { elementKind, elementKinds, pinProblem, isElementKind } from './app_elements.js';
 import { codeKind, PageStore, CODE_KIND } from './app_code.js';
 
 /** The ViewModel contract this painter speaks. */
@@ -61,7 +61,8 @@ export function forPanelPainter(vm, changes, words) {
       return r;
     }
     const out = {};
-    for (const k of Object.keys(x)) out[k] = walk(x[k]);
+    const element = typeof x.kind === 'string' && (isElementKind(x.kind) || x.kind === CODE_KIND) && typeof x.alt === 'string';   // a HostPanel of 1.11 or 1.12
+    for (const k of Object.keys(x)) out[k] = element && k === 'options' ? x[k] : walk(x[k]);            // an element's options are its own data, never page links
     return out;
   };
   const out = isObj(cut) ? walk(cut) : cut;
