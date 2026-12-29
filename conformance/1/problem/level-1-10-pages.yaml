@@ -605,3 +605,62 @@ cases:
       panels:
         - { id: who, kind: kv, columns: [ { label: Application, bind: "app.name" }, { label: Owner, bind: "$.app.owner" } ] }
     expect: {"ok": true, "problems": []}
+
+  - id: on-reads-the-fields-of-its-event
+    kind: problem
+    source: "SPEC 2.18.4 (event.<field> reads the payload the application declares)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      on:
+        breach-changed:
+          - { set: { state: app.state.picked, to: "event.id" }, when: "event.status != 'draft'" }
+          - { notify: "Breach ${event.id} is ${event.status}" }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: an-event-field-the-event-declares
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2145: a field the event does not declare)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      on:
+        breach-changed: [ { refresh: { data: [ breaches ] }, when: "event.colour == 'red'" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/on/breach-changed/0/when"}]}
+
+  - id: enter-carries-no-event-field
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2145: enter carries no event)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      on:
+        enter: [ { notify: "Opened on ${event.id}" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/on/enter/0/notify"}]}

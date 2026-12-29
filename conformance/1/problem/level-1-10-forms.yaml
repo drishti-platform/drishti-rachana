@@ -344,6 +344,25 @@ cases:
           on: { submit: [ { notify: "Sent" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/fields/0/id"}]}
 
+  - id: a-field-is-not-named-event
+    kind: problem
+    source: "SPEC 2.18.6 (event is a reserved field id: the payload a page's on: and a form's lists read, RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: event, label: Event }, { id: amount, label: Amount, type: number } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/fields/0/id"}]}
+
   - id: a-flow-field-is-not-named-flow
     kind: problem
     source: "SPEC 2.18.6 (RCH-2151)"
@@ -448,6 +467,48 @@ cases:
           rowKey: desk
           form: { key: limit, edit: cells, action: limits.update-limit, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2152", "path": "/panels/0/form/key"}]}
+
+  - id: a-grid-form-key-need-not-be-a-field
+    kind: problem
+    source: "SPEC 2.18.7 (R1-1: a grid's form.key is its rowKey and need not be one of the fields)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: grid
+          rows: "$.limits"
+          rowKey: desk
+          form: { key: desk, edit: cells, action: limits.update-limit, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-table-form-key-is-a-field
+    kind: problem
+    source: "SPEC 2.18.7 (R1-1: RCH-2058 stays for every form but a grid's, a table's included)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      match: { kind: record }
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit" } ]
+          form: { key: desk, edit: cells, action: limits.update-limit, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "path": "/panels/0/form"}]}
 
   - id: a-form-action-the-application-lists
     kind: problem

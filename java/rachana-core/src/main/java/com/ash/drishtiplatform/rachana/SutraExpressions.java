@@ -129,12 +129,102 @@ public final class SutraExpressions {
                 expr(a, s.location(), out);
             }
         });
+        if (com.ash.drishtiplatform.rachana.model.AppKeys.at(s.level())) {
+            level110(s, out);                                                       // SPEC 2.18: every expression of level 1.10, through this one check
+        }
         SutraWiring.check(s).forEach(out::add);         // events, sources, children: RACHANA_REFERENCE.md 14
         com.ash.drishtiplatform.rachana.el.Declarations d = s.declarations();   // level 1.2: every let value and function body, used or not (X41, S2)
         d.lets().keySet().forEach(l -> expr(l, s.location(), out));
         d.functions().values().forEach(f -> expr(f.name() + "(" + String.join(", ", java.util.Collections.nCopies(f.params().size(), "null")) + ")",
                 s.location(), out));
         return out.problems;
+    }
+
+    /**
+     * The expressions level 1.10 adds outside a panel (SPEC 2.18): a page's {@code on:} lists, a what-if entry's {@code inputs} and
+     * {@code preview}, and the effect lists of the page's head tools (where {@code go}, {@code export} and {@code copy} may stand). Each is
+     * reported at its own pointer ({@code /on/<trigger>}, {@code /data/<entry>}, {@code /page/tools/<i>}).
+     */
+    private void level110(Sutra s, Run out) {
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_ON) instanceof Map<?, ?> on) {
+            on.forEach((trigger, list) -> effects(maps(list), s.location(), "/on/" + pointer(String.valueOf(trigger)), out));
+        }
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_WHAT_IF) instanceof Map<?, ?> whatIfs) {
+            whatIfs.forEach((name, w) -> {
+                if (w instanceof com.ash.drishtiplatform.rachana.parse.WhatIfReader.WhatIf entry) {
+                    String at = "/data/" + pointer(String.valueOf(name));
+                    entry.inputs().forEach((k, x) -> expr(x, s.location(), at + "/inputs/" + pointer(k), out));
+                    if (entry.preview() != null) {
+                        entry.preview().forEach((k, x) -> expr(x, s.location(), at + "/preview/" + pointer(k), out));
+                    }
+                }
+            });
+        }
+        if (s.page() != null) {
+            List<Map<String, Object>> tools = s.page().tools();
+            for (int i = 0; i < tools.size(); i++) {
+                Map<String, Object> t = tools.get(i);
+                String at = "/page/tools/" + i;
+                effects(com.ash.drishtiplatform.rachana.model.Effects.effectsOf(t), s.location(), at, out);
+                if (t.get("menu") instanceof List<?> menu) {
+                    for (int j = 0; j < menu.size(); j++) {
+                        if (menu.get(j) instanceof Map<?, ?> entry) {
+                            effects(com.ash.drishtiplatform.rachana.model.Effects.effectsOf(cast(entry)), s.location(), at + "/menu/" + j, out);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * A flow panel's expressions (SPEC 2.18.5): {@code flow.key}, each step's {@code label}, {@code when}, panels and {@code next} and
+     * {@code back} lists, and the flow's {@code step} list (its {@code submit} and {@code cancel} lists are walked with every panel's).
+     */
+    private void flow(Panel p, Run out) {
+        if (!(p.options().get(com.ash.drishtiplatform.rachana.parse.FlowReader.OPTION) instanceof com.ash.drishtiplatform.rachana.parse.FlowReader.Flow f)) {
+            return;
+        }
+        expr(f.key(), p.location(), out);
+        if (f.form().get("steps") instanceof List<?> steps) {
+            steps.forEach(st -> {
+                if (st instanceof Map<?, ?> m && m.get("label") instanceof String label) {
+                    template(label, p.location(), out);
+                }
+            });
+        }
+        f.steps().values().forEach(st -> {
+            expr(st.when(), p.location(), out);
+            st.panels().forEach(c -> panel(c, out));
+            if (st.next() != null) {
+                effects(st.next(), p.location(), out);
+            }
+            if (st.back() != null) {
+                effects(st.back(), p.location(), out);
+            }
+        });
+        effects(com.ash.drishtiplatform.rachana.model.Effects.list(p, "step"), p.location(), out);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cast(Map<?, ?> m) {
+        return (Map<String, Object>) m;
+    }
+
+    private static List<Map<String, Object>> maps(Object list) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (list instanceof List<?> l) {
+            l.forEach(o -> {
+                if (o instanceof Map<?, ?> m) {
+                    out.add(cast(m));
+                }
+            });
+        }
+        return out;
+    }
+
+    private static String pointer(String key) {
+        return key.replace("~", "~0").replace("/", "~1");
     }
 
     private void panel(Panel p, Run out) {
@@ -213,6 +303,9 @@ public final class SutraExpressions {
         }
         p.parts().forEach(part -> panel(part, out));
         wiring(p.wiring(), p.location(), out);
+        if (p.kind() == PanelKind.FLOW) {
+            flow(p, out);                                                   // level 1.10: a flow's own expressions
+        }
     }
 
     /** With {@code agg: none} the figures are the server's own: a figure written as an aggregate call ({@code sum(@.x)}) would read its input only, so it is {@code RCH-2023}. */
@@ -297,17 +390,30 @@ public final class SutraExpressions {
 
     /** Each effect's expressions and templates; a value read from the event ({@code event}, {@code event.<field>}) is filled in when it fires. */
     private void effects(List<Map<String, Object>> list, SourceLocation at, Run out) {
+        effects(list, at, null, out);
+    }
+
+    /**
+     * As {@link #effects(List, SourceLocation, Run)}, reported at {@code path} when it is given. Level 1.10 (SPEC 2.18.3): {@code go}'s
+     * {@code args}, {@code export}'s {@code name} and {@code copy}'s text are read as every effect's values are.
+     */
+    private void effects(List<Map<String, Object>> list, SourceLocation at, String path, Run out) {
         for (Map<String, Object> e : list) {
             for (String k : List.of("to", "when")) {
                 if (e.get(k) instanceof String x && !("to".equals(k) && com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) != null)) {
-                    expr(x, at, out);
+                    expr(x, at, path, out);
                 }
             }
-            if (e.get("with") instanceof Map<?, ?> w) {
-                w.values().stream().filter(x -> com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null).forEach(x -> expr(String.valueOf(x), at, out));
+            for (String k : List.of("with", "args")) {
+                if (e.get(k) instanceof Map<?, ?> w) {
+                    w.values().stream().filter(x -> com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null).forEach(x -> expr(String.valueOf(x), at, path, out));
+                }
             }
-            if ("notify".equals(e.get("do")) && e.get("text") instanceof String t) {
-                template(t, at, out);
+            if (("notify".equals(e.get("do")) || "copy".equals(e.get("do"))) && e.get("text") instanceof String t) {
+                template(t, at, path, out);
+            }
+            if ("export".equals(e.get("do")) && e.get("name") instanceof String n) {
+                template(n, at, path, out);
             }
         }
     }
@@ -332,6 +438,15 @@ public final class SutraExpressions {
     }
 
     private void expr(String src, SourceLocation at, Run out) {
+        expr(src, at, null, out);
+    }
+
+    private void template(String src, SourceLocation at, Run out) {
+        template(src, at, null, out);
+    }
+
+    /** The one expression check ({@code RCH-2101}); {@code path}, when given, is the pointer the problem is reported at. */
+    private void expr(String src, SourceLocation at, String path, Run out) {
         if (src == null) {
             return;
         }
@@ -339,11 +454,11 @@ public final class SutraExpressions {
         try {
             compiler.compile(src);
         } catch (ElException e) {
-            out.add(new SutraProblem("RCH-2101", whole("expression", src, e), at));
+            out.add(problem(whole("expression", src, e), at, path));
         }
     }
 
-    private void template(String src, SourceLocation at, Run out) {
+    private void template(String src, SourceLocation at, String path, Run out) {
         if (src == null) {
             return;
         }
@@ -351,7 +466,11 @@ public final class SutraExpressions {
         try {
             compiler.template(src);
         } catch (ElException e) {
-            out.add(new SutraProblem("RCH-2101", whole("template", src, e), at));
+            out.add(problem(whole("template", src, e), at, path));
         }
+    }
+
+    private static SutraProblem problem(String message, SourceLocation at, String path) {
+        return path == null ? new SutraProblem("RCH-2101", message, at) : new SutraProblem("RCH-2101", "error", message, at, path, null);
     }
 }

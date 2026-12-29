@@ -179,8 +179,8 @@ final class Level14Kinds {
             }
             anchor = anchor == null || anchor.isEmpty() ? null : anchor;
         }
-        return new PanelData.RouteRef(link.get("page") instanceof String pg ? pg : null, link.get("route") instanceof String r ? r : null, args,
-                link.get("target") instanceof String t ? t : null, anchor);
+        return new PanelData.RouteRef(link.get("route") instanceof String r ? r : null, args, link.get("target") instanceof String t ? t : null, anchor,
+                link.get("page") instanceof String pg ? pg : null);
     }
 
     private PanelData.RouteRef route(Map<?, ?> link, EvalContext ctx) {
