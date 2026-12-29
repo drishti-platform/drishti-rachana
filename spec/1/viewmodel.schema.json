@@ -2089,7 +2089,50 @@
         },
         "form": {
           "type": "object",
-          "description": "the panel's form: the fields as this viewer may edit them, the rules, the hints, the lookups' choices and, for a table, each row's values"
+          "description": "the panel's form: the fields as this viewer may edit them, the rules, the hints, the lookups' choices and, for a table, each row's values",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "type": "string",
+                    "description": "the field's when as written: the field is shown, checked and sent only while it holds (SPEC 2.18.6)",
+                    "x-since": "1.10"
+                  },
+                  "shown": {
+                    "type": "boolean",
+                    "description": "the field's when over the bound values (SPEC 2.18.6)",
+                    "x-since": "1.10"
+                  }
+                }
+              }
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "type": "string",
+                    "description": "the rule's when as written: the rule counts only while it holds (SPEC 2.18.6)",
+                    "x-since": "1.10"
+                  }
+                }
+              }
+            },
+            "action": {
+              "type": "string",
+              "description": "the write contract each edited or new record is sent to (SPEC 2.18.7)",
+              "x-since": "1.10"
+            },
+            "optimistic": {
+              "const": true,
+              "description": "the painter shows a typed value at once, marked pending; written only when true (SPEC 2.18.7)",
+              "x-since": "1.10"
+            }
+          }
         },
         "provenance": {
           "allOf": [
@@ -7607,10 +7650,7 @@
           "type": "string"
         },
         "key": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "status": {
           "$ref": "#/$defs/FlowStatus"

@@ -914,7 +914,8 @@ final class SutraBuilder {
                 } else if (!kind.accepts(opt)) {
                     problem("RCH-2023", "search".equals(opt) || Panel.PIVOT.equals(opt)
                             ? "option '" + opt + "' applies only to panels that show a table (table, ladder), not '" + kind.id() + "'"
-                            : "option '" + opt + "' is not valid for '" + kind.id() + "' panels", val);
+                            : "option '" + opt + "' is not valid for '" + kind.id() + "' panels"
+                            + ("rowKey".equals(opt) && kind == PanelKind.TABLE ? " (keyed rows are a grid's: use kind: grid with rowKey)" : ""), val);
                 } else if (Panel.PIVOT.equals(opt)) {
                     Object v = val.isScalar() ? val.value() : plain(val);
                     PivotSpec.parse(v, PivotSpec.Mode.PANEL, PivotSpec.fromColumns(columns)).problems()

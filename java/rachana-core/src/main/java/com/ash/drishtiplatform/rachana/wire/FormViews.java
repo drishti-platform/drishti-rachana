@@ -135,10 +135,24 @@ public final class FormViews {
             } else if (fd.lookup() != null && !hidden) {
                 m.put("options", fd.type().equals("entity") ? records(fd.lookup(), entities) : choices(fd.lookup(), lookup));
             }
+            if (rawField(p, fd.id()).get(com.ash.drishtiplatform.rachana.model.AppKeys.WHEN) instanceof String when) {
+                m.put("when", when);                                      // level 1.10 (SPEC 2.18.6): shown only while it holds
+            }
             fields.add(m);
         }
         out.put("fields", fields);
-        out.put("rules", f.rules().stream().map(r -> ordered("rule", r.rule().text(), "message", r.message(), "severity", r.severity(), "fields", r.fields())).toList());
+        List<?> rawRules = p.options().get(Form.KEY) instanceof Map<?, ?> form && form.get("rules") instanceof List<?> l && l.size() == f.rules().size() ? l : List.of();
+        List<Map<String, Object>> rules = new ArrayList<>();
+        for (int i = 0; i < f.rules().size(); i++) {
+            Form.Rule r = f.rules().get(i);
+            Map<String, Object> rm = ordered("rule", r.rule().text(), "message", r.message(), "severity", r.severity(), "fields", r.fields());
+            if (i < rawRules.size() && rawRules.get(i) instanceof Map<?, ?> raw && raw.get(com.ash.drishtiplatform.rachana.model.AppKeys.WHEN) instanceof String when) {
+                rm = new LinkedHashMap<>(rm);
+                rm.put("when", when);                                     // level 1.10 (SPEC 2.18.6): the rule counts only while it holds
+            }
+            rules.add(rm);
+        }
+        out.put("rules", rules);
         out.put("hints", f.hints().stream().map(h -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("label", h.label());
