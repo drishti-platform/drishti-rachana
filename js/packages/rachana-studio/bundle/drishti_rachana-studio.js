@@ -2542,7 +2542,9 @@ async function startStudio(root, host = staticFilesHost(call, fetchText)) {
       view.hidden = true; vmView.hidden = false;
       st.lineOf = lineMap(p.viewModel);
       st.panelMs = Object.fromEntries([...(p.viewModel.panels || []).map((x) => [x && x.id, x && x.ms]), ...(p.marks || []).map((m) => [m && m.panel, m && m.ms])].filter(([id, ms]) => id !== undefined && id !== null && Number(ms) > 0).map(([id, ms]) => [String(id), Number(ms)]));
-      vmView.viewModel = p.viewModel;
+      const app = typeof window !== "undefined" && window.RachanaApp;              // a page of an application (contract 1.10): the application painter of <rachana-view>
+      if (app && app.isAppView(p.viewModel)) { st.appPage = st.appPage || new app.AppPage({ painter: vmView, host: { log: (t) => { previewNote.textContent = t; } } }); st.appPage.paint(p.viewModel); }
+      else vmView.viewModel = p.viewModel;
       if (p.marks) { vmView.marks = p.marks; vmView.setAttribute("data-marks", String(p.marks.length)); } else vmView.removeAttribute("data-marks");
       marksNote.textContent = marksWords(p.marks);
       previewNote.textContent = errorWords(p.viewModel);

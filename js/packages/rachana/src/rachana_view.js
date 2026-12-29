@@ -303,3 +303,5 @@ export function registerKind(name, def, o) {
 }
 
 defineRachanaView();
+// the application painter, for a page that paints a host's ViewModel itself (Rachana Studio's preview): RachanaApp.AppPage, RachanaApp.isAppView
+if (typeof window !== 'undefined' && !window.RachanaApp) window.RachanaApp = Object.freeze({ AppPage, isAppView });
