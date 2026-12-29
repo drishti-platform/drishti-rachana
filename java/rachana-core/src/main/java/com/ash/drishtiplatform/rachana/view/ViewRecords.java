@@ -354,6 +354,10 @@ final class ViewRecords {
                 ViewJson.put(m, "groupFooters", r.groupFooters(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "grandTotalRow", r.grandTotalRow(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "dir", r.dir(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "filterRow", r.filterRow(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "statusItems", r.statusItems(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "sidePanel", r.sidePanel(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "grandTotalAt", r.grandTotalAt(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GridColumn r -> {
@@ -374,6 +378,9 @@ final class ViewRecords {
                 ViewJson.put(m, "lockPinned", r.lockPinned(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "tooltipField", r.tooltipField(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "headerTooltip", r.headerTooltip(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "showWhen", r.showWhen(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "fixedPlace", r.fixedPlace(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "fixedPin", r.fixedPin(), Rule.NON_DEFAULT);
                 yield m;
             }
             case PanelData.GridPivot r -> {

@@ -18,7 +18,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", fixedPlace: true }, { label: Side, bind: "@.side", group: Detail, showWhen: open }, { label: Qty, bind: "@.qty", group: Detail, fixedPin: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book", "fixedPlace": true}, {"field": "side", "group": "Detail", "showWhen": "open"}, {"field": "qty", "group": "Detail", "fixedPin": true}], "search": true}, "empty": false}], "keys": [], "contract": "1.9", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", "B", 5], ["B", "S", 7]]}}}}
 
   - id: the-earlier-column-spellings-at-1-9-give-the-same-view
     kind: sutra
@@ -29,7 +29,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", lockPosition: true }, { label: Side, bind: "@.side", group: Detail, columnGroupShow: open }, { label: Qty, bind: "@.qty", group: Detail, lockPinned: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book", "fixedPlace": true}, {"field": "side", "group": "Detail", "showWhen": "open"}, {"field": "qty", "group": "Detail", "fixedPin": true}], "search": true}, "empty": false}], "keys": [], "contract": "1.9", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "side", "type": "string", "label": "Side"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", "B", 5], ["B", "S", 7]]}}}}
 
   - id: the-new-panel-names-at-1-9
     kind: sutra
@@ -40,7 +40,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, group: [book], filterRow: true, statusItems: [rows, selected], sidePanel: true, grandTotalAt: bottom, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty", total: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty", "agg": "sum"}], "group": ["book"], "search": true, "filterRow": true, "statusItems": ["rows", "selected"], "sidePanel": ["columns", "filters"], "grandTotalAt": "bottom"}, "empty": false}], "keys": [], "contract": "1.9", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
 
   - id: the-earlier-panel-spellings-at-1-9-give-the-same-view
     kind: sutra
@@ -51,7 +51,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, group: [book], floatingFilters: true, statusPanels: [rows, selected], sideBar: true, grandTotalRow: bottom, columns: [ { label: Book, bind: "@.book" }, { label: Qty, bind: "@.qty", total: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty", "agg": "sum"}], "group": ["book"], "search": true, "filterRow": true, "statusItems": ["rows", "selected"], "sidePanel": ["columns", "filters"], "grandTotalAt": "bottom"}, "empty": false}], "keys": [], "contract": "1.9", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
 
   - id: a-painter-of-contract-1-8-gets-the-names-of-1-7
     kind: sutra
@@ -63,7 +63,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, group: [book], filterRow: true, statusItems: [rows], sidePanel: [columns], grandTotalAt: top, columns: [ { label: Book, bind: "@.book", fixedPlace: true }, { label: Qty, bind: "@.qty", total: true, group: Figures, showWhen: closed, fixedPin: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book", "lockPosition": true}, {"field": "qty", "agg": "sum", "group": "Figures", "columnGroupShow": "closed", "lockPinned": true}], "group": ["book"], "search": true, "floatingFilters": true, "statusPanels": ["rows"], "sideBar": ["columns"], "grandTotalRow": "top"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
 
   - id: the-same-sutra-at-1-8-gives-the-view-the-painter-of-1-8-got
     kind: sutra
@@ -74,7 +74,7 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, group: [book], floatingFilters: true, statusPanels: [rows], sideBar: [columns], grandTotalRow: top, columns: [ { label: Book, bind: "@.book", lockPosition: true }, { label: Qty, bind: "@.qty", total: true, group: Figures, columnGroupShow: closed, lockPinned: true } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book", "lockPosition": true}, {"field": "qty", "agg": "sum", "group": "Figures", "columnGroupShow": "closed", "lockPinned": true}], "group": ["book"], "search": true, "floatingFilters": true, "statusPanels": ["rows"], "sideBar": ["columns"], "grandTotalRow": "top"}, "empty": false}], "keys": [], "contract": "1.7", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}
 
   - id: a-painter-of-contract-1-6-gets-none-of-the-words
     kind: sutra
@@ -86,4 +86,4 @@ cases:
       version: 1
       panels:
         - { id: g, kind: grid, rows: $.rows, sidePanel: [columns], filterRow: true, columns: [ { label: Book, bind: "@.book", fixedPin: true }, { label: Qty, bind: "@.qty" } ] }
-    expect: {"viewModel": {}}
+    expect: {"viewModel": {"title": {"pill": null, "id": "case", "with": null}, "strip": [], "panels": [{"id": "g", "kind": "grid", "area": "main", "inferred": false, "data": {"dataset": "g", "columns": [{"field": "book"}, {"field": "qty"}], "search": true}, "empty": false}], "keys": [], "contract": "1.1", "datasets": {"g": {"fields": [{"name": "book", "type": "string", "label": "Book"}, {"name": "qty", "type": "number", "label": "Qty"}], "values": [["A", 5], ["B", 7]]}}}}

@@ -55,7 +55,7 @@ cases:
     kind: problem
     source: SPEC 2.1
     sutra: |
-      rachana: 1.9
+      rachana: 1.99
       sutra: demo
       version: 1
       match: { kind: demo }
