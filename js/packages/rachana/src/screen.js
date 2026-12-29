@@ -57,6 +57,7 @@ export class Screen {
     this.plan = null;
     this.historical = false;    // a table was read as of an earlier point (RCH-003)
     this.stateDelta = null;     // the state values the host's bind carries now (level 1.2): text per id, null for a cleared one
+    this.flows = null;          // what the host gives each flow panel (level 1.10), by panel id
   }
 
   /** Reads every table through the plan (push-down where the table can); a table the host lacks is missing: its panels are error (RCH-2070, SPEC 2.4). */
@@ -143,12 +144,44 @@ export class Screen {
   /**
    * The problems the runtime finds in the values a form panel is submitted with (the form's rules, required fields and limits: the reference
    * runtime's own `fire`, so nothing is evaluated in the browser). Answers [{code: 'RCH-5003', message}]; none when the values pass.
+   * A flow's step is checked the same way with trigger `next` and the draft the host keeps (`flows`, FORMAT given.flows).
    */
-  check(panel, values) {
-    const r = JSON.parse(this.rt.fire(JSON.stringify(Object.assign({}, this.request, { steps: [{ panel, trigger: 'submit', values }] }))));
-    if (r && r.error) throw new Error(typeof r.error === 'string' ? r.error : r.error.message || 'check failed');
+  check(panel, values, trigger, flows) {
+    const r = this.fire([{ panel, trigger: trigger || 'submit', values }], flows ? { flows } : undefined);
     const step = (r.steps || [])[0] || {};
     return (step.problems || []).filter((p) => p.code === 'RCH-5003').map((p) => ({ code: p.code, message: p.message }));
+  }
+
+  /**
+   * The reference runtime's own fire (FORMAT 5.15) over this screen's request, its state and controls now, and `given` added (flows, ...):
+   * a page hearing an event ({event, payload}: the view built again WITH the event and its `on` list run, level 1.10), a flow's move
+   * ({panel, trigger: next | back | submit | cancel, values}). Answers {viewModel, steps: [{state, effects, problems, viewModel}]}.
+   */
+  fire(steps, given) {
+    const g = Object.assign({}, this.request.given, { ctl: Object.assign({}, this.ctl) }, given || {});
+    if (this.stateDelta) g.state = Object.fromEntries(Object.entries(this.stateDelta).filter(([, v]) => v !== null && v !== undefined));
+    if (this.flows && !g.flows) g.flows = this.flows;
+    const r = JSON.parse(this.rt.fire(JSON.stringify(Object.assign({}, this.request, { given: g, steps }))));
+    if (r && r.error) throw new Error(typeof r.error === 'string' ? r.error : r.error.message || 'fire failed');
+    return r;
+  }
+
+  /**
+   * What the host gives each flow panel at the bind (level 1.10: {panel: {status?, step?, values?}}): the screen is opened again with it and
+   * its tables read again, so the next view is the flow on that step with that draft.
+   */
+  async setFlows(flows) {
+    this.flows = flows ? JSON.parse(JSON.stringify(flows)) : null;
+    this.stop();
+    call(this.rt, 'close', { id: this.id });
+    const req = Object.assign({}, this.request, { given: Object.assign({}, this.request.given, this.flows ? { flows: this.flows } : {}) });
+    if (!this.flows) delete req.given.flows;
+    const opened = call(this.rt, 'open', req);
+    this.id = opened.id;
+    this.tables = opened.tables;
+    this.reads.clear();
+    await this.load();
+    return this.view();
   }
 
   stop() { this.stops.splice(0).forEach((s) => s()); }

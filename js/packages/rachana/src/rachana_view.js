@@ -33,6 +33,7 @@ import { RdpTables, elementsData, liveTables } from './rdp.js';
 import { LinkMap, loadLinkMap } from './links.js';
 import { Screen, loadRuntime } from './screen.js';
 import { workerSupported, startWorker } from './worker_screen.js';
+import { AppPage, isAppView } from './app_view.js';
 
 export const RACHANA_VIEW = 'rachana-view';
 const DATE = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/;
@@ -167,11 +168,12 @@ export function defineRachanaView(o) {
         confirm: hooks().confirm ? (text) => hooks().confirm(text) : undefined, allowed: hooks().allowed ? (name) => hooks().allowed(name) : undefined,
         notify: (e, where) => { if (hooks().notify) hooks().notify(e, where); }, run: (e, where) => { if (hooks().run) hooks().run(e, where); } };
       painter.options = { complete: this.hasAttribute('complete'), host, tables: client ? liveTables(client, (e) => this.onWrite(e)) : undefined, links: { href: (link) => { const h = resolver ? resolver(link) : null; return h && ABSOLUTE.test(h) ? h : null; }, signIn: links ? links.signIn : null } };
-      painter.viewModel = vm;
+      this.app = isAppView(vm) ? new AppPage({ painter, host: this.appHost(), words: this.words || undefined }) : null;
+      await this.show(vm);
       this.emit('ready', { viewModel: vm, worker: this.worker, historical: this.historical });
       if (this.hasAttribute('live')) {
         screen.live((change) => {
-          if (change.viewModel) painter.viewModel = change.viewModel;
+          if (change.viewModel) this.show(change.viewModel);
           else if (change.frames && change.frames.length && painter.handle) change.frames.forEach((fr) => painter.handle.patch(fr));
           this.emit('change', change);
         }, (error) => this.fail(error));
@@ -192,8 +194,77 @@ export function defineRachanaView(o) {
       Object.assign(this.controls, values);
       if (!this.screen) return null;
       const vm = stampReading(await this.screen.controls(values), this.asOf, this.historical);
-      if (this.painter) this.painter.viewModel = vm;
+      if (this.painter) await this.show(vm);
       return vm;
+    }
+
+    /** Paints a ViewModel: a page of an application (contract 1.10) through the application painter (app_view.js), any other straight to the panel painter. */
+    show(vm) {
+      if (this.app) return this.app.paint(vm);
+      if (this.painter) this.painter.viewModel = vm;
+      return Promise.resolve(vm);
+    }
+
+    /** An event of the application this page hears (level 1.10, SPEC 2.18.4): the page binds again with it and runs that bind's on list. */
+    hear(event) { return this.app ? this.app.hear(event) : Promise.resolve({ ran: [] }); }
+
+    /**
+     * The host of an application page, over this view's screen and the page's own host hooks (this.host): go, fire, export, change, run, notify,
+     * pageHref, clipboard and log are the page host's (go, fire and export are also raised as rachana-view:go | fire | export); a page hears its
+     * own fire when the page host has no bus; refresh, a bind with an event and a flow's moves are answered here with the runtime bundle (the
+     * reference runtime's fire: the view built again with the event, a step checked and moved), and a flow's send goes to the page host's flow.
+     */
+    appHost() {
+      const view = this, user = () => view.host || {};
+      const stamp = (m) => stampReading(m, view.asOf, view.historical);
+      const pass = (n) => (arg, where, more) => { const u = user(); return typeof u[n] === 'function' ? u[n](arg, where, more) : undefined; };
+      const raised = (n, fallback) => async (arg, where) => {
+        view.emit(n, arg);
+        const u = user();
+        if (typeof u[n] === 'function') return u[n](arg, where);
+        return fallback ? fallback(arg) : { done: false };
+      };
+      const host = {
+        go: raised('go'), export: raised('export'), fire: raised('fire', (e) => view.hear(e)),
+        run: pass('run'), notify: pass('notify'), confirm: pass('confirm'), allowed: pass('allowed'), pageHref: pass('pageHref'), clipboard: pass('clipboard'),
+        log: (t, e) => { const u = user(); if (typeof u.log === 'function') u.log(t, e); else view.emit('log', { text: t, effect: e }); },
+        change: async (req) => { const u = user(); return typeof u.change === 'function' ? u.change(req) : { outcome: 'refused', problems: [{ message: 'This page has no server to send the change to' }] }; },
+        refresh: async () => { if (!view.screen) return { done: false }; const m = stamp(await view.screen.setState(view.screen.stateDelta || {})); await view.show(m); return { done: true }; },
+        bind: async (req) => {
+          if (!view.screen || !req || !req.event) return {};
+          const r = await view.screen.fire([{ event: req.event.name, payload: req.event.payload || {} }]);
+          const step = (r.steps || [])[0] || {};
+          return (step.problems || []).length ? { on: {} } : { on: { [req.event.name]: step.effects || [] } };
+        },
+        flow: async (req) => {
+          const u = user(), sc = view.screen;
+          if (req.op === 'keep') { if (typeof u.flow === 'function') u.flow(req); return {}; }
+          if (req.op === 'cancel') { if (typeof u.flow === 'function') await u.flow(req); return {}; }
+          if (!sc) return { problems: [{ message: 'The page is not bound' }] };
+          const flows = Object.assign({}, sc.flows || {}), cur = Object.assign({}, flows[req.panel] || {});
+          const given = Object.assign({}, flows, { [req.panel]: Object.assign({}, cur, { step: req.step, values: req.values || {} }) });
+          if (req.op === 'next' || req.op === 'back') {
+            const r = await sc.fire([{ panel: req.panel, trigger: req.op, values: req.values || {} }], { flows: given });
+            const step = (r.steps || [])[0] || {};
+            if ((step.problems || []).length) return { problems: step.problems };
+            const moved = ((step.viewModel && step.viewModel.panels) || []).find((p) => p && p.id === req.panel);
+            given[req.panel].step = moved && moved.data && moved.data.step ? moved.data.step : req.step;
+            if (typeof u.flow === 'function') u.flow({ op: 'keep', panel: req.panel, step: given[req.panel].step, values: req.values || {} });
+            return { viewModel: stamp(await sc.setFlows(given)) };
+          }
+          if (req.op === 'send') {
+            const problems = await sc.check(req.panel, req.values || {}, 'submit', given);
+            if (problems.length) return { problems };
+            if (typeof u.flow !== 'function') return { problems: [{ message: 'This page has no server to send the flow to' }] };
+            const ans = (await u.flow(req)) || { outcome: 'refused', problems: [{ message: 'The flow was not sent' }] };
+            if (ans.outcome !== 'sent') return { problems: ans.problems || [], answer: ans };
+            given[req.panel].status = ans.status || 'submitted';
+            return { answer: ans, viewModel: stamp(await sc.setFlows(given)) };
+          }
+          return {};
+        }
+      };
+      return host;
     }
 
     /** The edit hook of the live panels: the host's write({table, change}) may refuse first; every answer or error is raised. */
