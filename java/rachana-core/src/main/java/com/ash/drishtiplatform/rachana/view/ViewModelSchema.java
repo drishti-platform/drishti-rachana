@@ -40,7 +40,7 @@ public final class ViewModelSchema {
             "PageView.chrome", List.of("full", "bare", "embed", "print"), "OverlayView.kind", List.of("dialog", "drawer"),
             "OverlayView.size", List.of("s", "m", "l"), "OverlayView.side", List.of("right", "left"), "FormAnswer.outcome", List.of("sent", "refused", "cancelled"),
             "FormProblem.severity", List.of("error", "warn"), "FeedState.state", ViewModel.FeedState.STATES, "LiveRef.flash", List.of("changes"), "Grid.rowModel", com.ash.drishtiplatform.rachana.model.PanelOptions.ROW_MODELS, "Grid.grandTotalRow", com.ash.drishtiplatform.rachana.model.GridKeys.GRAND_ROW, "Grid.dir", com.ash.drishtiplatform.rachana.model.GridKeys.DIR,
-            "GridColumn.columnGroupShow", List.of("open", "closed"), "GridPivot.columnTotals", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS,
+            "GridColumn.columnGroupShow", List.of("open", "closed"), "GridColumn.showWhen", List.of("open", "closed"), "Grid.grandTotalAt", com.ash.drishtiplatform.rachana.model.GridKeys.GRAND_ROW, "GridPivot.columnTotals", com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_TOTALS,
             "Alert.is", List.of("not-found", "denied", "unavailable", "needs-data", "needs-args", "not-yet", "soon", "error", "info"));
 
     /** Components written as a tone ({@link #TONES}); a Series' tone is the author's own word and stays free text. */

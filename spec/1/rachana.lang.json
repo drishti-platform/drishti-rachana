@@ -181,6 +181,16 @@
     "raisedBy" : [ "parse.SutraBlocks" ],
     "since" : "1.0"
   }, {
+    "code" : "RCH-2049",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.9"
+  }, {
+    "code" : "RCH-2050",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.9"
+  }, {
     "code" : "RCH-2055",
     "profile" : "core",
     "raisedBy" : [ "RachanaSchema", "parse.SutraDocstring" ],
@@ -2977,6 +2987,14 @@
       "profile" : "core",
       "since" : "1.7"
     }, {
+      "name" : "fixedPin",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
+      "name" : "fixedPlace",
+      "profile" : "core",
+      "since" : "1.0"
+    }, {
       "name" : "fmt",
       "profile" : "core",
       "since" : "1.0"
@@ -3016,6 +3034,10 @@
       "name" : "movable",
       "profile" : "core",
       "since" : "1.7"
+    }, {
+      "name" : "showWhen",
+      "profile" : "core",
+      "since" : "1.0"
     }, {
       "name" : "sub",
       "profile" : "core",
@@ -3821,7 +3843,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.8",
+  "language" : "1.9",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -3887,7 +3909,7 @@
     "since" : "1.0"
   }, {
     "name" : "grid",
-    "optional" : [ "bars", "dataset", "dir", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "limit", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "search", "sideBar", "sort", "statusPanels" ],
+    "optional" : [ "bars", "dataset", "dir", "empty", "filterRow", "floatingFilters", "grandTotalAt", "grandTotalRow", "group", "groupFooters", "limit", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "search", "sideBar", "sidePanel", "sort", "statusItems", "statusPanels" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.1"
@@ -3941,7 +3963,7 @@
     "since" : "1.0"
   }, {
     "name" : "live",
-    "optional" : [ "bars", "dataset", "dir", "edit", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "pinRows", "pivot", "rowKey", "rowNumbers", "search", "sideBar", "sort", "statusPanels", "top", "window" ],
+    "optional" : [ "bars", "dataset", "dir", "edit", "empty", "filterRow", "floatingFilters", "grandTotalAt", "grandTotalRow", "group", "groupFooters", "pinRows", "pivot", "rowKey", "rowNumbers", "search", "sideBar", "sidePanel", "sort", "statusItems", "statusPanels", "top", "window" ],
     "profile" : "core",
     "required" : [ "rows" ],
     "since" : "1.2"
@@ -4280,6 +4302,11 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "filterRow",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "image" ],
     "name" : "fit",
     "profile" : "core",
@@ -4309,6 +4336,11 @@
     "name" : "goodWhen",
     "profile" : "core",
     "since" : "1.7"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "grandTotalAt",
+    "profile" : "core",
+    "since" : "1.0"
   }, {
     "kinds" : [ "grid", "live" ],
     "name" : "grandTotalRow",
@@ -4650,6 +4682,11 @@
     "profile" : "core",
     "since" : "1.7"
   }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "sidePanel",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "scatter" ],
     "name" : "size",
     "profile" : "core",
@@ -4712,6 +4749,11 @@
   }, {
     "kinds" : [ "sequence", "spans", "timeline" ],
     "name" : "status",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "grid", "live" ],
+    "name" : "statusItems",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -4921,7 +4963,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.8",
+  "reference" : "Drishti Rachana language 1.9",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

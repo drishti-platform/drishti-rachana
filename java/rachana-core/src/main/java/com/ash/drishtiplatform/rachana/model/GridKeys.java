@@ -22,6 +22,11 @@ import java.util.regex.Pattern;
  *       {@code grandTotalRow}, {@code dir};</li>
  *   <li>the {@code pivot} mapping: {@code columnTotals}.</li>
  * </ul>
+ *
+ * <p>Language level 1.9 (SPEC 2.17) gives seven of them clearer names ({@link #RENAMED_19}): {@code showWhen}, {@code fixedPlace}, {@code fixedPin},
+ * {@code filterRow}, {@code statusItems}, {@code sidePanel} and {@code grandTotalAt}. The earlier spellings stay valid at every level; at 1.9 an
+ * earlier spelling is a warning ({@code RCH-2049}) naming the new key, and both spellings written is {@code RCH-2050}. The parser reads either into the
+ * key of the Sutra's level, so the view carries the names of 1.9 for a Sutra of 1.9 and the names of 1.7 below it.
  */
 public final class GridKeys {
 
@@ -29,6 +34,35 @@ public final class GridKeys {
 
     /** The language level that brought them. */
     public static final String SINCE = "1.7";
+
+    /** The language level that gave seven of the keys clearer names. */
+    public static final String SINCE_19 = "1.9";
+
+    /** The earlier spelling of each renamed key and its name from level 1.9, in the order of the key reference. */
+    public static final Map<String, String> RENAMED_19 = Ordered.map("columnGroupShow", "showWhen", "lockPosition", "fixedPlace",
+            "lockPinned", "fixedPin", "floatingFilters", "filterRow", "statusPanels", "statusItems", "sideBar", "sidePanel", "grandTotalRow", "grandTotalAt");
+
+    /** The column keys of level 1.9. */
+    public static final List<String> COLUMN_KEYS_19 = List.of("showWhen", "fixedPlace", "fixedPin");
+
+    /** The panel keys of level 1.9. */
+    public static final List<String> PANEL_KEYS_19 = List.of("filterRow", "statusItems", "sidePanel", "grandTotalAt");
+
+    /** The key of 1.7 that a key of 1.9 renames, or the key itself. */
+    public static String earlier(String key) {
+        for (Map.Entry<String, String> e : RENAMED_19.entrySet()) {
+            if (e.getValue().equals(key)) {
+                return e.getKey();
+            }
+        }
+        return key;
+    }
+
+    /** The key a Sutra of {@code level19} (true: 1.9 or later) writes for {@code key}, read in either spelling. */
+    public static String spelled(String key, boolean level19) {
+        String old = earlier(key);
+        return level19 ? RENAMED_19.getOrDefault(old, old) : old;
+    }
 
     /** The keys of a grid or live column. */
     public static final List<String> COLUMN_KEYS = List.of("group", "columnGroupShow", "movable", "lockPosition", "lockPinned", "tooltipField", "headerTooltip");
@@ -64,6 +98,7 @@ public final class GridKeys {
     static Map<String, String> since(Map<String, String> base) {
         Map<String, String> out = new java.util.LinkedHashMap<>(base);
         PANEL_KEYS.forEach(k -> out.put(k, SINCE));
+        PANEL_KEYS_19.forEach(k -> out.put(k, SINCE_19));
         return out;
     }
 
@@ -87,6 +122,16 @@ public final class GridKeys {
 
     /** The words of a column key, for the schema and the key reference; null for any other key. */
     public static String columnText(String key) {
+        if (COLUMN_KEYS_19.contains(key)) {
+            return columnText(earlier(key)).replace("(grid and live; language 1.7)", "(grid and live; language 1.9)");
+        }
+        if (RENAMED_19.containsKey(key)) {
+            return "The earlier spelling of " + RENAMED_19.get(key) + ", valid at every level (a warning at 1.9): " + columnWords(key);
+        }
+        return columnWords(key);
+    }
+
+    private static String columnWords(String key) {
         return switch (key) {
             case "group" -> "A heading text: columns of the same text, side by side, sit under one spanning heading (grid and live; language 1.7)";
             case "columnGroupShow" -> "open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7)";
@@ -101,6 +146,16 @@ public final class GridKeys {
 
     /** The words of a panel key, for the schema and the key reference; null for any other option. */
     public static String panelText(String option) {
+        if (PANEL_KEYS_19.contains(option)) {
+            return panelWords(earlier(option)).replace("(grid and live; language 1.7)", "(grid and live; language 1.9)");
+        }
+        if (RENAMED_19.containsKey(option)) {
+            return "The earlier spelling of " + RENAMED_19.get(option) + ", valid at every level (a warning at 1.9): " + panelWords(option);
+        }
+        return panelWords(option);
+    }
+
+    private static String panelWords(String option) {
         return switch (option) {
             case "rowNumbers" -> "true: a narrow pinned column of row numbers (grid and live; language 1.7)";
             case "floatingFilters" -> "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)";
@@ -118,8 +173,11 @@ public final class GridKeys {
     public static final String COLUMN_TOTALS_TEXT = "before or after (default): where the total column of a column group sits against its members (grid and live pivot; language 1.7)";
 
     /** What is wrong with the 1.7 layout words of one column's mapping; each entry is {@code {code, words}}. */
-    public static List<String[]> columnProblems(Map<String, Object> raw) {
+    public static List<String[]> columnProblems(Map<String, Object> written) {
         List<String[]> out = new ArrayList<>();
+        Map<String, Object> raw = new java.util.LinkedHashMap<>();
+        written.forEach((k, v) -> raw.put(earlier(k), v));                // a key of 1.9 is checked as the key it renames, and named as written
+        int at = out.size();
         text(out, raw, "group");
         word(out, raw, "columnGroupShow", List.of("open", "closed"));
         if (raw.containsKey("movable") && !Boolean.FALSE.equals(raw.get("movable"))) {
@@ -134,6 +192,13 @@ public final class GridKeys {
             out.add(new String[] {"RCH-2029", "a column's tooltipField is a field name of the rows (such as note), not '" + raw.get("tooltipField") + "'"});
         }
         text(out, raw, "headerTooltip");
+        for (int i = at; i < out.size(); i++) {
+            for (String k : COLUMN_KEYS_19) {
+                if (written.containsKey(k)) {
+                    out.get(i)[1] = out.get(i)[1].replace("a column's " + earlier(k) + " ", "a column's " + k + " ");
+                }
+            }
+        }
         return out;
     }
 
@@ -151,17 +216,25 @@ public final class GridKeys {
 
     /** Reads the words of one column's mapping (already checked); null when it writes none. */
     public static GridWords read(Map<String, Object> raw) {
+        return read(raw, false);
+    }
+
+    /** Reads the words of one column's mapping, written in either spelling; {@code level19}: the view carries the names of 1.9. */
+    public static GridWords read(Map<String, Object> written, boolean level19) {
+        Map<String, Object> raw = new java.util.LinkedHashMap<>();
+        written.forEach((k, v) -> raw.putIfAbsent(earlier(k), v));
         if (COLUMN_KEYS.stream().noneMatch(raw::containsKey)) {
             return null;
         }
         return new GridWords(raw.get("group") instanceof String s ? s : null, raw.get("columnGroupShow") instanceof String s ? s : null,
                 Boolean.FALSE.equals(raw.get("movable")) ? Boolean.FALSE : null, Boolean.TRUE.equals(raw.get("lockPosition")), Boolean.TRUE.equals(raw.get("lockPinned")),
-                raw.get("tooltipField") instanceof String s ? s : null, raw.get("headerTooltip") instanceof String s ? s : null);
+                raw.get("tooltipField") instanceof String s ? s : null, raw.get("headerTooltip") instanceof String s ? s : null, level19);
     }
 
     /** Why {@code value} is not valid for the panel key {@code option}; empty when it is. */
-    public static java.util.Optional<String> problem(String option, Object value) {
-        String what = "option '" + option + "' of grid panels";
+    public static java.util.Optional<String> problem(String written, Object value) {
+        String what = "option '" + written + "' of grid panels";
+        String option = earlier(written);
         if (FLAGS.contains(option) && !(value instanceof Boolean)) {
             return java.util.Optional.of(what + " must be true or false, not '" + value + "'");
         }
@@ -221,18 +294,19 @@ public final class GridKeys {
                 continue;
             }
             if (w.columnGroupShow() != null && w.group() == null) {
-                out.add(new String[] {"RCH-2022", "columns", "a column's columnGroupShow says when it shows within its group: write 'group' on the column too"});
+                out.add(new String[] {"RCH-2022", "columns", "a column's " + (w.named19() ? "showWhen" : "columnGroupShow") + " says when it shows within its group: write 'group' on the column too"});
             }
             if (w.tooltipField() != null && !fields.contains(w.tooltipField())) {
                 out.add(new String[] {"RCH-2029", "columns", "a column's tooltipField '" + w.tooltipField() + "' is not a field of this panel's columns (" + String.join(", ", fields) + ")"});
             }
         }
         List<String> group = options.get("group") instanceof String s ? List.of(s) : options.get("group") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
+        String grand = options.containsKey("grandTotalAt") ? "grandTotalAt" : "grandTotalRow";
         if (Boolean.TRUE.equals(options.get("groupFooters")) && group.isEmpty()) {
             out.add(new String[] {"RCH-2022", "groupFooters", "option 'groupFooters' closes each open group: write 'group' too"});
         }
-        if (options.containsKey("grandTotalRow") && group.isEmpty() && columns.stream().noneMatch(Column::total)) {
-            out.add(new String[] {"RCH-2022", "grandTotalRow", "option 'grandTotalRow' shows the figures of the groups and of the columns marked total: write 'group' or mark a column with total: true"});
+        if (options.containsKey(grand) && group.isEmpty() && columns.stream().noneMatch(Column::total)) {
+            out.add(new String[] {"RCH-2022", grand, "option '" + grand + "' shows the figures of the groups and of the columns marked total: write 'group' or mark a column with total: true"});
         }
         return out;
     }

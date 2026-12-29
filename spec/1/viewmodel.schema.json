@@ -4,7 +4,7 @@
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
   "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact, asOf and entry (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.8",
+  "x-contract": "1.9",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -4963,7 +4963,7 @@
         },
         "floatingFilters": {
           "type": "boolean",
-          "description": "a row of filter inputs under the headings (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "description": "a row of filter inputs under the headings (language 1.7, SPEC 2.15.11) (contract 1.7); the earlier spelling of filterRow (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "pinRows": {
@@ -4976,7 +4976,7 @@
           "items": {
             "type": "string"
           },
-          "description": "the built-in panels of the line under the grid (language 1.7, SPEC 2.15.11) (contract 1.7); rows, selected or filtered",
+          "description": "the built-in panels of the line under the grid (language 1.7, SPEC 2.15.11) (contract 1.7); rows, selected or filtered; the earlier spelling of statusItems (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "sideBar": {
@@ -4984,7 +4984,7 @@
           "items": {
             "type": "string"
           },
-          "description": "the built-in panes of the bar at the right edge (language 1.7, SPEC 2.15.11) (contract 1.7); columns or filters",
+          "description": "the built-in panes of the bar at the right edge (language 1.7, SPEC 2.15.11) (contract 1.7); columns or filters; the earlier spelling of sidePanel (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "groupFooters": {
@@ -4997,7 +4997,7 @@
             "top",
             "bottom"
           ],
-          "description": "the grand row: top or bottom (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "description": "the grand row: top or bottom (language 1.7, SPEC 2.15.11) (contract 1.7); the earlier spelling of grandTotalAt (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "dir": {
@@ -5008,6 +5008,35 @@
           ],
           "description": "the reading direction (language 1.7, SPEC 2.15.11) (contract 1.7)",
           "x-since": "1.7"
+        },
+        "filterRow": {
+          "type": "boolean",
+          "description": "a row of filter inputs under the headings (language 1.9, SPEC 2.17; the name of 1.9 for floatingFilters) (contract 1.9)",
+          "x-since": "1.9"
+        },
+        "statusItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the built-in items of the line under the grid (language 1.9, SPEC 2.17; the name of 1.9 for statusPanels) (contract 1.9); rows, selected or filtered",
+          "x-since": "1.9"
+        },
+        "sidePanel": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the built-in panes of the panel at the right edge (language 1.9, SPEC 2.17; the name of 1.9 for sideBar) (contract 1.9); columns or filters",
+          "x-since": "1.9"
+        },
+        "grandTotalAt": {
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "description": "the grand row: top or bottom (language 1.9, SPEC 2.17; the name of 1.9 for grandTotalRow) (contract 1.9)",
+          "x-since": "1.9"
         }
       },
       "required": [
@@ -5081,7 +5110,7 @@
             "open",
             "closed"
           ],
-          "description": "shown only while its group is open (or closed) (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "description": "shown only while its group is open (or closed) (language 1.7, SPEC 2.15.11) (contract 1.7); the earlier spelling of showWhen (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "movable": {
@@ -5091,12 +5120,12 @@
         },
         "lockPosition": {
           "type": "boolean",
-          "description": "the column stays where it is (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "description": "the column stays where it is (language 1.7, SPEC 2.15.11) (contract 1.7); the earlier spelling of fixedPlace (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "lockPinned": {
           "type": "boolean",
-          "description": "the column keeps its pin (language 1.7, SPEC 2.15.11) (contract 1.7)",
+          "description": "the column keeps its pin (language 1.7, SPEC 2.15.11) (contract 1.7); the earlier spelling of fixedPin (a view of a Sutra below 1.9, or for a painter of 1.7 or 1.8)",
           "x-since": "1.7"
         },
         "tooltipField": {
@@ -5108,6 +5137,24 @@
           "type": "string",
           "description": "the heading's tooltip (language 1.7, SPEC 2.15.11) (contract 1.7)",
           "x-since": "1.7"
+        },
+        "showWhen": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "description": "shown only while its group is open (or closed) (language 1.9, SPEC 2.17; the name of 1.9 for columnGroupShow) (contract 1.9)",
+          "x-since": "1.9"
+        },
+        "fixedPlace": {
+          "type": "boolean",
+          "description": "the column stays where it is (language 1.9, SPEC 2.17; the name of 1.9 for lockPosition) (contract 1.9)",
+          "x-since": "1.9"
+        },
+        "fixedPin": {
+          "type": "boolean",
+          "description": "the column keeps its pin (language 1.9, SPEC 2.17; the name of 1.9 for lockPinned) (contract 1.9)",
+          "x-since": "1.9"
         }
       },
       "required": [

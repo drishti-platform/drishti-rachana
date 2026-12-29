@@ -65,7 +65,7 @@ public enum PanelKind {
      * of the rows. {@code dataset} names it (panels naming one dataset share it), {@code rowKey} the fields that identify a row,
      * {@code group} and {@code sort} the grouping and order, {@code limit} the most rows sent (10,000; at most 50,000).
      */
-    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars", "row-model", "pivot", "rowNumbers", "floatingFilters", "pinRows", "statusPanels", "sideBar", "groupFooters", "grandTotalRow", "dir")),
+    GRID(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "limit", "search", "empty", "bars", "row-model", "pivot", "rowNumbers", "floatingFilters", "pinRows", "statusPanels", "sideBar", "groupFooters", "grandTotalRow", "dir", "filterRow", "statusItems", "sidePanel", "grandTotalAt")),
     /**
      * Language 1.1: a hierarchy of the rows ({@code node} names a row's node, {@code parent} its parent or {@code path} its path); a
      * column's {@code fmt} formats its measure, and (level 1.2) {@code fmt} the measures whose column names none.
@@ -81,7 +81,7 @@ public enum PanelKind {
      * subscribes with that window and applies the patches as they come; {@code top} inserts new rows on top (a newest-first order).
      * {@code columns} each read one field ({@code bind: "@.qty"}); {@code bars} names the number fields drawn with a bar in the cell.
      */
-    LIVE(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "search", "empty", "window", "top", "bars", "edit", "pivot", "rowNumbers", "floatingFilters", "pinRows", "statusPanels", "sideBar", "groupFooters", "grandTotalRow", "dir")),
+    LIVE(Set.of("rows"), Ordered.set("dataset", "rowKey", "group", "sort", "search", "empty", "window", "top", "bars", "edit", "pivot", "rowNumbers", "floatingFilters", "pinRows", "statusPanels", "sideBar", "groupFooters", "grandTotalRow", "dir", "filterRow", "statusItems", "sidePanel", "grandTotalAt")),
     /** Language 1.2: rows as rectangles sized by {@code value}, nested by {@code group}, toned by the sign of {@code color}. */
     TREEMAP(Set.of("rows"), Ordered.set("label", "value", "group", "color", "fmt")),
     /**

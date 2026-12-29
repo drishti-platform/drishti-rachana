@@ -150,9 +150,13 @@ public final class RachanaSchema {
             cp.put("bar", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("bar")));
             cp.put("heat", Ordered.map("type", "boolean", "description", com.ash.drishtiplatform.rachana.model.Keys17.columnText("heat")));
             cp.put("icon", text(com.ash.drishtiplatform.rachana.model.Keys17.columnText("icon")));
-            for (String k : com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_KEYS) {                                    // SPEC 2.15.11: the grid's column layout words
+            List<String> gridKeys = new java.util.ArrayList<>(com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_KEYS);
+            if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19)) {
+                gridKeys.addAll(com.ash.drishtiplatform.rachana.model.GridKeys.COLUMN_KEYS_19);   // level 1.9 (SPEC 2.17): the clearer names
+            }
+            for (String k : gridKeys) {                                                                                         // SPEC 2.15.11: the grid's column layout words
                 String words = com.ash.drishtiplatform.rachana.model.GridKeys.columnText(k);
-                cp.put(k, switch (k) {
+                cp.put(k, switch (com.ash.drishtiplatform.rachana.model.GridKeys.earlier(k)) {
                     case "columnGroupShow" -> Ordered.map("type", "string", "enum", List.of("open", "closed"), "description", words);
                     case "movable" -> Ordered.map("const", false, "description", words);
                     case "lockPosition", "lockPinned" -> Ordered.map("type", "boolean", "description", words);
@@ -604,7 +608,7 @@ public final class RachanaSchema {
         }
         if (com.ash.drishtiplatform.rachana.model.GridKeys.grid(k) && com.ash.drishtiplatform.rachana.model.GridKeys.panelText(o) != null) {          // language 1.7, SPEC 2.15.11
             String words = com.ash.drishtiplatform.rachana.model.GridKeys.panelText(o);
-            return switch (o) {
+            return switch (com.ash.drishtiplatform.rachana.model.GridKeys.earlier(o)) {                                         // a name of 1.9 has the shape of the key it renames
                 case "statusPanels" -> Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.GridKeys.STATUS_PANELS.size(), "uniqueItems", true,
                         "items", Ordered.map("type", "string", "enum", com.ash.drishtiplatform.rachana.model.GridKeys.STATUS_PANELS), "description", words);
                 case "sideBar" -> Ordered.map("oneOf", List.of(Map.of("const", true), Ordered.map("type", "array", "minItems", 1, "maxItems", com.ash.drishtiplatform.rachana.model.GridKeys.SIDE_PANES.size(),

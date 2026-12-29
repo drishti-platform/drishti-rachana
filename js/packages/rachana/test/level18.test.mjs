@@ -84,9 +84,10 @@ test("every shipped example that uses no library reads the same written at 1.7 a
   const differ = [];
   for (const f of files) {
     const text = readFileSync(f, "utf8");
-    if (/^libraries:/m.test(text) || /\buse:/.test(text) || !/^rachana: 1\.8$/m.test(text)) continue;     // a fragment's level is its library's
-    const now = await view(text);
-    const before = await view(text.replace(/^rachana: 1\.8$/m, "rachana: 1.7"));
+    if (/^libraries:/m.test(text) || /\buse:/.test(text) || !/^rachana: 1\.[89]$/m.test(text)) continue;     // a fragment's level is its library's
+    const now = await view(text.replace(/^rachana: 1\.[89]$/m, "rachana: 1.8"));     // the examples are written at the newest level: read at 1.8 and at 1.7
+    let before;
+    try { before = await view(text.replace(/^rachana: 1\.[89]$/m, "rachana: 1.7")); } catch { continue; }     // one that uses a word of 1.8 or 1.9 has no 1.7 reading
     if (JSON.stringify(now) !== JSON.stringify(before)) differ.push(f);
     compared++;
   }
