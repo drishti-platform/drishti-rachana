@@ -215,8 +215,10 @@ export function defineRachanaView(o) {
     /**
      * The host of an application page, over this view's screen and the page's own host hooks (this.host; confirm and allowed stay the panel
      * painter's own hooks, as for any view): go, fire, export, change, run, notify, pageHref, clipboard and log are the page host's (go, fire and export are also raised as rachana-view:go | fire | export); a page hears its
-     * own fire when the page host has no bus; refresh, a bind with an event and a flow's moves are answered here with the runtime bundle (the
-     * reference runtime's fire: the view built again with the event, a step checked and moved), and a flow's send goes to the page host's flow.
+     * own fire when the page host has no bus; refresh, a bind with an event and a flow's moves are answered here with the runtime bundle (a
+     * bind with an event and a flow's draft are the screen operation view with `event` or `flows`; a step is checked and moved by the reference
+     * runtime's fire), and a flow's send goes to the page host's flow. Level 1.11 and 1.12: elements, elementLibrary, codeVersion and
+     * codeStatus are the page host's (the loaded Elements release, its loader, the sandbox's names and status).
      */
     appHost() {
       const view = this, user = () => view.host || {};
@@ -231,15 +233,16 @@ export function defineRachanaView(o) {
       const host = {
         go: raised('go'), export: raised('export'), fire: raised('fire', (e) => view.hear(e)),
         run: pass('run'), notify: pass('notify'), pageHref: pass('pageHref'),
+        elements: () => { const u = user(); return typeof u.elements === 'function' ? u.elements() : null; },                        // level 1.11: the loaded Elements release
+        elementLibrary: (name) => { const u = user(); return typeof u.elementLibrary === 'function' ? u.elementLibrary(name) : Promise.reject(new Error('no loader')); },
+        codeVersion: pass('codeVersion'), codeStatus: pass('codeStatus'),                                                       // level 1.12: the sandbox's names and status
         clipboard: (t) => { const u = user(); if (typeof u.clipboard === 'function') return u.clipboard(t); if (w.navigator && w.navigator.clipboard) return w.navigator.clipboard.writeText(t); throw new Error('no clipboard'); },
         log: (t, e) => { const u = user(); if (typeof u.log === 'function') u.log(t, e); else view.emit('log', { text: t, effect: e }); },
         change: async (req) => { const u = user(); return typeof u.change === 'function' ? u.change(req) : { outcome: 'refused', problems: [{ message: 'This page has no server to send the change to' }] }; },
         refresh: async () => { if (!view.screen) return { done: false }; const m = stamp(await view.screen.setState(view.screen.stateDelta || {})); await view.show(m); return { done: true }; },
-        bind: async (req) => {
+        bind: async (req) => {                                                     // the view built again WITH the event (screen operation view, event): its on lists hear it
           if (!view.screen || !req || !req.event) return {};
-          const r = await view.screen.fire([{ event: req.event.name, payload: req.event.payload || {} }]);
-          const step = (r.steps || [])[0] || {};
-          return (step.problems || []).length ? { on: {} } : { on: { [req.event.name]: step.effects || [] } };
+          return { viewModel: stamp(await view.screen.hear({ name: req.event.name, payload: req.event.payload || {} })) };
         },
         flow: async (req) => {
           const u = user(), sc = view.screen;

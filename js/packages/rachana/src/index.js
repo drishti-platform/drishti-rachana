@@ -19,5 +19,7 @@ export { navModel, goTarget, sameArgs, AppState, AppEvents } from './app_shell.j
 export { flowView, flowKind, fieldText } from './app_flow.js';
 export { ChangeRequests, editOf } from './app_edit.js';
 export { markScenarios, previewDataset, runtimeEvaluate, WhatIfClock, scenarioPanels } from './app_whatif.js';
-export { AppPage, isAppView, forPanelPainter, PAINTER_CONTRACT, PAGE_ROUTE, registerFlowKind } from './app_view.js';
-export const STATUS = "bundles built; data client and <rachana-view> (B2, B3), the worker bind (R4), applications (contract 1.10)";
+export { AppPage, isAppView, forPanelPainter, PAINTER_CONTRACT, PAGE_ROUTE, registerKinds } from './app_view.js';
+export { elementKind, elementKinds, elementOptions, pinProblem, bindWrites, plainData } from './app_elements.js';
+export { codeKind, PageStore } from './app_code.js';
+export const STATUS = "bundles built; data client and <rachana-view> (B2, B3), the worker bind (R4), applications (contract 1.10), element and code panels (contracts 1.11, 1.12)";

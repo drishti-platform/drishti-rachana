@@ -18,6 +18,16 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **Fix hints**: `number()` names `value(x)`; `rowKey` on a table names a grid.
 - **No level is ordered as text** (`LevelOrderGuardTest`, Java, JavaScript, Python); the one it found, in the library gates, is fixed.
 
+**Painted in the browser (levels 1.11 and 1.12).**
+
+- **Element panels** (`el.<name>`, contract 1.11) are drawn as their custom element with the view's options, each data place filled from its
+  dataset, two-way binds written back to the state on the bind's event, and `on` lists run with the event's detail. The view's elements pin is
+  compared with the loaded Elements release first; on a difference the panel shows its alt and why.
+- **Code panels** (`kind: code`, contract 1.12) are mounted through the sandbox host library by names, with the page's state store and the
+  panel's own `on` lists; where the sandbox is off or unhealthy the panel shows its alt, its why and the reason.
+- **An event and a flow's draft are bound with the screen operation `view`** (`event`, `flows`): the page no longer uses `fire` to hear an
+  event, and a flow's draft no longer opens the screen again.
+
 **Painted in the browser (level 1.10).**
 
 - **Pages of an application are painted in the browser.** `<rachana-view>` paints a ViewModel of contract 1.10: the effects `go`, `submit`,

@@ -7,7 +7,11 @@
 //   - a page's `on` (2.18.4): `on.enter` of the FIRST bind runs once; an event is handed to the host, the host binds again WITH the event,
 //     and only `on.<name>` of THAT answer runs. The `on` lists of a bind without the event are never run (they were evaluated without it);
 //   - flows (app_flow.js), edits as change requests (app_edit.js), scenario and preview marks (app_whatif.js), page links (RouteRef.page);
-//   - the navigation model of the application for the host's chrome (app_shell.js): the host draws the chrome.
+//   - the navigation model of the application for the host's chrome (app_shell.js): the host draws the chrome;
+//   - element panels (contract 1.11, app_elements.js): the custom element of HostPanel.tag with its options, data places, binds and events,
+//     after the view's elements pin is compared with the Elements release the page loaded;
+//   - code panels (contract 1.12, app_code.js): mounted by names through the sandbox host library, with the page's state store and the
+//     panel's own `on` lists as its one effect runner; its alt and why where the sandbox is off or unhealthy.
 // Nothing is painted that the server did not return: a figure the ViewModel lacks is the panel's empty state (Elements draws it), never a sum.
 //
 // The host of an application page (every hook optional; a missing one means "not on this host" and is reported through log):
@@ -17,13 +21,19 @@
 //   flow({op, panel, step, values})  -> {problems?, viewModel?, answer?}    next | back | send | cancel | keep: the host checks, keeps, sends, binds
 //   change({action, key, values, version?, panel}) -> FormAnswer           an edited row: confirmed by the host, decided by its server
 //   pageHref({page, args}) -> absolute address | null; notify, confirm, allowed, check, post, log, clipboard: as Elements' host hooks.
+//   elements() -> the head of the loaded Elements kind manifest {elementsVersion, manifestVersion, schemaSubset, schemas} (or o.elements)
+//   elementLibrary(name) -> Promise          loads an Elements library (else the panel painter's own loader)
+//   codeVersion({name, version, page}) -> the stored version the sandbox mounts (a hex prefix; else the view's version as text)
+//   codeStatus(panel, status)                 each change of a code panel's sandbox status
 import { adaptEffects, tailOf, EffectRunner, compareLevels, TAIL_ACTION } from './app_effects.js';
 import { flowKind, flowView } from './app_flow.js';
 import { ChangeRequests, editOf, findPanel } from './app_edit.js';
 import { markScenarios } from './app_whatif.js';
+import { elementKind, elementKinds, pinProblem } from './app_elements.js';
+import { codeKind, PageStore, CODE_KIND } from './app_code.js';
 
 /** The ViewModel contract this painter speaks. */
-export const PAINTER_CONTRACT = '1.10';
+export const PAINTER_CONTRACT = '1.12';
 /** The prefix of a page link handed to the panel painter as a route (its address comes from the host's pageHref, its click goes to the host's go). */
 export const PAGE_ROUTE = 'rachana-app-page:';
 /** The pause in typing after which a flow's draft is handed to the host to keep. */
@@ -57,6 +67,7 @@ export function forPanelPainter(vm, changes, words) {
   const out = isObj(cut) ? walk(cut) : cut;
   if (isObj(out)) {
     delete out.app;
+    delete out.elements;
     if (Array.isArray(out.state)) out.state = out.state.map((s) => { if (!isObj(s)) return s; const c = Object.assign({}, s); delete c.remember; return c; });
   }
   return { vm: out, tails };
@@ -70,14 +81,29 @@ function hasEdit(vm) {
   return yes;
 }
 
-let kindRegistered = false;
-/** Registers the `flow` panel kind with the panel painter of the page (Elements' registerKind); once per page. */
-export function registerFlowKind(views) {
+const registered = new WeakMap();                 // per panel painter library: the kind names this painter registered
+/**
+ * Registers this painter's panel kinds with the panel painter of the page (Elements' registerKind), each once: `flow`, `code`, and every
+ * Elements kind the view places (an `el.<name>` is registered when a view first places it). Answers whether the kinds could be registered.
+ */
+export function registerKinds(views, vm) {
   const v = views || (globalThis.Drishti && Drishti.elements && Drishti.elements.views_core);
-  if (kindRegistered || !v || typeof v.registerKind !== 'function') return kindRegistered;
-  v.registerKind('flow', flowKind);
-  kindRegistered = true;
+  if (!v || typeof v.registerKind !== 'function') return false;
+  const done = registered.get(v) || new Set();
+  registered.set(v, done);
+  const add = (name, def) => { if (!done.has(name)) { v.registerKind(name, def); done.add(name); } };
+  add('flow', flowKind);
+  add(CODE_KIND, codeKind);
+  elementKinds(vm).forEach((k) => add(k, elementKind));
   return true;
+}
+
+/** The Elements release the page loaded: the host's manifest head, else the version Elements reports, else null (unknown). */
+function loadedElements(given, host) {
+  if (isObj(given)) return given;
+  if (typeof host.elements === 'function') { try { const h = host.elements(); if (isObj(h)) return h; } catch (e) { /* unknown */ } }
+  const k = globalThis.Drishti && Drishti.elements && Drishti.elements.kernel;
+  return k && typeof k.ELEMENTS_VERSION === 'string' ? { elementsVersion: k.ELEMENTS_VERSION } : null;
 }
 
 export class AppPage {
@@ -95,7 +121,26 @@ export class AppPage {
     this.changes = new ChangeRequests();
     this.entered = false;
     this.runner = new EffectRunner(this.host, { runBase: (e, w) => this.runBase(e, w), submit: (p) => this.submit(p), panel: (id) => findPanel(this.vm, id) });
-    registerFlowKind(o.views);
+    this.views = o.views;
+    this.elements = o.elements;             // the head of the loaded Elements kind manifest (else the host's elements(), else the version Elements reports)
+    this.sandbox = o.sandbox;               // DrishtiSandbox (else the page's window.DrishtiSandbox)
+    this.sandboxApi = o.sandboxApi;         // the sandbox's apiBase (else the library's default)
+    this.store = new PageStore(() => this.vm, (effects, where) => this.runner.run(effects, where).catch((x) => this.log('a state write stopped: ' + (x && x.message))));
+    registerKinds(o.views, null);
+  }
+
+  /** Words when the view's elements pin differs from the Elements release this page loaded; null when they agree (or the view has none). */
+  pinProblem() { return pinProblem(isObj(this.vm) ? this.vm.elements : null, loadedElements(this.elements, this.host), this.words); }
+
+  /** What a code panel is mounted with: the sandbox library, the names, the page's store; null when this view is no page of an application. */
+  codeMount() {
+    const app = isObj(this.vm) && isObj(this.vm.app) ? this.vm.app : null;
+    const sandbox = this.sandbox || globalThis.DrishtiSandbox || null;
+    if (!app) return { sandbox, app: '', page: '', version: '' };
+    let version = app.version == null ? '' : String(app.version);
+    if (typeof this.host.codeVersion === 'function') { try { const v = this.host.codeVersion({ name: app.name, version: app.version, page: app.page }); if (v) version = String(v); } catch (e) { /* the view's own */ } }
+    const status = typeof this.host.codeStatus === 'function' ? (panel, s) => { try { this.host.codeStatus(panel, s); } catch (e) { /* the host's own error */ } } : undefined;
+    return Object.assign({ sandbox, app: String(app.name), page: String(app.page), version, store: this.store }, this.sandboxApi ? { apiBase: this.sandboxApi } : {}, status ? { onStatus: status } : {});
   }
 
   /** Reports what could not be done (the host's log). */
@@ -120,6 +165,7 @@ export class AppPage {
   /** @private hands the panel painter its view and its host */
   draw() {
     const vm = this.adopt(this.vm, true);
+    registerKinds(this.views, this.vm);
     const p = this.painter;
     if (!p) return vm;
     const was = isObj(p.options) ? p.options : {};
@@ -141,7 +187,11 @@ export class AppPage {
       post: pick('post') || hasEdit(this.vm) ? (req) => page.post(req) : undefined,
       flow: (req) => page.flowOp(req),
       flowDraft: (req) => page.draft(req),
-      bind: typeof base.bind === 'function' ? (req) => Promise.resolve(base.bind(req)).then((next) => page.adopt(next)) : undefined   // a state write's new bind
+      elementsPin: () => page.pinProblem(),
+      elementSet: (effects, where) => page.runner.run(effects, where || {}),
+      elementLibrary: typeof host.elementLibrary === 'function' ? (name) => host.elementLibrary(name) : undefined,
+      codeMount: () => page.codeMount(),
+      bind: typeof base.bind === 'function' ? (req) => Promise.resolve(base.bind(req)).then((next) => { const v = page.adopt(next); registerKinds(page.views, page.vm); return v; }) : undefined   // a state write's new bind
     };
     Object.keys(hooks).forEach((k) => { if (hooks[k] === undefined) delete hooks[k]; });
     p.options = Object.assign({}, was, { complete: true, host: Object.assign({}, base, hooks), links: Object.assign({}, was.links || {}, { route: (ref) => page.routeHref(ref) }) });
@@ -170,6 +220,7 @@ export class AppPage {
     const { vm, tails } = forPanelPainter(next, this.changes, this.words);
     this.previous = this.current || new Map();                 // a carrier of the view still on screen stays answerable for one more paint
     this.current = tails;
+    this.store.took();                                         // the code panels hear the states that changed
     return vm;
   }
 

@@ -15,6 +15,7 @@ class Node {
   set textContent(t) { this.children = []; this._text = String(t); }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }
   addEventListener(n, fn) { (this.listeners.get(n) || this.listeners.set(n, []).get(n)).push(fn); }
+  removeEventListener(n, fn) { const l = this.listeners.get(n); if (l) this.listeners.set(n, l.filter((x) => x !== fn)); }
   dispatch(n, detail) { const ev = { type: n, detail, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; (this.listeners.get(n) || []).forEach((fn) => fn(ev)); return ev; }
   click() { return this.dispatch('click'); }
   /** every descendant (depth first) that passes the test */
@@ -27,8 +28,12 @@ class Node {
   }
 }
 
-export function fakeDocument() {
+export function fakeDocument(defined) {
   const doc = { createElement: (t) => new Node(doc, t) };
+  if (defined) {                                                   // a window with a custom element registry: the names defined so far
+    const names = new Set(defined);
+    doc.defaultView = { customElements: { get: (n) => (names.has(n) ? class {} : undefined), define: (n) => names.add(n) } };
+  }
   return doc;
 }
 

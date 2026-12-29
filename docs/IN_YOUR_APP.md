@@ -724,6 +724,28 @@ The navigation model for your chrome comes from the application document's compi
 {page, args})` (exported by `js/packages/rachana/src/index.js`) answers the sections, the entries with the current one marked, and every
 page (a page reached only by `go` is listed with `inNav: false`). The AppView already leaves out what the reader may not open.
 
+#### Element panels and code panels (levels 1.11 and 1.12)
+
+An **element panel** (`kind: el.<name>`, the `elements` profile) is drawn as the custom element its view names (`HostPanel.tag`, loaded from
+`HostPanel.library` when the page has not defined it yet), handed `options` with each data place filled from the view's datasets; a two-way
+`bind` sets the property from the state and writes the state back when the element fires the bind's event; the panel's `on` lists run with
+the event's detail as `event.<field>`. Before any element is drawn, the view's elements pin (`ViewModel.elements`) is compared with the
+Elements release your page loaded: give it through the host hook `elements()` (the head of the release's `drishti_kinds.json`:
+`elementsVersion`, `manifestVersion`, `schemaSubset`, `schemas`), else the version Elements reports decides. On any difference the panel shows
+its `alt` and one line that says why; nothing is placed.
+
+A **code panel** (`kind: code`, the `code` profile) is mounted through the sandbox host library (`DrishtiSandbox` of Drishti Elements'
+`drishti-sandbox`, loaded by your page) with the application, its version, the page and the panel's id, the page's state store, and the
+panel's own `on` lists as the one effect runner. The view carries nothing of the code. Where the library is not loaded, the `code` layer is
+off or the sandbox is not healthy, the panel shows its `alt`, its `why` and the reason, and nothing runs.
+
+| Hook | Called for | Answer |
+|---|---|---|
+| `elements()` | the elements pin | the head of the loaded Elements kind manifest |
+| `elementLibrary(name)` | an element whose tag the page has not defined | a promise that settles once the library is loaded (default: the panel painter's loader) |
+| `codeVersion({name, version, page})` | a code panel's mount | the stored version the sandbox mounts (a hex prefix of its hash); default the view's version |
+| `codeStatus(panel, status)` | every change of a code panel's sandbox status | |
+
 ### Python
 
 The package `drishti-rachana` (folder `python/`, import `drishti_rachana`) holds no language logic of its own: it runs the JavaScript

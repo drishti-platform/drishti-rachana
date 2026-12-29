@@ -77,6 +77,8 @@ export class RemoteScreen {
 
   setFlows(flows) { return this.ask('setFlows', { flows }); }
 
+  hear(event) { return this.ask('hear', { event }); }
+
   /** Follows the live tables in the worker; each change (and error) is passed here as the main-thread Screen passes it. */
   live(onChange, onError) {
     this.link.pushes.set(this.sid, (m) => { if (m.push === 'live') onChange(m.change); else if (onError) onError(rebuild(m.error)); });

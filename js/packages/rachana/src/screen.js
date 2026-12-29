@@ -90,6 +90,16 @@ export class Screen {
   /** The ViewModel now. */
   view() { return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined }).viewModel; }
 
+  /**
+   * The ViewModel of one bind that hears an application event (level 1.10, SPEC 2.18.4; screen operation view with `event`): the answer's
+   * `on.<name>` is evaluated with the event's payload and the page's data. Only this bind hears it.
+   * @param {{name: string, payload?: Object}} event
+   */
+  hear(event) {
+    const e = { name: String(event && event.name), payload: event && event.payload && typeof event.payload === 'object' ? Object.assign({}, event.payload) : {} };
+    return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined, event: e }).viewModel;
+  }
+
   /** Applies a keyed patch to a table: {frames} (maybe empty) or, when the screen's shape changed, {viewModel}. */
   patch(table, patch) { return call(this.rt, 'patch', { id: this.id, table, patch }); }
 
@@ -168,21 +178,12 @@ export class Screen {
   }
 
   /**
-   * What the host gives each flow panel at the bind (level 1.10: {panel: {status?, step?, values?}}): the screen is opened again with it and
-   * its tables read again, so the next view is the flow on that step with that draft.
+   * What the host gives each flow panel at the bind (level 1.10: {panel: {status?, step?, values?}}; screen operation view with `flows`, kept
+   * by the screen until the next flows, null clears): the next view is the flow on that step with that draft. The tables are not read again.
    */
   async setFlows(flows) {
     this.flows = flows ? JSON.parse(JSON.stringify(flows)) : null;
-    this.stop();
-    call(this.rt, 'close', { id: this.id });
-    const req = Object.assign({}, this.request, { given: Object.assign({}, this.request.given, this.flows ? { flows: this.flows } : {}) });
-    if (!this.flows) delete req.given.flows;
-    const opened = call(this.rt, 'open', req);
-    this.id = opened.id;
-    this.tables = opened.tables;
-    this.reads.clear();
-    await this.load();
-    return this.view();
+    return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined, flows: this.flows }).viewModel;
   }
 
   stop() { this.stops.splice(0).forEach((s) => s()); }
