@@ -112,8 +112,8 @@ cases:
   - id: an-el-name-at-1-11-without-a-manifest
     kind: problem
     source: "SPEC 2.19.1 (a host that loads the profile with no manifest holds no kind)"
-    note: "given.elements absent: the profile is loaded and holds no kind."
-    given: {"today": "2026-01-15"}
+    note: "given.elements null (it overrides the file's fixture): the profile is loaded and holds no kind."
+    given: {"today": "2026-01-15", "elements": null}
     sutra: |
       rachana: 1.11
       sutra: board
