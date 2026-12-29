@@ -128,7 +128,7 @@ public final class ActionContracts {
     }
 
     private static Double number(PNode n) {
-        return n != null && n.value() instanceof Number x ? x.doubleValue() : null;
+        return n != null && n.value() instanceof Number x ? com.ash.drishtiplatform.rachana.el.Values.number(x) : null;
     }
 
     /** The contract named {@code name}, or null. */

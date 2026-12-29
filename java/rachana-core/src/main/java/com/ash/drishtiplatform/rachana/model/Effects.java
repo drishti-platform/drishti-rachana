@@ -206,8 +206,8 @@ public final class Effects {
             "fire", "export", "copy");
 
     /** The keys an effect takes beside its word and {@code when} at language level 1.10: {@code go}'s {@code args} and {@code target}, {@code fire}'s {@code with}. */
-    public static final Map<String, java.util.Set<String>> EXTRAS_OF_110 = Ordered.map("set", java.util.Set.of("field"), "host", java.util.Set.of("with"),
-            "notify", java.util.Set.of("tone"), "go", java.util.Set.of("args", "target"), "fire", java.util.Set.of("with"));
+    public static final Map<String, java.util.Set<String>> EXTRAS_OF_110 = Ordered.map("set", Ordered.set("field"), "host", Ordered.set("with"),
+            "notify", Ordered.set("tone"), "go", Ordered.set("args", "target"), "fire", Ordered.set("with"));
 
     /** Every key of {@link #EXTRAS_OF_110}. */
     public static final java.util.Set<String> EXTRAS_110 = Ordered.set("field", "with", "tone", "args", "target");

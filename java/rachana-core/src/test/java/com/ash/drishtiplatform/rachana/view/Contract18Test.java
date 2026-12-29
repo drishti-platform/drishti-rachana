@@ -57,7 +57,7 @@ class Contract18Test {
         assertThat(((PanelData.GeoMap) cut.data()).drill()).isFalse();
         ViewModel plain = new ViewModel(null, null, null, List.of(), List.of(cut), List.of(), null, null, List.of(), List.of());
         assertThat(plain.contract()).isNotEqualTo("1.8");
-        assertThat(ViewModel.NEWEST).isEqualTo("1.9");
+        assertThat(ViewModel.NEWEST).isEqualTo("1.10");
     }
 
     @Test

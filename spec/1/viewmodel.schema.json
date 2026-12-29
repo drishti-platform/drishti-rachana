@@ -2002,6 +2002,7 @@
             "grid",
             "tree",
             "chart",
+            "flow",
             "form",
             "live",
             "treemap",
@@ -2817,6 +2818,32 @@
                 "anyOf": [
                   {
                     "$ref": "#/$defs/DataChart"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flow"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/FlowPanel"
                   },
                   {
                     "type": "null"

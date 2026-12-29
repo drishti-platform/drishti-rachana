@@ -13537,6 +13537,13 @@
               },
               "type" : "array"
             },
+            "step" : {
+              "description" : "Effects run in order when the panel fires step",
+              "items" : {
+                "type" : "object"
+              },
+              "type" : "array"
+            },
             "submit" : {
               "description" : "Effects run in order when the panel fires submit",
               "items" : {

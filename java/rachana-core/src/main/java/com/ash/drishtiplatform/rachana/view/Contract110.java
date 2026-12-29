@@ -19,7 +19,7 @@ public final class Contract110 {
     private Contract110() {}
 
     /** The effect words contract 1.10 adds. */
-    static final Set<String> EFFECTS = Set.of("go", "submit", "refresh", "fire", "export", "copy");
+    static final Set<String> EFFECTS = com.ash.drishtiplatform.rachana.model.Ordered.set("go", "submit", "refresh", "fire", "export", "copy");
 
     /** The first thing of contract 1.10 the view carries, in words, or null when it carries none. */
     public static String uses(ViewModel view) {
@@ -56,7 +56,7 @@ public final class Contract110 {
             if (m.get("form") instanceof Map<?, ?> f && f.get("action") != null) {
                 return "it has a form that sends an action";
             }
-            if (m.get("page") instanceof String && Set.of("page", "args", "target", "anchor").containsAll(m.keySet())) {
+            if (m.get("page") instanceof String && com.ash.drishtiplatform.rachana.model.Ordered.set("page", "args", "target", "anchor").containsAll(m.keySet())) {
                 return "it links to a page of the application";
             }
             for (Object v : m.values()) {

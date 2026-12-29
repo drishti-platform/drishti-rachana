@@ -35,6 +35,14 @@ final class Level110Schema {
         props.put(AppKeys.ON, Ordered.map("type", "object", "description",
                 "A page's on: (level 1.10, SPEC 2.18.4): enter and the application's events to effects; only the effects no gesture needs",
                 "propertyNames", Ordered.map("pattern", NAME), "additionalProperties", Ordered.map("type", "array", "items", pageEffect)));
+        if (schema.get("$defs") instanceof Map<?, ?> defs && ((Map<String, Object>) defs).get("panel") instanceof Map<?, ?> panel
+                && ((Map<String, Object>) panel).get("properties") instanceof Map<?, ?> pp && ((Map<String, Object>) pp).get("on") instanceof Map<?, ?> on
+                && ((Map<String, Object>) on).get("properties") instanceof Map<?, ?> op) {
+            for (String t : AppKeys.FLOW_TRIGGERS) {                         // a flow's triggers: submit, cancel and step (SPEC 2.18.5)
+                ((Map<String, Object>) op).putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
+                        "description", "Effects run in order when the panel fires " + t));
+            }
+        }
         walk(schema);
     }
 
@@ -86,6 +94,12 @@ final class Level110Schema {
             if (map.get("if") instanceof Map<?, ?> cond && isFlowKind(cond) && map.get("then") instanceof Map<?, ?> then
                     && ((Map<String, Object>) then).get("properties") instanceof Map<?, ?> tp) {
                 ((Map<String, Object>) tp).put("flow", flow());
+                if (((Map<String, Object>) tp).get("on") instanceof Map<?, ?> on && ((Map<String, Object>) on).get("properties") instanceof Map<?, ?> op) {
+                    for (String t : AppKeys.FLOW_TRIGGERS) {                 // a flow's triggers: submit, cancel and step (SPEC 2.18.5)
+                        ((Map<String, Object>) op).putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
+                                "description", "Effects run in order when the flow fires " + t));
+                    }
+                }
             }
             new ArrayList<>(map.values()).forEach(Level110Schema::walk);
         } else if (node instanceof List<?> l) {

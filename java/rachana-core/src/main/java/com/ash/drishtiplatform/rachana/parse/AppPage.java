@@ -137,7 +137,8 @@ public final class AppPage {
 
     /** The sites gathered. */
     public Sites sites() {
-        return new Sites(List.copyOf(gos), Set.copyOf(fires), Map.copyOf(hears));
+        return new Sites(List.copyOf(gos), java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(fires)),
+                java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(hears)));
     }
 
     /** The application, or null for a Sutra that declares no {@code app:}. */
