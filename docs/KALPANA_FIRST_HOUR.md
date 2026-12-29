@@ -11,12 +11,12 @@ table's shape from the same file: names, types, units and words, never a row.
 
 | Minutes | Step | Browser | Command | File |
 |---|---|---|---|---|
-| 0–10 | [Unzip, check, start with the sample data](#0-10-unzip-check-start-with-the-sample-data) | sign-in, one ask, a board (the Starter) | `seed_ledger.py` | the guide's ledger |
-| 10–20 | [Point at your database](#10-20-point-at-your-database) | the tables document at `{base}/tables` | `data introspect` | the drafted `kalpana-data.yaml` |
-| 20–30 | [Declare: words, units, key, masks, the row rule](#20-30-declare-words-units-key-masks-the-row-rule) | the schema of one table | `data check` | the edited file |
-| 30–40 | [Ask a question over your table](#30-40-ask-a-question-over-your-table) | describe, check, publish; the board | `data query` | the Sutra the board holds |
-| 40–50 | [Add a REST source with the person's token](#40-50-add-a-rest-source-with-the-persons-token) | a second table, read with the person's own credentials | `data check --as` | the `rest` source |
-| 50–60 | [Rights and the log](#50-60-rights-and-the-log) | a second person: different rows | the read log | `auth:` and `row-rule:` |
+| 0–10 | [Unzip, check, start with the sample data](#0-to-10-minutes-unzip-check-start-with-the-sample-data) | sign-in, one ask, a board (the Starter) | `seed_ledger.py` | the guide's ledger |
+| 10–20 | [Point at your database](#10-to-20-minutes-point-at-your-database) | the tables document at `{base}/tables` | `data introspect` | the drafted `kalpana-data.yaml` |
+| 20–30 | [Declare: words, units, key, masks, the row rule](#20-to-30-minutes-declare-words-units-key-masks-the-row-rule) | the schema of one table | `data check` | the edited file |
+| 30–40 | [Ask a question over your table](#30-to-40-minutes-ask-a-question-over-your-table) | describe, check, publish; the board | `data query` | the Sutra the board holds |
+| 40–50 | [Add a REST source with the person's token](#40-to-50-minutes-add-a-rest-source-with-the-persons-token) | a second table, read with the person's own credentials | `data check --as` | the `rest` source |
+| 50–60 | [Rights and the log](#50-to-60-minutes-rights-and-the-log) | a second person: different rows | the read log | `auth:` and `row-rule:` |
 
 Then: [what the model saw](#what-the-model-saw), [limits](#limits), [another database](#another-database), [moving to
 Studio](#moving-to-studio).
@@ -37,7 +37,7 @@ cd examples/kalpana-data
 export PYTHONPATH="$PWD/../../python/src"
 ```
 
-## 0–10: unzip, check, start with the sample data
+## 0 to 10 minutes: unzip, check, start with the sample data
 
 If you start from the Starter (the GenUI sample application), unzip it, run `python run.py`, sign in as `admin` and ask one question
 from the gallery: a board appears, built from the Starter's own sample data (its README walks through it). The rest of this page is the
@@ -51,7 +51,7 @@ wrote ledger.db: 10 positions on 3 desks
 
 The ledger is `ledger.db` beside the script: one table `POSITIONS` and one view `DESK_TOTALS`.
 
-## 10–20: point at your database
+## 10 to 20 minutes: point at your database
 
 `data introspect` drafts the table declarations from the database's catalogue. It asks the database to describe
 `SELECT * FROM <table> WHERE 1=0`, so it reads **zero rows**. Start from a file that names only the source (the guide's file already
@@ -108,7 +108,7 @@ browser shows the tables document:
 }
 ```
 
-## 20–30: declare: words, units, key, masks, the row rule
+## 20 to 30 minutes: declare: words, units, key, masks, the row rule
 
 Edit the draft into the declaration. What each part does:
 
@@ -214,7 +214,7 @@ says what the table answers (never `write`):
 }
 ```
 
-## 30–40: ask a question over your table
+## 30 to 40 minutes: ask a question over your table
 
 `data query` reads one page as a named person, through the same reader the host uses. Nobody sends SQL: the request is the protocol's
 query tree, and the Kit writes one parametrised `SELECT` from it (values are always bound parameters, names come only from your file):
@@ -287,7 +287,7 @@ panels:
       - { label: Currency, bind: "@.CURRENCY" }
 ```
 
-## 40–50: add a REST source with the person's token
+## 40 to 50 minutes: add a REST source with the person's token
 
 A REST source is read with `GET` only. With `auth: {mode: caller, forward: [Authorization]}` the person's own credentials are passed on,
 only the headers named and only to that source's address; the service applies its own rights. `params` turns an equality on a column
@@ -335,7 +335,7 @@ In the browser (`http://127.0.0.1:19610/rdp/data/tables/quotes/rows`), signed in
 }
 ```
 
-## 50–60: rights and the log
+## 50 to 60 minutes: rights and the log
 
 Sign in as `ben` (open a private window, password `ben-demo`) and read the same page: other desks, and client names, since `ben` may
 see them. Same board, different rows; a row outside a person's desks is answered exactly as a row that does not exist.

@@ -600,7 +600,10 @@ class SqlTable:
             order.append(f"CASE WHEN {x} IS NULL THEN 1 ELSE 0 END ASC")
             order.append(f"{d.numeric(x, types[k]) if types[k] in _NUMERIC else x} ASC")
         sig = json.dumps([q.get("filter"), q.get("sort"), q.get("columns"), q.get("asOf")], sort_keys=True)
-        start = int(q.get("offset") or 0)
+        try:
+            start = int(q.get("offset") or 0)
+        except (TypeError, ValueError):
+            raise _invalid(t.name, "offset is a number") from None
         if q.get("cursor"):
             tag, _, off = str(q["cursor"]).partition(":")
             if tag != str(zlib.crc32(sig.encode())) or not off.isdigit():
