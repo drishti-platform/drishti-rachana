@@ -36,6 +36,7 @@ class FakeDrishti:
     def __init__(self):
         self.requests: list[dict] = []
         self.boards: dict[str, dict] = {}
+        self.query = ""                     # the query string of the request being routed
         self.token = ""                     # the token of the request being routed (the GenUI tables are per reader too)
         self.redirect_to = ""               # answer every request with a 302 to this URL
         self.link_pattern = ""              # set: every kind of the link map opens at this address template (a host that moved its pages)
@@ -71,6 +72,7 @@ class FakeDrishti:
                 if path.startswith(R):
                     return self._send(*fake.rdp(method, path[len(R):] or "/", self.headers))
                 fake.token = (self.headers.get("Authorization") or "")[len("Bearer "):]
+                fake.query = self.path.partition("?")[2]
                 code, out = fake.route(method, path, body)
                 self._send(code, out)
 

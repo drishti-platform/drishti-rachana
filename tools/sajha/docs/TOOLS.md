@@ -139,8 +139,11 @@ with `RGK-198`, and the readers get `error` then `done`.
   `RGK-101` to `RGK-135`) run on the head before anything is opened, on the head with each panel before the assembler takes it, and on the
   assembled Sutra before the end. A panel they refuse is refused as the compiler's check refuses one (its problems with its `place`, counted in
   the attempts) and nothing of it reaches a reader or a sink (spec/1/STREAMING.md 2).
-- **Backends.** The three tools go through the configured backend like the other six. `standalone` serves them; `drishti` does not stream
-  yet and refuses them in words (`RGK-194`: compose the whole Sutra, `check_sutra`, then `publish_ui`).
+- **Backends.** The three tools go through the configured backend like the others. `standalone` assembles in the kit; `drishti` streams on
+  the server (`POST /api/v1/genui/streams`, `/streams/{board}/panels`, `/streams/{board}/end`): the server assembles with the same
+  `StreamAssembler`, compiles every frame as the caller with its own check, answers the problems (never an op), and the end stores the
+  caller's board as `POST /boards` does. A Drishti server without the stream routes answers `RGK-194` (compose the whole Sutra,
+  `check_sutra`, then `publish_ui`); with AI off on the server nothing new is streamed (`RGK-215`).
 
 - **Session-scoped.** One stream is one assembler under its board's id and its caller; another caller is refused (`RGK-195`), and a second
   stream on an open board is refused (`RGK-196`). The streams are held by `boards.STORE.streams`, beside the boards.
@@ -155,11 +158,40 @@ with `RGK-198`, and the readers get `error` then `done`.
   each panel of a `use:` counted), `max_attempts` 3, `stream_head_chars` 32768, `stream_panel_chars`
   16384, `max_sutra_bytes` 65536, `stream_quiet_seconds` 30, `stream_total_seconds` 300. A quiet agent ends the stream (`RCH-5043`: `error`
   and `done`) by the kit's timer.
-- **Codes.** `RCH-5040` to `RCH-5046` are the assembler's (spec 6). The kit's: `RGK-194` the backend does not stream (Drishti), `RGK-195` no open stream (ended, expired or not yours), `RGK-196`
+- **Codes.** `RCH-5040` to `RCH-5046` are the assembler's (spec 6). The kit's: `RGK-194` the Drishti server has no stream routes (older than the tools), `RGK-195` no open stream (ended, expired or not yours), `RGK-196`
   a stream is already open on the board, `RGK-197` the compiler on V8 has no streaming (a bundle older than drishti-rachana 1.6.0: use
   `check_sutra` and `publish_ui`), `RGK-198` the head (at `begin_ui`) or the assembled Sutra (at `end_ui`) fails the kit's own rules.
 - Tables whose rows the page reads from a Data Protocol host (`{protocol, table}`) stream their panels without datasets; rows held by the kit
   (a data tool or inline rows) travel with the panel.
+
+## The application tools (language levels 1.10 to 1.12)
+
+An application is a folder: `<name>.app.yaml`, its pages (`pages/*.sutra.yaml`), its scenarios (`tests/*.scenario.yaml`) and `app.lock`
+(written by the check). Every tool answers as the caller, on both backends alike (the standalone backend in the kit, the Drishti backend
+through `/api/v1/genui/...`), and **no answer carries a row**: names, shapes, counts and problems only. Agent-facing errors carry `RCH-` or
+`RGK-` codes and a `fix.hint`.
+
+| Tool | Reads or writes | What it answers |
+|---|---|---|
+| `get_language` | reads | the card: the levels, the layers usable for the caller now (a layer that is off is absent), the offered Elements kinds, the ladder, the limits, the kit codes, whether AI is on |
+| `search_elements`, `get_element` | reads | the offered `el.*` kinds (props by class, events, binds, data, alt, the option schema); a kind not offered names its Core construct |
+| `describe_actions` | reads | the actions the caller may use: name, words, mode, typed input, `dryRun: true` |
+| `describe_app` | reads | the shell, the routes, the rules of an application folder |
+| `search_examples` | reads | golden applications by words and family, gated by the caller's layers |
+| `check_sutra` with `files` | reads | the folder checked as the caller: problems, `capability`, `version` (content hash), `lock`; `compiled` is stated with `compiled_note` (a check, not an approval) |
+| `preview_app` | reads | the check and a smoke run over synthetic rows; never stored, never shared; refused with AI off (`RGK-215`) |
+| `inspect_app` | reads | pages, routes, navigation, state names and types, panels, binds, events, effects of a stored version |
+| `diff_app` | reads | the line and capability diff of two versions |
+| `propose_app` | writes a draft | stores the checked folder as the caller's draft (`base` must equal the approved version once there is one); proposing is a person's step: the answer says `proposed: false` and who does it next |
+| `drive_app` | needs `genui:drive` | opens a version as a driven session over synthetic rows from the contracts' samples; writes are dry runs of the checks only |
+| `test_app` | needs `genui:drive` | runs the folder's scenarios: `pass`, `fail` or `not-judged` per expectation (`not-judged` never counts as passed) |
+| `request_promotion` | Drishti only | asks that an approved version be promoted into a module; the export is a person's (`RGK-218` on the standalone backend) |
+
+Gating: the layers come from `layers` (standalone) or the server's `drishti.genui.layers`; `elements` needs an offered kind, `code` a
+sandbox origin and `genui:code`. Kit codes: `RGK-210` the ladder (a Core kind says it), `RGK-211` an element prop or event not in the
+manifest, `RGK-212` a code panel whose bundle does what an element does, `RGK-213` a code panel without `why:` or a checked bundle,
+`RGK-214` a layer not on the card, `RGK-215` AI off, `RGK-216` the token lacks `genui:drive`, `RGK-217` no such application or version
+(or a stale `base`), `RGK-218` promotion needs a Drishti server, `RGK-219` a scenario that cannot run.
 
 ## Progress
 

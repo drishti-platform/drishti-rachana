@@ -29,7 +29,9 @@ def register_action(name: str, words: str, mode: str, inputs: Dict[str, Dict[str
             raise ValueError(f"input {f}: type is one of {', '.join(sorted(TYPES))}")
     with _lock:
         _actions[name] = {"name": name, "title": title or name, "words": words, "mode": mode,
-                          "input": {f: {k: d[k] for k in ("type", "required", "enum", "doc") if k in d} for f, d in inputs.items()},
+                          "input": {f: {k: v for k, v in (("type", d.get("type")), ("required", d.get("required")),
+                                                          ("enum", d.get("enum", d.get("values"))), ("doc", d.get("doc"))) if v is not None}
+                                    for f, d in inputs.items()},
                           "requires": requires, "check": check}
 
 

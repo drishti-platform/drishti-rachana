@@ -5,6 +5,11 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
+- **The GenUI kit's application tools** (`tools/sajha/docs/TOOLS.md`, the application tools): `get_language`, `search_elements`,
+  `get_element`, `describe_actions`, `describe_app`, `search_examples`, `check_sutra` for application folders, `preview_app`,
+  `inspect_app`, `diff_app`, `propose_app`, and for driving `drive_app`, `test_app`, `request_promotion`, on both backends with the same
+  answers; card gating by the layers a deployment allows; AI-off refusal; no row in any answer. Framed streaming now runs on the Drishti
+  backend too (the server assembles). New kit codes `RGK-215` to `RGK-219`.
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic
