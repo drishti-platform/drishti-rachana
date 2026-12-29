@@ -143,7 +143,7 @@ with `RGK-198`, and the readers get `error` then `done`.
   ops so far, `catch-up: true`) and to the sinks a host adds with `framed.add_sink(fn(board_id, ops, step))`. A stream that ends (done, failed,
   timed out) is closed at once: the bundle frees its assembler and the rows it was given. The settled board then arrives as
   the usual event `board`. The standalone page (`spa/`) shows the progress; painting each panel as it arrives is the host's painter
-  (Elements 3.7.0, as the GenUI sample does).
+  (Drishti Elements, as the GenUI sample does).
 - **Rows of a table the page reads itself.** A host that holds them says them with `framed.set_row_source(fn(name, source) -> rows | None)`: the panel then travels with its dataset, and the board still reads the table itself when it settles.
 - **Limits** (settings; the assembler lowers Rachana's by them and never passes them, so never the painter's): `max_panels` 60 (panels drawn,
   each panel of a `use:` counted), `max_attempts` 3, `stream_head_chars` 32768, `stream_panel_chars`
