@@ -20,7 +20,7 @@ import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
 /**
- * The recorded Java 21 oracle of {@link CoreText} (Fable ruling 2026-12-19, i12 Java 25): Core's case mapping, white space and strip are
+ * The recorded Java 21 oracle of {@link CoreText} (review ruling 2026-12-19, i12 Java 25): Core's case mapping, white space and strip are
  * Java 21's (Unicode 15.0, decision D5-3) on every runtime, so {@code CoreTextTest} compares CoreText with this record, not with the JDK it
  * runs on. The record, {@code src/test/resources/coretext/java21-unicode15.txt}, is written by {@link #main} on Java 21 only:
  * <pre>  java -Drachana.coretext.golden.write=true CoreTextGolden.java &lt;the record file&gt;   (JAVA_HOME = a JDK 21; source-file mode)</pre>
