@@ -18,10 +18,10 @@ import java.util.Map;
 final class AppPages {
 
     /** The compile result's key of the page's application ({@code AppRef}: name, version, page). */
-    static final String REF = "$appRef";
+    static final String REF = AppKeys.COMPILED_REF;
 
     /** The compile result's key of the page's {@code on:} (trigger to its effects). */
-    static final String ON = "$pageOn";
+    static final String ON = AppKeys.COMPILED_ON;
 
     private AppPages() {}
 

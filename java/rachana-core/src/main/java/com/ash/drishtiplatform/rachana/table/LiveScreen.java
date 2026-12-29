@@ -198,6 +198,22 @@ public final class LiveScreen {
         return this;
     }
 
+    private Map<String, Map<String, Object>> flows;
+
+    /** What the host gives each flow panel at the bind (level 1.10, SPEC 2.18.5), by panel id: {@code {status?, step?, values?}}. */
+    public LiveScreen flows(Map<String, Map<String, Object>> next) {
+        flows = next;
+        return this;
+    }
+
+    private Map<String, Object> event;
+
+    /** The event of the application the next view hears (level 1.10, SPEC 2.18.4): {@code {name, payload}}; null: none. */
+    public LiveScreen event(Map<String, Object> next) {
+        event = next;
+        return this;
+    }
+
     /** The contract the painter speaks ({@code "1.2"}); a view that carries notices is then refused. Null: the newest. */
     public LiveScreen painter(String contract) {
         painter = contract;
@@ -290,7 +306,7 @@ public final class LiveScreen {
         };
         return views.build(new ViewBuilder.Request(doc, sutra, null, AsOf.of(today), viewer, new ControlValues(texts, java.util.Set.of()), null,
                 state.isEmpty() ? null : new com.ash.drishtiplatform.rachana.control.StateValues(state), reading, painter,
-                args.isEmpty() ? null : new com.ash.drishtiplatform.rachana.control.ArgValues(args)).withChrome(chrome).withOverlay(overlay).withBrand(brand));
+                args.isEmpty() ? null : new com.ash.drishtiplatform.rachana.control.ArgValues(args)).withChrome(chrome).withOverlay(overlay).withBrand(brand).withFlows(flows).withEvent(event));
     }
 
     /**

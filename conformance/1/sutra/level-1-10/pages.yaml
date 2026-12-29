@@ -128,5 +128,5 @@ cases:
       data:
         app: { record: { name: Ledger, owner: ops } }
       panels:
-        - { id: who, kind: kv, fields: [ { label: Application, bind: "app.name" }, { label: Owner, bind: "$.app.owner" } ] }
+        - { id: who, kind: kv, columns: [ { label: Application, bind: "app.name" }, { label: Owner, bind: "$.app.owner" } ] }
     expect: {"at": {"/panels/0/data/fields/0/text": "Ledger", "/panels/0/data/fields/1/text": "ops"}}

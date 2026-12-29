@@ -68,6 +68,12 @@ public final class AppKeys {
     /** A flow's triggers (SPEC 2.18.5): gesture-started, each an effect list. */
     public static final List<String> FLOW_TRIGGERS = List.of("submit", "cancel", "step");
 
+    /** What the compile keeps of a page's {@code app:} ({@code {name, version, page}}) and of its {@code on:} (trigger to effects). */
+    public static final String COMPILED_REF = "$appRef";
+    public static final String COMPILED_ON = "$pageOn";
+    /** What the compile keeps of a Sutra's what-if entries (name to the entry read). */
+    public static final String COMPILED_WHAT_IF = "$whatIf";
+
     /** The fewest and most steps of a flow. */
     public static final int MIN_STEPS = 2;
     public static final int MAX_STEPS = 12;

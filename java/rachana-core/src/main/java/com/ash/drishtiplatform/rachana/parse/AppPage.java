@@ -109,11 +109,23 @@ public final class AppPage {
         problems.add(new SutraProblem(code, "error", message, new SourceLocation(file, at == null ? 1 : at.line(), at == null ? 1 : at.column()), path, null));
     }
 
+    /** An application state named in a text: {@code app.state.<id>}. */
+    private static final java.util.regex.Pattern MENTION = java.util.regex.Pattern.compile("app\\.state\\.([A-Za-z_][A-Za-z0-9_-]*)");
+
+    /** The application states the page names anywhere (SPEC 2.18.2: the ones it reads or writes are listed in its state). */
+    final java.util.Set<String> mentioned = new java.util.LinkedHashSet<>();
+
     private void index(PNode n, String path) {
         if (n == null) {
             return;
         }
         pointers.putIfAbsent(n, path);
+        if (n.isScalar() && n.value() instanceof String t && t.contains(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX)) {
+            java.util.regex.Matcher m = MENTION.matcher(t);
+            while (m.find()) {
+                mentioned.add(m.group(1));
+            }
+        }
         if (n.isMap()) {
             n.map().forEach((k, v) -> index(v, path + "/" + k.replace("~", "~0").replace("/", "~1")));
         } else if (n.isList()) {

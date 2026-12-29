@@ -659,21 +659,40 @@ public final class Cases {
         var vm = s.view();
         sb.append("{\"viewModel\":").append(com.ash.drishtiplatform.rachana.view.ViewJson.write(vm)).append(",\"steps\":[");
         boolean first = true;
+        Map<String, Map<String, Object>> flowDrafts = new LinkedHashMap<>();
+        obj(obj(c.get("given")).get("flows")).forEach((k, v) -> flowDrafts.put(k, new LinkedHashMap<>(obj(v))));
         for (Object o : items(c.get("steps"))) {
             Map<String, Object> step = obj(o);
+            if (step.containsKey("event")) {                                // level 1.10: a page hears enter or an event of its application
+                vm = pageEvent(c, s, vm, step, sb, first);
+                first = false;
+                continue;
+            }
             boolean change = step.containsKey("control");                   // a control's change: the control takes the value, its effects run
             Object picked = step.get("value") instanceof List<?> l ? l.stream().map(Cases::text).toList() : step.get("value") == null ? "" : text(step.get("value"));
             var r = change ? com.ash.drishtiplatform.rachana.control.Fire.change(vm, text(step.get("control")), picked)
                     : com.ash.drishtiplatform.rachana.control.Fire.fire(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
                     step.get("mark") == null ? 0 : Integer.parseInt(text(step.get("mark"))), step.get("values") == null ? null : obj(step.get("values")),
                     today(c));
+            var moved = change ? null : com.ash.drishtiplatform.rachana.control.Fire.flow(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
+                    step.get("values") == null ? null : obj(step.get("values")), today(c));   // level 1.10: a flow's draft goes back with the next bind
+            boolean flowMoved = moved != null && moved.fired().refusals().isEmpty() && List.of("next", "back").contains(text(step.get("trigger")));
+            if (flowMoved) {
+                Map<String, Object> draft = new LinkedHashMap<>(flowDrafts.getOrDefault(text(step.get("panel")), Map.of()));
+                if (moved.step() != null) {
+                    draft.put("step", moved.step());
+                }
+                draft.put("values", step.get("values") == null ? Map.of() : obj(step.get("values")));
+                flowDrafts.put(text(step.get("panel")), draft);
+                s.flows(flowDrafts);
+            }
             Map<String, Object> writes = new LinkedHashMap<>();
             r.effects().stream().filter(e -> List.of("set", "toggle", "clear").contains(text(e.get("do"))))
                     .forEach(e -> writes.put(text(e.get("state")), e.get("value")));          // clear: empty, so the default stands
             if (change && r.refusals().isEmpty()) {
                 s.controls(Map.of(text(step.get("control")), picked));
             }
-            if (!writes.isEmpty() || change && r.refusals().isEmpty()) {
+            if (!writes.isEmpty() || change && r.refusals().isEmpty() || flowMoved) {
                 s.state(writes);
                 vm = s.view();
             }
@@ -693,6 +712,52 @@ public final class Cases {
             first = false;
         }
         sb.append("]}");
+    }
+
+    /**
+     * A {@code fire} step {@code { event, payload? }} (level 1.10, FORMAT 5.15): the page hears {@code enter} or an event its application
+     * declares (any other is {@code RCH-5001}); the view is built again hearing it, and the page's {@code on} list for it runs.
+     */
+    private static com.ash.drishtiplatform.rachana.view.ViewModel pageEvent(Map<String, Object> c, com.ash.drishtiplatform.rachana.table.LiveScreen s,
+            com.ash.drishtiplatform.rachana.view.ViewModel vm, Map<String, Object> step, StringBuilder sb, boolean first) {
+        String name = text(step.get("event"));
+        Map<String, Object> payload = obj(step.get("payload"));
+        Map<String, Object> state = com.ash.drishtiplatform.rachana.control.Fire.state(vm);
+        List<Map<String, Object>> effects = List.of();
+        List<Map<String, Object>> problems = new ArrayList<>();
+        if (!"enter".equals(name) && !appEvents(c, s.sutra()).contains(name)) {
+            problems.add(new LinkedHashMap<>(Map.of("code", com.ash.drishtiplatform.rachana.control.Fire.REFUSED, "message",
+                    "the application declares no event '" + name + "'", "severity", "error")));
+        } else {
+            s.event(Map.of("name", name, "payload", payload));
+            var heard = s.view();
+            s.event(null);
+            effects = com.ash.drishtiplatform.rachana.control.Fire.run(heard.on() == null ? null : heard.on().get(name), state, payload);
+            Map<String, Object> writes = new LinkedHashMap<>();
+            effects.stream().filter(e -> List.of("set", "toggle", "clear").contains(text(e.get("do")))).forEach(e -> writes.put(text(e.get("state")), e.get("value")));
+            if (!writes.isEmpty()) {
+                s.state(writes);
+            }
+            vm = s.view();
+        }
+        Map<String, Object> doc = new LinkedHashMap<>();
+        doc.put("state", com.ash.drishtiplatform.rachana.control.Fire.state(vm));
+        doc.put("effects", effects);
+        doc.put("problems", problems);
+        sb.append(first ? "" : ",").append(Json.write(doc));
+        sb.setLength(sb.length() - 1);
+        sb.append(",\"viewModel\":").append(com.ash.drishtiplatform.rachana.view.ViewJson.write(vm)).append('}');
+        return vm;
+    }
+
+    /** The events the application of page {@code sutra} declares (level 1.10), from the case's files; none when it is no page of one. */
+    private static java.util.Set<String> appEvents(Map<String, Object> c, com.ash.drishtiplatform.rachana.model.Sutra sutra) {
+        if (!(sutra.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_REF) instanceof Map<?, ?> ref)) {
+            return java.util.Set.of();
+        }
+        var gr = grammar(com.ash.drishtiplatform.rachana.profile.Grammar.core().atLevel(sutra.level()), c, new ArrayList<>());
+        var doc = gr.apps().app(String.valueOf(ref.get("name")));
+        return doc == null || doc.events() == null ? java.util.Set.of() : doc.events().keySet();
     }
 
     /**
@@ -785,9 +850,11 @@ public final class Cases {
         obj(g.get("ctl")).forEach((k, v) -> ctl.put(k, v instanceof List<?> l ? l.stream().map(Cases::text).toList() : text(v)));
         var s = new com.ash.drishtiplatform.rachana.table.LiveScreen(at(c), parse(c), today, g.containsKey("record") ? node(g.get("record")) : null, ctl);
         s.pivots(CasePivots.ENGINE);                                      // FORMAT 5.7: the runner's own small pivot engine
-        if (g.containsKey("state")) {                                       // level 1.2, S1: the state values the bind request carries
+        if (g.containsKey("state") || g.containsKey("app")) {               // level 1.2, S1: the state values the bind request carries
             Map<String, Object> state = new LinkedHashMap<>();
             obj(g.get("state")).forEach((k, v) -> state.put(k, v instanceof List<?> l ? l.stream().map(Cases::text).toList() : v == null ? "" : text(v)));
+            obj(g.get("app")).forEach((k, v) -> state.put(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX + k,   // level 1.10: the application's state
+                    v instanceof List<?> l ? l.stream().map(Cases::text).toList() : v == null ? "" : text(v)));
             s.state(state);
         }
         if (g.containsKey("maskReasons")) {                                 // contract 1.3: the host's reason words
@@ -814,6 +881,11 @@ public final class Cases {
         }
         if (Boolean.TRUE.equals(g.get("design"))) {                        // a design build: every panel also says srcLine (off by default: published bytes do not change)
             s.design(true);
+        }
+        if (g.containsKey("flows")) {                                       // level 1.10: what the host gives each flow panel at the bind
+            Map<String, Map<String, Object>> flows = new LinkedHashMap<>();
+            obj(g.get("flows")).forEach((k, v) -> flows.put(k, obj(v)));
+            s.flows(flows);
         }
         if (g.containsKey("painter")) {                                     // contract 1.3: the painter's contract
             s.painter(text(g.get("painter")));

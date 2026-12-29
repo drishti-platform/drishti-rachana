@@ -55,7 +55,37 @@ public final class ViewBuilder {
      * the state values the host kept for this reader (level 1.2, SUTRA_EXPANSION S1; decision S1-OPEN a).
      */
     public record Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
-            Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked) {
+            Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked,
+            Map<String, Map<String, Object>> flows, Map<String, Object> event) {
+
+        /** A request that hears no event of an application (level 1.10). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked,
+                Map<String, Map<String, Object>> flows) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, null);
+        }
+
+        /** A request that gives no flow its draft (level 1.10, SPEC 2.18.5: each flow at draft, its first shown step, no values). */
+        public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
+                Reading reading, String painter, com.ash.drishtiplatform.rachana.control.ArgValues args, String chrome, String overlay, String brand, Linked linked) {
+            this(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, null);
+        }
+
+        /**
+         * The same request with what the host gives each flow panel (level 1.10, SPEC 2.18.5), by panel id: {@code {status?, step?, values?}},
+         * the draft and the status its server keeps.
+         */
+        public Request withFlows(Map<String, Map<String, Object>> next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, next, event);
+        }
+
+        /**
+         * The same request hearing an event of the application (level 1.10, SPEC 2.18.4): {@code {name, payload}}; the page's {@code on} list
+         * for it is evaluated with {@code event.<field>} reading the payload. Null: none (the lists are evaluated with an empty event).
+         */
+        public Request withEvent(Map<String, Object> next) {
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, next);
+        }
 
         /** A request with no entities the host fetched (Core fetches the panels' sources itself). */
         public Request(Entity doc, Sutra sutra, Layout layout, AsOf asOf, Masker viewer, ControlValues values, Object host, StateValues state,
@@ -90,7 +120,7 @@ public final class ViewBuilder {
         /** The same request carrying the entities the host already resolved (see {@link Linked}); null: none. */
         public Request withLinked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
             return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, brand,
-                    new Linked(entities, pending, refused));
+                    new Linked(entities, pending, refused), flows, event);
         }
 
         /** A request of language level 1.4, part A: the chrome the Sutra asks for, no overlay named, no brand. */
@@ -104,17 +134,17 @@ public final class ViewBuilder {
          * whatever the Sutra asks; null: the Sutra's.
          */
         public Request withChrome(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, next, overlay, brand, linked, flows, event);
         }
 
         /** The same request naming an overlay (SPEC 2.11.5, {@code overlay=<id>}): its panels are bound with their data. */
         public Request withOverlay(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, next, brand, linked, flows, event);
         }
 
         /** The same request with the name the host is branded with (SPEC 2.11.16), read as {@code brand.name}. */
         public Request withBrand(String next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, args, chrome, overlay, next, linked, flows, event);
         }
 
         /** A request that gives no page arguments (language level 1.4 adds them, SPEC 2.11.1). */
@@ -125,7 +155,7 @@ public final class ViewBuilder {
 
         /** The same request giving the page's arguments (SPEC 2.11.1: {@code args.<id>=<text>}). */
         public Request withArgs(com.ash.drishtiplatform.rachana.control.ArgValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, painter, next, chrome, overlay, brand, linked, flows, event);
         }
 
         /**
@@ -162,16 +192,16 @@ public final class ViewBuilder {
         }
 
         public Request withValues(ControlValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
 
         /** The same request with the state values the host kept for this reader. */
         public Request withState(StateValues next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
 
         public Request withAsOf(AsOf next) {
-            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
 
         /**
@@ -179,7 +209,7 @@ public final class ViewBuilder {
          * date and instant, and the position) and {@code historical}.
          */
         public Request withReading(Reading next) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, next, painter, args, chrome, overlay, brand, linked, flows, event);
         }
 
         /**
@@ -187,7 +217,7 @@ public final class ViewBuilder {
          * that would carry what a newer contract adds and cannot be drawn without it (notices) is refused, never cut ({@code RCH-5004}).
          */
         public Request forPainter(String contract) {
-            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand, linked);
+            return new Request(doc, sutra, layout, asOf, viewer, values, host, state, reading, contract, args, chrome, overlay, brand, linked, flows, event);
         }
     }
 
@@ -351,7 +381,7 @@ public final class ViewBuilder {
         }
         Map<String, MapSupport.Lookup> lookups = maps.resolve(s.panels(), r.values()::builds, at, viewer);
         BindContext ctx = new BindContext(seen, r.layout(), eval, linked, given == null ? Set.of() : given.pending(), denied, lookups, r.host(), null,
-                s.level());
+                s.level(), r.flows());
         ScreenWire.Screen screen = new ScreenWire.Screen(s, SutraWiring.nodes(s), ctx, eval.withRoot(raw), at, viewer, Map.of(), null);
         return new Prepared(state, resolved, eval, ctx, screen, args);
     }
@@ -473,7 +503,37 @@ public final class ViewBuilder {
                         pg.chrome()));
             }
         }
+        if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {   // level 1.10, SPEC 2.18.2
+            view = appPage(s, view, eval, r.event());
+        }
         return withContract13(view, r);
+    }
+
+    /** A page of an application (level 1.10): its {@code app} and its page {@code on} evaluated over the screen; the stamp 1.10 when it uses what 1.10 adds. */
+    @SuppressWarnings("unchecked")
+    private ViewModel appPage(Sutra s, ViewModel view, EvalContext eval, Map<String, Object> event) {
+        Map<String, Object> app = s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_REF) instanceof Map<?, ?> m ? (Map<String, Object>) m : null;
+        Map<String, Object> on = null;
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_ON) instanceof Map<?, ?> lists) {
+            on = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> e : lists.entrySet()) {
+                String trigger = String.valueOf(e.getKey());
+                Object payload = event != null && trigger.equals(event.get("name")) ? event.get("payload") : null;
+                on.put(trigger, binder.effects((List<Map<String, Object>>) e.getValue(), FlowBinder.withEntry(eval, "event", payload == null ? Map.of() : payload)));
+            }
+        }
+        if (app != null || on != null) {
+            view = view.withApp(app, on);
+        }
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_WHAT_IF) instanceof Map<?, ?> whatIfs && !whatIfs.isEmpty()) {   // SPEC 2.18.8: scenario panels
+            java.util.Set<String> names = new java.util.LinkedHashSet<>();
+            whatIfs.keySet().forEach(k -> names.add(String.valueOf(k)));
+            Map<String, com.ash.drishtiplatform.rachana.model.Panel> byId = new LinkedHashMap<>();
+            s.panels().forEach(p -> byId.put(p.id(), p));
+            view = view.withPanels(view.panels().stream().map(pv -> byId.get(pv.id()) != null && Scenarios.reads(byId.get(pv.id()).options(), names) ? pv.withScenario(true) : pv)
+                    .toList());
+        }
+        return com.ash.drishtiplatform.rachana.view.Contract110.uses(view) == null ? view : view.withStamp("1.10");
     }
 
     /**
@@ -552,6 +612,13 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 10 && view.contract() != null && minor(view.contract()) >= 10) {   // contract 1.10: what the reader acts on is refused, never cut
+            String why = com.ash.drishtiplatform.rachana.view.Contract110.uses(view);
+            if (why != null) {
+                throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, why + " (ViewModel contract 1.10), and the painter "
+                        + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.10 or later");
+            }
+        }
         if (r.painter() != null && minor(r.painter()) < 9 && (com.ash.drishtiplatform.rachana.view.Contract19.uses(view.panels()) || com.ash.drishtiplatform.rachana.view.Contract19.usesOverlays(view.overlays()))) {
             view = view.withPanels(com.ash.drishtiplatform.rachana.view.Contract19.forPainter18(view.panels()))      // contract 1.9: the names of 1.9 go back to those of 1.7; never refused
                     .withOverlays(com.ash.drishtiplatform.rachana.view.Contract19.overlaysForPainter18(view.overlays())).withStamp(ViewModel.CONTRACT);

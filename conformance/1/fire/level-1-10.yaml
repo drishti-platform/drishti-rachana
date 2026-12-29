@@ -167,7 +167,7 @@ cases:
               - id: review
                 label: Review
                 panels:
-                  - { id: summary, kind: kv, fields: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
             fields:
               - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
               - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
@@ -200,7 +200,7 @@ cases:
               - id: review
                 label: Review
                 panels:
-                  - { id: summary, kind: kv, fields: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
             fields:
               - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
               - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
@@ -237,7 +237,7 @@ cases:
               - id: review
                 label: Review
                 panels:
-                  - { id: summary, kind: kv, fields: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
+                  - { id: summary, kind: kv, columns: [ { label: Cause, bind: "flow.values.cause" }, { label: Action, bind: "flow.values.kind" } ] }
             fields:
               - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
               - { id: note, label: Note, type: textarea, max-length: 2000, step: what }

@@ -175,7 +175,8 @@ public final class Binder {
             case TREEMAP -> more.treemap(p, c);                           // language 1.2
             case BULLET -> more.bullet(p, c);
             case GRID, TREE, CHART, LIVE, SPANS, SEQUENCE, THREAD, BOARD -> datasets.bind(p, c);          // language 1.1 (1.2: live): the rows go into the view's datasets
-            case FORM, FLOW -> form(p, c);                                      // language 1.2: a standalone form
+            case FORM -> form(p, c);
+            case FLOW -> FlowBinder.bind(this, p, c);                                      // language 1.2: a standalone form
             case GROUP -> level14.group(p, c);                             // language 1.4 (SPEC 2.11): nesting, documents, pictures, states
             case PROSE -> level14.prose(p, c);
             case IMAGE -> level14.image(p, c);
@@ -572,6 +573,66 @@ public final class Binder {
                         v.put("tone", e.get("tone"));
                     }
                 }
+                case "go" -> {                                               // level 1.10 (SPEC 2.18.3.1): the host opens the page
+                    v.put("page", e.get("page"));
+                    if (e.get("args") instanceof Map<?, ?> args) {
+                        Map<String, Object> a = new java.util.LinkedHashMap<>();
+                        Map<String, Object> ae = new java.util.LinkedHashMap<>();
+                        args.forEach((k, x) -> {
+                            if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) != null) {
+                                ae.put(String.valueOf(k), com.ash.drishtiplatform.rachana.model.Effects.eventPath(x));
+                                return;
+                            }
+                            Object r = value(String.valueOf(x), rc);
+                            if (r != null && !Values.masked(r)) {                 // a masked or failed argument is left out
+                                a.put(String.valueOf(k), Values.text(r));
+                            }
+                        });
+                        if (!a.isEmpty()) {
+                            v.put("args", a);
+                        }
+                        if (!ae.isEmpty()) {
+                            v.put("argsEvent", ae);
+                        }
+                    }
+                    if (e.get("target") != null) {
+                        v.put("target", e.get("target"));
+                    }
+                }
+                case "submit" -> v.put("panel", e.get("panel"));
+                case "refresh" -> {
+                    v.put("scope", e.get("scope"));
+                    if (e.get("names") != null) {
+                        v.put("names", e.get("names"));
+                    }
+                }
+                case "fire" -> {                                             // level 1.10 (SPEC 2.18.3.4): an event of the application
+                    v.put("name", e.get("name"));
+                    Map<String, Object> pl = new java.util.LinkedHashMap<>();
+                    Map<String, Object> pe = new java.util.LinkedHashMap<>();
+                    if (e.get("with") instanceof Map<?, ?> with) {
+                        with.forEach((k, x) -> {
+                            if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) != null) {
+                                pe.put(String.valueOf(k), com.ash.drishtiplatform.rachana.model.Effects.eventPath(x));
+                                return;
+                            }
+                            Object r = value(String.valueOf(x), rc);
+                            pl.put(String.valueOf(k), r == null || Values.masked(r) ? null : r);
+                        });
+                    }
+                    v.put("payload", pl);
+                    if (!pe.isEmpty()) {
+                        v.put("payloadEvent", pe);
+                    }
+                }
+                case "export" -> {
+                    v.put("panel", e.get("panel"));
+                    v.put("format", e.get("format"));
+                    if (e.get("name") instanceof String n) {
+                        v.put("fileName", rendered(n, rc));
+                    }
+                }
+                case "copy" -> v.put("text", rendered(String.valueOf(e.get("text")), rc));
                 default -> {
                     v.put("action", e.get("action"));
                     if (e.get("with") instanceof Map<?, ?> with) {
@@ -598,11 +659,25 @@ public final class Binder {
                             v.put("withEvent", we);                         // name to the event's field, filled in when it fires
                         }
                     }
+                    if (e.get("contract") != null) {                         // level 1.10 (SPEC 2.18.9): the host will ask
+                        v.put("contract", e.get("contract"));
+                    }
                 }
             }
             out.add(v);
         }
         return out;
+    }
+
+    /** An expression's value for an effect (level 1.10): plain, or null when it fails. */
+    private Object value(String x, EvalContext rc) {
+        try {
+            Object r = Values.simplify(el.compile(x).eval(rc));
+            return r instanceof com.ash.drishtiplatform.rachana.api.Node n ? (n.isMissing() ? null : n.isMasked() ? n : n.unwrap()) : r;
+        } catch (RuntimeException ex) {
+            com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);   // the budget is never swallowed (SPEC 4.12 B5)
+            return null;
+        }
     }
 
     private static String pick(Node row, String field) {
@@ -1027,7 +1102,7 @@ public final class Binder {
         // an entity the link names but no source holds (a page per value not built yet, a pack checked before it is deployed): the panel
         // has nothing to show, as a missing branch of the document has; it is not broken
         return new BindContext(c.doc(), c.layout(), el.budgeted(EvalContext.of(d == null ? Node.missing() : d.data(), formats)), c.linked(), c.pending(),
-                c.denied(), null, c.host(), c.datasets(), c.level());
+                c.denied(), null, c.host(), c.datasets(), c.level(), c.flows());
     }
 
     /** The linked entity a panel reads its data from, when it names one with {@code source}. */
@@ -1266,7 +1341,7 @@ public final class Binder {
      * default) and the effect lists of {@code submit} and {@code cancel}, evaluated for the panel (a value read from the submitted form,
      * {@code event}, is filled in when it is sent).
      */
-    private PanelData form(Panel p, BindContext c) {
+    PanelData form(Panel p, BindContext c) {
         com.ash.drishtiplatform.rachana.model.Form f = p.form().orElseThrow();
         Map<String, Object> values = new java.util.LinkedHashMap<>();
         Map<String, Object> starts = new java.util.LinkedHashMap<>();         // level 1.4 (SPEC 2.11.21): a field's own initial, then the panel's initial over it

@@ -103,6 +103,9 @@ final class SutraBuilder {
         problem(refusal.substring(0, refusal.indexOf('|')), refusal.substring(refusal.indexOf('|') + 1), at);
     }
 
+    /** The compile result's key of the what-if entries (language level 1.10, SPEC 2.18.8): name to {@link WhatIfReader.WhatIf}. */
+    static final String WHAT_IF = com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_WHAT_IF;
+
     /** The page being read when the Sutra is of language level 1.10 or later (SPEC 2.18.2), else null. */
     private AppPage appPage;
 
@@ -271,7 +274,11 @@ final class SutraBuilder {
             extensions.put(com.ash.drishtiplatform.rachana.analytic.Analytic.CONTROLS, pre.controls());
         }
         if (m.containsKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) && grammar.hasKey(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)) {   // level 1.1 (D10)
-            extensions.put(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, new DataReader(file, problems, grammar).read(m.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
+            DataReader dataReader = new DataReader(file, problems, grammar);
+            extensions.put(com.ash.drishtiplatform.rachana.model.DataEntry.KEY, dataReader.read(m.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY)));
+            if (!dataReader.whatIfs.isEmpty()) {                               // level 1.10 (SPEC 2.18.8)
+                extensions.put(WHAT_IF, java.util.Collections.unmodifiableMap(dataReader.whatIfs));
+            }
         }
         dataEntries = extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) instanceof List<?> de
                 ? de.stream().filter(com.ash.drishtiplatform.rachana.model.DataEntry.class::isInstance).map(com.ash.drishtiplatform.rachana.model.DataEntry.class::cast).toList() : List.of();
@@ -383,7 +390,8 @@ final class SutraBuilder {
         state.addAll(calls.state());
         int ownState = state.size();
         if (appPage != null && appPage.app != null) {                          // level 1.10 (SPEC 2.18.2): the application's state, app.state.<id>
-            state.addAll(appPage.app.stateEntries());
+            appPage.app.stateEntries().stream().filter(e -> appPage.mentioned.contains(e.id().substring(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX.length())))
+                    .forEach(state::add);
         }
         if (ownState > com.ash.drishtiplatform.rachana.model.StateEntry.MAX) {
             problem("RCH-2012", "a Sutra holds at most " + com.ash.drishtiplatform.rachana.model.StateEntry.MAX + " state values, its fragments' private state included; "
@@ -816,6 +824,9 @@ final class SutraBuilder {
                         + "to leave it out of the linking (and interact: filter or highlight at the top of the page to link the others)", m.get("interacts"));
             }
             m.forEach((opt, val) -> {
+                if (kind == PanelKind.FLOW && "flow".equals(opt)) {
+                    return;                                                   // level 1.10: read with the flow (flowPanel)
+                }
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
                     return;
@@ -917,6 +928,9 @@ final class SutraBuilder {
             });
             if (kind == PanelKind.FORM) {
                 formPanel(id, n, m, options);
+            }
+            if (kind == PanelKind.FLOW) {
+                flowPanel(n, m, nested, options);
             }
             level14Kind(kind, m, options);
             if (kind == PanelKind.CHART && !m.containsKey("wells") && SutraBlocks.atLeast(grammar.level(), ChartKeys.SINCE)) {             // level 1.7, SPEC 2.15.8: the types and keys of a chart
@@ -1038,6 +1052,34 @@ final class SutraBuilder {
             } else if (!"multi".equals(options.get("select")) && !"multi".equals(m.get("select") == null ? null : m.get("select").value())) {
                 problem("RCH-2023", "a bulk action needs 'select: multi' on its panel", bulk);
             }
+        }
+    }
+
+    /**
+     * A flow panel (level 1.10, SPEC 2.18.5): its {@code flow:} read by {@link FlowReader} and its form by the form's grammar; kept as
+     * {@link FlowReader#OPTION} and, for the form's view, as the panel's {@code form}. A flow is a panel of the screen or of an overlay.
+     */
+    private void flowPanel(PNode n, Map<String, PNode> m, boolean nested, Map<String, Object> options) {
+        if (nested || inEach) {
+            problem("RCH-2023", "a flow is a panel of the screen or of an overlay, not of a tab, a group with each or another step", m.get("kind"));
+            return;
+        }
+        PNode flow = m.get("flow");
+        if (appPage == null || flow == null) {
+            return;                                                         // below 1.10 the kind is refused; without flow: RCH-2022
+        }
+        if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)) {
+            return;
+        }
+        FlowReader.Flow f = FlowReader.read(appPage, n, flow, p -> panel(p, false), new EffectsReader(file, problems).level14(true));
+        if (f == null) {
+            return;
+        }
+        List<String> why = com.ash.drishtiplatform.rachana.model.Form.problems(com.ash.drishtiplatform.rachana.model.Form.strip110(f.form(), false), true, true, true);
+        why.forEach(w -> problem("RCH-2058", w, flow));
+        if (why.isEmpty()) {
+            options.put(FlowReader.OPTION, f);
+            options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, f.form());
         }
     }
 

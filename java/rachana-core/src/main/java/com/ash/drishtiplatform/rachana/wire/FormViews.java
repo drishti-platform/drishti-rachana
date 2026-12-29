@@ -148,6 +148,12 @@ public final class FormViews {
             put(m, "step", h.step());
             return m;
         }).toList());
+        if (p.options().get(Form.KEY) instanceof Map<?, ?> raw && raw.get(com.ash.drishtiplatform.rachana.model.AppKeys.ACTION) instanceof String action) {
+            out.put("action", action);                                    // level 1.10 (SPEC 2.18.7): the host's action the form sends
+            if (Boolean.TRUE.equals(raw.get(com.ash.drishtiplatform.rachana.model.AppKeys.OPTIMISTIC))) {
+                out.put("optimistic", true);
+            }
+        }
         if (f.edit() != null && rows != null && rows.kind() == Node.Kind.ARRAY) {
             Node arr = rows;
             List<Map<String, Object>> rv = new ArrayList<>();

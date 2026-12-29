@@ -81,6 +81,7 @@ public final class FormRules {
             return switch (e) {
                 case Expr.Lit l -> l.value() instanceof Number ? literal(l) : l.value();
                 case Expr.Field f -> field(f, v, today);
+                case Expr.At a -> null;                                       // the screen's (level 1.10): the bind's
                 case Expr.Not n -> {
                     Object x = ev(n.e(), v, today);
                     yield x == null ? null : !truthy(x);
@@ -159,13 +160,15 @@ public final class FormRules {
 
     /** Whether a path starts at {@code $} or at a first name ({@code a.b.c}): what a rule of 1.10 reads of the screen. */
     private static boolean screenPath(Expr e) {
-        return e instanceof Expr.Root || e instanceof Expr.RowOrRoot || e instanceof Expr.Field f && screenPath(f.target());
+        return e instanceof Expr.Root || e instanceof Expr.RowOrRoot || e instanceof Expr.Field f && screenPath(f.target())
+                || e instanceof Expr.At a && a.index() instanceof Expr.Lit && screenPath(a.target());
     }
 
     private static void check(Expr e, String text, boolean screen) {
         switch (e) {
             case Expr.Lit l -> { }
             case Expr.Field f when screen && screenPath(f) -> { }
+            case Expr.At a when screen && screenPath(a) -> { }
             case Expr.Field f -> {
                 if (!(f.target() instanceof Expr.RowOrRoot)
                         && !(f.target() instanceof Expr.Field g && g.target() instanceof Expr.RowOrRoot)) {

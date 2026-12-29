@@ -64,6 +64,9 @@ public final class Fire {
         if (p == null) {
             return refused(state, "no panel '" + panel + "' on the screen");
         }
+        if ("flow".equals(p.get("kind")) && FlowFire.TRIGGERS.contains(trigger)) {               // level 1.10: a flow's buttons
+            return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state, today).fired();
+        }
         Map<String, Object> data = map(p.get("data"));
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
@@ -115,6 +118,21 @@ public final class Fire {
             state.put(id, value);
         });
         return new Result(state, effects, List.of());
+    }
+
+    /**
+     * A flow panel's trigger (level 1.10, SPEC 2.18.5) as {@link #fire(ViewModel, com.ash.drishtiplatform.rachana.model.Sutra, String, String, int,
+     * Map, java.time.LocalDate)} fires it, with the step the flow moves to (the painter sends it with the draft at the next bind); null when
+     * {@code panel} is no flow or {@code trigger} none of its triggers.
+     */
+    public static FlowFire.Result flow(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, Map<String, Object> values,
+            java.time.LocalDate today) {
+        Map<String, Object> tree = map(ViewJson.tree(vm));
+        Map<String, Object> p = find(tree.get("panels"), panel);
+        if (p == null || !"flow".equals(p.get("kind")) || !FlowFire.TRIGGERS.contains(trigger)) {
+            return null;
+        }
+        return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state(tree), today);
     }
 
     /**

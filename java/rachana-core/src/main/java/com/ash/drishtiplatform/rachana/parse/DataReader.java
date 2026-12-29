@@ -32,6 +32,8 @@ final class DataReader {
     private final String file;
     private final List<SutraProblem> problems;
     private final com.ash.drishtiplatform.rachana.profile.Grammar grammar;
+    /** The what-if entries read (language level 1.10), by name. */
+    final Map<String, WhatIfReader.WhatIf> whatIfs = new java.util.LinkedHashMap<>();
 
     DataReader(String file, List<SutraProblem> problems, com.ash.drishtiplatform.rachana.profile.Grammar grammar) {
         this.file = file;
@@ -72,6 +74,21 @@ final class DataReader {
             return null;
         }
         Map<String, PNode> m = n.map();
+        if (m.containsKey(com.ash.drishtiplatform.rachana.model.AppKeys.WHAT_IF)) {         // level 1.10 (SPEC 2.18.8): computed from the reader's inputs
+            if (!com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level()) || AppPage.current() == null) {
+                problem("RCH-2008", "what-if of data '" + name + "' needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys.SINCE + "; "
+                        + grammar.levelWords(com.ash.drishtiplatform.rachana.model.AppKeys.SINCE), m.get(com.ash.drishtiplatform.rachana.model.AppKeys.WHAT_IF));
+                return null;
+            }
+            WhatIfReader.WhatIf w = WhatIfReader.read(AppPage.current(), name, n);
+            if (w == null) {
+                return null;
+            }
+            whatIfs.put(name, w);
+            boolean record = "record".equals(w.as());
+            return new DataEntry(name, record ? DataEntry.Form.RECORD : DataEntry.Form.ROWS, null, null, null, null, record ? null : List.of(),
+                    record ? Map.of() : null, List.of(), w.as(), null, null, null, false, null, null, null, null, null, at);
+        }
         int before = problems.size();
         m.forEach((k, v) -> {
             if (!FORMS.contains(k) && !COMMON.contains(k)) {
