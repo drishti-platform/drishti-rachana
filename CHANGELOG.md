@@ -3,6 +3,21 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
+## Unreleased (S15): language level 1.10, draft
+
+**Applications (`spec/1/LEVEL-1.10.md`), checked as the GU1 gate asked.**
+
+- **Every expression of 1.10 is checked** (`RCH-2101`, one check, `SutraExpressions`): a page's `on:` lists, a what-if's inputs and preview, a
+  page tool's effects and menu, a flow's key, step labels, `when`, `next` and `back`, effect arguments, copy text, an export's name, a form field's
+  and a form rule's `when`, and the navigation of an application. Conformance: `problem/level-1-10-expressions`.
+- **`event.<field>` is typed by the event**: a field the event does not declare, or any field on `enter`, is `RCH-2145`; `event` is a reserved
+  field id (`RCH-2151`). A grid form's key need not be a field (`RCH-2058` stays for other forms). `RouteRef.page` is written last.
+- **The view carries a form's 1.10 keys** (`PanelView.form`: a field's `when` and `shown`, a rule's `when`, `action`, `optimistic`); a flow's key is
+  never null. A page `on:` list's words come from `AppKeys`.
+- **The screen operation `view` takes `event` and `flows`**: a host binds an event, or a flow's step and draft, without `fire`.
+- **Fix hints**: `number()` names `value(x)`; `rowKey` on a table names a grid.
+- **No level is ordered as text** (`LevelOrderGuardTest`, Java, JavaScript, Python); the one it found, in the library gates, is fixed.
+
 ## 1.11.0 (unreleased)
 
 **The release of language level 1.9 and Drishti Elements 5.0.0.** A Sutra written for 1.8 compiles to the same result, byte for byte. The fragment
