@@ -71,7 +71,13 @@ export class RemoteScreen {
 
   controls(next) { return this.ask('controls', { next }); }
 
-  check(panel, values) { return this.ask('check', { panel, values }); }
+  check(panel, values, trigger, flows) { return this.ask('check', { panel, values, trigger, flows }); }
+
+  fire(steps, given) { return this.ask('fire', { steps, given }); }
+
+  setFlows(flows) { return this.ask('setFlows', { flows }); }
+
+  hear(event) { return this.ask('hear', { event }); }
 
   /** Follows the live tables in the worker; each change (and error) is passed here as the main-thread Screen passes it. */
   live(onChange, onError) {

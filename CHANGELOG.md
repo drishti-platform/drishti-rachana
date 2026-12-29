@@ -32,6 +32,30 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **Fix hints**: `number()` names `value(x)`; `rowKey` on a table names a grid.
 - **No level is ordered as text** (`LevelOrderGuardTest`, Java, JavaScript, Python); the one it found, in the library gates, is fixed.
 
+**Painted in the browser (levels 1.11 and 1.12).**
+
+- **Element panels** (`el.<name>`, contract 1.11) are drawn as their custom element with the view's options, each data place filled from its
+  dataset, two-way binds written back to the state on the bind's event, and `on` lists run with the event's detail. The view's elements pin is
+  compared with the loaded Elements release first; on a difference the panel shows its alt and why.
+- **Code panels** (`kind: code`, contract 1.12) are mounted through the sandbox host library by names, with the page's state store and the
+  panel's own `on` lists; where the sandbox is off or unhealthy the panel shows its alt, its why and the reason.
+- **An event and a flow's draft are bound with the screen operation `view`** (`event`, `flows`): the page no longer uses `fire` to hear an
+  event, and a flow's draft no longer opens the screen again.
+
+**Painted in the browser (level 1.10).**
+
+- **Pages of an application are painted in the browser.** `<rachana-view>` paints a ViewModel of contract 1.10: the effects `go`, `submit`,
+  `refresh`, `fire` and `export` go to the page's host in the order the list gives them (what follows a `submit` runs only once the answer is
+  sent), `copy` puts the text on the clipboard, a page's `on.enter` runs once after the first bind, and an event runs only the list of the
+  bind that hears it. Page links ask the host for their address and go through its `go`.
+- **Flows in steps.** A flow panel is drawn as a stepper with one step at a time and the form's own fields; the step's checks and the next
+  step come from the runtime, the status and the draft from the server; a read-only status shows every step's values and no send.
+- **Edited tables and grids send change requests.** One request per row to the action the form names; the server's values stand while the
+  change travels (unless `optimistic`), and pending, waiting-for-approval and refused rows are said on the panel.
+- **Scenario and preview marks.** A panel that reads a what-if entry is marked as a scenario; a preview evaluated by the runtime is marked
+  as such and replaced by the server's answer.
+- **A navigation model for the host's chrome** (`navModel`), from the application's AppView.
+
 ## 1.11.0 (unreleased)
 
 **The release of language level 1.9 and Drishti Elements 5.0.0.** A Sutra written for 1.8 compiles to the same result, byte for byte. The fragment

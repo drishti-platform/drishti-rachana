@@ -5,7 +5,7 @@
 // work) so a host page's main thread only paints. It has no DOM and no meaning of its own: every request is one call of screen.js's Screen,
 // every answer its result as plain data (structured clone). The page's end is worker_screen.js; view_worker.js wires this to a Worker.
 //
-// Messages in:  {id, op: 'open', runtime, formats, opts, client, elements} | {id, sid, op: 'load' | 'view' | 'setState' | 'controls' | 'check' | 'live' | 'close',
+// Messages in:  {id, op: 'open', runtime, formats, opts, client, elements} | {id, sid, op: 'load' | 'view' | 'setState' | 'controls' | 'check' | 'fire' | 'setFlows' | 'hear' | 'live' | 'close',
 //               stateDelta?, ...}  Messages out: {id, ok: result} | {id, error: {message, code, problems, status, error}} | {push: 'live' | 'error', sid, ...}.
 import { Screen, loadRuntime } from './screen.js';
 import { RdpTables, elementsData } from './rdp.js';
@@ -33,7 +33,10 @@ export function serveScreens(port) {
       case 'view': return screen.view();
       case 'setState': return screen.setState(m.next);
       case 'controls': return screen.controls(m.next);
-      case 'check': return screen.check(m.panel, m.values);
+      case 'check': return screen.check(m.panel, m.values, m.trigger, m.flows);
+      case 'fire': return screen.fire(m.steps, m.given);
+      case 'setFlows': return screen.setFlows(m.flows);
+      case 'hear': return screen.hear(m.event);
       case 'live':
         screen.live((change) => port.post({ push: 'live', sid: m.sid, change }), (e) => port.post({ push: 'error', sid: m.sid, error: fault(e) }));
         return true;

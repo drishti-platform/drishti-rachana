@@ -36,7 +36,7 @@ function call(rt, op, req) {
 export class Screen {
   /**
    * @param {Object} rt the initialised runtime bundle
-   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, client?: RdpTables, files?: {path: text}}
+   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, args?: {}, client?: RdpTables, files?: {path: text}}
    *   files: the libraries a Sutra uses, as FORMAT 5.7 gives them (`rachana_libs/<library>/<path>` to text, and `rachana.lock`)
    */
   constructor(rt, o) {
@@ -46,6 +46,7 @@ export class Screen {
     const given = { ctl: this.ctl };
     if (o.today) given.today = o.today;
     if (o.record) given.record = o.record;
+    if (o.args) given.args = Object.assign({}, o.args);      // level 1.4: the page's arguments (a page of an application is opened with them)
     const req = { sutra: o.sutra, since: o.level || JSON.parse(rt.levels()).default, profile: 'core', given };
     if (o.files) req.files = o.files;
     this.request = req;         // what open was given: a form's rules are asked of the runtime with it (check)
@@ -57,6 +58,7 @@ export class Screen {
     this.plan = null;
     this.historical = false;    // a table was read as of an earlier point (RCH-003)
     this.stateDelta = null;     // the state values the host's bind carries now (level 1.2): text per id, null for a cleared one
+    this.flows = null;          // what the host gives each flow panel (level 1.10), by panel id
   }
 
   /** Reads every table through the plan (push-down where the table can); a table the host lacks is missing: its panels are error (RCH-2070, SPEC 2.4). */
@@ -87,6 +89,16 @@ export class Screen {
 
   /** The ViewModel now. */
   view() { return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined }).viewModel; }
+
+  /**
+   * The ViewModel of one bind that hears an application event (level 1.10, SPEC 2.18.4; screen operation view with `event`): the answer's
+   * `on.<name>` is evaluated with the event's payload and the page's data. Only this bind hears it.
+   * @param {{name: string, payload?: Object}} event
+   */
+  hear(event) {
+    const e = { name: String(event && event.name), payload: event && event.payload && typeof event.payload === 'object' ? Object.assign({}, event.payload) : {} };
+    return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined, event: e }).viewModel;
+  }
 
   /** Applies a keyed patch to a table: {frames} (maybe empty) or, when the screen's shape changed, {viewModel}. */
   patch(table, patch) { return call(this.rt, 'patch', { id: this.id, table, patch }); }
@@ -143,12 +155,35 @@ export class Screen {
   /**
    * The problems the runtime finds in the values a form panel is submitted with (the form's rules, required fields and limits: the reference
    * runtime's own `fire`, so nothing is evaluated in the browser). Answers [{code: 'RCH-5003', message}]; none when the values pass.
+   * A flow's step is checked the same way with trigger `next` and the draft the host keeps (`flows`, FORMAT given.flows).
    */
-  check(panel, values) {
-    const r = JSON.parse(this.rt.fire(JSON.stringify(Object.assign({}, this.request, { steps: [{ panel, trigger: 'submit', values }] }))));
-    if (r && r.error) throw new Error(typeof r.error === 'string' ? r.error : r.error.message || 'check failed');
+  check(panel, values, trigger, flows) {
+    const r = this.fire([{ panel, trigger: trigger || 'submit', values }], flows ? { flows } : undefined);
     const step = (r.steps || [])[0] || {};
     return (step.problems || []).filter((p) => p.code === 'RCH-5003').map((p) => ({ code: p.code, message: p.message }));
+  }
+
+  /**
+   * The reference runtime's own fire (FORMAT 5.15) over this screen's request, its state and controls now, and `given` added (flows, ...):
+   * a page hearing an event ({event, payload}: the view built again WITH the event and its `on` list run, level 1.10), a flow's move
+   * ({panel, trigger: next | back | submit | cancel, values}). Answers {viewModel, steps: [{state, effects, problems, viewModel}]}.
+   */
+  fire(steps, given) {
+    const g = Object.assign({}, this.request.given, { ctl: Object.assign({}, this.ctl) }, given || {});
+    if (this.stateDelta) g.state = Object.fromEntries(Object.entries(this.stateDelta).filter(([, v]) => v !== null && v !== undefined));
+    if (this.flows && !g.flows) g.flows = this.flows;
+    const r = JSON.parse(this.rt.fire(JSON.stringify(Object.assign({}, this.request, { given: g, steps }))));
+    if (r && r.error) throw new Error(typeof r.error === 'string' ? r.error : r.error.message || 'fire failed');
+    return r;
+  }
+
+  /**
+   * What the host gives each flow panel at the bind (level 1.10: {panel: {status?, step?, values?}}; screen operation view with `flows`, kept
+   * by the screen until the next flows, null clears): the next view is the flow on that step with that draft. The tables are not read again.
+   */
+  async setFlows(flows) {
+    this.flows = flows ? JSON.parse(JSON.stringify(flows)) : null;
+    return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined, flows: this.flows }).viewModel;
   }
 
   stop() { this.stops.splice(0).forEach((s) => s()); }
