@@ -28,7 +28,8 @@ for (const width of [1200, 390]) {
     const root = painter.shadowRoot || painter;
     const panels = [...root.querySelectorAll('[data-panel]')];
     const empty = panels.filter((p) => { const r = p.getBoundingClientRect(); return r.width === 0 && r.height === 0 && !p.closest('[hidden]'); }).map((p) => p.getAttribute('data-panel'));
-    const wide = panels.filter((p) => p.getBoundingClientRect().right > width + 2).map((p) => p.getAttribute('data-panel'));
+    const edge = stage.getBoundingClientRect().right;                     // the page's own right edge (the stage starts after the body's margin)
+    const wide = panels.filter((p) => p.getBoundingClientRect().right > edge + 2).map((p) => p.getAttribute('data-panel'));
     out.push({ from, width, panels: panels.length, flows: root.querySelectorAll('.rv-flow').length, marks: root.querySelectorAll('[data-tone]').length,
       errors: log.filter((l) => l[0] === 'error').map((l) => l[1]), warnings: log.filter((l) => l[0] === 'warn').map((l) => l[1]), empty, wide });
   }
