@@ -65,7 +65,10 @@ option-schema format 1 (Elements `tools/elements/option_schemas/README.md`), fro
 (`{"type": "null"}`: the event carries nothing, and every `event.<field>` of it is `RCH-2175`); a **`$ref`** to a closed object among the `$defs`
 of the kind's schema file; **`anyOf` of exactly one closed object and `null`** (its fields read with their types, empty when the detail is null).
 A kind with any other detail (an open object, a bare `{"type": "object"}`) is **left out** when the profile is built, as a kind that is not
-`stable` is, and the host's `health()` names it; a Sutra that places it answers `RCH-2021`.
+`stable` is, and the host's `health()` names it; a Sutra that places it answers `RCH-2021`. **The order:** a kind that carries `use` or
+`slots` is kept whatever its details are (its events are never read) and answers `RCH-2161` (2.19.8), so it gives one answer before and after
+its details are closed; the leave-out applies only to a kind a Sutra could place. A left-out kind that is `genui: offered` is a defect of the
+Elements release: the fixture copied at a release tag leaves out no kind for its details (a kit assertion checks it).
 
 **Fields a reader does not know.** A reader ignores a manifest field it does not know (a later format may add fields), and refuses (as below)
 a schema keyword outside subset 1 or an `x-` mark the format does not define.
@@ -312,11 +315,11 @@ event beyond the list is the reason to climb, and is accepted. A kind not in the
 | `el.select` | control `dropdown` (`controls:`, 2.8) | the input options below |
 | `el.multiselect` | control `multi-select` | the input options below |
 | `el.switch` | control `toggle` | the input options below |
-| `el.button-group` | control `segmented` | the input options below; `buttons` stands for `options` |
+| `el.button-group` | control `segmented` | the input options below; `buttons` stands for `options` when its items write only `value` and `label` (any other item key climbs) |
 | `el.date` | control `date` | the input options below |
 | `el.date-range` | control `date-range` | the input options below |
-| `el.tree-picker` | control `cascading` | the input options below; `nodes` stands for `options` |
-| `el.button` | a header action (`actions:`, 2.8 item 6) | `label`, `variant`, `disabled`, and one `on.click` with the effects a header action takes |
+| `el.tree-picker` | control `cascading` | the input options below; `nodes` stands for `options` only when the list is flat (the same item keys, no `children`): a literal tree has no Core equal, since `cascading` takes its levels from chained controls over data |
+| `el.button` | a header action (`actions:`, 2.8 item 6) | `label`, `variant` (the action's `tone`) and one `on.click` with the effects a header action takes; `disabled` written as anything but the literal `false` climbs (a header action has no such key; `requires` is a permission) |
 
 **The input options** (the seven control rows): `label`, `value`, `options`, `default`, `disabled`, `required`, `min`, `max` (those the kind
 has), and at most one `bind`, or one `on.change` whose effects are only `set` of a state. Anything beyond climbs.

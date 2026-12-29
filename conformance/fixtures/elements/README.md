@@ -8,7 +8,7 @@ schema file at the path the manifest's `schemas` and `schema` name; nothing here
 | Folder | Source |
 |---|---|
 | `kinds-format-1` | Drishti Elements, option-schema format 1, release candidate commit `a9fa063c` ("Option schemas: drishti_options.schema.json; the guards after the merges"): the manifest, its sixteen schema files and `option_schema_cases.json`, copied byte for byte and never edited. It is copied again at the Elements release tag, and the cases' expected answers are derived again then |
-| `synthetic-format-1` | written for these cases in the same format: the library `drishti-test-kit` (no such element exists) with seven kinds that show what the real ones do not: a kind with `use`, a container with slots, a host of Sutras, binds to a number and to a list, a record data place, an `x-host` and an `untyped` option, a nullable detail bound whole, a `$ref` and a `null` detail, an open detail (the kind is left out), a manifest field the format does not know (ignored) |
+| `synthetic-format-1` | written for these cases in the same format: the library `drishti-test-kit` (no such element exists) with seven kinds that show what the real ones do not: a kind with `use`, a container with slots, a host of Sutras, binds to a number and to a list, a record data place, an `x-host` and an `untyped` option, a nullable detail bound whole, a `$ref` and a `null` detail, an open detail (the kind is left out; on a kind with `use` it is kept), a manifest field the format does not know (ignored) |
 
 | File | SHA-256 |
 |---|---|
@@ -31,4 +31,4 @@ schema file at the path the manifest's `schemas` and `schema` name; nothing here
 | `kinds-format-1/drishti_kinds.json` | `193a32f336f61dbdbd4621217fcbb3d2f2158e85ce1b57665a5be7580e8100d2` |
 | `kinds-format-1/option_schema_cases.json` | `d920c5a87ab98c24ba0b6cf34e1104c80369c912d94daf5cf5f4c9599f133828` |
 | `synthetic-format-1/drishti-test-kit/drishti_options.schema.json` | `0b3e778f1232d8d0daa5d9b9715e629cd6e849e31774d33c7f424e41396b90a5` |
-| `synthetic-format-1/drishti_kinds.json` | `ebd2af7377d7a13dde263e2b903c5a674700d307c613004ef14dba24c7ab8e7d` |
+| `synthetic-format-1/drishti_kinds.json` | `e47cb817102f089caa30bb8f791ae0fc2c36f2928c5398824cfea4db408146bf` |

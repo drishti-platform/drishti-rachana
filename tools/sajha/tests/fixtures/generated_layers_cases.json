@@ -1000,9 +1000,9 @@
   },
   {
    "id": "ladder-button-group-is-segmented",
-   "description": "buttons stand for the options",
+   "description": "buttons whose items write only label stand for the options",
    "source": "LEVEL-1.11 2.19.10 (the input rows)",
-   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button-group\n    props: { buttons: [ { label: Day, action: day }, { label: Week, action: week } ], value: day }\n",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button-group\n    props: { buttons: [ { label: Day }, { label: Week } ], value: day }\n",
    "context": {
     "layers": [
      "sutra",
@@ -1286,6 +1286,183 @@
    "description": "a kind of the no-Core-equal list",
    "source": "LEVEL-1.11 2.19.10 (no Core equal)",
    "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.slider\n    props: { label: \"'Weight'\" }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-button-group-climbs-with-an-item-action",
+   "description": "an item key other than value and label climbs",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button-group\n    props: { buttons: [ { label: Day, action: day }, { label: Week, action: week } ], value: day }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-tree-picker-climbs-with-a-tree",
+   "description": "a node with children is a literal tree: no Core equal",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.tree-picker\n    props: { nodes: [ { id: fx, label: FX, children: [ { id: fx-spot, label: Spot } ] } ] }\n    bind: { value: state.desks }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-button-with-disabled-false-is-a-header-action",
+   "description": "disabled written as the literal false is covered",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button\n    props: { label: \"'Refresh'\", disabled: false }\n    on:\n      click: [ { refresh: page } ]\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-button-climbs-with-a-disabled-expression",
+   "description": "disabled as anything but literal false climbs: a header action has no such key",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button\n    props: { label: \"'Refresh'\", disabled: \"state.live\" }\n    on:\n      click: [ { refresh: page } ]\n",
    "context": {
     "layers": [
      "sutra",

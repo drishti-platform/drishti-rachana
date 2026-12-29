@@ -226,8 +226,18 @@
      "doc": "the tab shown"
     }
    },
-   "events": [],
-   "eventDetail": {},
+   "events": [
+    "switched"
+   ],
+   "eventDetail": {
+    "switched": {
+     "dom": "drishti:switched",
+     "detail": {
+      "type": "object"
+     },
+     "doc": "Another tab was shown (an open detail: a kind with use is kept whatever its details)."
+    }
+   },
    "bind": {},
    "data": [],
    "slots": [

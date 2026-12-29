@@ -1321,6 +1321,31 @@ cases:
           kind: el.test-open
     expect: {"ok": false, "problems": [{"code": "RCH-2021", "path": "/panels/0/kind"}]}
 
+  - id: a-kind-with-use-is-kept-whatever-its-details
+    kind: problem
+    source: "SPEC 2.19.1 (order: a kind that carries use or slots is kept whatever its details, its events never read, and answers RCH-2161)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: x
+          kind: el.test-tabset
+    expect: {"ok": false, "problems": [{"code": "RCH-2161", "path": "/panels/0/kind"}]}
+
   - id: bind-a-union-of-scalars-to-text
     kind: problem
     source: "SPEC 2.19.5 (a union of scalars and null fits a state whose type is a member)"
