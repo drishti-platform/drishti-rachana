@@ -251,6 +251,19 @@ The range `RCH-2180`..`2199` is the `code` profile (6.2 gains the row): `2180`..
 | `RCH-2188` | a tainted value at a sink (2.20.4) |
 | `RCH-2189` | more code panels in the page than allowed (2.20.2) |
 
+**The bundle's codes** (`bundleCodes` in the language tables and in `rachana.lang.json`: `check_code`'s, carried by a bundle, never by a
+Sutra, so never in a compile's problem list):
+
+| Code | Meaning |
+|---|---|
+| `RCH-2190` | not one classic worker script: not parseable, a module form, too large, not UTF-8, a byte-order mark, a hashbang, `with`, nested too deeply |
+| `RCH-2191` | a barred name (contract 6.4) read as a global or a member, declared at the top level, or written as text where it is a key; a global outside the allowed set |
+| `RCH-2192` | talking past the SDK: `postMessage`, `onmessage`, a `message` listener, the global object by a computed name or as a value, top-level `this`, `var` or `function`, a member the SDK lacks |
+| `RCH-2193` | a `read`, `state`, `emit` or `request` name the stored declaration does not list |
+| `RCH-2194` | such a name that is not a literal, or a call the check cannot follow (`drishti` as a value or shadowed) |
+| `RCH-2195` | a literal tag, attribute, style property, class or event outside the render vocabulary |
+| `RCH-2196` | a `canvas` without `alt` or `onCanvas` |
+
 **One node, one code.** A code panel refused where it sits (`RCH-2180`) is not checked further; a declaration part refused as a whole is not
 checked inside. Every other code named here keeps its meaning (`RCH-2008`, `2012`, `2021`, `2060`, `2101`, `2145`, `2147`, `2154`).
 
@@ -266,6 +279,8 @@ checked inside. Every other code named here keeps its meaning (`RCH-2008`, `2012
 | `problem/level-1-12-levels` | `kind: code` below 1.12 (`RCH-2008`), the code panel's keys on a Core kind (2.20, 2.20.11) |
 | `problem/level-1-12-no-profile` | a host without the profile (`RCH-2060`); a `core` case |
 | `sutra/level-1-12/code` | the view of a code panel: `HostPanel {kind: code, options: {}, alt, on, why}`, nothing of the bundle (2.20.7) |
+| `problem/level-1-12-taint-elements` | element laundering: an element panel whose props or binds read a tainted name taints its `event.*`, its bind writes and `@<panel>` |
+| `code/level-1-12-bundles` | `check_code` (contract I19): each of `RCH-2190`..`2196` with a bundle that passes and one that is refused, against one stored declaration |
 
 The generated-path refusals (`RGK-212`..`214`) are in the kit's `tools/sajha/tests/fixtures/generated_layers_cases.json`. Cross-page taint
 (through an application event, application state or a page argument) is `checkApp`'s: `app/level-1-12-taint` holds the first two cases;

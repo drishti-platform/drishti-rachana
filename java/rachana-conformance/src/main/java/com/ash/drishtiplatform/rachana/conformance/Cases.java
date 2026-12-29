@@ -51,7 +51,7 @@ public final class Cases {
     /** The runtime's greeting line (RUNNER 5) for a runtime name ({@code jvm}, {@code node}, {@code chromium}...). */
     public static String hello(String runtime) {
         return "{\"runtime\":" + str(runtime) + ",\"runtimeVersion\":\"rachana-" + VERSION + "\",\"language\":\"" + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + "\",\"profiles\":" + jsonList((profiles.contains("analytic") ? profiles : profiles + ",analytic") + ",elements,code")
-                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\",\"app\"]}";
+                + ",\"kinds\":[\"expr\",\"expr-error\",\"check\",\"grammar\",\"format\",\"problem\",\"edit\",\"sutra\",\"patch\",\"fire\",\"plan\",\"lib\",\"live\",\"stream\",\"app\",\"bundle\"]}";
     }
 
     /** One case line answered: its results line (RUNNER 4), without the line end. */
@@ -77,6 +77,7 @@ public final class Cases {
                 case "live" -> live(c, sb);
                 case "stream" -> StreamCases.run(c, sb);
                 case "app" -> app(c, sb);
+                case "bundle" -> bundle(c, sb);
                 default -> throw new IllegalStateException("kind not implemented: " + kind);
             }
         } catch (Throwable t) {
@@ -831,6 +832,28 @@ public final class Cases {
             problemWithFile(ps.get(i), sb);
         }
         sb.append("],\"appView\":").append(view == null ? "null" : Json.write(view)).append('}');
+    }
+
+    /**
+     * FORMAT 5.18 {@code bundle} (level 1.12, contract I19): {@code check_code} of {@code script} against the panel's stored
+     * {@code declaration} ({@code maxBytes} optional): {@code {ok, problems: [{code, line, column}], facts}}, the problems in source order.
+     */
+    public static void bundle(Map<String, Object> c, StringBuilder sb) {
+        int max = c.get("maxBytes") instanceof Number n ? n.intValue() : com.ash.drishtiplatform.rachana.code.CheckCode.DEFAULT_MAX_BYTES;
+        var r = com.ash.drishtiplatform.rachana.code.CheckCode.check(text(c.get("script")), obj(c.get("declaration")), max, null);
+        List<Object> ps = new ArrayList<>();
+        r.problems().forEach(p -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("code", p.code());
+            m.put("line", p.line());
+            m.put("column", p.column());
+            ps.add(m);
+        });
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("ok", r.ok());
+        out.put("problems", ps);
+        out.put("facts", r.facts());
+        sb.append(Json.write(out));
     }
 
     /** A problem of {@code checkApp} or {@code compileApp}: SPEC 6.1's shape with the file it is in. */

@@ -135,7 +135,10 @@ public final class LangFiles {
             }
             lang.put("iconIds", ids);
         }
-        lang.put("codes", codes());
+        lang.put("codes", codes("codes"));
+        if (atLeast(level, "1.12")) {
+            lang.put("bundleCodes", codes("bundleCodes"));                 // SPEC 2.20.12: check_code's codes under their own heading (GA D5)
+        }
         lang.put("limits", limits());
         return lang;
     }
@@ -306,10 +309,10 @@ public final class LangFiles {
         }
     }
 
-    /** The problem codes of the table whose level is at most this one, each with the classes that raise it. */
-    private List<Object> codes() {
+    /** The codes of one heading of the table ({@code codes}, {@code bundleCodes}) whose level is at most this one, each with the classes that raise it. */
+    private List<Object> codes(String heading) {
         List<Object> out = new ArrayList<>();
-        for (Object c : elements(path(codeTable(), "codes"))) {
+        for (Object c : elements(path(codeTable(), heading))) {
             String since = text(path(c, "since"), "1.0");
             if (!atLeast(level, since)) { continue; }
             Map<String, Object> e = new LinkedHashMap<>();

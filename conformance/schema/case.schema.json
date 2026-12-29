@@ -289,7 +289,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
         "kind": {
-          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live", "stream", "app"]
+          "enum": ["expr", "expr-error", "check", "grammar", "format", "sutra", "problem", "patch", "fire", "plan", "edit", "protocol", "lib", "live", "stream", "app", "bundle"]
         },
         "since": { "$ref": "#/$defs/minor" },
         "until": { "$ref": "#/$defs/minor" },
@@ -315,7 +315,8 @@
         { "if": { "properties": { "kind": { "const": "lib" } } }, "then": { "$ref": "#/$defs/libCase" } },
         { "if": { "properties": { "kind": { "const": "live" } } }, "then": { "$ref": "#/$defs/liveCase" } },
         { "if": { "properties": { "kind": { "const": "stream" } } }, "then": { "$ref": "#/$defs/streamCase" } },
-        { "if": { "properties": { "kind": { "const": "app" } } }, "then": { "$ref": "#/$defs/appCase" } }
+        { "if": { "properties": { "kind": { "const": "app" } } }, "then": { "$ref": "#/$defs/appCase" } },
+        { "if": { "properties": { "kind": { "const": "bundle" } } }, "then": { "$ref": "#/$defs/bundleCase" } }
       ],
       "unevaluatedProperties": false
     },
@@ -661,6 +662,24 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "bundleCase": {
+      "description": "FORMAT 5.18: check_code of a code panel's bundle (level 1.12, contract I19) against its stored declaration.",
+      "required": ["script", "declaration", "expect"],
+      "properties": {
+        "script": { "type": "string" },
+        "declaration": { "type": "object" },
+        "maxBytes": { "type": "integer", "minimum": 1 },
+        "given": { "$ref": "#/$defs/given" },
+        "expect": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "ok": { "type": "boolean" },
+            "problems": { "type": "array", "items": { "type": "object", "required": ["code"], "properties": { "code": { "type": "string", "pattern": "^RCH-219[0-9]$" }, "line": { "type": "integer" }, "column": { "type": "integer" } }, "additionalProperties": false } },
+            "at": { "$ref": "#/$defs/atMap" }
           }
         }
       }

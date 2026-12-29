@@ -91,6 +91,12 @@ public final class RuntimeMain {
         return Facade.app(request);
     }
 
+    /** A code panel's bundle checked (FORMAT 5.18, level 1.12): {@code {ok, problems, facts}}. */
+    @JSExport
+    public static String bundle(String request) {
+        return Facade.bundle(request);
+    }
+
     @JSExport
     public static String plan(String request) {
         return Facade.plan(request);

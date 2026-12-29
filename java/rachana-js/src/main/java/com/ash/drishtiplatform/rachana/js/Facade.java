@@ -121,6 +121,11 @@ final class Facade {
         return Cases.run(Cases::app, json);
     }
 
+    /** A code panel's bundle checked (FORMAT 5.18, level 1.12): {@code {ok, problems, facts}}. */
+    static String bundle(String json) {
+        return Cases.run(Cases::bundle, json);
+    }
+
     /** What the runtime asks of each table of {@code data:} (FORMAT 5.10): {@code {plan: {tables, problems}}}. */
     static String plan(String json) {
         return Cases.run(Cases::plan, json);

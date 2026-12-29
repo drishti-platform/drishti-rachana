@@ -34,6 +34,7 @@ a defect in one of them and a release blocker; until it is fixed, the case wins 
 | `protocol` | a Data Protocol host's answers | `protocol/` |
 | `stream` | framed streaming: frames in, painter ops out, the streamed view equal to the whole | `stream/` |
 | `app` | an application document (level 1.10): `compileApp` → the `AppView`, or `checkApp` over the document and its pages → the problems | `app/` |
+| `bundle` | a code panel's bundle (level 1.12): `check_code` against its stored declaration → the refusals and the facts | `bundle/` |
 
 ## Running
 
@@ -98,6 +99,7 @@ conformance/
     lib/         lib cases (one library folder read and checked)
     stream/      stream cases (framed streaming: frames in, painter ops out)
     app/         app cases (level 1.10: an application document compiled alone, or checked whole with its pages)
+    bundle/      bundle cases (level 1.12: check_code of a code panel's bundle against its stored declaration)
     <area>/examples/   hand-written examples of this format, one file per kind; ordinary cases, run like any other
   fixtures/
     elements/<name>/   input files a host's ElementsResolver serves (level 1.11): drishti_kinds.json and the option schemas at the
@@ -217,6 +219,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `live` | `live/` | `declaration`, `file`, `profileKeys` | `{ok, problems, schema}` | `ok`, `problems`, `schema` |
 | `stream` | `stream/` | `given`, `limits`, `frames` | `{steps, state, assembled, equal, streamed}` | `at` |
 | `app` | `app/` | `app`, `file`, `files`, `check`, `given` | `{ok, problems, appView}` | `ok`, `problems`, `appView` or `at` |
+| `bundle` | `bundle/` | `script`, `declaration`, `maxBytes` | `{ok, problems, facts}` | `ok`, `problems` (each `code`, `line`, `column`) or `at` |
 
 #### 5.1 `given`: the context
 
@@ -502,6 +505,13 @@ contracts as `actions.yaml` (5.7). `check` is `compile` (the default: `compileAp
 appView}`: `ok` and `problems` as in `problem` cases (for `whole`, every problem carries `file`, the file it is in, and the list is the
 document's problems, then each page's in the order of `pages:`); `appView` the `AppView` for the reader of `given` (`permissions`, `app`), or
 `null` when the document is refused or `check` is `whole`. `expect.at` names parts of the actual by JSON Pointer (`/appView/nav/0/entries`).
+
+#### 5.18 `bundle`
+
+Level 1.12 (SPEC 2.20.5, L3 contract 6.4 and I19). `script` is a code panel's bundle exactly as submitted, `declaration` the panel's stored
+declaration (the contract's `codePanel`), `maxBytes` the largest bundle (default 262 144). The actual is `{ok, problems, facts}`: `ok` true when
+`check_code` finds nothing; `problems` its refusals in source order, each `{code, line, column}` (`RCH-2190`..`2196`; `line` 0 for the whole
+bundle); `facts` what the bundle does (input events, `capture`, `canvas`, `measure`, `interactive`, `unseen`). Problems are matched as in 6.
 
 ### 6. Matching expected problems
 
