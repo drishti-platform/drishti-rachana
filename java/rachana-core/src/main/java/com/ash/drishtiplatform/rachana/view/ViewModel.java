@@ -131,7 +131,7 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.10";
+    public static final String NEWEST = "1.12";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");

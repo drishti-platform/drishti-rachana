@@ -6,8 +6,8 @@ that each file stays readable. Every convention, section number and code of SPEC
 [LEVEL-1.10.md](LEVEL-1.10.md), "2.19.x" one of [LEVEL-1.11.md](LEVEL-1.11.md), "2.20.x" one of this file. It is written against the
 **GenUI L3 contract 1.0**, which is binding and which this level may not widen: its four machine files are copied byte for byte into
 [l3-contract/](l3-contract/) (`declaration-1.schema.json`, `messages-1.schema.json`, `http-1.schema.json`, `render-vocabulary-1.json`) and
-"contract 6.2" names a section of that contract. Its own machine forms are [sutra-1.12.schema.json](sutra-1.12.schema.json) and
-[viewmodel-1.12.schema.json](viewmodel-1.12.schema.json) (2.20.10); its cases are the level 1.12 suites of `conformance/1/` (2.20.12).
+"contract 6.2" names a section of that contract. Its own machine forms are `sutra-1.12.schema.json` (now merged into the generated schema) and
+`viewmodel-1.12.schema.json` (now merged into the generated schema) (2.20.10); its cases are the level 1.12 suites of `conformance/1/` (2.20.12).
 
 ### 2.20 Level 1.12: the `code` profile [since 1.12]
 
@@ -209,8 +209,8 @@ approves it (four eyes always; contract addendum A1).
 
 | File | Normative for |
 |---|---|
-| [sutra-1.12.schema.json](sutra-1.12.schema.json) | a code panel as written (2.20.1) |
-| [viewmodel-1.12.schema.json](viewmodel-1.12.schema.json) | contract 1.12's addition (2.20.7) |
+| `sutra-1.12.schema.json` (now merged into the generated schema) | a code panel as written (2.20.1) |
+| `viewmodel-1.12.schema.json` (now merged into the generated schema) | contract 1.12's addition (2.20.7) |
 | [l3-contract/declaration-1.schema.json](l3-contract/declaration-1.schema.json) | the stored form (2.20.6), byte for byte the contract's; a guard compares the four contract files by hash with the contract's own copies |
 
 The first two are transitional, as for 1.10 and 1.11. Rachana-EL is unchanged; 4.3 gains the row "`event.<field>`: in a code panel's

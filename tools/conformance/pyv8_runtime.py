@@ -15,6 +15,25 @@ BY_KIND = {"expr": "evaluate", "expr-error": "evaluateError", "check": "checked"
            "sutra": "view", "patch": "patch", "fire": "fire", "plan": "plan", "lib": "library", "app": "app"}
 
 
+_FOLDERS = {}
+
+
+def with_fixtures(line, fixtures):
+    """Level 1.11 (FORMAT 5.1 given.elements): the bundle reads no files, so a case's fixture folder goes with it inline as elementsFiles."""
+    if fixtures is None or '"elements"' not in line:
+        return line
+    c = json.loads(line)
+    name = (c.get("given") or {}).get("elements")
+    if not isinstance(name, str):
+        return line
+    if name not in _FOLDERS:
+        root = fixtures / name
+        _FOLDERS[name] = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+                          for p in sorted(root.rglob("*")) if p.is_file()} if root.is_dir() else {}
+    c["elementsFiles"] = _FOLDERS[name]
+    return json.dumps(c, ensure_ascii=False)
+
+
 def main(argv):
     bundle, runtime, profiles, files = "tools", "python-v8", "core", []
     i = 0
@@ -28,6 +47,7 @@ def main(argv):
                 max_memory=1 << 30, timeout=60,
                  expected_sha256=hashlib.sha256((bdir / f"rachana.{bundle}.js").read_bytes()).hexdigest())
     ctx = r._ctx
+    fixtures = (Path(files[0]).resolve().parent / "../../conformance/fixtures/elements").resolve() if files else None
     has_hello = ctx.eval("typeof rachana.hello") == "function"
     has_answer = ctx.eval("typeof rachana.answer") == "function"
     greeted = False
@@ -41,7 +61,7 @@ def main(argv):
         if not line.strip(): continue
         try:
             if has_answer:
-                out = ctx.call("rachana.answer", line.rstrip("\n"), timeout_sec=60)
+                out = ctx.call("rachana.answer", with_fixtures(line.rstrip("\n"), fixtures), timeout_sec=60)
             else:
                 c = json.loads(line); fn = BY_KIND.get(c["kind"]); cid = c.pop("case")
                 if not fn:

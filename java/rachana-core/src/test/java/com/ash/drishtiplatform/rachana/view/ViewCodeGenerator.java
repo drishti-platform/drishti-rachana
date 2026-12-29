@@ -244,7 +244,9 @@ public final class ViewCodeGenerator {
             "FlowPanel.values", "FlowPanel.submitLabel", "FlowPanel.cancelLabel", "FlowPanel.on", "FlowPanel.action", "FlowPanel.key", "FlowPanel.status",
             "FlowPanel.step", "FlowPanel.readonly", "FlowPanel.cancel", "FlowPanel.steps",
             "FlowStep.id", "FlowStep.label", "FlowStep.shown", "FlowStep.panels", "FlowStep.next", "FlowStep.back",
-            "PanelView.form");                                          // GU1 B2: the form stays open, its 1.10 keys typed (SPEC 2.18.6, 2.18.7)
+            "PanelView.form",                                           // GU1 B2: the form stays open, its 1.10 keys typed (SPEC 2.18.6, 2.18.7)
+            // contracts 1.11 and 1.12 (SPEC 2.19.9, 2.20.7): an element panel's parts, the Elements pin, a code panel's why
+            "HostPanel.tag", "HostPanel.library", "HostPanel.data", "HostPanel.bind", "HostPanel.why", "ViewModel.elements");
 
     private static Map<String, Object> specDefs;
 

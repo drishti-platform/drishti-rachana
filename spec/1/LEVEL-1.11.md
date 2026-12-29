@@ -4,7 +4,7 @@
 **Normative.** This file is part of [the Rachana specification](SPEC.md): section 2.19 of its document model, kept in a file of its own so
 that each file stays readable. Every convention, section number and code of SPEC.md holds here; "2.11.14" names a section of
 [LEVEL-1.4.md](LEVEL-1.4.md), "2.18.x" a section of [LEVEL-1.10.md](LEVEL-1.10.md), "2.19.x" a section of this file. Its machine forms are
-[sutra-1.11.schema.json](sutra-1.11.schema.json) and [viewmodel-1.11.schema.json](viewmodel-1.11.schema.json) (2.19.11); its input files are
+`sutra-1.11.schema.json` (now merged into the generated schema) and `viewmodel-1.11.schema.json` (now merged into the generated schema) (2.19.11); its input files are
 an Elements release's kind manifest and option schemas (2.19.1); its cases are the level 1.11 suites of `conformance/1/` (2.19.13).
 
 ### 2.19 Level 1.11: the `elements` profile [since 1.11]
@@ -336,8 +336,8 @@ remove one.
 
 | File | Normative for |
 |---|---|
-| [sutra-1.11.schema.json](sutra-1.11.schema.json) | the element panel as written (2.19.2–2.19.7): its keys and their shapes. The option values are checked against the Elements schemas, not here |
-| [viewmodel-1.11.schema.json](viewmodel-1.11.schema.json) | contract 1.11's additions (2.19.9) |
+| `sutra-1.11.schema.json` (now merged into the generated schema) | the element panel as written (2.19.2–2.19.7): its keys and their shapes. The option values are checked against the Elements schemas, not here |
+| `viewmodel-1.11.schema.json` (now merged into the generated schema) | contract 1.11's additions (2.19.9) |
 
 Both are transitional, as the 1.10 files were: the compiler build of level 1.11 writes them into the generated `sutra.schema.json` and
 `rachana.lang.json` (where the profile's names carry `profile: elements`) and into `viewmodel.schema.json`, and deletes them. Rachana-EL is

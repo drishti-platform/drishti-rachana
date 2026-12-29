@@ -25,7 +25,6 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | `rachana.lang.json`, `sutra.schema.json` | every key, kind, option; document structure (generated) |
 | [viewmodel.schema.json](viewmodel.schema.json) | the ViewModel |
 | [app.schema.json](app.schema.json), [action-contract.schema.json](action-contract.schema.json) | the application document and an action contract as a compile sees it (level 1.10, 2.18) |
-| [sutra-1.11.schema.json](sutra-1.11.schema.json), [sutra-1.12.schema.json](sutra-1.12.schema.json), [viewmodel-1.11.schema.json](viewmodel-1.11.schema.json), [viewmodel-1.12.schema.json](viewmodel-1.12.schema.json) | the additions of levels 1.11 and 1.12 as definitions only, until the generated schemas carry them (2.19.11, 2.20.10) |
 | [l3-contract/](l3-contract/) | the code panel's declaration, bridge, request and report schemas (level 1.12, 2.20), copied from the L3 contract 1.0 |
 | [PROTOCOL.md](PROTOCOL.md) and the JSON Schemas in [data-protocol/](data-protocol/) | the Data Protocol v1: tables, rows, query and filter tree, live patches, errors, bridge |
 

@@ -105,14 +105,17 @@ public final class CodeDeclarations {
 
     /**
      * The ladder of the generated path ({@code RGK-212}, SPEC 2.20.9), decided from the facts {@code check_code} reports of a bundle: a bundle
-     * that lists no input event ({@code on} in {@code h} props), no {@code capture}, no {@code canvas} and no {@code measure} draws without
-     * interaction, and is refused with the Core construct its stored declaration's {@code reads} suggest. Null when the bundle interacts.
+     * that lists no input event ({@code on} in {@code h} props), no {@code capture}, no {@code canvas}, no {@code measure} and is not marked
+     * {@code interactive} (event props the check cannot name) draws without interaction, and is refused with the Core construct its stored
+     * declaration's {@code reads} suggest. Null when the bundle interacts.
      *
      * @param stored the panel's stored form ({@link #stored})
      * @param inputEvents the input events the bundle lists
+     * @param interactive the check saw event props it cannot name (they stay out of {@code inputEvents})
      */
-    public static String ladder(Map<String, ?> stored, java.util.Collection<String> inputEvents, boolean capture, boolean canvas, boolean measure) {
-        if (inputEvents != null && !inputEvents.isEmpty() || capture || canvas || measure) {
+    public static String ladder(Map<String, ?> stored, java.util.Collection<String> inputEvents, boolean capture, boolean canvas, boolean measure,
+            boolean interactive) {
+        if (inputEvents != null && !inputEvents.isEmpty() || capture || canvas || measure || interactive) {
             return null;
         }
         int reads = stored != null && stored.get("reads") instanceof Map<?, ?> r ? r.size() : 0;
