@@ -121,9 +121,9 @@ class DrishtiApps:
         code, out = self._call("POST", PREFIX + "/apps/check", {"files": dict(a.get("files") or {}), "provenance": a.get("provenance") or {}})
         audit.event("check-app", backend="drishti", status=code, ok=out.get("ok"))
         if code != 200:
-            return {"ok": False, "problems": [{"code": out["error"]["code"], "severity": "error", "message": out["error"]["message"]}],
-                    "compiled": False, **out}
-        return out
+            return tooling.app_summary({"ok": False, "problems": [{"code": out["error"]["code"], "severity": "error", "message": out["error"]["message"]}],
+                                        "compiled": False, **out})
+        return tooling.app_summary(out)
 
     def preview(self, a):
         layers, ai, err = self._layers()
