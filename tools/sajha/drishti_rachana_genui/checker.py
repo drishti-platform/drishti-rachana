@@ -211,7 +211,7 @@ def host_check(doc: dict, probs: "_Problems") -> None:
     for p, here in _walk_panels(doc.get("panels"), "/panels"):
         scopes.append((p, here))
         kind = p.get("kind")
-        if "use" not in p and isinstance(kind, str) and kind not in CORE_KINDS:
+        if "use" not in p and isinstance(kind, str) and kind not in CORE_KINDS and not (kind.startswith("el.") or kind == "code"):
             probs.add("RGK-134", f"panel kind '{kind}' is the host's own component (a host kind): a generated Sutra uses Core's kinds",
                       f"{here}/kind", expected=sorted(CORE_KINDS))
     for node, here in scopes:
@@ -259,6 +259,31 @@ def link_check(doc: Any, probs: "_Problems") -> None:
     walk(doc, "")
 
 
+_layer_context: Optional[Any] = None
+
+
+def set_layer_context(fn: Optional[Any]) -> None:
+    """Who decides the layers of a check: ``fn() -> ctx`` (card.generated_check's context). None: the standalone card (the settings, the
+    Elements manifests, the caller's permissions). The Drishti backend does not use it: its server checks layers itself."""
+    global _layer_context
+    _layer_context = fn
+
+
+def layer_context() -> dict:
+    if _layer_context is not None:
+        return _layer_context()
+    from . import card, elements
+    return {"layers": card.usable_layers(), "offered": elements.offered(), "manifest": elements.manifest(),
+            "permissions": card.permissions(), "check_code": elements.code_facts()}
+
+
+def layer_check(doc: dict, probs: "_Problems") -> None:
+    """The generated path of levels 1.11 and 1.12 (card.generated_check): RGK-210..214 for element and code panels."""
+    from . import card
+    for p in card.generated_check(doc, layer_context()):
+        probs.add(p["code"], p["message"], p["path"], fix=p["fix"])
+
+
 def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problems) -> dict:
     """The kit's own rules; returns the plan (tables, fragments, libraries)."""
     s = settings()
@@ -281,6 +306,7 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
         if MARKUP.search(v):
             probs.add("RGK-130", "text that looks like markup or script; a Sutra holds words and expressions only", p)
     host_check(doc, probs)
+    layer_check(doc, probs)
     link_check(doc, probs)
     libs = doc.get("libraries") or []
     for i, ref in enumerate(libs if isinstance(libs, list) else []):

@@ -1,0 +1,101 @@
+{
+  "name": "diff_app",
+  "implementation": "diff_app.DiffAppTool",
+  "description": "Two versions of an application compared as data for review: the capability diff (pages, tables read, actions, layers, kinds, code panels, permissions: each added and removed), the files added, removed and changed (each changed file as lines), and widens: true when the newer asks for more. from absent: against the version it was made from.\nInputs: app*, to*, from.\nExample: {\"app\": \"limits\", \"to\": \"<64 hex>\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "app",
+      "to"
+    ],
+    "properties": {
+      "app": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The application's name"
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      }
+    },
+    "examples": [
+      {
+        "app": "limits",
+        "to": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string"
+      },
+      "from": {},
+      "to": {
+        "type": "string"
+      },
+      "capability": {
+        "type": "object"
+      },
+      "files": {
+        "type": "object"
+      },
+      "widens": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

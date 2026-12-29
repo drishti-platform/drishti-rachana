@@ -20,6 +20,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 from .. import audit
 from ..settings import settings
+from .drishti_apps import DrishtiApps
 
 PREFIX = "/api/v1/genui"
 _provider: Optional[Callable[[], str]] = None
@@ -75,7 +76,7 @@ def _err(code: str, message: str) -> Dict[str, Any]:
     return {"error": {"code": code, "message": message}}
 
 
-class DrishtiBackend:
+class DrishtiBackend(DrishtiApps):
     name = "drishti"
 
     # --- the one HTTP call: (status, body) or (0, error answer)
@@ -212,19 +213,3 @@ class DrishtiBackend:
         if code in (200, 201) and "error" not in out:
             return {"published": True, **out}
         return {"published": False, **out}
-
-    # framed streaming: Drishti serves no stream route yet, so the three tools refuse in words (RGK-194); check_sutra and publish_ui
-    # make the same board on Drishti in one call
-    _NO_STREAM = ("RGK-194", "the Drishti backend does not stream panel by panel yet: compose the whole Sutra, check it with check_sutra and "
-                  "publish it with publish_ui")
-
-    def begin(self, a):
-        audit.event("stream-begin", backend="drishti", ok=False, codes=[self._NO_STREAM[0]])
-        return {"streaming": False, **_err(*self._NO_STREAM)}
-
-    def panel(self, a):
-        return {"accepted": False, "streaming": False, "problems": [{"code": self._NO_STREAM[0], "severity": "error", "message": self._NO_STREAM[1]}]}
-
-    def end(self, a):
-        return {"accepted": False, "streaming": False, "published": False,
-                "problems": [{"code": self._NO_STREAM[0], "severity": "error", "message": self._NO_STREAM[1]}]}

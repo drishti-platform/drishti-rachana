@@ -1,0 +1,131 @@
+{
+  "name": "drive_app",
+  "implementation": "drive_app.DriveAppTool",
+  "description": "Drive a version of an application under your session and rules (scope genui:drive): open a page, follow or click a row, set a control or state, press an action, fill and send a form or a flow step; every write is a DRY RUN through the action's checks, and the rows are synthetic (made from the contracts' samples, never read from data). The answer per step: the page, notes with codes, and each expect judged pass, fail or not-judged; then the state as set/empty and the row counts. Never a value or a row.\nInputs: app*, version*, steps* (the scenario format, starting with open).\nExample: {\"app\": \"limits\", \"version\": \"<64 hex>\", \"steps\": [{\"open\": \"list\"}, {\"follow\": {\"panel\": \"items\", \"row\": 1}, \"expect\": {\"page\": \"detail\"}}]}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "app",
+      "version",
+      "steps"
+    ],
+    "properties": {
+      "app": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The application's name"
+      },
+      "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "description": "One step: one verb (open, follow, click, edit, set, submit, next, complete, action, leave, close, as) and/or expect"
+        }
+      }
+    },
+    "examples": [
+      {
+        "app": "limits",
+        "version": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "open": "list"
+          }
+        ]
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "driven": {
+        "const": true
+      },
+      "dry_run": {
+        "const": true
+      },
+      "steps": {
+        "type": "array"
+      },
+      "passed": {
+        "type": "integer"
+      },
+      "failed": {
+        "type": "integer"
+      },
+      "not_judged": {
+        "type": "integer"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "state": {
+        "type": "object"
+      },
+      "data": {
+        "type": "object"
+      },
+      "not_offered": {
+        "type": "array"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

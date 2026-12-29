@@ -1,8 +1,8 @@
 {
   "name": "rachana-genui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": "Ashutosh Sinha",
-  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, describe_links, check_sutra and publish_ui, and begin_ui, add_panel and end_ui (framed streaming: the screen is drawn panel by panel) let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
+  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, describe_links, check_sutra and publish_ui, and begin_ui, add_panel and end_ui (framed streaming: the screen is drawn panel by panel) let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Applications (level 1.10 and later): get_language, search_elements, get_element, describe_actions, describe_app, search_examples, check_sutra with files, check_code, preview_app, inspect_app, diff_app, propose_app, drive_app, test_app and request_promotion; card gating by the layers a deployment offers this person. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
   "min_sajha_version": "8.0.0",
   "dependencies": [
     "drishti-rachana[v8]>=1.1.2",
@@ -18,13 +18,35 @@
     "publish_ui",
     "begin_ui",
     "add_panel",
-    "end_ui"
+    "end_ui",
+    "check_code",
+    "get_language",
+    "search_elements",
+    "get_element",
+    "describe_actions",
+    "describe_app",
+    "search_examples",
+    "preview_app",
+    "inspect_app",
+    "diff_app",
+    "propose_app",
+    "drive_app",
+    "test_app",
+    "request_promotion"
   ],
   "config_keys": [
     "backend",
     "drishti.url",
     "stream_tools",
-    "max_stream_tables"
+    "max_stream_tables",
+    "layers",
+    "sandbox_origin",
+    "permissions",
+    "ai",
+    "elements",
+    "elements_offered",
+    "examples",
+    "drive_rows"
   ],
-  "notes": "The kit works from SAJHA 8.0.0. Live feeds (stream_tools, RACHANA_GENUI_STREAM_TOOLS) need SAJHA 8.22.0 or later with streams.enabled; without it a feed is simply not listed. Framed streaming (begin_ui, add_panel, end_ui) runs on the standalone backend; the drishti backend refuses it in words (RGK-194: check_sutra then publish_ui)."
+  "notes": "The kit works from SAJHA 8.0.0. Live feeds (stream_tools, RACHANA_GENUI_STREAM_TOOLS) need SAJHA 8.22.0 or later with streams.enabled; without it a feed is simply not listed. Framed streaming (begin_ui, add_panel, end_ui) runs on both backends; a Drishti server without the stream routes refuses it in words (RGK-194: check_sutra then publish_ui). Proposing, approving, sharing and promoting stay a person's: propose_app and request_promotion prepare, never decide."
 }
