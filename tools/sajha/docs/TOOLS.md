@@ -57,6 +57,12 @@ table: `{name, feed: "sajha-stream", source-kind: "sajha-stream", live: true, ke
 listed in the order to prefer them: `sajha-stream`, then `live-table`, then `snapshot` (every table carries `source-kind`). Describing never opens a
 stream.
 
+With `data_sources` set (`RACHANA_GENUI_DATA_SOURCES`: a `kalpana-data.yaml` of SQL and REST tables, standalone backend only), the tables of that
+file that are on are listed too, answered from the file: name, title, words, columns (type, unit, scale, label, fmt, masked), `key`, `can` and
+`limits`, and `source: {protocol, table}` for `publish_ui`. Never a row, a sample, a distinct value or a count. Each read of such a table is one
+audit event `rachana.genui.read` (caller, source, table, columns, the filter's shape without literals, rows, milliseconds, auth mode, service
+account, result). Guide: [KALPANA_FIRST_HOUR.md](../../../docs/KALPANA_FIRST_HOUR.md).
+
 ## describe_links (read-only)
 
 No inputs. Answers the **link map** of the data host, the same document as `GET {base}/links` of the Data Protocol

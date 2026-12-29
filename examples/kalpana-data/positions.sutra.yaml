@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content: fictional desks, clients and figures. The board of the first-hour guide (docs/KALPANA_FIRST_HOUR.md).
+rachana: 1.10
+sutra: positions-board
+version: 1
+title: { id: "'Positions by desk'" }
+description: The open positions this reader may see, by desk, read from the ledger through the Kit's data sources.
+data:
+  positions: { table: positions, key: [POSITION_ID] }
+panels:
+  - { id: count, kind: metric, label: Positions, span: 4, value: "count($.positions)", fmt: amount0 }
+  - { id: by-desk, kind: hbar, title: Notional by desk, span: 8,
+      rows: "group($.positions, 'DESK', 'NOTIONAL')", label: label, value: value, fmt: amount0 }
+  - id: book
+    kind: table
+    title: "Positions (${size($.positions)})"
+    rows: "$.positions"
+    span: 12
+    columns:
+      - { label: Position, bind: "@.POSITION_ID" }
+      - { label: Desk, bind: "@.DESK" }
+      - { label: Instrument, bind: "@.INSTRUMENT" }
+      - { label: Client, bind: "@.CLIENT_NAME" }
+      - { label: Notional, bind: "@.NOTIONAL", fmt: amount0 }
+      - { label: Currency, bind: "@.CURRENCY" }

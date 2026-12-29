@@ -25,6 +25,17 @@ libraries are written for 1.9, and a Sutra uses fragments of its own level or be
 warning `RCH-2049` naming the new key. The painter is Elements 5.0.0, whose grid takes clearer option names; the compiler writes only those, so a
 compiled page raises no "earlier spelling" line in the browser console.
 
+- **Kalpana Kit data sources: SQL and REST tables from one file** (`drishti_rachana.sources`, `docs/KALPANA_FIRST_HOUR.md`). `kalpana-data.yaml` declares
+  sources (any DB-API 2.0 driver the bank installs, imported by name; REST over `GET` with the standard library) and tables (declared columns only,
+  `key`, words, units, masks, a row rule over the caller's claims, limits). `DataHost` serves them through the protocol: the query tree becomes one
+  parametrised `SELECT` (filter, sort, columns, paging, `group`, `distinct` pushed down; anything else `rdp.query.unsupported`); REST answers go
+  through the host's own evaluator and are refused over the cap, never cut. Read only in five layers (no SQL from a request, an author's `select:`
+  wrapped and checked, a read-only session where the driver can say so and every read rolled back, `GET` only, every write `405
+  rdp.write.unsupported`). The reader's own rights by default; a service-account table needs a row rule or `everyone: true`. Limits refuse with
+  `rdp.limit.rows`, `rdp.limit.time`, `rdp.limit.rate`. One audit line per read without a value. `DataHost.set_caller` names the caller from the
+  request's headers; `python -m drishti_rachana data introspect | check | query | describe`. The Kit's setting `data_sources` loads the file and
+  describe_data answers its tables (refused with `backend: drishti`). Proof: the protocol cases run against SQLite tables and answer as the
+  in-memory host. Example: `examples/kalpana-data`.
 - **One step vendors an Elements release** (`tools/js/vendor_elements.py --elements <checkout> --version <v>`): the pack Rachana reads, Elements'
   `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it, every pin of the version moved (the poms, the Python assets, the command line, the tests and
   the guides) and the row of `js/vendor/README.md` rewritten with the commit, the command and the pack's SHA-384.

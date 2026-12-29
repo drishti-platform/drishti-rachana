@@ -8,3 +8,5 @@ __pycache__/
 *.pyc
 !python/src/drishti_rachana/bundle/SHA256SUMS
 libraries/*/SIGNATURE
+examples/kalpana-data/ledger.db
+examples/kalpana-data/kalpana-audit.jsonl

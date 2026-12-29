@@ -67,6 +67,9 @@ class Settings:
     require_engine: bool = True
     #: Where audit lines go (JSON lines); empty: the logger only
     audit_file: str = ""
+    #: The Kit's reference data sources: the kalpana-data.yaml file of SQL and REST tables (standalone backend only; empty: none).
+    #: Config-file key: "data.sources" (docs/KALPANA_FIRST_HOUR.md)
+    data_sources: str = ""
     secret: str = ""
 
     @staticmethod
@@ -94,6 +97,9 @@ class Settings:
                 setattr(s, f.name, raw)
         if s.backend not in ("standalone", "drishti"):
             raise ValueError(f"backend must be standalone or drishti, not {s.backend!r}")
+        if s.backend == "drishti" and s.data_sources:
+            raise ValueError("data_sources (kalpana-data.yaml) is for the standalone backend: with backend drishti the data comes only "
+                             "through Drishti's own connectors and its Data Protocol; remove data_sources or use backend standalone")
         if not s.libraries and CHECKOUT_LIBRARIES.is_dir():
             s.libraries = [str(CHECKOUT_LIBRARIES)]
         if not s.secret:
