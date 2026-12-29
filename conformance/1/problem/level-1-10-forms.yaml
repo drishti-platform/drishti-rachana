@@ -1,0 +1,474 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-forms
+since: "1.10"
+profile: core
+verified: false
+description: "Cross-field rules, a field's when and the field ids of level 1.10 (SPEC 2.18.6); form: with an action and optimistic, and form: on a grid (SPEC 2.18.7). Checks a form already had keep RCH-2058. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: a-rule-reads-the-screen-and-takes-when
+    kind: problem
+    source: "SPEC 2.18.6 items 1 and 2"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      args: { id: { type: text, required: true } }
+      state: { strict: { type: boolean, default: true } }
+      data:
+        headroom: { record: { amount: 250 } }
+      panels:
+        - id: change
+          kind: form
+          form:
+            fields:
+              - { id: amount, label: Amount, type: number, required: true }
+              - { id: reason, label: Reason, type: textarea }
+            rules:
+              - { rule: "amount <= $.headroom.amount", message: "Above the headroom", fields: [ amount ] }
+              - { rule: "reason != ''", message: "Give a reason", fields: [ reason ], when: "state.strict && args.id != ''" }
+          on:
+            submit: [ { notify: "Sent", tone: ok } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-field-shown-when-another-asks
+    kind: problem
+    source: "SPEC 2.18.6 item 3"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: contact
+          kind: form
+          form:
+            fields:
+              - { id: channel, label: Tell me by, type: radio, options: [ mail, phone ], required: true }
+              - { id: phone, label: Phone, type: text, required: true, when: "channel == 'phone'" }
+          on:
+            submit: [ { notify: "Saved", tone: ok } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: table-cells-sent-to-a-write-contract
+    kind: problem
+    source: "SPEC 2.18.7"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit", fmt: amount0 } ]
+          form:
+            key: desk
+            edit: cells
+            action: limits.update-limit
+            fields:
+              - { id: desk, label: Desk, bind: desk, readonly: true, reason: "the desk is the key" }
+              - { id: limit, label: Limit, bind: limit, type: number, min: 0, required: true }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-grid-with-a-form-beside-it
+    kind: problem
+    source: "SPEC 2.18.7 (form: on a grid)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: grid
+          rows: "$.limits"
+          rowKey: desk
+          columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit", fmt: amount0 } ]
+          form:
+            title: Change a limit
+            key: desk
+            edit: beside
+            action: limits.update-limit
+            fields:
+              - { id: limit, label: Limit, bind: limit, type: number, min: 0, required: true }
+              - { id: note, label: Why, bind: note, type: textarea }
+            rules:
+              - { rule: "limit != 0 || note != ''", message: "Say why the limit is set to zero", fields: [ note ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-new-drawer-sends-to-the-same-contract
+    kind: problem
+    source: "SPEC 2.18.7"
+    note: "A drawer form's steps stay { id, label } at 1.10."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit", fmt: amount0 } ]
+          form:
+            new: drawer
+            new-label: New limit
+            action: limits.update-limit
+            steps: [ { id: who, label: Desk }, { id: how, label: Limit } ]
+            fields:
+              - { id: desk, label: Desk, bind: desk, required: true, step: who }
+              - { id: limit, label: Limit, bind: limit, type: number, min: 0, required: true, step: how }
+    expect: {"ok": true, "problems": []}
+
+  - id: optimistic-on-a-grid
+    kind: problem
+    source: "SPEC 2.18.7 (optimistic)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: grid
+          rows: "$.limits"
+          rowKey: desk
+          columns: [ { label: Desk, bind: "@.desk" }, { label: Limit, bind: "@.limit" } ]
+          form:
+            edit: cells
+            action: limits.update-limit
+            optimistic: true
+            fields: [ { id: limit, label: Limit, bind: limit, type: number, min: 0 } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-rule-names-fields-of-the-form
+    kind: problem
+    source: "SPEC 2.18.6 (the form's own check, RCH-2058)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: amount, label: Amount, type: number } ]
+            rules: [ { rule: "amount > 0", message: "Above zero", fields: [ amout ] } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2058", "message": "rule 'amount > 0': fields names the form's fields, not 'amout'"}]}
+
+  - id: a-rule-reads-no-row
+    kind: problem
+    source: "SPEC 2.18.6 item 1 (RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: amount, label: Amount, type: number } ]
+            rules: [ { rule: "amount < @.limit", message: "Below the limit" } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/rules/0/rule"}]}
+
+  - id: a-when-reads-no-row
+    kind: problem
+    source: "SPEC 2.18.6 (RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: amount, label: Amount, type: number, when: "@.open" } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/fields/0/when"}]}
+
+  - id: a-hidden-field-takes-no-when
+    kind: problem
+    source: "SPEC 2.18.6 (RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: who, label: Who, type: hidden, when: "true" }, { id: amount, label: Amount, type: number } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/fields/0/when"}]}
+
+  - id: a-field-is-not-named-like-the-screen
+    kind: problem
+    source: "SPEC 2.18.6 (field ids a level bump would make ambiguous, RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: state, label: State }, { id: amount, label: Amount, type: number } ]
+            rules: [ { rule: "state != ''", message: "Give a state" } ]
+          on: { submit: [ { notify: "Sent" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/form/fields/0/id"}]}
+
+  - id: a-flow-field-is-not-named-flow
+    kind: problem
+    source: "SPEC 2.18.6 (RCH-2151)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-act
+      version: 1
+      app: desk
+      title: { id: "'desk-act'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A }
+              - { id: b, label: B }
+            fields:
+              - { id: flow, label: Flow, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2151", "path": "/panels/0/flow/fields/0/id"}]}
+
+  - id: a-form-panel-sends-with-its-on-submit
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2152)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            action: limits.approve
+            fields: [ { id: breach, label: Breach } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2152", "path": "/panels/0/form/action"}]}
+
+  - id: optimistic-needs-an-action
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2152)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Limit, bind: "@.limit" } ]
+          form: { key: desk, edit: cells, optimistic: true, fields: [ { id: desk, label: Desk, bind: desk }, { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2152", "path": "/panels/0/form/optimistic"}]}
+
+  - id: optimistic-is-a-boolean
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2152)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Limit, bind: "@.limit" } ]
+          form: { key: desk, edit: cells, action: limits.update-limit, optimistic: maybe, fields: [ { id: desk, label: Desk, bind: desk }, { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2152", "path": "/panels/0/form/optimistic"}]}
+
+  - id: a-grid-form-key-is-its-row-key
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2152)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: grid
+          rows: "$.limits"
+          rowKey: desk
+          form: { key: limit, edit: cells, action: limits.update-limit, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2152", "path": "/panels/0/form/key"}]}
+
+  - id: a-form-action-the-application-lists
+    kind: problem
+    source: "SPEC 2.18.7, 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Limit, bind: "@.limit" } ]
+          form: { key: desk, edit: cells, action: limits.delete, fields: [ { id: desk, label: Desk, bind: desk }, { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/form/action"}]}
+
+  - id: a-form-action-is-a-write-contract
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100, version: 4 }, { desk: Rates, limit: 50, version: 9 } ] }
+      panels:
+        - id: limits
+          kind: table
+          rows: "$.limits"
+          columns: [ { label: Limit, bind: "@.limit" } ]
+          form: { key: desk, edit: cells, action: risk.shock-pnl, fields: [ { id: desk, label: Desk, bind: desk }, { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/form/action"}]}

@@ -1,0 +1,251 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-levels
+since: "1.10"
+profile: core
+verified: false
+description: "Level 1.10 is additive (SPEC 2.18, 2.18.14): below 1.10 the six effects keep RCH-2023 and today's words (pinned by problem/state), every other name of level 1.10 is RCH-2008, and a Sutra of 1.9 is unchanged. The Sutras declare 1.9; the file is since 1.10 because only a runtime of 1.10 knows these answers. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: go-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { go: detail } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'go' comes with a later step of the effect list"}]}
+
+  - id: submit-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { submit: list } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'submit' comes with a later step of the effect list"}]}
+
+  - id: refresh-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { refresh: page } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'refresh' comes with a later step of the effect list"}]}
+
+  - id: fire-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { fire: breach-changed } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'fire' comes with a later step of the effect list"}]}
+
+  - id: export-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { export: { panel: list, format: csv } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'export' comes with a later step of the effect list"}]}
+
+  - id: copy-below-1-10-keeps-its-answer
+    kind: problem
+    source: "SPEC 2.18 (the six effects below 1.10: RCH-2023, pinned by problem/state)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { copy: "B1" } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/on/row-click/0", "messageStart": "the effect 'copy' comes with a later step of the effect list"}]}
+
+  - id: app-below-1-10
+    kind: problem
+    source: "SPEC 2.18 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      app: desk
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/app"}]}
+
+  - id: on-below-1-10
+    kind: problem
+    source: "SPEC 2.18 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      on:
+        enter: [ { notify: Hi } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/on"}]}
+
+  - id: the-kind-flow-below-1-10
+    kind: problem
+    source: "SPEC 2.18 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old
+      version: 1
+      title: { id: "'old'" }
+      panels:
+        - id: two
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A }
+              - { id: b, label: B }
+            fields:
+              - { id: x, label: X, step: a }
+              - { id: y, label: Y, step: b }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/kind"}]}
+
+  - id: form-on-a-grid-below-1-10
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-grid
+      version: 1
+      title: { id: "'old-grid'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100 } ] }
+      panels:
+        - id: limits
+          kind: grid
+          rows: "$.limits"
+          rowKey: desk
+          form: { edit: cells, fields: [ { id: limit, label: Limit, bind: limit, type: number } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form"}]}
+
+  - id: a-page-link-below-1-10
+    kind: problem
+    source: "SPEC 2.18 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id", link: { page: detail } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/columns/0/link/page"}]}
+
+  - id: form-action-below-1-10
+    kind: problem
+    source: "SPEC 2.18.7 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      title: { id: "'old-list'" }
+      data:
+        limits: { rows: [ { desk: FX, limit: 100 } ] }
+      panels:
+        - { id: limits, kind: table, rows: "$.limits", columns: [ { label: Limit, bind: "@.limit" } ], form: { key: desk, edit: cells, action: limits.update-limit, fields: [ { id: desk, label: Desk, bind: desk }, { id: limit, label: Limit, bind: limit, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/action"}]}
+
+  - id: a-field-when-below-1-10
+    kind: problem
+    source: "SPEC 2.18.6 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-form
+      version: 1
+      title: { id: "'old-form'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: a, label: A }, { id: b, label: B, when: "a == 'x'" } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/fields/1/when"}]}
+
+  - id: a-what-if-below-1-10
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2008)"
+    sutra: |
+      rachana: 1.9
+      sutra: old
+      version: 1
+      title: { id: "'old'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10 } }
+      panels:
+        - { id: c, kind: line, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/data/pnl/what-if"}]}
+
+  - id: a-sutra-of-1-9-is-unchanged
+    kind: problem
+    source: "SPEC 2.18.14"
+    note: "The form raises submit for the host; no action, no when."
+    sutra: |
+      rachana: 1.9
+      sutra: targets
+      version: 1
+      title: { id: "'targets'" }
+      data:
+        targets: { rows: [ { region: North, target: 10 } ] }
+      panels:
+        - id: targets
+          kind: table
+          rows: "$.targets"
+          columns: [ { label: Region, bind: "@.region" }, { label: Target, bind: "@.target" } ]
+          form:
+            key: region
+            edit: beside
+            fields: [ { id: target, label: Target, bind: target, type: number, min: 0 } ]
+            rules: [ { rule: "target < 1000", message: "Below 1,000" } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-field-named-state-at-1-9
+    kind: problem
+    source: "SPEC 2.18.14 (the field ids of 2.18.6 below 1.10)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-form
+      version: 1
+      title: { id: "'old-form'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: state, label: State } ] }, on: { submit: [ { notify: Sent } ] } }
+    expect: {"ok": true, "problems": []}

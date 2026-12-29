@@ -33,6 +33,7 @@ a defect in one of them and a release blocker; until it is fixed, the case wins 
 | `edit` | an editing operation → the new text, comments kept | `edit/` |
 | `protocol` | a Data Protocol host's answers | `protocol/` |
 | `stream` | framed streaming: frames in, painter ops out, the streamed view equal to the whole | `stream/` |
+| `app` | an application document (level 1.10): `compileApp` → the `AppView`, or `checkApp` over the document and its pages → the problems | `app/` |
 
 ## Running
 
@@ -96,6 +97,7 @@ conformance/
     protocol/    protocol cases (run against a Data Protocol host, not a compiler)
     lib/         lib cases (one library folder read and checked)
     stream/      stream cases (framed streaming: frames in, painter ops out)
+    app/         app cases (level 1.10: an application document compiled alone, or checked whole with its pages)
     <area>/examples/   hand-written examples of this format, one file per kind; ordinary cases, run like any other
 ```
 
@@ -190,7 +192,7 @@ text anyway.
 
 ### 5. The kinds
 
-Fourteen kinds. Every kind is a pure function from the case's inputs to one **actual** document; a runner writes that
+Fifteen kinds. Every kind is a pure function from the case's inputs to one **actual** document; a runner writes that
 document in full on the case's results line (RUNNER section 4) and compares the parts `expect` names (section 7).
 
 | Kind | Area | Input fields | Actual document (all fields always written) | Typical `expect` |
@@ -210,6 +212,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `lib` | `lib/` | `library`, `files` | `{ok, problems, version, sha384, fragments}` | `ok`, `problems`, `sha384` |
 | `live` | `live/` | `declaration`, `file`, `profileKeys` | `{ok, problems, schema}` | `ok`, `problems`, `schema` |
 | `stream` | `stream/` | `given`, `limits`, `frames` | `{steps, state, assembled, equal, streamed}` | `at` |
+| `app` | `app/` | `app`, `file`, `files`, `check`, `given` | `{ok, problems, appView}` | `ok`, `problems`, `appView` or `at` |
 
 #### 5.1 `given`: the context
 
@@ -229,6 +232,8 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `painter` | the contract the painter speaks (`"1.2"`): reasons and the point read are left out, a view with notices is refused (`RCH-5004`) | `sutra`, `patch` |
 | `permissions` | the permissions the reader holds (a panel's `requires:`); absent: every one | `sutra`, `patch` |
 | `design` | `true`: a design build (the canvas of Rachana Studio): every panel of the ViewModel also says `srcLine`, the line in the Sutra's text of the item that made it (the `use:` item for a fragment's panel); absent: the key is not there | `sutra` |
+| `app` | level 1.10: the application state the host hands to the bind, id to value (`{ desk: FX }` → `app.state.desk`); for an `app` case, the reader's values the `AppView`'s texts are rendered with | `sutra`, `patch`, `fire`, `app` |
+| `flows` | level 1.10: what the host gives a flow panel at the bind, by panel id: `{ status?, step?, values? }` (its draft and the status its server keeps; absent: `draft`, the first shown step, no values) | `sutra`, `fire` |
 | `today` | the as-of date the host sets (`asof()`), ISO text; **required whenever the result could depend on it** (a case never reads a clock) | all but `grammar`, `edit`, `protocol` |
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |
@@ -309,7 +314,9 @@ These are R-FMT and R-TONE of TRANSLATION 1.1 on their own.
 files by name for `use:` fragments: a `<name>.v<N>.fragment.yaml` (or `.block.yaml`) file is a fragment the host's
 resolver serves in place of the profile's; `rachana_libs/<library>/<path>` files are the libraries a `LibraryResolver`
 finds (one folder per library); `rachana.lock` is their lock; `contracts/<name>.json` is a published table contract the
-host serves for its fragments (LIBRARIES 5.2) (`problem` and `patch` cases read `files` the same way). With `given`, the ViewModel is built (TRANSLATION). `expect.viewModel` is the
+host serves for its fragments (LIBRARIES 5.2); from level 1.10, a `<name>.app.yaml` file is an application document the host's `AppResolver`
+serves (SPEC 2.18.1) and `actions.yaml` holds the action contracts the host's `ActionResolver` serves, `{contracts: [...]}` in the shape of
+`spec/1/action-contract.schema.json` (SPEC 2.18.9) (`problem`, `patch` and `fire` cases read `files` the same way). With `given`, the ViewModel is built (TRANSLATION). `expect.viewModel` is the
 whole ViewModel; `expect.at` checks parts of it by JSON Pointer (section 7); `expect.error` (`{code, message | messageStart}`) when the build is refused (a view with notices for a painter below contract 1.3, `RCH-5004`). Always dropped from the actual before
 writing or comparing: `timings`, `provenance.fetchedAt`, `provenance.updatedAt` (TRANSLATION 0). The ViewModel's
 schema is `spec/1/viewmodel.schema.json`; its key order is the order of output (section 8). A `pivot` panel's cells come from the
@@ -450,7 +457,11 @@ mark of a metric, gauge or record, a pivot's cells and a surface's points row by
 (`submit`, `cancel`, with `values` its field values: a `submit` is checked first against the form's fields and rules, each
 failing check a problem `RCH-5003` and nothing runs, a value for no field `RCH-5001`; the effects read `values` where they
 say `event`); or a control's change, `{ control, trigger: change, value }`: the control takes `value` (a text, a list for a
-multi-select) and its `on.change` effects run with `event` the value (a control the screen lacks is `RCH-5001`). The effects the mark
+multi-select) and its `on.change` effects run with `event` the value (a control the screen lacks is `RCH-5001`). From level 1.10: a flow
+panel's triggers `next`, `back`, `submit` and `cancel` (`{ panel, trigger, values }`, `values` the draft: `next` checks the current step and
+moves to the next shown one, `submit` checks every shown step and the flow's rules), and a page hearing a trigger of its top-level `on:`,
+`{ event: enter }` or `{ event: <name>, payload: { … } }` (an event the application does not declare is `RCH-5001`). An effect handed to the
+host (`go`, `submit`, `refresh`, `fire`, `export`, `host`) is listed in `effects` as the view carries it; `copy` too, the painter's own. The effects the mark
 carries run in order; the state they write goes into the next bind request and the view is built again. The actual,
 per step: `state` (every state value of the screen after the step, id to value), `effects` (the effects run, in order:
 `{do: set, state, value}`, and the ones handed to the host), `problems` (the refusals: a panel, trigger or mark the
@@ -475,6 +486,16 @@ and with a plan; the document carrier whole, a line at a time, and in pieces of 
 when each way ends `done` with the streamed view equal to the case's Sutra compiled whole and the documents give the tool calls' ops;
 `{split: "differs", why}` fails the case. `{split: "not-split", why}` (the whole does not compile, no panels, the head alone is refused, two
 frames share a name) passes and is counted in the summary (`split`). `--no-split` leaves the run out.
+
+#### 5.17 `app`
+
+Level 1.10 (SPEC 2.18.1). `app` is the application document's text (a YAML block scalar), `file` its file name (default
+`case.app.yaml`), `files` the files the host's resolvers serve: the pages as `<name>.v<N>.sutra.yaml` (the page `name@N`) and the action
+contracts as `actions.yaml` (5.7). `check` is `compile` (the default: `compileApp`, the document alone, its pages not read) or `whole`
+(`checkApp`: the document and every page it names, each page compiled as a page of this application). The actual is `{ok, problems,
+appView}`: `ok` and `problems` as in `problem` cases (for `whole`, every problem carries `file`, the file it is in, and the list is the
+document's problems, then each page's in the order of `pages:`); `appView` the `AppView` for the reader of `given` (`permissions`, `app`), or
+`null` when the document is refused or `check` is `whole`. `expect.at` names parts of the actual by JSON Pointer (`/appView/nav/0/entries`).
 
 ### 6. Matching expected problems
 

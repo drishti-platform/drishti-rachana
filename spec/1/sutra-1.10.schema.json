@@ -1,0 +1,454 @@
+{
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md: the level 1.10 additions to a Sutra's structure. The compiler build of level 1.10 writes them into the generated sutra.schema.json, and this file then leaves the folder (LEVEL-1.10.md 2.18.11).",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/sutra-1.10.schema.json",
+  "title": "Sutra structure: level 1.10 additions",
+  "x-since": "1.10",
+  "$defs": {
+    "sutra.app": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "description": "A Sutra's top-level app: the application this page belongs to (2.18.2)."
+    },
+    "sutra.on": {
+      "type": "object",
+      "description": "A page's top-level on: (2.18.4): enter and the application's events; only the effects no gesture needs.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/pageEffectList"
+      }
+    },
+    "pageEffectList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "enum": [
+            "set",
+            "toggle",
+            "clear",
+            "notify",
+            "tone",
+            "refresh",
+            "open",
+            "close",
+            "when",
+            "field"
+          ]
+        }
+      }
+    },
+    "effect.go": {
+      "type": "object",
+      "required": [
+        "go"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "go": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "enum": [
+            "same",
+            "new"
+          ]
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effect.submit": {
+      "type": "object",
+      "required": [
+        "submit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "submit": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effect.refresh": {
+      "type": "object",
+      "required": [
+        "refresh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "refresh": {
+          "anyOf": [
+            {
+              "const": "page"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "maxProperties": 1,
+              "properties": {
+                "panels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "data": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effect.fire": {
+      "type": "object",
+      "required": [
+        "fire"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fire": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "with": {
+          "type": "object",
+          "maxProperties": 16,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effect.export": {
+      "type": "object",
+      "required": [
+        "export"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "export": {
+          "type": "object",
+          "required": [
+            "panel",
+            "format"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "panel": {
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effect.copy": {
+      "type": "object",
+      "required": [
+        "copy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "copy": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "routeLink.page": {
+      "type": "string",
+      "description": "A route link's page (2.18.3.1): a page of the application, in place of route."
+    },
+    "formField.when": {
+      "type": "string"
+    },
+    "formRule.when": {
+      "type": "string"
+    },
+    "formField": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "not": {
+            "enum": [
+              "args",
+              "state",
+              "app",
+              "ctl",
+              "flow",
+              "input"
+            ]
+          }
+        },
+        "step": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "formRule": {
+      "type": "object",
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "effectList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1
+      }
+    },
+    "panel.flow": {
+      "type": "object",
+      "required": [
+        "steps",
+        "fields"
+      ],
+      "additionalProperties": false,
+      "description": "A flow panel's flow: (2.18.5): the form's grammar (fields flat, each naming its step) plus action, key, readonly-when and cancel.",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {
+            "$ref": "#/$defs/formField"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formRule"
+          }
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "readonly-when": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "draft",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          }
+        },
+        "cancel": {
+          "enum": [
+            "keep",
+            "discard"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/flowStep"
+          }
+        }
+      }
+    },
+    "flowStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "sutra.schema.json#/$defs/panel"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formRule"
+          }
+        },
+        "next": {
+          "$ref": "#/$defs/effectList"
+        },
+        "back": {
+          "$ref": "#/$defs/effectList"
+        }
+      }
+    },
+    "panel.flowKeys": {
+      "description": "The keys a flow panel takes beside the common panel keys.",
+      "enum": [
+        "flow",
+        "submitLabel",
+        "cancelLabel",
+        "initial",
+        "on"
+      ]
+    },
+    "form.action": {
+      "type": "string"
+    },
+    "form.optimistic": {
+      "type": "boolean"
+    },
+    "data.what-if": {
+      "type": "object",
+      "required": [
+        "what-if",
+        "inputs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what-if": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "as": {
+          "enum": [
+            "rows",
+            "record"
+          ]
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 10000
+        },
+        "preview": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "object"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,583 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-pages
+since: "1.10"
+profile: core
+verified: false
+description: "A page of an application (SPEC 2.18.2, 2.18.4, language 1.10): app: opens app.state, go, fire, page links and a page's on:; outside a page of an application they are RCH-2155; a page's on: takes only the effects no gesture needs (RCH-2157); a trigger is enter or a declared event (RCH-2145). The application document and the action contracts come from files (FORMAT 5.7). Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: a-page-reads-the-application-state
+    kind: problem
+    source: "SPEC 2.18.2 item 1"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", where: "app.state.desk == '' || @.desk == app.state.desk", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: set-writes-the-application-state
+    kind: problem
+    source: "SPEC 2.18.2 item 2"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { set: { state: app.state.desk, to: "@.desk" } }, { set: { state: app.state.picked, to: "@.id" } } ] } }
+    expect: {"ok": true, "problems": []}
+
+  - id: toggle-and-clear-take-the-application-state
+    kind: problem
+    source: "SPEC 2.18.2 item 2"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], actions: [ { label: Every desk, do: [ { clear: app.state.desk } ] } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: enter-sets-state-from-an-argument
+    kind: problem
+    source: "SPEC 2.18.4"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      args: { desk: { type: text } }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { set: { state: app.state.desk, to: "args.desk" }, when: "args.desk != ''" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: an-event-refreshes-data
+    kind: problem
+    source: "SPEC 2.18.4"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        breach-changed: [ { refresh: { data: [ breaches ] }, when: "event.status != 'draft'" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: on-takes-the-effects-no-gesture-needs
+    kind: problem
+    source: "SPEC 2.18.4 (the effects of a page's on:)"
+    note: "set, toggle, clear, notify, refresh, open and close are the whole list."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      state: { busy: { type: boolean, default: false } }
+      overlays:
+        hint: { kind: dialog, title: Changed, panels: [ { id: words, kind: markdown, text: "A breach changed." } ] }
+      on:
+        enter: [ { toggle: busy }, { clear: app.state.picked }, { notify: "Welcome", tone: ok } ]
+        breach-changed: [ { refresh: page }, { close: hint }, { open: hint }, { set: { state: app.state.picked, to: "event.id" } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: enter-may-not-go
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2157)"
+    note: "A navigation nobody asked for: go is started by a gesture only."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { go: detail, args: { id: "'B1'" } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/enter/0"}]}
+
+  - id: an-event-may-not-fire
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2157)"
+    note: "fire inside an event's own list could loop."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        breach-changed: [ { fire: breach-changed, with: { id: "event.id", status: "event.status" } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/breach-changed/0"}]}
+
+  - id: an-event-may-not-run-a-host-action
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2157)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        breach-changed: [ { host: limits.approve, with: { breach: "event.id" } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/breach-changed/0"}]}
+
+  - id: enter-may-not-submit-export-or-copy
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2157)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { export: { panel: list, format: csv } }, { copy: "B1" } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/enter/0"}, {"code": "RCH-2157", "path": "/on/enter/1"}]}
+
+  - id: on-sets-no-control
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2012)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      controls: [ { id: region, kind: dropdown, options: [ North, South ] } ]
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { set: region } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2012", "path": "/on/enter/0"}]}
+
+  - id: a-trigger-is-enter-or-a-declared-event
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2145)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        breach-closed: [ { refresh: page } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/on/breach-closed"}]}
+
+  - id: on-without-app
+    kind: problem
+    source: "SPEC 2.18.4 (RCH-2155)"
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      on:
+        enter: [ { refresh: page } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/on"}]}
+
+  - id: go-without-app
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2155)"
+    note: "A page of the host is opened by a route link."
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { go: detail } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/on/row-click/0", "messageStart": "'go' opens a page of an application"}]}
+
+  - id: fire-without-app
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2155)"
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { fire: breach-changed, with: { id: "@.id" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/on/row-click/0"}]}
+
+  - id: a-page-link-without-app
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2155)"
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id", link: { page: detail, args: { id: "@.id" } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/columns/0/link"}]}
+
+  - id: an-application-the-host-does-not-have
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2155)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: ledger
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/app", "messageStart": "this page belongs to the application 'ledger'"}]}
+
+  - id: app-is-a-name
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2020)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: Desk_1
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2020", "path": "/app"}]}
+
+  - id: a-fragment-belongs-to-no-application
+    kind: problem
+    source: "SPEC 2.18.2 (RCH-2130)"
+    note: "The fragment's app: is refused in its own file, so the use finds no fragment (as level 1.4's page-in-a-fragment)."
+    files:
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+      breach-card.v1.fragment.yaml: |
+        rachana: 1.10
+        fragment: breach-card
+        version: 1
+        app: desk
+        doc: { summary: "A card." }
+        panels:
+          - { id: card, kind: markdown, text: "A breach" }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      panels:
+        - { use: breach-card@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2130", "file": "breach-card.v1.fragment.yaml"}, {"code": "RCH-2048", "path": "/panels/0"}]}
+
+  - id: set-names-state-the-application-holds
+    kind: problem
+    source: "SPEC 2.18.2 item 2 (RCH-2020)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ], on: { row-click: [ { set: { state: app.state.region, to: "@.desk" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2020", "path": "/panels/0/on/row-click/0/set/state"}]}
+
+  - id: read-names-state-the-application-holds
+    kind: problem
+    source: "SPEC 2.18.2 item 1 (RCH-2101)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", where: "@.desk == app.state.region", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/where"}]}
+
+  - id: a-function-body-reads-no-application-state
+    kind: problem
+    source: "SPEC 2.18.2 item 1 (RCH-2101)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      functions:
+        mine: { params: { d: text }, is: "d == app.state.desk" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/functions/mine/is"}]}
+
+  - id: master-and-detail-in-one-page
+    kind: problem
+    source: "SPEC 2.18.2 (an overlay serves master and detail without a second page)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open }, { id: B2, desk: Rates, limit: 50, used: 61, status: open } ] }
+      state: { open: { type: text } }
+      overlays:
+        detail:
+          kind: drawer
+          title: "Breach ${state.open}"
+          panels:
+            - { id: one, kind: kv, rows: "$.breaches[?@.id == state.open]", fields: [ { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used" } ] }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.breaches"
+          columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ]
+          on:
+            row-click: [ { set: { state: open, to: "@.id" } }, { open: detail } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: without-app-app-is-a-field
+    kind: problem
+    source: "SPEC 2.18.14"
+    note: "A Sutra of 1.10 that declares no app: reads app.x as a field, as every earlier level does."
+    sutra: |
+      rachana: 1.10
+      sutra: plain-screen
+      version: 1
+      title: { id: "'plain-screen'" }
+      data:
+        app: { record: { name: Ledger, owner: ops } }
+      panels:
+        - { id: who, kind: kv, fields: [ { label: Application, bind: "app.name" }, { label: Owner, bind: "$.app.owner" } ] }
+    expect: {"ok": true, "problems": []}

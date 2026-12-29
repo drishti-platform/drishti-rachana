@@ -1,9 +1,0 @@
-# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
-# An application document holds no panel.
-# expect: RCH-2140 at /panels
-rachana: 1.10
-app: broken
-pages:
-  home: { sutra: broken-home@1 }
-panels:
-  - { id: x, kind: markdown, text: Hi }

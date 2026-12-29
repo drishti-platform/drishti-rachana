@@ -1,0 +1,663 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: app/level-1-10
+since: "1.10"
+profile: core
+verified: false
+description: "The application document (SPEC 2.18.1, language 1.10) as compileApp gives it (the AppView for the reader) and as checkApp checks it with its pages (FORMAT 5.17). Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: the-smallest-application
+    kind: app
+    source: "SPEC 2.18.1"
+    note: "One page; start, title and navigation by default."
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+    expect: {"ok": true, "problems": [], "at": {"/appView/name": "minimal", "/appView/version": 1, "/appView/title": "minimal", "/appView/start": "home", "/appView/pages/0/id": "home", "/appView/pages/0/sutra": "minimal-home@1", "/appView/nav/0/entries/0/page": "home"}}
+
+  - id: navigation-permissions-and-fixed-arguments
+    kind: app
+    source: "SPEC 2.18.1 (nav, requires, a page's args)"
+    note: "The reader lacks limits.audit: the audit page is neither offered nor in the navigation."
+    given: {"permissions": ["limits.read", "limits.admin"]}
+    app: |
+      rachana: 1.10
+      app: limits-admin
+      version: 3
+      title: "Limits administration"
+      requires: [ limits.read, limits.admin ]
+      start: overview
+      pages:
+        overview: { sutra: admin-overview@2, title: Overview, icon: home }
+        limits:   { sutra: admin-limits@1, title: Limits }
+        audit:    { sutra: admin-audit@1, title: Audit, requires: limits.audit }
+        desk:     { sutra: admin-desk@1, title: Desk, args: { region: EMEA } }
+      nav:
+        - { page: overview }
+        - { label: Limits, icon: table, entries: [ { page: limits }, { page: desk, label: "EMEA desk" } ] }
+        - { page: audit, when: "app.state.expert" }
+      state:
+        expert: { type: boolean, default: false }
+    expect: {"ok": true, "problems": [], "at": {"/appView/title": "Limits administration", "/appView/start": "overview", "/appView/pages/2/id": "desk", "/appView/pages/2/args": {"region": "EMEA"}, "/appView/nav/1/label": "Limits", "/appView/nav/1/entries/1/label": "EMEA desk"}}
+
+  - id: application-state-of-every-type
+    kind: app
+    source: "SPEC 2.18.1 (application state; remember defaults to session)"
+    app: |
+      rachana: 1.10
+      app: watchlist
+      pages:
+        main: { sutra: watch-main@1 }
+      state:
+        book:     { type: text, remember: user }
+        asof:     { type: date }
+        expanded: { type: boolean, default: true, remember: session }
+        tags:     { type: list, default: [ fx, rates ] }
+        limit:    { type: number, default: 100 }
+    expect: {"ok": true, "problems": [], "at": {"/appView/state": [{"id": "book", "type": "text", "remember": "user"}, {"id": "asof", "type": "date", "remember": "session"}, {"id": "expanded", "type": "boolean", "default": true, "remember": "session"}, {"id": "tags", "type": "list", "default": ["fx", "rates"], "remember": "session"}, {"id": "limit", "type": "number", "default": 100, "remember": "session"}]}}
+
+  - id: an-application-holds-no-panel
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      panels:
+        - { id: x, kind: markdown, text: Hi }
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": "/panels"}], "appView": null}
+
+  - id: an-application-holds-no-on
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      on:
+        enter: [ { notify: Hi } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": "/on"}], "appView": null}
+
+  - id: an-application-has-pages
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: empty
+      title: Empty
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": ""}], "appView": null}
+
+  - id: at-most-forty-pages
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: many
+      pages:
+        p0: { sutra: many-p0@1 }
+        p1: { sutra: many-p1@1 }
+        p2: { sutra: many-p2@1 }
+        p3: { sutra: many-p3@1 }
+        p4: { sutra: many-p4@1 }
+        p5: { sutra: many-p5@1 }
+        p6: { sutra: many-p6@1 }
+        p7: { sutra: many-p7@1 }
+        p8: { sutra: many-p8@1 }
+        p9: { sutra: many-p9@1 }
+        p10: { sutra: many-p10@1 }
+        p11: { sutra: many-p11@1 }
+        p12: { sutra: many-p12@1 }
+        p13: { sutra: many-p13@1 }
+        p14: { sutra: many-p14@1 }
+        p15: { sutra: many-p15@1 }
+        p16: { sutra: many-p16@1 }
+        p17: { sutra: many-p17@1 }
+        p18: { sutra: many-p18@1 }
+        p19: { sutra: many-p19@1 }
+        p20: { sutra: many-p20@1 }
+        p21: { sutra: many-p21@1 }
+        p22: { sutra: many-p22@1 }
+        p23: { sutra: many-p23@1 }
+        p24: { sutra: many-p24@1 }
+        p25: { sutra: many-p25@1 }
+        p26: { sutra: many-p26@1 }
+        p27: { sutra: many-p27@1 }
+        p28: { sutra: many-p28@1 }
+        p29: { sutra: many-p29@1 }
+        p30: { sutra: many-p30@1 }
+        p31: { sutra: many-p31@1 }
+        p32: { sutra: many-p32@1 }
+        p33: { sutra: many-p33@1 }
+        p34: { sutra: many-p34@1 }
+        p35: { sutra: many-p35@1 }
+        p36: { sutra: many-p36@1 }
+        p37: { sutra: many-p37@1 }
+        p38: { sutra: many-p38@1 }
+        p39: { sutra: many-p39@1 }
+        p40: { sutra: many-p40@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": "/pages"}], "appView": null}
+
+  - id: start-names-a-page
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: lost
+      start: dashboard
+      pages:
+        home: { sutra: lost-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": "/start"}], "appView": null}
+
+  - id: an-application-or-a-screen-never-both
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2140)"
+    app: |
+      rachana: 1.10
+      app: both
+      sutra: both
+      pages:
+        home: { sutra: both-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2140", "path": "/sutra"}], "appView": null}
+
+  - id: a-nav-entry-names-a-page
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2142)"
+    app: |
+      rachana: 1.10
+      app: navs
+      pages:
+        home: { sutra: navs-home@1 }
+      nav:
+        - { label: Main, entries: [ { page: home }, { page: reports } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2142", "path": "/nav/0/entries/1/page"}], "appView": null}
+
+  - id: no-section-inside-a-section
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2142)"
+    app: |
+      rachana: 1.10
+      app: navs
+      pages:
+        home: { sutra: navs-home@1 }
+      nav:
+        - { label: Main, entries: [ { label: Inner, entries: [ { page: home } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2142", "path": "/nav/0/entries/0"}], "appView": null}
+
+  - id: remember-is-session-or-user
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2143)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      state:
+        desk: { type: text, remember: forever }
+    expect: {"ok": false, "problems": [{"code": "RCH-2143", "path": "/state/desk/remember"}], "appView": null}
+
+  - id: a-page-is-written-name-at-version
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2141)"
+    app: |
+      rachana: 1.10
+      app: pages
+      pages:
+        home: { sutra: pages-home }
+    expect: {"ok": false, "problems": [{"code": "RCH-2141", "path": "/pages/home/sutra"}], "appView": null}
+
+  - id: an-event-is-not-named-enter
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2145: enter is a page's own trigger)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      events:
+        enter: { id: text }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/events/enter"}], "appView": null}
+
+  - id: an-event-name-is-lower-case-words
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2145)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      events:
+        Breach_Changed: { id: text }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/events/Breach_Changed"}], "appView": null}
+
+  - id: a-payload-field-has-a-state-type
+    kind: app
+    source: "SPEC 2.18.1, 2.18.3.4 (RCH-2145)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      events:
+        changed: { id: text, at: datetime }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/events/changed/at"}], "appView": null}
+
+  - id: an-application-below-1-10
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2008)"
+    app: |
+      rachana: 1.9
+      app: old
+      pages:
+        home: { sutra: old-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/rachana"}], "appView": null}
+
+  - id: an-unknown-key
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2011)"
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      colour: blue
+    expect: {"ok": false, "problems": [{"code": "RCH-2011", "path": "/colour"}], "appView": null}
+
+  - id: the-worked-example-checks-whole
+    kind: app
+    source: "SPEC 2.18 (the worked example: a list, a detail, a wizard, an approval)"
+    note: "Four pages, each a page of limit-breaches; every go and page link reaches a page with its arguments; every action is listed; breach-changed is fired and heard."
+    files:
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+      breach-list.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: breach-list
+        version: 1
+        app: limit-breaches
+        title: { id: "'Limit breaches'" }
+        doc: { summary: "Today's limit breaches, by desk and status." }
+        controls:
+          - { id: desk, kind: dropdown, label: Desk, options: [ FX, Rates, Credit, Equities ], initial: "app.state.desk",
+              on: { change: [ { set: { state: app.state.desk, to: event } } ] } }
+          - { id: status, kind: segmented, label: Status, options: [ open, submitted, approved, rejected ], initial: "app.state.status",
+              on: { change: [ { set: { state: app.state.status, to: event } } ] } }
+        data:
+          breaches: { table: limit_breaches, key: [ id ] }
+        on:
+          breach-changed: [ { refresh: { data: [ breaches ] } } ]
+        strip:
+          - { label: Open, bind: "count($.breaches[?@.status == 'open'])", fmt: amount0, tone: warn }
+          - { label: Waiting for approval, bind: "count($.breaches[?@.status == 'submitted'])", fmt: amount0 }
+        panels:
+          - id: list
+            kind: table
+            title: Breaches
+            rows: "$.breaches"
+            where: "(app.state.desk == '' || @.desk == app.state.desk) && @.status == app.state.status"
+            columns:
+              - { label: Breach, bind: "@.id", link: { page: detail, args: { id: "@.id" } } }
+              - { label: Desk, bind: "@.desk" }
+              - { label: Limit, bind: "@.limit_name", sub: "${@.measure}" }
+              - { label: Used, bind: "@.used", fmt: amount0 }
+              - { label: Limit value, bind: "@.limit", fmt: amount0 }
+              - { label: Over, bind: "@.used / @.limit - 1", fmt: pct1, tone: sign }
+              - { label: Status, bind: "@.status", tone: status }
+            row-actions:
+              - { id: act, label: Propose an action, icon: edit, requires: limits.propose, when: "@.status == 'open'",
+                  do: [ { go: act, args: { id: "@.id" } } ] }
+            actions:
+              - { id: csv, label: Export, icon: download, do: [ { export: { panel: list, format: xlsx, name: "breaches" } } ] }
+      breach-detail.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: breach-detail
+        version: 1
+        app: limit-breaches
+        title: { id: "'Breach ' + args.id" }
+        args:
+          id: { type: text, required: true, label: Breach, missing: "Pick a breach in the list" }
+        page:
+          breadcrumb: [ { label: Breaches, link: { page: list } }, { label: "${args.id}" } ]
+          tools:
+            - { id: act, label: Propose an action, icon: edit, requires: limits.propose, do: [ { go: act, args: { id: "args.id" } } ] }
+            - { id: copy, label: Copy the reference, icon: copy, do: [ { copy: "Limit breach ${args.id}" }, { notify: "Copied", tone: ok } ] }
+        data:
+          breach:  { table: limit_breaches, key: [ id ], where: "@.id == args.id" }
+          history: { table: limit_history, where: "@.breach == args.id" }
+        on:
+          breach-changed: [ { refresh: page, when: "event.id == args.id" } ]
+        panels:
+          - id: facts
+            kind: kv
+            title: The breach
+            rows: "$.breach"
+            fields:
+              - { label: Desk, bind: "@.desk" }
+              - { label: Limit, bind: "@.limit_name" }
+              - { label: Used, bind: "@.used", fmt: amount0 }
+              - { label: Limit value, bind: "@.limit", fmt: amount0 }
+              - { label: Status, bind: "@.status", tone: status }
+          - id: used
+            kind: line
+            title: Use of the limit, last 30 days
+            rows: "$.history"
+            x: date
+            y: used
+            fmt: amount0
+          - id: events
+            kind: timeline
+            title: What happened
+            rows: "sort($.history, @.date)"
+            date: date
+            label: event
+            status: status
+      breach-approval.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: breach-approval
+        version: 1
+        app: limit-breaches
+        title: { id: "'Waiting for approval'" }
+        state:
+          picked: { type: text }
+        data:
+          waiting: { table: limit_proposals, key: [ breach ], where: "@.status == 'submitted'" }
+        on:
+          breach-changed: [ { refresh: { data: [ waiting ] } } ]
+        overlays:
+          reject:
+            kind: dialog
+            title: "Reject the action on ${state.picked}"
+            panels:
+              - id: why
+                kind: form
+                submitLabel: Reject
+                form:
+                  fields: [ { id: comment, label: Why, type: textarea, required: true, max-length: 2000 } ]
+                on:
+                  submit:
+                    - { host: limits.reject, with: { breach: "state.picked", comment: event.comment } }
+                    - { fire: breach-changed, with: { id: "state.picked", status: "'rejected'" } }
+                    - { close: reject }
+                  cancel: [ { close: reject } ]
+        panels:
+          - id: waiting
+            kind: table
+            title: Proposals
+            rows: "$.waiting"
+            columns:
+              - { label: Breach, bind: "@.breach", link: { page: detail, args: { id: "@.breach" } } }
+              - { label: Action, bind: "@.kind" }
+              - { label: New limit, bind: "@.new_limit", fmt: amount0 }
+              - { label: Proposed by, bind: "@.proposed_by", sub: "${@.proposed_at}" }
+              - { label: Note, bind: "@.note" }
+            row-actions:
+              - { id: approve, label: Approve, tone: ok, requires: limits.approve,
+                  do: [ { host: limits.approve, with: { breach: "@.breach" } }, { fire: breach-changed, with: { id: "@.breach", status: "'approved'" } } ] }
+              - { id: reject, label: Reject, tone: bad, requires: limits.approve,
+                  do: [ { set: { state: picked, to: "@.breach" } }, { open: reject } ] }
+      breach-action.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: breach-action
+        version: 1
+        app: limit-breaches
+        title: { id: "'Propose an action on ' + args.id" }
+        args:
+          id: { type: text, required: true, label: Breach }
+        page:
+          breadcrumb: [ { label: Breaches, link: { page: list } }, { label: "${args.id}", link: { page: detail, args: { id: "args.id" } } }, { label: Propose an action } ]
+        data:
+          breach: { table: limit_breaches, key: [ id ], where: "@.id == args.id" }
+        panels:
+          - id: propose
+            kind: flow
+            title: Propose an action
+            flow:
+              action: limits.propose-action
+              key: "args.id"
+              rules:
+                - { rule: "kind != 'raise-limit' || note != ''", message: "Say why the limit should rise", fields: [ note ] }
+              steps:
+                - { id: what, label: What happened }
+                - id: action
+                  label: Action
+                  rules:
+                    - { rule: "new_limit > $.breach[0].limit", message: "The new limit is above the current one", fields: [ new_limit ], when: "kind == 'raise-limit'" }
+                - id: review
+                  label: Review
+                  panels:
+                    - id: summary
+                      kind: kv
+                      fields:
+                        - { label: Cause, bind: "flow.values.cause" }
+                        - { label: Action, bind: "flow.values.kind" }
+                        - { label: New limit, bind: "flow.values.new_limit", fmt: amount0 }
+                        - { label: Note, bind: "flow.values.note" }
+              fields:
+                - { id: breach, label: Breach, type: hidden, step: what }
+                - { id: cause, label: Cause, type: enum, options: [ market-move, new-trade, limit-change, data-error ], required: true, step: what }
+                - { id: note, label: Note, type: textarea, max-length: 2000, step: what }
+                - { id: kind, label: Action, type: radio, options: [ reduce, hedge, raise-limit ], required: true, step: action }
+                - { id: new_limit, label: New limit, type: money, currency: USD, required: true, when: "kind == 'raise-limit'", step: action }
+            initial: { breach: "args.id" }
+            submitLabel: Send for approval
+            cancelLabel: Back to the breach
+            on:
+              submit:
+                - { fire: breach-changed, with: { id: "args.id", status: "'submitted'" } }
+                - { notify: "Sent for approval", tone: ok }
+                - { go: detail, args: { id: "args.id" } }
+              cancel: [ { go: detail, args: { id: "args.id" } } ]
+    check: whole
+    app: |
+      rachana: 1.10
+      app: limit-breaches
+      version: 1
+      title: Limit breaches
+      doc:
+        summary: "Find a limit breach, look into it, propose an action and have it approved."
+        use-when: "A desk or risk manager works through today's limit breaches."
+      requires: [ limits.read ]
+      start: list
+      pages:
+        list:    { sutra: breach-list@1, title: Breaches, icon: list }
+        detail:  { sutra: breach-detail@1, title: Breach }
+        act:     { sutra: breach-action@1, title: Propose an action, requires: limits.propose }
+        approve: { sutra: breach-approval@1, title: Approvals, requires: limits.approve, icon: check }
+      nav:
+        - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+      state:
+        desk:   { type: text, remember: user, doc: "The desk the reader works on; empty for every desk" }
+        status: { type: text, default: open, doc: "Which breaches the list shows" }
+      events:
+        breach-changed: { id: text, status: text }
+      actions: [ limits.propose-action, limits.approve, limits.reject ]
+    expect: {"ok": true, "problems": []}
+
+  - id: whole-a-page-that-does-not-resolve
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2141)"
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2141", "path": "/pages/home/sutra", "file": "case.app.yaml"}]}
+
+  - id: whole-a-page-names-its-application
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2141: membership is written twice)"
+    files:
+      minimal-home.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-home
+        version: 1
+        app: other
+        title: { id: "'Home'" }
+        panels:
+          - { id: hi, kind: markdown, text: Hello }
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2141", "path": "/pages/home/sutra", "file": "case.app.yaml"}]}
+
+  - id: whole-fixed-arguments-the-page-declares
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2141)"
+    files:
+      minimal-home.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-home
+        version: 1
+        app: minimal
+        title: { id: "'Home'" }
+        panels:
+          - { id: hi, kind: markdown, text: Hello }
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1, args: { region: EMEA } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2141", "path": "/pages/home/args/region", "file": "case.app.yaml"}]}
+
+  - id: whole-go-gives-the-required-arguments
+    kind: app
+    source: "SPEC 2.18.1, 2.18.3.1 (RCH-2144)"
+    files:
+      minimal-home.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-home
+        version: 1
+        app: minimal
+        title: { id: "'Home'" }
+        panels:
+          - { id: m, kind: markdown, text: Hello, actions: [ { label: Open, do: [ { go: detail } ] } ] }
+      minimal-detail.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-detail
+        version: 1
+        app: minimal
+        title: { id: "'Detail'" }
+        args: { id: { type: text, required: true } }
+        panels:
+          - { id: m, kind: markdown, text: "${args.id}" }
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+        detail: { sutra: minimal-detail@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2144", "path": "/panels/0/actions/0/do/0/go", "file": "minimal-home.v1.sutra.yaml"}]}
+
+  - id: whole-go-gives-declared-arguments
+    kind: app
+    source: "SPEC 2.18.1, 2.18.3.1 (RCH-2144)"
+    files:
+      minimal-home.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-home
+        version: 1
+        app: minimal
+        title: { id: "'Home'" }
+        panels:
+          - { id: m, kind: markdown, text: Hello, actions: [ { label: Open, do: [ { go: detail, args: { id: "'B1'", colour: "'red'" } } ] } ] }
+      minimal-detail.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-detail
+        version: 1
+        app: minimal
+        title: { id: "'Detail'" }
+        args: { id: { type: text, required: true } }
+        panels:
+          - { id: m, kind: markdown, text: "${args.id}" }
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+        detail: { sutra: minimal-detail@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2144", "path": "/panels/0/actions/0/do/0/args/colour", "file": "minimal-home.v1.sutra.yaml"}]}
+
+  - id: whole-an-event-heard-and-never-fired
+    kind: app
+    source: "SPEC 2.18.1 (RCH-2156, a warning)"
+    files:
+      minimal-home.v1.sutra.yaml: |
+        rachana: 1.10
+        sutra: minimal-home
+        version: 1
+        app: minimal
+        title: { id: "'Home'" }
+        on:
+          changed: [ { refresh: page } ]
+        panels:
+          - { id: hi, kind: markdown, text: Hello }
+    check: whole
+    app: |
+      rachana: 1.10
+      app: minimal
+      pages:
+        home: { sutra: minimal-home@1 }
+      events:
+        changed: { id: text }
+    expect: {"ok": true, "problems": [{"code": "RCH-2156", "severity": "warning", "file": "minimal-home.v1.sutra.yaml"}]}

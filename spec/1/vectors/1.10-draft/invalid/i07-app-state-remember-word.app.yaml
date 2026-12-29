@@ -1,9 +1,0 @@
-# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
-# remember is session or user.
-# expect: RCH-2143 at /state/desk/remember
-rachana: 1.10
-app: keep
-pages:
-  home: { sutra: keep-home@1 }
-state:
-  desk: { type: text, remember: forever }

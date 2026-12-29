@@ -1,6 +1,0 @@
-# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
-# An application document without pages.
-# expect: RCH-2140 at (document)
-rachana: 1.10
-app: empty
-title: Empty

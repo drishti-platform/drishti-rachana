@@ -668,3 +668,39 @@ shape of 6.1 with its JSON Pointer; every host that accepts generated Sutras giv
 
 The refusals do not depend on the level the generated Sutra declares, and a fragment a generated Sutra uses is checked the same way
 after expansion. `RGK-130` (text that looks like markup or script) is unchanged: Markdown in a `prose` text is not markup, raw HTML is.
+
+#### 2.12.1 Generated applications [since 1.10]
+
+From level 1.10 (2.18) a host may accept a **generated application**: an application document and its pages that come in together, are
+checked whole by `checkApp` (2.18.1) and by the rules below, and are kept only as the host decides. A single generated body keeps every rule
+of 2.12 unchanged; each widening below is a rule of the application path, not an exception, and applies only to a document that comes in as an
+application.
+
+| Rule of 2.12 or of the kit | In a page of a generated application | Why it is safe |
+|---|---|---|
+| `RGK-131` a `page:` block refused | a page may write `page.title`, `page.breadcrumb` (page links of its own application only) and `page.notices`; `page.tools` only with the effects this table allows; `page.section` stays refused | the host still owns the chrome; these are asks the host may ignore |
+| `RGK-132` a chrome mode refused | unchanged | the host decides its chrome |
+| `RGK-133` `overlays:`, `open`, `close` refused | allowed, at most 4 overlays a page | an overlay draws inside the page's own box; it opens nothing over the host |
+| `RGK-134` a host kind refused | unchanged | – |
+| `RGK-135` a link or address written by hand | `go` and page links to pages of the same application allowed; route links still only to routes the host offered | a page of the application is known to the checker; no address is written |
+| `RGK-103` too many panels | per page: 60 panels; per application: 12 pages (site settings below the language limits of 2.18.1) | – |
+| `RGK-140` too many attempts (3 per Sutra) | 3 checks per page, 24 rounds per application | – |
+| `host:` effects | only action contracts offered to this person, named in the application's `actions:` | a model invokes nothing the person was not offered; the host's confirmation and front door still decide |
+| `RGK-110` rows written by the model | unchanged (at most 200 constant rows; never official rows) | – |
+| an answer is ephemeral, for its author, for 24 hours | unchanged for the application; saving or sharing it is a proposal a person decides | – |
+
+The refusals of the application path, each a problem in the shape of 6.1 with its JSON Pointer:
+
+| Code | Refusal |
+|---|---|
+| `RGK-201` | an application construct (`app:`, `go`, `fire`, a page's `on:`) in a generated body that is not part of an application |
+| `RGK-202` | an application over the site's limits: pages, panels a page, overlays a page, rounds |
+| `RGK-203` | a `host:`, `flow.action` or `form.action` naming an action contract not offered to this person |
+| `RGK-204` | a write without a contract: an editable form or a flow without `action`, a `host:` that is not a contract |
+| `RGK-205` | `optimistic: true` in a generated form (the server's answer paints) |
+| `RGK-206` | a `what-if` computation not offered to this person, or a `preview` over the site's expression budget |
+| `RGK-207` | `remember: user` in a generated application's state before the application is approved (an ephemeral application keeps nothing across sign-ins) |
+| `RGK-208` | an `export` in a generated page where the site turned exports off for generated applications |
+| `RGK-209` | a Sutra's own `confirm:` on an action whose effects invoke a write contract (2.18.9): model-written words never sit on a confirmation |
+
+`RGK-210` and above belong to later levels and are defined with them.

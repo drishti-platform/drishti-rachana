@@ -1,8 +1,0 @@
-# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../../LICENSE-SPEC.md.
-# start names a page the application does not have.
-# expect: RCH-2140 at /start
-rachana: 1.10
-app: lost
-start: dashboard
-pages:
-  home: { sutra: lost-home@1 }

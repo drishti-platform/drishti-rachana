@@ -1,0 +1,237 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-actions
+since: "1.10"
+profile: core
+verified: false
+description: "Action contracts as a Sutra sees them (SPEC 2.18.9, language 1.10): a page names only the contracts its application lists; inputs, required inputs, literal values and the contract's mode are checked; a Sutra without app: keeps host: as level 1.2 defines it. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: host-names-a-listed-contract
+    kind: problem
+    source: "SPEC 2.18.9"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-approve
+      version: 1
+      app: desk
+      title: { id: "'desk-approve'" }
+      data:
+        waiting: { rows: [ { breach: B1, kind: hedge, by: ana }, { breach: B2, kind: reduce, by: li } ] }
+      panels:
+        - id: waiting
+          kind: table
+          rows: "$.waiting"
+          columns: [ { label: Breach, bind: "@.breach" }, { label: Action, bind: "@.kind" }, { label: By, bind: "@.by" } ]
+          row-actions:
+            - { id: approve, label: Approve, tone: ok, requires: limits.approve, do: [ { host: limits.approve, with: { breach: "@.breach" } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-page-confirm-beside-the-servers-words
+    kind: problem
+    source: "SPEC 2.18.9 (the confirmation)"
+    note: "A hand-written page may add its own words; the host shows them after the server's."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-approve
+      version: 1
+      app: desk
+      title: { id: "'desk-approve'" }
+      panels:
+        - { id: m, kind: markdown, text: "Approvals", actions: [ { label: Approve B1, confirm: "Approve B1 now?", do: [ { host: limits.approve, with: { breach: "'B1'" } } ] } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-page-names-only-listed-actions
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: trades.cancel, with: { id: "'T1'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: an-input-the-contract-declares
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.approve, with: { breach: "'B1'", urgency: "'high'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/with/urgency"}]}
+
+  - id: every-required-input-given
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    note: "comment is required."
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.reject, with: { breach: "'B1'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/with"}]}
+
+  - id: a-literal-among-the-values
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.propose-action, with: { breach: "'B1'", cause: "'weather'", kind: "'hedge'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/with/cause"}]}
+
+  - id: a-literal-within-min-and-max
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.propose-action, with: { breach: "'B1'", cause: "'new-trade'", kind: "'raise-limit'", new_limit: "-5" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/with/new_limit"}]}
+
+  - id: host-names-no-compute-contract
+    kind: problem
+    source: "SPEC 2.18.9 (RCH-2154)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-detail
+      version: 1
+      app: desk
+      title: { id: "'desk-detail'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: risk.shock-pnl, with: { shift_bp: "10" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: without-app-a-host-action-is-the-hosts
+    kind: problem
+    source: "SPEC 2.18.9 (a Sutra that declares no app:)"
+    note: "An action no contract has is the host's own, checked when it runs."
+    files:
+      actions.yaml: |
+        contracts:
+          - { name: limits.approve, mode: write, label: Approve, input: { breach: { type: text, required: true } } }
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: orders.cancel, with: { id: "'O1'" } } ] } }
+    expect: {"ok": true, "problems": []}
+
+  - id: without-app-a-contract-of-that-name-is-checked
+    kind: problem
+    source: "SPEC 2.18.9 (a Sutra that declares no app:)"
+    files:
+      actions.yaml: |
+        contracts:
+          - { name: limits.approve, mode: write, label: Approve, input: { breach: { type: text, required: true } } }
+    sutra: |
+      rachana: 1.10
+      sutra: lonely
+      version: 1
+      title: { id: "'lonely'" }
+      panels:
+        - { id: f, kind: form, form: { fields: [ { id: c, label: C } ] }, on: { submit: [ { host: limits.approve, with: { id: "'B1'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/with/id"}, {"code": "RCH-2154", "path": "/panels/0/on/submit/0/with"}]}

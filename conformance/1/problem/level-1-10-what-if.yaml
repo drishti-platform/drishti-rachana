@@ -1,0 +1,397 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-10-what-if
+since: "1.10"
+profile: core
+verified: false
+description: "What-if entries (SPEC 2.18.8, language 1.10): the fifth source of a data entry, a compute contract with typed inputs, a preview over the last answer and the new inputs only. Synthetic data only."
+given:
+  today: "2026-01-15"
+cases:
+
+  - id: a-what-if-from-a-control
+    kind: problem
+    source: "SPEC 2.18.8"
+    files: &desk
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      controls:
+        - { id: shock, kind: segmented, label: Parallel shift (bp), options: [ "-50", "-25", "0", "25", "50" ], default: "0" }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: "value(ctl.shock)" }
+      panels:
+        - { id: by-desk, kind: chart, rows: "$.pnl", x: desk, y: pnl, type: bar, fmt: amount0 }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-preview-while-the-server-computes
+    kind: problem
+    source: "SPEC 2.18.8 (preview)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      controls:
+        - { id: shock, kind: dropdown, label: Shift (bp), options: [ "-100", "-50", "0", "50", "100" ], default: "0" }
+      state: { hedge: { type: number, default: 0 } }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: "value(ctl.shock)", hedge: "state.hedge" }
+          every: 300
+          preview: { pnl: "@.pnl_base - @.dv01 * input.shift_bp" }
+      panels:
+        - id: grid
+          kind: grid
+          rows: "$.pnl"
+          columns: [ { label: Desk, bind: "@.desk" }, { label: P&L, bind: "@.pnl", fmt: amount0 } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-what-if-record-from-state-arguments-and-a-literal
+    kind: problem
+    source: "SPEC 2.18.8 (as: record)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      args: { book: { type: text, default: MAIN } }
+      state: { shift: { type: number, default: 25 } }
+      data:
+        total:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: "state.shift", book: "args.book", hedge: 0 }
+          as: record
+      panels:
+        - { id: total, kind: metric, label: P&L under the shift, value: "$.total.pnl", fmt: amount0 }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-what-if-names-a-compute-contract
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        x: { what-if: limits.approve, inputs: { breach: "'B1'" } }
+      panels:
+        - { id: t, kind: table, rows: "$.x", columns: [ { label: A, bind: "@.a" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/x/what-if"}]}
+
+  - id: an-input-the-contract-declares
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10, curve: "'USD'" } }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/inputs/curve"}]}
+
+  - id: every-required-input-given
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { hedge: 5 } }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/inputs"}]}
+
+  - id: a-literal-input-of-its-type
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10, hedge: true } }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/inputs/hedge"}]}
+
+  - id: a-preview-reads-the-answer-and-the-inputs-only
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      state: { hedge: { type: number } }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: 10 }
+          preview: { pnl: "@.pnl_base + state.hedge" }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/preview/pnl"}]}
+
+  - id: a-preview-column-the-answer-has
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl:
+          what-if: risk.shock-pnl
+          inputs: { shift_bp: 10 }
+          preview: { gamma: "@.dv01 * 2" }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/preview/gamma"}]}
+
+  - id: every-within-its-bounds
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2153)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10 }, every: 100 }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2153", "path": "/data/pnl/every"}]}
+
+  - id: a-what-if-takes-no-other-source
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2073)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, table: pnl, inputs: { shift_bp: 10 } }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2073", "path": "/data/pnl"}]}
+
+  - id: a-what-if-is-not-live
+    kind: problem
+    source: "SPEC 2.18.8 (RCH-2073)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-whatif
+      version: 1
+      app: desk
+      title: { id: "'desk-whatif'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10 }, live: true }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2073", "path": "/data/pnl"}]}
+
+  - id: a-what-if-the-application-lists
+    kind: problem
+    source: "SPEC 2.18.8, 2.18.9 (RCH-2154)"
+    files:
+      desk.app.yaml: |
+        rachana: 1.10
+        app: desk
+        version: 1
+        title: Limits desk
+        doc: { summary: "The application the page cases belong to." }
+        requires: [ limits.read ]
+        start: list
+        pages:
+          list:    { sutra: desk-list@1, title: Breaches }
+          detail:  { sutra: desk-detail@1, title: Breach }
+          act:     { sutra: desk-act@1, title: Propose an action, requires: limits.propose }
+          approve: { sutra: desk-approve@1, title: Approvals, requires: limits.approve }
+          whatif:  { sutra: desk-whatif@1, title: What if }
+        nav:
+          - { label: Work, entries: [ { page: list }, { page: approve, label: "Waiting for me" } ] }
+          - { page: whatif }
+        state:
+          desk:   { type: text, remember: user, doc: "The desk the reader works on" }
+          picked: { type: text }
+        events:
+          breach-changed: { id: text, status: text }
+        actions: [ limits.propose-action, limits.approve, limits.reject, limits.update-limit, risk.shock-pnl ]
+      actions.yaml: |
+        contracts:
+          - name: limits.propose-action
+            mode: write
+            label: Propose an action on a breach
+            requires: limits.propose
+            approval: four-eyes
+            confirm: "Propose ${kind} for breach ${breach}"
+            input:
+              breach:    { type: text, required: true }
+              cause:     { type: text, required: true, values: [ market-move, new-trade, limit-change, data-error ] }
+              note:      { type: text }
+              kind:      { type: text, required: true, values: [ reduce, hedge, raise-limit ] }
+              new_limit: { type: number, min: 0 }
+          - name: limits.approve
+            mode: write
+            label: Approve a proposed action
+            requires: limits.approve
+            confirm: "Approve the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text }
+          - name: limits.reject
+            mode: write
+            label: Reject a proposed action
+            requires: limits.approve
+            confirm: "Reject the action on breach ${breach}"
+            input:
+              breach:  { type: text, required: true }
+              comment: { type: text, required: true }
+          - name: limits.update-limit
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            approval: four-eyes
+            confirm: "Change the limit of ${key}"
+            input:
+              key:     { type: text, required: true }
+              values:  { type: record, required: true }
+              version: { type: integer }
+          - name: risk.shock-pnl
+            mode: compute
+            label: P&L under a parallel shift
+            requires: limits.read
+            input:
+              shift_bp: { type: number, required: true, min: -500, max: 500 }
+              hedge:    { type: number }
+              book:     { type: text }
+            output:
+              as: rows
+              fields: { desk: text, pnl: number, pnl_base: number, dv01: number }
+      other.app.yaml: |
+        rachana: 1.10
+        app: other
+        pages:
+          home: { sutra: other-home@1 }
+        actions: [ limits.approve ]
+    sutra: |
+      rachana: 1.10
+      sutra: other-home
+      version: 1
+      app: other
+      title: { id: "'other-home'" }
+      data:
+        pnl: { what-if: risk.shock-pnl, inputs: { shift_bp: 10 } }
+      panels:
+        - { id: c, kind: chart, rows: "$.pnl", x: desk, y: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/data/pnl/what-if"}]}
