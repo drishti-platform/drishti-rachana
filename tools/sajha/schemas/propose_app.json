@@ -75,6 +75,14 @@
         "type": "string"
       },
       "capability": {},
+      "compiled": {
+        "type": "boolean",
+        "description": "true only when the check compiled the folder (a Drishti server with the application compiler); false says the host's checks alone ran"
+      },
+      "compiled_note": {
+        "type": "string",
+        "description": "present when compiled is false: what did not run"
+      },
       "diff": {},
       "tests": {},
       "widens": {

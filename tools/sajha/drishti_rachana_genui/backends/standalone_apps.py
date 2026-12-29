@@ -129,7 +129,7 @@ class StandaloneApps:
         files = dict(a.get("files") or {})
         checked = appstore.check(files, a.get("provenance"))
         if not checked["ok"]:
-            return {"stored": False, "proposed": False, "problems": checked["problems"],
+            return {"stored": False, "proposed": False, "problems": checked["problems"], "compiled": bool(checked.get("compiled")),
                     "error": tooling.error("RGK-171", "the application does not pass the check: mend what the problems name")}
         try:
             v = appstore.STORE.put(audit.caller(), checked, files, appstore.DRAFT, a.get("base"), str(a.get("note") or ""))
@@ -139,7 +139,7 @@ class StandaloneApps:
         d = self.diff({"app": v["app"], "to": v["version"]})
         tests = self.test({"app": v["app"], "version": v["version"]})
         audit.event("propose-app", app=v["app"], version=v["version"])
-        return tooling.proposal(v, None if "error" in d else d, tests)
+        return tooling.proposal(v, None if "error" in d else d, tests, checked)
 
     # ---- drive, test, promote ----------------------------------------------------------------------------------------
     def _material(self, a):

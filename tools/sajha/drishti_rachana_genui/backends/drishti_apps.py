@@ -121,9 +121,9 @@ class DrishtiApps:
         code, out = self._call("POST", PREFIX + "/apps/check", {"files": dict(a.get("files") or {}), "provenance": a.get("provenance") or {}})
         audit.event("check-app", backend="drishti", status=code, ok=out.get("ok"))
         if code != 200:
-            return tooling.app_summary({"ok": False, "problems": [{"code": out["error"]["code"], "severity": "error", "message": out["error"]["message"]}],
-                                        "compiled": False, **out})
-        return tooling.app_summary(out)
+            return tooling.app_summary(tooling.compiled_state({"ok": False, "problems": [{"code": out["error"]["code"], "severity": "error",
+                                                                                         "message": out["error"]["message"]}], **out}))
+        return tooling.app_summary(tooling.compiled_state(out))
 
     def preview(self, a):
         layers, ai, err = self._layers()
@@ -170,6 +170,10 @@ class DrishtiApps:
             return {"stored": False, "proposed": False, **err}
         if not ai:
             return {"stored": False, "proposed": False, "error": card.ai_refusal()}
+        checked = self.check_app(a)                     # the server's own compile when it has one (compiled: true), said in the answer
+        if not checked.get("ok"):
+            return {"stored": False, "proposed": False, "problems": checked.get("problems") or [], "compiled": bool(checked.get("compiled")),
+                    "error": tooling.error("RGK-171", "the application does not pass the server's check: mend what the problems name")}
         body = {"files": dict(a.get("files") or {}), "provenance": a.get("provenance") or {}, "note": str(a.get("note") or "")}
         if a.get("base"):
             body["base"] = a["base"]
@@ -179,7 +183,7 @@ class DrishtiApps:
             return {"stored": False, "proposed": False, **({"problems": out["problems"]} if "problems" in out else {}), "error": out.get("error")}
         d = self.diff({"app": out["app"], "to": out["version"]})
         tests = self.test({"app": out["app"], "version": out["version"]})
-        return tooling.proposal(out, None if "error" in d else d, tests)
+        return tooling.proposal(out, None if "error" in d else d, tests, checked)
 
     # ---- drive, test, promote ----------------------------------------------------------------------------------------
     def _material(self, a):
