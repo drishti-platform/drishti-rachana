@@ -194,8 +194,10 @@ class RestTable:
             left = self.lim.queryMs - int((time.monotonic() - started) * 1000)
             if left <= 0:
                 raise L.too_slow(t.name, self.lim.queryMs)
+            if budget <= 0:                                  # a negative size would read the whole answer
+                raise L.too_big(t.name, f"the service answered more than {self.lim.restBytes} bytes")
             doc = s.get(url, s.headers(forward), t.name, left, budget, caller_id)        # a cache (off by default) is kept per caller
-            budget -= len(json.dumps(doc))
+            budget -= len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "replace"))
             got = _at(doc, t.rows_at) if t.rows_at else doc
             if not isinstance(got, list) or not all(isinstance(r, dict) for r in got):
                 raise ProtocolError("rdp.unavailable", f"{t.name}: the service's answer holds no list of rows at '{t.rows_at or '.'}'",

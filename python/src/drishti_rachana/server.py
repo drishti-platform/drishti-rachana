@@ -287,8 +287,9 @@ def _eval(node: dict, row: dict, types: Optional[dict] = None) -> Any:
         ">": lambda: cmp(lambda x, y: x > y), ">=": lambda: cmp(lambda x, y: x >= y),
         "&&": lambda: all(bool(x) for x in a), "||": lambda: any(bool(x) for x in a), "!": lambda: not a[0],
         "in": lambda: a[0] in a[1], "not-in": lambda: a[0] not in a[1], "is-null": lambda: a[0] is None,
-        "contains": lambda: a[0] is not None and str(a[1]).lower() in str(a[0]).lower(),
-        "starts_with": lambda: str(a[0]).startswith(str(a[1])), "ends_with": lambda: str(a[0]).endswith(str(a[1])),
+        "contains": lambda: None not in (a[0], a[1]) and str(a[1]).lower() in str(a[0]).lower(),        # an empty side never matches
+        "starts_with": lambda: None not in (a[0], a[1]) and str(a[0]).startswith(str(a[1])),
+        "ends_with": lambda: None not in (a[0], a[1]) and str(a[0]).endswith(str(a[1])),
         "lower": lambda: None if a[0] is None else str(a[0]).lower(), "upper": lambda: None if a[0] is None else str(a[0]).upper(),
     }
     if op not in table:
