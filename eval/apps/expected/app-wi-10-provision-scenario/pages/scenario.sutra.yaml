@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: credit.scenario-weight
-    inputs: {downturn_pct: number(ctl.downturn_pct)}
+    inputs: {downturn_pct: value(ctl.downturn_pct)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.downturn_pct'}
   current: {table: portfolio_provision, key: portfolio}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: portfolio
   columns:
   - {label: Portfolio, bind: '@.portfolio'}
   - {label: Expected loss (USD), bind: '@.expected_loss_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: portfolio
   columns:
   - {label: Portfolio, bind: '@.portfolio'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}

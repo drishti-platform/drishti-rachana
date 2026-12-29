@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Counterparty setup
   rows: $.items
-  rowKey: application_id
   search: true
   columns:
   - {label: Application id, bind: '@.application_id'}

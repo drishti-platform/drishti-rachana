@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Model changes
   rows: $.items
-  rowKey: change_id
   search: true
   columns:
   - label: Change id

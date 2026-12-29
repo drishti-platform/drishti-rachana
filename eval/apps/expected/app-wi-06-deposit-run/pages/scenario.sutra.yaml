@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: liquidity.run-off
-    inputs: {runoff_pct: number(ctl.runoff_pct)}
+    inputs: {runoff_pct: value(ctl.runoff_pct)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.runoff_pct'}
   current: {table: currency_liquidity, key: currency}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: currency
   columns:
   - {label: Currency, bind: '@.currency'}
   - {label: Buffer (USD), bind: '@.buffer_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: currency
   columns:
   - {label: Currency, bind: '@.currency'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}

@@ -26,7 +26,6 @@ panels:
   kind: table
   title: Netting sets
   rows: $.children
-  rowKey: set_id
   columns:
   - {label: Set id, bind: '@.set_id'}
   - {label: Agreement, bind: '@.agreement'}

@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Waiting for approval
   rows: $.items
-  rowKey: change_id
   columns:
   - label: Change id
     bind: '@.change_id'

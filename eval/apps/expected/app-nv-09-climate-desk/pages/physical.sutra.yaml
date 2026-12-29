@@ -18,7 +18,6 @@ panels:
   title: Physical
   rows: $.items
   where: app.state.region == '' || @.region == app.state.region
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

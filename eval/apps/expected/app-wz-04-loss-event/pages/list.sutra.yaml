@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Loss event capture
   rows: $.items
-  rowKey: event_id
   search: true
   columns:
   - {label: Event id, bind: '@.event_id'}

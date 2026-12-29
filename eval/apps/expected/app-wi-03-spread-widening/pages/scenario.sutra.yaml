@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: risk.shock-spreads
-    inputs: {widen_bp: number(ctl.widen_bp)}
+    inputs: {widen_bp: value(ctl.widen_bp)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.widen_bp'}
   current: {table: sector_risk, key: sector}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: sector
   columns:
   - {label: Sector, bind: '@.sector'}
   - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: sector
   columns:
   - {label: Sector, bind: '@.sector'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}

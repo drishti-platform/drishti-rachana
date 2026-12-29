@@ -20,7 +20,6 @@ overlays:
       kind: table
       title: Gap buckets
       rows: $.children[?@.ccy_id == state.picked]
-      rowKey: bucket_id
       columns:
       - {label: Bucket id, bind: '@.bucket_id'}
       - {label: Bucket, bind: '@.bucket'}
@@ -31,7 +30,6 @@ panels:
   kind: table
   title: Liquidity ladder
   rows: $.master
-  rowKey: ccy_id
   search: true
   columns:
   - label: Ccy id

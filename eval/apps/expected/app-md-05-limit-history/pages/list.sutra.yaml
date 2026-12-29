@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Limit history
   rows: $.master
-  rowKey: limit_id
   search: true
   columns:
   - label: Limit id

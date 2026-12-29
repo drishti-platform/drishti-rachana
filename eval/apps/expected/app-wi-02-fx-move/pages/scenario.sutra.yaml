@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: risk.shock-fx
-    inputs: {move_pct: number(ctl.move_pct)}
+    inputs: {move_pct: value(ctl.move_pct)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.move_pct'}
   current: {table: book_risk, key: book}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: book
   columns:
   - {label: Book, bind: '@.book'}
   - {label: Value (USD), bind: '@.value_usd', fmt: amount0}
@@ -34,7 +33,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: book
   columns:
   - {label: Book, bind: '@.book'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}

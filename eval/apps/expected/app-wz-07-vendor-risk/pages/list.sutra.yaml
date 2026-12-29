@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Third party assessment
   rows: $.items
-  rowKey: assessment_id
   search: true
   columns:
   - {label: Assessment id, bind: '@.assessment_id'}

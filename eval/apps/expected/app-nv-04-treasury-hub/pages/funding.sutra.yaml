@@ -18,7 +18,6 @@ panels:
   title: Funding
   rows: $.items
   where: app.state.currency == '' || @.currency == app.state.currency
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

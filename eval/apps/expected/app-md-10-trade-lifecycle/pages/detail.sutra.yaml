@@ -26,7 +26,6 @@ panels:
   kind: table
   title: Trade events
   rows: $.children
-  rowKey: event_id
   columns:
   - {label: Event id, bind: '@.event_id'}
   - {label: Event, bind: '@.event'}

@@ -18,7 +18,6 @@ panels:
   title: Models
   rows: $.items
   where: app.state.tier == '' || @.tier == app.state.tier
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

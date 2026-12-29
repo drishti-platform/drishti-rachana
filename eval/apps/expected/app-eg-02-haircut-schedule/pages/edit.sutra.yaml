@@ -10,7 +10,7 @@ data:
   items: {table: haircuts, key: haircut_id}
 panels:
 - id: edit
-  kind: table
+  kind: grid
   title: Haircut schedule
   rows: $.items
   rowKey: haircut_id
@@ -31,3 +31,4 @@ panels:
     - rule: haircut_pct >= 0 && haircut_pct < 100
       message: A haircut is from 0 up to 100
       fields: [haircut_pct]
+  search: true

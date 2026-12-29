@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Changes
   rows: $.changes
-  rowKey: change_id
   search: true
   columns:
   - {label: Change id, bind: '@.change_id'}

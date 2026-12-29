@@ -20,7 +20,6 @@ overlays:
       kind: table
       title: Posted collateral
       rows: $.children[?@.call_id == state.picked]
-      rowKey: item_id
       columns:
       - {label: Item id, bind: '@.item_id'}
       - {label: Asset class, bind: '@.asset_class'}
@@ -31,7 +30,6 @@ panels:
   kind: table
   title: Margin calls
   rows: $.master
-  rowKey: call_id
   search: true
   columns:
   - {label: Call id, bind: '@.call_id'}

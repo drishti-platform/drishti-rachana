@@ -17,7 +17,6 @@ panels:
   kind: table
   title: New stress scenario
   rows: $.items
-  rowKey: scenario_id
   search: true
   columns:
   - {label: Scenario id, bind: '@.scenario_id'}

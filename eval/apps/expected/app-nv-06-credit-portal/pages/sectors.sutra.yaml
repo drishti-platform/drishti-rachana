@@ -18,7 +18,6 @@ panels:
   title: Exposure
   rows: $.items
   where: app.state.sector == '' || @.sector == app.state.sector
-  rowKey: row_id
   search: true
   columns:
   - {label: Row id, bind: '@.row_id'}

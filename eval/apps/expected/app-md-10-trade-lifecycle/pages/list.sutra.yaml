@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Trade lifecycle
   rows: $.master
-  rowKey: trade_id
   search: true
   columns:
   - label: Trade id

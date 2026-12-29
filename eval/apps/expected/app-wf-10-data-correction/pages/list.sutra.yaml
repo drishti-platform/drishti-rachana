@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Data corrections
   rows: $.items
-  rowKey: issue_id
   search: true
   columns:
   - label: Issue id

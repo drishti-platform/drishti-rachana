@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Trade exceptions
   rows: $.items
-  rowKey: exception_id
   search: true
   columns:
   - label: Exception id

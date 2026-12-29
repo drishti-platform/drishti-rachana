@@ -25,7 +25,6 @@ panels:
   kind: table
   title: Scenario losses
   rows: $.children
-  rowKey: loss_id
   columns:
   - {label: Loss id, bind: '@.loss_id'}
   - {label: Scenario, bind: '@.scenario'}

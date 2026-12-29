@@ -13,7 +13,6 @@ panels:
   kind: table
   title: Backtest exceptions
   rows: $.master
-  rowKey: exception_id
   search: true
   columns:
   - label: Exception id

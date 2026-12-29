@@ -25,7 +25,6 @@ panels:
   kind: table
   title: Holdings
   rows: $.children
-  rowKey: holding_id
   columns:
   - {label: Holding id, bind: '@.holding_id'}
   - {label: Bond ref, bind: '@.bond_ref'}

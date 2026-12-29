@@ -32,7 +32,7 @@ panels:
         message: The increase is above zero
         fields: [increase_usd]
     - {id: why, label: Why}
-    - {id: hedge, label: Hedge plan, when: number(flow.values.increase_usd) > 5000000}
+    - {id: hedge, label: Hedge plan, when: value(flow.values.increase_usd) > 5000000}
     - id: review
       label: Review
       panels:

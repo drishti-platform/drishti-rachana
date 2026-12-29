@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Price overrides
   rows: $.items
-  rowKey: check_id
   search: true
   columns:
   - label: Check id

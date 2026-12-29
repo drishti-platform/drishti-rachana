@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Limit requests
   rows: $.items
-  rowKey: request_id
   search: true
   columns:
   - label: Request id

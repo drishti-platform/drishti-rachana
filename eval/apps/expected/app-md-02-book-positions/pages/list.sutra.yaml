@@ -20,7 +20,6 @@ overlays:
       kind: table
       title: Positions
       rows: $.children[?@.book_id == state.picked]
-      rowKey: position_id
       columns:
       - {label: Position id, bind: '@.position_id'}
       - {label: Instrument, bind: '@.instrument'}
@@ -31,7 +30,6 @@ panels:
   kind: table
   title: Books and positions
   rows: $.master
-  rowKey: book_id
   search: true
   columns:
   - {label: Book id, bind: '@.book_id'}

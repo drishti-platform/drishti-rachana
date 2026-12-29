@@ -15,7 +15,7 @@ controls:
 data:
   scenario:
     what-if: risk.scale-vol
-    inputs: {scale: number(ctl.scale)}
+    inputs: {scale: value(ctl.scale)}
     as: rows
     preview: {scenario_usd: '@.base_usd + @.sensitivity * input.scale'}
   current: {table: desk_var, key: desk}
@@ -24,7 +24,6 @@ panels:
   kind: table
   title: Official figures today
   rows: $.current
-  rowKey: desk
   columns:
   - {label: Desk, bind: '@.desk'}
   - {label: Var (USD), bind: '@.var_usd', fmt: amount0}
@@ -33,7 +32,6 @@ panels:
   kind: table
   title: Scenario figures
   rows: $.scenario
-  rowKey: desk
   columns:
   - {label: Desk, bind: '@.desk'}
   - {label: Base (USD), bind: '@.base_usd', fmt: amount0}

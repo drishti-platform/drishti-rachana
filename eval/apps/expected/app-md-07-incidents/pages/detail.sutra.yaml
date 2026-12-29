@@ -26,7 +26,6 @@ panels:
   kind: table
   title: Incident actions
   rows: $.children
-  rowKey: action_id
   columns:
   - {label: Action id, bind: '@.action_id'}
   - {label: Owner, bind: '@.owner'}

@@ -17,7 +17,6 @@ panels:
   kind: table
   title: Rating overrides
   rows: $.items
-  rowKey: review_id
   search: true
   columns:
   - label: Review id
