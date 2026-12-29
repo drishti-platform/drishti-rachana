@@ -146,6 +146,7 @@ Elements version a platform release ships with is in the index repository's `COM
 | 1.9.0 | 1.8 | 1.8 | 4.1.0 |
 | 1.10.1 | 1.8 | 1.8 | 4.2.1 |
 | 1.10.0 | 1.8 | 1.8 | 4.2.0 |
+| 1.11.0 (unreleased) | 1.9 | 1.9 | 5.0.0 |
 
 A Sutra of an older level compiles byte for byte in a later release; a painter older than a view's contract refuses it (`RCH-5004`).
 
