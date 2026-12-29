@@ -114,6 +114,44 @@ public final class CodeTaint {
         root.forEach((k, v) -> sinks(v, "/" + esc(k), k, null));
     }
 
+    /**
+     * The page arguments an application's navigation fills from a tainted application state (checkApp): a nav entry's {@code args} are
+     * expressions over the application's state, so an entry that reads one of {@code taintedAppStates} carries the taint into its page's
+     * argument as a go does. {@code nav} as written (sections and bare entries, plain values); by page id.
+     */
+    public static Map<String, Set<String>> navArgs(List<Object> nav, Set<String> taintedAppStates) {
+        Map<String, Set<String>> out = new LinkedHashMap<>();
+        if (nav == null || taintedAppStates == null || taintedAppStates.isEmpty()) {
+            return out;
+        }
+        for (Object x : nav) {
+            if (x instanceof Map<?, ?> s && s.get("entries") instanceof List<?> entries) {
+                entries.forEach(e -> navEntry(e, taintedAppStates, out));
+            } else {
+                navEntry(x, taintedAppStates, out);
+            }
+        }
+        return out;
+    }
+
+    private static void navEntry(Object e, Set<String> tainted, Map<String, Set<String>> out) {
+        if (!(e instanceof Map<?, ?> m) || !(m.get("page") instanceof String page) || !(m.get("args") instanceof Map<?, ?> args)) {
+            return;
+        }
+        args.forEach((a, v) -> {
+            if (v == null) {
+                return;
+            }
+            for (String n : TaintText.names(String.valueOf(v), false)) {
+                String[] parts = n.split("\\.");
+                if (n.startsWith("app.state.") && parts.length >= 3 && tainted.contains(parts[2])) {
+                    out.computeIfAbsent(page, k -> new LinkedHashSet<>()).add(String.valueOf(a));
+                    return;
+                }
+            }
+        });
+    }
+
     private static int count(Map<String, Set<String>> m) {
         int n = 0;
         for (Set<String> s : m.values()) {
@@ -196,10 +234,12 @@ public final class CodeTaint {
                 }
             });
         }
-        if (m.get("go") != null && m.get("go").value() instanceof String page && m.get("args") != null) {
+        String target = m.get("go") != null && m.get("go").value() instanceof String g ? g
+                : m.get("go") == null && m.get("page") != null && m.get("page").value() instanceof String p ? p : null;
+        if (target != null && m.get("args") != null && m.get("args").isMap()) {   // a go, and a page link {page, args} (2.18.3.1): one carrier
             m.get("args").map().forEach((a, v) -> {
                 if (v.value() != null && reads(String.valueOf(v.value()), false, ctx)) {
-                    goArgs.computeIfAbsent(page, k -> new LinkedHashSet<>()).add(a);
+                    goArgs.computeIfAbsent(target, k -> new LinkedHashSet<>()).add(a);
                 }
             });
         }

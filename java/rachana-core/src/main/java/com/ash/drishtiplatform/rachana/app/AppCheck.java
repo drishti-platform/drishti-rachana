@@ -178,9 +178,17 @@ public final class AppCheck {
         Map<String, Set<String>> events = new LinkedHashMap<>();
         Map<String, Set<String>> args = new LinkedHashMap<>();
         Map<String, com.ash.drishtiplatform.rachana.parse.CodeTaint.Result> results = new LinkedHashMap<>();
+        // A true fixpoint: every round that does not end it adds at least one fact (an application state, an event field, a page argument),
+        // and the facts are names written in the documents, so it ends within (pages x facts) rounds; the bound only guards that argument.
+        long bound = (long) Math.max(1, reads.size()) * (facts(reads, doc) + 1) + 1;
         int size = -1;
-        for (int round = 0; round < 16 && size != app.size() + count(events) + count(args); round++) {
+        for (long round = 0; size != app.size() + count(events) + count(args); round++) {
+            if (round > bound) {
+                throw new IllegalStateException("checkApp: the cross-page taint did not settle within " + bound + " rounds");
+            }
             size = app.size() + count(events) + count(args);
+            com.ash.drishtiplatform.rachana.parse.CodeTaint.navArgs(doc.nav(), app)
+                    .forEach((pg, a) -> args.computeIfAbsent(pg, k -> new LinkedHashSet<>()).addAll(a));
             for (Read r : reads) {
                 if (r.root() == null) {
                     continue;
@@ -213,6 +221,46 @@ public final class AppCheck {
             out.put(r.id(), list);
         }
         return out;
+    }
+
+    /** An upper bound on the facts the cross-page taint can name: every key and scalar of the pages' texts and of the navigation. */
+    private static long facts(List<Read> reads, AppDocument doc) {
+        long n = 0;
+        for (Read r : reads) {
+            n += nodes(r.root());
+        }
+        return n + plainNodes(doc.nav());
+    }
+
+    private static long nodes(com.ash.drishtiplatform.rachana.parse.PNode n) {
+        if (n == null) {
+            return 0;
+        }
+        long c = 1;
+        if (n.isMap()) {
+            for (var v : n.map().values()) {
+                c += 1 + nodes(v);
+            }
+        } else if (n.isList()) {
+            for (var v : n.list()) {
+                c += nodes(v);
+            }
+        }
+        return c;
+    }
+
+    private static long plainNodes(Object o) {
+        long c = 1;
+        if (o instanceof Map<?, ?> m) {
+            for (Object v : m.values()) {
+                c += 1 + plainNodes(v);
+            }
+        } else if (o instanceof List<?> l) {
+            for (Object v : l) {
+                c += plainNodes(v);
+            }
+        }
+        return c;
     }
 
     private static int count(Map<String, Set<String>> m) {
