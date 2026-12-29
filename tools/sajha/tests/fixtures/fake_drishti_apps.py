@@ -83,13 +83,22 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
                 "four_eyes": True, "confirm": "Send this request?", "requires": "limits.request",
                 "input": [{"id": f, "label": f, "type": d["type"], "required": d["required"]} for f, d in ACTION["input"].items()]}
 
+    def compiled(self):
+        """compiler: "x1" (the server compiles applications), "none" (says it does not), "older" (a server that does not say)."""
+        mode = getattr(self, "compiler", "none")
+        if mode == "x1":
+            return {"compiled": True}
+        if mode == "older":
+            return {}
+        return {"compiled": False, "compiled_note": "the host's checks only"}
+
     def sees(self, v):
         return v["author"] == self.who() or v["state"] in ("proposed", "approved")
 
     def check(self, files, provenance):
         folder, problems = apps.read(files)
         if folder is None:
-            return {"ok": False, "problems": problems, "compiled": False, "compiled_note": "the host's checks only"}
+            return {"ok": False, "problems": problems, **self.compiled()}
         for p, root in folder.roots.items():
             used = apps.used_layers(root)
             for layer in used:
@@ -99,8 +108,7 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
                      for t in folder.capability["tables"] if t not in self.tables]
         problems += [{"code": "RGK-203", "message": f"action '{a}' is not offered to you", "file": "", "path": "/actions"}
                      for a in folder.capability["actions"] if a != ACTION["name"]]
-        out = {"ok": not problems, "problems": problems, "compiled": False, "compiled_note": "the host's checks only",
-               "capability": folder.capability}
+        out = {"ok": not problems, "problems": problems, **self.compiled(), "capability": folder.capability}
         if not problems:
             lock = apps.lock(folder, {a: {"module": "banking", "contract": "c0ffee"} for a in folder.capability["actions"]},
                              {k: None for k in folder.capability["kinds"]}, provenance)

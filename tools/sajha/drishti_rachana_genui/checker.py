@@ -170,7 +170,7 @@ def _strings(v: Any, path: str):
 # The panel kinds of Core (spec/1/rachana.lang.json, panelKinds of profile core). `links` and `provenance` belong to a profile and a
 # dotted kind (bi.report) to a module: a generated Sutra uses none of them (RGK-134).
 CORE_KINDS = frozenset((
-    "alert area board bullet candlestick chart form gauge graph grid group hbar histogram image kv ladder line live map markdown "
+    "alert area board bullet candlestick chart flow form gauge graph grid group hbar histogram image kv ladder line live map markdown "
     "metric pivot prose scatter sequence spans status surface table tabs thread timeline tree treemap waterfall").split())
 
 

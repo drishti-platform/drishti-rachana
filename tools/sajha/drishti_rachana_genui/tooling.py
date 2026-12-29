@@ -58,10 +58,31 @@ def smoke(folder: apps.Folder, check: Dict[str, Any]) -> Dict[str, Any]:
             "problems": [p.get("code") for p in check.get("problems") or []]}
 
 
-def proposal(stored: Dict[str, Any], diff: Optional[Dict[str, Any]], tests: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """What propose_app hands back: the draft it stored, its diff and capability, the test results; and that a person submits it."""
+OLDER_SERVER_NOTE = ("the host's checks only: this Drishti server does not say whether it compiles applications (older than the "
+                     "application compiler), so nothing here is a compile; a person's review decides")
+
+
+def compiled_state(out: Dict[str, Any]) -> Dict[str, Any]:
+    """The one rule for ``compiled``: true only when the checker says it compiled the folder (a Drishti server with the application
+    compiler, or the engine here); a server that does not say is an older one: ``compiled: false`` with the note. Never implied."""
+    if out.get("compiled") is True:
+        out.pop("compiled_note", None)
+    else:
+        out["compiled"] = False
+        out.setdefault("compiled_note", OLDER_SERVER_NOTE)
+    return out
+
+
+def proposal(stored: Dict[str, Any], diff: Optional[Dict[str, Any]], tests: Optional[Dict[str, Any]],
+             checked: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """What propose_app hands back: the draft it stored, its diff and capability, the test results, whether the check compiled it; and that
+    a person submits it."""
     out = {"stored": True, "proposed": False, "app": stored["app"], "version": stored["version"], "state": stored.get("state", "draft"),
            "base": stored.get("base"), "capability": stored.get("capability"), "diff": diff, "tests": tests, "next": NEXT_PROPOSE}
+    state = compiled_state(dict(checked or {}))
+    out["compiled"] = state["compiled"]
+    if "compiled_note" in state:
+        out["compiled_note"] = state["compiled_note"]
     if diff is not None:
         out["widens"] = bool(diff.get("widens"))
     return out

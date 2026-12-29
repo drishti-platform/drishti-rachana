@@ -201,12 +201,33 @@ def test_propose_stores_a_draft_and_never_proposes(case):
     _, tools, _ = case
     r = valid("propose_app", tools["propose_app"].execute({"files": app_fixture.FILES, "note": "first"}))
     assert r["stored"] and r["proposed"] is False and r["state"] == "draft" and "person" in r["next"]
+    assert r["compiled"] is False and r["compiled_note"]                     # the check that ran is said with the draft
     assert r["tests"]["count"] == 1 and r["diff"]["widens"] is True
     i = valid("inspect_app", tools["inspect_app"].execute({"app": "limit-requests", "version": r["version"]}))
     assert [p["id"] for p in i["pages"]] == ["list", "request", "approvals"]
     assert i["state"]["owner"]["type"] == "text" and i["navigation"][0]["pages"] == ["list", "approvals"]
     d = valid("diff_app", tools["diff_app"].execute({"app": "limit-requests", "to": r["version"]}))
     assert d["capability"]["actions"]["added"] == ["limits.request-temp"]
+
+
+@pytest.mark.parametrize("mode", ["x1", "none", "older"])
+def test_the_drishti_backend_says_compiled_only_when_the_server_compiled(kit, tools, fake, monkeypatch, mode):
+    """A server with the application compiler (X1) answers compiled: true and check_sutra and propose_app say so; a server without it,
+    or an older one that does not say, gives compiled: false with a note (never implied)."""
+    kit.backend, kit.drishti_url = "drishti", fake.url
+    monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", TOKEN)
+    fake.compiler = mode
+    try:
+        r = valid("check_sutra", tools["check_sutra"].execute({"files": app_fixture.FILES}))
+        p = valid("propose_app", tools["propose_app"].execute({"files": app_fixture.FILES}))
+        for answer in (r, p):
+            assert answer["compiled"] is (mode == "x1")
+            assert ("compiled_note" in answer) is (mode != "x1")
+        if mode == "older":
+            assert "does not say" in r["compiled_note"]
+    finally:
+        fake.compiler = "none"
+        appstore.STORE.clear()
 
 
 def test_after_an_approval_a_draft_names_it_as_base(case):
