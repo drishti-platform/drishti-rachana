@@ -36,8 +36,8 @@ mapped one to one onto codes of this level (2.19.3).
 #### 2.19.1 The manifest and the schemas the profile reads [since 1.11]
 
 The profile reads **input files of an Elements release**, served by the host's `ElementsResolver` (memory, a folder, the release tree; never
-the network): `drishti_kinds.json`, the kind manifest, and each library's `<library>/options.schema.json`, at the paths the manifest names
-relative to itself. Rachana keeps no copy and edits none; the GenUI sample re-vendors them in lockstep with Elements. The format is Elements
+the network): `drishti_kinds.json`, the kind manifest, and each library's option schema at the path the manifest's `schemas` and each kind's
+`schema` name, relative to the manifest (a reader never writes a schema file's name itself). Rachana keeps no copy and edits none; the GenUI sample re-vendors them in lockstep with Elements. The format is Elements
 option-schema format 1 (Elements `tools/elements/option_schemas/README.md`), frozen with schema subset 1.
 
 **The head** (`manifestVersion`, `elementsVersion`, `schemaSubset`, `schemas`): `manifestVersion` must be `1` and `schemaSubset` `1`;
@@ -53,20 +53,28 @@ option-schema format 1 (Elements `tools/elements/option_schemas/README.md`), fro
 | `stability` | only `stable` kinds are read; any other entry is left out when the profile is built |
 | `genui`, `genuiWhy` | `offered` or `not-offered` (with why): the generated path only (2.19.10) |
 | `use` | the Core construct or fragment to write instead: such a kind is placed by no Sutra (`RCH-2161`, 2.19.8) |
-| `schema` | the pointer `<library>/options.schema.json#/$defs/<tag>`: the element's schema; an option's schema is `<schema>/properties/<name>` |
+| `schema` | a pointer `<file>#/$defs/<tag>`, `<file>` one of the head's `schemas`: the element's schema; an option's schema is `<schema>/properties/<name>` |
 | `options` | name → `{class, type, required?, host?, loose?, untyped?, values?, doc?}`: the class decides how `props:` may write it (2.19.3) |
-| `events`, `eventDetail` | the triggers of the panel's `on:` and each event's detail, a closed object whose fields are typed, `x-loose` or `x-code` (2.19.6) |
-| `bind` | property → `{event, detail}`, declared at the source: the two-way binds `bind:` may name (2.19.5) |
+| `events`, `eventDetail` | the triggers of the panel's `on:` and each event's detail in one of the forms below, its fields typed, `x-loose` or `x-code` (2.19.6) |
+| `bind` | property → `{event, detail}`, declared at the source: the two-way binds `bind:` may name; `detail` a field of the event's detail, or `.` for the whole detail (2.19.5) |
 | `data` | `[{path, shape}]`: the places rows fill, `shape` `rows`, `record` or the name of a `$defs` type of the library's schema (2.19.4) |
 | `slots` | `[{name, holds, doc}]`: a container's places for content (2.19.8) |
 | `alt`, `altRequired` | the default text alternative; `true` for an element that paints no text of its own (2.19.7) |
+
+**Event detail forms.** An event's `detail` is one of: a **closed object** (`"type": "object"` with `"additionalProperties": false`); **`null`**
+(`{"type": "null"}`: the event carries nothing, and every `event.<field>` of it is `RCH-2175`); a **`$ref`** to a closed object among the `$defs`
+of the kind's schema file; **`anyOf` of exactly one closed object and `null`** (its fields read with their types, empty when the detail is null).
+A kind with any other detail (an open object, a bare `{"type": "object"}`) is **left out** when the profile is built, as a kind that is not
+`stable` is, and the host's `health()` names it; a Sutra that places it answers `RCH-2021`.
+
+**Fields a reader does not know.** A reader ignores a manifest field it does not know (a later format may add fields), and refuses (as below)
+a schema keyword outside subset 1 or an `x-` mark the format does not define.
 
 **Loading.** The host builds the profile from these files once; a manifest that cannot stand is refused **when the profile is built**, as a
 host kind's manifest is (2.11.14), never as a problem of a Sutra: another `manifestVersion` or `schemaSubset`; a schema file whose SHA-256
 is not the head's; a `schema` pointer that does not resolve; a schema keyword outside subset 1 (`$ref` inside its file, `type`, `enum`,
 `const`, `anyOf`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `pattern`, the
-annotations and `x-` marks); an event detail that is not a closed object (`"type": "object"` with `"additionalProperties": false`); a kind
-name written twice. A host that cannot build the profile does not have it (its Sutras answer `RCH-2060`) and says why in its `health()`.
+annotations and the format's `x-` marks); a kind name written twice. A host that cannot build the profile does not have it (its Sutras answer `RCH-2060`) and says why in its `health()`.
 
 **The pin.** The **elements pin** of a Sutra is `{elementsVersion, manifestVersion, schemaSubset, schemas}` with `schemas` restricted to the
 files of the libraries its element panels use. The compile writes it into the view (`ViewModel.elements`, 2.19.9); an application's lock
@@ -142,7 +150,8 @@ one component with one state, never repeated per row. This widens 2.11.14, where
 A string written for an `expression` option is read as an expression, as for every expression key of Core and a host kind's `expression`
 option (2.11.14): text is written quoted, `title: "'P&L by desk'"`. The one exception is a closed word list: for an option with `values`, a
 string in the form of a word (`[a-z][a-z0-9-]*`) is a word, and must be one of them (`density: compact`; `layout: tiles` is `RCH-2170`); an
-expression for such an option is written in a form no word has (`$.layout`, `state.layout`, a call, an operator).
+expression for such an option is written in a form no word has (`$.layout`, `state.layout`, a call, an operator). When an expression option
+whose schema is a string does not compile, `RCH-2101` ends with the fix: "text is written quoted: `"'Desk'"`", quoting what was written.
 
 **The schema check** of a literal, and of an evaluated value at bind, is the reading of schema subset 1 that Elements ships as its reference
 (`check_props`), applied to the option's schema in the library's file. Its eleven codes are frozen; each maps to one code of this level, and
@@ -199,8 +208,17 @@ the element fires the bind's event, the painter writes the bind's detail field t
 value that does not fit the state's type is not written). The property is then written in `HostPanel.options` with the state's value.
 
 The detail field must fit the state's type: `type: string` is `text` (a string whose `pattern` is the ISO date `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`
-is also `date`), `number` or `integer` is `number`, `boolean` is `boolean`, an array of strings is `list`. Any other field (an object, an
-`x-loose` or an `x-code` field) cannot be bound at this level (there is no state of a record type).
+is also `date`), `number` or `integer` is `number`, `boolean` is `boolean`. Wider forms:
+
+- `anyOf [T, null]` fits a state that `T` fits; a `null` writes the state's empty value.
+- A union of scalars (`anyOf` of `string`, `number`, `boolean`, perhaps `null`) fits a state whose type is one of its members; a value of
+  another member is not written (2.8 item 4).
+- An array whose items are a scalar or such a union fits `list`.
+- The detail `.` is the whole detail: bindable only when it is itself a scalar or a list. Under the detail forms of 2.19.1 it is an object,
+  so at this level it is `RCH-2174`, with words that point at `on:` and `event.<field>`.
+
+Any other field (an object, an `x-loose` or an `x-code` field) cannot be bound at this level: there is no state of a record type, and an
+object's values leave through `on:` (`el.form`: `on.submitted` with `event.values.<field>` into a `host:` contract).
 
 **Errors.** `RCH-2174`: a name the manifest's `bind` does not have (`expected`: its names); a target that is not `state.<id>` or
 `app.state.<id>`, or a state the Sutra or its application does not hold; a detail field whose type does not fit the state's; the property also
@@ -218,8 +236,10 @@ action, 2.8 item 6).
 - a field the detail declares, with a type: read with that type (`string` as text, `number`/`integer` as a number, `boolean`, an array as a
   list); an `enum` field is text; a field that is an object is read by a deeper path, each step typed as its schema says (a declared property
   with its type, any other key as `additionalProperties` says: `event.context.DESK` of the grid's `drill-through`);
-- a field whose schema is `x-loose` (any JSON, such as a form's `values`): read as written, a deeper path allowed (`event.values.limit`), its
-  type unknown to checked mode;
+- a field whose schema is `x-loose`, or an object whose other keys are any JSON (a form's `values`): read as written, a deeper path allowed
+  (`event.values.limit`), its type unknown to checked mode;
+- the fields of a `$ref` detail as the closed object it names; the fields of a nullable detail (`anyOf` object and `null`) with their types,
+  empty while the detail is null; a `null` detail has no field;
 - a field marked `x-code` (a live object: `ready.grid`, `ready.chart`): never read;
 - `event` alone, or a field the detail does not declare: refused.
 
@@ -289,8 +309,25 @@ event beyond the list is the reason to climb, and is accepted. A kind not in the
 | `el.chart` | `chart`, or the Core kind its `spec.kind` names: `line`, `area`, `scatter`, `histogram`, `waterfall`, `candlestick`, `gauge`, `treemap`, `map` | `spec` whose `kind` is `bar`, `line`, `area`, `scatter`, `pie`, `donut`, `heatmap`, `histogram`, `waterfall`, `candlestick`, `gauge`, `treemap`, `map` or `calendar` and whose other keys are `title`, `x`, `y`, `series`, `stack`, `orient`, `legend`; `height`; data place `spec.data` |
 | `el.graph` | `graph` | `title`, `layout`, `height`; data place `data` with `nodes` and `edges` |
 | `el.form` | `form` (2.8 item 5; with `action`, 2.18.7) or `flow` (2.18.5) when it writes `steps` | `schema`, `value`, `submitLabel`, `cancelLabel`, `label`, `layout`, `readOnly`, `steps` |
+| `el.select` | control `dropdown` (`controls:`, 2.8) | the input options below |
+| `el.multiselect` | control `multi-select` | the input options below |
+| `el.switch` | control `toggle` | the input options below |
+| `el.button-group` | control `segmented` | the input options below; `buttons` stands for `options` |
+| `el.date` | control `date` | the input options below |
+| `el.date-range` | control `date-range` | the input options below |
+| `el.tree-picker` | control `cascading` | the input options below; `nodes` stands for `options` |
+| `el.button` | a header action (`actions:`, 2.8 item 6) | `label`, `variant`, `disabled`, and one `on.click` with the effects a header action takes |
 
-The kit reads the table from this section; a host may add a row for a kind its own fragments cover (naming the fragment), never remove one.
+**The input options** (the seven control rows): `label`, `value`, `options`, `default`, `disabled`, `required`, `min`, `max` (those the kind
+has), and at most one `bind`, or one `on.change` whose effects are only `set` of a state. Anything beyond climbs.
+
+**No Core equal.** Every other kind the manifest offers is listed here and is never refused by the ladder: `el.code`, `el.code-diff`,
+`el.column-map`, `el.combobox`, `el.datetime`, `el.filter-bar`, `el.masked`, `el.nav-list`, `el.number`, `el.sequence`, `el.slider`,
+`el.spans`, `el.tags`, `el.threads`, `el.time`. An offered kind of the loaded manifest in neither list is a defect of this table, which the
+kit's test finds (a new Elements kind comes with its row here).
+
+The kit reads the table and the list from this section; a host may add a row for a kind its own fragments cover (naming the fragment), never
+remove one.
 
 #### 2.19.11 The machine forms [since 1.11]
 
@@ -340,8 +377,8 @@ case names the manifest its host loads with `given.elements`: a fixture folder b
 
 | Fixture | What |
 |---|---|
-| `kinds-format-1` | the first four real kinds (`el.chart`, `el.form`, `el.graph`, `el.grid`), byte for byte from Elements format 1 as frozen, with their four schema files and `option_schema_cases.json` |
-| `synthetic-format-1` | five kinds of a synthetic library `drishti-test-kit` in the same format, for what the real four do not show: a kind with `use`, a container with slots, a host of Sutras, a bind to a number and to a list, a record data place, an `x-host` and an `untyped` option |
+| `kinds-format-1` | the 37 real kinds, byte for byte from Elements format 1 (the copy of its release candidate; copied again at the Elements release tag), with their sixteen schema files and `option_schema_cases.json` |
+| `synthetic-format-1` | seven kinds of a synthetic library `drishti-test-kit` in the same format, for what the real kinds do not show: a kind with `use`, a container with slots, a host of Sutras, binds to a number and to a list, a record data place, an `x-host` and an `untyped` option, a nullable detail bound whole, a `$ref` and a `null` detail, an open detail, a manifest field the format does not know |
 
 | Suite | What it pins |
 |---|---|
@@ -359,7 +396,7 @@ The generated-path refusals (`RGK-210`, `RGK-211`, `RGK-214`) are a host's, not 
 | Addition | What an earlier document holds there | Why its meaning cannot change |
 |---|---|---|
 | a panel `kind: el.<name>` | `RCH-2021` (no Core kind is named `el.<name>`, and no module registers an `el.*` host kind; from this level a host refuses, when it builds its profiles, a module manifest that claims the prefix `el.`, which belongs to this profile) | read only with the profile at 1.11; below 1.11 `RCH-2008`, and the `expected` lists of `RCH-2021` at lower levels do not change |
-| the panel keys `props`, `data`, `bind`, `alt` on an element panel | refused on every Core kind (`RCH-2023`) | taken only on an `el.*` panel; on every other kind they stay refused with today's words |
+| the panel keys `props`, `data`, `bind`, `alt` on an element panel | `props`, `data`, `bind` refused on every Core kind (`RCH-2023`); `alt` already an option of Core `image` | taken only on an `el.*` panel; on every other kind `props`, `data` and `bind` stay refused with today's words, and `alt` keeps its meaning on `image` |
 | `event.<field>` in an element panel's `on:` | an element panel has no earlier meaning | the form panel's `event.<field>` (2.8 item 5) and a page's (2.18.4) keep theirs |
 | codes `RCH-2160`..`2179` | unused (6.2) | new codes; no code changes meaning |
 
@@ -367,46 +404,22 @@ The generated-path refusals (`RGK-210`, `RGK-211`, `RGK-214`) are a host's, not 
 nothing. **Against the profiles.** The `drishti` and `analytic` profiles name no `el.*` kind; a 1.4 host kind keeps 2.11.14 unchanged
 (options as panel keys, a panel of the screen only, `RGK-134` on the generated path).
 
-#### 2.19.15 Open questions for gate GA
+#### 2.19.15 Gate GA's answers
 
-Each with the recommendation this text follows today.
+Gate GA (by reading) answered the fifteen questions this level was written with; the text above follows its answers:
 
-1. **Four real kinds, not five.** The frozen format commit carries manifests for `el.chart`, `el.form`, `el.graph` and `el.grid` only; five were
-   expected. *Recommendation:* the fixture stays the four real ones plus the synthetic library; the remaining kinds come with
-   a later Elements release and add cases, never change these.
-2. **`elementsVersion` reads `5.0.0`** in the frozen manifest. *Recommendation:* Elements writes `5.1.0` at its release cut; the pin and the
-   fixture keep whatever the release wrote (the fixture is a copy and is not edited).
-3. **A string in an `expression` option is an expression**, with closed words as the one exception (2.19.3). Models will write
-   `title: P&L by desk` unquoted. *Recommendation:* keep the host-kind rule (one way, as 2.11.14); the language card shows quoted text in every
-   example, and the generation evaluation reports the first-try error rate. Alternative: read a `string`-typed option as a template.
-4. **`props:` instead of options as panel keys.** It departs from 2.11.14. *Recommendation:* keep `props:` (real option names collide with
-   common panel keys; one key, one meaning).
-5. **`el.form`'s only bind (`value` ← `change.values`) cannot be bound**: a record has no state type. *Recommendation:* no record state at
-   1.11; an `el.form` sends its values through `on.submitted` and `event.values.<field>` into a `host:` contract; a record state type, if
-   wanted, is a Core addition of its own level.
-6. **`el.grid` editing.** The grid's columns take `editable` and `editor`, and `editing` exists, but the manifest declares no change event:
-   an edit in an element grid reaches no state and no contract. *Recommendation:* the ladder sends editing to Core's `grid` with `form.action`
-   (2.18.7); GA decides whether to refuse `editable`, `editor` and `editing` in `props` at 1.11 (a new class mark in Elements, not a Rachana
-   list).
-7. **Data entries only, by id.** `data:` names an entry, never an expression over rows (`$.x[?...]`). *Recommendation:* keep (a filter goes
-   in the entry's `where`; the same rule as the code panel's `reads`, L3 contract difference 14).
-8. **A type shape's scalar properties** (`GraphData.directed`) cannot be written: rows fill the lists and the rest keeps its default.
-   *Recommendation:* accept for 1.11; Elements may move such a flag to an option of the element.
-9. **An element panel in a library's fragment.** A library cannot pin the host's Elements release. *Recommendation:* allowed in a Sutra's
-   own fragments; a library that uses the profile declares it (`RCH-2119`, reserved today, becomes "a library needs a profile the host
-   lacks") in the library level that follows; until then the library gate refuses it.
-10. **The ladder table** (2.19.10) is new policy written here for the first time. *Recommendation:* GA confirms the four rows and the
-    covered lists; the kit reads them from this section (a machine copy for the kit comes with the kit build of this level, generated from this table, not written
-    twice).
-11. **`ViewModel.elements` and `HostPanel.tag`/`library`.** The manifest review said "no new field" for loading. *Recommendation:* keep `tag` and
-    `library` in the view (the painter then needs no manifest at run time) and the pin in the view (a test can see it; a painter can compare
-    it with the bundle it loaded).
-12. **Evaluated values that fail their schema** are written `null` with no mark. *Recommendation:* keep, as 2.11.14; the painter build may add a
-    painter-side note for the author view only.
-13. **Problem codes per place, not per value**: a list of 50 bad cells gives 50 problems. *Recommendation:* the usual limit of the problem
-    list applies (6.1 `more`); no special rule.
-14. **The prefix `el.`** now belongs to the profile: a module's 1.4 host kind may not be named `el.*`. None is today.
-    *Recommendation:* a host refuses such a module manifest when it builds its profiles (a host rule; no Sutra changes meaning).
-15. **"Allowed in groups and tabs"** (the design). A Core `tabs` panel repeats its panels per element of `each`, so an element there would
-    be repeated. *Recommendation:* an element panel sits in a `group` without `each` and in a tab of the page's `layout.tabs`, never inside a
-    `tabs` panel (2.19.2), the same reading as the code panel's (2.20.2).
+1. The fixture is the 37 kinds of the Elements release candidate (2.19.13), copied again at the release tag.
+2. `elementsVersion` is whatever the release writes; the fixture is a copy and is not edited.
+3. A string in an `expression` option is an expression, closed words the one exception; no template reading (a second way). `RCH-2101`
+   carries the quoted-text fix (2.19.3).
+4. `props:` stays: the real collisions include `title`, `height`, `label`, `layout`, `columns`, `data` (`el.button`) and `actions` (`el.form`).
+5. No record state at 1.11: `el.form`'s `value` bind is `RCH-2174`; values leave through `on.submitted` and `event.values.<field>`.
+6. Grid editing is refused through its class in Elements (code-only until a typed edit event); plain editing is Core `grid` with `form.action`.
+7. Data entries by id only. 8. A type shape's scalar properties keep their defaults. 9. Own fragments yes, a library's no, until a library
+   can declare a profile. 10. The ladder's four rows are confirmed and extended by the inputs (2.19.10). 11. `tag`, `library` and the pin stay
+   in the view. 12. A value that fails at bind is `null`. 13. The usual `more` limit. 14. `el.` belongs to the profile (a host rule).
+15. A `group` without `each` and a `layout.tabs` tab; never inside a `tabs` panel.
+
+Still with Elements before its release (they change the fixture, not this text): `use` on the view, the shell and the inert wrapper (then
+`RCH-2161`); the shell's open details closed; the inputs that give no value given a detail and a bind, and the ISO date pattern on dates;
+`@bind … .` for the date range and the filter bar.

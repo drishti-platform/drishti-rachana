@@ -231,7 +231,7 @@ cases:
 
   - id: a-forms-values-go-to-a-host-action
     kind: problem
-    source: "SPEC 2.19.6 (an x-loose field read by a deeper path; a typed field)"
+    source: "SPEC 2.19.6 (an object field whose other keys are any JSON, read by a deeper path; a typed field)"
     sutra: |
       rachana: 1.11
       sutra: board
@@ -1134,3 +1134,447 @@ cases:
           on:
             drill-through: [ { go: detail } ]
     expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/panels/0/on/drill-through/0/go"}]}
+
+  - id: a-detail-by-reference
+    kind: problem
+    source: "SPEC 2.19.1, 2.19.6 (a detail written as a $ref to a closed object of the library's schema)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: filters
+          kind: el.filter-bar
+          props: { fields: [ { id: DESK, label: Desk } ] }
+          on:
+            change: [ { set: { state: picked, to: "event.quickFilter" } } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-detail-that-may-be-null
+    kind: problem
+    source: "SPEC 2.19.1, 2.19.6 (anyOf of one closed object and null: the fields read with their types, empty when the detail is null)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: span
+          kind: el.date-range
+          on:
+            change: [ { set: { state: picked, to: "event.from" }, when: "event.to != ''" } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: an-event-with-no-detail-runs-its-effects
+    kind: problem
+    source: "SPEC 2.19.6 (a null detail: the event fires, nothing is read)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ FX, Rates ] }
+          on:
+            open: [ { notify: "Pick a desk" } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: an-event-with-no-detail-has-no-fields
+    kind: problem
+    source: "SPEC 2.19.6 (a null detail: every event.<field> is RCH-2175)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ FX, Rates ] }
+          on:
+            open: [ { set: { state: picked, to: "event.value" } } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2175", "path": "/panels/0/on/open/0/set/to"}]}
+
+  - id: a-synthetic-detail-by-reference
+    kind: problem
+    source: "SPEC 2.19.1, 2.19.6 (a $ref detail; the kind's manifest also carries a field the format does not know, which a reader ignores)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: span
+          kind: el.test-range
+          on:
+            settled: [ { set: { state: picked, to: "event.from + ' to ' + event.to" } } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: a-synthetic-null-detail
+    kind: problem
+    source: "SPEC 2.19.6 (a null detail)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: span
+          kind: el.test-range
+          on:
+            cleared: [ { set: { state: picked, to: "event.from" } } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2175", "path": "/panels/0/on/cleared/0/set/to"}]}
+
+  - id: a-kind-with-an-open-detail-is-left-out
+    kind: problem
+    source: "SPEC 2.19.1 (a kind whose event detail is an open object is left out when the profile is built)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: x
+          kind: el.test-open
+    expect: {"ok": false, "problems": [{"code": "RCH-2021", "path": "/panels/0/kind"}]}
+
+  - id: bind-a-union-of-scalars-to-text
+    kind: problem
+    source: "SPEC 2.19.5 (a union of scalars and null fits a state whose type is a member)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ FX, Rates ] }
+          bind: { value: state.picked }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-a-union-of-scalars-to-a-number
+    kind: problem
+    source: "SPEC 2.19.5 (number is a member; a text value is not written, 2.8 item 4)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ 10, 20 ] }
+          bind: { value: state.scale }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-a-union-of-scalars-to-a-boolean
+    kind: problem
+    source: "SPEC 2.19.5 (boolean is a member)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ { value: true, label: "On" }, { value: false, label: "Off" } ] }
+          bind: { value: state.open }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-a-union-of-scalars-to-a-list
+    kind: problem
+    source: "SPEC 2.19.5 (a scalar never fits a list)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: pick
+          kind: el.select
+          props: { options: [ FX, Rates ] }
+          bind: { value: state.shown }
+    expect: {"ok": false, "problems": [{"code": "RCH-2174", "path": "/panels/0/bind/value"}]}
+
+  - id: bind-an-array-of-scalars-to-a-list
+    kind: problem
+    source: "SPEC 2.19.5 (an array of a union of scalars fits list)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: picks
+          kind: el.multiselect
+          props: { options: [ FX, Rates ] }
+          bind: { value: state.shown }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-an-array-to-text
+    kind: problem
+    source: "SPEC 2.19.5 (an array fits list only)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: picks
+          kind: el.multiselect
+          props: { options: [ FX, Rates ] }
+          bind: { value: state.picked }
+    expect: {"ok": false, "problems": [{"code": "RCH-2174", "path": "/panels/0/bind/value"}]}
+
+  - id: bind-an-array-of-strings-to-a-list
+    kind: problem
+    source: "SPEC 2.19.5"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: books
+          kind: el.tree-picker
+          props: { nodes: [ { id: fx, label: FX } ] }
+          bind: { value: state.shown }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-a-nullable-text-to-text
+    kind: problem
+    source: "SPEC 2.19.5 (anyOf [string, null] fits text; null writes the state's empty value)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: day
+          kind: el.date
+          bind: { value: state.picked }
+    expect: {"ok": true, "problems": []}
+
+  - id: bind-a-nullable-text-to-a-number
+    kind: problem
+    source: "SPEC 2.19.5 (string never fits number)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: day
+          kind: el.date
+          bind: { value: state.scale }
+    expect: {"ok": false, "problems": [{"code": "RCH-2174", "path": "/panels/0/bind/value"}]}
+
+  - id: bind-the-whole-detail-when-it-is-an-object
+    kind: problem
+    source: "SPEC 2.19.5 (detail '.': the whole detail, an object here; the words point at on: and event.<field>)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: span
+          kind: el.test-range
+          bind: { value: state.picked }
+    expect: {"ok": false, "problems": [{"code": "RCH-2174", "path": "/panels/0/bind/value"}]}

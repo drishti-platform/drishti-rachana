@@ -2,23 +2,33 @@
 # Elements fixtures for the level 1.11 cases
 
 Input files a host's `ElementsResolver` serves to the `elements` profile (SPEC 2.19.1). A case names a folder with `given.elements`
-(CONFORMANCE 5.1). These are not case files: no runner walks them as cases, and `FROZEN.sha384` does not list them.
+(CONFORMANCE 5.1). These are not case files: no runner walks them as cases, and `FROZEN.sha384` does not list them. A reader finds each
+schema file at the path the manifest's `schemas` and `schema` name; nothing here hard-codes a file name.
 
-| Folder | Source | Files and SHA-256 |
-|---|---|---|
-| `kinds-format-1` | Drishti Elements, option-schema format 1 as frozen ("Option schemas: format v1 frozen", commit `7e40e519`): copied byte for byte, never edited | listed below |
-| `synthetic-format-1` | written for these cases in the same format: the library `drishti-test-kit` (no such element exists) with five kinds that show what the real four do not: a kind with `use`, a container with slots, a host of Sutras, binds to a number and to a list, a record data place, an `x-host` and an `untyped` option | listed below |
+| Folder | Source |
+|---|---|
+| `kinds-format-1` | Drishti Elements, option-schema format 1, release candidate commit `a9fa063c` ("Option schemas: drishti_options.schema.json; the guards after the merges"): the manifest, its sixteen schema files and `option_schema_cases.json`, copied byte for byte and never edited. It is copied again at the Elements release tag, and the cases' expected answers are derived again then |
+| `synthetic-format-1` | written for these cases in the same format: the library `drishti-test-kit` (no such element exists) with seven kinds that show what the real ones do not: a kind with `use`, a container with slots, a host of Sutras, binds to a number and to a list, a record data place, an `x-host` and an `untyped` option, a nullable detail bound whole, a `$ref` and a `null` detail, an open detail (the kind is left out), a manifest field the format does not know (ignored) |
 
 | File | SHA-256 |
 |---|---|
-| `kinds-format-1/drishti-chart-core/options.schema.json` | `26b87917f4f293bc353bf452720a4a4a136d0be91dee3f01c3f82d357e82f2fd` |
-| `kinds-format-1/drishti-graph-core/options.schema.json` | `7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad` |
-| `kinds-format-1/drishti-grid-view/options.schema.json` | `0b5c9a16cdd4c55877e8a1009fa6ded31e1fca52d6459ef8cdf057623b3c7130` |
-| `kinds-format-1/drishti-inputs-forms/options.schema.json` | `e8bb916b16808added58c4db00579f73f1a700a5184e4e4d332c9a259b74e005` |
-| `kinds-format-1/drishti_kinds.json` | `308d096f6264c5fae828ad0da27e49d7866b9cfe7aeac6a3833439699af6af12` |
-| `kinds-format-1/option_schema_cases.json` | `287e207e4c95493f64e4e3b49e4e321ef314873b58c1a574b4e3a11b70f75125` |
-| `synthetic-format-1/drishti-test-kit/options.schema.json` | `1ef6fe6dc8f0d41f601f6980fd3ba5ff91b3c08f586fceaa692538f816c717ce` |
-| `synthetic-format-1/drishti_kinds.json` | `e92b297bf8486caa64e846afdf09cbd56778e49af9321749a927068a9ad79003` |
-
-When Elements releases more kinds, a new folder is added beside these (its own cases with it); these folders and the cases that name them
-do not change.
+| `kinds-format-1/drishti-chart-core/drishti_options.schema.json` | `730ac95eafd22ef1457ac7ef79ad40d0ee90de1730fdd3ae0a164360bb0a99ea` |
+| `kinds-format-1/drishti-graph-core/drishti_options.schema.json` | `87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4` |
+| `kinds-format-1/drishti-grid-view/drishti_options.schema.json` | `5eba8de965d4eed0b8443f70a051ad0a4fd81ea0e5971edf862498921766e39a` |
+| `kinds-format-1/drishti-inputs-code/drishti_options.schema.json` | `1dcffe26e7642e520dcf0462e5b860589967d474af6433e36c6aa3f83d78ed75` |
+| `kinds-format-1/drishti-inputs-core/drishti_options.schema.json` | `efe6696f2165898bfe495ba1a74b148e3dbdde10d4053195635f3b82ea36bbcf` |
+| `kinds-format-1/drishti-inputs-dates/drishti_options.schema.json` | `2180e2ef6b2e5ee5d0c45017547d3cf5c23e175170672a7fea520aba697ddd3e` |
+| `kinds-format-1/drishti-inputs-filters/drishti_options.schema.json` | `f8ef185ada6805c10897e895b9cb87dada6040e8ee7dd92ce6eadb49a866e8b7` |
+| `kinds-format-1/drishti-inputs-forms/drishti_options.schema.json` | `812170760b0d185a8367f849039f31f209c69129fb8f4ee68ce3fd1130f0def5` |
+| `kinds-format-1/drishti-inputs-more/drishti_options.schema.json` | `ce12d29d6b31ae9266f296b5f05cac2764a70f7106dcd4921bc0d15b2bd3fb04` |
+| `kinds-format-1/drishti-tree-core/drishti_options.schema.json` | `a1dfef19547a483aed3e587b798385afbfe5a98dec291ee63f3008c058da3b0f` |
+| `kinds-format-1/drishti-tree-sequence/drishti_options.schema.json` | `4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda` |
+| `kinds-format-1/drishti-tree-spans/drishti_options.schema.json` | `2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c` |
+| `kinds-format-1/drishti-views-board/drishti_options.schema.json` | `c3f41af9ffb323e67f8775c977b84f7d0505f59c38bb29d11dcf4d483eec9b57` |
+| `kinds-format-1/drishti-views-core/drishti_options.schema.json` | `e6c31495fd557ba7a12dda52a14f17bed477cc3c2074f9b6b2c9408a372b1a5b` |
+| `kinds-format-1/drishti-views-shell/drishti_options.schema.json` | `5d3d375ff220c012eb1adc5a2b3753ff30f2be8279f2e638d9af4373f1878649` |
+| `kinds-format-1/drishti-views-threads/drishti_options.schema.json` | `2d5babe55a8d4c403cbb74fc7136d6e76ef2250b6aface11eb175db57afc8f75` |
+| `kinds-format-1/drishti_kinds.json` | `193a32f336f61dbdbd4621217fcbb3d2f2158e85ce1b57665a5be7580e8100d2` |
+| `kinds-format-1/option_schema_cases.json` | `d920c5a87ab98c24ba0b6cf34e1104c80369c912d94daf5cf5f4c9599f133828` |
+| `synthetic-format-1/drishti-test-kit/drishti_options.schema.json` | `0b3e778f1232d8d0daa5d9b9715e629cd6e849e31774d33c7f424e41396b90a5` |
+| `synthetic-format-1/drishti_kinds.json` | `ebd2af7377d7a13dde263e2b903c5a674700d307c613004ef14dba24c7ab8e7d` |

@@ -32,7 +32,7 @@ cases:
           kind: el.grid
           props: { columns: [ { field: DESK }, { field: PNL, type: number } ], density: compact, title: "'Desks of ' + state.picked" }
           data: { rows: pnl }
-    expect: {"at": {"/panels/0/kind": "host", "/panels/0/data/kind": "el.grid", "/panels/0/data/tag": "drishti-grid", "/panels/0/data/library": "drishti-grid-view", "/panels/0/data/options/density": "compact", "/panels/0/data/options/title": "Desks of FX", "/panels/0/data/alt": "A table of figures", "/panels/0/data/data": [{"path": "rows", "shape": "rows", "dataset": "pnl"}], "/elements": {"elementsVersion": "5.0.0", "manifestVersion": 1, "schemaSubset": 1, "schemas": {"drishti-grid-view/options.schema.json": "0b5c9a16cdd4c55877e8a1009fa6ded31e1fca52d6459ef8cdf057623b3c7130"}}}}
+    expect: {"at": {"/panels/0/kind": "host", "/panels/0/data/kind": "el.grid", "/panels/0/data/tag": "drishti-grid", "/panels/0/data/library": "drishti-grid-view", "/panels/0/data/options/density": "compact", "/panels/0/data/options/title": "Desks of FX", "/panels/0/data/alt": "A table of figures", "/panels/0/data/data": [{"path": "rows", "shape": "rows", "dataset": "pnl"}], "/elements": {"elementsVersion": "5.0.0", "manifestVersion": 1, "schemaSubset": 1, "schemas": {"drishti-grid-view/drishti_options.schema.json": "5eba8de965d4eed0b8443f70a051ad0a4fd81ea0e5971edf862498921766e39a"}}}}
 
   - id: a-graph-element-with-a-type-shape
     kind: sutra

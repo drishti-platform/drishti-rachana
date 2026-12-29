@@ -1,5 +1,5 @@
 {
- "comment": "Copyright (c) 2026 Ashutosh Sinha. Proprietary: see the LICENSE file at the root of this repository. The generated-path refusals of levels 1.11 and 1.12 (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9): a generated Sutra, the host's context (layers offered to the person, the Elements fixture of conformance/fixtures/elements/, the kinds the site offers, the person's permissions, and for a code panel the four facts check_code reports about its bundle), and the error problems expected as (code, JSON Pointer), RGK-210..214 and RGK-134 only. Every host of generated Sutras reads this file. verified: false: no checker implements them yet (the kit build of these levels wires it into test_check_cases.py beside check_cases.json).",
+ "comment": "Copyright (c) 2026 Ashutosh Sinha. Proprietary: see the LICENSE file at the root of this repository. The generated-path refusals of levels 1.11 and 1.12 (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9): a generated Sutra, the host's context (layers offered to the person, the Elements fixture of conformance/fixtures/elements/, the kinds the site offers, the person's permissions, and for a code panel the four facts check_code reports about its bundle), and the error problems expected as (code, JSON Pointer), RGK-210..214 and RGK-134 only. Every host of generated Sutras reads this file. verified: false: no checker implements them yet test_check_cases.py checks the file's shape and that every ladder row of LEVEL-1.11 2.19.10 has a case; the expected answers are verified when the kit's checker implements these codes.",
  "verified": false,
  "cases": [
   {
@@ -14,10 +14,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -39,10 +62,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": []
@@ -59,10 +105,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": []
@@ -79,10 +148,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -104,10 +196,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -129,10 +244,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": []
@@ -149,10 +287,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -174,10 +335,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": []
@@ -194,10 +378,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -219,10 +426,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": []
@@ -278,10 +508,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ]
    },
    "expect": [
@@ -304,10 +557,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ],
     "permissions": [
      "genui:code"
@@ -339,10 +615,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ],
     "permissions": [
      "genui:code"
@@ -369,10 +668,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ],
     "permissions": [],
     "checkCode": {
@@ -401,10 +723,33 @@
     ],
     "elements": "kinds-format-1",
     "offered": [
+     "el.button",
+     "el.button-group",
      "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
      "el.form",
      "el.graph",
-     "el.grid"
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
     ],
     "permissions": [
      "genui:code"
@@ -422,6 +767,562 @@
      "path": "/panels/0/kind"
     }
    ]
+  },
+  {
+   "id": "ladder-select-is-a-dropdown",
+   "description": "label, options and one bind: Core's dropdown control",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.select\n    props: { label: \"'Desk'\", options: [ FX, Rates ] }\n    bind: { value: state.desk }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-select-climbs-with-search",
+   "description": "a search box over a long list is beyond the dropdown",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.select\n    props: { label: \"'Desk'\", options: [ FX, Rates ], search: true }\n    bind: { value: state.desk }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-select-climbs-with-a-change-that-notifies",
+   "description": "a change that does more than set a state climbs",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.select\n    props: { options: [ FX, Rates ] }\n    on:\n      change: [ { notify: \"Picked\" } ]\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-multiselect-is-a-multi-select",
+   "description": "options and a bind to a list",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.multiselect\n    props: { options: [ FX, Rates ] }\n    bind: { value: state.desks }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-switch-is-a-toggle",
+   "description": "label and value",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.switch\n    props: { label: \"'Live'\", value: true }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-button-group-is-segmented",
+   "description": "buttons stand for the options",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button-group\n    props: { buttons: [ { label: Day, action: day }, { label: Week, action: week } ], value: day }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-date-is-a-date-control",
+   "description": "a date with min and max and one bind",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.date\n    props: { label: \"'As of'\", min: \"'2026-01-01'\" }\n    bind: { value: state.day }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-date-range-is-a-date-range-control",
+   "description": "label only",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.date-range\n    props: { label: \"'Period'\" }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-date-range-climbs-with-presets",
+   "description": "presets are beyond the date-range control",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.date-range\n    props: { label: \"'Period'\", presets: true }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "id": "ladder-tree-picker-is-cascading",
+   "description": "nodes stand for the options",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.tree-picker\n    props: { nodes: [ { id: fx, label: FX } ] }\n    bind: { value: state.desks }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-button-is-a-header-action",
+   "description": "a button that runs effects on click is a header action",
+   "source": "LEVEL-1.11 2.19.10 (the input rows)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.button\n    props: { label: \"'Refresh'\" }\n    on:\n      click: [ { refresh: page } ]\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": [
+    {
+     "code": "RGK-210",
+     "path": "/panels/0/kind"
+    }
+   ]
+  },
+  {
+   "id": "ladder-no-core-equal-is-never-refused",
+   "description": "a kind of the no-Core-equal list",
+   "source": "LEVEL-1.11 2.19.10 (no Core equal)",
+   "sutra": "rachana: 1.11\nsutra: gen\nversion: 1\ntitle: { id: \"'Generated'\" }\nstate:\n  desk: { type: text }\n  desks: { type: list }\n  live: { type: boolean }\n  day: { type: text }\npanels:\n  - id: s\n    kind: el.slider\n    props: { label: \"'Weight'\" }\n",
+   "context": {
+    "layers": [
+     "sutra",
+     "elements"
+    ],
+    "elements": "kinds-format-1",
+    "offered": [
+     "el.button",
+     "el.button-group",
+     "el.chart",
+     "el.code",
+     "el.code-diff",
+     "el.column-map",
+     "el.combobox",
+     "el.date",
+     "el.date-range",
+     "el.datetime",
+     "el.filter-bar",
+     "el.form",
+     "el.graph",
+     "el.grid",
+     "el.masked",
+     "el.multiselect",
+     "el.nav-list",
+     "el.number",
+     "el.select",
+     "el.sequence",
+     "el.slider",
+     "el.spans",
+     "el.switch",
+     "el.tags",
+     "el.threads",
+     "el.time",
+     "el.tree-picker"
+    ]
+   },
+   "expect": []
   }
  ]
 }

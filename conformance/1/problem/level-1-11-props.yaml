@@ -968,3 +968,30 @@ cases:
           kind: el.form
           props: { schema: { type: object }, value: { a: [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ [ 1 ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] ] } }
     expect: {"ok": false, "problems": [{"code": "RCH-2173"}]}
+
+  - id: text-written-unquoted
+    kind: problem
+    source: "SPEC 2.19.3 (an expression option whose schema is a string: the message says text is written quoted, \"'Desk'\")"
+    note: "The problem's words end with the hint: text is written quoted: \"'P&L by desk'\"."
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+          props: { columns: [ { field: DESK } ], title: P&L by desk }
+          data: { rows: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2101", "path": "/panels/0/props/title"}]}

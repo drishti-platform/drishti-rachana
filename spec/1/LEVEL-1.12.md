@@ -99,6 +99,10 @@ Each part names what the page already holds; nothing in a declaration creates a 
 - **`reads`** (`RCH-2183`): each value is the id of an entry of the page's `data:` (2.4) whose source is a server `table:` (the bridge reads it
   a page of rows at a time, through the services every screen uses: rights, row rules, masks). An entry that is `rows:`, `record:`, `url:`, a
   live table or a `what-if` is refused, as is an id the page does not have, a local name that does not match its pattern, or more than 8.
+  At 1.12 an entry named by `reads` is exactly `{table}` with an optional `key` and nothing else: `where`, `limit`, `as`, `fields`,
+  `refresh`, `as-of`, arguments or any other key of the entry is `RCH-2183` at the `reads` value, so no page compiles and then fails when the
+  bridge reads (the bridge accepts an entry whose keys are within `{table, key}`, and the page's other panels may use another entry over the
+  same table).
 - **`state`** (`RCH-2184`): each id is a state of the page (2.8) or of the application (2.18.1), named by its bare id; an id that both hold
   is refused as ambiguous. Its type is `text`, `number`, `boolean`, `date` or `list` (contract 5, the bridge's types). An id in both `in`
   and `out` is refused (write it once, in `out`: an `out` id is readable too); so is an id written twice in one list, or more than allowed.
@@ -119,19 +123,22 @@ Whatever the bundle produces is **tainted**: it may feed the page's own logic an
 **Tainted values.** Every `state.out` id of a code panel (the state itself, wherever it is read); every `event.<field>` in a code panel's
 `on:`; and, transitively: a state that a `set` writes from a tainted value; a `let` (2.7) that reads a tainted value; an application state
 written from a tainted value in any page (by `checkApp`, 2.18.1); a `fire` payload field filled from a tainted value, and therefore that
-event's `event.<field>` in every page that hears it (by `checkApp`). An expression or a template is tainted when it reads a tainted name.
+event's `event.<field>` in every page that hears it (by `checkApp`); a page argument `args.<name>` that a `go` or a page link anywhere in the
+application fills from a tainted value (by `checkApp`). An expression or a template is tainted when it reads a tainted name.
 
 **Where a tainted value may go:** `set`, `fire`, `refresh`; a data entry's arguments and `where` (the server reads them as filters); the
 input of a `host:` action (the server validates it); `go` to a page of the application and its `args`; a title, a label, a cell, a `notify`
 and every other plain text and value a Core panel or an element panel shows.
 
 **Sinks it may never reach** (`RCH-2188`, at the sink): a route link (2.11.8) or its arguments, on a column, a cell or a breadcrumb; a
-picture's handle or source (2.11.7); an option of a module's host kind (2.11.14: the compiler cannot know which of its options is an address);
+link value: `link()` (5.2, R-LINK) whose id, kind or label is tainted, and a cell or column with `link: true` whose value is tainted (the
+contract's "link"); a picture's handle or source (2.11.7); an option of a module's host kind (2.11.14: the compiler cannot know which of its options is an address);
 the text of a `prose` or `markdown` panel (a painter turns Markdown into links); the text of `copy` (2.18.3.6); the file name of `export`
 (2.18.3.5); and any target or address a later level adds unless that level says otherwise. (An element's `x-host` places are never written at
 all, 2.19.3.)
 
-`checkApp` reports a sink reached through another page once, in the file of the sink, with the path of the sink.
+`checkApp` reports a sink reached through another page once, in the file of the sink, with the path of the sink. A `go` and its `args`
+are allowed places, but they carry the taint into the page they open: there `args.<name>` is tainted.
 
 #### 2.20.5 What the bundle may do [since 1.12, informative]
 
@@ -214,15 +221,15 @@ The first two are transitional, as for 1.10 and 1.11. Rachana-EL is unchanged; 4
 | Addition | What an earlier document holds there | Why its meaning cannot change |
 |---|---|---|
 | a panel `kind: code` | refused (`RCH-2021`: no Core kind, no host kind and no `el.*` kind is named `code`) | read only with the profile at 1.12; below 1.12 `RCH-2008`; the `expected` lists of `RCH-2021` at lower levels do not change |
-| the keys `bundle`, `why`, `reads`, `state`, `alt` on a panel | refused on every Core kind (`RCH-2023`), on a host kind (`RCH-2011`) and on an element panel (`RCH-2160`) | taken only on a code panel |
+| the keys `bundle`, `why`, `reads`, `state`, `alt` on a panel | refused on every Core kind (`RCH-2023`; `alt` is already an option of Core `image`), on a host kind (`RCH-2011`); `alt` is an element panel's key from 1.11 | `bundle`, `why`, `reads`, `state` are taken only on a code panel; `alt` keeps its meaning on `image` and on an element panel |
 | `emits` and `actions` on a code panel | the common key `emits` and header `actions` on every other panel | only a code panel reads them with the meanings of 2.20.1; on every other panel they keep theirs |
 | the common key `code` (a header tag) | unchanged | a code panel does not take it; the word `code` as a key keeps its meaning on every other panel |
-| output taint (2.20.4) | no earlier Sutra has a code panel, so nothing in it is tainted | the rule refuses only documents that hold a code panel |
+| output taint (2.20.4) | no earlier Sutra has a code panel, so nothing in it is tainted | the rule refuses only documents that hold a code panel. A page below 1.12 in an application whose other page holds one may receive a tainted value (an application state, an event, a page argument): `RCH-2188` there is reported by `checkApp` only, never by that page's own compile, so its compile result does not change |
 | codes `RCH-2180`..`2199` | unused (6.2) | new codes; no code changes meaning |
 
 **Against reserved.yaml.** No token and no function: nothing leaves `tokens` or `names`, `defined` gains nothing. **Against 1.11.** An element
 panel never sits inside a code panel and a code panel never inside an element (neither holds panels); `el.*` kinds inside a code panel are
-not designed (s15-plan 7.1).
+not designed.
 
 #### 2.20.12 Codes and conformance [since 1.12]
 
@@ -250,48 +257,31 @@ checked inside. Every other code named here keeps its meaning (`RCH-2008`, `2012
 
 | Suite | What it pins |
 |---|---|
-| `problem/level-1-12-code` | the keys, the declaration parts and their refusals, placement, the panel limit (2.20.1–2.20.3) |
-| `problem/level-1-12-taint` | every sink of 2.20.4, directly, through a `set` chain and through a `let`; the places a tainted value may go |
+| `problem/level-1-12-code` | the keys, the declaration parts and their refusals (a `reads` entry beyond `{table, key}` included), placement, the panel limit (2.20.1–2.20.3) |
+| `problem/level-1-12-taint` | every sink of 2.20.4 (route links, link values, pictures, a host kind's options, `prose`, Markdown, `copy`, `export`), directly, through a `set` chain and through a `let`; the places a tainted value may go |
+| `app/level-1-12-taint` | a sink of another page reached through a page argument and through an application event (`checkApp`) |
 | `problem/level-1-12-stored` | the stored form: `declarations` by panel id; two spellings, one form (2.20.6, contract I21) |
 | `problem/level-1-12-levels` | `kind: code` below 1.12 (`RCH-2008`), the code panel's keys on a Core kind (2.20, 2.20.11) |
 | `problem/level-1-12-no-profile` | a host without the profile (`RCH-2060`); a `core` case |
 | `sutra/level-1-12/code` | the view of a code panel: `HostPanel {kind: code, options: {}, alt, on, why}`, nothing of the bundle (2.20.7) |
 
 The generated-path refusals (`RGK-212`..`214`) are in the kit's `tools/sajha/tests/fixtures/generated_layers_cases.json`. Cross-page taint
-(through an application event or application state) is `checkApp`'s and is pinned by the `app` cases when the compiler records them (open
-question 9).
+(through an application event, application state or a page argument) is `checkApp`'s: `app/level-1-12-taint` holds the first two cases;
+more are recorded with the compiler, whose order of report the expected answers follow.
 
-#### 2.20.13 Open questions for gate GA
+#### 2.20.13 Gate GA's answers
 
-Each with the recommendation this text follows today.
+Gate GA (by reading) answered the fourteen questions this level was written with; the text above follows its answers:
 
-1. **Application state in `state:`.** The contract's id pattern has no dot, so `app.state.desk` cannot be written; this text names
-   application state by its bare id and refuses an id both page and application hold. *Recommendation:* keep for 1.12; if the ambiguity
-   rule proves awkward, a contract minor allows the prefix `app.` in the pattern.
-2. **`height`.** The contract's stored `height` (pixels, 60–2000) collides with the common panel key `height` (grid rows). *Recommendation:*
-   the Sutra never writes the stored `height` at 1.12 (the server answers `mount` with its default and the bundle sets `size`); the common
-   key keeps its meaning. GA may name a surface key (`frame-height`) later if authors ask.
-3. **`emits` and `actions` change meaning on a code panel** (the common `emits` is wiring; a header's `actions` are buttons). They are the
-   contract's names. *Recommendation:* keep the contract's names; a code panel takes neither common meaning (2.20.1).
-4. **`reads` only from server `table:` entries.** *Recommendation:* keep (the bridge reads through the server's services; literal rows can be
-   handed to Core panels, and a live table to a `live` panel).
-5. **A code panel in a fragment** is refused. *Recommendation:* keep for 1.12 (the reviewer reads one page; a library cannot pin a bundle).
-6. **The taint rule narrows "text Core panels show"** for `prose` and `markdown` text (contract 6.2 rule 4 allows text): a Markdown link
-   built from a tainted value would be an address. *Recommendation:* treat them as sinks (stricter than the contract, so no contract change);
-   GA confirms.
-7. **Every option of a 1.4 host kind is a sink.** *Recommendation:* keep (conservative) until host kind manifests mark their address options,
-   as Elements does with `x-host`.
-8. **`RGK-212` is decided from `check_code`'s report** (no input, no canvas, no measuring). *Recommendation:* adopt, and the bundle checker reports those
-   four facts; the generation evaluation reports how often it fires on the golden L3 application.
-9. **Cross-page taint** (application state, events) is `checkApp`'s. *Recommendation:* `checkApp` carries it; the `app` cases for it are
-   written with the compiler (the compiler build of this level), since an `app` case's expected answer depends on the order `checkApp` reports in.
-10. **check_code codes in language-tables.yaml.** `RCH-2190`..`2196` are a bundle's, not a Sutra's. *Recommendation:* the bundle checker build lists them under
-    their own heading (`bundleCodes`) so ProblemCodesTest sees them; this level lists `2180`..`2189` only.
-11. **Canonical JSON for the declaration hash** (2.20.6 rule 5) uses FORMAT 8. *Recommendation:* the server store hashes the same bytes (one helper in
-    Java used by both); GB checks it.
-12. **`alt` and `why` are plain text**, not templates: a reviewed capability must not change with data. *Recommendation:* keep.
-13. **The panel limit counts code panels written, `when` ignored.** *Recommendation:* keep (a static count the reviewer can see; the host
-    library counts mounts again at run time).
-14. **"A tab" in contract 6.2 rule 1.** A Core `tabs` panel always repeats its panels per element of `each`, so it is a repeated panel; the
-    only static tab is a panel the page's `layout.tabs` shows. *Recommendation:* read the contract's "tab" as `layout.tabs` (2.20.2); GA
-    confirms, and the lead corrects the contract's wording in one line if wanted.
+1. Application state by its bare id; an id held by both page and application is refused; no contract change.
+2. The Sutra never writes the stored `height` (the `mount` answer gives the default, the bundle sets `size`); no surface key.
+3. The contract's names `emits` and `actions` stay: a code panel takes neither common meaning, so each key keeps one meaning there.
+4. `reads` from server `table:` entries only, narrowed to `{table, key}` (2.20.3).
+5. No code panel in a fragment.
+6. `prose` and Markdown text are taint sinks (stricter than the contract; no contract change).
+7. Every option of a 1.4 host kind is a sink until its manifest marks addresses.
+8. `RGK-212` is decided from `check_code`'s report.
+9. Cross-page taint is `checkApp`'s; its `app` cases are recorded with the compiler.
+10. The bundle checker's codes get their own heading in the language tables. 11. One canonical-JSON helper for the declaration hash,
+    shared by compiler and store. 12. `alt` and `why` stay plain text. 13. The panel limit is a static count.
+14. "A tab" is a `layout.tabs` tab.

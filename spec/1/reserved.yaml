@@ -114,4 +114,5 @@ promoted:               # 68 names among `names` that Drishti supplies today: it
 
 # Levels 1.11 and 1.12 reserve no token and no function name. Their names are not expression names and are held where they are defined:
 # the panel kind prefix `el.` belongs to the `elements` profile (LEVEL-1.11.md 2.19.2, 2.19.14), the panel kind `code` to the `code` profile
-# (LEVEL-1.12.md 2.20.1), and the context name `event` (SPEC 4.3) is read only in an element panel's or a code panel's `on:`.
+# (LEVEL-1.12.md 2.20.1). The context name `event` (SPEC 4.3) is not new: a form's `on:` (2.8 item 5) and a page's `on:` (2.18.4) already read
+# it; levels 1.11 and 1.12 add two more places, an element panel's and a code panel's `on:`, each reading its own event's declared detail.

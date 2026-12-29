@@ -674,7 +674,7 @@ action contracts and their confirmation, 2.18.10 master–detail, 2.18.11 the ma
 The text of level 1.11 is in [LEVEL-1.11.md](LEVEL-1.11.md), normative as this text: 2.19.1 the kind manifest a host reads, 2.19.2 an element
 panel's keys and where it may sit, 2.19.3 `props` and the option classes, 2.19.4 `data`, 2.19.5 `bind`, 2.19.6 `on` and `event.<field>`, 2.19.7
 `alt`, 2.19.8 kinds a Sutra never places, 2.19.9 ViewModel contract 1.11, 2.19.10 the generated path (`RGK-210`, `211`, `214`), 2.19.11 the machine
-forms, 2.19.12 the codes `RCH-2160`..`2176`, 2.19.13 the conformance suites, 2.19.14 the reading proof, 2.19.15 the open questions. A Sutra of
+forms, 2.19.12 the codes `RCH-2160`..`2176`, 2.19.13 the conformance suites, 2.19.14 the reading proof, 2.19.15 gate GA's answers. A Sutra of
 level 1.0 to 1.10 compiles as before, byte for byte.
 
 ### 2.20 Level 1.12: the `code` profile [since 1.12]
@@ -682,7 +682,7 @@ level 1.0 to 1.10 compiles as before, byte for byte.
 The text of level 1.12 is in [LEVEL-1.12.md](LEVEL-1.12.md), normative as this text: 2.20.1 the kind `code` and its declaration, 2.20.2 where a
 code panel may sit, 2.20.3 the checks of the declaration, 2.20.4 output taint, 2.20.5 the bundle, 2.20.6 the stored form, 2.20.7 ViewModel
 contract 1.12, 2.20.8 the language card, 2.20.9 the generated path (`RGK-212`..`214`), 2.20.10 the machine forms, 2.20.11 the reading proof,
-2.20.12 the codes `RCH-2180`..`2189` and the conformance suites, 2.20.13 the open questions. A Sutra of level 1.0 to 1.11 compiles as before,
+2.20.12 the codes `RCH-2180`..`2189` and the conformance suites, 2.20.13 gate GA's answers. A Sutra of level 1.0 to 1.11 compiles as before,
 byte for byte.
 
 ## 3. Where expressions appear
@@ -783,7 +783,7 @@ boolean → `true`/`false`; link → its label, else its id; list → `[n]`; obj
 | `app.state.<id>` | the application's state value `id` (2.18.2; level 1.10, read so only in a Sutra that declares `app:`) | a path over a field `app`; empty when not set |
 | `flow.<name>` | inside a flow panel (2.18.5; level 1.10): `flow.values.<field>`, `flow.step`, `flow.status`, `flow.key` | a field named `flow` |
 | `input.<name>` | inside a what-if entry's `preview` (2.18.8; level 1.10): the new value of input `name` | a field named `input` |
-| `event.<field>` | in the effects of an element panel's or a code panel's `on:` (2.19.6, 2.20.3; levels 1.11, 1.12): field `<field>` of the event's detail, as its manifest or `emits` declares it | a field named `event` |
+| `event.<field>` | in a form's `with:` (2.8 item 5) and a page's `on:` (2.18.4) as those sections say; from levels 1.11 and 1.12 also in the effects of an element panel's or a code panel's `on:` (2.19.6, 2.20.3): field `<field>` of the event's detail, as its manifest or `emits` declares it | a field named `event` |
 | `@<panel>` | what panel `<panel>` emitted: `{event: payload}`; `@parent` the parent panel's | empty until it fires |
 | `$src` | what the panel's own `source:` names | empty |
 | `@acc` | inside `reduce`'s third argument only: the value so far | elsewhere: the events of a panel `acc` |

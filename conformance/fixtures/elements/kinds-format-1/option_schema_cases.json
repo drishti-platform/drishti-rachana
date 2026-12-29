@@ -488,6 +488,169 @@
     }
    },
    "expect": []
+  },
+  {
+   "name": "a filter bar with fields, a starting model and a set's members",
+   "kind": "el.filter-bar",
+   "props": {
+    "fields": [
+     {
+      "id": "desk",
+      "label": "Desk",
+      "type": "set",
+      "options": [
+       "Rates",
+       {
+        "value": "FX",
+        "label": "Foreign exchange"
+       }
+      ]
+     },
+     {
+      "id": "pnl",
+      "type": "number"
+     }
+    ],
+    "model": {
+     "desk": {
+      "type": "set",
+      "values": [
+       "Rates"
+      ]
+     }
+    },
+    "channel": "risk"
+   },
+   "expect": []
+  },
+  {
+   "name": "a filter bar's coordinator is the page's live object",
+   "kind": "el.filter-bar",
+   "props": {
+    "fields": [
+     {
+      "id": "desk"
+     }
+    ],
+    "coordinator": {}
+   },
+   "expect": [
+    "code-only coordinator"
+   ]
+  },
+  {
+   "name": "a filter's value is a scalar, never a record",
+   "kind": "el.filter-bar",
+   "props": {
+    "fields": [
+     {
+      "id": "pnl",
+      "type": "number"
+     }
+    ],
+    "model": {
+     "pnl": {
+      "type": "number",
+      "op": "gt",
+      "value": {
+       "n": 1
+      }
+     }
+    }
+   },
+   "expect": [
+    "type model.pnl.value"
+   ]
+  },
+  {
+   "name": "a histogram's server bins and a marked tail",
+   "kind": "el.chart",
+   "props": {
+    "spec": {
+     "kind": "histogram",
+     "binned": {
+      "edges": [
+       0,
+       1,
+       2
+      ],
+      "counts": [
+       3,
+       4
+      ]
+     },
+     "tail": {
+      "below": 1,
+      "tone": "bad"
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a chart kind no chart library registers",
+   "kind": "el.chart",
+   "props": {
+    "spec": {
+     "kind": "spiral"
+    }
+   },
+   "expect": [
+    "value spec.kind"
+   ]
+  },
+  {
+   "name": "a tree picker's value is a list of ids",
+   "kind": "el.tree-picker",
+   "props": {
+    "nodes": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "value": "a"
+   },
+   "expect": [
+    "type value"
+   ]
+  },
+  {
+   "name": "a column map's value maps a column to a column",
+   "kind": "el.column-map",
+   "props": {
+    "targets": [
+     {
+      "name": "trade_id"
+     }
+    ],
+    "columns": [
+     "id"
+    ],
+    "value": {
+     "trade_id": "id"
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a column's cell class is plain class names, never a selector or markup",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a",
+      "cellClass": "warn bold"
+     },
+     {
+      "field": "b",
+      "cellClass": "x\"><img"
+     }
+    ]
+   },
+   "expect": [
+    "pattern columns[1].cellClass"
+   ]
   }
  ]
 }

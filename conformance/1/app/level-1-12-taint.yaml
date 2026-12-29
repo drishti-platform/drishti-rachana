@@ -1,0 +1,240 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: app/level-1-12-taint
+since: "1.12"
+profile: [core, code]
+verified: false
+description: "Output taint across the pages of an application (SPEC 2.20.4, L3 contract 6.2 rule 4): what checkApp reports when a tainted value reaches a sink of another page, through a page argument or an application event. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-page-argument-filled-from-a-tainted-value
+    kind: app
+    source: "SPEC 2.20.4 (args.<name> is tainted when a go fills it from a tainted value; checkApp)"
+    note: "The go is an allowed place; the sink is the other page's route link. Reported once, in the file of the sink."
+    files:
+      actions.yaml: |
+        contracts:
+          - name: curves.propose-shift
+            mode: write
+            label: Propose a shift of the curve
+            requires: curves.propose
+            approval: four-eyes
+            confirm: "Shift ${tenor} by ${bp} bp"
+            input:
+              tenor: { type: text, required: true }
+              bp:    { type: number, required: true, min: -500, max: 500 }
+          - name: curves.approve-shift
+            mode: write
+            label: Approve a shift
+            requires: curves.approve
+            confirm: "Approve the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.drop-shift
+            mode: write
+            label: Drop a shift
+            requires: curves.propose
+            confirm: "Drop the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.note
+            mode: write
+            label: Note on a tenor
+            requires: curves.propose
+            confirm: "Add a note to ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+              text:  { type: text, required: true }
+          - name: curves.flag
+            mode: write
+            label: Flag a tenor
+            requires: curves.propose
+            confirm: "Flag ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.price
+            mode: compute
+            label: Price the curve
+            requires: curves.read
+            input:
+              bp: { type: number, required: true }
+            output:
+              as: rows
+              fields: { tenor: text, pv: number }
+      curve.v1.sutra.yaml: |
+        rachana: 1.12
+        sutra: curve
+        version: 1
+        match: { kind: record }
+        app: curves
+        title: { id: "'curve'" }
+        state:
+          picked: { type: text }
+          bump:   { type: number }
+          flag:   { type: boolean }
+          tags:   { type: list }
+          day:    { type: date }
+          note:   { type: text }
+        data:
+          curve: { table: curve_points, key: TENOR }
+          hist:  { table: curve_history, key: DAY }
+          lit:   { rows: [ { a: 1 } ] }
+          rec:   { record: { a: 1 } }
+        panels:
+          - id: cp
+            kind: code
+            bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+            why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+            alt: "Curve editor: the points of the curve are in the table below"
+            state: { out: [ bump ] }
+            emits: { point-moved: { tenor: text, value: number } }
+            on:
+              point-moved: [ { set: { state: picked, to: "event.tenor" } } ]
+          - { id: m, kind: markdown, text: "Other", actions: [ { label: Other, do: [ { go: other, args: { tenor: "state.picked" } } ] } ] }
+      other.v1.sutra.yaml: |
+        rachana: 1.12
+        sutra: other
+        version: 1
+        match: { kind: record }
+        app: curves
+        title: { id: "'other'" }
+        args:
+          tenor: { type: text }
+        data:
+          lit: { rows: [ { a: 1 } ] }
+        panels:
+          - { id: t, kind: table, rows: "$.lit", columns: [ { label: A, bind: "@.a", link: { route: help.page, args: { q: "args.tenor" } } } ] }
+    check: whole
+    app: |
+      rachana: 1.12
+      app: curves
+      version: 1
+      title: Curves
+      doc: { summary: "The application the code panel cases belong to." }
+      start: curve
+      pages:
+        curve: { sutra: curve@1, title: Curve }
+        other: { sutra: other@1, title: Other }
+      state:
+        desk:  { type: text }
+        shift: { type: number }
+      events:
+        curve-picked: { tenor: text, value: number }
+      actions: [ curves.propose-shift, curves.approve-shift, curves.drop-shift, curves.note, curves.flag, curves.price ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2188", "path": "/panels/0/columns/0/link/args/q", "file": "other.v1.sutra.yaml"}]}
+
+  - id: a-sink-reached-through-fire
+    kind: app
+    source: "SPEC 2.20.4 (a fire payload from a tainted value taints event.<field> in every page that hears it; checkApp)"
+    note: "The code panel fires curve-picked from its own event; the other page sets a state from it and copies that state."
+    files:
+      actions.yaml: |
+        contracts:
+          - name: curves.propose-shift
+            mode: write
+            label: Propose a shift of the curve
+            requires: curves.propose
+            approval: four-eyes
+            confirm: "Shift ${tenor} by ${bp} bp"
+            input:
+              tenor: { type: text, required: true }
+              bp:    { type: number, required: true, min: -500, max: 500 }
+          - name: curves.approve-shift
+            mode: write
+            label: Approve a shift
+            requires: curves.approve
+            confirm: "Approve the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.drop-shift
+            mode: write
+            label: Drop a shift
+            requires: curves.propose
+            confirm: "Drop the shift of ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.note
+            mode: write
+            label: Note on a tenor
+            requires: curves.propose
+            confirm: "Add a note to ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+              text:  { type: text, required: true }
+          - name: curves.flag
+            mode: write
+            label: Flag a tenor
+            requires: curves.propose
+            confirm: "Flag ${tenor}"
+            input:
+              tenor: { type: text, required: true }
+          - name: curves.price
+            mode: compute
+            label: Price the curve
+            requires: curves.read
+            input:
+              bp: { type: number, required: true }
+            output:
+              as: rows
+              fields: { tenor: text, pv: number }
+      curve.v1.sutra.yaml: |
+        rachana: 1.12
+        sutra: curve
+        version: 1
+        match: { kind: record }
+        app: curves
+        title: { id: "'curve'" }
+        state:
+          picked: { type: text }
+          bump:   { type: number }
+          flag:   { type: boolean }
+          tags:   { type: list }
+          day:    { type: date }
+          note:   { type: text }
+        data:
+          curve: { table: curve_points, key: TENOR }
+          hist:  { table: curve_history, key: DAY }
+          lit:   { rows: [ { a: 1 } ] }
+          rec:   { record: { a: 1 } }
+        panels:
+          - id: cp
+            kind: code
+            bundle: "sha256:d6d58c7f48b55d1d34378daf53de9f82064fcd76d46f2c72c22495e3fe230d60"
+            why: "Drag points of a curve with the pointer; no element and no Core kind offers it"
+            alt: "Curve editor: the points of the curve are in the table below"
+            emits: { point-moved: { tenor: text, value: number } }
+            on:
+              point-moved: [ { fire: curve-picked, with: { tenor: "event.tenor", value: "event.value" } } ]
+      other.v1.sutra.yaml: |
+        rachana: 1.12
+        sutra: other
+        version: 1
+        match: { kind: record }
+        app: curves
+        title: { id: "'other'" }
+        state:
+          heard: { type: text }
+        on:
+          curve-picked: [ { set: { state: heard, to: "event.tenor" } } ]
+        data:
+          lit: { rows: [ { a: 1 } ] }
+        panels:
+          - { id: m, kind: markdown, text: "Copy", actions: [ { label: Copy, do: [ { copy: "${state.heard}" } ] } ] }
+    check: whole
+    app: |
+      rachana: 1.12
+      app: curves
+      version: 1
+      title: Curves
+      doc: { summary: "The application the code panel cases belong to." }
+      start: curve
+      pages:
+        curve: { sutra: curve@1, title: Curve }
+        other: { sutra: other@1, title: Other }
+      state:
+        desk:  { type: text }
+        shift: { type: number }
+      events:
+        curve-picked: { tenor: text, value: number }
+      actions: [ curves.propose-shift, curves.approve-shift, curves.drop-shift, curves.note, curves.flag, curves.price ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2188", "path": "/panels/0/actions/0/do/0/copy", "file": "other.v1.sutra.yaml"}]}
