@@ -11,7 +11,8 @@ import pytest
 from drishti_rachana import sources
 from drishti_rachana.server import _eval
 from drishti_rachana.sources.contract import DeclarationError
-from test_sources_support import ANA, declaration, host_of, loopback_only, make_ledger, query, recording_driver  # noqa: F401
+from test_sources_support import (ANA, RestFake, declaration, host_of, loopback_only, make_ledger, query, recording_driver,  # noqa: F401
+                                  rest_declaration)
 
 EVERY = {"id": "root", "desks": ["RATES", "FX", "CREDIT"]}
 ROWS = [(1, "RATES", "A", "A", "1.00"), (2, "RATES", "B", "C", "2.00"), (3, "FX", "D", None, None), (4, "FX", None, None, "4.00"),
@@ -120,3 +121,63 @@ def test_a_read_is_logged_when_no_audit_is_given_or_it_fails(tmp_path, caplog):
             assert query(h, "positions", {"filter": op("==", col("INSTRUMENT"), {"lit": "UST 10Y"})}, ANA)[0] == 200
         lines = [r.getMessage() for r in caplog.records if '"kind": "read"' in r.getMessage()]
         assert len(lines) == 1 and '"caller": "ana"' in lines[0] and "UST 10Y" not in lines[0]
+
+
+@pytest.mark.parametrize("flt", [op(n, col("INSTRUMENT"), {"lit": v}) for n in ("starts_with", "ends_with", "contains")
+                                 for v in ("", "N", "None", "e", None)] + [op("!", op("starts_with", col("INSTRUMENT"), {"lit": ""}))],
+                         ids=json.dumps)
+def test_an_empty_cell_is_never_matched_in_memory_or_in_sql(tmp_path, flt):
+    doc = declaration(make_ledger(tmp_path / "l.db", rows=ROWS))
+    h, _ = host_of(doc)
+    st, body = query(h, "positions", {"filter": flt}, EVERY)
+    assert st == 200, body
+    want = [r[0] for r in ROWS if _eval(flt, dict(zip(NAMES, r)), {})]
+    assert [v[0] for v in body["values"]] == want
+    if flt["op"] != "!":
+        assert not {4, 5} & set(want)                            # rows 4 and 5 hold no instrument
+
+
+@pytest.mark.parametrize("name", ["starts_with", "ends_with"])
+def test_a_rest_row_rule_never_matches_an_empty_cell(name):
+    fake = RestFake(rows=[{"SYMBOL": "None", "BID": "1", "OWNER": "x"}, {"SYMBOL": None, "BID": "2", "OWNER": "x"}])
+    try:
+        rule = op(name, col("SYMBOL"), {"lit": "None"})
+        h, _ = host_of(rest_declaration(fake.base, mode="service", **{"row-rule": rule}))
+        st, body = query(h, "quotes", {}, ANA)
+        assert st == 200 and len(body["values"]) == 1, body
+    finally:
+        fake.close()
+
+
+def test_the_byte_limit_holds_across_pages():
+    fake = RestFake(page=1)
+    try:
+        doc = rest_declaration(fake.base, mode="service", everyone=True, limits={"bytes": 100})
+        h, _ = host_of(doc)
+        st, body = query(h, "quotes", {}, ANA)
+        assert body["error"]["code"] == "rdp.limit.rows", body
+    finally:
+        fake.close()
+
+
+@pytest.mark.parametrize("where,key,value", [
+    ("headers", "Authorization", "Bearer abc123"), ("headers", "Cookie", "sid=abc123"), (None, "proxy", "http://u:abc123@proxy:8080"),
+    (None, "proxy", "u:abc123@proxy:8080"), (None, "base-url", "https://u:abc123@host/api"),
+])
+def test_a_secret_in_a_rest_source_is_refused_without_repeating_it(where, key, value):
+    doc = rest_declaration("http://127.0.0.1:9/api", mode="service", everyone=True)
+    src = doc["sources"]["pricing"]
+    src.update({where: {key: value}} if where else {key: value})
+    with pytest.raises(DeclarationError) as e:
+        sources.load(doc)
+    assert "abc123" not in str(e.value)
+
+
+@pytest.mark.parametrize("dsn", ["host=db user=u password=abc123", "postgresql://u:abc123@db/x", "scott/abc123@db:1521/svc",
+                                 "Driver=x;Server=db;PWD=abc123"])
+def test_a_password_in_a_connect_string_is_refused(tmp_path, dsn):
+    doc = declaration(make_ledger(tmp_path / "l.db"))
+    doc["sources"]["ledger"]["connect"] = {"dsn": dsn}
+    with pytest.raises(DeclarationError) as e:
+        sources.load(doc)
+    assert "abc123" not in str(e.value)

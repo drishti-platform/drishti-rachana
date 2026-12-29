@@ -314,6 +314,8 @@ class FilterSql:
 
     def _text(self, op: str, a: dict, b: dict) -> str:
         x, t = self._value(a)
+        if t == "string" and isinstance(b, dict) and "lit" in b and b["lit"] is None:
+            return FALSE                                             # an empty side never matches
         if t != "string" or not isinstance(b, dict) or not isinstance(b.get("lit"), str):
             raise _unsupported(self.table, op, f"{op} of a text column with a text literal only")
         s = b["lit"]
@@ -323,7 +325,7 @@ class FilterSql:
             pattern = "%" + s.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
             return f"(LOWER({x}) LIKE {self.st.bind(pattern)} ESCAPE '!')"
         if not s:
-            return TRUE
+            return f"({x} IS NOT NULL)"                              # every text starts and ends with '', an empty cell with nothing
         if op == "starts_with":
             return f"({self.d.substr}({x}, 1, {len(s)}) = {self.st.bind(s)})"
         return f"({self.d.right(x, len(s), self.table)} = {self.st.bind(s)})"
