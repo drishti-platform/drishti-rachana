@@ -819,6 +819,15 @@ final class JsParser {
     }
 
     private JsNode bindingTarget() {
+        enter();
+        try {
+            return bindingTarget0();
+        } finally {
+            depth--;
+        }
+    }
+
+    private JsNode bindingTarget0() {
         Token t = cur;
         if (at("[")) {
             advance();
@@ -1157,7 +1166,12 @@ final class JsParser {
             n.name = cur.value;
             advance();
             n.a = left;
-            n.b = binary(p == 12 ? 11 : p);                    // ** is right-associative
+            enter();                                           // a right operand nests (** is right-associative: a**a**a... nests each)
+            try {
+                n.b = binary(p == 12 ? 11 : p);
+            } finally {
+                depth--;
+            }
             left = n;
         }
     }
@@ -1214,6 +1228,15 @@ final class JsParser {
     }
 
     private JsNode newExpression() {
+        enter();
+        try {
+            return newExpression0();
+        } finally {
+            depth--;
+        }
+    }
+
+    private JsNode newExpression0() {
         Token t = cur;
         advance();
         if (at(".")) {

@@ -119,8 +119,9 @@ public final class CodeDeclarations {
             return null;
         }
         int reads = stored != null && stored.get("reads") instanceof Map<?, ?> r ? r.size() : 0;
-        return "the code panel draws without interaction (no input event, capture, canvas or measure): Core covers it; write "
-                + (reads == 1 ? "a table or a grid over its one read" : "Core panels or an offered element") + " instead";
+        return "the code panel draws without interaction (no input event, capture, canvas or measure): "
+                + (reads == 1 ? "write a table or a grid over its one read" : "write Core panels or an offered element")
+                + ", or say in why what is needed that they do not give";
     }
 
     private static void write(Object v, StringBuilder sb) {

@@ -26,7 +26,9 @@ import java.util.Set;
  * <ul>
  * <li>{@code RCH-2190} not parseable, not one classic script, too large, not UTF-8 (a lone surrogate), a byte-order mark;</li>
  * <li>{@code RCH-2191} a barred name (contract 6.4: {@code eval}, {@code Function}, a string timer, {@code import(}, the network,
- *     storage and worker names, {@code navigator}, ...), whether read as a global, as a member of any object, or written as text; and
+ *     storage and worker names, {@code navigator}, ...), whether read as a global, as a member of any object, declared at the top level,
+ *     or written as text where it is a key (a computed member, a pattern key, an argument of {@code Object.*} or {@code Reflect.*}:
+ *     the check refuses names, not data; a local or a parameter of that name is the bundle's own); and
  *     every global the script does not declare that is not the language's own, a timer, {@code performance}, {@code console} or
  *     {@code drishti} (the bundle "uses the SDK object only");</li>
  * <li>{@code RCH-2192} talking past the SDK: {@code postMessage}, {@code onmessage}, a {@code message} listener, {@code self} or
@@ -135,6 +137,9 @@ public final class CheckCode {
                 run.check(parsed);
             } catch (JsSyntaxError e) {
                 run.add("RCH-2190", e.line, e.column, "not parseable as a classic script: " + e.getMessage());
+            } catch (StackOverflowError e) {                    // a last guard: the parser and the walk bound their depth (MAX_DEPTH, no recursion)
+                run.problems.clear();
+                run.add("RCH-2190", 0, 0, "the script is nested too deeply to be checked");
             }
         }
         return run.report(hash);
@@ -287,6 +292,9 @@ public final class CheckCode {
             if (script.charAt(0) == '\uFEFF') {
                 add("RCH-2190", 1, 1, "a byte-order mark: a bundle is UTF-8 without one");
             }
+            if (script.startsWith("#!")) {
+                add("RCH-2190", 1, 1, "a hashbang line: a bundle is one classic worker script, never a command file");
+            }
             if (bytes.length > maxBytes) {
                 add("RCH-2190", 0, 0, "too large: " + bytes.length + " bytes, at most " + maxBytes);
             }
@@ -303,7 +311,7 @@ public final class CheckCode {
             facts.put("emits", List.copyOf(factEmits));
             facts.put("requests", List.copyOf(factRequests));
             facts.put("tags", List.copyOf(factTags));
-            facts.put("inputEvents", List.copyOf(factEvents));
+            facts.put("inputEvents", factEvents.stream().sorted().toList());
             facts.put("capture", capture);
             facts.put("canvas", canvas);
             facts.put("measure", measure);
@@ -318,6 +326,8 @@ public final class CheckCode {
             for (JsNode b : p.bindings()) {
                 if (b.name.equals("drishti")) {
                     add("RCH-2194", b, "the bundle declares a name drishti of its own, which hides the SDK: the check cannot follow its calls");
+                } else if (b.binding == null || p.top().names.get(b.name) != b.binding) {
+                    continue;                                  // a local or a parameter named self or fetch is the bundle's own name (GB ruling 1a)
                 } else if (BARRED.contains(b.name)) {          // a top-level var or function of that name is the global itself
                     add("RCH-2191", b, "the bundle declares the barred name " + b.name + " (at the top level it would be the global itself)");
                 } else if (TALK.contains(b.name) || b.name.equals("self") || b.name.equals("globalThis")) {
@@ -361,6 +371,12 @@ public final class CheckCode {
                     }
                 }
                 case "Call" -> call(n);
+                case "Id" -> {
+                    if (n.role == JsNode.Role.REF && n.binding != null && "h".equals(n.binding.sdkMember)
+                            && !(n.parent != null && n.parent.is("Call") && n.parent.a == n)) {
+                        hAsValue(n);
+                    }
+                }
                 case "ObjectPattern" -> {
                     for (JsNode prop : n.list) {
                         String k = prop.is("Rest") ? null : prop.computed ? (prop.a == null ? null : prop.a.literalText()) : prop.name;
@@ -372,6 +388,7 @@ public final class CheckCode {
                     }
                 }
                 case "ImportCall" -> add("RCH-2191", n, "import() is barred: a bundle loads no code");
+                case "With" -> add("RCH-2190", n, "with is refused: the names inside it cannot be resolved, so the check cannot see what they reach");
                 case "This" -> {
                     if (n.scope != null && topLevel(n.scope)) {
                         add("RCH-2192", n, "this at the top level is the worker's global object: use drishti only");
@@ -492,6 +509,8 @@ public final class CheckCode {
                     case "h" -> {
                         if (gp != null && gp.is("Declarator") && gp.b == p && gp.a.is("Id") && gp.a.binding != null) {
                             gp.a.binding.sdkMember = "h";
+                        } else if (!(gp != null && gp.is("Call") && gp.a == p)) {
+                            hAsValue(p);
                         }
                     }
                     default -> {
@@ -538,6 +557,15 @@ public final class CheckCode {
                     }
                 }
             }
+        }
+
+        /**
+         * {@code drishti.h} (or the {@code h} taken out of it) passed as a value: the elements it draws, and the events they hear, are out
+         * of sight, so the ladder never refuses the bundle as non-interactive (RGK-212: what the check cannot see is never refused).
+         */
+        private void hAsValue(JsNode at) {
+            eventsUnseen = true;
+            unseen(at, "drishti.h passed as a value (the elements it draws and their events)");
         }
 
         /** A named SDK call: its first argument must be a literal the declaration lists. */
@@ -609,7 +637,11 @@ public final class CheckCode {
             }
         }
 
-        /** A string or template text that is exactly a barred name: the check cannot see how it is used. */
+        /**
+         * A string or template text that is exactly a barred name where it is a key (GB ruling 1b: check_code refuses names, not data): an
+         * argument of a member of {@code Object} or {@code Reflect} (a computed member and a pattern key are reported as members). As a
+         * value ({@code "fetch"} shown, compared or stored) it passes.
+         */
         private void text(JsNode n, String s) {
             if (s == null) {
                 return;
@@ -618,11 +650,25 @@ public final class CheckCode {
             if (p != null && p.is("Member") && p.computed && p.b == n) {
                 return;                                            // reported as a member
             }
+            if (!reflectiveArgument(n)) {
+                return;
+            }
             if (BARRED.contains(s) || s.equals("constructor")) {
                 add("RCH-2191", n, "the text \"" + s + "\" names a barred name; a bundle never writes it, even as text");
             } else if (TALK.contains(s)) {
                 add("RCH-2192", n, "the text \"" + s + "\" names a way past the SDK; a bundle never writes it, even as text");
             }
+        }
+
+        /** Whether {@code n} is an argument of {@code Object.<m>(...)} or {@code Reflect.<m>(...)} (the globals, not a local of that name). */
+        private static boolean reflectiveArgument(JsNode n) {
+            JsNode c = n.parent;
+            if (c == null || !c.is("Call") || c.a == n || !c.list.contains(n)) {
+                return false;
+            }
+            JsNode callee = c.a;
+            return callee != null && callee.is("Member") && callee.a != null && callee.a.is("Id") && callee.a.binding == null
+                    && (callee.a.name.equals("Object") || callee.a.name.equals("Reflect"));
         }
 
         private void call(JsNode c) {
@@ -662,9 +708,25 @@ public final class CheckCode {
             }
         }
 
-        private static boolean stringish(JsNode n) {
-            return n.is("String") || n.is("Template") || n.is("TaggedTemplate")
-                    || n.is("Binary") && "+".equals(n.name) && (stringish(n.a) || stringish(n.b));
+        /** Text, or a {@code +} chain holding text; walked without recursion (a hostile chain of any length). */
+        private static boolean stringish(JsNode root) {
+            java.util.ArrayDeque<JsNode> todo = new java.util.ArrayDeque<>();
+            todo.push(root);
+            while (!todo.isEmpty()) {
+                JsNode n = todo.pop();
+                if (n.is("String") || n.is("Template") || n.is("TaggedTemplate")) {
+                    return true;
+                }
+                if (n.is("Binary") && "+".equals(n.name)) {
+                    if (n.b != null) {
+                        todo.push(n.b);
+                    }
+                    if (n.a != null) {
+                        todo.push(n.a);
+                    }
+                }
+            }
+            return false;
         }
 
         /** {@code h(tag, props, ...children)}: literal tags, attributes, style properties, classes and events in the vocabulary. */
@@ -692,6 +754,7 @@ public final class CheckCode {
                 return;
             }
             if (!props.is("Object")) {
+                eventsUnseen = true;                               // its on may hold events the check cannot name (RGK-212 never refuses those)
                 unseen(props, "props that are not an object literal");
                 if (isCanvas) {
                     add("RCH-2196", props, "a canvas whose alt and onCanvas the check cannot see: write them in the props");
@@ -701,11 +764,13 @@ public final class CheckCode {
             Set<String> keys = new LinkedHashSet<>();
             for (JsNode prop : props.list) {
                 if (prop.is("Spread")) {
+                    eventsUnseen = true;
                     unseen(prop, "props spread into an element");
                     continue;
                 }
                 String key = prop.computed ? (prop.a == null ? null : prop.a.literalText()) : prop.name;
                 if (key == null) {
+                    eventsUnseen = true;
                     unseen(prop, "a prop with a computed name");
                     continue;
                 }
@@ -779,38 +844,49 @@ public final class CheckCode {
             }
         }
 
-        private void classes(JsNode value) {
-            if (value == null) {
-                return;
+        /** The classes a value can take: literals checked, the branches of ?:, ||, ?? and && followed; walked without recursion. */
+        private void classes(JsNode root) {
+            java.util.ArrayDeque<JsNode> todo = new java.util.ArrayDeque<>();
+            if (root != null) {
+                todo.push(root);
             }
-            String text = value.literalText();
-            if (text != null) {
-                for (String c : text.trim().split("\\s+")) {
-                    if (!c.isEmpty() && !v.classes.contains(c)) {
-                        add("RCH-2195", value, "\"" + c + "\" is not a class of the render vocabulary");
+            while (!todo.isEmpty()) {
+                JsNode value = todo.pop();
+                String text = value.literalText();
+                if (text != null) {
+                    for (String c : text.trim().split("\\s+")) {
+                        if (!c.isEmpty() && !v.classes.contains(c)) {
+                            add("RCH-2195", value, "\"" + c + "\" is not a class of the render vocabulary");
+                        }
                     }
+                    continue;
                 }
-                return;
+                switch (value.type) {
+                    case "Cond" -> {
+                        push(todo, value.c);
+                        push(todo, value.b);
+                    }
+                    case "Binary" -> {
+                        if ("||".equals(value.name) || "??".equals(value.name)) {
+                            push(todo, value.b);
+                            push(todo, value.a);
+                        } else if ("&&".equals(value.name)) {
+                            push(todo, value.b);
+                        } else {
+                            unseen(value, "a class that is not a literal");
+                        }
+                    }
+                    case "Literal" -> {
+                        // null, false: no class
+                    }
+                    default -> unseen(value, "a class that is not a literal");
+                }
             }
-            switch (value.type) {
-                case "Cond" -> {
-                    classes(value.b);
-                    classes(value.c);
-                }
-                case "Binary" -> {
-                    if ("||".equals(value.name) || "??".equals(value.name)) {
-                        classes(value.a);
-                        classes(value.b);
-                    } else if ("&&".equals(value.name)) {
-                        classes(value.b);
-                    } else {
-                        unseen(value, "a class that is not a literal");
-                    }
-                }
-                case "Literal" -> {
-                    // null, false: no class
-                }
-                default -> unseen(value, "a class that is not a literal");
+        }
+
+        private static void push(java.util.ArrayDeque<JsNode> todo, JsNode n) {
+            if (n != null) {
+                todo.push(n);
             }
         }
 

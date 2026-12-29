@@ -116,6 +116,33 @@ class CheckCodeTest {
         assertThat(r.facts().get("tags")).isEqualTo(List.of("table", "tr", "td"));
     }
 
+    /** RGK-212 (GB ruling 2): props the check cannot see, and drishti.h passed as a value, are never read as "draws without interaction". */
+    static Stream<Arguments> unseenEvents() {
+        return Stream.of(
+                Arguments.of("a common wrapper of h", "(function () { const el = (t, p, ...c) => drishti.h(t, p, ...c);"
+                        + " drishti.render(el(\"div\", { class: \"dr-panel\" })); })();"),
+                Arguments.of("props that are not an object literal", iife("const p = { class: \"dr-panel\" }; render(h(\"div\", p));")),
+                Arguments.of("spread props", iife("const p = {}; render(h(\"div\", { ...p }));")),
+                Arguments.of("a computed prop name", iife("const k = \"class\"; render(h(\"div\", { [k]: \"dr-panel\" }));")),
+                Arguments.of("drishti.h passed as a value", "(function () { const draw = (f) => f(\"div\", null); drishti.render(draw(drishti.h)); })();"),
+                Arguments.of("an h taken out passed as a value", iife("const draw = (f) => f(\"div\", null); render(draw(h));")));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("unseenEvents")
+    void whatTheCheckCannotSeeIsNeverReadAsNonInteractive(String name, String script) {
+        CheckCode.Report r = check(script);
+        assertThat(r.problems()).as(name).isEmpty();
+        assertThat(r.facts().get("interactive")).as(name).isEqualTo(true);
+        assertThat((List<?>) r.facts().get("unseen")).as(name).isNotEmpty();
+    }
+
+    @Test
+    void inputEventsAreSorted() {
+        CheckCode.Report r = check(iife("render(h(\"div\", { on: { pointerup: () => 0, click: () => 0, keydown: () => 0 } }));"));
+        assertThat(r.facts().get("inputEvents")).isEqualTo(List.of("click", "keydown", "pointerup"));
+    }
+
     @Test
     void whatTheCheckCannotSeeIsListedAndCountsAsInteractive() {
         CheckCode.Report r = check(iife("const tag = \"div\"; const handlers = {}; const props = { class: \"dr-panel\" };\n"
@@ -144,6 +171,8 @@ class CheckCodeTest {
         out.add(Arguments.of("byte-order mark", "\uFEFF" + iife(""), "RCH-2190"));
         out.add(Arguments.of("lone surrogate", iife("const s = \"\uD800\";"), "RCH-2190"));
         out.add(Arguments.of("empty", "", "RCH-2190"));
+        out.add(Arguments.of("hashbang", "#!/usr/bin/env node\n" + iife(""), "RCH-2190"));
+        out.add(Arguments.of("with", "(function () { const o = {}; with (o) { Math.max(1, 2); } })();", "RCH-2190"));
         // 2191: barred names, dynamic code, names outside the worker's set
         out.add(Arguments.of("string timer", iife("setTimeout(\"drishti.ready()\", 10);"), "RCH-2191"));
         out.add(Arguments.of("string timer through +", iife("setInterval(\"x\" + 1, 10);"), "RCH-2191"));
@@ -158,7 +187,9 @@ class CheckCodeTest {
         out.add(Arguments.of("implicit global", iife("leak = 1;").replace("\"use strict\";", ""), "RCH-2191"));
         out.add(Arguments.of("arguments at the top level", "arguments;", "RCH-2191"));
         out.add(Arguments.of("addEventListener for another event", iife("addEventListener(\"error\", () => 0);"), "RCH-2191"));
-        out.add(Arguments.of("declares fetch", iife("let fetch = 1;"), "RCH-2191"));
+        out.add(Arguments.of("declares fetch at the top level", "let fetch = 1;\n" + iife(""), "RCH-2191"));
+        out.add(Arguments.of("barred text as an Object key", iife("const o = {}; Object.defineProperty(o, \"fetch\", { value: 1 });"), "RCH-2191"));
+        out.add(Arguments.of("barred template as an Object key", iife("const o = {}; Object.getOwnPropertyDescriptor(o, `Worker`);"), "RCH-2191"));
         out.add(Arguments.of("barred member of the global", iife("self.importScripts(\"x.js\");"), "RCH-2191"));
         // 2192: talking past the SDK
         out.add(Arguments.of("postMessage", iife("postMessage({ t: \"patch\", seq: 1, ops: [] });"), "RCH-2192"));
@@ -178,7 +209,8 @@ class CheckCodeTest {
         out.add(Arguments.of("top-level function", "function view() { return 1; }", "RCH-2192"));
         out.add(Arguments.of("an SDK member that does not exist", iife("drishti.fetchRows(\"curve\");"), "RCH-2192"));
         out.add(Arguments.of("a state member that does not exist", iife("drishti.state.all();"), "RCH-2192"));
-        out.add(Arguments.of("declares self", iife("const self = 1;"), "RCH-2192"));
+        out.add(Arguments.of("declares self at the top level", "const self = 1;\n" + iife(""), "RCH-2192"));
+        out.add(Arguments.of("talk text as an Object key", iife("const o = {}; Object.hasOwn(o, \"postMessage\");"), "RCH-2192"));
         // 2193: names the declaration does not list
         out.add(Arguments.of("undeclared read", iife("drishti.read(\"positions\");"), "RCH-2193"));
         out.add(Arguments.of("undeclared emit", iife("drishti.emit(\"set-admin\", {});"), "RCH-2193"));
@@ -237,13 +269,59 @@ class CheckCodeTest {
 
     @ParameterizedTest
     @MethodSource("barred")
-    void everyBarredNameIsRefusedAsAGlobalAsAMemberAndAsText(String name) {
+    void everyBarredNameIsRefusedAsAGlobalAsAMemberAsAKeyAndDeclaredAtTheTopLevel(String name) {
         assertThat(codes(check(iife("const x = " + name + ";")))).as(name).containsExactly("RCH-2191");
         assertThat(codes(check(iife("const o = {}; const x = o." + name + ";")))).as(name).containsExactly("RCH-2191");
         assertThat(codes(check(iife("const o = {}; const x = o[\"" + name + "\"];")))).as(name).containsExactly("RCH-2191");
-        assertThat(codes(check(iife("const x = \"" + name + "\";")))).as(name).containsExactly("RCH-2191");
+        assertThat(codes(check(iife("const o = {}; const x = Object.getOwnPropertyDescriptor(o, \"" + name + "\");")))).as(name).containsExactly("RCH-2191");
         assertThat(codes(check(iife("const x = self." + name + ";")))).as(name).containsExactly("RCH-2191");
-        assertThat(codes(check(iife("{ let " + name + " = 0; }")))).as(name).contains("RCH-2191");
+        assertThat(codes(check("let " + name + " = 0;\n" + iife("")))).as(name).contains("RCH-2191");
+    }
+
+    /** GB ruling 1 narrowed: check_code refuses names, not data; a local or a parameter of a barred name is the bundle's own. */
+    @ParameterizedTest
+    @MethodSource("barred")
+    void aBarredNameAsDataOrAsALocalNamePasses(String name) {
+        assertThat(check(iife("const x = \"" + name + "\"; render(h(\"div\", null, x, `${x}`));")).problems()).as(name + " as a value").isEmpty();
+        assertThat(check(iife("{ let " + name + " = 0; drishti.size(" + name + "); }")).problems()).as(name + " as a block local").isEmpty();
+        assertThat(check(iife("const f = (" + name + ") => " + name + " + 1; f(1);")).problems()).as(name + " as a parameter").isEmpty();
+    }
+
+    @Test
+    void selfAsALocalOrAParameterPasses() {
+        assertThat(check(iife("const f = (self) => self + 1; const g = function (globalThis) { return globalThis; }; f(g(1));")).problems()).isEmpty();
+        assertThat(check(iife("const label = \"postMessage\"; render(h(\"div\", null, label));")).problems()).isEmpty();
+    }
+
+    // ---- hostile nests: a clean refusal, never a stack error (GB check 1) ----
+
+    static Stream<Arguments> nests() {
+        int n = 60_000;
+        return Stream.of(
+                Arguments.of("nested array patterns", "let " + "[".repeat(n) + "a" + "]".repeat(n) + " = 0;"),
+                Arguments.of("nested object patterns", "let " + "{a:".repeat(n / 2) + "b" + "}".repeat(n / 2) + " = 0;"),
+                Arguments.of("new new new", "new ".repeat(n) + "Map;"),
+                Arguments.of("right-associative powers", iife("const x = 2" + "**2".repeat(n) + ";")),
+                Arguments.of("parentheses", iife("const x = " + "(".repeat(n) + "1" + ")".repeat(n) + ";")),
+                Arguments.of("unary chain", iife("const x = " + "!".repeat(n * 2) + "1;")));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("nests")
+    void aHostileNestIsRefusedCleanly(String name, String script) {
+        assertThat(script.getBytes(StandardCharsets.UTF_8).length).isLessThanOrEqualTo(CheckCode.DEFAULT_MAX_BYTES);
+        CheckCode.Report r = check(script);
+        assertThat(r.ok()).as(name).isFalse();
+        assertThat(codes(r)).as(name + ": " + r.problems()).containsExactly("RCH-2190");
+    }
+
+    @Test
+    void longFlatChainsAreWalkedWithoutRecursion() {
+        int n = 40_000;
+        CheckCode.Report timer = check(iife("const a = 1; setTimeout(" + "a + ".repeat(n) + "\"x\", 10);"));
+        assertThat(codes(timer)).containsExactly("RCH-2191");
+        CheckCode.Report classes = check(iife("render(h(\"div\", { class: " + "\"dr-panel\" || ".repeat(n) + "\"dr-panel\" }));"));
+        assertThat(classes.problems()).isEmpty();
     }
 
     @Test

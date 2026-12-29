@@ -138,7 +138,9 @@ the text of a `prose` or `markdown` panel (a painter turns Markdown into links);
 all, 2.19.3.)
 
 `checkApp` reports a sink reached through another page once, in the file of the sink, with the path of the sink. A `go` and its `args`
-are allowed places, but they carry the taint into the page they open: there `args.<name>` is tainted.
+are allowed places, but they carry the taint into the page they open: there `args.<name>` is tainted. A page link (`link: {page, args}`,
+2.18.3.1) carries it as a `go` does, and so does a nav entry's `args` that reads a tainted application state. `checkApp` runs the pages
+to a fixpoint: until a round adds nothing, for any number of pages (at most 40).
 
 #### 2.20.5 What the bundle may do [since 1.12, informative]
 
@@ -197,7 +199,7 @@ A generated page of an application may hold a code panel only through the host's
 
 | Code | Refusal | At |
 |---|---|---|
-| `RGK-212` | **the ladder**: a code panel where Core or an offered element covers the need. Decided from the bundle's `check_code` report: a bundle that lists no input event (`on` in `h` props), no `capture`, no `canvas` and no `measure` draws without interaction, and is refused with the Core construct its `reads` suggest (one `rows` read: `table` or `grid`; several, or none: Core panels or an element) | the panel's `bundle` |
+| `RGK-212` | **the ladder**: a code panel where Core or an offered element covers the need. Decided from the bundle's `check_code` report: a bundle that lists no input event (`on` in `h` props), no `capture`, no `canvas` and no `measure`, and nothing the check could not see (props that are not an object literal, spread props, a computed prop name, `drishti.h` passed as a value: `facts.interactive`), draws without interaction, and is refused with the Core construct its `reads` suggest (one `rows` read: `table` or `grid`; several, or none: Core panels or an offered element), or the words to say in `why` what is needed. A nudge of the generated path, never a control | the panel's `bundle` |
 | `RGK-213` | a code panel in a generated page whose author does not hold `genui:code` | the panel's `kind` |
 | `RGK-214` | the `code` layer switched off for this person, or the sandbox not available (as 2.19.10) | the panel's `kind` |
 
