@@ -541,8 +541,10 @@ def inspect(folder: Folder, problems: Optional[List[dict]] = None, view: Optiona
     nav = []
     for sec in app_doc.get("navigation") or app_doc.get("nav") or []:
         if isinstance(sec, dict):
-            nav.append({"section": str(sec.get("section") or sec.get("title") or ""),
-                        "pages": [str(x if not isinstance(x, dict) else x.get("page")) for x in sec.get("pages") or []]})
+            entries = sec.get("entries") or sec.get("pages") or []
+            nav.append({"section": str(sec.get("label") or sec.get("section") or sec.get("title") or ""),
+                        "pages": [str(x if not isinstance(x, dict) else x.get("page")) for x in entries
+                                  if not isinstance(x, dict) or x.get("page")]})
     pages = []
     for p in cap["pages"]:
         root = folder.roots.get(p["file"], {})
