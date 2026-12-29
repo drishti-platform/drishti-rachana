@@ -16,12 +16,17 @@ final class Scenarios {
 
     /** Whether one of a panel's written options reads {@code $.<name>} for a name of {@code names}. */
     static boolean reads(Map<String, Object> options, Set<String> names) {
+        return which(options, names) != null;
+    }
+
+    /** The first name of {@code names} a panel's written options read as {@code $.<name>}, or null. */
+    static String which(Map<String, Object> options, Set<String> names) {
         for (String n : names) {
             if (mentions(options, Pattern.compile("\\$\\." + Pattern.quote(n) + "(?![A-Za-z0-9_-])"))) {
-                return true;
+                return n;
             }
         }
-        return false;
+        return null;
     }
 
     private static boolean mentions(Object x, Pattern p) {

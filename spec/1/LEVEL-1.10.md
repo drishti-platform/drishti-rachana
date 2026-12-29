@@ -4,8 +4,8 @@
 **Normative.** This file is part of [the Rachana specification](SPEC.md): section 2.18 of its document model, kept in a file of its own so
 that each file stays readable. Every convention, section number and code of SPEC.md holds here; "2.8 item 4" names a section of SPEC.md,
 "2.11.5" a section of [LEVEL-1.4.md](LEVEL-1.4.md), "2.18.x" a section of this file. Its machine forms are [app.schema.json](app.schema.json),
-[action-contract.schema.json](action-contract.schema.json), [sutra-1.10.schema.json](sutra-1.10.schema.json) and
-[viewmodel-1.10.schema.json](viewmodel-1.10.schema.json) (2.18.11); its cases are the level 1.10 suites of `conformance/1/` (2.18.15).
+[action-contract.schema.json](action-contract.schema.json), and its additions in the generated [sutra.schema.json](sutra.schema.json) and
+in [viewmodel.schema.json](viewmodel.schema.json) (2.18.11); its cases are the level 1.10 suites of `conformance/1/` (2.18.15).
 
 ### 2.18 Level 1.10: applications [since 1.10]
 
@@ -538,12 +538,10 @@ different scope.
 |---|---|
 | [app.schema.json](app.schema.json) | the application document (2.18.1) |
 | [action-contract.schema.json](action-contract.schema.json) | an action contract as the `ActionResolver` hands it to a compile (2.18.9); the `actions.yaml` files of the conformance cases are fixtures in this shape, not a Rachana document kind |
-| [sutra-1.10.schema.json](sutra-1.10.schema.json) | the level 1.10 additions to a Sutra's structure (the effects, a page's `app:` and `on:`, the kind `flow`, the form keys, a what-if entry) |
-| [viewmodel-1.10.schema.json](viewmodel-1.10.schema.json) | ViewModel contract 1.10's additions (2.18.12) and `AppView` |
 
 `sutra.schema.json` and `rachana.lang.json` are generated from the compiler's tables at the newest level built, and `viewmodel.schema.json` is
-the compiler's own; the compiler build of level 1.10 writes the additions of the last two files into them, and those two files then leave
-this folder (one home per fact). `app.schema.json` and `action-contract.schema.json` stay. In `app.schema.json` the level is read as written,
+the compiler's own: the level 1.10 additions to a Sutra's structure (the effects, a page's `app:` and `on:`, the kind `flow`, the form keys, a
+what-if entry) are in the first, ViewModel contract 1.10's additions (2.18.12) and `AppView` in the last (one home per fact). `app.schema.json` and `action-contract.schema.json` stay. In `app.schema.json` the level is read as written,
 as in `sutra.schema.json` (a bare `1.1` is level 1.1, never 1.10).
 
 **Rachana-EL.** Level 1.10 adds **no token and no syntax**: [rachana-el.ebnf](rachana-el.ebnf) is unchanged. The new names an expression

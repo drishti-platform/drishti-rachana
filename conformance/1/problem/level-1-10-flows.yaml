@@ -2,7 +2,7 @@
 suite: problem/level-1-10-flows
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "The panel kind flow (SPEC 2.18.5, language 1.10): a form in steps written in the form's own grammar (fields flat, each naming its step; rules; hints), plus action, key, readonly-when and cancel; a step also takes when, panels, rules, next and back. Flow refusals are RCH-2149, the form's own checks keep RCH-2058, the server's status and step are RCH-2150. Synthetic data only."
 given:
   today: "2026-01-15"

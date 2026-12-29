@@ -386,6 +386,96 @@
     "raisedBy" : [ "parse.SutraBuilder" ],
     "since" : "1.4"
   }, {
+    "code" : "RCH-2140",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2141",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppCheck", "app.AppDocument" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2142",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2143",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2144",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppCheck", "parse.AppEffects", "parse.Level14Reader" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2145",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument", "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2146",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2147",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2148",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2149",
+    "profile" : "core",
+    "raisedBy" : [ "parse.FlowReader" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2150",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2151",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Forms110" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2152",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Forms110" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2153",
+    "profile" : "core",
+    "raisedBy" : [ "parse.WhatIfReader" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2154",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.WhatIfReader" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2155",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Level14Reader" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2156",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppCheck" ],
+    "since" : "1.10"
+  }, {
+    "code" : "RCH-2157",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects" ],
+    "since" : "1.10"
+  }, {
     "code" : "RCH-2300",
     "profile" : "analytic",
     "raisedBy" : [ "analytic.AnalyticPages" ],
@@ -3738,6 +3828,10 @@
       "since" : "1.0"
     } ],
     "sutra" : [ {
+      "name" : "app",
+      "profile" : "core",
+      "since" : "1.10"
+    }, {
       "name" : "args",
       "profile" : "core",
       "since" : "1.4"
@@ -3794,6 +3888,10 @@
       "profile" : "core",
       "since" : "1.0"
     }, {
+      "name" : "on",
+      "profile" : "core",
+      "since" : "1.10"
+    }, {
       "name" : "overlays",
       "profile" : "core",
       "since" : "1.4"
@@ -3843,7 +3941,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.9",
+  "language" : "1.10",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -3889,6 +3987,12 @@
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
+  }, {
+    "name" : "flow",
+    "optional" : [ "cancelLabel", "initial", "submitLabel" ],
+    "profile" : "core",
+    "required" : [ "flow" ],
+    "since" : "1.10"
   }, {
     "name" : "form",
     "optional" : [ "cancelLabel", "initial", "submitLabel" ],
@@ -4132,7 +4236,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "form" ],
+    "kinds" : [ "flow", "form" ],
     "name" : "cancelLabel",
     "profile" : "core",
     "since" : "1.0"
@@ -4317,6 +4421,11 @@
     "profile" : "core",
     "since" : "1.7"
   }, {
+    "kinds" : [ "flow" ],
+    "name" : "flow",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
     "kinds" : [ "board", "bullet", "candlestick", "chart", "gauge", "hbar", "histogram", "line", "map", "metric", "pivot", "scatter", "surface", "tree", "treemap", "waterfall" ],
     "name" : "fmt",
     "profile" : "core",
@@ -4392,7 +4501,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "form" ],
+    "kinds" : [ "flow", "form" ],
     "name" : "initial",
     "profile" : "core",
     "since" : "1.0"
@@ -4702,7 +4811,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "prose", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "prose", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "source",
     "profile" : "core",
     "since" : "1.0"
@@ -4777,7 +4886,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "form" ],
+    "kinds" : [ "flow", "form" ],
     "name" : "submitLabel",
     "profile" : "core",
     "since" : "1.0"
@@ -4922,7 +5031,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "prose", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "prose", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "when",
     "profile" : "core",
     "since" : "1.0"
@@ -4963,7 +5072,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.9",
+  "reference" : "Drishti Rachana language 1.10",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

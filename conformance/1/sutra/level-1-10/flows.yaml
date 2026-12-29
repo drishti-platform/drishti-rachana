@@ -2,7 +2,7 @@
 suite: sutra/level-1-10/flows
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "A flow panel in the view (SPEC 2.18.5, contract 1.10): FlowPanel with the status and draft the host gives (given.flows). Synthetic data only."
 given:
   today: "2026-01-15"

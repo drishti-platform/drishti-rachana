@@ -532,6 +532,27 @@ public final class ViewBuilder {
             s.panels().forEach(p -> byId.put(p.id(), p));
             view = view.withPanels(view.panels().stream().map(pv -> byId.get(pv.id()) != null && Scenarios.reads(byId.get(pv.id()).options(), names) ? pv.withScenario(true) : pv)
                     .toList());
+            if (view.datasets() != null) {                                 // Dataset.whatIf: the entry's action, its inputs evaluated, its every and preview
+                Map<String, ViewModel.Dataset> marked = new LinkedHashMap<>(view.datasets());
+                for (com.ash.drishtiplatform.rachana.model.Panel p : s.panels()) {
+                    String n = Scenarios.which(p.options(), names);
+                    String key = p.options().get("dataset") instanceof String d ? d : p.id();
+                    if (n != null && marked.get(key) != null && whatIfs.get(n) instanceof com.ash.drishtiplatform.rachana.parse.WhatIfReader.WhatIf w) {
+                        Map<String, Object> wi = new LinkedHashMap<>();
+                        wi.put("action", w.action());
+                        Map<String, Object> inputs = new LinkedHashMap<>();
+                        w.inputs().forEach((k, x) -> inputs.put(k, soft(() -> Values.simplify(el.compile(x).eval(eval)) instanceof com.ash.drishtiplatform.rachana.api.Node nd
+                                ? (nd.isMissing() ? null : nd.unwrap()) : Values.simplify(el.compile(x).eval(eval)))));
+                        wi.put("inputs", inputs);
+                        wi.put("every", w.every());
+                        if (w.preview() != null && !w.preview().isEmpty()) {
+                            wi.put("preview", w.preview());
+                        }
+                        marked.put(key, marked.get(key).withWhatIf(wi));
+                    }
+                }
+                view = view.withDatasets(marked);
+            }
         }
         return com.ash.drishtiplatform.rachana.view.Contract110.uses(view) == null ? view : view.withStamp("1.10");
     }

@@ -2,7 +2,7 @@
 suite: sutra/level-1-10/pages
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "A page of an application in the view (SPEC 2.18.2, 2.18.4, contract 1.10). Synthetic data only."
 given:
   today: "2026-01-15"
@@ -116,6 +116,24 @@ cases:
       panels:
         - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" }, { label: Desk, bind: "@.desk" }, { label: Used, bind: "@.used", fmt: amount0 } ] }
     expect: {"at": {"/on": {"breach-changed": [{"do": "refresh", "scope": "data", "names": ["breaches"]}]}}}
+
+  - id: a-quoted-on-key-is-the-same-key
+    kind: sutra
+    source: "SPEC 2.18.4; SPEC 2.1 (a key is text: a bare on is the word on, never a YAML 1.1 boolean)"
+    files: *desk
+    sutra: |
+      rachana: 1.10
+      sutra: desk-list
+      version: 1
+      app: desk
+      title: { id: "'desk-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX, limit: 100, used: 120, status: open } ] }
+      "on":
+        breach-changed: [ { refresh: { data: [ breaches ] } } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], 'on': { row-click: [ { notify: "${@.id}" } ] } }
+    expect: {"at": {"/on": {"breach-changed": [{"do": "refresh", "scope": "data", "names": ["breaches"]}]}, "/panels/0/data/rows/0/on": {"row-click": [{"do": "notify", "text": "B1"}]}}}
 
   - id: without-app-app-reads-a-field
     kind: sutra

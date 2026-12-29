@@ -2,7 +2,7 @@
 suite: problem/level-1-10-effects
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "The six effects of level 1.10 (SPEC 2.18.3): go and a page link, submit, refresh, fire, export, copy; each refusal with its code and path. Synthetic data only."
 given:
   today: "2026-01-15"

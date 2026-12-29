@@ -2,7 +2,7 @@
 suite: problem/level-1-10-levels
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "Level 1.10 is additive (SPEC 2.18, 2.18.14): below 1.10 the six effects keep RCH-2023 and today's words (pinned by problem/state), every other name of level 1.10 is RCH-2008, and a Sutra of 1.9 is unchanged. The Sutras declare 1.9; the file is since 1.10 because only a runtime of 1.10 knows these answers. Synthetic data only."
 given:
   today: "2026-01-15"
@@ -130,6 +130,38 @@ cases:
       panels:
         - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/on"}]}
+
+  - id: a-quoted-on-below-1-10-is-the-same-key
+    kind: problem
+    source: "SPEC 2.18 (RCH-2008); SPEC 2.1 (a key is text: on bare or quoted is one key)"
+    sutra: |
+      rachana: 1.9
+      sutra: old-list
+      version: 1
+      match: { kind: record }
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      "on":
+        enter: [ { notify: Hi } ]
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/on"}]}
+
+  - id: a-bare-on-key-of-a-panel-is-the-word-on
+    kind: problem
+    source: "SPEC 2.1 (a key is text: a bare on is the word on, never a YAML 1.1 boolean)"
+    sutra: |
+      rachana: 1.10
+      sutra: old-list
+      version: 1
+      match: { kind: record }
+      title: { id: "'old-list'" }
+      data:
+        breaches: { rows: [ { id: B1, desk: FX } ] }
+      panels:
+        - { id: list, kind: table, rows: "$.breaches", columns: [ { label: Breach, bind: "@.id" } ], on: { row-click: [ { notify: "x" } ] } }
+    expect: {"ok": true, "problems": []}
 
   - id: the-kind-flow-below-1-10
     kind: problem

@@ -2,7 +2,7 @@
 suite: fire/level-1-10
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "Level 1.10 triggers fired as a painter fires them (SPEC 2.18.3 to 2.18.5, FORMAT 5.15): the effects handed to the host, a flow's next, submit and cancel, a page hearing enter and an event. Synthetic data only."
 given:
   today: "2026-01-15"

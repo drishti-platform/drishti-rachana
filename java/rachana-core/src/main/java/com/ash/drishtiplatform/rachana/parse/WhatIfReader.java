@@ -17,12 +17,12 @@ import java.util.regex.Pattern;
  * {@code every}. Codes: {@code RCH-2153} an entry that cannot stand, {@code RCH-2154} a contract the application does not list,
  * {@code RCH-2073} a second source or {@code live}.
  */
-final class WhatIfReader {
+public final class WhatIfReader {
 
     private WhatIfReader() {}
 
     /** What a page's what-if entry is: the contract, its inputs (name to expression), {@code as}, {@code every} and the preview's expressions. */
-    record WhatIf(String action, Map<String, String> inputs, String as, int every, Map<String, String> preview) {}
+    public record WhatIf(String action, Map<String, String> inputs, String as, int every, Map<String, String> preview) {}
 
     private static final Pattern OUTSIDE = Pattern.compile("(^|[^A-Za-z0-9_.@])(ctl|state|args|app)\\.|\\$");
 

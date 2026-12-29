@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python" / "src"))
 from drishti_rachana.engine import Rachana  # noqa: E402
 
 BY_KIND = {"expr": "evaluate", "expr-error": "evaluateError", "check": "checked", "grammar": "grammar", "format": "format", "problem": "check",
-           "sutra": "view", "patch": "patch", "fire": "fire", "plan": "plan", "lib": "library"}
+           "sutra": "view", "patch": "patch", "fire": "fire", "plan": "plan", "lib": "library", "app": "app"}
 
 
 def main(argv):

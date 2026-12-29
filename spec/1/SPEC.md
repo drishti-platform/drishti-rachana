@@ -23,7 +23,6 @@ Companion files in this folder (the end of this text, "Files of this folder", sa
 | `rachana.lang.json`, `sutra.schema.json` | every key, kind, option; document structure (generated) |
 | [viewmodel.schema.json](viewmodel.schema.json) | the ViewModel |
 | [app.schema.json](app.schema.json), [action-contract.schema.json](action-contract.schema.json) | the application document and an action contract as a compile sees it (level 1.10, 2.18) |
-| [sutra-1.10.schema.json](sutra-1.10.schema.json), [viewmodel-1.10.schema.json](viewmodel-1.10.schema.json) | the level 1.10 additions to the document structure and to the ViewModel, until the compiler build of level 1.10 writes them into the generated `sutra.schema.json` and into `viewmodel.schema.json` (2.18.11) |
 | [PROTOCOL.md](PROTOCOL.md) and the JSON Schemas in [data-protocol/](data-protocol/) | the Data Protocol v1: tables, rows, query and filter tree, live patches, errors, bridge |
 
 ## 0. Conventions
@@ -2269,7 +2268,7 @@ today's rows, as before.
 
 Appended to 1.9 by the same rules (optional, after the fields of its record, left out when unused; new definitions carry `x-since: "1.10"`). It
 carries what language level 1.10 adds (SPEC 2.18); the table of fields is LEVEL-1.10.md 2.18.12 and the machine form
-[viewmodel-1.10.schema.json](viewmodel-1.10.schema.json). `contract` is `"1.10"` only when the view carries one of them; a document of a Sutra
+this folder's [viewmodel.schema.json](viewmodel.schema.json) (each addition with `x-since: "1.10"`). `contract` is `"1.10"` only when the view carries one of them; a document of a Sutra
 below level 1.10 never has any. The new records: `AppRef` (`ViewModel.app`), `FlowPanel` (the data of a `flow` panel: `FormPanel`'s fields
 plus `{action?, key?, status, step, readonly, cancel?, steps}`) and `FlowStep` (the form's step plus `{shown, panels?, next?, back?}`), the
 what-if dataset's `whatIf`, `EffectView`'s fields of the six effects and `contract`; `AppView` is `compileApp`'s result, not part of a page's

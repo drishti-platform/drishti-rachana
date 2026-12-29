@@ -77,6 +77,10 @@
                 },
                 "type" : "object"
               },
+              "page" : {
+                "description" : "A page of the application, in place of route (level 1.10)",
+                "type" : "string"
+              },
               "route" : {
                 "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
                 "type" : "string"
@@ -6028,6 +6032,10 @@
                   },
                   "type" : "object"
                 },
+                "page" : {
+                  "description" : "A page of the application, in place of route (level 1.10)",
+                  "type" : "string"
+                },
                 "route" : {
                   "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
                   "type" : "string"
@@ -6169,6 +6177,10 @@
                         },
                         "type" : "object"
                       },
+                      "page" : {
+                        "description" : "A page of the application, in place of route (level 1.10)",
+                        "type" : "string"
+                      },
                       "route" : {
                         "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
                         "type" : "string"
@@ -6225,6 +6237,189 @@
           },
           "required" : [ "is", "text" ],
           "x-rachana-options" : [ "children", "code", "heading", "hint", "is", "links", "source", "text", "waits", "when" ]
+        }
+      }, {
+        "if" : {
+          "properties" : {
+            "kind" : {
+              "const" : "flow"
+            }
+          },
+          "required" : [ "kind" ]
+        },
+        "then" : {
+          "properties" : {
+            "cancelLabel" : {
+              "description" : "option of flow panels"
+            },
+            "children" : {
+              "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "properties" : {
+                    "panels" : {
+                      "items" : {
+                        "anyOf" : [ {
+                          "allOf" : [ {
+                            "$ref" : "#/$defs/panel"
+                          }, {
+                            "required" : [ "id" ]
+                          } ]
+                        }, {
+                          "$ref" : "#/$defs/use"
+                        } ]
+                      },
+                      "type" : "array"
+                    },
+                    "place" : {
+                      "enum" : [ "expand-row", "detail-right", "detail-below", "tabs" ],
+                      "type" : "string"
+                    },
+                    "show" : {
+                      "enum" : [ "on-select", "always", "on-expand" ],
+                      "type" : "string"
+                    },
+                    "waits" : {
+                      "description" : "What the children say until their parent fires",
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "panels" ],
+                  "type" : "object"
+                },
+                "type" : "array"
+              } ]
+            },
+            "flow" : {
+              "additionalProperties" : false,
+              "description" : "A flow panel's flow: (level 1.10, SPEC 2.18.5): the form's grammar, fields flat and each naming its step",
+              "properties" : {
+                "action" : {
+                  "type" : "string"
+                },
+                "cancel" : {
+                  "enum" : [ "keep", "discard" ]
+                },
+                "fields" : {
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "hints" : {
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "key" : {
+                  "type" : "string"
+                },
+                "readonly-when" : {
+                  "items" : {
+                    "enum" : [ "draft", "submitted", "approved", "rejected" ]
+                  },
+                  "type" : "array"
+                },
+                "rules" : {
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "steps" : {
+                  "items" : {
+                    "additionalProperties" : false,
+                    "properties" : {
+                      "back" : {
+                        "items" : {
+                          "type" : "object"
+                        },
+                        "type" : "array"
+                      },
+                      "id" : {
+                        "type" : "string"
+                      },
+                      "label" : {
+                        "type" : "string"
+                      },
+                      "next" : {
+                        "items" : {
+                          "type" : "object"
+                        },
+                        "type" : "array"
+                      },
+                      "panels" : {
+                        "items" : {
+                          "$ref" : "#/$defs/panel"
+                        },
+                        "type" : "array"
+                      },
+                      "rules" : {
+                        "items" : {
+                          "type" : "object"
+                        },
+                        "type" : "array"
+                      },
+                      "when" : {
+                        "type" : "string"
+                      }
+                    },
+                    "required" : [ "id", "label" ],
+                    "type" : "object"
+                  },
+                  "maxItems" : 12,
+                  "minItems" : 2,
+                  "type" : "array"
+                }
+              },
+              "required" : [ "fields", "steps" ],
+              "type" : "object"
+            },
+            "initial" : {
+              "description" : "option of flow panels"
+            },
+            "select" : false,
+            "source" : {
+              "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "properties" : {
+                  "limit" : {
+                    "maximum" : 200,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
+                  "table" : {
+                    "description" : "A virtual table read instead of a kind (<domain>.<name>, bi/TABLES_AND_MODELS.md): its rows, as you may read them, are $src; takes where, limit and as-of",
+                    "type" : "string"
+                  },
+                  "where" : {
+                    "description" : "Rachana-EL expression ($ is the document, @ the row) over each entity of the kind (@): $src is the list it keeps",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "table" ],
+                "type" : "object"
+              } ]
+            },
+            "submitLabel" : {
+              "description" : "option of flow panels"
+            },
+            "waits" : {
+              "description" : "What the panel says until an event it reads fires",
+              "type" : "string"
+            },
+            "when" : {
+              "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
+              "type" : [ "string", "number", "boolean" ]
+            }
+          },
+          "required" : [ "flow" ],
+          "x-rachana-options" : [ "cancelLabel", "children", "flow", "initial", "source", "submitLabel", "waits", "when" ]
         }
       }, {
         "if" : {
@@ -6617,6 +6812,9 @@
           "description" : "The earlier spelling of filterRow, valid at every level (a warning at 1.9): true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
           "type" : "boolean"
         },
+        "flow" : {
+          "description" : "option of flow panels"
+        },
         "fmt" : {
           "description" : "A number or date format",
           "enum" : [ "amount", "amount0", "amount2", "bp1", "compact", "date", "df4", "dmy", "pct", "pct0", "pct2", "pct4", "price2", "price4", "share", "signed0", "signed2", "text" ],
@@ -6629,6 +6827,10 @@
           "additionalProperties" : false,
           "description" : "How people edit this panel's records or start new ones: drafts, and with save: changes submitted through write-back",
           "properties" : {
+            "action" : {
+              "description" : "The write contract that receives each edited or new record (level 1.10)",
+              "type" : "string"
+            },
             "edit" : {
               "description" : "beside: a form beside the table; cells: edit in the table",
               "enum" : [ "beside", "cells" ]
@@ -6727,6 +6929,10 @@
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
                     "type" : "string"
+                  },
+                  "when" : {
+                    "description" : "Shown, or checked, only while this holds (level 1.10)",
+                    "type" : "string"
                   }
                 },
                 "required" : [ "id" ],
@@ -6777,6 +6983,10 @@
             "new-label" : {
               "type" : "string"
             },
+            "optimistic" : {
+              "description" : "Show the typed value at once, marked pending (level 1.10)",
+              "type" : "boolean"
+            },
             "roles" : {
               "description" : "Role names",
               "items" : {
@@ -6804,6 +7014,10 @@
                   },
                   "severity" : {
                     "enum" : [ "error", "warn" ]
+                  },
+                  "when" : {
+                    "description" : "Shown, or checked, only while this holds (level 1.10)",
+                    "type" : "string"
                   }
                 },
                 "required" : [ "message", "rule" ],
@@ -6963,7 +7177,7 @@
           "type" : "string"
         },
         "kind" : {
-          "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert" ],
+          "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow" ],
           "type" : "string"
         },
         "label" : {
@@ -7112,6 +7326,10 @@
                       "type" : [ "string", "number", "boolean" ]
                     },
                     "type" : "object"
+                  },
+                  "page" : {
+                    "description" : "A page of the application, in place of route (level 1.10)",
+                    "type" : "string"
                   },
                   "route" : {
                     "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
@@ -8045,6 +8263,10 @@
           "additionalProperties" : false,
           "description" : "How people edit this panel's records or start new ones: drafts, and with save: changes submitted through write-back",
           "properties" : {
+            "action" : {
+              "description" : "The write contract that receives each edited or new record (level 1.10)",
+              "type" : "string"
+            },
             "edit" : {
               "description" : "beside: a form beside the table; cells: edit in the table",
               "enum" : [ "beside", "cells" ]
@@ -8128,6 +8350,10 @@
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
                     "type" : "string"
+                  },
+                  "when" : {
+                    "description" : "Shown, or checked, only while this holds (level 1.10)",
+                    "type" : "string"
                   }
                 },
                 "required" : [ "id" ],
@@ -8178,6 +8404,10 @@
             "new-label" : {
               "type" : "string"
             },
+            "optimistic" : {
+              "description" : "Show the typed value at once, marked pending (level 1.10)",
+              "type" : "boolean"
+            },
             "roles" : {
               "description" : "Role names",
               "items" : {
@@ -8205,6 +8435,10 @@
                   },
                   "severity" : {
                     "enum" : [ "error", "warn" ]
+                  },
+                  "when" : {
+                    "description" : "Shown, or checked, only while this holds (level 1.10)",
+                    "type" : "string"
                   }
                 },
                 "required" : [ "message", "rule" ],
@@ -8328,7 +8562,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8374,7 +8608,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8396,7 +8630,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8404,6 +8638,11 @@
   } ],
   "description" : "A Sutra: how entities of a kind are laid out. One YAML document per file (<name>.v<N>.sutra.yaml).",
   "properties" : {
+    "app" : {
+      "description" : "The application this page belongs to (level 1.10, SPEC 2.18.2)",
+      "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+      "type" : "string"
+    },
     "args" : {
       "additionalProperties" : {
         "additionalProperties" : false,
@@ -8545,6 +8784,8 @@
             "required" : [ "rows" ]
           }, {
             "required" : [ "record" ]
+          }, {
+            "required" : [ "what-if" ]
           } ],
           "properties" : {
             "as" : {
@@ -8560,6 +8801,12 @@
               "description" : "The page clock the entry follows (language 1.7, SPEC 2.15): follow (read again at each step of the clock), fixed, or a date it is pinned to",
               "type" : "string"
             },
+            "every" : {
+              "description" : "Milliseconds the painter waits after the last input change before it asks again (level 1.10)",
+              "maximum" : 10000,
+              "minimum" : 200,
+              "type" : "integer"
+            },
             "fields" : {
               "description" : "Declared field types: name: { type, label, fmt }",
               "type" : "object"
@@ -8567,6 +8814,13 @@
             "format" : {
               "enum" : [ "json", "csv", "ndjson", "arrow" ],
               "type" : "string"
+            },
+            "inputs" : {
+              "additionalProperties" : {
+                "type" : [ "string", "number", "boolean" ]
+              },
+              "description" : "The contract's inputs: name to an expression or a literal (level 1.10)",
+              "type" : "object"
             },
             "key" : {
               "description" : "The fields that identify a row",
@@ -8621,6 +8875,13 @@
             "path" : {
               "description" : "Where the rows are inside a wrapped JSON answer",
               "type" : "string"
+            },
+            "preview" : {
+              "additionalProperties" : {
+                "type" : "string"
+              },
+              "description" : "Answer column to an expression the painter draws while the answer is on its way (level 1.10)",
+              "type" : "object"
             },
             "record" : {
               "description" : "One record written in the file",
@@ -9010,6 +9271,10 @@
               "description" : "An address read whole",
               "type" : "string"
             },
+            "what-if" : {
+              "description" : "A compute contract of the application: the entry is its answer (level 1.10)",
+              "type" : "string"
+            },
             "where" : {
               "description" : "Rachana-EL expression ($ is the document, @ the row) over each row (@)",
               "type" : "string"
@@ -9185,6 +9450,23 @@
       "description" : "Longer notes for authors and reviewers (plain text)",
       "type" : "string"
     },
+    "on" : {
+      "additionalProperties" : {
+        "items" : {
+          "minProperties" : 1,
+          "propertyNames" : {
+            "enum" : [ "set", "toggle", "clear", "notify", "tone", "refresh", "open", "close", "when", "field" ]
+          },
+          "type" : "object"
+        },
+        "type" : "array"
+      },
+      "description" : "A page's on: (level 1.10, SPEC 2.18.4): enter and the application's events to effects; only the effects no gesture needs",
+      "propertyNames" : {
+        "pattern" : "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "type" : "object"
+    },
     "overlays" : {
       "additionalProperties" : {
         "additionalProperties" : false,
@@ -9275,6 +9557,10 @@
                       "type" : [ "string", "number", "boolean" ]
                     },
                     "type" : "object"
+                  },
+                  "page" : {
+                    "description" : "A page of the application, in place of route (level 1.10)",
+                    "type" : "string"
                   },
                   "route" : {
                     "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
@@ -9499,11 +9785,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.9)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.10)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

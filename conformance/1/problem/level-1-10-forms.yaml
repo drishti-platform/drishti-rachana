@@ -2,7 +2,7 @@
 suite: problem/level-1-10-forms
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "Cross-field rules, a field's when and the field ids of level 1.10 (SPEC 2.18.6); form: with an action and optimistic, and form: on a grid (SPEC 2.18.7). Checks a form already had keep RCH-2058. Synthetic data only."
 given:
   today: "2026-01-15"

@@ -2,7 +2,7 @@
 suite: problem/level-1-10-what-if
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "What-if entries (SPEC 2.18.8, language 1.10): the fifth source of a data entry, a compute contract with typed inputs, a preview over the last answer and the new inputs only. Synthetic data only."
 given:
   today: "2026-01-15"

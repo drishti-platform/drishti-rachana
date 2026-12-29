@@ -26,6 +26,7 @@ final class ViewRecords {
                 ViewJson.put(m, "effects", r.effects(), Rule.NON_EMPTY);
                 ViewJson.put(m, "notice", r.notice(), Rule.NON_NULL);
                 ViewJson.put(m, "go", r.go(), Rule.NON_NULL);
+                ViewJson.put(m, "status", r.status(), Rule.NON_NULL);
                 yield m;
             }
             case FormAnswer.FormProblem r -> {
@@ -988,6 +989,8 @@ final class ViewRecords {
                 ViewJson.put(m, "live", r.live(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "rdp", r.rdp(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "feed", r.feed(), Rule.NON_DEFAULT);
+                ViewJson.put(m, "whatIf", r.whatIf(), Rule.NON_NULL);
+                ViewJson.put(m, "preview", r.preview(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.FeedState r -> {

@@ -2,7 +2,7 @@
 suite: problem/level-1-10-pages
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "A page of an application (SPEC 2.18.2, 2.18.4, language 1.10): app: opens app.state, go, fire, page links and a page's on:; outside a page of an application they are RCH-2155; a page's on: takes only the effects no gesture needs (RCH-2157); a trigger is enter or a declared event (RCH-2145). The application document and the action contracts come from files (FORMAT 5.7). Synthetic data only."
 given:
   today: "2026-01-15"

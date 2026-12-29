@@ -2,7 +2,7 @@
 suite: sutra/level-1-10/effects
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "The six effects and action contracts in the view (SPEC 2.18.3, 2.18.9, contract 1.10): every one but copy handed to the host. Synthetic data only."
 given:
   today: "2026-01-15"

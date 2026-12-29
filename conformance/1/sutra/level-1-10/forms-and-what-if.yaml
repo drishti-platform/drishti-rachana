@@ -2,7 +2,7 @@
 suite: sutra/level-1-10/forms-and-what-if
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "form: with an action (SPEC 2.18.7) and a what-if entry's scenario mark (SPEC 2.18.8) in the view, contract 1.10. Synthetic data only."
 given:
   today: "2026-01-15"

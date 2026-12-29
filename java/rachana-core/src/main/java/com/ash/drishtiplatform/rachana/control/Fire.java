@@ -182,10 +182,11 @@ public final class Fire {
                 e.put("value", read(event, path));
             }
             if (e.get("withEvent") instanceof Map<?, ?> we) {
-                Map<String, Object> w = new LinkedHashMap<>(map(e.get("with")));
+                String into = "go".equals(e.get("do")) ? "args" : "fire".equals(e.get("do")) ? "payload" : "with";   // level 1.10: go's args, fire's payload
+                Map<String, Object> w = new LinkedHashMap<>(map(e.get(into)));
                 we.forEach((k, path) -> w.put(String.valueOf(k), read(event, String.valueOf(path))));
                 e.remove("withEvent");
-                e.put("with", w);
+                e.put(into, w);
             }
             switch (String.valueOf(e.get("do"))) {
                 case "set" -> state.put(id, e.get("value"));

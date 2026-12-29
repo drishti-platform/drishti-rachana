@@ -592,7 +592,7 @@ public final class Binder {
                             v.put("args", a);
                         }
                         if (!ae.isEmpty()) {
-                            v.put("argsEvent", ae);
+                            v.put("withEvent", ae);                         // filled into args when the trigger fires
                         }
                     }
                     if (e.get("target") != null) {
@@ -622,7 +622,7 @@ public final class Binder {
                     }
                     v.put("payload", pl);
                     if (!pe.isEmpty()) {
-                        v.put("payloadEvent", pe);
+                        v.put("withEvent", pe);                         // filled into payload when the trigger fires
                     }
                 }
                 case "export" -> {

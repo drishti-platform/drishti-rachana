@@ -1075,7 +1075,22 @@ public record ViewModel(
      */
     @Include(Include.Rule.NON_DEFAULT)
     public record Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
-            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed) {
+            String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed,
+            @Include(Include.Rule.NON_NULL) Map<String, Object> whatIf, @Include(Include.Rule.NON_NULL) Boolean preview) {
+
+        /** A dataset of contract 1.9 and before (not the answer of a what-if entry, contract 1.10). */
+        public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
+                String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed) {
+            this(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, null, null);
+        }
+
+        /**
+         * The same dataset as the answer of a what-if entry (contract 1.10, SPEC 2.18.8): {@code {action, inputs, every, preview?}}, the
+         * inputs evaluated for the bind.
+         */
+        public Dataset withWhatIf(Map<String, Object> next) {
+            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, next, preview);
+        }
 
         /** A dataset of contract 1.5 and before (no feed state, contract 1.6). */
         public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,

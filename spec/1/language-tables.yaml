@@ -101,24 +101,24 @@ codes:
 - {code: "RCH-2136", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
 - {code: "RCH-2137", profile: core, since: "1.4", raisedBy: [parse.Level14Reader]}
 - {code: "RCH-2138", profile: core, since: "1.4", raisedBy: [parse.SutraBuilder]}
-- {code: "RCH-2140", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2141", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2142", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2143", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2144", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2145", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2146", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2147", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2148", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2149", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2150", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2151", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2152", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2153", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2154", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2155", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2156", profile: core, since: "1.10", raisedBy: []}
-- {code: "RCH-2157", profile: core, since: "1.10", raisedBy: []}
+- {code: "RCH-2140", profile: core, since: "1.10", raisedBy: [app.AppDocument]}
+- {code: "RCH-2141", profile: core, since: "1.10", raisedBy: [app.AppCheck, app.AppDocument]}
+- {code: "RCH-2142", profile: core, since: "1.10", raisedBy: [app.AppDocument]}
+- {code: "RCH-2143", profile: core, since: "1.10", raisedBy: [app.AppDocument]}
+- {code: "RCH-2144", profile: core, since: "1.10", raisedBy: [app.AppCheck, parse.AppEffects, parse.Level14Reader]}
+- {code: "RCH-2145", profile: core, since: "1.10", raisedBy: [app.AppDocument, parse.AppEffects]}
+- {code: "RCH-2146", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
+- {code: "RCH-2147", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
+- {code: "RCH-2148", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
+- {code: "RCH-2149", profile: core, since: "1.10", raisedBy: [parse.FlowReader]}
+- {code: "RCH-2150", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
+- {code: "RCH-2151", profile: core, since: "1.10", raisedBy: [parse.Forms110]}
+- {code: "RCH-2152", profile: core, since: "1.10", raisedBy: [parse.Forms110]}
+- {code: "RCH-2153", profile: core, since: "1.10", raisedBy: [parse.WhatIfReader]}
+- {code: "RCH-2154", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.Forms110, parse.WhatIfReader]}
+- {code: "RCH-2155", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.AppPages, parse.Level14Reader]}
+- {code: "RCH-2156", profile: core, since: "1.10", raisedBy: [app.AppCheck]}
+- {code: "RCH-2157", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
 - {code: "RCH-2300", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages]}
 - {code: "RCH-2301", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages]}
 - {code: "RCH-2302", profile: analytic, since: "1.6", raisedBy: [analytic.Filters]}

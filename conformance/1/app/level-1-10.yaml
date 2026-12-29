@@ -2,7 +2,7 @@
 suite: app/level-1-10
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "The application document (SPEC 2.18.1, language 1.10) as compileApp gives it (the AppView for the reader) and as checkApp checks it with its pages (FORMAT 5.17). Synthetic data only."
 given:
   today: "2026-01-15"

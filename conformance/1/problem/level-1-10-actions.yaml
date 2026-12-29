@@ -2,7 +2,7 @@
 suite: problem/level-1-10-actions
 since: "1.10"
 profile: core
-verified: false
+verified: true
 description: "Action contracts as a Sutra sees them (SPEC 2.18.9, language 1.10): a page names only the contracts its application lists; inputs, required inputs, literal values and the contract's mode are checked; a Sutra without app: keeps host: as level 1.2 defines it. Synthetic data only."
 given:
   today: "2026-01-15"
