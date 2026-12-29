@@ -136,29 +136,35 @@ def sql_host(tmp_path_factory):
     h.close()
 
 
-RESULTS: dict = {}
+def classify(case) -> str:
+    """Where a case's fixture runs: "sql", or the reason a SQL table cannot hold it (decided from the fixture alone, before the run)."""
+    fx = case.get("fixture") or {}
+    probe = SqliteFixtureHost("", Path("."))
+    probe.live = _uses_live(case)
+    return probe.sql_reason(list(fx.get("rows") or []), fx.get("schema") or {}) or "sql"
 
 
 @pytest.mark.parametrize("case", _cases())
 def test_sql_source_answers_as_the_memory_host(sql_host, case):
     sql_host.host.live = _uses_live(case)
+    sql_host.host.last = None
     status, why, _actual = pc.run_case(pc.Host(sql_host.url), case)
-    name, reason = sql_host.host.last or ("", "no fixture")
-    RESULTS[case["id"]] = reason or "sql"
     assert status == "pass", "; ".join(why)
+    if classify(case) == "sql" and (case.get("fixture") or {}).get("schema"):
+        assert sql_host.host.last and sql_host.host.last[1] == "", f"ran in memory: {sql_host.host.last}"
 
 
 NOT_SQL = ("a list column", "a object column", "declares arrow", "declares asof", "declares snapshot", "declares frame", "declares sample",
-           "declares around", "declares changes", "a masked cell in a column not masked whole", "declares replay", "declares changes.filter", "rows with values the schema does not declare")
+           "declares around", "declares changes", "declares replay", "declares changes.filter", "a masked cell in a column not masked whole",
+           "rows with values the schema does not declare", "no declared columns")
 
 
-def test_every_case_a_sql_table_can_hold_ran_on_sql():
-    """The proof is only as wide as the cases that really went through SQL: every case ran on SQL unless its fixture needs what a SQL
-    source does not offer (a list column, history, a graph sample, steps, Arrow, the change stream), and those are under half."""
-    if not RESULTS:
-        pytest.skip("run with the case tests")
-    on_sql = [k for k, v in RESULTS.items() if v == "sql"]
-    other = {k: v for k, v in RESULTS.items() if v != "sql"}
-    print(json.dumps({"on_sql": len(on_sql), "cases": len(RESULTS), "in_memory": other}, indent=1))
+def test_every_case_a_sql_table_can_hold_runs_on_sql():
+    """The proof is only as wide as the cases that really go through SQL: every case does, unless its fixture needs what a SQL source
+    does not offer (a list column, history, a graph sample, steps, Arrow, the change stream, per-cell masks), and those are under half."""
+    where = {c.values[0]["id"]: classify(c.values[0]) for c in _cases()}
+    on_sql = [k for k, v in where.items() if v == "sql"]
+    other = {k: v for k, v in where.items() if v != "sql"}
+    print(json.dumps({"on_sql": len(on_sql), "cases": len(where), "in_memory": other}, indent=1))
     assert all(v in NOT_SQL for v in other.values()), {k: v for k, v in other.items() if v not in NOT_SQL}
-    assert len(on_sql) * 2 >= len(RESULTS), f"only {len(on_sql)} of {len(RESULTS)} cases ran on SQL"
+    assert len(on_sql) * 2 >= len(where), f"only {len(on_sql)} of {len(where)} cases run on SQL"
