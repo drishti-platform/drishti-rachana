@@ -56,6 +56,15 @@ public final class ProblemPlaces {
 
     /** The problem with its path and range; as it is when it already has them or is located in another file. */
     public SutraProblem place(SutraProblem p) {
+        if (p.path() != null && p.range() == null && p.location() != null && (file == null || file.equals(p.location().file()))) {
+            for (Entry e : index()) {                                 // a problem raised with its pointer (language level 1.10): the node's range
+                if (e.pointer().equals(p.path())) {
+                    int[] from = e.key() != null ? e.key() : e.start();
+                    return p.placed(p.path(), new SutraProblem.Range(from[0] + 1, from[1] + 1, utf16(from[2]), e.end()[0] + 1, e.end()[1] + 1, utf16(e.end()[2])));
+                }
+            }
+            return p;
+        }
         if (p.path() != null || p.location() == null || (file != null && !file.equals(p.location().file()))) {
             return p;
         }

@@ -48,7 +48,21 @@ public final class EffectsReader {
     }
 
     private List<String> built() {
-        return level14 ? Effects.BUILT_EFFECTS_14 : Effects.BUILT_EFFECTS;
+        return AppPage.current() != null ? Effects.BUILT_EFFECTS_110 : level14 ? Effects.BUILT_EFFECTS_14 : Effects.BUILT_EFFECTS;
+    }
+
+    /** The keys an effect takes beside its word, by level (1.10 adds go's args and target, fire's with). */
+    private static Set<String> extras() {
+        return AppPage.current() != null ? Effects.EXTRAS_110 : Effects.EXTRAS;
+    }
+
+    private static Map<String, Set<String>> extrasOf() {
+        return AppPage.current() != null ? Effects.EXTRAS_OF_110 : Effects.EXTRAS_OF;
+    }
+
+    /** A page's {@code on:} (language level 1.10, SPEC 2.18.4); null when it has a problem (reported). */
+    public Map<String, List<Map<String, Object>>> pageOn(PNode on) {
+        return AppEffects.pageOn(AppPage.current(), this, on);
     }
 
     /** What a panel's {@code on:} says: its state effects by trigger, and the control a click sets ({@code on-select}), or null. */
@@ -68,7 +82,8 @@ public final class EffectsReader {
         Map<String, Object> onSelect = null;
         for (Map.Entry<String, PNode> e : on.map().entrySet()) {
             String trigger = e.getKey();
-            List<String> kinds = Effects.BUILT.get(trigger);
+            List<String> kinds = "flow".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys.FLOW_TRIGGERS.contains(trigger) ? List.of("flow") : null)
+                    : Effects.BUILT.get(trigger);
             if (kinds == null) {
                 problem("RCH-2023", Effects.TRIGGERS.contains(trigger)
                         ? "the trigger '" + trigger + "' comes with a later step of the effect list; this level has " + String.join(", ", Effects.BUILT.keySet().stream().sorted().toList())
@@ -85,7 +100,8 @@ public final class EffectsReader {
             }
             List<Map<String, Object>> list = new ArrayList<>();
             for (PNode x : e.getValue().list()) {
-                Object one = effect(x, !Effects.AT_FIRE.contains(trigger), Effects.AT_FIRE.contains(trigger));
+                boolean atFire = Effects.AT_FIRE.contains(trigger) || "flow".equals(kind);
+                Object one = effect(x, !atFire, atFire);
                 if (one instanceof OnSelect sel) {
                     if (onSelect != null) {
                         problem("RCH-2038", "a panel's click sets one control; this one sets two", x);
@@ -198,7 +214,7 @@ public final class EffectsReader {
         state.forEach(e -> ids.add(e.id()));
         for (List<Map<String, Object>> list : lists) {
             for (Map<String, Object> e : list) {
-                if (!(e.get("state") instanceof String s)) {
+                if (!(e.get("state") instanceof String s) || AppEffects.checkedHere(s)) {
                     continue;
                 }
                 if (!ids.contains(s)) {
@@ -218,7 +234,7 @@ public final class EffectsReader {
      * One effect of a list: a plain state write {@code {state, to}}, {@code {do: <word>, ..., when?}}, or ({@code control} true, a click's
      * list) {@code set: <control>} as an {@link OnSelect}; null when it has a problem (reported).
      */
-    private Object effect(PNode x, boolean control, boolean atFire) {
+    Object effect(PNode x, boolean control, boolean atFire) {
         Object one = effect(x, control);
         if (!atFire && one instanceof Map<?, ?> m && (Effects.eventPath(m.get("to")) != null
                 || m.get("with") instanceof Map<?, ?> w && w.values().stream().anyMatch(v -> Effects.eventPath(v) != null))) {
@@ -230,8 +246,9 @@ public final class EffectsReader {
     }
 
     private Object effect(PNode x, boolean control) {
-        String word = x.isMap() ? x.map().keySet().stream().filter(k -> !"when".equals(k) && !Effects.EXTRAS.contains(k)).findFirst().orElse(null) : null;
-        if (word == null || x.map().keySet().stream().filter(k -> !"when".equals(k) && !Effects.EXTRAS.contains(k)).count() != 1) {
+        Set<String> extras = extras();
+        String word = x.isMap() ? x.map().keySet().stream().filter(k -> !"when".equals(k) && !extras.contains(k)).findFirst().orElse(null) : null;
+        if (word == null || x.map().keySet().stream().filter(k -> !"when".equals(k) && !extras.contains(k)).count() != 1) {
             problem("RCH-2012", "an effect is a mapping with one effect word (" + String.join(", ", Effects.EFFECTS) + "), and an optional when", x);
             return null;
         }
@@ -242,7 +259,7 @@ public final class EffectsReader {
             return null;
         }
         for (String k : x.map().keySet()) {
-            if (!k.equals(word) && !"when".equals(k) && !Effects.EXTRAS_OF.getOrDefault(word, Set.of()).contains(k)) {
+            if (!k.equals(word) && !"when".equals(k) && !extrasOf().getOrDefault(word, Set.of()).contains(k)) {
                 problem("RCH-2011", "unknown key '" + k + "' in the effect " + word, x.map().get(k));
             }
         }
@@ -255,8 +272,22 @@ public final class EffectsReader {
             }
         }
         PNode set = x.map().get(word);
+        AppPage page = AppPage.current();
+        if (page != null && com.ash.drishtiplatform.rachana.model.AppKeys.EFFECTS.contains(word)) {     // level 1.10 (SPEC 2.18.3)
+            Map<String, Object> g = AppEffects.read(page, word, set, x);
+            if (g != null && when != null) {
+                g.put("when", when);
+            }
+            return g;
+        }
         if (!"set".equals(word)) {
             Map<String, Object> g = general(word, set, x);
+            if (g != null && page != null && ("toggle".equals(word) || "clear".equals(word)) && !AppEffects.target(page, (String) g.get("state"), set, word)) {
+                return null;
+            }
+            if (g != null && page != null && "host".equals(word) && !AppEffects.host(page, g, set, x.map().get("with"))) {
+                return null;
+            }
             if (g != null && when != null) {
                 g.put("when", when);
             }
@@ -487,6 +518,10 @@ public final class EffectsReader {
             problem("RCH-2012", "set is { state: <id>, to: <expression> }", set);
             return null;
         }
+        AppPage page = AppPage.current();
+        if (page != null && !AppEffects.target(page, state.text(), state, "set")) {
+            return null;
+        }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("state", state.text());
         out.put("to", expression(to));
@@ -516,7 +551,7 @@ public final class EffectsReader {
         for (Panel p : panels) {
             for (Map<String, Object> e : Effects.every(p)) {
                 {
-                    if (!(e.get("state") instanceof String s)) {
+                    if (!(e.get("state") instanceof String s) || AppEffects.checkedHere(s)) {
                         continue;
                     }
                     if (!ids.contains(s)) {
@@ -539,7 +574,7 @@ public final class EffectsReader {
         Set<String> ids = new java.util.LinkedHashSet<>();
         state.forEach(e -> ids.add(e.id()));
         controls.forEach((id, on) -> on.values().forEach(list -> list.forEach(e -> {
-            if (!(e.get("state") instanceof String s)) {
+            if (!(e.get("state") instanceof String s) || AppEffects.checkedHere(s)) {
                 return;
             }
             if (!ids.contains(s)) {

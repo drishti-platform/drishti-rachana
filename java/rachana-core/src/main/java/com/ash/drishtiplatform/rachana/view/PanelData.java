@@ -1177,6 +1177,30 @@ public sealed interface PanelData {
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
 
     /**
+     * {@code flow} (contract 1.10, SPEC 2.18.5): a form in steps. {@link FormPanel}'s fields plus the flow's own; the form itself is in
+     * {@code PanelView.form}.
+     *
+     * @param action the host's write contract a send goes to, or none
+     * @param key the key's value (the record the flow is about), or none
+     * @param status the status the server gives ({@code draft} when it gives none); an open set for a painter
+     * @param step the current step's id: the draft's, else the first shown
+     * @param readonly the status is one of {@code readonly-when}: every shown step's values read only, no send
+     * @param cancel {@code discard} when cancel throws the draft away; none for {@code keep}
+     * @param steps the steps, each with whether it is shown
+     */
+    record FlowPanel(@Include(Include.Rule.ALWAYS) Map<String, Object> values, @Include(Include.Rule.NON_NULL) String submitLabel,
+            @Include(Include.Rule.NON_NULL) String cancelLabel, @Include(Include.Rule.NON_EMPTY) Map<String, Object> on,
+            @Include(Include.Rule.NON_NULL) String action, @Include(Include.Rule.NON_NULL) String key, String status, String step, boolean readonly,
+            @Include(Include.Rule.NON_NULL) String cancel, List<FlowStep> steps) implements PanelData {}
+
+    /**
+     * A step of a flow (contract 1.10): the form's step ({@code id}, {@code label}) plus whether it is shown, its panels bound and its
+     * {@code next} and {@code back} effect lists.
+     */
+    record FlowStep(String id, String label, boolean shown, @Include(Include.Rule.NON_EMPTY) List<com.ash.drishtiplatform.rachana.view.ViewModel.PanelView> panels,
+            @Include(Include.Rule.NON_NULL) List<Map<String, Object>> next, @Include(Include.Rule.NON_NULL) List<Map<String, Object>> back) {}
+
+    /**
      * {@code treemap} (contract 1.2): rectangles sized by a figure, nested by {@code group}.
      *
      * @param cells the rows with a positive figure, in their order
@@ -1407,17 +1431,23 @@ public sealed interface PanelData {
     /**
      * A page of the host by its route, or this page with other arguments (contract 1.5, SPEC 2.11.8): the host builds the address.
      *
+     * @param page a page of this page's application (contract 1.10, SPEC 2.18.3.1), its id; or none
      * @param route the route's dotted name, or none (this page)
      * @param args the arguments, name to text
      * @param target {@code same} or {@code new}, or none (the host's default)
      * @param anchor the place in that page the address ends at (SPEC 2.11.8: the host writes the fragment), without a {@code #}; or none
      */
     @Include(Include.Rule.NON_NULL)
-    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor) {
+    record RouteRef(String page, String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor) {
 
         /** A link without an anchor. */
         public RouteRef(String route, Map<String, String> args, String target) {
             this(route, args, target, null);
+        }
+
+        /** A link to a page of the host (not one of an application's: contract 1.10, SPEC 2.18.3.1). */
+        public RouteRef(String route, Map<String, String> args, String target, String anchor) {
+            this(null, route, args, target, anchor);
         }
     }
 

@@ -55,7 +55,7 @@ public final class ScreenState {
         Map<String, Set<String>> reads = reads(s);
         List<ViewModel.StateView> out = new ArrayList<>();
         for (StateEntry e : s.state()) {
-            out.add(new ViewModel.StateView(e.id(), StateTypes.json(values.get(e.id())), e.url(), List.copyOf(reads.getOrDefault(e.id(), Set.of()))));
+            out.add(new ViewModel.StateView(e.id(), StateTypes.json(values.get(e.id())), e.url(), List.copyOf(reads.getOrDefault(e.id(), Set.of())), e.remember()));
         }
         return out;
     }

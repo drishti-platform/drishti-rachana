@@ -64,6 +64,9 @@ public final class Fire {
         if (p == null) {
             return refused(state, "no panel '" + panel + "' on the screen");
         }
+        if ("flow".equals(p.get("kind")) && FlowFire.TRIGGERS.contains(trigger)) {               // level 1.10: a flow's buttons
+            return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state, today).fired();
+        }
         Map<String, Object> data = map(p.get("data"));
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
@@ -118,6 +121,21 @@ public final class Fire {
     }
 
     /**
+     * A flow panel's trigger (level 1.10, SPEC 2.18.5) as {@link #fire(ViewModel, com.ash.drishtiplatform.rachana.model.Sutra, String, String, int,
+     * Map, java.time.LocalDate)} fires it, with the step the flow moves to (the painter sends it with the draft at the next bind); null when
+     * {@code panel} is no flow or {@code trigger} none of its triggers.
+     */
+    public static FlowFire.Result flow(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, Map<String, Object> values,
+            java.time.LocalDate today) {
+        Map<String, Object> tree = map(ViewJson.tree(vm));
+        Map<String, Object> p = find(tree.get("panels"), panel);
+        if (p == null || !"flow".equals(p.get("kind")) || !FlowFire.TRIGGERS.contains(trigger)) {
+            return null;
+        }
+        return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state(tree), today);
+    }
+
+    /**
      * A control's {@code change} (level 1.2, I1) as a painter fires it: control {@code control} of {@code vm} takes {@code value} (a text, a
      * list for a multi-select, {@code from..to} for a range) and the effects its {@code on.change} carries run in order, {@code event} the
      * new value. A control the screen does not have is a refusal ({@link #REFUSED}): nothing runs. The new value itself goes into the next
@@ -164,10 +182,11 @@ public final class Fire {
                 e.put("value", read(event, path));
             }
             if (e.get("withEvent") instanceof Map<?, ?> we) {
-                Map<String, Object> w = new LinkedHashMap<>(map(e.get("with")));
+                String into = "go".equals(e.get("do")) ? "args" : "fire".equals(e.get("do")) ? "payload" : "with";   // level 1.10: go's args, fire's payload
+                Map<String, Object> w = new LinkedHashMap<>(map(e.get(into)));
                 we.forEach((k, path) -> w.put(String.valueOf(k), read(event, String.valueOf(path))));
                 e.remove("withEvent");
-                e.put("with", w);
+                e.put(into, w);
             }
             switch (String.valueOf(e.get("do"))) {
                 case "set" -> state.put(id, e.get("value"));

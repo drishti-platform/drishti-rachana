@@ -22,7 +22,18 @@ import java.util.Map;
  */
 @Include(Include.Rule.NON_NULL)
 public record FormAnswer(String outcome, @Include(Include.Rule.NON_EMPTY) List<FormProblem> problems,
-        @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> effects, ViewModel.Notice notice, PanelData.RouteRef go) {
+        @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> effects, ViewModel.Notice notice, PanelData.RouteRef go,
+        @Include(Include.Rule.NON_NULL) String status) {
+
+    /** An answer that gives no flow status (contract 1.10: a flow's send answers with the status its server keeps). */
+    public FormAnswer(String outcome, List<FormProblem> problems, List<Map<String, Object>> effects, ViewModel.Notice notice, PanelData.RouteRef go) {
+        this(outcome, problems, effects, notice, go, null);
+    }
+
+    /** The same answer with the status the server gives a flow after the send (contract 1.10, SPEC 2.18.5); an open set for a painter. */
+    public FormAnswer withStatus(String next) {
+        return new FormAnswer(outcome, problems, effects, notice, go, next);
+    }
 
     /**
      * One failing check of a sent form.
@@ -44,7 +55,7 @@ public record FormAnswer(String outcome, @Include(Include.Rule.NON_EMPTY) List<F
 
     /** The same answer with the host's words and the page it opens next (either may be null). */
     public FormAnswer withHost(ViewModel.Notice words, PanelData.RouteRef next) {
-        return new FormAnswer(outcome, problems, effects, words, next);
+        return new FormAnswer(outcome, problems, effects, words, next, status);
     }
 
     /** The answer as JSON (canonical, as a view is written). */

@@ -47,6 +47,9 @@ final class Level14Reader {
         this.problems = problems;
     }
 
+    /** The words that say which level brings a name ({@code grammar.levelWords}), or null: a later level's name is then an unknown key. */
+    java.util.function.Function<String, String> levelWords;
+
     // ---- args: --------------------------------------------------------------------------------------------------------------------
 
     /** The page's arguments (SPEC 2.11.1) in declared order; an id in {@code taken} (a control, state, let or data entry) is {@code RCH-2024}. */
@@ -209,13 +212,41 @@ final class Level14Reader {
             problem("RCH-2136", "a link is { route: <name>, args?: { <name>: <expression> }, target?: same | new }", n);
             return null;
         }
+        AppPage app = AppPage.current();
         for (String k : n.map().keySet()) {
-            if (!LINK_KEYS.contains(k)) {
+            if ("page".equals(k) && app == null && levelWords != null) {          // a later level's key (SPEC 2.1 rule 4)
+                problem("RCH-2008", "a link's page needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys.SINCE + "; " + levelWords.apply(com.ash.drishtiplatform.rachana.model.AppKeys.SINCE), n.map().get(k));
+                return null;
+            }
+            if (!LINK_KEYS.contains(k) && !("page".equals(k) && app != null)) {
                 problem("RCH-2011", "unknown key '" + k + "' in a link; it takes args, route, target", n.map().get(k));
                 return null;
             }
         }
         Map<String, Object> out = new LinkedHashMap<>();
+        PNode pageNode = app == null ? null : n.map().get("page");
+        if (pageNode != null) {                                         // level 1.10 (SPEC 2.18.3.1): a page link
+            if (n.map().containsKey("route")) {
+                app.problem("RCH-2136", "a link names a route or a page of the application, never both", n);
+                return null;
+            }
+            if (!app.member()) {
+                app.problem("RCH-2155", "a page link opens a page of an application: this Sutra declares no app: (a page of the host is opened by a route link)", n);
+                return null;
+            }
+            String target = pageNode.isScalar() ? pageNode.text() : null;
+            if (target == null || app.app != null && !app.app.pages().containsKey(target)) {
+                app.problem("RCH-2144", "a page link names a page of the application" + (app.app == null ? "" : " (it has " + String.join(", ", app.app.pages().keySet()) + ")")
+                        + ", not '" + (target == null ? "" : target) + "'", pageNode);
+                return null;
+            }
+            out.put("page", target);
+            Map<String, String> at = new LinkedHashMap<>();
+            if (n.map().get("args") != null && n.map().get("args").isMap()) {
+                n.map().get("args").map().forEach((k, v) -> at.put(k, app.pointer(v)));
+            }
+            app.gos.add(new AppPage.Go(target, at, app.pointer(pageNode), new SourceLocation(file, pageNode.line(), pageNode.column())));
+        }
         PNode route = n.map().get("route");
         if (route != null) {
             if (route.text() == null || !route.isScalar() || !ROUTE.matcher(route.text()).matches()) {
@@ -242,7 +273,7 @@ final class Level14Reader {
             }
             out.put("args", a);
         }
-        if (route == null && args == null) {
+        if (route == null && args == null && pageNode == null) {
             problem("RCH-2136", "a link names a route, or this page's arguments to change (args)", n);
             return null;
         }

@@ -56,6 +56,8 @@ public final class Declarations {
     private final String id;
     /** The language level the Sutra declares below its host's ({@code rachana: 1.N}, SPEC 2.1), or null: the compiler's own. */
     private final String level;
+    /** Whether the Sutra is a page of an application (language level 1.10, SPEC 2.18.2): {@code app.state.<id>} reads its state. */
+    private final boolean appPage;
 
     /**
      * @param functions the functions by name ({@code share}, {@code treasury.carry})
@@ -72,7 +74,7 @@ public final class Declarations {
      *     {@code <as>.<name>}): with any, {@code state.<id>} reads one ({@link Expr.State}) and an undeclared id does not compile
      */
     public Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states) {
-        this(functions, lets, states, Map.of(), null);
+        this(functions, lets, states, Map.of(), null, false);
     }
 
     /**
@@ -80,11 +82,13 @@ public final class Declarations {
      * undeclared id does not compile.
      */
     public Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, Map<String, String> args) {
-        this(functions, lets, states, args, null);
+        this(functions, lets, states, args, null, false);
     }
 
-    private Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, Map<String, String> args, String level) {
+    private Declarations(Map<String, Function> functions, Map<String, String> lets, Map<String, String> states, Map<String, String> args, String level,
+            boolean appPage) {
         this.level = level;
+        this.appPage = appPage;
         this.args = Collections.unmodifiableMap(new LinkedHashMap<>(args));
         this.functions = Collections.unmodifiableMap(new LinkedHashMap<>(functions));
         this.lets = Collections.unmodifiableMap(new LinkedHashMap<>(lets));
@@ -103,6 +107,9 @@ public final class Declarations {
         this.lets.forEach((k, v) -> sb.append("l\u001f").append(k).append('\u001f').append(v).append('\u001e'));
         this.states.forEach((k, v) -> sb.append("s\u001f").append(k).append('\u001f').append(v).append('\u001e'));
         this.args.forEach((k, v) -> sb.append("a\u001f").append(k).append('\u001f').append(v).append('\u001e'));
+        if (appPage) {
+            sb.append("p\u001fapp\u001e");
+        }
         String names = sb.length() == 0 ? "" : Integer.toHexString(sb.toString().hashCode()) + ":" + sb.length();
         this.id = level == null ? names : "@" + level + (names.isEmpty() ? "" : ":" + names);
     }
@@ -112,7 +119,20 @@ public final class Declarations {
      * below its host's: while they are in force ({@link #within}) every expression compiles at that level, not the compiler's.
      */
     public Declarations atLevel(String sutraLevel) {
-        return java.util.Objects.equals(sutraLevel, level) ? this : new Declarations(functions, lets, states, args, sutraLevel);
+        return java.util.Objects.equals(sutraLevel, level) ? this : new Declarations(functions, lets, states, args, sutraLevel, appPage);
+    }
+
+    /**
+     * These declarations for a page of an application (language level 1.10, SPEC 2.18.2): {@code app.state.<id>} then reads the application's
+     * state (held in {@link #states()} under the id {@code app.state.<id>}), and an id the application does not hold does not compile.
+     */
+    public Declarations asAppPage() {
+        return appPage ? this : new Declarations(functions, lets, states, args, level, true);
+    }
+
+    /** Whether these are a page of an application's (language level 1.10). */
+    public boolean appPage() {
+        return appPage;
     }
 
     /** The level of the Sutra these declarations belong to when it is below its host's, else null (the compiler's own level). */
@@ -139,7 +159,7 @@ public final class Declarations {
     }
 
     public boolean isEmpty() {
-        return functions.isEmpty() && lets.isEmpty() && states.isEmpty() && args.isEmpty();
+        return functions.isEmpty() && lets.isEmpty() && states.isEmpty() && args.isEmpty() && !appPage;
     }
 
     /** The page's arguments a Sutra declares, id to type, in order (empty when it declares none; language level 1.4). */

@@ -33,6 +33,11 @@ public final class FormExpr {
         return new FormExpr(FormRules.compile(text));
     }
 
+    /** As {@link #parse}, for a rule of language level 1.10 that may read the screen (SPEC 2.18.6). */
+    public static FormExpr parseScreen(String text) {
+        return new FormExpr(FormRules.compile(text, true));
+    }
+
     public String text() {
         return compiled.text();
     }

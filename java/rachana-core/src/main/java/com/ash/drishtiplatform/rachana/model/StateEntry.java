@@ -15,8 +15,20 @@ package com.ash.drishtiplatform.rachana.model;
  * @param url whether the host keeps it in the address ({@code url: true}: a deep link restores it, the host writes it as {@code state.<id>=...}); a screen's own state only
  * @param owner the {@code as} of the fragment use whose private state it is, or null for the screen's own
  * @param output whether a private state is one of its fragment's {@code outputs:} (the screen may read it, never write it)
+ * @param remember for an application's state in a page ({@code app.state.<id>}, language level 1.10, SPEC 2.18.2): {@code session} or
+ *     {@code user}; null for the screen's own
  */
-public record StateEntry(String id, String type, Object dflt, boolean url, String owner, boolean output) {
+public record StateEntry(String id, String type, Object dflt, boolean url, String owner, boolean output, String remember) {
+
+    /** A screen's own state or a fragment's private state (not an application's). */
+    public StateEntry(String id, String type, Object dflt, boolean url, String owner, boolean output) {
+        this(id, type, dflt, url, owner, output, null);
+    }
+
+    /** Whether it is an application's state read by a page ({@code app.state.<id>}, language level 1.10). */
+    public boolean app() {
+        return remember != null;
+    }
 
     /** The types a state value may have (SUTRA_EXPANSION S1). */
     public static final java.util.List<String> TYPES = java.util.List.of("text", "number", "boolean", "date", "list");

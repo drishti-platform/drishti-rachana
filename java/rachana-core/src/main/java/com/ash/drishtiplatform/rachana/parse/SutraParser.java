@@ -84,6 +84,11 @@ public final class SutraParser {
         }
     }
 
+    /** The level the {@code rachana:} node of a document read from {@code yaml} declares (an application document's, SPEC 2.18.1); null for another form. */
+    public static String declaredLevelOf(PNode lang, String yaml) {
+        return level(lang, yaml);
+    }
+
     /** The level the {@code rachana:} node declares, read from its text as written; null for none or another form. */
     static String level(PNode lang, String yaml) {
         if (lang == null) {

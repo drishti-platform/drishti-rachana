@@ -37,7 +37,7 @@ class ChartFmtTest {
     void level18FollowsLevel17() {
         assertThat(Grammar.LEVELS).containsSubsequence("1.7", ChartFmt.SINCE);
         assertThat(Grammar.LEVELS.indexOf(ChartFmt.SINCE)).isEqualTo(Grammar.LEVELS.indexOf("1.7") + 1);
-        assertThat(Grammar.DEFAULT_LEVEL).isEqualTo("1.9");                    // level 1.9 (SPEC 2.17) is the newest since
+        assertThat(Grammar.DEFAULT_LEVEL).isEqualTo("1.10");                   // level 1.10 (SPEC 2.18) is the newest since
     }
 
     @Test

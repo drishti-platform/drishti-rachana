@@ -4,7 +4,7 @@
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
   "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact, asOf and entry (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.9",
+  "x-contract": "1.10",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -178,6 +178,16 @@
             ]
           },
           "x-since": "1.5"
+        },
+        "app": {
+          "$ref": "#/$defs/AppRef",
+          "description": "a page of an application (SPEC 2.18.2): the application, its version and the page id (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "on": {
+          "$ref": "#/$defs/PageOn",
+          "description": "the page's on: (SPEC 2.18.4): enter and the application's events to [EffectView], evaluated over the screen (contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "required": [
@@ -1887,6 +1897,9 @@
           "$ref": "#/$defs/FormPanel"
         },
         {
+          "$ref": "#/$defs/FlowPanel"
+        },
+        {
           "$ref": "#/$defs/Treemap"
         },
         {
@@ -1989,6 +2002,7 @@
             "grid",
             "tree",
             "chart",
+            "flow",
             "form",
             "live",
             "treemap",
@@ -2148,6 +2162,11 @@
           "type": "integer",
           "description": "design time, preview only (a design build of the canvas, never in a served view): the 1-based line, in the Sutra text, of the item that made the panel (the use: item for a fragment's panel); absent when unknown, never 0",
           "x-since": "1.7"
+        },
+        "scenario": {
+          "const": true,
+          "description": "the panel reads a what-if entry: drawn with the scenario mark (SPEC 2.18.8, contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "required": [
@@ -2799,6 +2818,32 @@
                 "anyOf": [
                   {
                     "$ref": "#/$defs/DataChart"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flow"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/FlowPanel"
                   },
                   {
                     "type": "null"
@@ -3956,6 +4001,11 @@
             }
           ],
           "description": "ids of the panels (and strip or title) whose expressions read it; only those are rebuilt when it changes"
+        },
+        "remember": {
+          "$ref": "#/$defs/Remember",
+          "description": "an application state (app.state.<id>, SPEC 2.18.2): session or user; absent for a page's own state (contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "required": [
@@ -4787,6 +4837,16 @@
           "$ref": "#/$defs/FeedState",
           "description": "the state of the feed behind a live table when the view was built: the host sets it, and the painter shows it until the stream's own status messages (PROTOCOL 8.7) say otherwise (contract 1.6)",
           "x-since": "1.6"
+        },
+        "whatIf": {
+          "$ref": "#/$defs/WhatIf",
+          "description": "the answer of a what-if entry: its action, inputs evaluated for the bind, every and preview (SPEC 2.18.8, contract 1.10)",
+          "x-since": "1.10"
+        },
+        "preview": {
+          "const": true,
+          "description": "a preview stands: the painter's estimate until the answer comes (SPEC 2.18.8, contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "additionalProperties": false,
@@ -5643,7 +5703,13 @@
             "notify",
             "host",
             "open",
-            "close"
+            "close",
+            "go",
+            "submit",
+            "refresh",
+            "fire",
+            "export",
+            "copy"
           ]
         },
         "state": {
@@ -5655,7 +5721,7 @@
         },
         "text": {
           "type": "string",
-          "description": "notify: the message"
+          "description": "notify: the message; copy: the words copied, rendered for the mark (contract 1.10)"
         },
         "tone": {
           "enum": [
@@ -5683,13 +5749,74 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "host (submit, cancel): arguments filled in when the trigger fires, name to the submitted field (as event) (contract 1.2)",
+          "description": "host, go, fire (submit, cancel): arguments (go: args; fire: payload) filled in when the trigger fires, name to the submitted field (as event) (contract 1.2; go and fire 1.10)",
           "x-since": "1.2"
         },
         "overlay": {
           "type": "string",
           "description": "open, close: the overlay (SPEC 2.11.5); close without it closes the one on top (contract 1.5)",
           "x-since": "1.5"
+        },
+        "page": {
+          "type": "string",
+          "description": "go: the page of the application it opens (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "go: the page's arguments, name to text, evaluated for the mark (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "target": {
+          "$ref": "#/$defs/Target",
+          "description": "go: same or new (absent: the host's default) (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "panel": {
+          "type": "string",
+          "description": "submit: the form or flow it sends; export: the panel it writes (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "scope": {
+          "$ref": "#/$defs/RefreshScope",
+          "description": "refresh: page, panels or data (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "refresh: the panels or data entries read again (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "name": {
+          "type": "string",
+          "description": "fire: the application event (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "payload": {
+          "$ref": "#/$defs/Payload",
+          "description": "fire: the event's payload, evaluated for the mark (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "format": {
+          "$ref": "#/$defs/ExportFormat",
+          "description": "export: csv, xlsx or pdf (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "export: the file name without its ending, rendered (contract 1.10)",
+          "x-since": "1.10"
+        },
+        "contract": {
+          "$ref": "#/$defs/ContractRef",
+          "description": "host: the action contract the host confirms, its mode and approval (SPEC 2.18.9, contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "required": [
@@ -6683,6 +6810,11 @@
         "anchor": {
           "type": "string",
           "description": "the place in that page the address ends at, without a #; the host writes the fragment (SPEC 2.11.8)"
+        },
+        "page": {
+          "type": "string",
+          "description": "a page of this page's application, its id (SPEC 2.18.3.1, contract 1.10)",
+          "x-since": "1.10"
         }
       },
       "additionalProperties": false,
@@ -7226,6 +7358,11 @@
         },
         "go": {
           "$ref": "#/$defs/RouteRef"
+        },
+        "status": {
+          "$ref": "#/$defs/FlowStatus",
+          "description": "a flow's status after the send, as its server gives it (SPEC 2.18.5, contract 1.10); an open set for a painter",
+          "x-since": "1.10"
         }
       },
       "required": [
@@ -7277,6 +7414,409 @@
       ],
       "additionalProperties": false,
       "x-since": "1.5"
+    },
+    "Remember": {
+      "enum": [
+        "session",
+        "user"
+      ],
+      "x-since": "1.10"
+    },
+    "Target": {
+      "enum": [
+        "same",
+        "new"
+      ],
+      "x-since": "1.10"
+    },
+    "RefreshScope": {
+      "enum": [
+        "page",
+        "panels",
+        "data"
+      ],
+      "x-since": "1.10"
+    },
+    "ExportFormat": {
+      "enum": [
+        "csv",
+        "xlsx",
+        "pdf"
+      ],
+      "x-since": "1.10"
+    },
+    "FlowStatus": {
+      "type": "string",
+      "description": "draft, submitted, approved or rejected at 1.10; a painter reads an open set (SPEC 4.15 rule 3)",
+      "x-since": "1.10"
+    },
+    "Payload": {
+      "type": "object",
+      "maxProperties": 16,
+      "x-since": "1.10"
+    },
+    "AppRef": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "page"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "page": {
+          "type": "string"
+        }
+      },
+      "x-since": "1.10"
+    },
+    "PageOn": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/EffectView"
+        }
+      },
+      "x-since": "1.10"
+    },
+    "ContractRef": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "write",
+            "compute"
+          ]
+        },
+        "approval": {
+          "type": "string"
+        }
+      },
+      "x-since": "1.10"
+    },
+    "WhatIf": {
+      "type": "object",
+      "required": [
+        "action",
+        "inputs",
+        "every"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 10000
+        },
+        "preview": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "FlowStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "shown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "shown": {
+          "type": "boolean"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PanelView"
+          }
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EffectView"
+          }
+        },
+        "back": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EffectView"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "FlowPanel": {
+      "type": "object",
+      "required": [
+        "values",
+        "status",
+        "step",
+        "readonly",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "description": "data of flow (contract 1.10, SPEC 2.18.5): FormPanel's fields plus the flow's own; the form itself is in PanelView.form",
+      "properties": {
+        "values": {
+          "type": "object"
+        },
+        "submitLabel": {
+          "type": "string"
+        },
+        "cancelLabel": {
+          "type": "string"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EffectView"
+            }
+          }
+        },
+        "action": {
+          "type": "string"
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/FlowStatus"
+        },
+        "step": {
+          "type": "string"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "cancel": {
+          "const": "discard"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/FlowStep"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "AppView": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "title",
+        "start",
+        "pages",
+        "nav",
+        "state",
+        "events",
+        "actions"
+      ],
+      "additionalProperties": false,
+      "description": "compileApp's result for the host's shell (SPEC 2.18.1); not part of a page's ViewModel",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppPage"
+          }
+        },
+        "nav": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NavSection"
+          }
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppStateDecl"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "payload"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "AppPage": {
+      "type": "object",
+      "required": [
+        "id",
+        "sutra",
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sutra": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        },
+        "requires": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        }
+      },
+      "x-since": "1.10"
+    },
+    "NavSection": {
+      "type": "object",
+      "required": [
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NavEntry"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "NavEntry": {
+      "type": "object",
+      "required": [
+        "page",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "x-since": "1.10"
+    },
+    "AppStateDecl": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "remember"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "date",
+            "list"
+          ]
+        },
+        "default": {},
+        "remember": {
+          "$ref": "#/$defs/Remember"
+        }
+      },
+      "x-since": "1.10"
     }
   }
 }

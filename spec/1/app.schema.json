@@ -1,0 +1,256 @@
+{
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.1; where they disagree, that is a defect in one of them.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/app.schema.json",
+  "title": "Application document",
+  "description": "An application document of Rachana level 1.10 (<name>.app.yaml, header app:): the pages of one application, its navigation, the state its pages share, its events and the action contracts it uses. It holds no panel.",
+  "type": "object",
+  "required": [
+    "rachana",
+    "app",
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rachana": {
+      "enum": [
+        "1.10"
+      ],
+      "description": "The language level, read as written (SPEC 2.1 rule 4): 1.10 is ten. Written as text in JSON; a validator that reads YAML loads this key as text, because a YAML number 1.10 is the number 1.1, which is level 1.1 (an application document below 1.10 is RCH-2008)."
+    },
+    "app": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "description": "The application's name; name@version identifies it."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "title": {
+      "type": "string",
+      "description": "A template over the application's state."
+    },
+    "doc": {
+      "type": "object",
+      "description": "The doc block (SPEC 2.9)."
+    },
+    "requires": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "start": {
+      "$ref": "#/$defs/id"
+    },
+    "pages": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 40,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "nav": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/navEntry"
+          },
+          {
+            "$ref": "#/$defs/navSection"
+          }
+        ]
+      }
+    },
+    "state": {
+      "type": "object",
+      "maxProperties": 40,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/appState"
+      }
+    },
+    "events": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/eventName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/payload"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "libraries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*@[0-9]+$"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    },
+    "permission": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+      "description": "A dotted name (SPEC 2.8 item 8)."
+    },
+    "eventName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "not": {
+        "const": "enter"
+      },
+      "description": "An event's name; enter is a page's own trigger (RCH-2145)."
+    },
+    "payload": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "text",
+          "number",
+          "boolean",
+          "date",
+          "list"
+        ]
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "sutra"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sutra": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}@[0-9]+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "requires": {
+          "$ref": "#/$defs/permission"
+        },
+        "icon": {
+          "type": "string"
+        }
+      }
+    },
+    "navEntry": {
+      "type": "object",
+      "required": [
+        "page"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "navSection": {
+      "type": "object",
+      "required": [
+        "label",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/navEntry"
+          }
+        }
+      }
+    },
+    "appState": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "date",
+            "list"
+          ]
+        },
+        "default": {},
+        "remember": {
+          "enum": [
+            "session",
+            "user"
+          ]
+        },
+        "doc": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

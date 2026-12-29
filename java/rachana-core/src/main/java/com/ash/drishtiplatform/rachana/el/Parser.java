@@ -608,7 +608,22 @@ final class Parser {
             next();                                              // ctl.<id>: the value of a control, never a field of the data
             return at(new Expr.Ctl(next().text()), s);
         }
-        if ("state".equals(t.text()) && !decls.states().isEmpty() && peek().type() == Type.DOT && !letNames.contains(t.text())) {
+        if ("app".equals(t.text()) && decls.appPage() && peek().type() == Type.DOT && p + 2 < tokens.size() && tokens.get(p + 1).type() == Type.IDENT
+                && "state".equals(tokens.get(p + 1).text()) && tokens.get(p + 2).type() == Type.DOT && !letNames.contains(t.text())) {
+            next();                                              // level 1.10 (SPEC 2.18.2): app.state.<id>, the application's state, never a field
+            next();
+            next();
+            Token id = next();
+            String full = com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX + (id.type() == Type.IDENT ? id.text() : "");
+            if (id.type() != Type.IDENT || !decls.states().containsKey(full)) {
+                List<String> held = decls.states().keySet().stream().filter(k -> k.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX))
+                        .map(k -> k.substring(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX.length())).toList();
+                throw new ElException("unknown application state '" + (id.type() == Type.EOF ? "" : id.text()) + "': the application holds "
+                        + (held.isEmpty() ? "no state" : String.join(", ", held)) + " (a field named app is read as $.app or @.app)", id.pos());
+            }
+            return at(new Expr.State(full), s);
+        }
+        if ("state".equals(t.text()) && ownStates() && peek().type() == Type.DOT && !letNames.contains(t.text())) {
             return at(state(t), s);                              // level 1.2, S1: state.<id> when the Sutra holds state, never a field
         }
         if ("args".equals(t.text()) && !decls.args().isEmpty() && peek().type() == Type.DOT && !letNames.contains(t.text())) {
@@ -657,6 +672,16 @@ final class Parser {
         }
         next();
         return call(t, null);
+    }
+
+    /** Whether the Sutra holds state of its own (an application's state, {@code app.state.<id>}, is not read as {@code state.<id>}). */
+    private boolean ownStates() {
+        for (String k : decls.states().keySet()) {
+            if (!k.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys.STATE_PREFIX)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code name} is a Core function of a later level than the one read (SPEC 4.15: its name stays reserved below its level). */
