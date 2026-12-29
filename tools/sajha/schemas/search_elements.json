@@ -1,0 +1,116 @@
+{
+  "name": "search_elements",
+  "implementation": "search_elements.SearchElementsTool",
+  "description": "Find Elements kinds (el.<name>) offered to this person, by words: each with its label, library, props (option names whose class is value, expression or data), events, binds and data places. Only with the elements layer on the card (else RGK-214). An element is for what Core cannot say: the ladder refuses one Core covers (RGK-210).\nInputs: query, library, limit (1-25).\nExample: {\"query\": \"network graph\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "query": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "library": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 25
+      }
+    },
+    "examples": [
+      {
+        "query": "network graph"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "library": {
+              "type": "string"
+            },
+            "props": {
+              "type": "array"
+            },
+            "events": {
+              "type": "array"
+            },
+            "bind": {
+              "type": "array"
+            },
+            "data": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "count": {
+        "type": "integer"
+      },
+      "hint": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

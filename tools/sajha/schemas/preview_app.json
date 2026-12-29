@@ -1,0 +1,153 @@
+{
+  "name": "preview_app",
+  "implementation": "preview_app.PreviewAppTool",
+  "description": "Check an application folder as the host checks it and, when it passes, make an ephemeral application for its author (banner 'Generated; not reviewed'; 24 h on the standalone backend; nothing stored on Drishti) with a headless smoke answer: compiled, per page the panels and kinds, element and code panels without alt; painting, layout and console are said plainly as not run here. Refused with RGK-215 when AI is off.\nInputs: files*, provenance.\nExample: {\"files\": {\"limits.app.yaml\": \"rachana: 1.10\\napp: limits\\n...\", \"pages/limits-list.sutra.yaml\": \"...\"}}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "object",
+        "maxProperties": 64,
+        "description": "The application folder: {path: text}. <name>.app.yaml, pages/<sutra>.sutra.yaml, tests/<name>.scenario.yaml; text only, never a row",
+        "propertyNames": {
+          "pattern": "^(?:[a-z][a-z0-9-]{1,63}\\.app\\.yaml|pages/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.sutra\\.yaml|tests/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.scenario\\.yaml)$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      },
+      "provenance": {
+        "type": "object",
+        "maxProperties": 8,
+        "description": "What made the folder (model, card hash, tool pack version, question): words only",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "examples": [
+      {
+        "files": {
+          "limits.app.yaml": "rachana: 1.10\napp: limits\n...",
+          "pages/limits-list.sutra.yaml": "..."
+        }
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "previewed": {
+        "type": "boolean"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "fix": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "compiled": {
+        "type": "boolean"
+      },
+      "app": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "banner": {
+        "type": "string"
+      },
+      "smoke": {
+        "type": "object"
+      },
+      "capability": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

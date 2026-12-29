@@ -1,0 +1,117 @@
+{
+  "name": "test_app",
+  "implementation": "test_app.TestAppTool",
+  "description": "Run the scenario files of a version (tests/*.scenario.yaml; scope genui:drive): every step as drive_app takes it, writes dry run, synthetic rows; per scenario ok, passed, failed and not-judged assertions (not-judged never counts as passed). scenario: one by name or file.\nInputs: app*, version*, scenario.\nExample: {\"app\": \"limits\", \"version\": \"<64 hex>\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "app",
+      "version"
+    ],
+    "properties": {
+      "app": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The application's name"
+      },
+      "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "scenario": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "examples": [
+      {
+        "app": "limits",
+        "version": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "dry_run": {
+        "const": true
+      },
+      "scenarios": {
+        "type": "array"
+      },
+      "count": {
+        "type": "integer"
+      },
+      "passed": {
+        "type": "integer"
+      },
+      "failed": {
+        "type": "integer"
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "assertions": {
+        "type": "object"
+      },
+      "data": {
+        "type": "object"
+      },
+      "not_offered": {
+        "type": "array"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

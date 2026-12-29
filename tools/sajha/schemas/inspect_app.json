@@ -1,0 +1,145 @@
+{
+  "name": "inspect_app",
+  "implementation": "inspect_app.InspectAppTool",
+  "description": "The structure of an application you may see (a stored version, or a folder you pass): pages with route args, controls, state, data entries (table names), panels (id, kind, what each reads, binds, events, forms and flows), overlays, effects, navigation, app state (name, type, shared, remember), events, actions, layers and problems. Names and types only: never a value, a row or text a page shows.\nInputs: app + version, or files.\nExample: {\"app\": \"limits\", \"version\": \"<64 hex>\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "app": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The application's name"
+      },
+      "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "files": {
+        "type": "object",
+        "maxProperties": 64,
+        "description": "The application folder: {path: text}. <name>.app.yaml, pages/<sutra>.sutra.yaml, tests/<name>.scenario.yaml; text only, never a row",
+        "propertyNames": {
+          "pattern": "^(?:[a-z][a-z0-9-]{1,63}\\.app\\.yaml|pages/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.sutra\\.yaml|tests/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.scenario\\.yaml)$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      }
+    },
+    "examples": [
+      {
+        "app": "limits"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "app": {
+        "type": "string"
+      },
+      "pages": {
+        "type": "array"
+      },
+      "state": {
+        "type": "object"
+      },
+      "navigation": {
+        "type": "array"
+      },
+      "events": {
+        "type": "array"
+      },
+      "actions": {
+        "type": "array"
+      },
+      "layers": {
+        "type": "array"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "fix": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

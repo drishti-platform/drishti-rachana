@@ -1,0 +1,111 @@
+{
+  "name": "get_element",
+  "implementation": "get_element.GetElementTool",
+  "description": "One offered Elements kind in full: typed props (class, type, required, doc), code-only options (never written in a Sutra), events with their typed detail (what event.<field> reads), binds, data places, alt, when to use and to avoid, and its option schema. A kind not offered answers found: false with the Core construct to write (use) when there is one.\nInputs: kind* (el.<name>).\nExample: {\"kind\": \"el.graph\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "pattern": "^el\\.[a-z][a-z0-9-]{0,62}$"
+      }
+    },
+    "examples": [
+      {
+        "kind": "el.graph"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean"
+      },
+      "kind": {
+        "type": "string"
+      },
+      "props": {
+        "type": "object"
+      },
+      "code_only": {
+        "type": "array"
+      },
+      "events": {
+        "type": "array"
+      },
+      "event_detail": {
+        "type": "object"
+      },
+      "bind": {
+        "type": "object"
+      },
+      "data": {
+        "type": "array"
+      },
+      "alt": {
+        "type": "string"
+      },
+      "when": {
+        "type": "object"
+      },
+      "schema": {
+        "type": "object"
+      },
+      "nearest": {
+        "type": "array"
+      },
+      "use": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

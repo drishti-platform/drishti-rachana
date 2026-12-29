@@ -1,0 +1,105 @@
+{
+  "name": "get_language",
+  "implementation": "get_language.GetLanguageTool",
+  "description": "The language card for THIS person here: the levels and layers they may use (sutra always; elements and code only when offered to them: a layer that is off is absent, never shown as off), the application constructs of each, the limits (pages, panels, rounds, checks), the ladder (Core, then an offered element, then code), the rules and the codes with their fix hints, and whether AI is on. Call it first; write only what it lists.\nNo inputs.\nExample: {}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {},
+    "examples": [
+      {}
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "levels": {
+        "type": "object"
+      },
+      "level": {
+        "type": "string"
+      },
+      "layers": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "sutra",
+            "elements",
+            "code"
+          ]
+        }
+      },
+      "profiles": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "ai": {
+        "enum": [
+          "on",
+          "off"
+        ]
+      },
+      "limits": {
+        "type": "object"
+      },
+      "ladder": {
+        "type": "string"
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "codes": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

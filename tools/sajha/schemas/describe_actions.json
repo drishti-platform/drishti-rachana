@@ -1,0 +1,105 @@
+{
+  "name": "describe_actions",
+  "implementation": "describe_actions.DescribeActionsTool",
+  "description": "The action contracts offered to this person: what an application may ask the host to do (mode write: a change a person confirms on a host-drawn confirmation; mode compute: a what-if computation). Names, words and the input's fields (id, type, required, values); never a value. A page names an action by host: <name> with: {inputs}, form.action or what-if.\nInputs: name (one contract).\nExample: {}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 128
+      }
+    },
+    "examples": [
+      {}
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "mode",
+            "input"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "words": {
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "write",
+                "compute"
+              ]
+            },
+            "input": {
+              "type": "array"
+            },
+            "confirm": {},
+            "four_eyes": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "count": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}
