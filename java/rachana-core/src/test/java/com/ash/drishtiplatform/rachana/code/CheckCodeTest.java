@@ -74,13 +74,13 @@ class CheckCodeTest {
         CheckCode.Report r = check(script);
         assertThat(r.problems()).isEmpty();
         assertThat(r.ok()).isTrue();
-        assertThat(r.hash()).isEqualTo("sha256:" + Sha256.hex(script.getBytes(StandardCharsets.UTF_8)));
-        assertThat(r.hash()).isEqualTo(CodeDeclaration.bundleName(script));
+        assertThat(r.hash()).isEqualTo("sha256:" + com.ash.drishtiplatform.rachana.lib.Sha256.hex(script.getBytes(StandardCharsets.UTF_8)));
+        assertThat(r.hash()).isEqualTo(CheckCode.bundleName(script));
         Map<String, Object> f = r.facts();
         assertThat(f.get("reads")).isEqualTo(List.of("curve"));
         assertThat(f.get("emits")).isEqualTo(List.of("point-moved"));
         assertThat(f.get("requests")).isEqualTo(List.of("curve.propose"));
-        assertThat((List<Object>) f.get("events")).contains("click", "pointerdown", "pointermove", "pointerup", "pointercancel");
+        assertThat((List<Object>) f.get("inputEvents")).contains("click", "pointerdown", "pointermove", "pointerup", "pointercancel");
         assertThat(f.get("capture")).isEqualTo(true);
         assertThat(f.get("measure")).isEqualTo(true);
         assertThat(f.get("canvas")).isEqualTo(false);
@@ -112,7 +112,7 @@ class CheckCodeTest {
                 + " x.rows.map((row) => h(\"tr\", null, h(\"td\", null, row.tenor), h(\"td\", { class: \"dr-num\" }, row.value))))));"));
         assertThat(r.problems()).isEmpty();
         assertThat(r.facts().get("interactive")).isEqualTo(false);
-        assertThat(r.facts().get("events")).isEqualTo(List.of());
+        assertThat(r.facts().get("inputEvents")).isEqualTo(List.of());
         assertThat(r.facts().get("tags")).isEqualTo(List.of("table", "tr", "td"));
     }
 
@@ -258,7 +258,8 @@ class CheckCodeTest {
                 + "render(h(\"div\", { class: \"dr-panel\", style: { color: \"#333\", width: 10 }, on: { click: () => drishti.emit(\"point-moved\", { tenor: \"1Y\", value: 4 }) } },"
                 + " h(\"input\", { type: \"range\", value: 1, min: 0, max: 2, on: { input: (e) => drishti.state.set(\"picked\", e.value) } }),"
                 + " h(\"canvas\", { width: 100, height: 50, alt: \"a sparkline\", onCanvas: (c) => { const g = c.getContext(\"2d\"); g.fillRect(0, 0, 1, 1); } })));\n"
-                + "drishti.state.get(\"asof\").then((v) => v); drishti.state.onChange((id, v) => 0); drishti.size(200); drishti.focus(\"x\");";
+                + "drishti.state.get(\"asof\").then((v) => v); drishti.state.onChange((id, v) => 0); drishti.size(200); drishti.focus(\"x\");\n"
+                + "if (typeof drishti === \"undefined\") { throw new Error(\"no SDK\"); }";
         CheckCode.Report r = check(iife(body));
         assertThat(r.problems()).isEmpty();
         assertThat(r.facts().get("canvas")).isEqualTo(true);

@@ -165,7 +165,7 @@ final class Facade {
             java.util.Map<String, Object> decl = (java.util.Map<String, Object>) d;
             java.util.Map<String, Object> out = new java.util.LinkedHashMap<>(
                     com.ash.drishtiplatform.rachana.code.CheckCode.check(script, decl, max, vocabulary).toMap());
-            out.put("declaration", com.ash.drishtiplatform.rachana.code.CodeDeclaration.hash(decl));
+            out.put("declaration", com.ash.drishtiplatform.rachana.code.CheckCode.declarationHash(decl));
             return Json.write(out);
         } catch (IllegalArgumentException e) {
             return Json.write(Ordered.map("error", String.valueOf(e.getMessage())));

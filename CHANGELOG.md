@@ -13,8 +13,9 @@ Entries are written per release; the regime's unreleased work is listed after th
   `spec/1/language-tables.yaml`; each problem has its line and column. A pass names the bundle by its hash; the report also lists what the
   bundle does (the input events it hears, `capture`, `canvas`, `measure`: the facts the ladder refusal `RGK-212` is decided from) and what the
   check could not see.
-- **One canonical form of a stored declaration** (`CodeDeclaration`, 2.20.6): canonical JSON with keys and the order-free lists sorted by
-  code point, and its `sha256:` hash, shared by the compiler and the server's store.
+- **The declaration hash goes through the one canonical writer** (`app.CodeDeclarations`, 2.20.6): `CheckCode.declarationHash` builds a
+  panel's stored form from its map (absent parts empty, state lists and actions sorted, keys sorted by code point) and hashes it, so the
+  compiler, the tools bundle and the server's store write the same bytes. The report's facts name the input events `inputEvents`.
 
 ## 1.11.0 (unreleased)
 
