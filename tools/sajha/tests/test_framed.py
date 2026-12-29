@@ -239,9 +239,23 @@ def test_two_begins_on_one_board_cannot_both_open(stream_tools, fake_engine, mon
     assert first["streaming"] and inner[0]["error"]["code"] == "RGK-196"
 
 
-def test_the_drishti_backend_refuses_the_stream_tools_in_words(stream_tools, fake_engine, kit):
+def test_a_drishti_server_without_stream_routes_refuses_the_stream_tools_in_words(stream_tools, fake_engine, kit, monkeypatch):
+    """A Drishti server older than the tools (no /streams routes) answers RGK-194; the streaming of a current one is in test_app_tools."""
+    import sys
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent / "fixtures"))
+    import fake_drishti
+    old = fake_drishti.FakeDrishti().start()
     kit.backend = "drishti"
-    out = begin(stream_tools)
+    kit.drishti_url = old.url
+    monkeypatch.setenv("RACHANA_GENUI_DRISHTI_TOKEN", fake_drishti.SHAPES["token"])
+    try:
+        _refused_in_words(stream_tools, fake_engine)
+    finally:
+        old.stop()
+
+
+def _refused_in_words(stream_tools, fake_engine):
+    out = stream_tools["begin_ui"].execute({"head": HEAD, "plan": [{"id": "limits", "title": "Limits"}]})   # Drishti reads its tables by name
     assert out["streaming"] is False and out["error"]["code"] == "RGK-194" and "publish_ui" in out["error"]["message"]
     assert stream_tools["add_panel"].execute({"board": "x" * 12, "panel": PANEL})["problems"][0]["code"] == "RGK-194"
     assert stream_tools["end_ui"].execute({"board": "x" * 12})["problems"][0]["code"] == "RGK-194"

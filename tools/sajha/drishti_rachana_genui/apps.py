@@ -307,7 +307,7 @@ def _sources(node: Any, tables: set) -> None:
 def _no_rows(node: Any, file: str, path: str, out: List[dict]) -> None:
     if isinstance(node, dict):
         for k, v in node.items():
-            if k in ("rows", "record"):
+            if k in ("rows", "record") and isinstance(v, (list, dict)):   # held data; a scalar under expect is an assertion (rows: 5)
                 out.append(_problem("RGK-110", f"a scenario holds no {k}: its data is made by the host from the contracts' sample rows", file,
                                     f"{path}/{k}"))
             else:

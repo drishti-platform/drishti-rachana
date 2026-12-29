@@ -29,7 +29,7 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
         self.promotions: list[dict] = []
         self.streams: dict[str, dict] = {}
         self.tables = {"limit_use": [{"name": "LIMIT_NAME", "type": "text"}, {"name": "LIMIT_USD", "type": "number"},
-                                     {"name": "USED_USD", "type": "number"}, {"name": "OWNER", "type": "text", "masked": True}]}
+                                     {"name": "USED_USD", "type": "number"}, {"name": "OWNER", "type": "text"}]}
 
     def who(self) -> str:
         return "alice" if self.token == DRIVE_TOKEN else "bob"

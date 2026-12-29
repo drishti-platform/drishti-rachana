@@ -40,7 +40,7 @@ class StandaloneApps:
         if "elements" not in card.usable_layers():
             return {"found": False, "kind": a.get("kind", ""), **_layers_refusal("elements")}
         out = elements.get(str(a.get("kind", "")))
-        audit.event("element", kind=a.get("kind", ""), found=out["found"])
+        audit.event("element", element=a.get("kind", ""), found=out["found"])
         return out
 
     def actions(self, a):
@@ -79,7 +79,7 @@ class StandaloneApps:
     def check_app(self, a):
         out = appstore.check(dict(a.get("files") or {}), a.get("provenance"))
         audit.event("check-app", ok=out["ok"], version=out.get("version", ""), codes=sorted({p["code"] for p in out["problems"]}))
-        return out
+        return tooling.app_summary(out)
 
     def preview(self, a):
         if not card.ai_on():

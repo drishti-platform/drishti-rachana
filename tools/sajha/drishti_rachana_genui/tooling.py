@@ -93,3 +93,16 @@ def run_scenarios(folder: apps.Folder, data: Dict[str, dict], dry_run: drive.Dry
         results.append({"file": path, "name": sc["name"], "ok": r["ok"], "passed": r["passed"], "failed": r["failed"],
                         "not_judged": r["not_judged"], "steps": r["steps"]})
     return results
+
+
+def app_summary(out: Dict[str, Any]) -> Dict[str, Any]:
+    """The one line ``check_sutra`` answers for an application folder (both backends write it here)."""
+    if not out.get("summary"):
+        cap = out.get("capability") or {}
+        errors = sum(1 for p in out.get("problems") or [] if p.get("severity", "error") == "error")
+        if out.get("ok"):
+            out["summary"] = (f"application {cap.get('name', '')}: {len(cap.get('pages') or [])} pages checked, version "
+                              f"{str(out.get('version', ''))[:12]}; {'compiled' if out.get('compiled') else 'not compiled here'}")
+        else:
+            out["summary"] = f"application refused: {errors} problem{'s' if errors != 1 else ''}, the first {((out.get('problems') or [{}])[0]).get('code', '')}"
+    return out
