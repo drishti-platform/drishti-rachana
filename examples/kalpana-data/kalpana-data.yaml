@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved.
+# The first-hour guide's declaration (docs/KALPANA_FIRST_HOUR.md): one SQL source (the guide's own SQLite ledger) and one REST source
+# (the stand-in pricing service on loopback). Names and shapes only: never a row, never a secret.
+masks:
+  pii: Client names are shown to the client-data team only
+sources:
+  ledger:
+    kind: sql
+    driver: sqlite3
+    database: ledger.db                # read from this file's folder; opened read only
+    auth: { mode: service, account: app_reader }
+  pricing:
+    kind: rest
+    base-url: http://127.0.0.1:19611/api
+    timeout-ms: 1500
+    auth: { mode: caller, forward: [Authorization] }     # the person's own credentials, only to this origin
+tables:
+  positions:
+    source: ledger
+    table: POSITIONS
+    key: [POSITION_ID]
+    title: Positions
+    in_words: One row per open position at the end of the business day, with its desk, book, client and notional.
+    row-rule: { op: in, args: [ { col: DESK }, { caller: desks } ] }     # each reader sees the desks they are entitled to
+    columns:
+      - { name: POSITION_ID, type: integer, label: Position }
+      - { name: DESK, type: string }
+      - { name: BOOK, type: string }
+      - { name: INSTRUMENT, type: string }
+      - { name: CLIENT_NAME, type: string, mask: pii }
+      - { name: NOTIONAL, type: decimal, scale: 2, unit: USD, fmt: amount0 }
+      - { name: CURRENCY, type: string }
+      - { name: AS_OF, type: date, label: As of }
+    limits: { pageRows: 1000, queryMs: 5000 }
+  quotes:
+    source: pricing
+    get: /quotes
+    rows-at: data.items
+    params: { SYMBOL: symbol }           # an equality on SYMBOL is sent to the service as ?symbol=
+    key: [SYMBOL]
+    title: Quotes
+    in_words: The latest bid and ask per instrument from the pricing service, end of day.
+    columns:
+      - { name: SYMBOL, type: string }
+      - { name: BID, type: decimal }
+      - { name: ASK, type: decimal }
+      - { name: AS_OF, type: timestamp, label: As of }
