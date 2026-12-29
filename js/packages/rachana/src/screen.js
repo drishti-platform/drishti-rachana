@@ -36,7 +36,7 @@ function call(rt, op, req) {
 export class Screen {
   /**
    * @param {Object} rt the initialised runtime bundle
-   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, client?: RdpTables, files?: {path: text}}
+   * @param {Object} o {sutra: text, level?: the language level (default: the runtime's own default), today?: 'yyyy-mm-dd', ctl?: {}, record?: {}, args?: {}, client?: RdpTables, files?: {path: text}}
    *   files: the libraries a Sutra uses, as FORMAT 5.7 gives them (`rachana_libs/<library>/<path>` to text, and `rachana.lock`)
    */
   constructor(rt, o) {
@@ -46,6 +46,7 @@ export class Screen {
     const given = { ctl: this.ctl };
     if (o.today) given.today = o.today;
     if (o.record) given.record = o.record;
+    if (o.args) given.args = Object.assign({}, o.args);      // level 1.4: the page's arguments (a page of an application is opened with them)
     const req = { sutra: o.sutra, since: o.level || JSON.parse(rt.levels()).default, profile: 'core', given };
     if (o.files) req.files = o.files;
     this.request = req;         // what open was given: a form's rules are asked of the runtime with it (check)

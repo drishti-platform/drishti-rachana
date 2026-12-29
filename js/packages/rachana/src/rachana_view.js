@@ -16,7 +16,7 @@
 // worker (bind in a Web Worker: the runtime, the Data Protocol source (imported from the pack: the `elements` attribute or the page's drishti-elements script) and the plan, decode, bind and diff work run off the page's main thread,
 // only painting stays on it; falls back to the main thread, same output, when Workers are unavailable, the page's fetch is wrapped or the host gave its own, or form="arrow"),
 // live (follow the live tables), form (rows as json, arrow or ndjson; arrow needs js/vendor/apache-arrow's script loaded first and is
-// asked only of tables that declare it). Properties: sutra (the text instead of src), record (the host's record), controls (values),
+// asked only of tables that declare it). Properties: sutra (the text instead of src), record (the host's record), args (the page's arguments, name to text: a page of an application is opened with them), controls (values),
 // host ({notify(effect, where), run(effect, where)}: the page's own handling of a Sutra's notify and host effects; the painter runs none), asOf (the as-of attribute), historical (read only: the last load read the past), linkResolver (link => absolute address or null), fetch (the host's fetch), files (the libraries a Sutra uses: {'rachana_libs/<library>/<path>': text}).
 //
 // Portable-view principles: every address the element is given is resolved once, against the page, to an absolute address; a link of
@@ -58,7 +58,7 @@ export function defineRachanaView(o) {
   class RachanaView extends w.HTMLElement {
     static get observedAttributes() { return ['src', 'data', 'runtime', 'formats', 'today', 'allow', 'live', 'form', 'libraries', 'as-of', 'worker']; }
 
-    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.links = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this.app = null; this.words = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
+    constructor() { super(); this.client = null; this._sutra = null; this.record = null; this.controls = {}; this.linkResolver = null; this.links = null; this.fetch = null; this.files = null; this.host = null; this.screen = null; this.app = null; this.words = null; this.args = null; this._gen = 0; this._asOf = null; this.historical = false; this.worker = false; }
 
     get asOf() { return this._asOf != null ? this._asOf : this.getAttribute('as-of'); }
 
@@ -123,7 +123,7 @@ export function defineRachanaView(o) {
       const elements = this.elementsUrl();
       const client = clientOptions ? new RdpTables(await elementsData(elements), Object.assign({ fetch: f, arrow: w.Arrow || null }, clientOptions)) : null;
       this.client = client;
-      const opts = { sutra: text, today: this.getAttribute('today') || undefined, ctl: this.controls, record: this.record, files };
+      const opts = { sutra: text, today: this.getAttribute('today') || undefined, ctl: this.controls, record: this.record, args: this.args || undefined, files };
       let screen = null;
       if (this.workerWanted()) {                                                       // bind in a Worker; a worker that cannot start leaves the main-thread path below
         const attr = this.getAttribute('worker');
