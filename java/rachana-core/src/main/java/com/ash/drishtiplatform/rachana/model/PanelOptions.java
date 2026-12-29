@@ -180,7 +180,7 @@ public final class PanelOptions {
                 return flow;
             }
         }
-        if (GridKeys.grid(kind) && GridKeys.PANEL_KEYS.contains(option)) {                                 // language 1.7, SPEC 2.15.11
+        if (GridKeys.grid(kind) && (GridKeys.PANEL_KEYS.contains(option) || GridKeys.PANEL_KEYS_19.contains(option))) {                                 // language 1.7, SPEC 2.15.11
             return GridKeys.problem(option, value);
         }
         if (kind == PanelKind.GRID || kind == PanelKind.TREE || kind == PanelKind.CHART || kind == PanelKind.LIVE || FlowOptions.is(kind)) {

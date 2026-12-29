@@ -314,6 +314,8 @@ final class DatasetBinder {
             String field = ds.fields().size() > i ? ds.fields().get(i).name() : fieldName(col, i);
             com.ash.drishtiplatform.rachana.model.GridWords w = col.gw();
             columns.add(w == null ? new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field))
+                    : w.named19() ? new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field), w.group(), null,   // level 1.9: the names of 1.9
+                            w.movable(), false, false, w.tooltipField(), w.headerTooltip(), w.columnGroupShow(), w.lockPosition(), w.lockPinned())
                     : new PanelData.GridColumn(field, null, null, tone, 0, null, col.total() ? "sum" : null, false, bars.contains(field), w.group(), w.columnGroupShow(),
                             w.movable(), w.lockPosition(), w.lockPinned(), w.tooltipField(), w.headerTooltip()));
         }
@@ -330,7 +332,9 @@ final class DatasetBinder {
                 p.options().get("empty") instanceof String e ? e : null, p.options().get(PanelOptions.ROW_MODEL) instanceof String r ? r : null,   // contract 1.6
                 Boolean.TRUE.equals(p.options().get("rowNumbers")), Boolean.TRUE.equals(p.options().get("floatingFilters")), Boolean.TRUE.equals(p.options().get("pinRows")),   // contract 1.7
                 com.ash.drishtiplatform.rachana.model.GridKeys.statusPanels(p.options().get("statusPanels")), com.ash.drishtiplatform.rachana.model.GridKeys.sidePanes(p.options().get("sideBar")),
-                Boolean.TRUE.equals(p.options().get("groupFooters")), p.options().get("grandTotalRow") instanceof String g ? g : null, p.options().get("dir") instanceof String d ? d : null);
+                Boolean.TRUE.equals(p.options().get("groupFooters")), p.options().get("grandTotalRow") instanceof String g ? g : null, p.options().get("dir") instanceof String d ? d : null,
+                Boolean.TRUE.equals(p.options().get("filterRow")), com.ash.drishtiplatform.rachana.model.GridKeys.statusPanels(p.options().get("statusItems")),   // contract 1.9: the names of level 1.9
+                com.ash.drishtiplatform.rachana.model.GridKeys.sidePanes(p.options().get("sidePanel")), p.options().get("grandTotalAt") instanceof String at ? at : null);
     }
 
     /** Language 1.7, SPEC 2.15.8: the {@code pivot} of a live or grid panel as the grid carries it; none when the panel writes none (or {@code pivot: false}). */

@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-9-grid-names
+since: "1.9"
+profile: core
+verified: false
+description: "The clearer names of seven grid layout words (SPEC 2.17): below 1.9 a new name is RCH-2008; at 1.9 an earlier spelling still works and is the warning RCH-2049 naming the new key; a key written in both spellings is RCH-2050; a new name keeps the rules of the key it renames (showWhen needs group, RCH-2022; grandTotalAt is top or bottom, RCH-2029)."
+given:
+  today: "2026-01-15"
+  record: {"rows": []}
+cases:
+
+  - id: a-new-panel-name-needs-level-1-9
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.8
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, sidePanel: true, columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: a-new-column-name-needs-level-1-9
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.8
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", fixedPin: true } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: an-earlier-spelling-at-1-9-is-a-warning
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.9
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, sideBar: true, columns: [ { label: Book, bind: "@.book", lockPinned: true } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: an-earlier-spelling-below-1-9-says-nothing
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.8
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, sideBar: true, columns: [ { label: Book, bind: "@.book", lockPinned: true } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: both-spellings-of-a-panel-key-are-refused
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.9
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, sideBar: true, sidePanel: [columns], columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: both-spellings-of-a-column-key-are-refused
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.9
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, columns: [ { label: Book, bind: "@.book", lockPosition: true, fixedPlace: true } ] }
+    expect: {"ok": false, "problems": []}
+
+  - id: a-new-name-keeps-the-rules-of-the-key-it-renames
+    kind: problem
+    source: "SPEC 2.17"
+    sutra: |
+      rachana: 1.9
+      sutra: grid-names
+      version: 1
+      match: { kind: record }
+      panels:
+        - { id: g, kind: grid, rows: $.rows, grandTotalAt: middle, columns: [ { label: Book, bind: "@.book", showWhen: open } ] }
+    expect: {"ok": false, "problems": []}

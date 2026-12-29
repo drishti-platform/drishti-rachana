@@ -5,6 +5,12 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased
 
+- **Language level 1.9: clearer names for seven grid layout words** (SPEC 2.17, `spec/1/LEVEL-1.9.md`): `showWhen`, `fixedPlace` and `fixedPin` on a column;
+  `filterRow`, `statusItems`, `sidePanel` and `grandTotalAt` on a grid or live panel. The earlier spellings stay valid at every level: a Sutra of 1.0 to 1.8
+  compiles as before, byte for byte; at 1.9 an earlier spelling is the warning `RCH-2049` naming the new key, both spellings written is `RCH-2050`, and a new
+  name below 1.9 is `RCH-2008`. ViewModel contract 1.9 carries the new names for a Sutra of 1.9; a painter of contract 1.7 or 1.8 gets the names of 1.7
+  (`Contract19`), the same view a Sutra of 1.8 gives. The seven pairs have one home, `GridKeys.RENAMED_19`. Conformance: `sutra/level-1-9/grid-names` and
+  `problem/level-1-9-grid-names`; the cases of 1.7 are unchanged.
 - **A guard keeps other companies' product names out.** `config/names-not-used.txt` lists them; the commit gate (`guard names-not-used`) fails on any of them in a tracked file or a file name. Vendored folders and released changelog sections are not read.
 - **Other BI product names are out of the text.** The slicer hint and the function descriptions describe the behaviour; the names are added to the guard's list.
 - **Elements 4.2.1 vendored** (`js/vendor/drishti-elements/4.2.1`, the same libraries as before): a chart category the reader may not see is drawn as the mask, a bar thinner than a pixel can be clicked, and a slow live answer is no longer cancelled by the next tick. `drishti.elements.version` and every page that loads the pack name it.

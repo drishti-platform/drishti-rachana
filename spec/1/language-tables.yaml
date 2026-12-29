@@ -59,6 +59,8 @@ codes:
 - {code: "RCH-2046", profile: drishti, since: "1.0", raisedBy: [about.HelpLint]}
 - {code: "RCH-2047", profile: drishti, since: "1.0", raisedBy: [about.HelpLint]}
 - {code: "RCH-2048", profile: core, since: "1.0", raisedBy: [parse.SutraBlocks]}
+- {code: "RCH-2049", profile: core, since: "1.9", raisedBy: [parse.SutraBuilder]}
+- {code: "RCH-2050", profile: core, since: "1.9", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2055", profile: core, since: "1.0", raisedBy: [RachanaSchema, parse.SutraDocstring]}
 - {code: "RCH-2056", profile: core, since: "1.0", raisedBy: [SutraWiring, parse.WiringReader]}
 - {code: "RCH-2057", profile: core, since: "1.0", raisedBy: [SutraWiring, parse.SutraBuilder, parse.WiringReader]}

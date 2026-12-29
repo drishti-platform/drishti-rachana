@@ -13,13 +13,21 @@
           "type" : "string"
         },
         "columnGroupShow" : {
-          "description" : "open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7)",
+          "description" : "The earlier spelling of showWhen, valid at every level (a warning at 1.9): open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.7)",
           "enum" : [ "open", "closed" ],
           "type" : "string"
         },
         "description" : {
           "description" : "What the column shows",
           "type" : "string"
+        },
+        "fixedPin" : {
+          "description" : "The earlier spelling of fixedPin, valid at every level (a warning at 1.9): true: the column keeps its pin (grid and live; language 1.9)",
+          "type" : "boolean"
+        },
+        "fixedPlace" : {
+          "description" : "The earlier spelling of fixedPlace, valid at every level (a warning at 1.9): true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.9)",
+          "type" : "boolean"
         },
         "fmt" : {
           "description" : "A number or date format",
@@ -82,16 +90,21 @@
           "description" : "true: open the entity the value names; or a route link { route, args?, target?, anchor? }: the text opens that page of the host (table and ladder; language 1.4)"
         },
         "lockPinned" : {
-          "description" : "true: the column keeps its pin (grid and live; language 1.7)",
+          "description" : "The earlier spelling of fixedPin, valid at every level (a warning at 1.9): true: the column keeps its pin (grid and live; language 1.7)",
           "type" : "boolean"
         },
         "lockPosition" : {
-          "description" : "true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.7)",
+          "description" : "The earlier spelling of fixedPlace, valid at every level (a warning at 1.9): true: the column stays where it is: not moved, not pinned, and no heading is dropped across it (grid and live; language 1.7)",
           "type" : "boolean"
         },
         "movable" : {
           "const" : false,
           "description" : "false: the column's heading cannot be dragged to another place (grid and live; language 1.7)"
+        },
+        "showWhen" : {
+          "description" : "The earlier spelling of showWhen, valid at every level (a warning at 1.9): open: shown only while the column's group is open; closed: only while it is closed; needs group (grid and live; language 1.9)",
+          "enum" : [ "open", "closed" ],
+          "type" : "string"
         },
         "sub" : {
           "description" : "A template: the cell's second line (table and ladder; language 1.4)",
@@ -3543,12 +3556,21 @@
             "empty" : {
               "description" : "option of grid panels"
             },
-            "floatingFilters" : {
-              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+            "filterRow" : {
+              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.9)",
               "type" : "boolean"
             },
+            "floatingFilters" : {
+              "description" : "The earlier spelling of filterRow, valid at every level (a warning at 1.9): true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
+            "grandTotalAt" : {
+              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.9)",
+              "enum" : [ "top", "bottom" ],
+              "type" : "string"
+            },
             "grandTotalRow" : {
-              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+              "description" : "The earlier spelling of grandTotalAt, valid at every level (a warning at 1.9): top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
               "enum" : [ "top", "bottom" ],
               "type" : "string"
             },
@@ -3704,7 +3726,22 @@
               "type" : "boolean"
             },
             "sideBar" : {
-              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "description" : "The earlier spelling of sidePanel, valid at every level (a warning at 1.9): true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "oneOf" : [ {
+                "const" : true
+              }, {
+                "items" : {
+                  "enum" : [ "columns", "filters" ],
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 1,
+                "type" : "array",
+                "uniqueItems" : true
+              } ]
+            },
+            "sidePanel" : {
+              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.9)",
               "oneOf" : [ {
                 "const" : true
               }, {
@@ -3745,8 +3782,19 @@
                 "type" : "object"
               } ]
             },
+            "statusItems" : {
+              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.9)",
+              "items" : {
+                "enum" : [ "rows", "selected", "filtered" ],
+                "type" : "string"
+              },
+              "maxItems" : 3,
+              "minItems" : 1,
+              "type" : "array",
+              "uniqueItems" : true
+            },
             "statusPanels" : {
-              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+              "description" : "The earlier spelling of statusItems, valid at every level (a warning at 1.9): A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
               "items" : {
                 "enum" : [ "rows", "selected", "filtered" ],
                 "type" : "string"
@@ -3770,7 +3818,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "bars", "children", "dataset", "dir", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "limit", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sort", "source", "statusPanels", "waits", "when", "where" ]
+          "x-rachana-options" : [ "bars", "children", "dataset", "dir", "empty", "filterRow", "floatingFilters", "grandTotalAt", "grandTotalRow", "group", "groupFooters", "limit", "pinRows", "pivot", "row-model", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sidePanel", "sort", "source", "statusItems", "statusPanels", "waits", "when", "where" ]
         }
       }, {
         "if" : {
@@ -4327,12 +4375,21 @@
             "empty" : {
               "description" : "option of live panels"
             },
-            "floatingFilters" : {
-              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+            "filterRow" : {
+              "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.9)",
               "type" : "boolean"
             },
+            "floatingFilters" : {
+              "description" : "The earlier spelling of filterRow, valid at every level (a warning at 1.9): true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+              "type" : "boolean"
+            },
+            "grandTotalAt" : {
+              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.9)",
+              "enum" : [ "top", "bottom" ],
+              "type" : "string"
+            },
             "grandTotalRow" : {
-              "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+              "description" : "The earlier spelling of grandTotalAt, valid at every level (a warning at 1.9): top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
               "enum" : [ "top", "bottom" ],
               "type" : "string"
             },
@@ -4479,7 +4536,22 @@
               "type" : "boolean"
             },
             "sideBar" : {
-              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "description" : "The earlier spelling of sidePanel, valid at every level (a warning at 1.9): true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+              "oneOf" : [ {
+                "const" : true
+              }, {
+                "items" : {
+                  "enum" : [ "columns", "filters" ],
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 1,
+                "type" : "array",
+                "uniqueItems" : true
+              } ]
+            },
+            "sidePanel" : {
+              "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.9)",
               "oneOf" : [ {
                 "const" : true
               }, {
@@ -4520,8 +4592,19 @@
                 "type" : "object"
               } ]
             },
+            "statusItems" : {
+              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.9)",
+              "items" : {
+                "enum" : [ "rows", "selected", "filtered" ],
+                "type" : "string"
+              },
+              "maxItems" : 3,
+              "minItems" : 1,
+              "type" : "array",
+              "uniqueItems" : true
+            },
             "statusPanels" : {
-              "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+              "description" : "The earlier spelling of statusItems, valid at every level (a warning at 1.9): A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
               "items" : {
                 "enum" : [ "rows", "selected", "filtered" ],
                 "type" : "string"
@@ -4550,7 +4633,7 @@
             }
           },
           "required" : [ "rows" ],
-          "x-rachana-options" : [ "bars", "children", "dataset", "dir", "edit", "empty", "floatingFilters", "grandTotalRow", "group", "groupFooters", "pinRows", "pivot", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sort", "source", "statusPanels", "top", "waits", "when", "where", "window" ]
+          "x-rachana-options" : [ "bars", "children", "dataset", "dir", "edit", "empty", "filterRow", "floatingFilters", "grandTotalAt", "grandTotalRow", "group", "groupFooters", "pinRows", "pivot", "rowKey", "rowNumbers", "rows", "search", "sideBar", "sidePanel", "sort", "source", "statusItems", "statusPanels", "top", "waits", "when", "where", "window" ]
         }
       }, {
         "if" : {
@@ -6523,11 +6606,15 @@
           "description" : "The fields: { label, bind, fmt, tone }",
           "type" : "array"
         },
+        "filterRow" : {
+          "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.9)",
+          "type" : "boolean"
+        },
         "fit" : {
           "enum" : [ "contain", "cover", "none" ]
         },
         "floatingFilters" : {
-          "description" : "true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
+          "description" : "The earlier spelling of filterRow, valid at every level (a warning at 1.9): true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7)",
           "type" : "boolean"
         },
         "fmt" : {
@@ -6754,8 +6841,13 @@
           "description" : "Which direction of the delta is good: higher (default) or lower; the server writes the delta's tone (ok or bad) from its sign (language 1.7)",
           "type" : "string"
         },
+        "grandTotalAt" : {
+          "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.9)",
+          "enum" : [ "top", "bottom" ],
+          "type" : "string"
+        },
         "grandTotalRow" : {
-          "description" : "top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
+          "description" : "The earlier spelling of grandTotalAt, valid at every level (a warning at 1.9): top or bottom: the grand row, with the figures the grid's groups and total columns carry; the grid sums none of it; needs group or a total column (grid and live; language 1.7)",
           "enum" : [ "top", "bottom" ],
           "type" : "string"
         },
@@ -7544,7 +7636,22 @@
           "type" : "string"
         },
         "sideBar" : {
-          "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+          "description" : "The earlier spelling of sidePanel, valid at every level (a warning at 1.9): true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.7)",
+          "oneOf" : [ {
+            "const" : true
+          }, {
+            "items" : {
+              "enum" : [ "columns", "filters" ],
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          } ]
+        },
+        "sidePanel" : {
+          "description" : "true, or a list of the built-in panes of a bar at the right edge: columns, filters (grid and live; language 1.9)",
           "oneOf" : [ {
             "const" : true
           }, {
@@ -7688,8 +7795,19 @@
         "status" : {
           "description" : "option of timeline panels"
         },
+        "statusItems" : {
+          "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.9)",
+          "items" : {
+            "enum" : [ "rows", "selected", "filtered" ],
+            "type" : "string"
+          },
+          "maxItems" : 3,
+          "minItems" : 1,
+          "type" : "array",
+          "uniqueItems" : true
+        },
         "statusPanels" : {
-          "description" : "A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
+          "description" : "The earlier spelling of statusItems, valid at every level (a warning at 1.9): A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7)",
           "items" : {
             "enum" : [ "rows", "selected", "filtered" ],
             "type" : "string"
@@ -8210,7 +8328,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8256,7 +8374,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
         }
       },
       "required" : [ "rachana" ]
@@ -8278,7 +8396,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9" ]
         }
       },
       "required" : [ "rachana" ]
@@ -9381,11 +9499,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.8)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.9)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

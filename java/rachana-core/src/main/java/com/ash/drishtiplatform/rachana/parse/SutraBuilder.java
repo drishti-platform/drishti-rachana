@@ -64,6 +64,7 @@ final class SutraBuilder {
     /** The format names the host knows (SPEC 2.11.18 item 6); null: not checked. */
     FormatNames.Known formats;
     private final List<SutraProblem> formatAdvisories = new ArrayList<>();
+    private final List<SutraProblem> spellingAdvisories = new ArrayList<>();   // level 1.9: the earlier spellings (RCH-2049)
     /** The level its {@code rachana:} key declares ({@link SutraParser#declaredLevel}), or null for none or another form. */
     String declared;
     private FragmentResolver fragments;
@@ -384,10 +385,11 @@ final class SutraBuilder {
         if (places != null) {
             extensions.put(Sutra.PLACES, places);
         }
-        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty()) {
+        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty() || !spellingAdvisories.isEmpty()) {
             List<SutraProblem> all = new ArrayList<>(declAdvisories);
             all.addAll(calls.advisories());
             all.addAll(formatAdvisories);
+            all.addAll(spellingAdvisories);
             all.replaceAll(SutraProblem::warning);                      // advisories never stop a Sutra from loading
             extensions.put(Sutra.ADVISORIES, List.copyOf(places == null ? all : places.place(all)));
         }
@@ -592,7 +594,9 @@ final class SutraBuilder {
             Set<String> allowed = new java.util.LinkedHashSet<>(SutraBlocks.atLeast(grammar.level(), "1.4") ? COLUMN : COLUMN_13);
             allowed.addAll(Keys17.COLUMN_KEYS);                              // a 1.7 word below 1.7 is RCH-2008 (below), not an unknown key
             allowed.addAll(GridKeys.COLUMN_KEYS);
+            allowed.addAll(GridKeys.COLUMN_KEYS_19);                         // a 1.9 word below 1.9 is RCH-2008 (below), not an unknown key
             unknownKeys(c.map(), allowed, "column");
+            boolean l19 = SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE_19);
             for (String k : Keys17.COLUMN_KEYS) {
                 if (c.map().containsKey(k) && !l17) {
                     problem("RCH-2008", "column key '" + k + "' needs Rachana " + Keys17.SINCE + "; " + grammar.levelWords(Keys17.SINCE), c.map().get(k));
@@ -603,6 +607,12 @@ final class SutraBuilder {
                     problem("RCH-2008", "column key '" + k + "' needs Rachana " + GridKeys.SINCE + "; " + grammar.levelWords(GridKeys.SINCE), c.map().get(k));
                 }
             }
+            for (String k : GridKeys.COLUMN_KEYS_19) {                     // level 1.9, SPEC 2.17: the clearer names of three of them
+                if (c.map().containsKey(k) && !l19) {
+                    problem("RCH-2008", "column key '" + k + "' needs Rachana " + GridKeys.SINCE_19 + "; " + grammar.levelWords(GridKeys.SINCE_19), c.map().get(k));
+                }
+            }
+            spellings19(c.map(), GridKeys.COLUMN_KEYS, l19, "column key");
             GridWords gw = l17 ? gridWords(c) : null;
             String sub = columnSub(c.map().get("sub"), kind);
             Map<String, Object> route = columnRoute(c.map().get("link"), kind);
@@ -832,6 +842,9 @@ final class SutraBuilder {
             if (kind == PanelKind.MAP && options.containsKey("drill") && options.containsKey("region")) {                               // level 1.8, SPEC 2.16.1: a region map has nothing finer to zoom to
                 problem("RCH-2023", "panel '" + id + "': option 'drill' belongs to the world map (a click on a shaded country zooms to it); a map with 'region' already shows one country's regions", m.getOrDefault("drill", n));
             }
+            if (GridKeys.grid(kind)) {                                                                                                 // level 1.9, SPEC 2.17: the clearer names
+                spellings19(m, GridKeys.PANEL_KEYS, SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE_19), "option");
+            }
             if (SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE)) {                                                                // level 1.7, SPEC 2.15.11: the grid's layout words
                 GridKeys.problems(kind, options, columns).forEach(why -> problem(why[0], "panel '" + id + "': " + why[2], m.getOrDefault(why[1], n)));
             }
@@ -875,7 +888,7 @@ final class SutraBuilder {
             options.put("code", text(m.get("code"), null));
         }
         return new Panel(id, kind, text(m.get("title"), null), key, kind == PanelKind.ALERT ? null : text(m.get("code"), null), area, bool(m.get("infer")),
-                columns, body, options, loc(n), parts, wiring, srcLineOf(n));
+                columns, body, GridKeys.grid(kind) && SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE_19) ? spelled19(options) : options, loc(n), parts, wiring, srcLineOf(n));
     }
 
     /**
@@ -1295,7 +1308,9 @@ final class SutraBuilder {
     /** The plain layout words of a grid or live column (level 1.7, SPEC 2.15.11), read and checked. */
     private GridWords gridWords(PNode c) {
         Map<String, Object> raw = new LinkedHashMap<>();
-        for (String k : GridKeys.COLUMN_KEYS) {
+        List<String> keys = new ArrayList<>(GridKeys.COLUMN_KEYS);
+        keys.addAll(GridKeys.COLUMN_KEYS_19);
+        for (String k : keys) {
             if (c.map().get(k) != null && c.map().get(k).isScalar()) {
                 raw.put(k, c.map().get(k).value());
             } else if (c.map().get(k) != null) {
@@ -1306,7 +1321,37 @@ final class SutraBuilder {
             String key = why[1].replaceFirst("^a column's (\\w+).*$", "$1");
             problem(why[0], why[1], c.map().getOrDefault(key, c));
         }
-        return GridKeys.read(raw);
+        return GridKeys.read(raw, SutraBlocks.atLeast(grammar.level(), GridKeys.SINCE_19));
+    }
+
+    /**
+     * Level 1.9 (SPEC 2.17): a key written in both its spellings is {@code RCH-2050}; at 1.9 or later an earlier spelling is the warning
+     * {@code RCH-2049} naming the new key (it still works, at every level).
+     */
+    private void spellings19(Map<String, PNode> written, List<String> olds, boolean l19, String what) {
+        for (String old : olds) {
+            String now = GridKeys.RENAMED_19.get(old);
+            if (now == null || !written.containsKey(old)) {
+                continue;
+            }
+            if (written.containsKey(now)) {
+                problem("RCH-2050", what + " '" + now + "' and its earlier spelling '" + old + "' are both written: keep '" + now + "'", written.get(old));
+            } else if (l19) {
+                PNode at = written.get(old);
+                spellingAdvisories.add(new SutraProblem("RCH-2049", what + " '" + old + "' is the earlier spelling of '" + now + "' (Rachana 1.9): write '" + now + "'",
+                        new SourceLocation(file, at.line(), at.column())));
+            }
+        }
+    }
+
+    /** At level 1.9 or later, the panel options of a grid written in an earlier spelling, moved to the key of 1.9 in place (the view carries the names of 1.9). */
+    private static Map<String, Object> spelled19(Map<String, Object> options) {
+        if (GridKeys.RENAMED_19.keySet().stream().noneMatch(options::containsKey)) {
+            return options;
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        options.forEach((k, v) -> out.putIfAbsent(GridKeys.PANEL_KEYS.contains(k) ? GridKeys.spelled(k, true) : k, v));
+        return out;
     }
 
     /** A column's {@code icon} (level 1.7): an expression written as text. */
@@ -2072,6 +2117,7 @@ final class SutraBuilder {
         Set<String> all = new java.util.LinkedHashSet<>(COLUMN);
         all.addAll(Keys17.COLUMN_KEYS);                                  // level 1.7 (SPEC 2.15.9)
         all.addAll(GridKeys.COLUMN_KEYS);                                // level 1.7 (SPEC 2.15.11)
+        all.addAll(GridKeys.COLUMN_KEYS_19);                             // level 1.9 (SPEC 2.17)
         return all;
     }
 }

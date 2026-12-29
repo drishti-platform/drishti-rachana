@@ -14,5 +14,14 @@ package com.ash.drishtiplatform.rachana.model;
  * @param lockPinned true: the column keeps its pin
  * @param tooltipField a field of the rows whose value is the cell's tooltip
  * @param headerTooltip plain text: the heading's tooltip
+ * @param named19 whether the column wrote them at language level 1.9 or later, where the view carries the names of 1.9 ({@code showWhen},
+ *     {@code fixedPlace}, {@code fixedPin}; {@link GridKeys#RENAMED_19})
  */
-public record GridWords(String group, String columnGroupShow, Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip) {}
+public record GridWords(String group, String columnGroupShow, Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip,
+        boolean named19) {
+
+    /** The words as read below level 1.9. */
+    public GridWords(String group, String columnGroupShow, Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip) {
+        this(group, columnGroupShow, movable, lockPosition, lockPinned, tooltipField, headerTooltip, false);
+    }
+}

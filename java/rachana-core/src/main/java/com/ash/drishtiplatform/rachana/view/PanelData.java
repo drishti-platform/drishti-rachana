@@ -834,11 +834,39 @@ public sealed interface PanelData {
      * @param groupFooters a footer row closes each open group (contract 1.7)
      * @param grandTotalRow {@code top} or {@code bottom}: the grand row (contract 1.7), or none
      * @param dir {@code ltr}, {@code rtl} or {@code auto}: the reading direction (contract 1.7), or none (auto)
+     * @param filterRow a row of filter inputs under the headings (contract 1.9, the name of 1.9 for {@code floatingFilters})
+     * @param statusItems the built-in items of the line under the grid (contract 1.9, for {@code statusPanels}), or none
+     * @param sidePanel the built-in panes of the panel at the right edge (contract 1.9, for {@code sideBar}), or none
+     * @param grandTotalAt {@code top} or {@code bottom}: the grand row (contract 1.9, for {@code grandTotalRow}), or none
      */
     @Include(Include.Rule.NON_DEFAULT)
     record Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search,
             String emptyLabel, String rowModel, boolean rowNumbers, boolean floatingFilters, boolean pinRows, List<String> statusPanels,
-            List<String> sideBar, boolean groupFooters, String grandTotalRow, String dir) implements PanelData {
+            List<String> sideBar, boolean groupFooters, String grandTotalRow, String dir, boolean filterRow, List<String> statusItems,
+            List<String> sidePanel, String grandTotalAt) implements PanelData {
+
+        /** A grid with the layout words of contract 1.7, in their names of 1.7. */
+        public Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search,
+                String emptyLabel, String rowModel, boolean rowNumbers, boolean floatingFilters, boolean pinRows, List<String> statusPanels,
+                List<String> sideBar, boolean groupFooters, String grandTotalRow, String dir) {
+            this(dataset, columns, group, sort, pivot, search, emptyLabel, rowModel, rowNumbers, floatingFilters, pinRows, statusPanels, sideBar, groupFooters,
+                    grandTotalRow, dir, false, null, null, null);
+        }
+
+        /** Whether it carries a name of contract 1.9 (language level 1.9, SPEC 2.17), on the grid or on a column. */
+        public boolean uses19() {
+            return filterRow || statusItems != null || sidePanel != null || grandTotalAt != null || columns != null && columns.stream().anyMatch(c -> c != null && c.uses19());
+        }
+
+        /** The grid as a painter of contract 1.7 or 1.8 reads it: the same words under their names of 1.7. */
+        public Grid forPainter18() {
+            if (!uses19()) {
+                return this;
+            }
+            return new Grid(dataset, columns == null ? null : columns.stream().map(c -> c == null ? null : c.forPainter18()).toList(), group, sort, pivot, search,
+                    emptyLabel, rowModel, rowNumbers, floatingFilters || filterRow, pinRows, statusPanels != null ? statusPanels : statusItems,
+                    sideBar != null ? sideBar : sidePanel, groupFooters, grandTotalRow != null ? grandTotalRow : grandTotalAt, dir);
+        }
 
         /** A grid with no row model (contract 1.1 to 1.5). */
         public Grid(String dataset, List<GridColumn> columns, List<String> group, List<SortKey> sort, GridPivot pivot, boolean search, String emptyLabel) {
@@ -854,6 +882,7 @@ public sealed interface PanelData {
         /** Whether the grid's own layout words (not its pivot's) use contract 1.7. */
         public boolean usesLayout17() {
             return rowNumbers || floatingFilters || pinRows || statusPanels != null || sideBar != null || groupFooters || grandTotalRow != null || dir != null
+                    || filterRow || statusItems != null || sidePanel != null || grandTotalAt != null
                     || columns != null && columns.stream().anyMatch(c -> c != null && c.uses17());
         }
 
@@ -890,10 +919,31 @@ public sealed interface PanelData {
      * @param lockPinned the column keeps its pin (contract 1.7)
      * @param tooltipField a field of the rows whose value is the cell's tooltip (contract 1.7)
      * @param headerTooltip the heading's tooltip (contract 1.7)
+     * @param showWhen {@code open} or {@code closed} (contract 1.9, the name of 1.9 for {@code columnGroupShow})
+     * @param fixedPlace the column stays where it is (contract 1.9, for {@code lockPosition})
+     * @param fixedPin the column keeps its pin (contract 1.9, for {@code lockPinned})
      */
     @Include(Include.Rule.NON_DEFAULT)
     record GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar,
-            String group, String columnGroupShow, @Include(Include.Rule.NON_NULL) Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip) {
+            String group, String columnGroupShow, @Include(Include.Rule.NON_NULL) Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip,
+            String showWhen, boolean fixedPlace, boolean fixedPin) {
+
+        /** A column with the layout words of contract 1.7, in their names of 1.7. */
+        public GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar,
+                String group, String columnGroupShow, Boolean movable, boolean lockPosition, boolean lockPinned, String tooltipField, String headerTooltip) {
+            this(field, label, fmt, tone, width, pinned, agg, hidden, bar, group, columnGroupShow, movable, lockPosition, lockPinned, tooltipField, headerTooltip, null, false, false);
+        }
+
+        /** Whether it carries a name of contract 1.9. */
+        public boolean uses19() {
+            return showWhen != null || fixedPlace || fixedPin;
+        }
+
+        /** The column as a painter of contract 1.7 or 1.8 reads it: the same words under their names of 1.7. */
+        public GridColumn forPainter18() {
+            return uses19() ? new GridColumn(field, label, fmt, tone, width, pinned, agg, hidden, bar, group, columnGroupShow != null ? columnGroupShow : showWhen, movable,
+                    lockPosition || fixedPlace, lockPinned || fixedPin, tooltipField, headerTooltip) : this;
+        }
 
         /** A column as written before contract 1.7: none of the layout words. */
         public GridColumn(String field, String label, String fmt, String tone, int width, String pinned, String agg, boolean hidden, boolean bar) {
@@ -902,7 +952,7 @@ public sealed interface PanelData {
 
         /** Whether it uses a layout word of contract 1.7. */
         public boolean uses17() {
-            return group != null || columnGroupShow != null || movable != null || lockPosition || lockPinned || tooltipField != null || headerTooltip != null;
+            return group != null || columnGroupShow != null || movable != null || lockPosition || lockPinned || tooltipField != null || headerTooltip != null || uses19();
         }
 
         /** The column as a painter of contract 1.6 reads it. */
