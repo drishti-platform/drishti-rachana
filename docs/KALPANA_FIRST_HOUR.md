@@ -454,6 +454,9 @@ NAME of an environment variable, never the value).
 | `pymysql`, `mysql.connector`, `mariadb` | `mysql` | `SET SESSION TRANSACTION READ ONLY` | `LIMIT` |
 | any other DB-API 2.0 module | `generic` | by grants only | `OFFSET … FETCH` |
 
+**Not proven:** only SQLite is tested. The `postgres`, `oracle`, `sqlserver` and `mysql` presets are not yet proven against their
+databases: check each with your own database before you rely on it.
+
 `read-only-sql:` on the source replaces the preset's statement. To read with the person's own rights in the database (its row-level
 security), set `auth: {mode: caller}` and `session-user-sql:`, the statement that tells the database who reads, with `{caller}` where
 the person's id is bound as a parameter (for example `SELECT set_config('app.user', {caller}, false)`).
