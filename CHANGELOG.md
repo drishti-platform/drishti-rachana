@@ -5,6 +5,15 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased
 
+**The release of language level 1.9 and Drishti Elements 5.0.0.** A Sutra written for 1.8 compiles to the same result, byte for byte. The fragment
+libraries are written for 1.9, and a Sutra uses fragments of its own level or below: a Sutra that uses a library fragment declares `rachana: 1.9`
+(below it the use is `RCH-2008`). Raising the level line is the only change such a Sutra needs; one that writes an earlier grid word gets the
+warning `RCH-2049` naming the new key. The painter is Elements 5.0.0, whose grid takes clearer option names; the compiler writes only those, so a
+compiled page raises no "earlier spelling" line in the browser console.
+
+- **One step vendors an Elements release** (`tools/js/vendor_elements.py --elements <checkout> --version <v>`): the pack Rachana reads, Elements'
+  `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it, every pin of the version moved (the poms, the Python assets, the command line, the tests and
+  the guides) and the row of `js/vendor/README.md` rewritten with the commit, the command and the pack's SHA-384.
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 - **Language level 1.9: clearer names for seven grid layout words** (SPEC 2.17, `spec/1/LEVEL-1.9.md`): `showWhen`, `fixedPlace` and `fixedPin` on a column;
   `filterRow`, `statusItems`, `sidePanel` and `grandTotalAt` on a grid or live panel. The earlier spellings stay valid at every level: a Sutra of 1.0 to 1.8
