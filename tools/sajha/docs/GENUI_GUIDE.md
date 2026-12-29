@@ -77,7 +77,8 @@ is written in its own column names, you map yours onto them. The compiler rename
 | `RGK-110` | a `url:` source, or more than 200 rows written in the Sutra | publish the data as a table source |
 | `RCH-2114` / `RCH-2115` / `RCH-2116` | unknown parameter / required parameter missing / wrong type | read `get_fragment` |
 | `RCH-2071` | unknown column (compiler) | use one of `expected` |
-| `RCH-2101` | an expression does not compile | quote it, check `==`, `group()` and the function names |
+| `RCH-2101` | an expression does not compile | quote it, check `==`, `group()` and the function names; there is no `number()`: read a control's or a text's number with `value(x)` |
+| `RCH-2023` | an option the panel kind does not take | drop it; `rowKey` on a `table` means keyed rows: use `kind: grid` with `rowKey` |
 | `RCH-2093` (warning) | the board's own doc is thin | write a one-line summary and a description |
 
 ## 3. Safety rules (what the kit enforces, what the prompt should say)

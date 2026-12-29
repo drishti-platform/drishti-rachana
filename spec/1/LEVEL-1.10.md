@@ -96,6 +96,13 @@ application document reads only the application's state, as `app.state.<id>` (no
 entry names is still a page of the application (a detail page reached by `go`); the host decides how it draws the navigation (a rail, tabs,
 a menu) and its addresses.
 
+**Navigation as the reader gets it.** Without `nav:` the navigation is **one section without a label** holding every page, in written order.
+A bare entry written at the top of `nav:` (not inside a section) is **a section of its own** holding that one entry, without a label; two
+bare entries one after the other are two sections, never merged. A section that has no entry left once the reader's permissions and the
+entries' `when`s are applied is **left out**, not drawn empty. When the page `start` names (or the first page written) is one the reader may
+not use, the application opens on the **first page in written order the reader may use**; when there is none, the application is not offered
+to that reader (`RCH-5001`), as when the reader lacks the application's `requires`.
+
 **Application state.** `state:` has the shape of a Sutra's (2.8 item 1) plus `remember`: `session` (default: kept while the reader's
 sign-in lasts, across the application's pages) or `user` (kept for the reader by the host's view-state store, across sign-ins). An id is
 read in every page as `app.state.<id>` and written by the effects of 2.8 item 4 naming `app.state.<id>` as their state (2.18.2). The ids of
@@ -120,7 +127,9 @@ in one list (each problem's `file` names the file it is in). Beyond each file's 
 every page's Sutra declares `app:` with this application's name, at the application's level (`RCH-2141`); each page's fixed `args` are
 arguments the page declares, of their types (`RCH-2141`); every `go` and page link names a page of the application with arguments the target
 page declares and the types they have, and gives every argument the target requires that the application does not fix (`RCH-2144`); every
-action a page names is in `actions:` (`RCH-2154`); and an event some page listens to that no page fires is the warning `RCH-2156`.
+action a page names is in `actions:` (`RCH-2154`); and an event some page listens to that no page fires is the warning `RCH-2156`. Each page
+is compiled **against this application**, whatever its own `app:` names: a page that names another application gives the one `RCH-2141` on
+the application document (the page does not belong to it), never also an `RCH-2155` from the page's own compile.
 
 **Errors.** `RCH-2140` an application document that cannot stand: a key of a screen (`panels`, `controls`, `data`, `strip`, `layout`,
 `overlays`, `page`, `args`, `let`, `functions`, `keys`, `phone`, `refresh`, `on`) in it, no `pages`, more than 40 pages, a `start` that is not
@@ -219,7 +228,7 @@ the page does not have (the message names them), an empty list, a shape other th
 application that is open **for the same reader**, this one included; a page listens to it in its `on:` (2.18.4). Changes other readers make
 reach a page through live entries (1.5) or `refresh`, never through events. A payload is a record of the fields `events:` declares, each
 `text`, `number`, `boolean`, `date` or `list` (as state types, 2.8 item 1); every field is given (an expression that fails or is masked
-gives an empty value); no other field is given. An event carries values the page already holds, never rows: at most 16 fields and 4 KB of
+gives an empty value: `null` in the payload, for every type, and empty text where a template renders it); no other field is given. An event carries values the page already holds, never rows: at most 16 fields and 4 KB of
 text once evaluated (a longer payload is not sent, and the host says so in its log). An event is a notice between pages of one reader's
 screen, not a message to the server or to another reader.
 
@@ -241,8 +250,8 @@ page does not have, a panel kind with no data (`markdown`, `prose`, `image`, `al
 ##### 2.18.3.6 `copy`: put words on the reader's clipboard
 
 `copy: <template>` renders the template over the list's context (a row's, the screen's) and the painter writes the text to the reader's
-clipboard on the reader's own gesture (a click, a key); the template's result is at most 10,000 characters (longer is cut and the painter says
-so). It is the one effect a painter runs itself. Copy is text only: rows of a panel are exported, not copied (2.18.3.5).
+clipboard on the reader's own gesture (a click, a key); the template's result is at most 10,000 characters: the compile gives the **whole** rendered text in `EffectView.text`, and the
+**painter** cuts a longer one to 10,000 characters and says so. It is the one effect a painter runs itself. Copy is text only: rows of a panel are exported, not copied (2.18.3.5).
 
 **Compile result.** `EffectView {do: copy, text}`. **Errors.** `RCH-2148` a value that is not a template (a mapping, a list); a template is
 checked as every template (`RCH-2101`).
@@ -529,7 +538,8 @@ action, checked by the host when it runs, and checked against a contract only wh
 **The confirmation and the gesture.** A write contract **always asks**, and the **host** draws the question: the server's words come
 **first** (the contract's `confirm`, filled in by the server from the inputs), and the host runs the action only on a real gesture of the
 reader on that confirmation. A Sutra's own `confirm:` on the action that holds the effect is shown **after** the server's words, as plain
-text marked as the page's words, at most 200 characters (a longer one is cut); it never replaces the server's words and an action without
+text marked as the page's words, at most 200 characters: the view carries the Sutra's `confirm` **whole**, and the **host** cuts a longer one
+when it draws the question; it never replaces the server's words and an action without
 one still asks. The sends of `form.action` (2.18.7) and `flow.action` (2.18.5) are confirmed by the host exactly as `host:` is; for
 `edit: cells` the host may gather one row's changes into one confirmation, never skip it. A `compute` contract never confirms. The change
 then goes through the host's front door for writes: rights, masks, reasons and the contract's `approval`.
@@ -642,6 +652,10 @@ The range `RCH-2140`..`2159` is the applications family (6.2 gains the row); `21
 | `RCH-2155` | an application construct in a Sutra that is not a page of an application, or a page whose application the host cannot resolve (2.18.2) |
 | `RCH-2156` | warning: an event some page hears and no page fires (`checkApp`, 2.18.1) |
 | `RCH-2157` | an effect a page's `on:` does not take: `go`, `fire`, `submit`, `host`, `export`, `copy` (2.18.4) |
+
+**One node, one code.** When one construct breaks two rules (an `on:` holding `go` in a Sutra that declares no `app:`, a `submit` naming a
+missing panel inside a list that may not hold `submit`), the compile reports the **outer** construct's code only (`RCH-2155` for the `on:`)
+and does not check its body further; a fix of the outer problem may then reveal the inner one.
 
 Every other code named in this section keeps its meaning (`RCH-2008`, `2011`, `2012`, `2020`, `2022`, `2023`, `2024`, `2029`, `2055`,
 `2058`, `2073`, `2101`, `2117`, `2130`, `2136`, `5001`, `5004`).

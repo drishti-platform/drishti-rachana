@@ -243,7 +243,8 @@ public final class ViewCodeGenerator {
             "ViewModel.app", "ViewModel.on", "StateView.remember", "RouteRef.page", "PanelView.scenario", "Dataset.whatIf", "Dataset.preview", "FormAnswer.status",
             "FlowPanel.values", "FlowPanel.submitLabel", "FlowPanel.cancelLabel", "FlowPanel.on", "FlowPanel.action", "FlowPanel.key", "FlowPanel.status",
             "FlowPanel.step", "FlowPanel.readonly", "FlowPanel.cancel", "FlowPanel.steps",
-            "FlowStep.id", "FlowStep.label", "FlowStep.shown", "FlowStep.panels", "FlowStep.next", "FlowStep.back");
+            "FlowStep.id", "FlowStep.label", "FlowStep.shown", "FlowStep.panels", "FlowStep.next", "FlowStep.back",
+            "PanelView.form");                                          // GU1 B2: the form stays open, its 1.10 keys typed (SPEC 2.18.6, 2.18.7)
 
     private static Map<String, Object> specDefs;
 

@@ -30,8 +30,14 @@ final class Level110Schema {
         Map<String, Object> props = (Map<String, Object>) schema.get("properties");
         props.put(AppKeys.KEY, Ordered.map("type", "string", "pattern", "^[a-z][a-z0-9-]{1,63}$", "description",
                 "The application this page belongs to (level 1.10, SPEC 2.18.2)"));
-        Map<String, Object> pageEffect = Ordered.map("type", "object", "minProperties", 1, "propertyNames",
-                Ordered.map("enum", List.of("set", "toggle", "clear", "notify", "tone", "refresh", "open", "close", "when", "field")));
+        List<String> pageWords = new ArrayList<>(AppKeys.PAGE_ON_EFFECTS);      // one home: the effects a page's on: takes, then when and their extras
+        pageWords.add(AppKeys.WHEN);
+        AppKeys.PAGE_ON_EFFECTS.forEach(w -> com.ash.drishtiplatform.rachana.model.Effects.EXTRAS_OF_110.getOrDefault(w, java.util.Set.of()).forEach(x -> {
+            if (!pageWords.contains(x)) {
+                pageWords.add(x);
+            }
+        }));
+        Map<String, Object> pageEffect = Ordered.map("type", "object", "minProperties", 1, "propertyNames", Ordered.map("enum", List.copyOf(pageWords)));
         props.put(AppKeys.ON, Ordered.map("type", "object", "description",
                 "A page's on: (level 1.10, SPEC 2.18.4): enter and the application's events to effects; only the effects no gesture needs",
                 "propertyNames", Ordered.map("pattern", NAME), "additionalProperties", Ordered.map("type", "array", "items", pageEffect)));

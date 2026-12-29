@@ -270,7 +270,7 @@ public final class LibraryGates {
                 fail.add(f + ": does not compile at its stated level " + level);
             }
         }
-        long listedAt11 = entries.values().stream().filter(e -> e.get("needs") instanceof Map<?, ?> n && com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL.compareTo(String.valueOf(n.get("language"))) < 0).count();
+        long listedAt11 = entries.values().stream().filter(e -> e.get("needs") instanceof Map<?, ?> n && com.ash.drishtiplatform.rachana.model.PanelKind.compareLevels(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL, String.valueOf(n.get("language"))) < 0).count();
         if (listedAt11 > 0) {
             fail.add(listedAt11 + " fragment(s) need a level above " + com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL + ", which no host runs");
         }

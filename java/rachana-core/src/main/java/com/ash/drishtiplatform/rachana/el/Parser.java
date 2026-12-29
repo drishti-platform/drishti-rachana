@@ -759,7 +759,8 @@ final class Parser {
         if (arity == null) {
             java.util.Set<String> known = new java.util.TreeSet<>(table.arity().keySet());
             known.removeIf(this::later);
-            throw new ElException("unknown function '" + name + "'; known: " + String.join(", ", known), t.pos());
+            throw new ElException("unknown function '" + name + "'" + ("number".equals(name) && known.contains("value")
+                    ? " (Rachana-EL has no number(): a control's or a text's number is read with value(x))" : "") + "; known: " + String.join(", ", known), t.pos());
         }
         if ("let".equals(name)) {
             if (piped != null) {
