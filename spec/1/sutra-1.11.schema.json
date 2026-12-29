@@ -1,0 +1,133 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/sutra-1.11.schema.json",
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Level 1.11 (LEVEL-1.11.md 2.19): the additions of the elements profile to a Sutra's structure, as $defs only, until the compiler build of level 1.11 writes them into the generated sutra.schema.json and deletes this file (2.19.11). The option values in props are checked against the Elements option schemas (schema subset 1), not here.",
+ "$defs": {
+  "elementKind": {
+   "type": "string",
+   "pattern": "^el\\.[a-z][a-z0-9-]{0,47}$",
+   "description": "an Elements kind of the loaded manifest (2.19.1)"
+  },
+  "elementPanel": {
+   "type": "object",
+   "description": "a panel whose kind is an Elements kind (2.19.2)",
+   "required": [
+    "id",
+    "kind"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/elementKind"
+    },
+    "props": {
+     "type": "object",
+     "description": "option name to value: a literal, or for an expression option a Rachana-EL expression (2.19.3)"
+    },
+    "data": {
+     "type": "object",
+     "description": "data path of the manifest to the id of a data: entry, or for a type shape a mapping of its lists to entry ids (2.19.4)",
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/entryId"
+       },
+       {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "$ref": "#/$defs/entryId"
+        }
+       }
+      ]
+     }
+    },
+    "bind": {
+     "type": "object",
+     "description": "bind name of the manifest to a state (2.19.5)",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^(app\\.)?state\\.[A-Za-z][A-Za-z0-9_]{0,31}$"
+     }
+    },
+    "on": {
+     "type": "object",
+     "description": "event of the manifest to an effect list (2.19.6)",
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+     },
+     "additionalProperties": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+       "type": "object",
+       "minProperties": 1,
+       "$comment": "an effect of SPEC 2.8 item 4 (and 2.11.5, 2.18.3 at their levels); its shape is the effect list's own"
+      }
+     }
+    },
+    "alt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "a template (2.19.7)"
+    },
+    "title": {},
+    "description": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "code": {
+     "type": "string"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "area": {
+     "type": "string"
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 999
+    },
+    "section": {
+     "type": "string"
+    },
+    "span": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 24
+    },
+    "collapsible": {
+     "type": "boolean"
+    },
+    "phone": {},
+    "when": {
+     "type": "string"
+    },
+    "requires": {
+     "type": "string"
+    },
+    "actions": {
+     "type": "array"
+    }
+   },
+   "additionalProperties": false
+  },
+  "entryId": {
+   "type": "string",
+   "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$",
+   "description": "the id of an entry of the Sutra's data:, written bare (no $.)"
+  }
+ }
+}

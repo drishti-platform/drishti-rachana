@@ -1,0 +1,136 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-11-levels
+since: "1.11"
+profile: [core, elements]
+verified: false
+description: "The elements profile against the levels (SPEC 2.19, 2.19.14, language 1.11): an el.* kind below 1.11 is RCH-2008, the panel keys of an element panel stay refused on Core kinds, and a Sutra of 1.10 is unchanged with the profile loaded. Synthetic data only."
+given: {"today": "2026-01-15", "elements": "kinds-format-1"}
+cases:
+
+  - id: an-elements-kind-below-1-11
+    kind: problem
+    source: "SPEC 2.19 (RCH-2008 below 1.11, 2.1 rule 4)"
+    sutra: |
+      rachana: 1.10
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+          props: { columns: [ { field: DESK } ] }
+          data: { rows: pnl }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/kind"}]}
+
+  - id: an-elements-kind-at-1-4
+    kind: problem
+    source: "SPEC 2.19 (RCH-2008 below 1.11)"
+    sutra: |
+      rachana: 1.4
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/kind"}]}
+
+  - id: props-on-a-core-kind
+    kind: problem
+    source: "SPEC 2.19.14 (props stays refused on every Core kind, with today's words)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: grid
+          rows: "$.pnl"
+          props: { density: compact }
+    expect: {"ok": false, "problems": [{"code": "RCH-2023", "path": "/panels/0/props"}]}
+
+  - id: a-sutra-of-1-10-is-unchanged
+    kind: problem
+    source: "SPEC 2.19.14 (a Sutra of 1.10 compiles as before with the profile loaded)"
+    sutra: |
+      rachana: 1.10
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: grid
+          rows: "$.pnl"
+          columns: [ { label: Desk, bind: "@.DESK" }, { label: P&L, bind: "@.PNL", fmt: amount0 } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: an-el-name-at-1-11-without-a-manifest
+    kind: problem
+    source: "SPEC 2.19.1 (a host that loads the profile with no manifest holds no kind)"
+    note: "given.elements absent: the profile is loaded and holds no kind."
+    given: {"today": "2026-01-15"}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+    expect: {"ok": false, "problems": [{"code": "RCH-2021", "path": "/panels/0/kind"}]}

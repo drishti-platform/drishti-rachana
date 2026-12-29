@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-11/elements
+since: "1.11"
+profile: [core, elements]
+verified: false
+description: "The view of an element panel (SPEC 2.19.9, contract 1.11): a host kind's panel with tag, library, data places, binds and the elements pin. Synthetic data only."
+given: {"today": "2026-01-15", "elements": "kinds-format-1"}
+cases:
+
+  - id: a-grid-element-in-the-view
+    kind: sutra
+    source: "SPEC 2.19.9 (HostPanel with tag, library, data; ViewModel.elements restricted to the libraries used)"
+    given: {"today": "2026-01-15", "elements": "kinds-format-1", "state": {"picked": "FX"}}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+          props: { columns: [ { field: DESK }, { field: PNL, type: number } ], density: compact, title: "'Desks of ' + state.picked" }
+          data: { rows: pnl }
+    expect: {"at": {"/panels/0/kind": "host", "/panels/0/data/kind": "el.grid", "/panels/0/data/tag": "drishti-grid", "/panels/0/data/library": "drishti-grid-view", "/panels/0/data/options/density": "compact", "/panels/0/data/options/title": "Desks of FX", "/panels/0/data/alt": "A table of figures", "/panels/0/data/data": [{"path": "rows", "shape": "rows", "dataset": "pnl"}], "/elements": {"elementsVersion": "5.0.0", "manifestVersion": 1, "schemaSubset": 1, "schemas": {"drishti-grid-view/options.schema.json": "0b5c9a16cdd4c55877e8a1009fa6ded31e1fca52d6459ef8cdf057623b3c7130"}}}}
+
+  - id: a-graph-element-with-a-type-shape
+    kind: sutra
+    source: "SPEC 2.19.4, 2.19.9 (parts of a type shape; alt rendered)"
+    given: {"today": "2026-01-15", "elements": "kinds-format-1", "state": {"picked": "FX"}}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: books
+          kind: el.graph
+          props: { layout: layered }
+          data: { data: { nodes: nodes, edges: edges } }
+          alt: "Books of ${state.picked}"
+    expect: {"at": {"/panels/0/data/data": [{"path": "data", "shape": "GraphData", "parts": {"nodes": "nodes", "edges": "edges"}}], "/panels/0/data/alt": "Books of FX"}}
+
+  - id: a-bind-in-the-view
+    kind: sutra
+    source: "SPEC 2.19.5, 2.19.9 (the bound property written with the state's value after the props)"
+    given: {"today": "2026-01-15", "elements": "synthetic-format-1", "state": {"scale": "250"}}
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: dial
+          kind: el.test-dial
+          props: { max: 1000 }
+          bind: { value: state.scale }
+          alt: "The scale"
+    expect: {"at": {"/panels/0/data/options": {"max": 1000, "value": 250}, "/panels/0/data/bind": [{"prop": "value", "event": "moved", "detail": "value", "state": "state.scale"}], "/panels/0/data/library": "drishti-test-kit"}}
+
+  - id: an-event-list-in-the-view
+    kind: sutra
+    source: "SPEC 2.19.6, 2.19.9 (HostPanel.on: the event's values filled in when it fires)"
+    sutra: |
+      rachana: 1.11
+      sutra: board
+      version: 1
+      match: { kind: record }
+      title: { id: "'board'" }
+      state:
+        picked: { type: text }
+        scale:  { type: number, default: 100 }
+        shown:  { type: list }
+        open:   { type: boolean }
+      data:
+        pnl:   { rows: [ { DESK: FX, PNL: 1.5, DAY: "2026-01-15" }, { DESK: Rates, PNL: -2 } ] }
+        nodes: { rows: [ { id: A, label: Book A }, { id: B, label: Book B } ] }
+        edges: { rows: [ { source: A, target: B } ] }
+        band:  { record: { green: 10, amber: 20 } }
+      panels:
+        - id: board
+          kind: el.grid
+          props: { columns: [ { field: DESK } ] }
+          data: { rows: pnl }
+          on:
+            drill-through: [ { set: { state: picked, to: "event.context.DESK" } } ]
+    expect: {"at": {"/panels/0/data/on/drill-through/0/do": "set", "/panels/0/data/on/drill-through/0/state": "picked"}}
