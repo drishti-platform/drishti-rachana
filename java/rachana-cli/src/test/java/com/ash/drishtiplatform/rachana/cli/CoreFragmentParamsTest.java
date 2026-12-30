@@ -15,6 +15,7 @@ import com.ash.drishtiplatform.rachana.lib.LibrarySet;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import com.ash.drishtiplatform.rachana.table.LiveScreen;
 import com.ash.drishtiplatform.rachana.view.ViewJson;
+import com.ash.drishtiplatform.rachana.view.ViewModel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -39,7 +40,7 @@ class CoreFragmentParamsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.8
+            rachana: LEVEL
             sutra: params-test
             version: 1
             libraries: [core@1]
@@ -50,7 +51,7 @@ class CoreFragmentParamsTest {
               firm: { rows: [ { name: Acme, subtitle: Maker, status: ok, FOUNDED: 1999 } ] }
               legs: { rows: [ { LEG: 1, LABEL: Fixed }, { LEG: 2, LABEL: Floating } ] }
             panels:
-            """;
+            """.replace("rachana: LEVEL", "rachana: " + ViewModel.NEWEST);
 
     @Test
     void dataTableTakesTheKeysAndLeavesOutTheOnesNotGiven() throws Exception {

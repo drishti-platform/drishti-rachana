@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from conftest import KIT
+from conftest import KIT, ROOT
 from drishti_rachana_genui import checker
 
 CASES = json.loads((KIT / "tests" / "fixtures" / "check_cases.json").read_text())["cases"]
@@ -20,19 +20,19 @@ def test_the_source_checks(case):
     assert r["ok"] == (not case["expect"])
 
 
-def _written_level(library: str, name: str) -> str:
-    """The level a library fragment declares in its own file (the catalogue must show exactly that, whatever level the libraries are at)."""
-    src = KIT.parents[1] / "libraries" / library / "fragments" / f"{name}.v1.fragment.yaml"
-    if not src.exists():
-        pytest.skip("libraries not present")
-    return next(line.split(":", 1)[1].strip() for line in src.read_text(encoding="utf-8").splitlines() if line.startswith("rachana:"))
+def _written_level(fid):
+    """The level a fragment's own file declares (`rachana:`), so the test follows the libraries when they move up."""
+    lib, rest = fid.split("/", 1)
+    name, major = rest.split("@")
+    text = (ROOT / "libraries" / lib / "fragments" / f"{name}.v{major}.fragment.yaml").read_text()
+    return next(ln.split(":", 1)[1].strip() for ln in text.splitlines() if ln.startswith("rachana:"))
 
 
 def test_the_catalogue_shows_the_level_of_a_fragment(tools):
     top = tools["search_fragments"].execute({"query": "problem list incidents severity", "limit": 3})["results"]
-    assert top and all(x["level"] == _written_level(*x["id"].split("@")[0].split("/")) for x in top)
-    assert tools["get_fragment"].execute({"id": "ops/problem-list@1"})["level"] == _written_level("ops", "problem-list")
-    assert tools["get_fragment"].execute({"id": "core/ranked-bars@1"})["level"] == _written_level("core", "ranked-bars")
+    assert top and all(x["level"] == _written_level(x["id"]) for x in top)
+    for fid in ("ops/problem-list@1", "core/ranked-bars@1"):
+        assert tools["get_fragment"].execute({"id": fid})["level"] == _written_level(fid)
 
 
 PROSE = """rachana: 1.3

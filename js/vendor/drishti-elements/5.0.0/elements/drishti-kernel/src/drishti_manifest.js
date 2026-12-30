@@ -21,11 +21,12 @@
  *  A library's parts (files beside its bundle, loaded by loadPart) are named with their file and style sheets.
  *  @type {{elements: string, libraries: Object<string, {bundle: string, entry: string, global: string, requires: string[], css: string[], scripts: string[], module: string, parts: Object<string, {file: string, css: string[]}>}>}} */
 export const MANIFEST = Object.freeze(expand({
-  "elements": "4.2.1",
+  "elements": "5.0.0",
   "libraries": {
     "drishti-app": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-resize"], "css": ["css/drishti_command-palette.css", "css/drishti_dock.css", "css/drishti_shell.css", "css/drishti_asof.css", "css/drishti_asof-strip.css"]},
     "drishti-kernel": {"css": ["css/drishti_tokens.css", "css/drishti_toast.css"]},
     "drishti-keys": {"requires": ["drishti-kernel"]},
+    "drishti-kits": {"parts": {"react": {"file": "drishti-kits/drishti_kits-react.js", "css": []}, "vue": {"file": "drishti-kits/drishti_kits-vue.js", "css": []}}},
     "drishti-modules": {"requires": ["drishti-kernel"], "css": ["css/drishti_states.css", "css/drishti_modules.css"]},
     "drishti-resize": {"requires": ["drishti-kernel"], "css": ["css/drishti_resize.css"]},
     "drishti-values": {"requires": ["drishti-kernel"], "css": ["css/drishti_chips.css", "css/drishti_states.css"]},
@@ -34,12 +35,14 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-inputs-code": {"requires": ["drishti-kernel", "drishti-inputs-core"], "css": ["elements/drishti-inputs-code/drishti_inputs-code.css"], "provides": {"inputs.widget": ["CodeEditor"]}},
     "drishti-inputs-core": {"requires": ["drishti-kernel", "drishti-values"], "css": ["elements/drishti-inputs-core/drishti_inputs-core.css", "elements/drishti-inputs-core/drishti_inputs-core-pickers.css", "elements/drishti-inputs-core/drishti_inputs-core-select.css", "elements/drishti-inputs-core/drishti_inputs-core-controls.css", "elements/drishti-inputs-core/drishti_inputs-core-layout.css"], "provides": {"inputs.widget": ["Select"]}},
     "drishti-inputs-dates": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"], "css": ["elements/drishti-inputs-dates/drishti_inputs-dates.css", "elements/drishti-inputs-dates/drishti_inputs-dates-time.css"], "provides": {"inputs.widget": ["DatePicker"]}},
-    "drishti-inputs-filters": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-dates"], "css": ["elements/drishti-inputs-filters/drishti_inputs-filters.css", "elements/drishti-inputs-filters/drishti_inputs-filters-query.css"]},
+    "drishti-inputs-filters": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-more"], "css": ["elements/drishti-inputs-filters/drishti_inputs-filters.css", "elements/drishti-inputs-filters/drishti_inputs-filters-query.css"]},
     "drishti-inputs-forms": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-inputs-forms/drishti_inputs-forms.css", "elements/drishti-inputs-forms/drishti_inputs-forms-fields.css", "elements/drishti-inputs-forms/drishti_inputs-forms-live.css", "elements/drishti-inputs-forms/drishti_inputs-forms-map.css"]},
-    "drishti-grid-ag": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-grid-view"]},
+    "drishti-inputs-more": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"], "css": ["elements/drishti-inputs-more/drishti_inputs-more.css"]},
+    "drishti-math": {"requires": ["drishti-kernel"], "css": ["css/drishti_math-preview.css"]},
     "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
     "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "needs": ["grid.export", "grid.formula", "grid.xlsx"], "provides": {"grid.rowModel": ["client", "server"]}},
     "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band", "grid.charts", "grid.clipboard", "grid.detail", "grid.fill", "grid.headings", "grid.chrome", "grid.tools"]},
+    "drishti-math-finance": {"requires": ["drishti-math"]},
     "drishti-tables": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"]},
     "drishti-grid-columnar": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["columnar"]}},
     "drishti-grid-server": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["server-blocks"]}},
@@ -82,7 +85,7 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-events-inspector": {"requires": ["drishti-kernel", "drishti-visual", "drishti-events-core"], "css": ["elements/drishti-events-inspector/drishti_events-inspector.css"], "provides": {"events.part": ["inspector"]}},
     "drishti-events-link": {"requires": ["drishti-kernel", "drishti-values", "drishti-events-core"], "parts": {"worker": {"file": "drishti-events-link/drishti_events-worker.js", "css": []}}},
     "drishti-events-mock": {"requires": ["drishti-kernel", "drishti-events-core", "drishti-events-link"]},
-    "drishti-grid-tools": {"requires": ["drishti-kernel", "drishti-grid-model"], "css": ["elements/drishti-grid-tools/drishti_grid-tools.css"], "provides": {"grid.tools": ["find", "batch", "setfilter", "advanced", "spans", "align", "frameworks"]}},
+    "drishti-grid-tools": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-kits"], "css": ["elements/drishti-grid-tools/drishti_grid-tools.css"], "provides": {"grid.tools": ["find", "batch", "setfilter", "advanced", "spans", "align", "frameworks"]}},
     "drishti-events-agui": {"requires": ["drishti-kernel", "drishti-events-core"], "css": ["elements/drishti-events-agui/drishti_events-agui.css"], "provides": {"events.part": ["agui"]}},
     "drishti-icons": {"entry": "drishti-icons/src/drishti_icons.js", "requires": ["drishti-kernel"], "provides": {"views.part": ["icons"]}},
     "drishti-views-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-views-spec"], "css": ["elements/drishti-views-core/drishti_views-core.css", "elements/drishti-views-core/drishti_views-stream.css"], "needs": ["views.part", "tree.part"]},
@@ -98,7 +101,8 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-views-pages": {"entry": "drishti-views-pages/src/drishti_pages.js", "requires": ["drishti-kernel", "drishti-values", "drishti-views-core", "drishti-views-kinds"], "css": ["elements/drishti-views-pages/drishti_views-pages.css"], "needs": ["views.part"], "provides": {"views.part": ["pages"]}},
     "drishti-views-tabletools": {"entry": "drishti-views-tabletools/src/drishti_tabletools.js", "requires": ["drishti-kernel", "drishti-values", "drishti-views-core", "drishti-views-kinds"], "provides": {"views.part": ["tabletools"]}},
     "drishti-views-threads": {"entry": "drishti-views-threads/src/drishti_threads.js", "requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-views-core"], "css": ["elements/drishti-views-threads/drishti_views-threads.css"], "provides": {"views.part": ["threads"]}},
-    "drishti-linked-live": {"entry": "drishti-linked-live/src/drishti_live-entry.js", "requires": ["drishti-kernel", "drishti-linked"], "provides": {"linked.part": ["live"]}}
+    "drishti-linked-live": {"entry": "drishti-linked-live/src/drishti_live-entry.js", "requires": ["drishti-kernel", "drishti-linked"], "provides": {"linked.part": ["live"]}},
+    "drishti-locale-hi": {"requires": ["drishti-kernel"], "provides": {"words": ["hi"]}}
   }
 }));
 
