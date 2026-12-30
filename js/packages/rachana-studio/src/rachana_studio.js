@@ -60,8 +60,9 @@ export async function startStudio(root, host = staticFilesHost(call, fetchText))
   const st = { path: null, problems: [], frag: null, timer: null, checks: 0, testRuns: 0, testFindings: [], previews: 0, version: undefined, migrated: false, arrangement: "B", tab: "page", advanced: false, passage: false, drawers: [], pane: null, selected: null, selectedDom: null, lineOf: new Map(), abort: null, origin: null };
   Object.defineProperties(st, { text: { get: () => writer.text, enumerable: true }, saved: { get: () => writer.saved, enumerable: true } });
 
-  // ---- the shell: header, layout picker, command line (C), status bar
-  const shell = new D.DesignerShell(root, { title: "Rachana Studio", label: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side", docs: true,
+  // ---- the shell: header, layout picker, command line (C), status bar. No `label` option: Elements 5.0 keeps the shell's label
+  // as a read-only default (words through the words hook), so a host value stops the shell; the title names the Studio.
+  const shell = new D.DesignerShell(root, { title: "Rachana Studio", crumbs: ["Studio"], modes: false, preview: false, layout: "side-by-side", docs: true,
     newItems: [{ id: "report", label: "Report" }, { id: "board", label: "Board" }, { id: "theme", label: "Theme" }, { id: "table", label: "Table" }, { id: "model", label: "Model" }],
     actions: [{ id: "undo", label: "Undo", title: "Undo the last change (Ctrl+Z)", attrs: { "data-rs": "undo" } }, { id: "redo", label: "Redo", title: "Redo (Ctrl+Y)", attrs: { "data-rs": "redo" } },
       { id: "advanced", label: "Advanced", title: "Show the Sutra text under the page", toggle: true, attrs: { "data-rs": "advanced" }, enabled: true },
