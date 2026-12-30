@@ -34,7 +34,7 @@ import { MANIFEST } from './drishti_manifest.js';
 import { url } from './drishti_base.js';
 import { trustedScriptUrl } from './drishti_trusted.js';
 
-const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {} };
+const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {}, minified: false };
 
 function root() { return typeof window !== 'undefined' ? window : globalThis; }
 function registry() {
@@ -52,7 +52,8 @@ function registry() {
  * endpoints names the addresses of the host's server for the components that talk to one: live (the live-set API), changes (the change
  * history), pivotPage (the page a pivot opens in), capabilities (what the data server offers). A component with no address for what it needs
  * says so in words and does the rest of its work without it.
- * @param {{base: string, staticBase: string, modules: ?string[], endpoints: Object<string, string>}} o
+ * minified true: the bundles and parts of Elements' own libraries load as their minified files (the release tree and `pack --min` hold them).
+ * @param {{base: string, staticBase: string, modules: ?string[], endpoints: Object<string, string>, minified: boolean}} o
  * @returns {void}
  */
 export function configure(o) {
@@ -64,6 +65,7 @@ export function configure(o) {
     if (o.styles !== 'link' && o.styles !== 'none') { throw new Error("configure: styles is 'link' or 'none', not " + o.styles); }
     state.styles = o.styles;
   }
+  if (o.minified !== undefined) { state.minified = !!o.minified; }
   if (o.base) { state.base = o.base.replace(/\/?$/, '/'); }
   if (o.staticBase) { state.staticBase = o.staticBase.replace(/\/?$/, '/'); }
   if (o.endpoints) { Object.assign(state.endpoints, o.endpoints); }
@@ -204,6 +206,9 @@ function sheets(l, doc) {
 
 function folder(l) { return l.own ? l.own.replace(/\/?$/, '/') : base(); }
 
+/* The file to load: a manifest library's minified one when the page asked for it (a host's own library has only what it registered). */
+function scriptFile(name, file) { return state.minified && MANIFEST.libraries[name] ? file.replace(/\.js$/, '.min.js') : file; }
+
 /* Starts one library NOW (every script of it is added to the page before this returns), so a whole closure is on the wire together; the
    scripts are async = false, so they run in the order they were added. Resolves with the library's API once it has run. */
 function startOne(name) {
@@ -219,7 +224,7 @@ function startOne(name) {
   const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
   const own = new Promise((resolve, reject) => {
     const s = doc.createElement('script');
-    s.src = trustedScriptUrl(folder(l) + l.bundle + '?v=' + MANIFEST.elements);
+    s.src = trustedScriptUrl(folder(l) + scriptFile(name, l.bundle) + '?v=' + MANIFEST.elements);
     s.async = false;
     s.setAttribute('data-drishti-library', name);
     s.onload = () => { const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
@@ -309,7 +314,7 @@ export function loadPart(name, part) {
   return load(name).then(() => {
     const doc = root().document;
     if (doc && doc.head) { (p.css || []).forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
-    return loadScript((l.own ? l.own.replace(/\/?$/, '/') + p.file.slice(name.length + 1) : base() + p.file) + '?v=' + MANIFEST.elements);
+    return loadScript((l.own ? l.own.replace(/\/?$/, '/') + p.file.slice(name.length + 1) : base() + scriptFile(name, p.file)) + '?v=' + MANIFEST.elements);
   }).then(() => {
     if (!loaded(key)) { throw new Error(key + ' loaded but did not register itself'); }
     return loaded(key);

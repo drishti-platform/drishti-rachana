@@ -15,6 +15,7 @@ import com.ash.drishtiplatform.rachana.lib.LibrarySet;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import com.ash.drishtiplatform.rachana.table.LiveScreen;
 import com.ash.drishtiplatform.rachana.view.ViewJson;
+import com.ash.drishtiplatform.rachana.view.ViewModel;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -40,7 +41,7 @@ class CoreScreenFragmentsTest {
     }
 
     private static final String HEAD = """
-            rachana: 1.8
+            rachana: LEVEL
             sutra: screen-fragments-test
             version: 1
             libraries: [core@1]
@@ -56,7 +57,7 @@ class CoreScreenFragmentsTest {
               news: { rows: [ { AT: "2026-01-14T09:30:00", HEADLINE: Central bank holds rates, SOURCE: Wire, LINK: "https://example.org/1" } ] }
               mkt: { rows: [ { LABEL: EUR/USD, VALUE: 1.0825, DELTA: 0.0021, CAPTION: spot } ] }
             panels:
-            """;
+            """.replace("rachana: LEVEL", "rachana: " + ViewModel.NEWEST);
 
     @Test
     void kpiStripTakesMappedFiguresHistoryAndCommands() throws Exception {

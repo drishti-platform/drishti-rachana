@@ -130,7 +130,7 @@ Rules that make the loop converge:
 ## 4. The tools
 
 One contract, one host: the **Rachana tool pack for sajhamcpserver** (the owner's governed tool catalog; Python,
-built on the Python SDK); there is no standalone MCP server (owner, 2026-11-28). Schemas below are JSON Schema for `inputSchema` and the shape of the structured result.
+built on the Python SDK); there is no standalone MCP server. Schemas below are JSON Schema for `inputSchema` and the shape of the structured result.
 
 ### 4.1 `data_to_table`
 
@@ -227,7 +227,7 @@ what it made. An invalid Sutra is refused with the result of `validate_sutra`; r
 One host: the **sajhamcpserver plugin** (`tools/sajha/`, Python, on SAJHA's tool base and the Python SDK's V8 compiler). Identity, roles,
 policy and audit are SAJHA's, applied to these tools like any other; the table store is per user in SAJHA's storage with expiry; a
 `result_ref` resolves an earlier SAJHA tool result **as that caller**, so data never passes through the model; the page is served by
-SAJHA under its sign-in. There is no standalone Rachana MCP server (owner, 2026-11-28). The plugin is thin: argument checking, the table
+SAJHA under its sign-in. There is no standalone Rachana MCP server. The plugin is thin: argument checking, the table
 store, and calls to `compile`, `bind` and the prompt kit.
 
 ## 5. Safety

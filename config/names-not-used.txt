@@ -30,3 +30,9 @@ ThoughtSpot
 MicroStrategy
 Spotfire
 Sisense
+# AI model names (a document, comment or test names the step, not the tool). Model ids in provider settings are read past.
+Fable
+Opus
+Sonnet
+Haiku
+allow-line: claude-   # a provider's model id in a settings example or a test double

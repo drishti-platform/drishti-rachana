@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parents[4]
 site = Path(tempfile.mkdtemp(prefix="rachana-site-"))
 proj = Path(tempfile.mkdtemp(prefix="rachana-proj-")) / "sales"
 shutil.copytree(ROOT / "examples/static-sales", proj)
-# a page that uses a core fragment: the built site must carry the library and the page load it
-(proj / "ranked.sutra.yaml").write_text("""rachana: 1.8
+# a page that uses a core fragment: the built site must carry the library and the page load it.
+# It declares the level of the example's own Sutras (core fragments are written at the newest level).
+level = next(l.split(":", 1)[1].strip() for l in (proj / "overview.sutra.yaml").read_text().splitlines() if l.startswith("rachana:"))
+(proj / "ranked.sutra.yaml").write_text("""rachana: LEVEL
 sutra: ranked
 version: 1
 libraries: [core@1]
@@ -23,7 +25,7 @@ panels:
     with:
       rows: { from: $.sales, columns: { label: region, value: revenue } }
       title: Revenue by region
-""")
+""".replace("LEVEL", level, 1))
 subprocess.run(["node", str(ROOT / "js/packages/rachana-cli/bin/rachana.js"), "build", "--src", str(proj), "--out", str(site)], check=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
