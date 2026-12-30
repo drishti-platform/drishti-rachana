@@ -35,13 +35,13 @@ log = logging.getLogger("drishti_rachana.sources.sql")
 
 TRUE, FALSE = "1=1", "1=0"
 
-# Per-database presets: identifier quote, paging form, the session statement that makes the session read only, the right-hand
+# Per-database presets: identifier quote, paging form, the statement that makes each read (or the session) read only, the right-hand
 # substring (ends_with) and the keyword of the connect time-out. A source may override read-only-sql; a database not listed uses
 # `generic` (OFFSET ... FETCH, read only by grants).
 PRESETS: dict[str, dict] = {
     "sqlite":    {"quote": '"', "paging": "limit", "read_only_sql": "", "substr": "substr", "right": "substr({x}, -{n})",
                   "connect_timeout": None, "text": "CAST({x} AS TEXT)"},
-    "postgres":  {"quote": '"', "paging": "limit", "read_only_sql": "SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY",
+    "postgres":  {"quote": '"', "paging": "limit", "read_only_sql": "SET TRANSACTION READ ONLY",
                   "substr": "SUBSTR", "right": "RIGHT({x}, {n})", "connect_timeout": ("connect_timeout", 1), "text": "CAST({x} AS TEXT)"},
     "oracle":    {"quote": '"', "paging": "fetch", "read_only_sql": "SET TRANSACTION READ ONLY", "substr": "SUBSTR",
                   "right": "SUBSTR({x}, -{n})", "connect_timeout": ("tcp_connect_timeout", 1), "text": "TO_CHAR({x})"},
@@ -85,6 +85,12 @@ class Dialect:
     def ident(self, name: str) -> str:
         q = self.quote_char
         return ".".join(q + part.replace(q, q + q) + q for part in check_ident(name, "name"))
+
+    def like_literal(self, s: str) -> str:
+        """``s`` as literal text inside a LIKE pattern written with ESCAPE '!': ``!``, ``%`` and ``_`` escaped everywhere; on SQL
+        Server also ``[`` (there ``[...]`` is a set of characters). Only there: Oracle refuses an escape before any other character."""
+        s = s.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        return s.replace("[", "![") if self.preset == "sqlserver" else s
 
     def numeric(self, x: str, ctype: str) -> str:
         """A column in a numeric comparison or order: SQLite may hold a decimal as text, so it is compared as a number."""
@@ -202,7 +208,8 @@ def out_value(v: Any, c: Column) -> Any:
 # -- the filter tree as SQL (PROTOCOL 7) ------------------------------------------------------------------------------------------
 class FilterSql:
     """Writes a condition of the filter language as SQL with bound parameters, with the in-memory host's answers: an ordering
-    comparison against empty is false, ``==`` with an empty side is false and ``!=`` true, ``contains`` ignores case."""
+    comparison against empty is false, ``==`` with an empty side is true only when both are and ``!=`` is its negation (SPEC 4.6),
+    ``contains`` ignores case."""
 
     def __init__(self, st: Statement, types: dict[str, str], table: str) -> None:
         self.st, self.types, self.table, self.d = st, types, table, st.d
@@ -269,11 +276,15 @@ class FilterSql:
             if (t in _NUMERIC) != (u in _NUMERIC) or (t not in _NUMERIC and t != u):
                 raise _unsupported(self.table, "filter", f"comparing a {t} with a {u} column")
             x2, y2 = (self.d.numeric(x, t), self.d.numeric(y, u)) if t in _NUMERIC else (x, y)
+            if op == "==":
+                return f"(({x} IS NULL AND {y} IS NULL) OR {x2} = {y2})"
             if op == "!=":
-                return f"({x} IS NULL OR {y} IS NULL OR {x2} <> {y2})"
+                return f"(({x} IS NULL AND {y} IS NOT NULL) OR ({x} IS NOT NULL AND {y} IS NULL) OR {x2} <> {y2})"
             return f"({x2} {sql_op} {y2})"
         if "lit" not in b:
             raise _unsupported(self.table, "filter", "only a column, a literal, lower or upper may be compared here")
+        if b["lit"] is None:                                        # empty == empty; an ordering against empty is false
+            return {"==": f"({x} IS NULL)", "!=": f"({x} IS NOT NULL)"}.get(op, FALSE)
         ok, p = to_param(b["lit"], t, b.get("type"), self.d, self.table)
         if not ok:
             return TRUE if op == "!=" else FALSE
@@ -309,16 +320,18 @@ class FilterSql:
 
     def _text(self, op: str, a: dict, b: dict) -> str:
         x, t = self._value(a)
+        if t == "string" and isinstance(b, dict) and "lit" in b and b["lit"] is None:
+            return FALSE                                             # an empty side never matches
         if t != "string" or not isinstance(b, dict) or not isinstance(b.get("lit"), str):
             raise _unsupported(self.table, op, f"{op} of a text column with a text literal only")
         s = b["lit"]
         if "\x00" in s:
             raise _unsupported(self.table, op, f"{op} of a text holding a NUL character")
         if op == "contains":
-            pattern = "%" + s.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            pattern = "%" + self.d.like_literal(s.lower()) + "%"
             return f"(LOWER({x}) LIKE {self.st.bind(pattern)} ESCAPE '!')"
         if not s:
-            return TRUE
+            return f"({x} IS NOT NULL)"                              # every text starts and ends with '', an empty cell with nothing
         if op == "starts_with":
             return f"({self.d.substr}({x}, 1, {len(s)}) = {self.st.bind(s)})"
         return f"({self.d.right(x, len(s), self.table)} = {self.st.bind(s)})"
@@ -401,6 +414,8 @@ class SqlSource:
             self.off = f"the environment variable {self.spec['password-env']} (password-env) is not set"
         if self.dialect.sqlite and not self.spec.get("database"):
             self.off = "a sqlite3 source names its database file (database:)"
+        if (self.spec.get("connect") or {}).get("autocommit") and self.read_only_sql.upper().startswith("SET TRANSACTION"):
+            self.off = "connect.autocommit cannot be used: the read-only statement holds for a transaction only"
 
     @property
     def read_only_sql(self) -> str:
@@ -757,7 +772,7 @@ class SqlTable:
         if spec.get("search") is not None:
             if c.type != "string":
                 x = d.text_form.format(x=x)            # the value's text form, as the in-memory host searches it
-            pattern = "%" + spec["search"].lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            pattern = "%" + d.like_literal(spec["search"].lower()) + "%"
             where = f"{where} AND LOWER({x}) LIKE {st.bind(pattern)} ESCAPE '!'"
         sel = f"{col_sql} AS v" + (", COUNT(*) AS n" if spec.get("counts") else "")
         dst = Statement(d)

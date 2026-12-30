@@ -102,11 +102,30 @@ class Declaration:
     path: str = ""
 
 
+SECRET_KEYS = ("authorization", "proxy-authorization", "cookie", "set-cookie", "pwd")     # whole names (a table may be "authorizations")
+ADDRESS_KEYS = ("proxy", "base-url", "dsn", "database", "conninfo", "connection_string", "url")
+DSN_PASSWORD = re.compile(r"(?i)\b(password|pwd)\s*=|^[^/@\s:]+/[^@\s]+@")               # key=value forms, and user/password@host
+
+
+def _holds_password(key: str, value: str) -> bool:
+    """Whether an address or connect string carries its credentials."""
+    authority = value.split("://", 1)[-1].split("/", 1)[0] if "://" in value or key == "proxy" else ""
+    if "@" in authority:
+        return key in ("proxy", "base-url") or ":" in authority.rsplit("@", 1)[0]
+    if key == "proxy" and "://" not in value and "@" in value:
+        return True
+    return key not in ("proxy", "base-url") and bool(DSN_PASSWORD.search(value))
+
+
 def _secretless(where: str, d: dict) -> None:
-    """No secret value in the file: a key that names a secret is refused unless it names an environment variable (``-env``)."""
+    """No secret value in the file: a key that names a secret is refused unless it names an environment variable (``-env``), and so is
+    an address or connect string that carries credentials. The message never repeats the value."""
     for k, v in d.items():
         low = str(k).lower()
-        if any(w in low for w in SECRET_WORDS) and not low.endswith("-env"):
+        if low in ADDRESS_KEYS and isinstance(v, str) and _holds_password(low, v):
+            raise DeclarationError(f"{where}: '{k}' carries a password or user information; give the password by password-env "
+                                   "(a REST service: token-env)")
+        if (low in SECRET_KEYS and not isinstance(v, dict)) or any(w in low for w in SECRET_WORDS) and not low.endswith("-env"):
             raise DeclarationError(f"{where}: '{k}' looks like a secret; write the NAME of an environment variable instead ({k}-env)")
         if isinstance(v, dict):
             _secretless(f"{where}.{k}", v)
@@ -156,6 +175,8 @@ def _filter_nodes(node: Any, where: str, depth: int = 0) -> None:
     if "caller" in node:
         if set(node) != {"caller"} or not ENV.match(str(node["caller"])):
             raise DeclarationError(f"{where}: {{caller: <claim name>}}")
+        if str(node["caller"]).lower() == "headers":
+            raise DeclarationError(f"{where}: 'headers' is a reserved claim name (the request's headers), not a claim of a person")
         return
     if "op" in node and node["op"] not in _OPS:
         raise DeclarationError(f"{where}: the operation '{node['op']}' is not in the filter language")
@@ -292,7 +313,10 @@ def parse(doc: Union[dict, str, Path]) -> Declaration:
         if tab.row_rule is not None and tab.everyone:
             raise DeclarationError(f"{where}: give row-rule or everyone: true, not both")
         tables[str(name)] = tab
-    return Declaration(sources, tables, masks, str(doc.get("unmask-claim", "unmask")), path)
+    unmask = str(doc.get("unmask-claim", "unmask"))
+    if unmask.lower() == "headers":
+        raise DeclarationError("unmask-claim: 'headers' is a reserved claim name (the request's headers)")
+    return Declaration(sources, tables, masks, unmask, path)
 
 
 def service_rule_problem(t: Table, src: Source) -> Optional[str]:
