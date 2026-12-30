@@ -41,6 +41,13 @@ LADDER: Dict[str, Dict[str, Any]] = {
     "el.graph": {"core": "graph", "options": {"title", "layout", "height"}, "data": {"data"}},
     "el.form": {"core": "form", "options": {"schema", "value", "submitLabel", "cancelLabel", "label", "layout", "readOnly", "steps"}, "data": set()},
 }
+# The seven control rows of the same table: the element is refused when it writes only the input options, and at most one bind or one
+# on.change whose effects only set a state. el.button-group's buttons and el.tree-picker's nodes stand for options when they are flat.
+INPUT_LADDER: Dict[str, str] = {"el.select": "control dropdown (controls:)", "el.multiselect": "control multi-select (controls:)",
+                                "el.switch": "control toggle (controls:)", "el.button-group": "control segmented (controls:)",
+                                "el.date": "control date (controls:)", "el.date-range": "control date-range (controls:)",
+                                "el.tree-picker": "control cascading (controls:)"}
+INPUT_OPTIONS = {"label", "value", "options", "default", "disabled", "required", "min", "max"}
 
 CODES = {
     "RGK-210": "an element panel where a Core kind covers it: write the Core kind the message names",
@@ -137,8 +144,71 @@ def _panels(lst: Any, path: str):
                 yield from _panels(p["form"].get("steps"), f"{path}/{i}/form/steps")
 
 
+def _sets_a_state(effect: Any) -> bool:
+    return isinstance(effect, dict) and set(effect) - {"when"} == {"set"} and isinstance(effect["set"], dict) and "state" in effect["set"]
+
+
+def _flat_items(items: Any, allowed: Optional[set]) -> bool:
+    """A literal list of objects, each with the same keys (within ``allowed`` when given) and no children."""
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        return False
+    keys = {frozenset(i) for i in items}
+    if len(keys) > 1 or any("children" in i for i in items):
+        return False
+    return allowed is None or all(set(i) <= allowed for i in items)
+
+
+def _covered_input(kind: str, p: dict) -> Optional[str]:
+    props = p.get("props") or {}
+    if not isinstance(props, dict) or p.get("data"):
+        return None
+    extra = set(props) - INPUT_OPTIONS
+    if kind == "el.button-group" and "buttons" in extra:
+        if not _flat_items(props["buttons"], {"value", "label"}):
+            return None
+        extra.discard("buttons")
+    if kind == "el.tree-picker" and "nodes" in extra:
+        if not _flat_items(props["nodes"], None):
+            return None
+        extra.discard("nodes")
+    if extra:
+        return None
+    bind, on = p.get("bind"), p.get("on")
+    if bind and on:
+        return None
+    if bind and (not isinstance(bind, dict) or len(bind) > 1):
+        return None
+    if on:
+        if not isinstance(on, dict) or set(on) != {"change"} or not isinstance(on["change"], list):
+            return None
+        if not all(_sets_a_state(e) for e in on["change"]):
+            return None
+    return INPUT_LADDER[kind]
+
+
+def _covered_button(p: dict) -> Optional[str]:
+    props = p.get("props") or {}
+    if not isinstance(props, dict) or set(props) - {"label", "variant", "disabled"} or p.get("data") or p.get("bind"):
+        return None
+    if "disabled" in props and props["disabled"] is not False:
+        return None
+    on = p.get("on") or {}
+    if not isinstance(on, dict) or set(on) - {"click"}:
+        return None
+    effects = on.get("click", [])
+    if not isinstance(effects, list) or not all(isinstance(e, dict) for e in effects):
+        return None
+    if any("set" in e and not _sets_a_state(e) for e in effects):          # set: <control> is not a header action's
+        return None
+    return "a header action (actions:)"
+
+
 def _covered(kind: str, p: dict) -> Optional[str]:
     """The Core kind to write when the ladder covers this element panel, else None (it climbs)."""
+    if kind in INPUT_LADDER:
+        return _covered_input(kind, p)
+    if kind == "el.button":
+        return _covered_button(p)
     row = LADDER.get(kind)
     if row is None or p.get("bind") or p.get("on"):
         return None
@@ -209,7 +279,8 @@ def generated_check(doc: Any, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
                     continue
                 core = _covered(kind, p)
                 if core:
-                    no("RGK-210", f"'{kind}' writes only what Core's {core} says: write kind: {core} (an element is for what Core cannot say)",
+                    write = f"kind: {core}" if " " not in core else core      # a control or a header action is written in its own list
+                    no("RGK-210", f"'{kind}' writes only what Core's {core} says: write {write} (an element is for what Core cannot say)",
                        at + "/kind")
             elif kind == "code":
                 if "code" not in layers:

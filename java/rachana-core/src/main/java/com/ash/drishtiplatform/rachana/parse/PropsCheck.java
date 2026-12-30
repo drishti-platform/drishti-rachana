@@ -173,7 +173,8 @@ final class PropsCheck {
             return b.signum() == 0 || b.stripTrailingZeros().scale() <= 0 ? "integer" : "number";
         }
         if (v instanceof Number n) {
-            return n instanceof Double d && (d.isNaN() || d.isInfinite() || d != Math.rint(d)) ? "number" : "integer";
+            return n instanceof Double d && (d.isNaN() || d.isInfinite() || d != com.ash.drishtiplatform.rachana.internal.CoreMath.rint(d))
+                    ? "number" : "integer";
         }
         return "string";
     }
@@ -224,7 +225,7 @@ final class PropsCheck {
             return d;
         }
         if (n instanceof Double || n instanceof Float) {
-            return com.ash.drishtiplatform.rachana.internal.NumberText.decimal(n.doubleValue());
+            return com.ash.drishtiplatform.rachana.internal.NumberText.decimal(com.ash.drishtiplatform.rachana.internal.NumberText.toDouble(n));
         }
         return n instanceof java.math.BigInteger b ? new BigDecimal(b) : BigDecimal.valueOf(n.longValue());
     }

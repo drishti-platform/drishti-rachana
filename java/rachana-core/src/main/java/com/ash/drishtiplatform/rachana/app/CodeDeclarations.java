@@ -247,7 +247,7 @@ public final class CodeDeclarations {
         if (Double.isNaN(x) || Double.isInfinite(x)) {
             return "null";
         }
-        if (x == Math.rint(x) && Math.abs(x) < 1e15) {
+        if (x == com.ash.drishtiplatform.rachana.internal.CoreMath.rint(x) && Math.abs(x) < 1e15) {
             return Long.toString((long) x);
         }
         return com.ash.drishtiplatform.rachana.internal.NumberText.text(x);

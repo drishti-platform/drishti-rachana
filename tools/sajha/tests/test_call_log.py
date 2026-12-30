@@ -14,7 +14,7 @@ from drishti_rachana_genui.settings import Settings
 
 CANARY = "CANARY-7f3a91c2-do-not-log"
 LIMITS = {"limit_use": risk_data.SCHEMAS["limit_use"]}
-SUTRA = f"""rachana: 1.8
+SUTRA = f"""rachana: 1.9
 sutra: limits-board
 version: 1
 doc:

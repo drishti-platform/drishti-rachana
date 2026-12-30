@@ -109,7 +109,8 @@ def test_language_card_lists_only_the_layers_on(case, kit):
     layers(case, kit, ["sutra", "elements"])
     c = valid("get_language", tools["get_language"].execute({}))
     assert c["layers"] == ["sutra", "elements"] and c["levels"]["elements"] == "1.11"
-    assert next(p for p in c["profiles"] if p["layer"] == "elements")["kinds"] == ["el.chart", "el.form", "el.graph", "el.grid"]
+    offered = sorted(k["kind"] for k in json.loads((KINDS / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"] if k.get("genui") == "offered")
+    assert next(p for p in c["profiles"] if p["layer"] == "elements")["kinds"] == offered
 
 
 def test_code_layer_needs_setting_sandbox_and_permission_on_standalone(kit, tools):
@@ -154,11 +155,20 @@ def test_search_examples_gated_by_layers(case, kit):
 
 # ---- check, preview, inspect, propose, diff ------------------------------------------------------------------------------
 
+def _compiled_as_said(case, r):
+    """compiled is true only where a compiler ran: the engine here (standalone with drishti-rachana[v8]); otherwise false with the note."""
+    from drishti_rachana_genui import checker
+    if case[0] == "standalone" and checker.engine() is not None:
+        assert r["compiled"] is True and "compiled_note" not in r
+    else:
+        assert r["compiled"] is False and r["compiled_note"]
+
+
 def test_check_sutra_with_files_checks_the_application(case):
     _, tools, _ = case
     r = valid("check_sutra", tools["check_sutra"].execute({"files": app_fixture.FILES}))
     assert r["ok"] is True and len(r["version"]) == 64 and r["capability"]["tables"] == ["limit_use"]
-    assert r["compiled"] is False and r["compiled_note"]                     # no compiler here: said, never implied
+    _compiled_as_said(case, r)                                              # no compiler here: said, never implied
     bad = dict(app_fixture.FILES)
     bad["pages/limit-requests-list.sutra.yaml"] = bad["pages/limit-requests-list.sutra.yaml"].replace("{table: limit_use, key: LIMIT_NAME}",
                                                                                                     "{rows: [{LIMIT_NAME: x}]}")
@@ -201,7 +211,7 @@ def test_propose_stores_a_draft_and_never_proposes(case):
     _, tools, _ = case
     r = valid("propose_app", tools["propose_app"].execute({"files": app_fixture.FILES, "note": "first"}))
     assert r["stored"] and r["proposed"] is False and r["state"] == "draft" and "person" in r["next"]
-    assert r["compiled"] is False and r["compiled_note"]                     # the check that ran is said with the draft
+    _compiled_as_said(case, r)                                              # the check that ran is said with the draft
     assert r["tests"]["count"] == 1 and r["diff"]["widens"] is True
     i = valid("inspect_app", tools["inspect_app"].execute({"app": "limit-requests", "version": r["version"]}))
     assert [p["id"] for p in i["pages"]] == ["list", "request", "approvals"]

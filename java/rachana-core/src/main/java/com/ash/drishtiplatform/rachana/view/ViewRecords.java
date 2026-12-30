@@ -249,6 +249,22 @@ final class ViewRecords {
                 ViewJson.put(m, "label", r.label(), Rule.NON_NULL);
                 yield m;
             }
+            case PanelData.ElementBind r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "prop", r.prop(), Rule.ALWAYS);
+                ViewJson.put(m, "event", r.event(), Rule.ALWAYS);
+                ViewJson.put(m, "detail", r.detail(), Rule.ALWAYS);
+                ViewJson.put(m, "state", r.state(), Rule.ALWAYS);
+                yield m;
+            }
+            case PanelData.ElementData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "path", r.path(), Rule.NON_NULL);
+                ViewJson.put(m, "shape", r.shape(), Rule.NON_NULL);
+                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
+                ViewJson.put(m, "parts", r.parts(), Rule.NON_NULL);
+                yield m;
+            }
             case PanelData.Event r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "date", r.date(), Rule.NON_NULL);
@@ -454,22 +470,6 @@ final class ViewRecords {
                 ViewJson.put(m, "data", r.data(), Rule.NON_EMPTY);
                 ViewJson.put(m, "bind", r.bind(), Rule.NON_EMPTY);
                 ViewJson.put(m, "why", r.why(), Rule.NON_NULL);
-                yield m;
-            }
-            case PanelData.ElementData r -> {
-                Map<String, Object> m = new LinkedHashMap<>();
-                ViewJson.put(m, "path", r.path(), Rule.NON_NULL);
-                ViewJson.put(m, "shape", r.shape(), Rule.NON_NULL);
-                ViewJson.put(m, "dataset", r.dataset(), Rule.NON_NULL);
-                ViewJson.put(m, "parts", r.parts(), Rule.NON_NULL);
-                yield m;
-            }
-            case PanelData.ElementBind r -> {
-                Map<String, Object> m = new LinkedHashMap<>();
-                ViewJson.put(m, "prop", r.prop(), Rule.ALWAYS);
-                ViewJson.put(m, "event", r.event(), Rule.ALWAYS);
-                ViewJson.put(m, "detail", r.detail(), Rule.ALWAYS);
-                ViewJson.put(m, "state", r.state(), Rule.ALWAYS);
                 yield m;
             }
             case PanelData.Image r -> {
