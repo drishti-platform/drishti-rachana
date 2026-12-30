@@ -67,15 +67,57 @@ public final class CodeDeclarations {
     /**
      * The stored form of a declaration given as plain JSON values (the contract's {@code codePanel}, in any key order, any list order, parts
      * absent or present): {@link #stored(String, String, String, String, Map, List, List, Map, List, Map)} of its parts. Idempotent: the
-     * stored form of a stored form is itself, so {@link #hash} gives one answer for every spelling of one panel.
+     * stored form of a stored form is itself, so {@link #hash} gives one answer for every spelling of one panel. A declaration that is not
+     * a code panel's is refused, never coerced (two malformed ones would share a hash): a key outside {@link #KEYS}, {@code kind} other than
+     * {@code code}, a text part that is not text, {@code reads}/{@code emits}/{@code on} that are not mappings, {@code state} other than
+     * {@code {in, out}} lists of text, {@code actions} other than a list of text.
+     *
+     * @throws IllegalArgumentException naming the first part that is not a code panel's
      */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> stored(Map<String, ?> declaration) {
         Map<String, ?> d = declaration == null ? Map.of() : declaration;
+        validate(d);
         Map<String, ?> state = d.get("state") instanceof Map<?, ?> m ? (Map<String, ?>) m : Map.of();
         return stored(text(d.get("id")), text(d.get("bundle")), text(d.get("why")), text(d.get("alt")), (Map<String, ?>) mapOrNull(d.get("reads")),
                 texts(state.get("in")), texts(state.get("out")), (Map<String, ?>) mapOrNull(d.get("emits")), texts(d.get("actions")),
                 (Map<String, ?>) mapOrNull(d.get("on")));
+    }
+
+    private static void validate(Map<String, ?> d) {
+        for (Object k : d.keySet()) {
+            if (!KEYS.contains(String.valueOf(k))) {
+                throw new IllegalArgumentException("the declaration has '" + k + "', which a code panel's stored form does not (" + String.join(", ", KEYS) + ")");
+            }
+        }
+        if (d.get("kind") != null && !"code".equals(d.get("kind"))) {
+            throw new IllegalArgumentException("the declaration's kind is code, not '" + d.get("kind") + "'");
+        }
+        for (String k : List.of("id", "bundle", "why", "alt")) {
+            if (d.get(k) != null && !(d.get(k) instanceof String)) {
+                throw new IllegalArgumentException("the declaration's " + k + " is text");
+            }
+        }
+        for (String k : List.of("reads", "emits", "on")) {
+            if (d.get(k) != null && !(d.get(k) instanceof Map<?, ?>)) {
+                throw new IllegalArgumentException("the declaration's " + k + " is a mapping");
+            }
+        }
+        textList(d.get("actions"), "actions");
+        Object st = d.get("state");
+        if (st != null) {
+            if (!(st instanceof Map<?, ?> m) || !List.of("in", "out").containsAll(m.keySet().stream().map(k -> String.valueOf((Object) k)).toList())) {
+                throw new IllegalArgumentException("the declaration's state is {in, out}");
+            }
+            textList(m.get("in"), "state.in");
+            textList(m.get("out"), "state.out");
+        }
+    }
+
+    private static void textList(Object v, String what) {
+        if (v != null && (!(v instanceof List<?> l) || !l.stream().allMatch(x -> x instanceof String))) {
+            throw new IllegalArgumentException("the declaration's " + what + " is a list of text");
+        }
     }
 
     private static String text(Object v) {

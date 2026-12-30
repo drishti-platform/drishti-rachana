@@ -126,12 +126,13 @@ public final class CheckCode {
      * @param declaration    the panel's stored declaration (contract {@code codePanel}) as plain JSON values
      * @param maxBytes       the largest bundle in UTF-8 bytes ({@code drishti.genui.code.bundle.max-bytes})
      * @param vocabularyJson the text of {@code render-vocabulary-1.json} the host serves to its frames, or null for the bundled copy
-     * @throws IllegalArgumentException when the declaration is missing or the vocabulary text is not the vocabulary
+     * @throws IllegalArgumentException when the declaration is missing or not a code panel's ({@link CodeDeclarations#stored(Map)}), or when the vocabulary text is not the vocabulary
      */
     public static Report check(String script, Map<String, ?> declaration, int maxBytes, String vocabularyJson) {
         if (declaration == null) {
             throw new IllegalArgumentException("check_code needs the panel's stored declaration");
         }
+        CodeDeclarations.stored(declaration);                  // a declaration that is not a code panel's is refused, never coerced
         RenderVocabulary vocabulary = vocabularyJson == null ? RenderVocabulary.bundled() : Vocabularies.of(vocabularyJson);
         Run run = new Run(vocabulary, declaration);
         String hash = run.prechecks(script == null ? "" : script, maxBytes);

@@ -46,18 +46,34 @@ class CodeDeclarationsTest {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("b", 1);
         m.put("a", "\u00e9");
-        String json = CodeDeclarations.json(CodeDeclarations.sortKeys(m));
-        assertThat(json).isEqualTo("{\"a\":\"\u00e9\",\"b\":1}");
-        byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(json.getBytes(StandardCharsets.UTF_8));
+        assertThat(CodeDeclarations.json(CodeDeclarations.sortKeys(m))).isEqualTo("{\"a\":\"\u00e9\",\"b\":1}");
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("why", "caf\u00e9");
+        d.put("id", "p");
+        String json = CodeDeclarations.json(CodeDeclarations.stored(d));
+        assertThat(json).isEqualTo("{\"actions\":[],\"alt\":null,\"bundle\":null,\"emits\":{},\"id\":\"p\",\"kind\":\"code\",\"reads\":{},"
+                + "\"state\":{\"in\":[],\"out\":[]},\"why\":\"caf\u00e9\"}");
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(json.getBytes(StandardCharsets.UTF_8));
         StringBuilder hex = new StringBuilder();
-        for (byte x : d) {
+        for (byte x : digest) {
             hex.append(String.format("%02x", x));
         }
-        assertThat("sha256:" + hex).startsWith("sha256:");
-        // the one hash is of the stored form: a map that is not a declaration is hashed as the declaration it spells (parts absent empty)
-        String stored = CodeDeclarations.json(CodeDeclarations.stored(m));
-        assertThat(stored).isEqualTo("{\"actions\":[],\"alt\":null,\"bundle\":null,\"emits\":{},\"id\":null,\"kind\":\"code\",\"reads\":{},"
-                + "\"state\":{\"in\":[],\"out\":[]},\"why\":null}");
-        assertThat(CodeDeclarations.hash(m)).isEqualTo("sha256:" + com.ash.drishtiplatform.rachana.lib.Sha256.hex(stored.getBytes(StandardCharsets.UTF_8)));
+        assertThat(CodeDeclarations.hash(d)).isEqualTo("sha256:" + hex);           // an independent digest of the stored form
+    }
+
+    @Test
+    void aDeclarationThatIsNotACodePanelsIsRefusedNeverCoerced() {
+        Map<String, Object> ok = new LinkedHashMap<>(Map.of("id", "p", "bundle", "sha256:" + "0".repeat(64)));
+        assertThat(CodeDeclarations.hash(ok)).startsWith("sha256:");
+        for (Map.Entry<String, Object> bad : List.<Map.Entry<String, Object>>of(Map.entry("title", "x"), Map.entry("kind", "table"),
+                Map.entry("id", 5), Map.entry("reads", List.of("a")), Map.entry("actions", List.of(1)), Map.entry("state", Map.of("inn", List.of())),
+                Map.entry("state", Map.of("in", "a")))) {
+            Map<String, Object> d = new LinkedHashMap<>(ok);
+            d.put(bad.getKey(), bad.getValue());
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> CodeDeclarations.hash(d)).as(bad.toString())
+                    .isInstanceOf(IllegalArgumentException.class);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> com.ash.drishtiplatform.rachana.code.CheckCode.check("0;", d))
+                    .as(bad.toString()).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 }
