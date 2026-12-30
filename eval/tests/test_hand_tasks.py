@@ -120,7 +120,7 @@ def test_no_six_words_of_a_hard_or_ending_question_appear_elsewhere():
         assert not any(mine & o for o in external), i
 
 
-# ---- the sort-and-filter tasks must test what they are named for (Fable read, fix 9) --------------------------------------------------
+# ---- the sort-and-filter tasks must test what they are named for (review, fix 9) --------------------------------------------------
 SF = re.compile(r'take\(sort\((\$\.(\w+)(?:\[\?@\.(\w+) (==|<) (\'[^\']*\'|[-\d.]+)\])?), @\.(\w+), (true|false)\), 3\)')
 
 

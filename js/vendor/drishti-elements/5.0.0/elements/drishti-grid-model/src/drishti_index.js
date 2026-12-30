@@ -33,6 +33,7 @@ export { GridNavigator, keyLabel } from './drishti_keyboard.js';
 export { GridModel, createGridModel } from './drishti_grid.js';
 export { LAYOUTS, DENSITIES, XLSX_TYPE, placeGrandRow, GridModelBase } from './drishti_grid-model-base.js';
 export { GRID_EVENTS, domEventName, GridLive } from './drishti_grid-live.js';
+export { RENAMED, rulesFromMap, renamedColumn, renamedOptions, renamedValue, renamedEvent, earlierEvent, renamedMethod } from './drishti_renamed.js';
 export { EDITORS, editorOf, parseCellText, validateCell, parseTsv, GridEditing } from './drishti_grid-edit.js';
 export { isMasked as isMaskedValue } from '../../drishti-values/src/drishti_index.js';
 export { THEME_PARAMETERS, ROW_HEIGHT_MIN, ROW_HEIGHT_MAX, CLASS_RULE_OPS, themeProblems, themeStyle, rowHeightOf, compileRule, classesFor } from './drishti_grid-look.js';

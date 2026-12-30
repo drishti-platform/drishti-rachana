@@ -22,7 +22,7 @@ import { layout } from './drishti_graph-layout.js';
 /**
  * What a layout request carries.
  * @typedef {Object} LayoutRequest
- * @property {number} id
+ * @property {number} id the request's number; the answer carries it back, so an old answer is dropped
  * @property {string} name the layout
  * @property {Object[]} nodes {id, label, type, group, pinned, x, y, rank, <the grouped attribute>}
  * @property {Object[]} edges {source, target, weight}
