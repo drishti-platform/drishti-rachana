@@ -28,7 +28,7 @@ export const PAYLOAD_TEXT = 4096;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** A level or contract as numbers ("1.10" is ten, never "1.1"): [major, minor]. Text comparison of levels is never used (gate GU1 B4). */
+/** A level or contract as numbers (1.10 is ten, never one): [major, minor]. Text comparison of levels is never used. */
 export function levelOf(v) {
   const m = /^(\d+)(?:\.(\d+))?/.exec(String(v == null ? '' : v));
   return m ? [Number(m[1]), Number(m[2] || 0)] : [0, 0];

@@ -74,7 +74,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | Key | Since | Type | Allowed values | Default | When to use it |
 |---|---|---|---|---|---|
 | `across` | 1.0 | string or list of string | — | — | The field across the top, or (language 1.7) a list of 0 to 2 fields, outermost first |
-| `actions` | 1.0 | list of object | — | — | Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] } |
+| `actions` | 1.0 | list of object or list of string | — | — | Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] } |
 | `after` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `agg` | 1.0 | string | sum, count, avg, min, max, none, first, last, distinct | sum | How the pivot combines the values of a cell (default sum); none (language 1.7): each row is a cell the server already worked out, and totalsFrom gives every total |
 | `alt` | 1.0 | any | — | — | option of image panels |
@@ -120,7 +120,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `each` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edges` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edit` | 1.0 | any | — | — | option of live panels |
-| `emits` | 1.0 | list of object | — | — | Events a click fires (table, ladder: row-click; hbar: bar-click) |
+| `emits` | 1.0 | list of object or object | — | — | Events a click fires (table, ladder: row-click; hbar: bar-click) |
 | `empty` | 1.0 | string | — | No data available | The words shown when there are no rows (default: No data available) |
 | `end` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `expand` | 1.0 | integer or any | — | 1: only the top level | Levels of the tree shown open at first (default 1: only the top level); all opens every level |
@@ -231,7 +231,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `stack` | 1.0 | any | — | — | option of chart panels |
 | `stages` | 1.0 | list of object | — | — | — |
 | `start` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
-| `state` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
+| `state` | 1.0 | string or object | — | — | A field name of the rows |
 | `states` | 1.0 | object | — | — | — |
 | `status` | 1.0 | any | — | — | option of timeline panels |
 | `statusItems` | 1.0 | list of string | — | — | A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.9) |

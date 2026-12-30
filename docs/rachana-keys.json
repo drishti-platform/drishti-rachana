@@ -431,7 +431,7 @@
     {
      "key": "actions",
      "since": "1.0",
-     "type": "list of object",
+     "type": "list of object or list of string",
      "allowed": "",
      "default": "",
      "use": "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }"
@@ -799,7 +799,7 @@
     {
      "key": "emits",
      "since": "1.0",
-     "type": "list of object",
+     "type": "list of object or object",
      "allowed": "",
      "default": "",
      "use": "Events a click fires (table, ladder: row-click; hbar: bar-click)"
@@ -1687,8 +1687,8 @@
     {
      "key": "state",
      "since": "1.0",
-     "type": "string",
-     "allowed": "pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+     "type": "string or object",
+     "allowed": "",
      "default": "",
      "use": "A field name of the rows"
     },

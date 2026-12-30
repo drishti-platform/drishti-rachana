@@ -6,7 +6,6 @@ package com.ash.drishtiplatform.rachana.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -231,7 +230,7 @@ public final class ElementsManifest {
         if (d.get("$ref") instanceof String ref && ref.startsWith("#/$defs/") && defs.get(ref.substring("#/$defs/".length())) instanceof Map<?, ?> target) {
             d = cast(target);
         }
-        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) && fieldsTyped(d, defs, 0, new HashSet<>()) ? d : null;
+        return "object".equals(d.get("type")) && Boolean.FALSE.equals(d.get("additionalProperties")) && fieldsTyped(d, defs, 0, new java.util.LinkedHashSet<>()) ? d : null;
     }
 
     /**

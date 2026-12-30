@@ -193,7 +193,7 @@ public final class AppCheck {
                 if (r.root() == null) {
                     continue;
                 }
-                var seeds = new com.ash.drishtiplatform.rachana.parse.CodeTaint.Seeds(Set.copyOf(app), copy(events), Set.copyOf(args.getOrDefault(r.id(), Set.of())));
+                var seeds = new com.ash.drishtiplatform.rachana.parse.CodeTaint.Seeds(com.ash.drishtiplatform.rachana.model.Ordered.copySet(app), copy(events), com.ash.drishtiplatform.rachana.model.Ordered.copySet(args.getOrDefault(r.id(), Set.of())));
                 var res = com.ash.drishtiplatform.rachana.parse.CodeTaint.run(r.root(), seeds, appStates, grammar::hostKind);
                 results.put(r.id(), res);
                 app.addAll(res.appStates());
@@ -273,7 +273,7 @@ public final class AppCheck {
 
     private static Map<String, Set<String>> copy(Map<String, Set<String>> m) {
         Map<String, Set<String>> out = new LinkedHashMap<>();
-        m.forEach((k, v) -> out.put(k, Set.copyOf(v)));
+        m.forEach((k, v) -> out.put(k, com.ash.drishtiplatform.rachana.model.Ordered.copySet(v)));
         return out;
     }
 

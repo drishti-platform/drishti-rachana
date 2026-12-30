@@ -46,13 +46,27 @@ final class Level111Schema {
             branches.add(Ordered.map("if", Ordered.map("properties", Ordered.map("kind", Map.of("$ref", "#/$defs/elementKind")), "required", List.of("kind")),
                     "then", Map.of("$ref", "#/$defs/elementPanel")));
             if (code) {
-                defs.put("codePanel", codePanel());
+                Map<String, Object> cp = codePanel();
+                defs.put("codePanel", cp);
+                widen((Map<String, Object>) pp, (Map<String, Object>) cp.get("properties"));
                 kinds.add(Map.of("const", ElementPanel.CODE));
                 branches.add(Ordered.map("if", Ordered.map("properties", Ordered.map("kind", Map.of("const", ElementPanel.CODE)), "required", List.of("kind")),
                         "then", Map.of("$ref", "#/$defs/codePanel")));
             }
             ((Map<String, Object>) pp).put("kind", Ordered.map("anyOf", kinds));
             panel.put("allOf", branches);
+        }
+    }
+
+    /**
+     * A key a code panel writes in its own form ({@code actions} as action names, {@code emits} as a map) where a Core panel writes another: the
+     * shared panel properties take either form, and the kind's branch ({@code $defs.codePanel} or the Core kind's) holds the panel to its own.
+     */
+    private static void widen(Map<String, Object> shared, Map<String, Object> own) {
+        for (String key : List.of("actions", "emits", "on", "state", "reads")) {
+            if (shared.get(key) instanceof Map<?, ?> was && own.get(key) instanceof Map<?, ?> mine && !was.equals(mine)) {
+                shared.put(key, Ordered.map("anyOf", List.of(was, mine)));
+            }
         }
     }
 

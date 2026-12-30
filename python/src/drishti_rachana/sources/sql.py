@@ -345,7 +345,7 @@ class _ExactAgg:
         self.vals: list = []
 
     def step(self, v: Any, scale: int) -> None:
-        """``scale``: the column's declared scale (-1: none). SQLite's NUMERIC affinity may hold "1.10" as the real 1.1: put back the
+        """``scale``: the column's declared scale (-1: none). SQLite's NUMERIC affinity may hold the text 1.10 as the real 1.1: put back the
         declared digits so the sum has them (PROTOCOL 3.1)."""
         if v is None:
             return

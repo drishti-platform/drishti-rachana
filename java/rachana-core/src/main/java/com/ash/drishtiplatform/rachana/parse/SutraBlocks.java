@@ -755,7 +755,7 @@ public final class SutraBlocks {
     }
 
     private static PNode leveled(PNode p, String own) {
-        if (!p.isMap()) {
+        if (!p.isMap() || p.map().get("use") != null) {                 // a use (a slot's fragment) is marked by its own fragment when it expands
             return p;
         }
         Map<String, PNode> m = new LinkedHashMap<>(p.map());
