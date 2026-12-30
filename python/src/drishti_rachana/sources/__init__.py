@@ -15,6 +15,7 @@ Read only in five layers, the reader's own rights by default, limits that refuse
 holds a cell value. Guide: docs/KALPANA_FIRST_HOUR.md."""
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -162,20 +163,26 @@ class Sources:
 
     def audit_read(self, r: Reader, q: dict, who: str, count: Optional[int], code: str, started: float) -> None:
         """One line per read: time, caller, source, table, columns, the filter's SHAPE (no literal), rows, milliseconds, auth mode,
-        service account, result code. Never a cell value."""
-        if self.audit is None:
-            return
+        service account, result code. Never a cell value. With no ``audit`` hook (or one that fails) the line goes to the log."""
         known = frozenset(c.name for c in r.t.columns)
         asked = q.get("columns") if isinstance(q.get("columns"), list) else None
+        try:
+            shape = rights.rule_shape(q.get("filter"), known)
+        except Exception:  # noqa: BLE001 - a malformed filter never costs the audit line
+            shape = "?"
         line = {"kind": "read", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "caller": who or "-", "source": r.src.name, "table": r.t.name,
-                "columns": [c if c in known else "?" for c in asked] if asked else sorted(known, key=[c.name for c in r.t.columns].index),
-                "filter": rights.rule_shape(q.get("filter"), known),
+                "columns": ([c if isinstance(c, str) and c in known else "?" for c in asked[:256]] if asked
+                            else sorted(known, key=[c.name for c in r.t.columns].index)),
+                "filter": shape,
                 "group": bool(q.get("group")), "rows": count, "ms": int((time.monotonic() - started) * 1000), "auth": r.src.auth_mode,
                 "account": r.src.account if r.src.auth_mode == "service" else "", "result": code}
+        if self.audit is None:
+            log.info("read %s", json.dumps(line, sort_keys=True))
+            return
         try:
             self.audit(line)
         except Exception:  # noqa: BLE001 - the log never breaks a read
-            log.info("audit hook failed")
+            log.warning("audit hook failed; read %s", json.dumps(line, sort_keys=True))
 
     def close(self) -> None:
         for e in self.engines.values():
