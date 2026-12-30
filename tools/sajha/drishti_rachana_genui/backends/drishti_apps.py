@@ -12,11 +12,13 @@ Framed streaming (``begin_ui``, ``add_panel``, ``end_ui``) goes to the server's 
 with Rachana's StreamAssembler as the caller, paints them to the board's readers and settles the board; the agent gets the problems."""
 from __future__ import annotations
 
+import re
 import urllib.parse
 from typing import Any, Dict, Optional, Tuple
 
 import yaml
 
+from .. import actions as actions_mod
 from .. import apps, audit, card, drive, examples, tooling
 
 PREFIX = "/api/v1/genui"
@@ -25,8 +27,27 @@ _NO_STREAM = ("RGK-194", "this Drishti server does not stream panel by panel: co
               "it with publish_ui")
 
 
-def _q(v: Any) -> str:
-    return urllib.parse.quote(str(v or ""), safe="")
+_KIND = re.compile(r"^el\.[a-z][a-z0-9.-]{0,76}$")
+
+
+def _q(v: Any, pattern: "re.Pattern[str]" = apps.NAME, what: str = "the application name") -> str:
+    """One path segment from model input, through the one checker of the Drishti backend (:func:`drishti._seg`): the shape is matched
+    before any request (``..`` and slashes never reach a path); ValueError otherwise."""
+    from .drishti import _seg                          # drishti imports this module: read at the call
+    return _seg(v, pattern, what)
+
+
+def _board() -> "re.Pattern[str]":
+    from .drishti import _BOARD
+    return _BOARD
+
+
+def _limits(c: Optional[dict]) -> apps.Limits:
+    """The limits the server's check used (its card's), so that a folder it passed is read here with the same ones."""
+    lim = (c or {}).get("limits") or {}
+    d = apps.Limits()
+    return apps.Limits(pages=int(lim.get("pages") or d.pages), panels=int(lim.get("panels_per_page") or lim.get("panels") or d.panels),
+                       files=int(lim.get("files") or d.files), file_bytes=int(lim.get("file_bytes") or d.file_bytes))
 
 
 class DrishtiApps:
@@ -66,9 +87,9 @@ class DrishtiApps:
 
     def element(self, a):
         kind = str(a.get("kind", ""))
-        if not kind.startswith("el.") or len(kind) > 80 or "/" in kind:
+        if not _KIND.match(kind) or ".." in kind:
             return {"found": False, "kind": kind[:80], "error": tooling.error("RGK-182", "an Elements kind is el.<name>")}
-        code, out = self._call("GET", f"{PREFIX}/elements/{_q(kind)}")
+        code, out = self._call("GET", f"{PREFIX}/elements/{_q(kind, _KIND, 'the kind')}")
         if code == 404:
             return {"found": False, "kind": kind, "nearest": [], **({"use": out["use"]} if isinstance(out, dict) and out.get("use") else {})}
         return out if code == 200 else {"found": False, "kind": kind, **out}
@@ -76,7 +97,9 @@ class DrishtiApps:
     def actions(self, a):
         name = a.get("name")
         if name:
-            code, out = self._call("GET", f"{PREFIX}/actions/{_q(name)}")
+            if not isinstance(name, str) or not actions_mod.NAME.match(name):
+                return {"actions": [], "count": 0, "error": tooling.error("RGK-182", "an action name is [a-z][a-z0-9._-]")}
+            code, out = self._call("GET", f"{PREFIX}/actions/{_q(name, actions_mod.NAME, 'the action')}")
             if code == 404:
                 return {"actions": [], "count": 0, "error": tooling.error("RGK-203", f"the action {name} is not offered to you here")}
             return {"actions": [tooling.action_shape(out)], "count": 1} if code == 200 else {"actions": [], "count": 0, **out}
@@ -102,7 +125,7 @@ class DrishtiApps:
             got, e = self._version_files(str(a["app"]), a.get("version"))
             if e:
                 return {**out, **e}
-            folder, _ = apps.read(got["files"])
+            folder, _ = apps.read(got.get("files") or {}, _limits(c))
             out["app"] = apps.inspect(folder) if folder else None
         return out
 
@@ -135,20 +158,27 @@ class DrishtiApps:
         out = {"previewed": False, "ok": bool(checked.get("ok")), "problems": checked.get("problems") or [], "compiled": bool(checked.get("compiled"))}
         if not checked.get("ok"):
             return out
-        folder, _ = apps.read(dict(a.get("files") or {}))
+        c, _ = self._card()
+        folder, problems = apps.read(dict(a.get("files") or {}), _limits(c))
+        if folder is None:                              # the server passed what the kit cannot read: said, never a crash
+            return {**out, "ok": False, "problems": problems}
         out.update({"previewed": True, "app": folder.capability["name"], "version": checked.get("version"), "state": "ephemeral", "kept": False,
                     "kept_note": "nothing is stored by a preview on Drishti: propose_app stores the draft the author opens",
                     "banner": "Generated; not reviewed", "smoke": tooling.smoke(folder, checked), "capability": checked.get("capability")})
         return out
 
     def inspect(self, a):
+        c, _ = self._card()
         if a.get("files"):
-            folder, problems = apps.read(dict(a["files"]))
+            folder, problems = apps.read(dict(a["files"]), _limits(c))
             return {"ok": False, "problems": problems} if folder is None else {"ok": True, **apps.inspect(folder, problems)}
         got, e = self._version_files(str(a.get("app", "")), a.get("version"))
         if e:
             return {"ok": False, **e}
-        folder, problems = apps.read(got["files"])
+        folder, problems = apps.read(got.get("files") or {}, _limits(c))
+        if folder is None:
+            return {"ok": False, "version": got.get("version"), "state": got.get("state"), "problems": problems,
+                    "error": tooling.error("RGK-219", "the version's files cannot be read here as a whole application")}
         audit.event("inspect-app", backend="drishti", app=got.get("app"), version=got.get("version"))
         return {"ok": True, "version": got.get("version"), "state": got.get("state"), **apps.inspect(folder, problems)}
 
@@ -190,14 +220,15 @@ class DrishtiApps:
         name, version = str(a.get("app", "")), str(a.get("version") or "")
         if not apps.NAME.match(name) or not apps.VERSION.match(version):
             return None, {"error": tooling.error("RGK-182", "drive_app and test_app name an application and a version (64 hex)")}
-        code, out = self._call("GET", f"{PREFIX}/drive/{_q(name)}/versions/{_q(version)}")
+        code, out = self._call("GET", f"{PREFIX}/drive/{_q(name)}/versions/{_q(version, apps.VERSION, 'the version')}")
         if code in (401, 403):
             return None, {"error": tooling.error("RGK-216", "drive_app and test_app need a token with genui:drive"), "status": code}
         if code == 404:
             return None, {"error": tooling.error("RGK-217", "no such application or version for you here")}
         if code != 200:
             return None, out
-        folder, _ = apps.read(out.get("files") or {})
+        c, _ = self._card()
+        folder, _ = apps.read(out.get("files") or {}, _limits(c))
         if folder is None:
             return None, {"error": tooling.error("RGK-219", "the version's files cannot be read")}
         data = {n: {"columns": t.get("columns") or [], "rows": t.get("rows") or [], "source": t.get("source", "")}
@@ -208,8 +239,10 @@ class DrishtiApps:
         def call(action: str, values: Dict[str, Any]) -> Dict[str, Any]:
             vals = {k: v for k, v in values.items() if v is not None}
             entity = str(vals.pop("entity", None) or vals.get("id") or next(iter(vals.values()), "driven"))
-            code, out = self._call("POST", f"{PREFIX}/drive/{_q(name)}/versions/{_q(version)}/actions/{_q(action)}",
-                                   {"entity": entity, "input": vals})
+            if not actions_mod.NAME.match(action):
+                return {"outcome": "refused", "problems": [{"code": "RGK-182", "message": f"'{action[:64]}' is not an action name; nothing was sent"}]}
+            code, out = self._call("POST", f"{PREFIX}/drive/{_q(name)}/versions/{_q(version, apps.VERSION, 'the version')}/actions/"
+                                   f"{_q(action, actions_mod.NAME, 'the action')}", {"entity": entity, "input": vals})
             if code != 200:
                 return {"outcome": "refused", "problems": [out.get("error") or {"code": f"DRS-{code}", "message": "refused"}]}
             return {"outcome": "sent" if out.get("ok") else "refused",
@@ -237,17 +270,18 @@ class DrishtiApps:
         results = tooling.run_scenarios(folder, data, self._dry(mat["app"], mat["version"]), self._held(folder), str(a.get("scenario") or ""))
         return tooling.test_answer(mat["app"], mat["version"], results, data, not_offered)
 
-    @staticmethod
-    def _held(folder) -> list:
-        """The reader of a driven session holds every permission the application names until a step says ``as: a reader without ...``:
-        the server served only the pages this caller may open, so a page it names is one the caller may see."""
-        return sorted({p["requires"] for p in folder.capability["pages"] if p.get("requires")} | set(folder.capability["requires"]))
+    def _held(self, folder) -> list:
+        """The permissions the reader of a driven session starts with: the ones the server's card says the caller holds (``permissions``).
+        A server that does not say gives none: the kit never assumes a permission (the server serves every page of a version to whoever
+        may see it, so a page in the files is not one the caller may open); a scenario gives them with ``as: a reader with <permission>``."""
+        c, _ = self._card()
+        return sorted(str(p) for p in (c or {}).get("permissions") or [])
 
     def promote(self, a):
         name, version = str(a.get("app", "")), str(a.get("version") or "")
         if not apps.NAME.match(name) or not apps.VERSION.match(version):
             return {"requested": False, "error": tooling.error("RGK-182", "request_promotion names an application and its approved version")}
-        code, out = self._call("POST", f"{PREFIX}/apps/{_q(name)}/versions/{_q(version)}/promotion",
+        code, out = self._call("POST", f"{PREFIX}/apps/{_q(name)}/versions/{_q(version, apps.VERSION, 'the version')}/promotion",
                                {"module": a.get("module"), "note": a.get("note")})
         audit.event("promotion-request", backend="drishti", app=name, version=version, status=code)
         if code != 200:
@@ -261,7 +295,7 @@ class DrishtiApps:
         if version:
             if not apps.VERSION.match(str(version)):
                 return None, {"error": tooling.error("RGK-182", "a version is 64 hex")}
-            code, out = self._call("GET", f"{PREFIX}/apps/{_q(name)}/versions/{_q(version)}")
+            code, out = self._call("GET", f"{PREFIX}/apps/{_q(name)}/versions/{_q(version, apps.VERSION, 'the version')}")
         else:
             code, out = self._call("GET", f"{PREFIX}/apps/{_q(name)}")
             if code == 404:
@@ -292,19 +326,19 @@ class DrishtiApps:
 
     def panel(self, a):
         board = str(a.get("board", ""))
-        if not board or len(board) > 64 or not board.replace("-", "").replace("_", "").isalnum():
+        if not _board().match(board):
             return {"accepted": False, "streaming": False, "problems": [{"code": "RGK-195", "severity": "error", "message": "no open stream on that board"}]}
-        code, out = self._call("POST", f"{PREFIX}/streams/{_q(board)}/panels", {"panel": a.get("panel") or {}})
+        code, out = self._call("POST", f"{PREFIX}/streams/{_q(board, _board(), 'the board id')}/panels", {"panel": a.get("panel") or {}})
         if code != 200:
             return {"accepted": False, "streaming": False, "problems": [_stream_problem(code, out)]}
         return out
 
     def end(self, a):
         board = str(a.get("board", ""))
-        if not board or len(board) > 64 or not board.replace("-", "").replace("_", "").isalnum():
+        if not _board().match(board):
             return {"accepted": False, "streaming": False, "published": False,
                     "problems": [{"code": "RGK-195", "severity": "error", "message": "no open stream on that board"}]}
-        code, out = self._call("POST", f"{PREFIX}/streams/{_q(board)}/end", {})
+        code, out = self._call("POST", f"{PREFIX}/streams/{_q(board, _board(), 'the board id')}/end", {})
         audit.event("stream-end", backend="drishti", status=code, board=board)
         if code != 200:
             return {"accepted": False, "streaming": False, "published": False, "problems": [_stream_problem(code, out)]}

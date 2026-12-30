@@ -42,7 +42,11 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
             if not self.has_language:
                 return 404, {"error": {"code": "DRS-404", "message": "no such route"}}
             kinds = elements.offered() if "elements" in self.layers else []
-            return 200, {"layers": list(self.layers), "kinds": kinds, "ai": self.ai, "limits": {"pages": 12, "panels_per_page": 60}}
+            card_ = {"layers": list(self.layers), "kinds": kinds, "ai": self.ai, "limits": dict(getattr(self, "limits", None) or
+                                                                                               {"pages": 12, "panels_per_page": 60})}
+            if getattr(self, "permissions", None) is not None:
+                card_["permissions"] = list(self.permissions)
+            return 200, card_
         if path == P + "/elements" and method == "GET":
             if "elements" not in self.layers:
                 return 200, {"results": [], "count": 0, "error": {"code": "RGK-214", "message": "the elements layer is off on this server"}}
@@ -96,7 +100,8 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
         return v["author"] == self.who() or v["state"] in ("proposed", "approved")
 
     def check(self, files, provenance):
-        folder, problems = apps.read(files)
+        lim = getattr(self, "limits", None) or {}
+        folder, problems = apps.read(files, apps.Limits(pages=lim.get("pages", 12), panels=lim.get("panels_per_page", 60)))
         if folder is None:
             return {"ok": False, "problems": problems, **self.compiled()}
         for p, root in folder.roots.items():
@@ -119,10 +124,22 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
         r = self.check(body.get("files") or {}, body.get("provenance") or {})
         if not r["ok"]:
             return 422, {"error": {"code": r["problems"][0]["code"], "message": "the application does not pass the server's check"}, **r}
-        name = r["capability"]["name"]
+        name, base = r["capability"]["name"], body.get("base")
+        same = self.versions.get(r["version"])
+        if same is not None:                           # GenUiApps.store: one's own draft (its base updated, 2.7) or a decided version one sees
+            if same["state"] == "draft" and same["author"] == self.who():
+                if base is not None:
+                    same["base"] = base
+                return 200, self.answer(same)
+            if same["state"] != "draft" and self.sees(same):
+                return 200, self.answer(same)
+            return 409, {"error": {"code": "DRS-409", "message": "a version with exactly this content exists"}}
+        known = any(v["app"] == name for v in self.versions.values())
         approved = next((v for v in self.versions.values() if v["app"] == name and v["state"] == "approved"), None)
-        if approved is not None and body.get("base") != approved["version"]:
-            return 409, {"error": {"code": "DRS-4091", "message": "stale: the base is not the approved version"}}
+        if base is None and approved is not None:
+            return 409, {"error": {"code": "DRS-409", "message": "the application has an approved version: a new version names its base"}}
+        if base is not None and (not known or base not in self.versions or not self.sees(self.versions[base])):
+            return 404, {"error": {"code": "DRS-404", "message": "base version not found"}}
         v = {"app": name, "version": r["version"], "state": "draft", "author": self.who(), "base": body.get("base"),
              "files": {k: t for k, t in body["files"].items() if k != apps.LOCK}, "lock": r["lock"], "capability": r["capability"]}
         self.versions[r["version"]] = v

@@ -228,12 +228,13 @@ _EXPR = re.compile(r"[@$]\.|\$\{")
 _LITERAL_HREF = re.compile(r"^(?:https?://|mailto:|#)", re.I)
 
 
-def link_check(doc: Any, probs: "_Problems") -> None:
+def link_check(doc: Any, probs: "_Problems", app_routes: bool = False) -> None:
     """RGK-135: a generated Sutra never writes where a record opens. A link to a trade, a counterparty or any entity comes from the
     `ref` of a column (the data host's statement, shown by describe_data) and the host's link map; the model writes no kind and no
     address. Refused: a `link(...)` call, a link written as a mapping with a `kind` (or an `href`), an `href:` that is not a literal
     absolute http(s), mailto or #anchor address, and an address built from a column. A literal https link in prose is left alone;
-    `link: URL` (a fragment's own parameter naming a column) is not a link written by hand."""
+    `link: URL` (a fragment's own parameter naming a column) is not a link written by hand. ``app_routes``: a page of an application, where
+    ``link: {page, args}`` is a route the host addresses (level 1.10), never an address; any other key in it is still refused."""
     fix = "links to records come from the host: use a column that has a `ref` in describe_data and write no link, kind or address"
 
     def walk(node: Any, path: str, panel: bool = False) -> None:
@@ -242,7 +243,9 @@ def link_check(doc: Any, probs: "_Problems") -> None:
                 probs.add("RGK-135", f"a mapping with kind and id writes a link by hand; {fix}", path or "/")
             for k, v in node.items():
                 here = f"{path}/{k}"
-                if k == "link" and isinstance(v, dict):
+                if k == "link" and isinstance(v, dict) and app_routes and "page" in v and set(v) <= {"page", "args"}:
+                    pass
+                elif k == "link" and isinstance(v, dict):
                     probs.add("RGK-135", f"'link:' as a mapping writes a link and its kind by hand; {fix}", here)
                 elif k == "href" and isinstance(v, str) and not (_LITERAL_HREF.match(v.strip()) and not _EXPR.search(v)):
                     probs.add("RGK-135", f"'href:' writes an entity address ({v[:40]!r}); {fix}", here)
@@ -257,6 +260,26 @@ def link_check(doc: Any, probs: "_Problems") -> None:
                 probs.add("RGK-135", f"an address built from a column; {fix}", path)
 
     walk(doc, "")
+
+
+def app_page_check(text: str, doc: Any) -> list[dict]:
+    """The generated path's text and link rules on a page of an application, as on a lone Sutra: RGK-130 (markup or script), RGK-134 (a
+    host kind), RGK-135 (a link written by hand; an application's ``link: {page, args}`` route is allowed). A page of an application may
+    hold ``page:`` and overlays (level 1.10), so RGK-131..133 are not asked. Problems: ``{code, severity, message, path}``."""
+    probs = _Problems(text)
+    if not isinstance(doc, dict):
+        return []
+    for v, p in _strings(doc, ""):
+        if MARKUP.search(v):
+            probs.add("RGK-130", "text that looks like markup or script; a Sutra holds words and expressions only", p)
+    for key in ("panels", "overlays"):
+        for p, here in _walk_panels(doc.get(key), f"/{key}"):
+            kind = p.get("kind")
+            if "use" not in p and isinstance(kind, str) and kind not in CORE_KINDS and not (kind.startswith("el.") or kind == "code"):
+                probs.add("RGK-134", f"panel kind '{kind}' is the host's own component (a host kind): a generated Sutra uses Core's kinds",
+                          f"{here}/kind")
+    link_check(doc, probs, app_routes=True)
+    return [{"code": x["code"], "severity": "error", "message": x["message"], "path": x["path"]} for x in probs.items]
 
 
 _layer_context: Optional[Any] = None

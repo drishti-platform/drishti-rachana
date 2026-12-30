@@ -10,6 +10,17 @@ Entries are written per release; the regime's unreleased work is listed after th
   `inspect_app`, `diff_app`, `propose_app`, and for driving `drive_app`, `test_app`, `request_promotion`, on both backends with the same
   answers; card gating by the layers a deployment allows; AI-off refusal; no row in any answer. Framed streaming now runs on the Drishti
   backend too (the server assembles). New kit codes `RGK-215` to `RGK-219`.
+- **The application tools after review R1** (S15 review section 3): the kit's compile hands pages to the compiler under its names
+  (`<name>.v<N>.sutra.yaml`, as the server's compiler) and gives every problem back under the folder's, so a valid application compiles on V8
+  (it was refused `RCH-2141`); an engine failure is a problem (`RCH-2001`), never a pass. The standalone store keeps previews and drafts per
+  author and never overwrites a decided version; a draft sent again with another `base` is rebased (the second draft made before an
+  approval no longer dead-ends); the base and visibility rules are the server's (approvers hold `genui:approve`; an approved version needs
+  what it requires); a per-person cap with previews making room, and `AppStore.delete` for the host. Application pages get `RGK-130`,
+  `RGK-134` and `RGK-135` (an application's `link: {page, args}` route allowed). Any malformed YAML is `RCH-2001` (depth 40, no list keys,
+  dates stay text, large numbers). Kept versions are read with the check's limits and an unreadable one is said, not a crash. Honest
+  answers: `stored: false` with `exists_note` for content already decided, a scenario with nothing judged is not a pass, an expression the
+  runner cannot read is not sent and not judged, the server's `options` are read; the driven reader holds the caller's permissions only.
+  Names reach the Drishti paths only through the one segment check; the line diff is bounded.
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic

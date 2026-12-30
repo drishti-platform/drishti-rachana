@@ -26,7 +26,7 @@ def action_shape(a: Dict[str, Any]) -> Dict[str, Any]:
                   for f, d in raw_input.items()]
     else:
         fields = [{"id": f.get("id"), "type": f.get("type", "text"), "required": bool(f.get("required")),
-                   **({"values": list(f["values"])} if f.get("values") else {})} for f in raw_input if isinstance(f, dict)]
+                   **({"values": _choices(f)} if _choices(f) else {})} for f in raw_input if isinstance(f, dict)]
     out = {"name": a.get("name") or a.get("id"), "title": a.get("title") or a.get("name") or a.get("id"),
            "words": a.get("words") or a.get("about") or a.get("title") or "",
            "mode": a.get("mode") or ("compute" if a.get("kind") == "compute" else "write"), "input": fields}
@@ -34,6 +34,14 @@ def action_shape(a: Dict[str, Any]) -> Dict[str, Any]:
         if a.get(k) not in (None, "", []):
             out[k] = a[k]
     return out
+
+
+def _choices(f: Dict[str, Any]) -> List[Any]:
+    """A field's allowed values: the server sends ``options`` (each a value, or ``{value, label}``); the kit's own contracts ``values``."""
+    raw = f.get("options") if f.get("options") else f.get("values")
+    if not isinstance(raw, list):
+        return []
+    return [x.get("value") if isinstance(x, dict) and "value" in x else x for x in raw]
 
 
 def smoke(folder: apps.Folder, check: Dict[str, Any]) -> Dict[str, Any]:
@@ -76,9 +84,15 @@ def compiled_state(out: Dict[str, Any]) -> Dict[str, Any]:
 def proposal(stored: Dict[str, Any], diff: Optional[Dict[str, Any]], tests: Optional[Dict[str, Any]],
              checked: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """What propose_app hands back: the draft it stored, its diff and capability, the test results, whether the check compiled it; and that
-    a person submits it."""
-    out = {"stored": True, "proposed": False, "app": stored["app"], "version": stored["version"], "state": stored.get("state", "draft"),
+    a person submits it. ``stored`` is true only for a draft of the caller: content that is already a decided version (proposed, approved,
+    retired) answers that version with ``stored: false`` and says so; nothing was kept."""
+    state_now = stored.get("state", "draft")
+    out = {"stored": state_now == "draft", "proposed": False, "app": stored["app"], "version": stored["version"], "state": state_now,
            "base": stored.get("base"), "capability": stored.get("capability"), "diff": diff, "tests": tests, "next": NEXT_PROPOSE}
+    if state_now != "draft":
+        out["exists"] = True
+        out["exists_note"] = (f"this content is already the {state_now} version {stored['version'][:12]}: nothing was stored; change "
+                              "something to make a new draft")
     state = compiled_state(dict(checked or {}))
     out["compiled"] = state["compiled"]
     if "compiled_note" in state:
@@ -111,8 +125,12 @@ def run_scenarios(folder: apps.Folder, data: Dict[str, dict], dry_run: drive.Dry
                             "error": error("RGK-219", "the scenario cannot run as written")})
             continue
         r = drive.run(drive.Session(folder, data, dry_run, permissions), sc["steps"])
-        results.append({"file": path, "name": sc["name"], "ok": r["ok"], "passed": r["passed"], "failed": r["failed"],
-                        "not_judged": r["not_judged"], "steps": r["steps"]})
+        judged = r["passed"] + r["failed"] > 0
+        one = {"file": path, "name": sc["name"], "ok": r["ok"] and r["passed"] > 0, "passed": r["passed"], "failed": r["failed"],
+               "not_judged": r["not_judged"], "judged": judged, "steps": r["steps"]}
+        if not judged:                                   # nothing was judged: never a pass
+            one["note"] = "nothing in this scenario was judged here (no assertion the runner can read): it is not a pass"
+        results.append(one)
     return results
 
 

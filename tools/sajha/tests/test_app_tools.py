@@ -236,12 +236,12 @@ def test_after_an_approval_a_draft_names_it_as_base(case):
     if backend == "drishti":
         fake.approve("limit-requests", first["version"])
     else:
-        v = appstore.STORE.versions[first["version"]]
-        v["state"] = appstore.APPROVED
+        appstore.STORE.propose("local", "limit-requests", first["version"])          # the host's own screens, as two people
+        appstore.STORE.approve("reviewer", "limit-requests", first["version"], [appstore.APPROVER])
     changed = dict(app_fixture.FILES)
     changed["limit-requests.app.yaml"] = changed["limit-requests.app.yaml"].replace("title: Limit requests", "title: Temporary limits")
     stale = tools["propose_app"].execute({"files": changed})
-    assert stale["stored"] is False and stale["error"]["code"] in ("RGK-217", "DRS-4091")
+    assert stale["stored"] is False and stale["error"]["code"] in ("RGK-217", "DRS-409")
     ok = tools["propose_app"].execute({"files": changed, "base": first["version"]})
     assert ok["stored"] and ok["base"] == first["version"]
 

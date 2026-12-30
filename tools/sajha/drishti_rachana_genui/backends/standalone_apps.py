@@ -52,7 +52,7 @@ class StandaloneApps:
 
     def app_info(self, a):
         who = audit.caller()
-        listed = appstore.STORE.list(who)
+        listed = appstore.STORE.list(who, card.permissions())
         items = [{"app": n, "approved": next((v["version"] for v in vs if v["state"] == appstore.APPROVED), None),
                   "versions": [{"version": v["version"], "state": v["state"], "mine": v["author"] == who} for v in vs]} for n, vs in sorted(listed.items())]
         out = {"shell": _SHELL, "routes": _ROUTES, "limits": card.card(card.usable_layers(), [], True)["limits"], "apps": items, "count": len(items)}
@@ -61,7 +61,7 @@ class StandaloneApps:
             v = self._visible(who, name, a.get("version"))
             if v is None:
                 return {**out, "error": tooling.error("RGK-217", f"no application {name} for you here")}
-            folder, _ = apps.read(v["files"])
+            folder, _ = apps.read(v["files"], appstore.limits())
             out["app"] = apps.inspect(folder) if folder else None
         audit.event("describe-app", app=name or "", count=len(items))
         return out
@@ -89,23 +89,30 @@ class StandaloneApps:
         out = {"previewed": False, "ok": checked["ok"], "problems": checked["problems"], "compiled": checked["compiled"]}
         if not checked["ok"]:
             return out
-        v = appstore.STORE.put(audit.caller(), checked, files, appstore.EPHEMERAL, None)
-        folder, _ = apps.read(files)
-        out.update({"previewed": True, "app": v["app"], "version": v["version"], "state": appstore.EPHEMERAL, "expires_minutes": settings().board_ttl_minutes,
+        try:
+            v = appstore.STORE.put(audit.caller(), checked, files, appstore.EPHEMERAL, None, perms=card.permissions())
+        except ValueError as e:
+            code, _, msg = str(e).partition(":")
+            return {**out, "error": tooling.error(code, msg)}
+        folder, _ = apps.read(files, appstore.limits())
+        out.update({"previewed": True, "app": v["app"], "version": v["version"], "state": v["state"], "expires_minutes": settings().board_ttl_minutes,
                     "banner": "Generated; not reviewed", "smoke": tooling.smoke(folder, checked), "capability": checked["capability"]})
         audit.event("preview-app", app=v["app"], version=v["version"])
         return out
 
     def inspect(self, a):
         if a.get("files"):
-            folder, problems = apps.read(dict(a["files"]))
+            folder, problems = apps.read(dict(a["files"]), appstore.limits())
             if folder is None:
                 return {"ok": False, "problems": problems}
             return {"ok": True, **apps.inspect(folder, problems)}
         v = self._visible(audit.caller(), str(a.get("app", "")), a.get("version"))
         if v is None:
             return {"ok": False, "error": tooling.error("RGK-217", "no such application or version for you here")}
-        folder, problems = apps.read(v["files"])
+        folder, problems = apps.read(v["files"], appstore.limits())
+        if folder is None:
+            return {"ok": False, "version": v["version"], "state": v["state"], "problems": problems,
+                    "error": tooling.error("RGK-219", "the version's files cannot be read here as a whole application (the limits changed?)")}
         audit.event("inspect-app", app=v["app"], version=v["version"])
         return {"ok": True, "version": v["version"], "state": v["state"], **apps.inspect(folder, problems)}
 
@@ -132,7 +139,7 @@ class StandaloneApps:
             return {"stored": False, "proposed": False, "problems": checked["problems"], "compiled": bool(checked.get("compiled")),
                     "error": tooling.error("RGK-171", "the application does not pass the check: mend what the problems name")}
         try:
-            v = appstore.STORE.put(audit.caller(), checked, files, appstore.DRAFT, a.get("base"), str(a.get("note") or ""))
+            v = appstore.STORE.put(audit.caller(), checked, files, appstore.DRAFT, a.get("base"), str(a.get("note") or ""), card.permissions())
         except ValueError as e:
             code, _, msg = str(e).partition(":")
             return {"stored": False, "proposed": False, "error": tooling.error(code, msg)}
@@ -148,7 +155,9 @@ class StandaloneApps:
         v = self._visible(audit.caller(), str(a.get("app", "")), a.get("version"))
         if v is None:
             return None, {"error": tooling.error("RGK-217", "no such application or version for you here")}
-        folder, _ = apps.read(v["files"])
+        folder, _ = apps.read(v["files"], appstore.limits())
+        if folder is None:
+            return None, {"error": tooling.error("RGK-219", "the version's files cannot be read here as a whole application")}
         from . import standalone
         data, not_offered = {}, []
         for t in folder.capability["tables"]:
@@ -193,12 +202,13 @@ class StandaloneApps:
     # ---- helpers -----------------------------------------------------------------------------------------------------
     @staticmethod
     def _visible(who: str, name: str, version) -> Dict[str, Any]:
+        perms = card.permissions()
         if version:
-            return appstore.STORE.get(who, name, str(version))
-        approved = appstore.STORE.approved(name)
+            return appstore.STORE.get(who, name, str(version), perms)
+        approved = appstore.STORE.approved(name, who, perms)
         if approved is not None:
             return approved
-        mine: List[Dict[str, Any]] = appstore.STORE.list(who).get(name) or []
+        mine: List[Dict[str, Any]] = appstore.STORE.list(who, perms).get(name) or []
         return mine[0] if mine else None
 
 
