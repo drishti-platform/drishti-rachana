@@ -22,7 +22,11 @@ Entries are written per release; the regime's unreleased work is listed after th
   The painter's element panel hears only its own node's events (a nested element's bubbling event writes no bind). Conformance: kind
   `bundle` (FORMAT 5.18) with each of `RCH-2190`..`2196` passing and refused (contract I19); the bundle codes under their own heading in
   2.20.12 and `rachana.lang.json` (GA D5); five 1.11/1.12 cases corrected (tabs of two panels, a host without the profile, the
-  effect's path).
+  effect's path). The 2.19.2 example grid and the four cases that read `event.context.coords.<field>` start as a pivot (`pivot:`), so a
+  drill-through cell has members (a flat grid's `coords` is empty). A page without Drishti Elements' node builder (`DrishtiNodes` of
+  drishti-sandbox) gets one `rachana-view:error` (`RACHANA_NO_NODES`) before the view reads anything; IN_YOUR_APP.md names
+  `drishti_nodes.js` for every page. The painter's markup guard reads every folder under `src/` against Elements' sink list widened
+  (`document.write`, `DOMParser`, `srcdoc`, `createContextualFragment`, `setHTMLUnsafe`, a raw `setAttribute(`, code from text).
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic

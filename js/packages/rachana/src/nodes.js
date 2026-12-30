@@ -5,11 +5,19 @@
 // the builder the sandbox frame's renderer uses too, against a closed policy (createElementNS, createTextNode, setAttribute, the CSSOM;
 // never markup). The host policy is the render vocabulary widened for the painter's own chrome. A name outside it throws.
 
-/** The host node builder of a document; throws when Drishti Elements' drishti-sandbox (5.1 or later) is not loaded. */
-export function nodes(doc) {
+/** The one error of a page without the node builder (docs/IN_YOUR_APP.md, Troubleshooting): every page loads drishti-sandbox. */
+export const NO_NODES = 'Drishti Elements 5.1 (drishti-sandbox) is not loaded: DrishtiNodes is missing; load drishti_nodes.js of drishti-sandbox before rachana_view.js';
+
+/** True when the page has loaded Drishti Elements' node builder (DrishtiNodes of drishti-sandbox, 5.1 or later). */
+export function nodesLoaded() {
   const N = globalThis.DrishtiNodes;
-  if (!N || typeof N.host !== 'function') throw new Error('Drishti Elements 5.1 (drishti-sandbox) is not loaded: DrishtiNodes is missing');
-  return N.host(doc);
+  return !!N && typeof N.host === 'function';
+}
+
+/** The host node builder of a document; throws NO_NODES when Drishti Elements' drishti-sandbox (5.1 or later) is not loaded. */
+export function nodes(doc) {
+  if (!nodesLoaded()) throw Object.assign(new Error(NO_NODES), { code: 'RACHANA_NO_NODES' });
+  return globalThis.DrishtiNodes.host(doc);
 }
 
 /** One element with its attributes, `text`, `style`, `on` listeners and kids (the builder's props; a text value is written as text). */

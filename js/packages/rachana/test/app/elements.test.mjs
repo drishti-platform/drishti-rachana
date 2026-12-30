@@ -13,8 +13,8 @@ import { fakeDocument, fakePainter } from './fake_dom.mjs';
 const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
 const PIN = { elementsVersion: '5.0.0', manifestVersion: 1, schemaSubset: 1, schemas: { 'drishti-grid-view/drishti_options.schema.json': '5eba8de965d4eed0b8443f70a051ad0a4fd81ea0e5971edf862498921766e39a' } };
 const LOADED = Object.assign({}, PIN, { schemas: Object.assign({ 'drishti-chart-core/drishti_options.schema.json': 'aa'.repeat(32) }, PIN.schemas) });
-const GRID = { kind: 'el.grid', options: { columns: [{ field: 'DESK' }, { field: 'PNL', type: 'number' }], density: 'compact', title: 'Desks of FX' }, alt: 'A table of figures',
-  on: { 'drill-through': [{ do: 'set', state: 'picked', event: 'context.DESK' }] }, tag: 'drishti-grid', library: 'drishti-grid-view', data: [{ path: 'rows', shape: 'rows', dataset: 'pnl' }] };
+const GRID = { kind: 'el.grid', options: { columns: [{ field: 'DESK' }, { field: 'PNL', type: 'number' }], pivot: { rows: ['DESK'], values: [{ colId: 'PNL', agg: 'sum' }] }, density: 'compact', title: 'Desks of FX' }, alt: 'A table of figures',
+  on: { 'drill-through': [{ do: 'set', state: 'picked', event: 'context.coords.DESK' }] }, tag: 'drishti-grid', library: 'drishti-grid-view', data: [{ path: 'rows', shape: 'rows', dataset: 'pnl' }] };
 const DATASETS = { pnl: [{ $i: 0, DESK: 'FX', PNL: 1.5 }, { $i: 1, DESK: 'Rates', PNL: -2 }], band: [{ $i: 0, green: 10, amber: 20 }], nodes: [{ id: 'A' }], edges: [{ source: 'A', target: 'B' }] };
 const rowsOf = async (n) => DATASETS[n] || [];
 
@@ -65,7 +65,7 @@ test('a detail is plain data: live objects, functions and cycles are left out', 
   assert.deepEqual(plainData({ grid: new Grid(), f: () => 1, n: NaN, list: [1, 'a', true, null], deep: { k: 'v' } }), { n: null, list: [1, 'a', true, null], deep: { k: 'v' } });
   const c = plainData(cyc);
   assert.equal(c.a, 1);
-  assert.equal(detailAt({ context: { DESK: 'FX' } }, 'context.DESK'), 'FX');
+  assert.equal(detailAt({ context: { kind: 'pivot', coords: { DESK: 'FX' } } }, 'context.coords.DESK'), 'FX');
   assert.equal(detailAt({ context: {} }, 'context.__proto__'), null);
   assert.deepEqual(detailAt({ value: 3 }, '.'), { value: 3 });
 });
@@ -97,9 +97,9 @@ test('an element\'s event runs the panel\'s on list through the panel painter\'s
   const body = fakeDocument().createElement('div'), ctx = ctxOf();
   await elementKind.paint(body, { id: 'board', kind: 'el.grid', data: GRID }, ctx).ready;
   class Live {}
-  body.children[0].dispatch('drishti:drill-through', { context: { DESK: 'FX' }, rows: 3, grid: new Live() });
+  body.children[0].dispatch('drishti:drill-through', { context: { kind: 'pivot', coords: { DESK: 'FX' } }, rows: 3, grid: new Live() });
   await settle();
-  assert.deepEqual(ctx.fired, [{ id: 'board', trigger: 'drill-through', mark: 0, values: { context: { DESK: 'FX' }, rows: 3 } }]);
+  assert.deepEqual(ctx.fired, [{ id: 'board', trigger: 'drill-through', mark: 0, values: { context: { kind: 'pivot', coords: { DESK: 'FX' } }, rows: 3 } }]);
   body.children[0].dispatch('drishti:copied', { text: 'x' });
   await settle();
   assert.equal(ctx.fired.length, 1, 'an event without a list runs nothing');

@@ -107,7 +107,7 @@ cases:
             point-moved: [ { set: { state: picked, to: "event.tenor" } } ]
         - id: board
           kind: el.grid
-          props: { columns: [ { field: TENOR } ], title: "state.picked" }
+          props: { columns: [ { field: TENOR }, { field: VALUE, type: number } ], pivot: { rows: [ TENOR ], values: [ { colId: VALUE, agg: sum } ] }, title: "state.picked" }
           data: { rows: curve }
           on:
             drill-through: [ { set: { state: note, to: "event.context.coords.TENOR" } } ]
@@ -149,7 +149,7 @@ cases:
             point-moved: [ { set: { state: picked, to: "event.tenor" } } ]
         - id: board
           kind: el.grid
-          props: { columns: [ { field: TENOR } ], title: "'Curve'" }
+          props: { columns: [ { field: TENOR }, { field: VALUE, type: number } ], pivot: { rows: [ TENOR ], values: [ { colId: VALUE, agg: sum } ] }, title: "'Curve'" }
           data: { rows: curve }
           on:
             drill-through: [ { set: { state: note, to: "event.context.coords.TENOR" } } ]

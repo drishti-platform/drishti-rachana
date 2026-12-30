@@ -112,7 +112,7 @@ cases:
       panels:
         - id: board
           kind: el.grid
-          props: { columns: [ { field: DESK } ] }
+          props: { columns: [ { field: DESK }, { field: PNL, type: number } ], pivot: { rows: [ DESK ], values: [ { colId: PNL, agg: sum } ] } }
           data: { rows: pnl }
           on:
             drill-through: [ { set: { state: picked, to: "event.context.coords.DESK" } } ]

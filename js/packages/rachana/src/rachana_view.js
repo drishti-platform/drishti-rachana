@@ -38,7 +38,7 @@ import { LinkMap, loadLinkMap } from './links.js';
 import { Screen, loadRuntime } from './screen.js';
 import { workerSupported, startWorker } from './worker_screen.js';
 import { AppPage, isAppView } from './app_view.js';
-import { element } from './nodes.js';
+import { element, nodes } from './nodes.js';
 
 export const RACHANA_VIEW = 'rachana-view';
 const DATE = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/;
@@ -103,6 +103,7 @@ export function defineRachanaView(o) {
 
     async draw(gen) {
       this.dispose();
+      nodes(w.document);                                                               // no node builder on the page: the one NO_NODES error (rachana-view:error), before any fetch
       const f = this.fetch || ((u, i) => w.fetch(u, i));
       const text = this._sutra != null ? this._sutra : this.getAttribute('src') ? await (await f(this.abs(this.getAttribute('src')))).text() : null;
       if (text == null) return;

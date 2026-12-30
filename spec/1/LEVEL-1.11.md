@@ -105,6 +105,7 @@ panels:
       columns:
         - { field: DESK, header: Desk }
         - { field: USED, header: Used, type: number, format: amount0, cellRules: [ { when: { op: gt, value: 0.9 }, class: warn } ] }
+      pivot: { rows: [ DESK ], values: [ { colId: USED, agg: sum } ] }
       density: compact
       title: "'Limits of ' + ctl.region"
       statusItems: [ rows, selected ]
@@ -238,7 +239,7 @@ action, 2.8 item 6).
 
 - a field the detail declares, with a type: read with that type (`string` as text, `number`/`integer` as a number, `boolean`, an array as a
   list); an `enum` field is text; a field that is an object is read by a deeper path, each step typed as its schema says (a declared property
-  with its type, any other key as `additionalProperties` says: `event.context.coords.DESK` of the grid's `drill-through`, whose `context` holds a pivot cell's members in `coords` and a group row's in `path`);
+  with its type, any other key as `additionalProperties` says: `event.context.coords.DESK` of the grid's `drill-through` (the example's grid starts as a pivot, `pivot:`, so a cell has members), whose `context` holds a pivot cell's members in `coords`, a group row's in `path` and a plain row's record in `data`);
 - a field whose schema is `x-loose`, or an object whose other keys are any JSON (a form's `values`): read as written, a deeper path allowed
   (`event.values.limit`), its type unknown to checked mode;
 - the fields of a `$ref` detail as the closed object it names; the fields of a nullable detail (`anyOf` object and `null`) with their types,
