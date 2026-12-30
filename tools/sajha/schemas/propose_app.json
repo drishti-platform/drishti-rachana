@@ -1,0 +1,167 @@
+{
+  "name": "propose_app",
+  "implementation": "propose_app.ProposeAppTool",
+  "description": "Store the folder as your draft and prepare its proposal: the version, its capability, the diff against its base and the results of its scenarios. It never proposes: proposing, approving, sharing and promoting are a person's (the answer says where). base: the approved version this draft changes (required once a version is approved; a stale base is refused). Refused with RGK-215 when AI is off.\nInputs: files*, base, note, provenance.\nExample: {\"files\": {...}, \"note\": \"first version\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "object",
+        "maxProperties": 64,
+        "description": "The application folder: {path: text}. <name>.app.yaml, pages/<sutra>.sutra.yaml, tests/<name>.scenario.yaml; text only, never a row",
+        "propertyNames": {
+          "pattern": "^(?:[a-z][a-z0-9-]{1,63}\\.app\\.yaml|pages/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.sutra\\.yaml|tests/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.scenario\\.yaml)$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      },
+      "base": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "provenance": {
+        "type": "object",
+        "maxProperties": 8,
+        "description": "What made the folder (model, card hash, tool pack version, question): words only",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "examples": [
+      {
+        "files": {
+          "limits.app.yaml": "..."
+        },
+        "note": "first version"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "stored": {
+        "type": "boolean"
+      },
+      "proposed": {
+        "const": false
+      },
+      "app": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "capability": {},
+      "compiled": {
+        "type": "boolean",
+        "description": "true only when the check compiled the folder (a Drishti server with the application compiler); false says the host's checks alone ran"
+      },
+      "compiled_note": {
+        "type": "string",
+        "description": "present when compiled is false: what did not run"
+      },
+      "diff": {},
+      "tests": {},
+      "widens": {
+        "type": "boolean"
+      },
+      "next": {
+        "type": "string"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "fix": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

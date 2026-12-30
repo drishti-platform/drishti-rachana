@@ -14,7 +14,7 @@ Entries are written per release; the regime's unreleased work is listed after th
   A declaration that is not a code panel's (a key outside the stored form's, `kind` not `code`, a part of the wrong type) is refused
   by `CodeDeclarations.stored` and by `check_code`, never coerced into another's hash.
 
-- **Gate GB conditions (Rachana).** `checkApp`: a page link (`link: {page, args}`) and a nav entry's `args` carry output taint into the
+- **Code panels and output taint, hardened.** `checkApp`: a page link (`link: {page, args}`) and a nav entry's `args` carry output taint into the
   page they open as a `go` does, and the cross-page taint runs to a true fixpoint (no 16-round stop; a 40-page chain test). `check_code`:
   hostile nests (patterns, `new`, `**`) are refused as `RCH-2190`, `+` and class chains are walked without recursion, a stack error is a
   refusal, never a 500; a barred name counts as declared only at the top level (a local or parameter `self` is the bundle's own); text is
@@ -36,6 +36,29 @@ Entries are written per release; the regime's unreleased work is listed after th
   drishti-sandbox) gets one `rachana-view:error` (`RACHANA_NO_NODES`) before the view reads anything; IN_YOUR_APP.md names
   `drishti_nodes.js` for every page. The painter's markup guard reads every folder under `src/` against Elements' sink list widened
   (`document.write`, `DOMParser`, `srcdoc`, `createContextualFragment`, `setHTMLUnsafe`, a raw `setAttribute(`, code from text).
+- **The GenUI kit's application tools** (`tools/sajha/docs/TOOLS.md`, the application tools): `get_language`, `search_elements`,
+  `get_element`, `describe_actions`, `describe_app`, `search_examples`, `check_sutra` for application folders, `preview_app`,
+  `inspect_app`, `diff_app`, `propose_app`, and for driving `drive_app`, `test_app`, `request_promotion`, on both backends with the same
+  answers; card gating by the layers a deployment allows; AI-off refusal; no row in any answer. Framed streaming now runs on the Drishti
+  backend too (the server assembles). New kit codes `RGK-215` to `RGK-219`.
+- **The application tools, corrected**: the kit's compile hands pages to the compiler under its names
+  (`<name>.v<N>.sutra.yaml`, as the server's compiler) and gives every problem back under the folder's, so a valid application compiles on V8
+  (it was refused `RCH-2141`); an engine failure is a problem (`RCH-2001`), never a pass. The standalone store keeps previews and drafts per
+  author and never overwrites a decided version; a draft sent again with another `base` is rebased (the second draft made before an
+  approval no longer dead-ends); the base and visibility rules are the server's (approvers hold `genui:approve`; an approved version needs
+  what it requires); a per-person cap with previews making room, and `AppStore.delete` for the host. Application pages get `RGK-130`,
+  `RGK-134` and `RGK-135` (an application's `link: {page, args}` route allowed). Any malformed YAML is `RCH-2001` (depth 40, no list keys,
+  dates stay text, large numbers). Kept versions are read with the check's limits and an unreadable one is said, not a crash. Honest
+  answers: `stored: false` with `exists_note` for content already decided, a scenario with nothing judged is not a pass, an expression the
+  runner cannot read is not sent and not judged, the server's `options` are read; the driven reader holds the caller's permissions only.
+  Names reach the Drishti paths only through the one segment check; the line diff is bounded.
+- **The application tools, further corrections**: a state or control set from an expression the drive runner cannot read is unknown, never
+  true (what depends on it is not judged); `RGK-212` is `check_code`'s own `ladder` (no Python copy of the rule); the generated-path cases
+  moved to `spec/1/genui/generated-layers-cases.json`, on the class path of rachana-core, so the kit and a Drishti server run one file; the
+  render vocabulary is the contract's 7bb7da52; the kalpana-data fixes merged in.
+- **The Kit's tool-call log** (`tools/sajha/docs/TOOLS.md`, "The tool-call log"): off as shipped; with the `call_log_folder` setting each tool
+  call adds one JSON line (tool, start, milliseconds, outcome code, byte counts, request id) and never an argument value, a row, a file
+  body, a prompt or a token; a canary test proves it for success, refusal, error and timeout.
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic
@@ -47,10 +70,27 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **The declaration hash goes through the one canonical writer** (`app.CodeDeclarations`, 2.20.6): `CheckCode.declarationHash` builds a
   panel's stored form from its map (absent parts empty, state lists and actions sorted, keys sorted by code point) and hashes it, so the
   compiler, the tools bundle and the server's store write the same bytes. The report's facts name the input events `inputEvents`.
+- **Kalpana Kit data sources: SQL and REST tables from one file** (`drishti_rachana.sources`, `docs/KALPANA_FIRST_HOUR.md`). `kalpana-data.yaml` declares
+  sources (any DB-API 2.0 driver the bank installs, imported by name; REST over `GET` with the standard library) and tables (declared columns only,
+  `key`, words, units, masks, a row rule over the caller's claims, limits). `DataHost` serves them through the protocol: the query tree becomes one
+  parametrised `SELECT` (filter, sort, columns, paging, `group`, `distinct` pushed down; anything else `rdp.query.unsupported`); REST answers go
+  through the host's own evaluator and are refused over the cap, never cut. Read only in five layers (no SQL from a request, an author's `select:`
+  wrapped and checked, a read-only session where the driver can say so and every read rolled back, `GET` only, every write `405
+  rdp.write.unsupported`). The reader's own rights by default; a service-account table needs a row rule or `everyone: true`. Limits refuse with
+  `rdp.limit.rows`, `rdp.limit.time`, `rdp.limit.rate`. One audit line per read without a value. `DataHost.set_caller` names the caller from the
+  request's headers; `python -m drishti_rachana data introspect | check | query | describe`. The Kit's setting `data_sources` loads the file and
+  describe_data answers its tables (refused with `backend: drishti`). `==`/`!=` against an empty value answer as SPEC 4.6 says (empty equals
+  empty) in the Python host and in SQL; Postgres reads start with `SET TRANSACTION READ ONLY`; `headers` is a reserved claim name; a host
+  with no `audit` function gets the read line in the log. `starts_with`, `ends_with` and `contains` never match an empty cell, in Python
+  and in SQL. A file holding `Authorization`, `Cookie`, a password in a connect string or user information in `proxy` or `base-url` is
+  refused. The REST byte limit holds across pages and counts the bytes the service sent. In caller mode a request without a forwarded header is
+  refused, never read with a `token-env`. An empty or blank claim matches no row. A malformed filter still gets its read line. On SQL Server
+  `[` in a `contains` or distinct search is literal. Proof: the protocol cases run against SQLite tables and answer as the
+  in-memory host. Example: `examples/kalpana-data`.
 
 ## Unreleased (S15): language level 1.10, draft
 
-**Applications (`spec/1/LEVEL-1.10.md`), checked as the GU1 gate asked.**
+**Applications (`spec/1/LEVEL-1.10.md`), checked.**
 
 - **Every expression of 1.10 is checked** (`RCH-2101`, one check, `SutraExpressions`): a page's `on:` lists, a what-if's inputs and preview, a
   page tool's effects and menu, a flow's key, step labels, `when`, `next` and `back`, effect arguments, copy text, an export's name, a form field's

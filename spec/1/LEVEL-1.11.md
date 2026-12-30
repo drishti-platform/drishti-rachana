@@ -263,7 +263,7 @@ for a kind whose manifest says `altRequired: true` (an element that paints no te
 - A kind whose manifest names **`use`** (a container whose job the Core language already has: tabs, groups, steps; a host of Sutras such as
   the view or the shell) is placed by no Sutra: `RCH-2161` with the words of `use` ("'el.tabs' is written as the Core kind 'tabs'").
 - A kind whose manifest lists **`slots`** is a container that holds other content. Level 1.11 has no grammar for slot content: a container
-  with no Core equal comes to a later level (gate GA reads each one with its slots), and until then it is `RCH-2161` too ("'el.split' holds
+  with no Core equal comes to a later level (each read with its slots), and until then it is `RCH-2161` too ("'el.split' holds
   content in slots, which this level cannot write").
 - A kind that is `not-offered` for any other reason (held for a gate, a required option no Sutra can write) is placed by a hand-written
   Sutra under every rule of this section, and refused on the generated path (`RGK-211`).
@@ -393,7 +393,7 @@ case names the manifest its host loads with `given.elements`: a fixture folder b
 | `sutra/level-1-11/elements` | the view of an element panel: `HostPanel` with `tag`, `library`, `data`, `bind`, the dataset, `ViewModel.elements` (2.19.9) |
 
 The generated-path refusals (`RGK-210`, `RGK-211`, `RGK-214`) are a host's, not the compiler's: their cases are in the kit's
-`tools/sajha/tests/fixtures/generated_layers_cases.json`, which every host of generated Sutras reads.
+`spec/1/genui/generated-layers-cases.json` (on the class path of rachana-core as `rachana/genui/generated-layers-cases.json`), which every host of generated Sutras reads.
 
 #### 2.19.14 Why no earlier Sutra changes meaning (the reading proof) [since 1.11]
 
@@ -408,9 +408,9 @@ The generated-path refusals (`RGK-210`, `RGK-211`, `RGK-214`) are a host's, not 
 nothing. **Against the profiles.** The `drishti` and `analytic` profiles name no `el.*` kind; a 1.4 host kind keeps 2.11.14 unchanged
 (options as panel keys, a panel of the screen only, `RGK-134` on the generated path).
 
-#### 2.19.15 Gate GA's answers
+#### 2.19.15 Answers to the open questions
 
-Gate GA (by reading) answered the fifteen questions this level was written with; the text above follows its answers:
+The fifteen questions this level was written with are answered; the text above follows the answers:
 
 1. The fixture is the 37 kinds of the Elements release candidate (2.19.13), copied again at the release tag.
 2. `elementsVersion` is whatever the release writes; the fixture is a copy and is not edited.

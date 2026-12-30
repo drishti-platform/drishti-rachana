@@ -284,13 +284,14 @@ checked inside. Every other code named here keeps its meaning (`RCH-2008`, `2012
 | `problem/level-1-12-taint-elements` | element laundering: an element panel whose props or binds read a tainted name taints its `event.*`, its bind writes and `@<panel>` |
 | `code/level-1-12-bundles` | `check_code` (contract I19): each of `RCH-2190`..`2196` with a bundle that passes and one that is refused, against one stored declaration |
 
-The generated-path refusals (`RGK-212`..`214`) are in the kit's `tools/sajha/tests/fixtures/generated_layers_cases.json`. Cross-page taint
-(through an application event, application state or a page argument) is `checkApp`'s: `app/level-1-12-taint` holds the first two cases;
-more are recorded with the compiler, whose order of report the expected answers follow.
+The generated-path refusals (`RGK-212`..`214`) are in `spec/1/genui/generated-layers-cases.json`, shared by the kit and a Drishti server;
+`RGK-212` is the `ladder` of `check_code`'s report. Cross-page taint (through an application event, application state or a page argument)
+is `checkApp`'s: `app/level-1-12-taint` holds the first two cases; more are recorded with the compiler, whose order of report the expected
+answers follow.
 
-#### 2.20.13 Gate GA's answers
+#### 2.20.13 Answers to the open questions
 
-Gate GA (by reading) answered the fourteen questions this level was written with; the text above follows its answers:
+The fourteen questions this level was written with are answered; the text above follows the answers:
 
 1. Application state by its bare id; an id held by both page and application is refused; no contract change.
 2. The Sutra never writes the stored `height` (the `mount` answer gives the default, the bundle sets `size`); no surface key.

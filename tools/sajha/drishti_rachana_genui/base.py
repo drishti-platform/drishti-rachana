@@ -119,7 +119,8 @@ class KitTool(_Base):
         return self._output_schema
 
     def execute(self, arguments: Dict[str, Any]) -> Any:
-        return self.run(dict(arguments or {}))
+        from . import calls                             # the tool-call log (off as shipped): names, times, codes, sizes; never a value
+        return calls.logged(self.TOOL, dict(arguments or {}), self.run)
 
     def run(self, arguments: Dict[str, Any]) -> Dict[str, Any]:  # pragma: no cover - each tool's own
         raise NotImplementedError

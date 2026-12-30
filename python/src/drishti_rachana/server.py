@@ -30,7 +30,8 @@ from .subscription import Subscription
 PAGE_ROWS = 10000
 _STATUS = {"rdp.auth.required": 401, "rdp.forbidden": 403, "rdp.table.unknown": 404, "rdp.column.unknown": 422,
            "rdp.query.invalid": 422, "rdp.query.unsupported": 422, "rdp.cursor.invalid": 410, "rdp.table.no-key": 422,
-           "rdp.internal": 500, "rdp.asof.unavailable": 410, "rdp.asof.live": 422}
+           "rdp.internal": 500, "rdp.asof.unavailable": 410, "rdp.asof.live": 422, "rdp.limit.rows": 413, "rdp.limit.time": 504,
+           "rdp.limit.rate": 429, "rdp.unavailable": 503, "rdp.write.unsupported": 405}
 
 
 @dataclass
@@ -69,6 +70,8 @@ class _Table:
     def __init__(self, name: str, source: Callable[[], list[dict]] | list[dict], key: Optional[list[str]], title: Optional[str],
                  declared: Optional[dict] = None, epoch: Optional[str] = None):
         self.name, self.source, self.key, self.title = name, source, key, title
+        # a source object (drishti_rachana.sources): schema(caller) and page(query, caller); it holds no rows here
+        self.reader = source if callable(getattr(source, "schema", None)) and callable(getattr(source, "page", None)) else None
         self.declared = declared          # the schema document a host declares (columns, can, ...); inferred from the rows when None
         self.epoch = epoch or uuid.uuid4().hex[:4]
         self.seq = 0
@@ -134,6 +137,8 @@ class _Table:
         return found
 
     def rows(self) -> list[dict]:
+        if self.reader is not None:
+            return []
         if self.overlay is not None:
             return list(self.overlay.values())
         return list(self.source() if callable(self.source) else self.source)
@@ -192,7 +197,9 @@ class _Table:
         return [{"t": "msg", "topic": f"rdp.{self.name}", "stream": f"rdp.{self.name}", "epoch": self.epoch, "kind": "rows", "seq": s,
                  "data": p} for s, p in self.log if s > seq]
 
-    def schema(self) -> dict:
+    def schema(self, caller: Any = None) -> dict:
+        if self.reader is not None:          # the caller's own view: its masks
+            return {**self.reader.schema(caller), "name": self.name, "version": self.version()}
         rows = self.rows()
         if self.declared is not None:
             d = {**self.declared, "name": self.name, "rows": len(rows), "version": self.version()}
@@ -269,14 +276,20 @@ def _eval(node: dict, row: dict, types: Optional[dict] = None) -> Any:
         except TypeError:
             return False
 
+    def eq() -> bool:
+        if a[0] is None or a[1] is None:          # SPEC 4.6: with an empty side, true only when both are
+            return a[0] is None and a[1] is None
+        return bool(cmp(lambda x, y: x == y))
+
     table: dict[str, Callable[[], Any]] = {
-        "==": lambda: cmp(lambda x, y: x == y), "!=": lambda: not cmp(lambda x, y: x == y),
+        "==": eq, "!=": lambda: not eq(),
         "<": lambda: cmp(lambda x, y: x < y), "<=": lambda: cmp(lambda x, y: x <= y),
         ">": lambda: cmp(lambda x, y: x > y), ">=": lambda: cmp(lambda x, y: x >= y),
         "&&": lambda: all(bool(x) for x in a), "||": lambda: any(bool(x) for x in a), "!": lambda: not a[0],
         "in": lambda: a[0] in a[1], "not-in": lambda: a[0] not in a[1], "is-null": lambda: a[0] is None,
-        "contains": lambda: a[0] is not None and str(a[1]).lower() in str(a[0]).lower(),
-        "starts_with": lambda: str(a[0]).startswith(str(a[1])), "ends_with": lambda: str(a[0]).endswith(str(a[1])),
+        "contains": lambda: None not in (a[0], a[1]) and str(a[1]).lower() in str(a[0]).lower(),        # an empty side never matches
+        "starts_with": lambda: None not in (a[0], a[1]) and str(a[0]).startswith(str(a[1])),
+        "ends_with": lambda: None not in (a[0], a[1]) and str(a[0]).endswith(str(a[1])),
         "lower": lambda: None if a[0] is None else str(a[0]).lower(), "upper": lambda: None if a[0] is None else str(a[0]).upper(),
     }
     if op not in table:
@@ -365,6 +378,12 @@ class DataHost:
         self.tables: dict[str, _Table] = {}
         self.mask_reasons: dict[str, str] = {}     # the reason words this host's masks use, with words for people (PROTOCOL 3.2)
         self.links: Optional[Callable[[Any], dict]] = None     # the link map of a caller (PROTOCOL 4.1): {base, kinds, signIn?}; see set_links
+        self.caller_of: Optional[Callable[[dict], Any]] = None   # the caller of a request from its headers, when handle is given none
+
+    def set_caller(self, fn: Callable[[dict], Any]) -> None:
+        """``fn(headers)`` names the caller of a request (the host's own sign-in: a session cookie, a header) when :meth:`handle` is
+        called without ``caller``, as the Flask and FastAPI adapters call it. A source table reads with that caller's rights."""
+        self.caller_of = fn
 
     def set_links(self, source: Callable[[Any], dict]) -> None:
         """Publish the link map (PROTOCOL 4.1). ``source(caller)`` returns ``{"base", "kinds": {kind: {"address", "title"?}}, "signIn"?}`` of the kinds
@@ -405,6 +424,8 @@ class DataHost:
                accept: str = "application/json", caller: Any = None, headers: Optional[dict[str, str]] = None) -> Response:
         """``path`` is relative to the protocol base (``/``, ``/tables``, ``/tables/x``, ``/tables/x/rows``, ``/tables/x/query``)."""
         query = query or {}
+        if caller is None and self.caller_of is not None:
+            caller = self.caller_of(dict(headers or {}))
         try:
             parts = [p for p in path.strip("/").split("/") if p]
             if not parts and method == "GET":
@@ -425,17 +446,17 @@ class DataHost:
                 return Response(200, json.dumps(doc, ensure_ascii=False).encode(), headers=out)
             if parts == ["tables"] and method == "GET":
                 return self._json({"tables": [{"name": t.name, **({"title": t.title} if t.title else {}),
-                                               **({"key": t.key} if t.key else {}), "can": t.schema()["can"]} for t in self.tables.values()]})
+                                               **({"key": t.key} if t.key else {}), "can": t.schema(caller)["can"]} for t in self.tables.values()]})
             if len(parts) >= 2 and parts[0] == "tables":
                 t = self._table(parts[1])
                 if len(parts) == 2 and method == "GET":
-                    return self._json(t.schema())
+                    return self._json(t.schema(caller))
                 form = _form_of(accept) if parts[2:] in (["rows"], ["query"]) else None
                 if form == "arrow" and not (arrow_available() and "arrow" in t.schema().get("can", [])):
                     return Response(406, json.dumps(ProtocolError("rdp.query.unsupported", f"{t.name} is not offered as Arrow",
                                                                   table=t.name, operation="arrow").to_json()).encode())
                 if parts[2:] == ["rows"] and method == "GET":
-                    return self._answer(t, self._rows(t, self._query_of(query)), form)
+                    return self._answer(t, self._rows(t, self._query_of(query), caller), form)
                 if parts[2:] == ["query"] and method == "POST":
                     try:
                         q = json.loads(body or b"{}")
@@ -444,7 +465,9 @@ class DataHost:
                     for k in ("shape", "schema"):
                         if isinstance(q, dict) and k in q:          # GET parameters only (PROTOCOL 5.3), as the JVM host
                             raise ProtocolError("rdp.query.invalid", f"unknown field '{k}' in the query document", table=t.name)
-                    return self._answer(t, self._rows(t, q), form)
+                    return self._answer(t, self._rows(t, q, caller), form)
+                if parts[2:] == ["write"] or method not in ("GET", "POST", "HEAD"):        # no table of this host declares write
+                    raise ProtocolError("rdp.write.unsupported", f"{t.name} is read only", table=t.name, operation="write")
             return Response(404, json.dumps(ProtocolError("rdp.table.unknown", "no such resource").to_json()).encode())
         except ProtocolError as e:
             return Response(_STATUS.get(e.code, 500), json.dumps(e.to_json()).encode())
@@ -485,11 +508,21 @@ class DataHost:
             out["asOf"] = q["asOf"]
         return out
 
-    def _rows(self, t: _Table, q: dict) -> dict:
-        page = self._page(t, q)
+    def _rows(self, t: _Table, q: dict, caller: Any = None) -> dict:
+        page = self._read(t, q, caller) if t.reader is not None else self._page(t, q)
         if t.notices:                      # PROTOCOL 11: from the reader's rights and the request, never from rows
             page["notices"] = list(t.notices)
         return page
+
+    def _read(self, t: _Table, q: dict, caller: Any) -> dict:
+        """A source table's page: the source answers the whole page, or the rows this host's evaluator then pages, filters and groups."""
+        got = t.reader.page(q, caller)
+        if isinstance(got, list):
+            got = self._page(_Table(t.name, got, t.key, t.title, t.reader.schema(caller), t.epoch), q)
+        got.setdefault("version", t.version())
+        if q.get("schema"):
+            got["schema"] = t.schema(caller)
+        return got
 
     def _page(self, t: _Table, q: dict) -> dict:
         rows = t.snapshot()

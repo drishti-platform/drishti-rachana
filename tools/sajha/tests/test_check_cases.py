@@ -124,7 +124,7 @@ import re
 from pathlib import Path
 
 REPO = Path(KIT).resolve().parents[1]
-LAYERS = json.loads((KIT / "tests" / "fixtures" / "generated_layers_cases.json").read_text())
+LAYERS = json.loads((REPO / "spec" / "1" / "genui" / "generated-layers-cases.json").read_text())
 LAYER_CODES = {"RGK-134", "RGK-210", "RGK-211", "RGK-212", "RGK-213", "RGK-214"}
 FIXTURES = REPO / "conformance" / "fixtures" / "elements"
 

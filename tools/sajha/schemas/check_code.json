@@ -1,0 +1,94 @@
+{
+  "name": "check_code",
+  "implementation": "check_code.CheckCodeTool",
+  "description": "Check a code panel's bundle (one script) against its panel's declaration (level 1.12), with the compiler's own rules on both backends: uses only the SDK object, only the declared reads, state, emits and actions, no barred name, within the size. A pass names the bundle by its hash (bundle: sha256:<hash> in the page). Only with the code layer on your card (else RGK-214).\nInputs: script*, declaration* (the panel's declaration: reads, state, emits, actions).\nExample: {\"script\": \"drishti.render(drishti.h('div', {}, 'hi'))\", \"declaration\": {\"reads\": {}, \"state\": {}, \"emits\": {}, \"actions\": []}}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "script",
+      "declaration"
+    ],
+    "properties": {
+      "script": {
+        "type": "string",
+        "maxLength": 262144
+      },
+      "declaration": {
+        "type": "object"
+      }
+    },
+    "examples": [
+      {
+        "script": "drishti.render(drishti.h('div', {}, 'hi'))",
+        "declaration": {
+          "reads": {},
+          "state": {},
+          "emits": {},
+          "actions": []
+        }
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "hash": {},
+      "checker": {},
+      "problems": {
+        "type": "array"
+      },
+      "facts": {
+        "type": "object"
+      },
+      "declaration": {},
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

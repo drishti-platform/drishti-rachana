@@ -67,6 +67,36 @@ class Settings:
     require_engine: bool = True
     #: Where audit lines go (JSON lines); empty: the logger only
     audit_file: str = ""
+    #: The tool-call log (calls.py): a folder for one JSON line per tool call (tool, start, milliseconds, outcome code, byte counts,
+    #: request id; never an argument value, a row, a file body, a prompt or a token). Empty, the default: off, nothing written
+    call_log_folder: str = ""
+    #: The Kit's reference data sources: the kalpana-data.yaml file of SQL and REST tables (standalone backend only; empty: none).
+    #: Config-file key: "data.sources" (docs/KALPANA_FIRST_HOUR.md)
+    data_sources: str = ""
+    #: Applications (level 1.10 and later; GENUI_GUIDE "Applications"). The layers this deployment offers an agent, lowest first: sutra
+    #: (always on), elements (level 1.11 element panels) and code (level 1.12 code panels, only with a sandbox site). Default: sutra only
+    layers: list[str] = field(default_factory=lambda: ["sutra"])
+    #: The sandbox site code panels run in (standalone backend; the code layer needs it). Empty: the code layer is not offered
+    sandbox_origin: str = ""
+    #: The caller's permissions when the host registers no provider (card.set_permissions_provider); genui:code lets a page hold a code
+    #: panel, genui:drive lets drive_app and test_app run
+    permissions: list[str] = field(default_factory=lambda: ["genui:drive"])
+    #: Whether this deployment lets an agent generate (off: approved applications still run and can be inspected, driven and tested;
+    #: nothing new is previewed, proposed or streamed: RGK-215)
+    ai: bool = True
+    #: The Elements kind manifests (drishti_kinds.json files) the elements layer offers; empty: none (search_elements finds nothing)
+    elements: list[str] = field(default_factory=list)
+    #: Elements kinds the site offers (empty: every kind its manifest marks genui: offered)
+    elements_offered: list[str] = field(default_factory=list)
+    #: Folders of golden applications search_examples serves (default: the checkout's examples/apps when present)
+    examples: list[str] = field(default_factory=list)
+    #: Drafts and previews the standalone backend keeps per person (previews expire after board_ttl_minutes and make room first)
+    max_apps: int = 200
+    max_app_pages: int = 12
+    max_app_files: int = 64
+    max_app_file_bytes: int = 65536
+    #: Synthetic rows a driven session gives each table (from the column types and samples; never real rows)
+    drive_rows: int = 5
     secret: str = ""
 
     @staticmethod
@@ -94,8 +124,16 @@ class Settings:
                 setattr(s, f.name, raw)
         if s.backend not in ("standalone", "drishti"):
             raise ValueError(f"backend must be standalone or drishti, not {s.backend!r}")
+        if s.backend == "drishti" and s.data_sources:
+            raise ValueError("data_sources (kalpana-data.yaml) is for the standalone backend: with backend drishti the data comes only "
+                             "through Drishti's own connectors and its Data Protocol; remove data_sources or use backend standalone")
         if not s.libraries and CHECKOUT_LIBRARIES.is_dir():
             s.libraries = [str(CHECKOUT_LIBRARIES)]
+        if not s.examples and (CHECKOUT_LIBRARIES.parent / "examples" / "apps").is_dir():
+            s.examples = [str(CHECKOUT_LIBRARIES.parent / "examples" / "apps")]
+        bad = [x for x in s.layers if x not in ("sutra", "elements", "code")]
+        if bad:
+            raise ValueError(f"layers: unknown layer {bad[0]!r} (the layers are sutra, elements, code)")
         if not s.secret:
             s.secret = secrets.token_hex(32)
         if not s.public_url:

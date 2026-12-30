@@ -1,0 +1,104 @@
+{
+  "name": "request_promotion",
+  "implementation": "request_promotion.RequestPromotionTool",
+  "description": "Ask that an approved version go into a module (Drishti backend): a request an approver sees beside the version; it decides nothing (an approver exports the version into the module and releases it). The standalone backend has no modules (RGK-218).\nInputs: app*, version*, module, note.\nExample: {\"app\": \"limits\", \"version\": \"<64 hex>\", \"module\": \"banking\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "app",
+      "version"
+    ],
+    "properties": {
+      "app": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The application's name"
+      },
+      "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "A version: the SHA-256 of its content"
+      },
+      "module": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 400
+      }
+    },
+    "examples": [
+      {
+        "app": "limits",
+        "version": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "banking"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "requested": {
+        "type": "boolean"
+      },
+      "id": {},
+      "app": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "module": {},
+      "state": {},
+      "next": {
+        "type": "string"
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

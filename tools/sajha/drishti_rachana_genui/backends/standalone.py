@@ -2,13 +2,15 @@
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """The standalone backend: today's code of the five tools, moved here unchanged in behaviour. Fragments from the Rachana libraries on
 disk, the kit's checker (rules + the compiler on V8), rows fetched by the kit from an allow-listed data tool (or a Data Protocol
-host), boards on the kit's own board server. describe_data answers the tables the application registered (register_table)."""
+host), boards on the kit's own board server. describe_data answers the tables the application registered (register_table) and those of
+the data_sources file (sources.py), which are registered the same way."""
 from __future__ import annotations
 
 from typing import Any, Dict
 
 from .. import audit, boards, catalogue, checker, links, rows, streams
 from ..settings import settings
+from .standalone_apps import StandaloneApps
 
 _TABLES: Dict[str, Dict[str, Any]] = {}
 
@@ -34,7 +36,7 @@ def unregister_table(name: str) -> None:
     _TABLES.pop(name, None)
 
 
-class StandaloneBackend:
+class StandaloneBackend(StandaloneApps):
     name = "standalone"
 
     def search(self, arguments):
@@ -70,6 +72,8 @@ class StandaloneBackend:
         return out
 
     def describe(self, arguments):
+        from .. import sources
+        sources.ensure()                       # the tables of data_sources (kalpana-data.yaml), once
         s = settings()
         table, query = arguments.get("table", ""), str(arguments.get("query", "")).lower().split()
         limit = min(int(arguments.get("limit") or 20), 50)
@@ -112,6 +116,8 @@ class StandaloneBackend:
         if not checker.token_ok(sutra, arguments.get("check_token", "")):
             return {"published": False, "error": {"code": "RGK-170", "message": "this exact Sutra has no passing check: call "
                     "check_sutra and pass its check_token (any change to the text needs a new check)"}}
+        from .. import sources
+        sources.ensure()
         try:
             tables, protocol = rows.resolve_all(arguments.get("tables") or {})
         except rows.SourceError as e:
