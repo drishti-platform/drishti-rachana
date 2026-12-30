@@ -179,19 +179,21 @@ through `/api/v1/genui/...`), and **no answer carries a row**: names, shapes, co
 | `describe_app` | reads | the shell, the routes, the rules of an application folder |
 | `search_examples` | reads | golden applications by words and family, gated by the caller's layers |
 | `check_sutra` with `files` | reads | the folder checked as the caller: problems, `capability`, `version` (content hash), `lock`; `compiled` is stated with `compiled_note` (a check, not an approval) |
-| `preview_app` | reads | the check and a smoke run over synthetic rows; never stored, never shared; refused with AI off (`RGK-215`) |
-| `inspect_app` | reads | pages, routes, navigation, state names and types, panels, binds, events, effects of a stored version |
+| `preview_app` | reads | the check and a headless smoke answer (painting, layout and console are said `not-run`); never shared: the standalone backend keeps it for its author only until it expires, the Drishti backend keeps nothing; content already decided answers that version; refused with AI off (`RGK-215`) |
+| `inspect_app` | reads | pages, routes, navigation, state names and types, panels, binds, events, effects of a stored version (a version that no longer reads as a whole application answers `ok: false` with its problems) |
 | `diff_app` | reads | the line and capability diff of two versions |
-| `propose_app` | writes a draft | stores the checked folder as the caller's draft (`base` must equal the approved version once there is one); proposing is a person's step: the answer says `proposed: false` and who does it next |
-| `drive_app` | needs `genui:drive` | opens a version as a driven session over synthetic rows from the contracts' samples; writes are dry runs of the checks only |
-| `test_app` | needs `genui:drive` | runs the folder's scenarios: `pass`, `fail` or `not-judged` per expectation (`not-judged` never counts as passed) |
+| `propose_app` | writes a draft | stores the checked folder as the caller's draft, the server's rule on both backends: a new name takes no `base`; once a version is approved a draft names a `base` the caller can see (a stale one is refused when a person proposes it); the same content sent again with another `base` rebases the caller's own draft. Content already proposed or approved is never overwritten: the answer is that version with `stored: false` and `exists_note`. Proposing is a person's step: the answer says `proposed: false` and who does it next |
+| `drive_app` | needs `genui:drive` | opens a version as a driven session over synthetic rows from the contracts' samples; writes are dry runs of the checks only; a write whose input is an expression the runner cannot read is not sent and not judged. The reader holds the caller's permissions (standalone: the card's; Drishti: the server card's `permissions`, none when the server does not say) until a step says `as: a reader with/without ...` |
+| `test_app` | needs `genui:drive` | runs the folder's scenarios: `pass`, `fail` or `not-judged` per expectation (`not-judged` never counts as passed; a scenario with nothing judged is not a pass and says `judged: false`) |
 | `request_promotion` | Drishti only | asks that an approved version be promoted into a module; the export is a person's (`RGK-218` on the standalone backend) |
 
 Gating: the layers come from `layers` (standalone) or the server's `drishti.genui.layers`; `elements` needs an offered kind, `code` a
-sandbox origin and `genui:code`. Kit codes: `RGK-210` the ladder (a Core kind says it), `RGK-211` an element prop or event not in the
-manifest, `RGK-212` a code panel whose bundle does what an element does, `RGK-213` a code panel without `why:` or a checked bundle,
+sandbox origin and `genui:code`. Kit codes: `RGK-210` the ladder (a Core kind says it), `RGK-211` an element kind not offered here, `RGK-212` a
+code panel whose bundle draws without interaction, `RGK-213` a code panel without `why:` or a checked bundle,
 `RGK-214` a layer not on the card, `RGK-215` AI off, `RGK-216` the token lacks `genui:drive`, `RGK-217` no such application or version
-(or a stale `base`), `RGK-218` promotion needs a Drishti server, `RGK-219` a scenario that cannot run.
+(or a stale or unseen `base`, or content another person already decided), `RGK-218` promotion needs a Drishti server, `RGK-219` a scenario that cannot run. Application pages answer the lone Sutra's text and link
+rules too: `RGK-130` markup, `RGK-134` a host kind, `RGK-135` a link written by hand (`link: {page, args}` is an application's route).
+Any file that does not read as YAML (syntax, aliases, repeated or list keys, nesting past 40, a number too large) is `RCH-2001`; dates stay text.
 
 ## Progress
 

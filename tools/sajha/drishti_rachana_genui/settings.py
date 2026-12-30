@@ -87,7 +87,7 @@ class Settings:
     elements_offered: list[str] = field(default_factory=list)
     #: Folders of golden applications search_examples serves (default: the checkout's examples/apps when present)
     examples: list[str] = field(default_factory=list)
-    #: Applications kept by the standalone backend (drafts and their versions; ephemeral previews expire after board_ttl_minutes)
+    #: Drafts and previews the standalone backend keeps per person (previews expire after board_ttl_minutes and make room first)
     max_apps: int = 200
     max_app_pages: int = 12
     max_app_files: int = 64

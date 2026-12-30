@@ -40,17 +40,31 @@ LAYERS = ("sutra", "elements", "code")
 VERSION = re.compile(r"^[0-9a-f]{64}$")
 
 
+#: Nesting a file may have (the server's reader: SnakeYAML's nesting depth limit 40)
+MAX_DEPTH = 40
+
+
 class _Loader(yaml.SafeLoader):
-    """``on`` is a key in Rachana, not YAML 1.1's boolean; aliases and repeated keys are refused (as the server's reader does)."""
+    """``on`` is a key in Rachana, not YAML 1.1's boolean; aliases and repeated keys are refused (as the server's reader does); a date stays
+    text (no timestamp resolver: an unquoted date is the text the author wrote, as JSON carries it); nesting past :data:`MAX_DEPTH` and a
+    key that is not a scalar are refused."""
 
     def compose_node(self, parent, index):  # noqa: D401 - yaml's hook
         if self.check_event(yaml.AliasEvent):
             raise yaml.YAMLError("aliases are refused")
-        return super().compose_node(parent, index)
+        self._depth = getattr(self, "_depth", 0) + 1
+        try:
+            if self._depth > MAX_DEPTH:
+                raise yaml.YAMLError(f"nested deeper than {MAX_DEPTH}")
+            return super().compose_node(parent, index)
+        finally:
+            self._depth -= 1
 
     def construct_mapping(self, node, deep=False):
         seen = set()
         for k, _ in node.value:
+            if not isinstance(k, yaml.ScalarNode):
+                raise yaml.YAMLError("a key is a word, not a list or a map")
             key = k.value
             if key in seen:
                 raise yaml.YAMLError(f"repeated key {key!r}")
@@ -58,12 +72,22 @@ class _Loader(yaml.SafeLoader):
         return super().construct_mapping(node, deep)
 
 
-_Loader.yaml_implicit_resolvers = {k: [(t, r) for t, r in v if t != "tag:yaml.org,2002:bool"] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+_Loader.yaml_implicit_resolvers = {k: [(t, r) for t, r in v if t not in ("tag:yaml.org,2002:bool", "tag:yaml.org,2002:timestamp")]
+                                   for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
 _Loader.add_implicit_resolver("tag:yaml.org,2002:bool", re.compile(r"^(?:true|false)$"), list("tf"))
 
 
+class Unreadable(ValueError):
+    """A file that cannot stand as YAML here, whatever the cause (syntax, aliases, repeated or list keys, depth, a number too large)."""
+
+
 def load_yaml(text: str) -> Any:
-    return yaml.load(text, Loader=_Loader)
+    """One file read as the server reads it; any failure is :class:`Unreadable` (said as RCH-2001), never another exception."""
+    try:
+        return yaml.load(text, Loader=_Loader)
+    except Exception as e:  # noqa: BLE001 - YAMLError, ValueError (a huge integer), TypeError, RecursionError: all one refusal
+        first = (str(e).splitlines() or [type(e).__name__])[0]
+        raise Unreadable(first[:200]) from e
 
 
 @dataclass
@@ -182,8 +206,9 @@ def read(sent: Dict[str, str], limits: Optional[Limits] = None, host_kinds: Iter
     for path, text in files.items():
         try:
             root = load_yaml(text)
-        except yaml.YAMLError:
-            out.append(_problem("RCH-2001", f"'{path}' is not readable YAML (aliases and repeated keys are refused)", path))
+        except Unreadable as e:
+            out.append(_problem("RCH-2001", f"'{path}' is not readable YAML ({e}; aliases, repeated keys and nesting past {MAX_DEPTH} "
+                                "are refused)", path))
             continue
         if not isinstance(root, dict):
             out.append(_problem("RCH-2001", f"'{path}' is not a YAML mapping", path))
@@ -354,16 +379,35 @@ def _code_line(c: dict) -> str:
     return f"{c['file']}#{c['panel']} bundle={c['bundle']} why={c['why']}"
 
 
+#: The most line pairs the line diff compares after the common head and tail (beyond: the middle is shown removed then added)
+MAX_DIFF_CELLS = 250_000
+
+
 def line_diff(before: str, after: str) -> dict:
-    """A changed file as lines: each row {op: same|removed|added, text, left?, right?} (the kit's form; the server's has the same ops)."""
+    """A changed file as lines: each row {op: same|removed|added, text, left?, right?} (the kit's form; the server's has the same ops).
+    The common head and tail are matched first; a middle larger than :data:`MAX_DIFF_CELLS` line pairs is shown whole as removed then
+    added (bounded work on any text a model sends)."""
     a, b = before.splitlines(), after.splitlines()
-    rows = []
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+    head = 0
+    while head < len(a) and head < len(b) and a[head] == b[head]:
+        head += 1
+    tail = 0
+    while tail < len(a) - head and tail < len(b) - head and a[-1 - tail] == b[-1 - tail]:
+        tail += 1
+    rows = [{"op": "same", "text": a[i], "left": i + 1, "right": i + 1} for i in range(head)]
+    ma, mb = a[head:len(a) - tail], b[head:len(b) - tail]
+    if len(ma) * len(mb) > MAX_DIFF_CELLS:
+        ops = [("replace", 0, len(ma), 0, len(mb))]
+    else:
+        ops = difflib.SequenceMatcher(a=ma, b=mb, autojunk=False).get_opcodes()
+    for tag, i1, i2, j1, j2 in ops:
+        i1, i2, j1, j2 = i1 + head, i2 + head, j1 + head, j2 + head
         if tag == "equal":
             rows += [{"op": "same", "text": a[i], "left": i + 1, "right": j1 + (i - i1) + 1} for i in range(i1, i2)]
             continue
         rows += [{"op": "removed", "text": a[i], "left": i + 1} for i in range(i1, i2)]
         rows += [{"op": "added", "text": b[j], "right": j + 1} for j in range(j1, j2)]
+    rows += [{"op": "same", "text": a[len(a) - tail + k], "left": len(a) - tail + k + 1, "right": len(b) - tail + k + 1} for k in range(tail)]
     return {"format": "lines", "rows": rows}
 
 
@@ -398,8 +442,8 @@ def read_scenario(file: str, text: str) -> dict:
     problems: List[str] = []
     try:
         root = load_yaml(text)
-    except yaml.YAMLError as e:
-        return {"file": file, "name": "", "steps": [], "ok": False, "problems": [f"it does not read as YAML: {str(e).splitlines()[0]}"]}
+    except Unreadable as e:
+        return {"file": file, "name": "", "steps": [], "ok": False, "problems": [f"it does not read as YAML: {e}"]}
     if not isinstance(root, dict):
         return {"file": file, "name": "", "steps": [], "ok": False, "problems": ["a scenario is a map {scenario, steps}"]}
     problems += [f"'{k}' is not part of a scenario (scenario, about, steps)" for k in root if k not in ("scenario", "steps", "about")]

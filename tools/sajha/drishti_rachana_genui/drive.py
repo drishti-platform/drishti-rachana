@@ -142,7 +142,11 @@ class Session:
             return self.event.get(e[6:])
         if e.startswith("app.state."):
             return "set" if self.state.get(e[10:]) else ""
-        return None
+        if re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", e):
+            return float(e) if "." in e else int(e)
+        if e in ("true", "false"):
+            return e == "true"
+        return Unread(e)
 
     # ---- effects -----------------------------------------------------------------------------------------------------
     def effects(self, lst: Any, notes: List[str]) -> None:
@@ -192,6 +196,12 @@ class Session:
     def write(self, action: str, values: Dict[str, Any], notes: List[str]) -> None:
         self.writes += 1
         self.last_write = action
+        unread = sorted(k for k, v in values.items() if isinstance(v, Unread))
+        if unread:                                       # never sent as empty (the host would say "required"): not judged here
+            self.outcome = UNREAD
+            notes.append(f"not judged: the runner cannot read the expression of {', '.join(unread)} (the compiler and a painted page do); "
+                         "nothing was sent")
+            return
         r = self.dry_run(action, values)
         self.outcome = str(r.get("outcome") or ("sent" if r.get("ok") else "refused"))
         for p in r.get("problems") or []:
@@ -346,6 +356,8 @@ class Session:
             return ("pass" if self.page == want else "fail"), ("" if self.page == want else f"the page is {self.page}")
         if k == "panel":
             return ("pass" if str(want) in self.panels() else "fail"), ""
+        if k == "outcome" and self.outcome == UNREAD:
+            return "not-judged", "the write's inputs hold an expression the runner cannot read"
         if k == "outcome":
             return ("pass" if self.outcome == want else "fail"), ("" if self.outcome == want else f"the outcome is {self.outcome}")
         if k == "dryRun":
@@ -402,6 +414,14 @@ class Session:
         return {"page": self.page, "overlay": self.overlay, "state": {n: ("set" if v else "empty") for n, v in sorted(self.state.items())},
                 "controls": {n: ("set" if v else "empty") for n, v in sorted(self.controls.items())}, "outcome": self.outcome,
                 "writes": self.writes, "dry_run": True}
+
+
+UNREAD = "not-judged"
+
+
+class Unread(str):
+    """An expression the runner cannot read (the rest is the compiler's): carried as itself, never turned into an empty value; a write that
+    would send one is not sent and its step is not judged."""
 
 
 def run(session: Session, steps: List[dict]) -> Dict[str, Any]:
