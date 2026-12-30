@@ -12,6 +12,9 @@ Entries are written per release; the regime's unreleased work is listed after th
   the inputs `secret`, `file` and `records` and notice kinds, read narrowed below 1.13. Codes `RCH-2330` to `2339` (`2340` to `2379`
   reserved), generated-path codes `RGK-250` to `254`, transitional schemas, 147 conformance cases and 14 generated-path cases
   (`verified: false`); every earlier case and `FROZEN.sha384` unchanged.
+- **A value shown once** (LEVEL-1.13 2.21.3): a write contract may say `once: true` (only with `approval: none` and no `records`
+  input; `action-contract.schema.json`): the host shows the value in its own dialog and the page never has it; a code panel naming such a
+  contract is `RCH-2186`; a document below 1.13 reads it as a plain write. Level 1.13 is the last level of major 1 (ROADMAP).
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries

@@ -25,7 +25,7 @@ cases:
           desk: { type: text }
         events:
           load-changed: { id: text, note: text }
-        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, tokens.issue ]
       actions.yaml: |
         contracts:
           - name: loads.run
@@ -162,6 +162,15 @@ cases:
             confirm: "Add a note"
             input:
               text: { type: text, required: true }
+          - name: tokens.issue
+            mode: write
+            label: Issue an API token
+            requires: tokens.issue
+            approval: none
+            once: true
+            confirm: "Issue the token ${name}"
+            input:
+              name: { type: text, required: true }
         notices:
           - kind: approvals.waiting
             title: A request waits for you
@@ -662,3 +671,21 @@ cases:
           text: Roles
           actions: [ { label: Apply, do: [ { host: users.set-roles-many } ] } ]
     expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
+
+  - id: twin-a-once-write-is-a-plain-write-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (narrowed: once is dropped; the host removes the value whatever the level)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: issue
+          kind: form
+          form: { fields: [ { id: name, label: Name, type: text, required: true } ] }
+          on: { submit: [ { host: tokens.issue, with: { name: event.name } } ] }
+    expect: {"ok": true, "problems": []}

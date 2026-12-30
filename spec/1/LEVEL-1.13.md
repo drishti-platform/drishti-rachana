@@ -42,6 +42,10 @@ in a document that declares a lower level is `RCH-2008` with the usual words (2.
 is an event name below 1.13, so there it keeps the answer of 2.18.4 (`RCH-2145` for an event the application does not declare). The codes of this level are `RCH-2330`..`2339`
 (2.21.18; `2340`..`2379` are reserved for it).
 
+**The last level of major 1.** Level 1.13 is the last language level of `rachana: 1`: no level 1.14 is planned, and what
+follows is fixes to this text, conformance cases and the hosts' own work. Text catalogues (2.21.11) stay planned and come, if
+ever, through a decision of their own.
+
 **One way per job.** Where an earlier level already says a thing, this level reuses it and says so: a write is still `host:` with `with:`
 (2.8 item 4, 2.18.9), and a job is started the same way; a page's reactions are still its `on:` (2.18.4) and keep its list of effects; live
 data is still level 1.5's; an event between the pages of one reader is still `fire` (2.18.3.4), and a notice from the server is a different
@@ -77,8 +81,10 @@ A contract keeps the shape of 2.18.9 and gains two modes, three input types and 
 | `max-bytes` | `upload` | integer ≥ 1 | the largest file (required) |
 | `max-files` | `upload` | integer 1..64 | the most files one field may hold (required) |
 | `partial` | `write`, `job` with a `records` input | boolean, default `false` | `false`: all or nothing; `true`: the server may answer an outcome per record |
+| `once` | `write` | boolean, default `false` | the write makes a value the reader sees once; the host shows it, the page never has it (2.21.3) |
 
-A contract with a `secret` input has no `approval` other than `none` (a waiting request would hold the secret). A `job` contract may carry
+A contract with a `secret` input has no `approval` other than `none` (a waiting request would hold the secret). A contract that says `once`
+has no `approval` other than `none` and no `records` input. A `job` contract may carry
 `confirm` and `approval` when it `changes`; an `upload` contract carries neither, nor `output`.
 
 **Notice kinds.** The same document lists the notice kinds the host publishes: `notices: [ {kind, title, fields: {name: type}, requires?} ]`
@@ -87,7 +93,8 @@ A contract with a `secret` input has no `approval` other than `none` (a waiting 
 
 **Read at the document's level.** A compile of a document below 1.13 reads the contracts **narrowed**: a `job` or `upload` contract, and a
 contract with a `file` or `records` input, is left out (as a contract the host does not offer: `RCH-2154` where a page names it), an input
-of type `secret` is read as `text`, the keys of this level are dropped and the notice kinds are not read. So a document of 1.10 to 1.12
+of type `secret` is read as `text`, the keys of this level (`once` among them) are dropped and the notice kinds are not read. A document of
+1.10 to 1.12 reads a `once` contract as a plain write, which is safe because the host removes the value whatever the document's level. So a document of 1.10 to 1.12
 compiles as before against a host that publishes 1.13 contracts; the server keeps every rule of this level whatever the document's level.
 
 **Compile result.** `EffectView.contract` (contract 1.10) gains `mode: job` on a `host` effect that starts a job, and `changes: false` when
@@ -189,6 +196,14 @@ secret: event.password }` stays as it is in a Sutra that is not a page of an app
 
 **Flows keep no password.** A flow's draft never holds a password (its `values` have it `null`, 2.18.5); so a `password` field of a flow that
 feeds a `secret` input sits on the flow's **last** step, asked when the flow is sent (`RCH-2332` on an earlier step).
+
+**A value shown once.** A contract may say `once: true`: its write makes a value the reader sees exactly one time (a new API token's
+text). The host keeps that value away from the page. It is not in the answer the page receives, not in state, an event, a draft,
+history or a log, and no expression, effect or `on:` entry can read it. The host shows the value in its own dialog, which a page cannot
+open, read or style. A page learns only that the action is done, through the effect's `then` and `on: done` as for any write. `once`
+is only on a `write` contract whose `approval` is `none` (a waiting request would hold the value) and that has no `records` input. A
+code panel cannot ask for a `once` contract (`RCH-2186`, as for a `secret` input). A host that sends `once: true` on any other contract
+sends a contract the compile refuses to read, as it does any contract outside the schema.
 
 **Compile result.** Nothing new: a password's value is `null` in `FormPanel.values` (contract 1.4) and the effect carries the expression
 text `event.<field>`, filled in by the host when the form is sent and never written back. **Errors.** `RCH-2332` as above.
@@ -422,7 +437,7 @@ translation, `msg('<key>', {args})` and `plural` (1.4) reading it, the host choo
 
 - **The `code` profile.** L3 contract 1.0 stands: a code panel cannot start a job, upload, read a `job:` entry, hear a notice, send
   `records` or touch a secret. In a document of 1.13 a code panel's `actions` (2.20.3) naming a `job` or `upload` contract or a contract
-  with a `secret`, `file` or `records` input is `RCH-2186`; a `job:` entry in its `reads` is `RCH-2183`. A code panel's events only set
+  with a `secret`, `file` or `records` input, or with `once`, is `RCH-2186`; a `job:` entry in its `reads` is `RCH-2183`. A code panel's events only set
   state, refresh or fire (`RCH-2187`), and a page's `on:` takes no `host` (`RCH-2157`): none of them starts a job, an upload or a send.
   Widening is a later contract.
 - **Not in 1.13:** page-sized report layouts; the reserved functions (`selection`, `what_if` and the rest stay reserved); optimistic
@@ -446,7 +461,7 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | `PanelView.form.bulk`, `.bulkMax` | after `optimistic` | the contract's name; the input's `max` (2.21.6) |
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
 | `PanelView.on` | | gains the triggers `done`, `failed`, `cancelled` (a `progress` panel), `move`, `reorder`, `drop` |
-| `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1) |
+| `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
 | `EffectView.with` | `host` | a `records` value `{each, record}` (2.21.6) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |
 | `RouteRef.app` | last (after `page`) | the application of a page link (2.21.10) |
@@ -573,7 +588,8 @@ Each code has one meaning.
 **One node, one code** (2.18.13). A construct refused as a whole is not checked further inside. `RCH-2154` keeps "a contract named where it
 is not offered, or with inputs that do not fit"; this level's codes say what is wrong with a contract that is offered. Every other code named
 here keeps its meaning (`RCH-2008`, `2011`, `2012`, `2021`, `2023`, `2058`, `2073`, `2136`, `2141`, `2144`, `2145`, `2155`, `2157`,
-`2183`, `2186`, `5001`, `5003`, `5004`).
+`2183`, `2186`, `5001`, `5003`, `5004`). `RCH-2186` covers, from this level, a code panel naming a contract with a `secret`, `file` or
+`records` input, a `job` or `upload` contract, or a `once` contract (2.21.12).
 
 #### 2.21.19 Conformance [since 1.13]
 

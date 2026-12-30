@@ -27,7 +27,7 @@ cases:
           load-changed: { id: text, note: text }
         notices: [ approvals.waiting, loads.failed ]
         links: [ access-review@1 ]
-        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, tokens.issue ]
       actions.yaml: |
         contracts:
           - name: loads.run
@@ -164,6 +164,15 @@ cases:
             confirm: "Add a note"
             input:
               text: { type: text, required: true }
+          - name: tokens.issue
+            mode: write
+            label: Issue an API token
+            requires: tokens.issue
+            approval: none
+            once: true
+            confirm: "Issue the token ${name}"
+            input:
+              name: { type: text, required: true }
         notices:
           - kind: approvals.waiting
             title: A request waits for you
@@ -392,3 +401,21 @@ cases:
           key: USER
           columns: [ { label: User, bind: "@.USER" } ]
     expect: {"at": {"/contract": "1.10"}}
+
+  - id: a-once-write-is-a-plain-write-in-the-view
+    kind: sutra
+    source: "LEVEL-1.13 2.21.3, 2.21.13 (EffectView.contract never carries once)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: p
+          kind: markdown
+          text: Tokens
+          actions: [ { label: Issue a token, do: [ { host: tokens.issue, with: { name: "'ci'" } } ] } ]
+    expect: {"at": {"/panels/0/actions/0/effects": [{"do": "host", "action": "tokens.issue", "with": {"name": "ci"}, "contract": {"mode": "write"}}]}}

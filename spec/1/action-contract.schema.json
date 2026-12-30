@@ -1,5 +1,5 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.9 and, from level 1.13, LEVEL-1.13.md section 2.21.1 (modes job and upload, inputs secret, file and records, notice kinds; a compile of a lower level reads the contracts narrowed, 2.21.1). The shape in which a host's ActionResolver hands action contracts to a compile; the actions.yaml files of the conformance cases are fixtures in this shape, not a Rachana document kind.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.9 and, from level 1.13, LEVEL-1.13.md section 2.21.1 (modes job and upload, inputs secret, file and records, notice kinds, a value shown once (once); a compile of a lower level reads the contracts narrowed, 2.21.1). The shape in which a host's ActionResolver hands action contracts to a compile; the actions.yaml files of the conformance cases are fixtures in this shape, not a Rachana document kind.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/action-contract.schema.json",
   "title": "Action contracts",
@@ -142,6 +142,10 @@
         "partial": {
           "type": "boolean",
           "description": "write or job with a records input (1.13): true lets the server answer an outcome per record; false (default) is all or nothing"
+        },
+        "once": {
+          "type": "boolean",
+          "description": "write only (1.13): true when the write makes a value the reader sees once; the host shows it in its own dialog and the page never receives it (2.21.3). Never with an approval other than none or with a records input"
         }
       },
       "allOf": [
@@ -460,6 +464,48 @@
                   }
                 }
               }
+            }
+          }
+        },
+        {
+          "description": "once only on a write with no approval other than none and no records input (2.21.1, 2.21.3)",
+          "if": {
+            "required": [
+              "once"
+            ],
+            "properties": {
+              "once": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "write"
+              },
+              "approval": {
+                "const": "none"
+              },
+              "input": {
+                "additionalProperties": {
+                  "not": {
+                    "properties": {
+                      "type": {
+                        "const": "records"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "partial"
+              ]
             }
           }
         }
