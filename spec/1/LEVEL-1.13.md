@@ -38,7 +38,8 @@ is data, a drag is an input gesture whose effects are ordinary effects; nothing 
 
 **Nothing here changes a Sutra or an application document of level 1.0 to 1.12**: the same text gives the same compile result, byte for
 byte (7.2 rule 2; the reading proof is 2.21.17). Every name of this section has `since: 1.13` and the profile `core`; a name of this section
-in a document that declares a lower level is `RCH-2008` with the usual words (2.1 rule 4). The codes of this level are `RCH-2330`..`2339`
+in a document that declares a lower level is `RCH-2008` with the usual words (2.1 rule 4), with one exception: `notice` in a page's `on:`
+is an event name below 1.13, so there it keeps the answer of 2.18.4 (`RCH-2145` for an event the application does not declare). The codes of this level are `RCH-2330`..`2339`
 (2.21.18; `2340`..`2379` are reserved for it).
 
 **One way per job.** Where an earlier level already says a thing, this level reuses it and says so: a write is still `host:` with `with:`
@@ -69,6 +70,7 @@ A contract keeps the shape of 2.18.9 and gains two modes, three input types and 
 | `changes` | `job` | boolean, default `true` | `true`: the job changes something, so its start is confirmed by the host as a write is (2.18.9); `false`: it only computes, and its start is not confirmed |
 | `watch` | `job` | permission name | a reader who holds it sees every person's runs of the job (`scope: all`, 2.21.2); without it a reader sees their own |
 | `cancel` | `job` | permission name | who may cancel a run beside the person who started it |
+| `confirm`, `approval` | `write`, `job` that `changes` | as 2.18.9 | a job that changes something is confirmed and approved as a write is |
 | `output` | `job`, `compute` | as 2.18.9 | `job`: the typed record a finished run carries as `result` |
 | `result` | `job` | table name | the table the job writes its result to, read as any table |
 | `accept` | `upload` | list (1..16) of media types or `.ext` endings | what the door takes (required) |
@@ -145,8 +147,9 @@ travel as every read's do (2.21.12).
 
 The panel draws the newest run as a bar or as steps and earlier runs as a short list, each state in the host's words. **React:** each list
 of `on` reads the run as `@` (`@.words`, `@.result.<field>`) and the screen, and takes the effects of a page's `on:` (2.18.4: `set`,
-`toggle`, `clear`, `notify`, `refresh`, `open`, `close`) and `go`; any other effect there is `RCH-2330` (a run ends without the reader's
-gesture, so it starts no action). A list fires **once per run per open page**: the painter runs it when it first sees the run in that state,
+`toggle`, `clear`, `notify`, `refresh`, `open`, `close`) and, when the entry is `scope: mine`, `go`; any other effect there, and `go` under
+`scope: all`, is `RCH-2330` (a run ends without the reader's gesture, so it starts no action, and another person's run never moves the
+reader, as a notice never does). A list fires **once per run per open page**: the painter runs it when it first sees the run in that state,
 never again for the same run, and a page opened after the run ended does not run it. A job's result is read as any data: the contract's
 `result` table, or `@.result` in the list.
 
@@ -156,7 +159,7 @@ A `progress` panel sits wherever a panel may, except in the panels of a flow ste
 `ProgressData {dataset, steps?, cancel}`, and the panel's `on` lists as `PanelView.on` (2.21.13). **Errors.** `RCH-2330` a `job:` entry or
 a `progress` panel that cannot stand: a key the entry does not take, `scope` outside its words or `all` on a contract without `watch`, `last`
 outside 1..50, `rows` that is not a `job:` entry of the page, `steps` of the wrong shape, a trigger other than `done`, `failed`,
-`cancelled`, an effect the list does not take, the panel in a flow step or a typed fragment. `RCH-2331` a `job:` naming a contract that is
+`cancelled`, an effect the list does not take (`go` on a `scope: all` entry among them), the panel in a flow step or a typed fragment. `RCH-2331` a `job:` naming a contract that is
 not a job, a job contract named by `form.action`, `flow.action`, `form.bulk`, `what-if` or `check:`. `RCH-2073` a second source in the entry.
 
 #### 2.21.3 Secrets [since 1.13]
@@ -171,12 +174,18 @@ sends it:
    that form or flow; or
 2. through the form's or flow's `action` (2.18.5, 2.18.7), from the `password` field of the input's name.
 
-Any other value of a `secret` input is `RCH-2332`: a literal, a state, a `let`, an argument, a control, a template, a fragment's parameter,
-an event's payload, a `what-if` input, a `check:`'s `with`, a draft value, a code panel's request (2.21.12), or a field that is not a
-password. **And the other way round**: in a page of an application at 1.13, a `password` field's value goes only to a `secret` input; sent
-to an input of any other type, or to a `host:` that is not a contract, it is `RCH-2332` (1.4's hand-off `host … with: { secret:
-event.password }` stays as it is in a Sutra that is not a page of an application). 1.4's own rule stays: a `set` or a `notify` that reads a
-password is `RCH-2058`.
+Any other value of a `secret` input is `RCH-2332`: a literal, a state, a `let`, an argument, a control, a template or any expression
+other than `event.<field>` itself, an event's payload, a `check:`'s `with`, or a field that is not a password. Three routes are closed
+earlier, by one node one code: a fragment's parameter cannot reach a `secret` input because a typed fragment never names a host action
+(`RCH-2117`); `event.<password>` cannot be given as a fragment argument at a use because `event` is read only in a form's lists
+(`RCH-2012`); a code panel cannot ask for a contract with a `secret` input (`RCH-2186`, 2.21.12).
+
+**And the other way round**: in a page of an application at 1.13, in an effect, `event.<field>` of a `password` field stands **only as
+the whole value of a `secret` input**. Anywhere else it is `RCH-2332`: an input of any other type, a `host:` that is not a contract, a
+`fire` payload, the arguments of `go` (they reach the address), `copy`, `export`, and any template or expression that reads it. 1.4's own
+rule stays: a `set` or a `notify` that reads a password is `RCH-2058`. A form's own rules and `when`s may still read it (a rule "the two
+passwords are the same" is checked by the painter and again by the server, and its value goes nowhere). 1.4's hand-off `host … with: {
+secret: event.password }` stays as it is in a Sutra that is not a page of an application.
 
 **Flows keep no password.** A flow's draft never holds a password (its `values` have it `null`, 2.18.5); so a `password` field of a flow that
 feeds a `secret` input sits on the flow's **last** step, asked when the flow is sent (`RCH-2332` on an earlier step).
@@ -251,7 +260,9 @@ comes from the server and is never fired by a page. At 1.13 an application may n
 `enter`).
 
 **The inbox is data.** A host publishes the reader's notices as a live table and a write contract that marks them read; a page reads them as
-it reads any table. The library `core` ships the fragment `inbox` (a list with an unread mark and Mark read) with the painter of this level.
+it reads any table. The library `core` ships the fragment `inbox` with the painter of this level: it draws the list and the unread mark and raises an event
+with the notice's key when the reader opens or marks one; the page's list for that event calls the host's mark-read contract (a typed
+fragment never names a host action, `RCH-2117`).
 
 **Compile result.** `AppView.notices` (the kinds, each with its title and fields); `ViewModel.on.notice`: `[{kind, do: [EffectView]}]`
 (2.21.13). **Errors.** `RCH-2334` a notice kind the host does not publish or that is listed twice, more than 16, a published kind with a
@@ -289,7 +300,8 @@ with: { changes: { each: queue, record: { user: "@.USER", roles: "@.PROPOSED_ROL
 
 `each` names a panel of the page with `select: multi` (1.3); `record` maps each field of the input's `of` to an expression over the
 selected row (`@`) and the screen; every required field is given. The selected rows go to the server only as the values so written. An
-action whose `do` holds such a `host:` is drawn disabled while the selection is empty. 1.3's `bulk: true` on an action stays what it is
+action whose `do` holds such a `host:` is drawn disabled, with the host's words, while the selection is empty or larger than the input's
+`max`; a host asked anyway refuses a body above `max` and nothing runs. 1.3's `bulk: true` on an action stays what it is
 (the action's request carries the selected keys to a host action); an action does not carry both (`RCH-2335`).
 
 **Compile result.** `PanelView.form.bulk` (the contract's name) and `PanelView.form.bulkMax` (the input's `max`); a `host` effect's
@@ -410,8 +422,9 @@ translation, `msg('<key>', {args})` and `plural` (1.4) reading it, the host choo
 
 - **The `code` profile.** L3 contract 1.0 stands: a code panel cannot start a job, upload, read a `job:` entry, hear a notice, send
   `records` or touch a secret. In a document of 1.13 a code panel's `actions` (2.20.3) naming a `job` or `upload` contract or a contract
-  with a `secret`, `file` or `records` input is `RCH-2186`; a `job:` entry in its `reads` is `RCH-2183`. A code panel may `emit` an event
-  whose page-side list does any of it, which a person reviews as page text. Widening is a later contract.
+  with a `secret`, `file` or `records` input is `RCH-2186`; a `job:` entry in its `reads` is `RCH-2183`. A code panel's events only set
+  state, refresh or fire (`RCH-2187`), and a page's `on:` takes no `host` (`RCH-2157`): none of them starts a job, an upload or a send.
+  Widening is a later contract.
 - **Not in 1.13:** page-sized report layouts; the reserved functions (`selection`, `what_if` and the rest stay reserved); optimistic
   drawing for generated applications; a stream construct (1.5's `live` is it); a "my drafts" construct (a fragment over the host's drafts
   table is enough).
@@ -459,7 +472,7 @@ A generated page of an application meets every rule of this level, and the host'
 
 | Code | Refusal | Why | At |
 |---|---|---|---|
-| `RGK-250` | a `file` field or an element's file drop without an upload contract, or an upload contract the application's `actions:` does not list | no unnamed upload door | the field |
+| `RGK-250` | a `file` field (and, with Elements 5.3, an element's file drop) without an upload contract, or an upload contract the application's `actions:` does not list | no unnamed upload door | the field |
 | `RGK-251` | a `drop`, `move` or `reorder` list that ends in neither a `host:` nor a state write | a drag that does nothing misleads | the trigger |
 | `RGK-252` | a `form.bulk` or an `each:` whose contract's `records` input allows more records than the site's limit for generated applications (`drishti.genui.bulk.max-records` in Drishti, default 200) | a person can read what they confirm | the `bulk` or `each` |
 | `RGK-253` | a `job:` entry with `scope: all` in an application whose `requires` does not include the contract's `watch` | no page that is empty for most readers | the entry's `scope` |
@@ -515,12 +528,18 @@ earlier document can hold:
 | `{ each, record }` as a `with:` value | a mapping there is refused (a `with:` value is an expression) | new shape, only at 1.13 and only for a `records` input |
 | `notices`, `links` in an application document; `entry` on a page | refused (`RCH-2011`, an unknown key; `RCH-2141`, a key a page entry does not take) | new keys |
 | `notice` in a page's `on:` | an event named `notice` that a 1.10–1.12 application declares | **a clash**, settled by level: at 1.13 an application may not declare an event named `notice` (`RCH-2145`, as for `enter`); a 1.10–1.12 application that does keeps its meaning at its level |
-| `go: {app, page}`; `app:` on a page link | `go:` takes a page id (text): a mapping is `RCH-2144`; a link with `app` is `RCH-2136` | new shapes |
+| `go: {app, page}`; `app:` on a page link | `go:` takes a page id (text): a mapping is `RCH-2144`; a link with `app` is `RCH-2136` | new, unambiguous names: below 1.13 `RCH-2008` at the `app` key |
 | contract modes `job`, `upload`; input types `secret`, `file`, `records`; notice kinds | not in a contract a lower level reads | a lower-level compile reads the narrowed contracts (2.21.1) |
 | `<field>.name` and the other upload facts | a path over a field's value | read so only for a `file` field with `upload:`, a key no earlier field has |
 | `RCH-2155` for the constructs of this level outside a page of an application | `RCH-2155`'s meaning: an application construct outside a page of an application | the meaning is the same; the constructs are new |
 | `RCH-2186` and `RCH-2183` for a code panel naming 1.13 contracts or a `job:` entry | contracts and entries no 1.12 document has | refused only where they exist (2.21.12) |
 | codes `RCH-2330`..`2379` | unused (6.2) | new codes; no code changes meaning |
+
+**What raising the level costs.** Three texts valid at 1.12 are refused once their header says 1.13: a `file` field without `upload:` in a
+page of an application (2.21.4), a password sent to an input that is not `secret` (2.21.3), and an event named `notice` (2.21.5). No
+document of 1.0 to 1.12 is refused at its own level, so 7.2 rule 2 holds; 7.2 rule 4 (raising the header changes nothing) is not met for
+these three, and each refusal's message names the repair (name the upload contract; send the password to the `secret` input; rename the
+event).
 
 **Against reserved.yaml.** Level 1.13 defines no token and no function: nothing leaves `tokens` or `names`, `defined` gains nothing. The
 words it adds are YAML keys, kind and trigger names (`job`, `scope`, `last`, `progress`, `steps`, `cancel`, `done`, `failed`, `cancelled`,
@@ -565,7 +584,7 @@ The cases are in `conformance/1/`, each file `since: "1.13"` and `profile: core`
 | Suite | What it pins |
 |---|---|
 | `problem/level-1-13-jobs` | `job:`, `progress`, starting a job, the places a job is not (2.21.2) |
-| `problem/level-1-13-secrets` | the secret rule both ways, the flow's last step, and the hostile routes: state, a `let`, a template, a fragment argument, an event payload, a literal, a `check:`, a code panel (2.21.3, 2.21.12) |
+| `problem/level-1-13-secrets` | the secret rule both ways, the flow's last step, and the hostile routes: state, a `let`, a template, `go` arguments, a fragment parameter and a fragment argument, an event payload, a literal, a `check:`, a code panel (2.21.3, 2.21.12) |
 | `problem/level-1-13-uploads` | `upload:`, `multiple`, `accept`, the handle's way to a `file` input, a handle typed by hand (2.21.4) |
 | `problem/level-1-13-notices` | the notice entries of a page (2.21.5) |
 | `problem/level-1-13-bulk` | `form.bulk`, `each:`, 501 records (2.21.6) |
@@ -573,10 +592,10 @@ The cases are in `conformance/1/`, each file `since: "1.13"` and `profile: core`
 | `problem/level-1-13-checks` | `check:` (2.21.8) |
 | `problem/level-1-13-drag` | the drag constructs and their events (2.21.9) |
 | `problem/level-1-13-links` | `go: {app, page}` and a page link's `app` (2.21.10) |
-| `problem/level-1-13-levels` | each construct below 1.13 (`RCH-2008`); the 1.12 twins that stay as they are (a file field without `upload:`, a password hand-off, a contract read narrowed) |
+| `problem/level-1-13-levels` | each construct below 1.13 (`RCH-2008`); the 1.12 twins that stay as they are (a file field without `upload:`, a password hand-off, a contract read narrowed, `bulk: true`, a declared event `notice`, and outside an application at 1.13) |
 | `app/level-1-13` | `notices`, `links`, `entry`, an event named `notice` at 1.13 and at 1.12 (2.21.5, 2.21.10) |
 | `sutra/level-1-13/views` | the view of each construct (contract 1.13) |
-| `fire/level-1-13` | the wiring: a run ending, an upload reply in the form, a gathered bulk send, a selection sent with `each:`, a move and a reorder handed to the host, a drop, a notice heard, 501 records refused |
+| `fire/level-1-13` | the wiring: a run ending, an upload reply in the form, a gathered bulk send, a selection sent with `each:` and one above `max`, a move and a reorder handed to the host, a drop, a notice heard, 501 records refused |
 
 The generated-path refusals (`RGK-250`..`254`) are in `spec/1/genui/generated-apps-1-13-cases.json`. The cases of 1.10 to 1.12 and
 `FROZEN.sha384` stay byte for byte. Each case is `verified: false` until the compiler build of this level records it (RUNNER 6) and a person
@@ -599,9 +618,10 @@ Each with the recommendation this text follows today.
    elsewhere still hands them to the compile in this shape.
 6. **Narrowing also leaves out contracts with `file` or `records` inputs** below 1.13 (the design named only `job`, `upload` and `secret`):
    no lower-level page can feed them, so offering them would only invite a broken send. *Recommendation:* as written in 2.21.1.
-7. **A password goes only to a `secret` input** in a page of an application at 1.13 (the design said the forward direction only); without
+7. **A password goes only to a `secret` input** (kept; the sinks are written in full in 2.21.3) in a page of an application at 1.13 (the design said the forward direction only); without
    the reverse a password could reach an audited text input. *Recommendation:* as written in 2.21.3.
-8. **The generated-path row "a notice trigger that opens another page"** is the language's own `RCH-2157`; no `RGK-` code is spent on it.
+8. **The generated-path row "a notice trigger that opens another page"** is the language's own `RCH-2157`; no `RGK-` code is spent on it
+   (kept; a generated-path case shows it).
 9. **1.3's `bulk: true` and `each:`.** Two constructs send selected rows: `bulk: true` sends keys to a host action, `each:` sends typed
    records to a contract. *Recommendation:* keep both meanings, never on one action (`RCH-2335`); a later level may retire `bulk: true` for
    pages of applications when every host action is a contract.
@@ -609,6 +629,7 @@ Each with the recommendation this text follows today.
 11. **An element's file drop** (`el.file-drop`, Elements 5.3) takes an upload contract, but 1.11 never lets a Sutra write an `x-host` place
     (2.19.3). *Recommendation:* Elements 5.3 marks the option with a class of its own whose value is a contract name (never an address),
     checked as `upload:` (`RCH-2333`); specified with that Elements release, not here.
-12. **The `core/inbox` fragment** is named here and shipped with the painter build of this level.
+12. **The `core/inbox` fragment** is named here and shipped with the painter build of this level (kept; it raises an event and the page
+   calls the mark-read contract, 2.21.5).
 13. **The language card's code** lives with the kit's tools; this text says what the card holds (2.21.14) and the kit build wires it.
 14. **A contract's `requires`** stays one permission in the shape a compile sees (2.18.9), whatever list a host's manifest holds.

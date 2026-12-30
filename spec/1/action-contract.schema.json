@@ -434,6 +434,34 @@
               }
             ]
           }
+        },
+        {
+          "description": "partial only beside a records input (2.21.1)",
+          "if": {
+            "required": [
+              "partial"
+            ]
+          },
+          "then": {
+            "required": [
+              "input"
+            ],
+            "properties": {
+              "input": {
+                "not": {
+                  "additionalProperties": {
+                    "not": {
+                      "properties": {
+                        "type": {
+                          "const": "records"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },

@@ -363,6 +363,23 @@ cases:
             fields: [ { id: note, label: Note, type: text, step: a } ]
     expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/flow/steps/1/panels/0"}]}
 
+  - id: go-when-another-persons-run-ends
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: go only on a scope: mine entry; a watcher is never moved)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: all }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs", on: { done: [ { go: person } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/on/done/0"}]}
+
   - id: a-job-naming-a-compute-contract
     kind: problem
     source: "LEVEL-1.13 2.21.2 (RCH-2331)"
