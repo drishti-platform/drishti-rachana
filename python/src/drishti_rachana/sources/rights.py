@@ -49,19 +49,27 @@ def require_caller(t: Table, mode: str, caller: Any) -> None:
         raise ProtocolError("rdp.auth.required", f"{t.name} is read with the reader's own rights: sign in first", table=t.name)
 
 
+def _empty(v: Any) -> bool:
+    """A claim value that names nothing: absent, or a text of only blanks (``starts_with ""`` would match every row)."""
+    return v is None or (isinstance(v, str) and not v.strip())
+
+
 def bind_rule(node: dict, caller: Any) -> dict:
     """The row rule with each ``{caller: claim}`` replaced by the claim's value (a list becomes a ``list`` of literals; one value under
-    ``in``/``not-in`` a list of one). A claim the caller lacks makes the whole rule match nothing (fail closed)."""
+    ``in``/``not-in`` a list of one). A claim the caller lacks, or holds empty (an empty or blank text, a list of none), makes the whole
+    rule match nothing (fail closed)."""
     claims = claims_of(caller)
     missing = []
 
     def walk(n: dict, under_in: bool) -> dict:
         if "caller" in n:
             v = claims.get(n["caller"])
-            if v is None:
+            if isinstance(v, (list, tuple, set)):
+                v = [x for x in v if not _empty(x)]
+            if _empty(v) or v == []:
                 missing.append(n["caller"])
                 return {"lit": None}
-            if isinstance(v, (list, tuple, set)):
+            if isinstance(v, list):
                 return {"list": [{"lit": x} for x in sorted(v, key=str)]}
             return {"list": [{"lit": v}]} if under_in else {"lit": v}
         out = dict(n)
@@ -99,16 +107,26 @@ def forwarded(spec_forward: list, caller: Any) -> dict:
     return {h: str(have[h.lower()]) for h in spec_forward if h.lower() in have}
 
 
-def rule_shape(node: Any, known: frozenset = frozenset()) -> Any:
+SHAPE_DEPTH = 32                        # deeper than this the audit line says "?deep" (a request may nest without end)
+
+
+def rule_shape(node: Any, known: frozenset = frozenset(), depth: int = 0) -> Any:
     """The shape of a filter for the audit line: operators and declared column names, never a literal (and never a name the table
-    does not declare: a request may put anything there)."""
-    if not isinstance(node, dict):
+    does not declare: a request may put anything there). Never raises: a malformed filter still gets its audit line."""
+    if node is None:
         return None
+    if not isinstance(node, dict):
+        return "?"
+    if depth >= SHAPE_DEPTH:
+        return "?deep"
     if "col" in node:
-        return {"col": node["col"] if node["col"] in known else "?"}
+        c = node["col"]
+        return {"col": c if isinstance(c, str) and c in known else "?"}
     if "lit" in node or "caller" in node:
         return "?"
     if "list" in node:
         return "?list"
     op = node.get("op")
-    return {"op": op if isinstance(op, str) and len(op) <= 16 else "?", "args": [rule_shape(a, known) for a in node.get("args", [])]}
+    args = node.get("args", [])
+    return {"op": op if isinstance(op, str) and len(op) <= 16 else "?",
+            "args": [rule_shape(a, known, depth + 1) for a in args[:64]] if isinstance(args, list) else "?"}

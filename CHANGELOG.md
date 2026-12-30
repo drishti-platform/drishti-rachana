@@ -24,7 +24,9 @@ compiled page raises no "earlier spelling" line in the browser console.
   empty) in the Python host and in SQL; Postgres reads start with `SET TRANSACTION READ ONLY`; `headers` is a reserved claim name; a host
   with no `audit` function gets the read line in the log. `starts_with`, `ends_with` and `contains` never match an empty cell, in Python
   and in SQL. A file holding `Authorization`, `Cookie`, a password in a connect string or user information in `proxy` or `base-url` is
-  refused. The REST byte limit holds across pages. Proof: the protocol cases run against SQLite tables and answer as the
+  refused. The REST byte limit holds across pages and counts the bytes the service sent. In caller mode a request without a forwarded header is
+  refused, never read with a `token-env`. An empty or blank claim matches no row. A malformed filter still gets its read line. On SQL Server
+  `[` in a `contains` or distinct search is literal. Proof: the protocol cases run against SQLite tables and answer as the
   in-memory host. Example: `examples/kalpana-data`.
 - **One step vendors an Elements release** (`tools/js/vendor_elements.py --elements <checkout> --version <v>`): the pack Rachana reads, Elements'
   `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it, every pin of the version moved (the poms, the Python assets, the command line, the tests and

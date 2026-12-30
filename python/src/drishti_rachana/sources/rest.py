@@ -50,7 +50,7 @@ class RestSource:
         self.origin = _origin(self.base)
         self.timeout_ms = int(self.spec.get("timeout-ms", L.QUERY_MS))
         self.cache_seconds = float(self.spec.get("cache-seconds", 0) or 0)
-        self._cache: dict[tuple, tuple[float, Any]] = {}
+        self._cache: dict[tuple, tuple[float, Any, int]] = {}
         self._lock = threading.Lock()
         self.off: Optional[str] = None
         if self.spec.get("token-env") and self.spec["token-env"] not in self.env:
@@ -85,8 +85,9 @@ class RestSource:
         h.update(caller_headers)
         return h
 
-    def get(self, url: str, headers: dict, table: str, ms: int, max_bytes: int, cache_key: str) -> Any:
-        """One GET of ``url`` (on this source's origin only) as JSON; errors in words, never the answer's content."""
+    def get(self, url: str, headers: dict, table: str, ms: int, max_bytes: int, cache_key: str) -> tuple[Any, int]:
+        """One GET of ``url`` (on this source's origin only): the JSON and the number of bytes the service sent for it (what the byte
+        limit counts); errors in words, never the answer's content."""
         if _origin(url) != self.origin:
             raise ProtocolError("rdp.unavailable", f"{table}: the service named an address outside its origin; not followed", table=table)
         key = (cache_key, url)
@@ -94,7 +95,7 @@ class RestSource:
             with self._lock:
                 hit = self._cache.get(key)
             if hit and time.monotonic() - hit[0] < self.cache_seconds:
-                return hit[1]
+                return hit[1], hit[2]
         req = urllib.request.Request(url, headers=headers, method="GET")
         timeout = min(ms, self.timeout_ms) / 1000
         try:
@@ -131,10 +132,10 @@ class RestSource:
             raise ProtocolError("rdp.unavailable", f"{table}: the service did not answer JSON", table=table) from None
         if self.cache_seconds > 0:
             with self._lock:
-                self._cache[key] = (time.monotonic(), doc)
+                self._cache[key] = (time.monotonic(), doc, len(body))
                 if len(self._cache) > 1000:
                     self._cache.pop(next(iter(self._cache)))
-        return doc
+        return doc, len(body)
 
 
 def _at(doc: Any, path: str) -> Any:
@@ -184,6 +185,13 @@ class RestTable:
 
     def fetch(self, q: dict, forward: dict, caller_id: str) -> list[dict]:
         t, s = self.t, self.source
+        if s.src.auth_mode == "caller":
+            named = (s.spec.get("auth") or {}).get("forward") or []
+            have = {str(k).lower() for k, v in forward.items() if str(v)}
+            if not named or any(str(h).lower() not in have for h in named):
+                # never read with anything else (a service token-env would be the service account's rights audited as the caller)
+                raise ProtocolError("rdp.auth.required", f"{t.name} is read with the reader's own credentials: the request carries none",
+                                    table=t.name)
         qp = pushed_params(q.get("filter"), t.params)
         url = s.base + t.get + (("&" if "?" in t.get else "?") + urlencode(sorted(qp.items())) if qp else "")
         rows: list = []
@@ -196,8 +204,8 @@ class RestTable:
                 raise L.too_slow(t.name, self.lim.queryMs)
             if budget <= 0:                                  # a negative size would read the whole answer
                 raise L.too_big(t.name, f"the service answered more than {self.lim.restBytes} bytes")
-            doc = s.get(url, s.headers(forward), t.name, left, budget, caller_id)        # a cache (off by default) is kept per caller
-            budget -= len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "replace"))
+            doc, got_bytes = s.get(url, s.headers(forward), t.name, left, budget, caller_id)   # a cache (off by default) is kept per caller
+            budget -= got_bytes                              # the bytes the service sent, not the size of the JSON written again
             got = _at(doc, t.rows_at) if t.rows_at else doc
             if not isinstance(got, list) or not all(isinstance(r, dict) for r in got):
                 raise ProtocolError("rdp.unavailable", f"{t.name}: the service's answer holds no list of rows at '{t.rows_at or '.'}'",

@@ -86,6 +86,12 @@ class Dialect:
         q = self.quote_char
         return ".".join(q + part.replace(q, q + q) + q for part in check_ident(name, "name"))
 
+    def like_literal(self, s: str) -> str:
+        """``s`` as literal text inside a LIKE pattern written with ESCAPE '!': ``!``, ``%`` and ``_`` escaped everywhere; on SQL
+        Server also ``[`` (there ``[...]`` is a set of characters). Only there: Oracle refuses an escape before any other character."""
+        s = s.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        return s.replace("[", "![") if self.preset == "sqlserver" else s
+
     def numeric(self, x: str, ctype: str) -> str:
         """A column in a numeric comparison or order: SQLite may hold a decimal as text, so it is compared as a number."""
         return f"CAST({x} AS REAL)" if self.sqlite and ctype == "decimal" else x
@@ -322,7 +328,7 @@ class FilterSql:
         if "\x00" in s:
             raise _unsupported(self.table, op, f"{op} of a text holding a NUL character")
         if op == "contains":
-            pattern = "%" + s.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            pattern = "%" + self.d.like_literal(s.lower()) + "%"
             return f"(LOWER({x}) LIKE {self.st.bind(pattern)} ESCAPE '!')"
         if not s:
             return f"({x} IS NOT NULL)"                              # every text starts and ends with '', an empty cell with nothing
@@ -766,7 +772,7 @@ class SqlTable:
         if spec.get("search") is not None:
             if c.type != "string":
                 x = d.text_form.format(x=x)            # the value's text form, as the in-memory host searches it
-            pattern = "%" + spec["search"].lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            pattern = "%" + d.like_literal(spec["search"].lower()) + "%"
             where = f"{where} AND LOWER({x}) LIKE {st.bind(pattern)} ESCAPE '!'"
         sel = f"{col_sql} AS v" + (", COUNT(*) AS n" if spec.get("counts") else "")
         dst = Statement(d)
