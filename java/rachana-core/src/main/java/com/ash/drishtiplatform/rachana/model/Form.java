@@ -418,8 +418,9 @@ public record Form(String title, String key, String edit, String create, String 
                         } else if (field.equals(sm.get("by")) || field.equals(sm.get("at"))) {
                             out.add("'form.save.stamp.status.field' is its own field: not the by or at field");
                         }
-                        if (value == null || value instanceof Map<?, ?> || value instanceof List<?> || value.toString().isBlank()) {
-                            out.add("'form.save.stamp.status.value' is the status an approval gives (APPROVED), a single value");
+                        if (!(value instanceof String text) || text.isBlank()) {
+                            out.add("'form.save.stamp.status.value' is the status an approval gives, as text (APPROVED; quote a number or true: '1'), not '"
+                                    + value + "'");
                         }
                     }
                 }

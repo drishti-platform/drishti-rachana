@@ -90,6 +90,13 @@ class FormStampTest {
                 .anyMatch(p -> p.contains("'form.save.stamp.status' is a mapping"));
         assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS"))), FIELDS)))
                 .anyMatch(p -> p.contains("'form.save.stamp.status.value'"));
+        // the schema says text: a number or a boolean is refused (R2), a quoted one is text
+        for (Object notText : List.of(1, true, 2.5)) {
+            assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS", "value", notText))),
+                    FIELDS))).as("value " + notText).anyMatch(p -> p.contains("'form.save.stamp.status.value' is the status an approval gives, as text"));
+        }
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS", "value", "1"))),
+                FIELDS))).isEmpty();
         assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "the status", "value", "X"))),
                 FIELDS))).anyMatch(p -> p.contains("'form.save.stamp.status.field' names the record's field"));
         assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("by", "STATUS", "status", Map.of("field", "STATUS",
