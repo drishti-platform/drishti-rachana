@@ -1,5 +1,5 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.9. The shape in which a host's ActionResolver hands action contracts to a compile; the actions.yaml files of the conformance cases are fixtures in this shape, not a Rachana document kind.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.9 and, from level 1.13, LEVEL-1.13.md section 2.21.1 (modes job and upload, inputs secret, file and records, notice kinds; a compile of a lower level reads the contracts narrowed, 2.21.1). The shape in which a host's ActionResolver hands action contracts to a compile; the actions.yaml files of the conformance cases are fixtures in this shape, not a Rachana document kind.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/action-contract.schema.json",
   "title": "Action contracts",
@@ -13,6 +13,13 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/contract"
+      }
+    },
+    "notices": {
+      "description": "Level 1.13 (LEVEL-1.13.md 2.21.1, 2.21.5): the notice kinds the host publishes; a compile below 1.13 does not read them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/notice"
       }
     }
   },
@@ -33,8 +40,11 @@
         "mode": {
           "enum": [
             "write",
-            "compute"
-          ]
+            "compute",
+            "job",
+            "upload"
+          ],
+          "description": "job and upload from level 1.13 (2.21.1)"
         },
         "label": {
           "type": "string"
@@ -87,6 +97,51 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
           "description": "none, four-eyes or a policy name"
+        },
+        "changes": {
+          "type": "boolean",
+          "description": "job only (1.13): true (default) when the job changes something; its start is then confirmed as a write"
+        },
+        "watch": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "description": "job only (1.13): the permission that lets a reader see every person's runs (scope: all)"
+        },
+        "cancel": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "description": "job only (1.13): who may cancel a run beside the person who started it"
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$",
+          "description": "job only (1.13): the table the job writes its result to"
+        },
+        "accept": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\.[A-Za-z0-9]{1,16}|[a-z]+/[A-Za-z0-9.+*-]+)$"
+          },
+          "description": "upload only (1.13): media types or .ext endings the door takes"
+        },
+        "max-bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "upload only (1.13): the largest file"
+        },
+        "max-files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "upload only (1.13): the most files one field may hold"
+        },
+        "partial": {
+          "type": "boolean",
+          "description": "write or job with a records input (1.13): true lets the server answer an outcome per record; false (default) is all or nothing"
         }
       },
       "allOf": [
@@ -99,20 +154,89 @@
             }
           },
           "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "confirm"
-                  ]
-                },
-                {
-                  "required": [
-                    "approval"
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "confirm"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "approval"
+                      ]
+                    }
                   ]
                 }
-              ]
-            }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "changes"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "watch"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cancel"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "result"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "accept"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max-bytes"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max-files"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "partial"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "input": {
+                    "additionalProperties": {
+                      "properties": {
+                        "type": {
+                          "not": {
+                            "enum": [
+                              "secret",
+                              "file",
+                              "records"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -125,15 +249,315 @@
           },
           "then": {
             "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "output"
+                  ]
+                },
+                {
+                  "required": [
+                    "changes"
+                  ]
+                },
+                {
+                  "required": [
+                    "watch"
+                  ]
+                },
+                {
+                  "required": [
+                    "cancel"
+                  ]
+                },
+                {
+                  "required": [
+                    "result"
+                  ]
+                },
+                {
+                  "required": [
+                    "accept"
+                  ]
+                },
+                {
+                  "required": [
+                    "max-bytes"
+                  ]
+                },
+                {
+                  "required": [
+                    "max-files"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "job"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "accept"
+                  ]
+                },
+                {
+                  "required": [
+                    "max-bytes"
+                  ]
+                },
+                {
+                  "required": [
+                    "max-files"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "upload"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "accept",
+              "max-bytes",
+              "max-files"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "input"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "output"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "confirm"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "approval"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "changes"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "watch"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cancel"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "result"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "partial"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "description": "a contract with a secret input has no approval other than none (2.21.1)",
+          "if": {
+            "required": [
+              "input"
+            ],
+            "properties": {
+              "input": {
+                "type": "object",
+                "not": {
+                  "additionalProperties": {
+                    "not": {
+                      "properties": {
+                        "type": {
+                          "const": "secret"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "not": {
+                  "required": [
+                    "approval"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "approval": {
+                    "const": "none"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "list",
+            "record",
+            "secret",
+            "file",
+            "records"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "of": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldInput"
+          },
+          "description": "records only (1.13): the fields of each record"
+        },
+        "from": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+          },
+          "description": "file only (1.13): the upload contracts whose handles the input accepts"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "records"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "of",
+              "max"
+            ],
+            "properties": {
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              }
+            }
+          },
+          "else": {
+            "not": {
               "required": [
-                "output"
+                "of"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "from"
               ]
             }
           }
         }
       ]
     },
-    "input": {
+    "fieldInput": {
       "type": "object",
       "required": [
         "type"
@@ -172,6 +596,50 @@
         },
         "doc": {
           "type": "string"
+        }
+      },
+      "description": "a field of a records input: an input of the types of level 1.10 (no secret, file or records inside)"
+    },
+    "notice": {
+      "type": "object",
+      "required": [
+        "kind",
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+            "not": {
+              "enum": [
+                "title",
+                "at"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "enum": [
+              "text",
+              "number",
+              "boolean",
+              "date",
+              "list"
+            ]
+          }
+        },
+        "requires": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
         }
       }
     }

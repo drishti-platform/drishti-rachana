@@ -161,6 +161,16 @@ codes:
 - {code: "RCH-2310", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks, analytic.Document]}
 - {code: "RCH-2311", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks]}
 - {code: "RCH-2312", profile: analytic, since: "1.6", raisedBy: [analytic.PanelKeys]}
+- {code: "RCH-2330", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2331", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2332", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2333", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2334", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2335", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2336", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2337", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2338", profile: core, since: "1.13", raisedBy: []}
+- {code: "RCH-2339", profile: core, since: "1.13", raisedBy: []}
 - {code: "RCH-5003", profile: core, since: "1.2", raisedBy: [control.Fire]}
 - {code: "RCH-5020", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.Bind, design.ops.Move, design.ops.OpChecks, design.ops.OpException, design.ops.SetControls, design.ops.SetKeys, design.ops.SetMatch, design.ops.SetStrip, design.ops.SetTitle, design.ops.Text]}
 - {code: "RCH-5021", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.OpException, design.ops.SutraDoc]}
