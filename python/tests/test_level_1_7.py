@@ -19,8 +19,10 @@ def rachana():
 
 
 def test_1_7_is_a_level_of_the_runtime(rachana):
-    assert rachana.levels()["default"] == "1.8"          # 1.8 (a chart figure with its own format) is the newest
-    assert "1.7" in rachana.levels()["levels"]
+    lv = rachana.levels()
+    assert "1.7" in lv["levels"]
+    newest = max(lv["levels"], key=lambda v: tuple(int(x) for x in v.split(".")))
+    assert lv["default"] == newest                       # the default is the newest level the runtime knows, whichever that is
 
 
 def test_the_page_word_a_mapping_and_the_clock_reach_the_view(rachana):

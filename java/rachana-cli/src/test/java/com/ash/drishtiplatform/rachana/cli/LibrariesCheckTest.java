@@ -19,6 +19,7 @@ import com.ash.drishtiplatform.rachana.lib.LibraryResolver;
 import com.ash.drishtiplatform.rachana.lib.LibrarySet;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import com.ash.drishtiplatform.rachana.table.LiveScreen;
+import com.ash.drishtiplatform.rachana.view.ViewModel;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
@@ -112,7 +113,7 @@ class LibrariesCheckTest {
         Path dir = root.resolve(name);
         Files.createDirectories(dir.resolve("fragments"));
         Files.writeString(dir.resolve(name + ".rachana-lib.yaml"), MainTest.MANIFEST.replace("library: demo", "library: " + name));
-        Files.writeString(dir.resolve("fragments/figure.v1.fragment.yaml"), MainTest.FIGURE.replace("rachana: 1.2", "rachana: 1.8"));   // beside core, at core's level
+        Files.writeString(dir.resolve("fragments/figure.v1.fragment.yaml"), MainTest.FIGURE.replace("rachana: 1.2", "rachana: " + ViewModel.NEWEST));   // beside core, at core's level
         Files.writeString(dir.resolve("LICENSE"), licence);
         assertEquals(0, Main.run(new String[] {"lib", "build", dir.toString()}));
         return dir;
@@ -129,7 +130,7 @@ class LibrariesCheckTest {
         LibraryResolver all = LibraryResolver.first(List.of(LibraryResolver.folder(repo.resolve("libraries")),
                 LibraryResolver.folder(folders), LibraryResolver.archives(tmp.resolve("rlibs"))));
         String sutra = """
-                rachana: 1.8
+                rachana: LEVEL
                 sutra: mixed
                 version: 1
                 libraries: [core@1, extfolder@1, extpack@1]
@@ -145,7 +146,7 @@ class LibrariesCheckTest {
                   - use: extpack/figure@1
                     as: other
                     with: { value: "sum($.sales, 'REVENUE_USD')" }
-                """;
+                """.replace("rachana: LEVEL", "rachana: " + ViewModel.NEWEST);
         Rachana rachana = Rachana.core().language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).libraries(LibrarySet.of(all));
         Sutra parsed = rachana.parser().parse(sutra, "mixed.sutra.yaml", "library");
         assertEquals(List.of(), new SutraExpressions(rachana.compiler()).check(parsed));

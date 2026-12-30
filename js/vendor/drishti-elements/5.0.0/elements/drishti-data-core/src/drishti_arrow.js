@@ -293,8 +293,9 @@ export function fetchFrame(url, o) {
  */
 export class ArrowClient {
   /**
-   * @param {{capabilitiesUrl: string (default: the configured endpoint `capabilities`; none: Arrow over HTTP only), flight: (boolean|{doGet: string}), fetch: Function, Arrow: Object, headers: Object}} [o]
-   *   capabilitiesUrl: where the server says what it offers ({flightHttp: {doGet: url}}); flight: false never asks, an object names it
+   * @param {{capabilitiesUrl: string, flight: (boolean|{doGet: string}), fetch: Function, Arrow: Object, headers: Object}} [o]
+   *   capabilitiesUrl: where the server says what it offers ({flightHttp: {doGet: url}}), default the configured endpoint
+   *   `capabilities` (with none, Arrow over HTTP only); flight: false never asks, an object names it
    */
   constructor(o) {
     this.o = Object.assign({ capabilitiesUrl: endpoint('capabilities') }, o);
