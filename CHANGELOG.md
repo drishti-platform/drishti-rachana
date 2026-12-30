@@ -18,6 +18,10 @@ compiled page raises no "earlier spelling" line in the browser console.
   `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it, every pin of the version moved (the poms, the Python assets, the command line, the tests and
   the guides) and the row of `js/vendor/README.md` rewritten with the commit, the command and the pack's SHA-384.
 - **Documentation checked against the code:** language level 1.9 and Java 25 in the README, library versions, the server jar's name and how the conformance cases are run.
+- **Studio starts on Elements 5.0.0, and the browser checks build at level 1.9.** Studio no longer passes `label` to the designer shell (Elements 5.0
+  keeps that name as a read-only default, so a host value stopped the page before it was ready); the title still names Studio. The paint check's
+  added Sutra, which uses `core/ranked-bars@1`, declares the level of the example's own Sutras (`RCH-2008` below 1.9), and the catalogue test reads
+  each fragment's level from its file.
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 - **Language level 1.9: clearer names for seven grid layout words** (SPEC 2.17, `spec/1/LEVEL-1.9.md`): `showWhen`, `fixedPlace` and `fixedPin` on a column;
   `filterRow`, `statusItems`, `sidePanel` and `grandTotalAt` on a grid or live panel. The earlier spellings stay valid at every level: a Sutra of 1.0 to 1.8
