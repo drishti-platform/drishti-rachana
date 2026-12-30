@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The S15 review (R1, section 3) of the application tools, one test or more per finding: the compiler's page names on V8 (3.1), versions
+"""Corrections of the application tools, one test or more per finding: the compiler's page names on V8 (3.1), versions
 never overwritten across callers (3.2), the second draft rebased, not stuck (3.3), limits and missing pages (3.4), any malformed YAML one
 refusal (3.5), the server's base and visibility rules and the page rules on application pages (3.6), honest answers (3.7), path segments,
 the per-person cap and a bounded diff (3.8)."""
@@ -351,7 +351,7 @@ def test_3_8_the_line_diff_is_bounded_and_keeps_head_and_tail():
     assert [r["op"] for r in small] == ["same", "removed", "added", "same"]
 
 
-# ---- review R2 -------------------------------------------------------------------------------------------------------------------
+# ---- further corrections -------------------------------------------------------------------------------------------------------------------
 
 def test_r2_a_state_set_from_an_unreadable_expression_is_unknown_never_true(kit):
     folder, _ = apps.read(app_fixture.FILES)

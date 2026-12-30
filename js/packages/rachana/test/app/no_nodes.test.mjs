@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 // A page without Drishti Elements' node builder gets ONE error, RACHANA_NO_NODES (docs/IN_YOUR_APP.md, Troubleshooting), and a view asks
-// for the builder before it reads anything (review R1 1.1, R2).
+// for the builder before it reads anything.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
