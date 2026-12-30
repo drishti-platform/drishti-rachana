@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## 1.11.0 (2026-12-29): language level 1.9
+## 1.11.0 (2026-12-30): language level 1.9
 
 **The release of language level 1.9 and Drishti Elements 5.0.0.** A Sutra written for 1.8 compiles to the same result, byte for byte. The fragment
 libraries are written for 1.9, and a Sutra uses fragments of its own level or below: a Sutra that uses a library fragment declares `rachana: 1.9`
