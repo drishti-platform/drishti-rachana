@@ -88,15 +88,17 @@ public final class CheckCode {
 
     /**
      * The verdict: {@code ok} when there is no problem, the bundle's name ({@code sha256:<hex>} of its UTF-8 bytes; null when the text is
-     * not UTF-8), the problems in source order, and the facts (see {@link CheckCode}).
+     * not UTF-8), the problems in source order, the facts (see {@link CheckCode}), the declaration's hash ({@link CodeDeclarations#hash})
+     * and the ladder of the generated path ({@code RGK-212}, {@link CodeDeclarations#ladder} over these facts: the refusal's words, or null
+     * when the bundle interacts or was refused). One answer for every host: a Drishti server on the JVM and the tools bundle both read it here.
      */
-    public record Report(boolean ok, String hash, List<Problem> problems, Map<String, Object> facts) {
+    public record Report(boolean ok, String hash, List<Problem> problems, Map<String, Object> facts, String declaration, String ladder) {
         public Report {
             problems = List.copyOf(problems);
             facts = Collections.unmodifiableMap(new LinkedHashMap<>(facts));
         }
 
-        /** {@code {ok, hash, checker, problems, facts}} as plain JSON values. */
+        /** {@code {ok, hash, checker, problems, facts, declaration, ladder}} as plain JSON values. */
         public Map<String, Object> toMap() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("ok", ok);
@@ -106,6 +108,8 @@ public final class CheckCode {
             problems.forEach(p -> ps.add(p.toMap()));
             m.put("problems", ps);
             m.put("facts", facts);
+            m.put("declaration", declaration);
+            m.put("ladder", ladder);
             return m;
         }
     }
@@ -151,32 +155,9 @@ public final class CheckCode {
         return script == null || utf8Problem(script) >= 0 ? null : "sha256:" + Sha256.hex(script.getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * The declaration hash (2.20.6) of a panel's declaration as a plain map: its stored form ({@link CodeDeclarations#stored}, the one
-     * canonical writer: absent parts empty, the state lists and the actions sorted, keys sorted) hashed by {@link CodeDeclarations#hash}.
-     */
-    @SuppressWarnings("unchecked")
+    /** The declaration hash (2.20.6): {@link CodeDeclarations#hash}, the one implementation (kept under this name for check_code's callers). */
     public static String declarationHash(Map<String, ?> d) {
-        Map<String, ?> state = d.get("state") instanceof Map<?, ?> m ? (Map<String, ?>) m : Map.of();
-        return CodeDeclarations.hash(CodeDeclarations.stored(text(d.get("id")), text(d.get("bundle")), text(d.get("why")), text(d.get("alt")),
-                (Map<String, ?>) mapOrNull(d.get("reads")), texts(state.get("in")), texts(state.get("out")), (Map<String, ?>) mapOrNull(d.get("emits")),
-                texts(d.get("actions")), (Map<String, ?>) mapOrNull(d.get("on"))));
-    }
-
-    private static String text(Object v) {
-        return v == null ? null : String.valueOf(v);
-    }
-
-    private static Map<?, ?> mapOrNull(Object v) {
-        return v instanceof Map<?, ?> m ? m : null;
-    }
-
-    private static List<String> texts(Object v) {
-        List<String> out = new ArrayList<>();
-        if (v instanceof List<?> l) {
-            l.forEach(x -> out.add(String.valueOf(x)));
-        }
-        return out;
+        return CodeDeclarations.hash(d);
     }
 
     static int utf8Problem(String s) {
@@ -229,6 +210,7 @@ public final class CheckCode {
         final Set<String> factTags = new LinkedHashSet<>();
         final Set<String> factEvents = new LinkedHashSet<>();
         final List<Object> unseen = new ArrayList<>();
+        final Map<String, ?> declaration;
         boolean capture;
         boolean canvas;
         boolean measure;
@@ -236,6 +218,7 @@ public final class CheckCode {
 
         Run(RenderVocabulary v, Map<String, ?> d) {
             this.v = v;
+            this.declaration = d;
             reads = keys(d.get("reads"));
             emits = keys(d.get("emits"));
             actions = items(d.get("actions"));
@@ -317,7 +300,9 @@ public final class CheckCode {
             facts.put("measure", measure);
             facts.put("interactive", !factEvents.isEmpty() || eventsUnseen || capture || canvas || measure);
             facts.put("unseen", List.copyOf(unseen));
-            return new Report(sorted.isEmpty(), hash, sorted, facts);
+            Map<String, Object> stored = CodeDeclarations.stored(declaration);
+            String ladder = sorted.isEmpty() ? CodeDeclarations.ladder(stored, factEvents, capture, canvas, measure, Boolean.TRUE.equals(facts.get("interactive"))) : null;
+            return new Report(sorted.isEmpty(), hash, sorted, facts, CodeDeclarations.hash(stored), ladder);
         }
 
         // ---- the walk ----

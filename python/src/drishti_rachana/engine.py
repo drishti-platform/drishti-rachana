@@ -145,7 +145,7 @@ class Rachana:
 
     def check_code(self, script: str, declaration: dict[str, Any], max_bytes: int | None = None) -> dict[str, Any]:
         """``check_code`` (level 1.12, 2.20.5; L3 contract 6.4): the static check of one code-panel bundle against its panel's stored
-        declaration, the same code the server runs (tools bundle). Answers ``{ok, hash, checker, problems, facts, declaration}``: the
+        declaration, the same code the server runs (tools bundle). Answers ``{ok, hash, checker, problems, facts, declaration, ladder}``: the
         bundle's name, the problems (``RCH-2190``..``2196``, each with line, column and words), what the bundle does (the facts the ladder
         refusal ``RGK-212`` is decided from) and the declaration's hash."""
         req: dict[str, Any] = {"script": script, "declaration": declaration}

@@ -5,6 +5,13 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
+- **One declaration hash** (2.20.6): `CodeDeclarations.hash` hashes the stored form of whatever spelling it is given (`CodeDeclarations.stored(Map)`,
+  idempotent), so it and `CheckCode.declarationHash` (now a one-line delegate) can no longer disagree on a host's declaration (kind present,
+  `on` absent, lists in any order). Shared vectors `spec/1/l3-contract/declaration-hash-vectors.json` pin the stored form and the hash on the
+  JVM (`DeclarationHashVectorsTest`) and in Node (`declaration_hash_vectors.test.mjs`, its own canonical writer; the bundle check once rebuilt).
+  `check_code`'s report carries `declaration` and `ladder` (the `RGK-212` decision over its facts, null when the bundle interacts) on the JVM
+  and in the tools bundle alike.
+
 - **Gate GB conditions (Rachana).** `checkApp`: a page link (`link: {page, args}`) and a nav entry's `args` carry output taint into the
   page they open as a `go` does, and the cross-page taint runs to a true fixpoint (no 16-round stop; a 40-page chain test). `check_code`:
   hostile nests (patterns, `new`, `**`) are refused as `RCH-2190`, `+` and class chains are walked without recursion, a stack error is a

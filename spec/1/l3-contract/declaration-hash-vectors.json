@@ -1,0 +1,190 @@
+{
+ "_comment": "The declaration hash (SPEC 2.20.6), pinned: each declaration (any spelling), its stored form as the one canonical writer (CodeDeclarations.stored) writes it, and its hash (CodeDeclarations.hash: sha256: and the lower-case hex SHA-256 of the canonical JSON of FORMAT 8, keys by code point). Read by the JVM test (DeclarationHashVectorsTest) and the Node test (declaration_hash_vectors.test.mjs); a change here is a change of every stored hash.",
+ "vectors": [
+  {
+   "name": "a host's declaration with kind and no on, keys and actions in any order (the Drishti bridge test's panel)",
+   "declaration": {
+    "id": "curve",
+    "kind": "code",
+    "bundle": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "why": "drag points on a curve to set the limit",
+    "alt": "Limit curve",
+    "reads": {
+     "rows": "lim",
+     "many": "big",
+     "ided": "keyed"
+    },
+    "state": {
+     "in": [
+      "desk"
+     ],
+     "out": [
+      "picked"
+     ]
+    },
+    "emits": {
+     "pick": {
+      "name": "text"
+     }
+    },
+    "actions": [
+     "var-limit.request-increase",
+     "var-limit.explain-breach"
+    ]
+   },
+   "stored": {
+    "actions": [
+     "var-limit.explain-breach",
+     "var-limit.request-increase"
+    ],
+    "alt": "Limit curve",
+    "bundle": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "emits": {
+     "pick": {
+      "name": "text"
+     }
+    },
+    "id": "curve",
+    "kind": "code",
+    "reads": {
+     "ided": "keyed",
+     "many": "big",
+     "rows": "lim"
+    },
+    "state": {
+     "in": [
+      "desk"
+     ],
+     "out": [
+      "picked"
+     ]
+    },
+    "why": "drag points on a curve to set the limit"
+   },
+   "hash": "sha256:a9c7a4dc4be9db6c890a444be91647d6852a9cd5d4a5128038a892914c6aef48"
+  },
+  {
+   "name": "the curve editor with an on: list (order kept), absent kind",
+   "declaration": {
+    "on": {
+     "point-moved": [
+      {
+       "set": {
+        "to": "event.tenor",
+        "state": "picked"
+       }
+      },
+      {
+       "fire": "moved",
+       "count": 2
+      }
+     ]
+    },
+    "actions": [
+     "curve.propose"
+    ],
+    "emits": {
+     "point-moved": {
+      "value": "number",
+      "tenor": "text"
+     }
+    },
+    "state": {
+     "out": [
+      "picked"
+     ],
+     "in": [
+      "asof"
+     ]
+    },
+    "reads": {
+     "limits": "limits",
+     "curve": "curve"
+    },
+    "alt": "Curve editor",
+    "why": "drag points on a curve; no element offers it",
+    "bundle": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "id": "curve-editor"
+   },
+   "stored": {
+    "actions": [
+     "curve.propose"
+    ],
+    "alt": "Curve editor",
+    "bundle": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "emits": {
+     "point-moved": {
+      "tenor": "text",
+      "value": "number"
+     }
+    },
+    "id": "curve-editor",
+    "kind": "code",
+    "on": {
+     "point-moved": [
+      {
+       "set": {
+        "state": "picked",
+        "to": "event.tenor"
+       }
+      },
+      {
+       "count": 2,
+       "fire": "moved"
+      }
+     ]
+    },
+    "reads": {
+     "curve": "curve",
+     "limits": "limits"
+    },
+    "state": {
+     "in": [
+      "asof"
+     ],
+     "out": [
+      "picked"
+     ]
+    },
+    "why": "drag points on a curve; no element offers it"
+   },
+   "hash": "sha256:eb30dbd4ec68dc2fa788fe8d1ae81a4ea3e8abd5af2c2b151aca9a558774b699"
+  },
+  {
+   "name": "parts absent: written empty; state lists sorted by code point; text beyond ASCII",
+   "declaration": {
+    "id": "p",
+    "bundle": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "why": "café über",
+    "state": {
+     "in": [
+      "b",
+      "a",
+      "B",
+      "é"
+     ]
+    }
+   },
+   "stored": {
+    "actions": [],
+    "alt": null,
+    "bundle": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "emits": {},
+    "id": "p",
+    "kind": "code",
+    "reads": {},
+    "state": {
+     "in": [
+      "B",
+      "a",
+      "b",
+      "é"
+     ],
+     "out": []
+    },
+    "why": "café über"
+   },
+   "hash": "sha256:c2efe66d1f9919eeb6e14a4cb70e6ebe1c57520238f0ac48acd11ef421d031da"
+  }
+ ]
+}

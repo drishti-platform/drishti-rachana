@@ -149,7 +149,7 @@ final class Facade {
     /** The language levels this runtime reads and the default of the tools: {@code {"default": "1.2", "levels": ["1.0", ...]}} (Grammar.DEFAULT_LEVEL, the one place). */
     /**
      * {@code check_code} (level 1.12, 2.20.5): {@code {script, declaration, maxBytes?, vocabulary?}} answered by the report of
-     * {@link com.ash.drishtiplatform.rachana.code.CheckCode} ({@code {ok, hash, checker, problems, facts}}) with the declaration's hash, or
+     * {@link com.ash.drishtiplatform.rachana.code.CheckCode} ({@code {ok, hash, checker, problems, facts, declaration, ladder}}: the report carries the declaration's hash and the RGK-212 ladder), or
      * {@code {"error": ...}} when the request cannot be read. The same code the server runs on the JVM.
      */
     @SuppressWarnings("unchecked")
@@ -170,7 +170,6 @@ final class Facade {
             java.util.Map<String, Object> decl = (java.util.Map<String, Object>) d;
             java.util.Map<String, Object> out = new java.util.LinkedHashMap<>(
                     com.ash.drishtiplatform.rachana.code.CheckCode.check(script, decl, max, vocabulary).toMap());
-            out.put("declaration", com.ash.drishtiplatform.rachana.code.CheckCode.declarationHash(decl));
             return Json.write(out);
         } catch (IllegalArgumentException e) {
             return Json.write(Ordered.map("error", String.valueOf(e.getMessage())));

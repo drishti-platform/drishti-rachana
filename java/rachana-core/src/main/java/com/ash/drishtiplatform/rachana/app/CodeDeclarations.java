@@ -64,6 +64,36 @@ public final class CodeDeclarations {
         return sortKeys(d);
     }
 
+    /**
+     * The stored form of a declaration given as plain JSON values (the contract's {@code codePanel}, in any key order, any list order, parts
+     * absent or present): {@link #stored(String, String, String, String, Map, List, List, Map, List, Map)} of its parts. Idempotent: the
+     * stored form of a stored form is itself, so {@link #hash} gives one answer for every spelling of one panel.
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> stored(Map<String, ?> declaration) {
+        Map<String, ?> d = declaration == null ? Map.of() : declaration;
+        Map<String, ?> state = d.get("state") instanceof Map<?, ?> m ? (Map<String, ?>) m : Map.of();
+        return stored(text(d.get("id")), text(d.get("bundle")), text(d.get("why")), text(d.get("alt")), (Map<String, ?>) mapOrNull(d.get("reads")),
+                texts(state.get("in")), texts(state.get("out")), (Map<String, ?>) mapOrNull(d.get("emits")), texts(d.get("actions")),
+                (Map<String, ?>) mapOrNull(d.get("on")));
+    }
+
+    private static String text(Object v) {
+        return v == null ? null : String.valueOf(v);
+    }
+
+    private static Map<?, ?> mapOrNull(Object v) {
+        return v instanceof Map<?, ?> m ? m : null;
+    }
+
+    private static List<String> texts(Object v) {
+        List<String> out = new ArrayList<>();
+        if (v instanceof List<?> l) {
+            l.forEach(x -> out.add(String.valueOf(x)));
+        }
+        return out;
+    }
+
     private static List<String> sorted(List<String> l) {
         List<String> out = new ArrayList<>(l == null ? List.of() : l);
         out.sort(CODE_POINT);
@@ -98,9 +128,13 @@ public final class CodeDeclarations {
         return sb.toString();
     }
 
-    /** The declaration hash (rule 5): {@code sha256:} and the lower-case hex SHA-256 of the canonical JSON of the stored form. */
-    public static String hash(Map<String, ?> stored) {
-        return "sha256:" + com.ash.drishtiplatform.rachana.lib.Sha256.hex(json(sortKeys(stored)).getBytes(StandardCharsets.UTF_8));
+    /**
+     * THE declaration hash (rule 5), the only one: {@code sha256:} and the lower-case hex SHA-256 of the canonical JSON of the declaration's
+     * stored form ({@link #stored(Map)}; a stored form is its own). The compiler, {@code check_code} (JVM and the tools bundle) and a host's
+     * store all call this; the shared vectors {@code spec/1/l3-contract/declaration-hash-vectors.json} pin it on the JVM and in Node.
+     */
+    public static String hash(Map<String, ?> declaration) {
+        return "sha256:" + com.ash.drishtiplatform.rachana.lib.Sha256.hex(json(stored(declaration)).getBytes(StandardCharsets.UTF_8));
     }
 
     /**

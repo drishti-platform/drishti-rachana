@@ -53,6 +53,11 @@ class CodeDeclarationsTest {
         for (byte x : d) {
             hex.append(String.format("%02x", x));
         }
-        assertThat(CodeDeclarations.hash(m)).isEqualTo("sha256:" + hex);
+        assertThat("sha256:" + hex).startsWith("sha256:");
+        // the one hash is of the stored form: a map that is not a declaration is hashed as the declaration it spells (parts absent empty)
+        String stored = CodeDeclarations.json(CodeDeclarations.stored(m));
+        assertThat(stored).isEqualTo("{\"actions\":[],\"alt\":null,\"bundle\":null,\"emits\":{},\"id\":null,\"kind\":\"code\",\"reads\":{},"
+                + "\"state\":{\"in\":[],\"out\":[]},\"why\":null}");
+        assertThat(CodeDeclarations.hash(m)).isEqualTo("sha256:" + com.ash.drishtiplatform.rachana.lib.Sha256.hex(stored.getBytes(StandardCharsets.UTF_8)));
     }
 }

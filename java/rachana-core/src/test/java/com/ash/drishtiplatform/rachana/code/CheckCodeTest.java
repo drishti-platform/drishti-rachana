@@ -99,7 +99,7 @@ class CheckCodeTest {
     @Test
     void theReportAsJsonValues() {
         Map<String, Object> m = check(resource("curve-worker.js")).toMap();
-        assertThat(m.keySet()).containsExactly("ok", "hash", "checker", "problems", "facts");
+        assertThat(m.keySet()).containsExactly("ok", "hash", "checker", "problems", "facts", "declaration", "ladder");
         assertThat(m.get("checker")).isEqualTo(CheckCode.VERSION);
         assertThat(Json.write(m)).contains("\"interactive\":true");
     }

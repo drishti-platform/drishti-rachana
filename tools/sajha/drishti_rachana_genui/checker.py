@@ -94,7 +94,7 @@ def doc_lint(text: str, file: str, kind: str) -> list[dict]:
 def check_code(script: str, declaration: dict) -> dict:
     """``check_code`` (level 1.12, 2.20.5): a code panel's bundle checked against its panel's stored declaration by the compiler's own
     code on V8, the same code the Drishti server runs on the JVM (no copy of its rules here). The answer is the compiler's report
-    ``{ok, hash, checker, problems, facts, declaration}``; ``RGK-150`` when the engine is not here. A pass names the bundle by its hash; a
+    ``{ok, hash, checker, problems, facts, declaration, ladder}``; ``RGK-150`` when the engine is not here. A pass names the bundle by its hash; a
     host still stores a bundle only after its own check of the stored declaration."""
     eng = engine()
     if eng is None or not hasattr(eng, "check_code"):

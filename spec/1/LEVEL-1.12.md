@@ -163,7 +163,8 @@ spellings of one panel store the same bytes:
    depth; the effect lists of `on` keep their written order.
 4. Each effect of `on` is stored as the effect's mapping as written, with its expressions and templates as written.
 5. The bytes are the canonical JSON of FORMAT 8 (keys in the order of rule 3, no space, UTF-8, numbers in FORMAT 9's form); the
-   **declaration hash** is `sha256:` and the lower-case hex SHA-256 of those bytes.
+   **declaration hash** is `sha256:` and the lower-case hex SHA-256 of those bytes. There is one implementation (`CodeDeclarations.hash`, of the stored form of
+   whatever spelling is given); [l3-contract/declaration-hash-vectors.json](l3-contract/declaration-hash-vectors.json) pins it for every host.
 
 A declaration with a key outside the schema is refused, never ignored (`RCH-2180`, contract I23). Conformance: a `problem` case expects
 `declarations`, the stored form by panel id (CONFORMANCE 5.8).
@@ -199,7 +200,7 @@ A generated page of an application may hold a code panel only through the host's
 
 | Code | Refusal | At |
 |---|---|---|
-| `RGK-212` | **the ladder**: a code panel where Core or an offered element covers the need. Decided from the bundle's `check_code` report: a bundle that lists no input event (`on` in `h` props), no `capture`, no `canvas` and no `measure`, and nothing the check could not see (props that are not an object literal, spread props, a computed prop name, `drishti.h` passed as a value: `facts.interactive`), draws without interaction, and is refused with the Core construct its `reads` suggest (one `rows` read: `table` or `grid`; several, or none: Core panels or an offered element), or the words to say in `why` what is needed. A nudge of the generated path, never a control | the panel's `bundle` |
+| `RGK-212` | **the ladder**: a code panel where Core or an offered element covers the need. Decided from the bundle's `check_code` report: a bundle that lists no input event (`on` in `h` props), no `capture`, no `canvas` and no `measure`, and nothing the check could not see (props that are not an object literal, spread props, a computed prop name, `drishti.h` passed as a value: `facts.interactive`), draws without interaction, and is refused with the Core construct its `reads` suggest (one `rows` read: `table` or `grid`; several, or none: Core panels or an offered element), or the words to say in `why` what is needed; `check_code`'s report answers this decision as `ladder` (null when the bundle interacts), so every host reads the one implementation. A nudge of the generated path, never a control | the panel's `bundle` |
 | `RGK-213` | a code panel in a generated page whose author does not hold `genui:code` | the panel's `kind` |
 | `RGK-214` | the `code` layer switched off for this person, or the sandbox not available (as 2.19.10) | the panel's `kind` |
 
@@ -214,6 +215,7 @@ approves it (four eyes always; contract addendum A1).
 | `sutra-1.12.schema.json` (now merged into the generated schema) | a code panel as written (2.20.1) |
 | `viewmodel-1.12.schema.json` (now merged into the generated schema) | contract 1.12's addition (2.20.7) |
 | [l3-contract/declaration-1.schema.json](l3-contract/declaration-1.schema.json) | the stored form (2.20.6), byte for byte the contract's; a guard compares the four contract files by hash with the contract's own copies |
+| [l3-contract/declaration-hash-vectors.json](l3-contract/declaration-hash-vectors.json) | declarations, their stored forms and their hashes (2.20.6), read by the JVM and the Node tests; not a contract file |
 
 The first two are transitional, as for 1.10 and 1.11. Rachana-EL is unchanged; 4.3 gains the row "`event.<field>`: in a code panel's
 `on:` (2.20.3), the field `emits` declares".
