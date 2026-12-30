@@ -336,8 +336,12 @@ public final class RachanaSchema {
                         "command", text("The writes: command that amends a record"), "create", text("The writes: command that creates a record"),
                         "approval", Map.of("enum", List.of("none", "one", "two", "four-eyes")), "reason", Map.of("enum", List.of("required", "optional")),
                         "stamp", Ordered.map("type", "object", "additionalProperties", false, "description",
-                                "The record's fields the server sets from the approvals when the change is released: by (who approved), at (when); no form field may bind them",
-                                "properties", Ordered.map("by", text("The record field that holds who approved"), "at", text("The record field that holds when the last approval was given"))))));
+                                "The record's fields the server sets from the approvals when the change is released: by (who approved), at (when), status (a field set to the value an approval gives); no form field may bind them",
+                                "properties", Ordered.map("by", text("The record field that holds who approved"), "at", text("The record field that holds when the last approval was given"),
+                                        "status", Ordered.map("type", "object", "additionalProperties", false, "required", List.of("field", "value"),
+                                                "description", "A status field the server sets on approval (never sent by a client)",
+                                                "properties", Ordered.map("field", text("The record field that holds the status"),
+                                                        "value", text("The status an approval gives (APPROVED)"))))))));
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("type", "object");
         f.put("description", "How people edit this panel's records or start new ones: drafts, and with save: changes submitted through write-back");

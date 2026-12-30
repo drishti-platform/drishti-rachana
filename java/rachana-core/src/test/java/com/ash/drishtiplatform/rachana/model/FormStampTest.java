@@ -70,4 +70,31 @@ class FormStampTest {
     void theSevenPartSaveStillMakesOneWithNoStamp() {
         assertThat(new Form.Save("trade", "overlay", null, null, null, 1, true).stamp()).isNull();
     }
+
+    /** C-2 (review 4.8): the status an approval gives is server-set too: {@code status: {field, value}}, never a client's value. */
+    @Test
+    void aStampSetsTheStatusAnApprovalGives() {
+        Map<String, Object> raw = form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("by", "APPROVED_BY", "at", "APPROVED_AT",
+                "status", Map.of("field", "STATUS", "value", "APPROVED"))), FIELDS);
+        assertThat(Form.problems(raw)).isEmpty();
+        Form f = Form.fromOption(raw).orElseThrow();
+        assertThat(f.save().stamp()).isEqualTo(new Form.Stamp("APPROVED_BY", "APPROVED_AT", "STATUS", "APPROVED"));
+        assertThat(f.save().stampFields()).containsExactly("APPROVED_BY", "APPROVED_AT", "STATUS");
+        assertThat(Form.fromOption(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("by", "APPROVED_BY")), FIELDS)).orElseThrow()
+                .save().stamp().status()).isNull();
+
+        List<Map<String, Object>> withStatus = List.of(FIELDS.get(0), FIELDS.get(1), Map.of("id", "status", "bind", "STATUS"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS", "value", "APPROVED"))),
+                withStatus))).anyMatch(p -> p.contains("STATUS is set by the server when the change is approved"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", "STATUS")), FIELDS)))
+                .anyMatch(p -> p.contains("'form.save.stamp.status' is a mapping"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS"))), FIELDS)))
+                .anyMatch(p -> p.contains("'form.save.stamp.status.value'"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "the status", "value", "X"))),
+                FIELDS))).anyMatch(p -> p.contains("'form.save.stamp.status.field' names the record's field"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("by", "STATUS", "status", Map.of("field", "STATUS",
+                "value", "X"))), FIELDS))).anyMatch(p -> p.contains("not the by or at field"));
+        assertThat(Form.problems(form(Map.of("target", "owned", "approval", "one", "stamp", Map.of("status", Map.of("field", "STATUS", "value", "X",
+                "when", "now"))), FIELDS))).anyMatch(p -> p.contains("when"));
+    }
 }
