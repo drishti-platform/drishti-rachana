@@ -40,6 +40,6 @@ ADAPTOR = Adaptor(
         "[data-ready-drop] input[type=file]": _NO_UPLOAD,
         "[data-src=\"inbox\"]": _NO_UPLOAD,
         "[data-ready-pick=\"eod.tar.gz\"]": _NO_UPLOAD,
-        "[data-ready-board]": "a link to the inbox screen leaves the application",
     },
+    outside={"[data-ready-board]": "the inbox board is another screen"},
 )

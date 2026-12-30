@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""Approvals queue. Task ids: page ``queue``; panels ``boxes``, ``areas``, ``items`` (table), ``item`` (facts), ``diff``, ``effect``, ``rules``,
+"""Approvals queue. Task ids: page ``queue``; controls ``box``, ``area``, ``kind``; panels ``items`` (table), ``item`` (facts), ``diff``, ``effect``, ``rules``,
 ``decide`` (form with comment), ``thread``."""
 from .base import Adaptor, button, panel
 
@@ -13,9 +13,9 @@ ADAPTOR = Adaptor(
         "test_round3_browser.py": (), "test_ship_browser.py": (), "test_workbench_ux2_browser.py": (),      # they reach the screen through other flows
     },
     selectors={
-        "[data-ap-meta]": panel("boxes"),
+        "[data-ap-meta]": panel("items"),
         "[data-ap-row]": panel("items", "tbody tr"),
-        "[data-ap-kind]": panel("areas", "[name=kind]"),
+        "[data-ap-kind]": "[data-ctl='kind']",
         "[data-ap-refresh]": button("Refresh"),
         "[data-ap-item]": panel("item"),
         "[data-ap-detail]": panel("item"),
@@ -32,15 +32,14 @@ ADAPTOR = Adaptor(
         "[data-ap-thread]": panel("thread"),
     },
     patterns=(
-        (r"\[data-ap-box=(inbox|sent|done|all)\]", r"[data-panel='boxes'] [data-value='\1']"),
-        (r"\[data-ap-group=([a-z]*|'')\]", r"[data-panel='areas'] [data-value=\1]"),
+        (r"\[data-ap-box=(inbox|sent|done|all)\]", r"[data-ctl='box'] [data-value='\1']"),
+        (r"\[data-ap-group=([a-z]*|'')\]", r"[data-ctl='area'] [data-value=\1]"),
         (r"\[data-ap-act=(approve|reject|withdraw)\]", r"[data-action='\1']"),
         (r"\[data-ap-open='([^']+)'\]", r"[data-panel='items'] tbody tr:has-text('\1')"),
         (r"\[data-ap-param=([a-z]+)\]", r"[data-panel='decide'] [name=\1]"),
     ),
-    gaps={
-        "[data-approvals-top]": "the top bar's count belongs to the console shell, not to an application",
-        "[data-approvals-tool]": "the top bar belongs to the console shell",
-        "[data-ap-soon]": "a pinned due-soon list over the queue is one more table; its row order is the server's",
-    },
+    gaps={"[data-ap-soon]": "a pinned due-soon list over the queue is one more table; its row order is the server's"},
+    outside={"[data-approvals-top]": "the top bar's count belongs to the console shell, not to an application",
+             "[data-approvals-tool]": "the top bar belongs to the console shell"},
+    outside_tests=("test_the_top_bar_counts_what_waits_and_opens_the_queue",),
 )

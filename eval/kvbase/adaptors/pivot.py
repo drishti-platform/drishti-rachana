@@ -17,7 +17,7 @@ ADAPTOR = Adaptor(
         "test_pivot_functions_browser.py": (), "test_pivot_switches_browser.py": (),      # every test there needs the workbench's own tools
     },
     selectors={
-        "[data-pv-title]": panel("grid", ".dv-title, h2"),
+        "[data-pv-title]": panel("grid", ".dv-panel-title"),
         "[data-pv-grid] .dg-row": panel("grid", ".dg-row"),
         "[data-pv-grid] .dg-row [role=rowheader] .dg-text": panel("grid", ".dg-row [role=rowheader] .dg-text"),
     },
