@@ -57,10 +57,56 @@ public record Form(String title, String key, String edit, String create, String 
      * over the source), {@code owned} (the host is the record's system of record) or {@code source} (a command of the connector's
      * {@code writes:}: {@code command} for an edit, {@code create} for a new record); {@code kind} is the kind of the records the form
      * edits (the page's kind when absent: a form on a book's trades names {@code trade}); {@code approval} the approvals it needs
-     * (0, 1 or 2; the site's policy may raise it, never lower it); {@code reason} true when a reason must come with it.
+     * (0, 1 or 2; the site's policy may raise it, never lower it); {@code reason} true when a reason must come with it; {@code stamp}
+     * the record's fields the host sets from the approvals when the change is released (who approved, when), or null.
      */
-    public record Save(String kind, String target, String connector, String command, String create, int approval, boolean reason) {
+    public record Save(String kind, String target, String connector, String command, String create, int approval, boolean reason, Stamp stamp) {
         public static final List<String> TARGETS = List.of("overlay", "owned", "source");
+
+        /** A save with no approver stamp. */
+        public Save(String kind, String target, String connector, String command, String create, int approval, boolean reason) {
+            this(kind, target, connector, command, create, approval, reason, null);
+        }
+
+        /** The record fields the stamp sets (empty: none). */
+        public List<String> stampFields() {
+            return stamp == null ? List.of() : stamp.fields();
+        }
+    }
+
+    /**
+     * {@code save.stamp} (APPROVALS_GUIDE.md): the record's fields the host writes from the approvals when an approved change is released,
+     * as ordinary values of the same change, in the same transaction: {@code by} the approvers (in the order they approved, joined by
+     * {@code , }), {@code at} when the last approval was given (an ISO-8601 instant), {@code status} a status field set to its approved
+     * value ({@code status: {field: STATUS, value: APPROVED}}), so no client ever sends the status an approval gives. Server-set only: no
+     * form field may bind them, a client value for them is refused, and they take no part in the conflict check.
+     *
+     * @param by the record field that holds who approved, or null
+     * @param at the record field that holds when, or null
+     * @param status the record field set to {@code statusValue} on approval, or null
+     * @param statusValue the value written into {@code status} (text), or null when there is no status
+     */
+    public record Stamp(String by, String at, String status, String statusValue) {
+
+        /** A stamp of who approved and when, with no status. */
+        public Stamp(String by, String at) {
+            this(by, at, null, null);
+        }
+
+        /** The fields it sets, in the order {@code by}, {@code at}, {@code status}. */
+        public List<String> fields() {
+            List<String> out = new ArrayList<>();
+            if (by != null) {
+                out.add(by);
+            }
+            if (at != null) {
+                out.add(at);
+            }
+            if (status != null) {
+                out.add(status);
+            }
+            return List.copyOf(out);
+        }
     }
 
     public static final String KEY = "form";
@@ -103,7 +149,9 @@ public record Form(String title, String key, String edit, String create, String 
     private static final Pattern BIND = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]{0,63}$");
     private static final Pattern ROLE = Pattern.compile("^[a-z0-9][a-z0-9_-]{0,39}$");
     private static final Set<String> TOP = Ordered.set("title", "key", "edit", "new", "new-label", "roles", "steps", "fields", "rules", "hints", "save");
-    private static final Set<String> SAVE = Ordered.set("kind", "target", "connector", "command", "create", "approval", "reason");
+    private static final Set<String> SAVE = Ordered.set("kind", "target", "connector", "command", "create", "approval", "reason", "stamp");
+    private static final Set<String> STAMP = Ordered.set("by", "at", "status");
+    private static final Set<String> STAMP_STATUS = Ordered.set("field", "value");
     private static final Pattern NAME = Pattern.compile("^[a-z0-9][a-z0-9-]{0,63}$");
     private static final Set<String> FIELD = Ordered.set("id", "label", "type", "bind", "required", "min", "max", "pattern", "max-length",
             "options", "editable-by", "readonly", "reason", "step", "placeholder", "fmt", "new", "currency", "tz", "default");
@@ -343,6 +391,7 @@ public record Form(String title, String key, String edit, String create, String 
         }
         if (m.get("save") != null) {
             save(m.get("save"), create != null, out);
+            stampBinds(m.get("save"), m.get("fields"), out);
         }
         if (m.get("hints") != null) {
             if (!(m.get("hints") instanceof List<?> hl)) {
@@ -406,6 +455,68 @@ public record Form(String title, String key, String edit, String create, String 
         Object reason = m.get("reason");
         if (reason != null && !List.of("required", "optional").contains(reason.toString())) {
             out.add("'form.save.reason' is required or optional, not '" + reason + "'");
+        }
+        Object stamp = m.get("stamp");
+        if (stamp != null) {
+            if (!(stamp instanceof Map<?, ?> sm) || sm.isEmpty()) {
+                out.add("'form.save.stamp' is a mapping: { by: <record field>, at: <record field>, status: { field, value } } (who approved, when, the status it gives)");
+            } else {
+                unknown(sm, STAMP, "form.save.stamp", out);
+                for (String k : List.of("by", "at")) {
+                    if (sm.get(k) != null && !BIND.matcher(sm.get(k).toString()).matches()) {
+                        out.add("'form.save.stamp." + k + "' names the record's field (APPROVED_BY), not '" + sm.get(k) + "'");
+                    }
+                }
+                if (sm.get("by") != null && sm.get("by").equals(sm.get("at"))) {
+                    out.add("'form.save.stamp' names two fields: by and at cannot be the same field");
+                }
+                Object status = sm.get("status");
+                if (status != null) {
+                    if (!(status instanceof Map<?, ?> st)) {
+                        out.add("'form.save.stamp.status' is a mapping: { field: <record field>, value: <the status an approval gives> }");
+                    } else {
+                        unknown(st, STAMP_STATUS, "form.save.stamp.status", out);
+                        Object field = st.get("field");
+                        Object value = st.get("value");
+                        if (field == null || !BIND.matcher(field.toString()).matches()) {
+                            out.add("'form.save.stamp.status.field' names the record's field (STATUS), not '" + field + "'");
+                        } else if (field.equals(sm.get("by")) || field.equals(sm.get("at"))) {
+                            out.add("'form.save.stamp.status.field' is its own field: not the by or at field");
+                        }
+                        if (!(value instanceof String text) || text.isBlank()) {
+                            out.add("'form.save.stamp.status.value' is the status an approval gives, as text (APPROVED; quote a number or true: '1'), not '"
+                                    + value + "'");
+                        }
+                    }
+                }
+                if (approval == null || approvals(approval.toString()) <= 0) {
+                    out.add("'form.save.stamp' records who approved: it needs approval: one or two (this form's changes need none)");
+                }
+            }
+        }
+    }
+
+    /** A form field bound to a stamp field is refused: the host sets those from the approvals, never a person. */
+    private static void stampBinds(Object save, Object fields, List<String> out) {
+        if (!(save instanceof Map<?, ?> sv) || !(sv.get("stamp") instanceof Map<?, ?> sm) || !(fields instanceof List<?> fl)) {
+            return;
+        }
+        Set<String> stamped = new LinkedHashSet<>();
+        for (String k : List.of("by", "at")) {
+            if (sm.get(k) != null) {
+                stamped.add(sm.get(k).toString());
+            }
+        }
+        if (sm.get("status") instanceof Map<?, ?> st && st.get("field") != null) {
+            stamped.add(st.get("field").toString());           // the status an approval gives: never sent by a client
+        }
+        for (Object f : fl) {
+            if (f instanceof Map<?, ?> fm && fm.get("id") != null) {
+                String bind = fm.get("bind") != null ? fm.get("bind").toString() : fm.get("id").toString();
+                if (stamped.contains(bind)) {
+                    out.add("field " + fm.get("id") + ": " + bind + " is set by the server when the change is approved (form.save.stamp): no field may edit it");
+                }
+            }
         }
     }
 
@@ -738,8 +849,13 @@ public record Form(String title, String key, String edit, String create, String 
         }
         Save save = null;
         if (m.get("save") instanceof Map<?, ?> sv) {
+            Stamp stamp = null;
+            if (sv.get("stamp") instanceof Map<?, ?> sm) {
+                Map<?, ?> st = sm.get("status") instanceof Map<?, ?> x ? x : Map.of();
+                stamp = new Stamp(str(sm.get("by")), str(sm.get("at")), str(st.get("field")), str(st.get("value")));
+            }
             save = new Save(str(sv.get("kind")), str(sv.get("target")), str(sv.get("connector")), str(sv.get("command")), str(sv.get("create")),
-                    sv.get("approval") == null ? 0 : Math.max(0, approvals(sv.get("approval").toString())), "required".equals(str(sv.get("reason"))));
+                    sv.get("approval") == null ? 0 : Math.max(0, approvals(sv.get("approval").toString())), "required".equals(str(sv.get("reason"))), stamp);
         }
         return new Form(str(m.get("title")), str(m.get("key")), str(m.get("edit")), str(m.get("new")), str(m.get("new-label")), strs(m.get("roles")),
                 steps, fields, rules, hints, save);

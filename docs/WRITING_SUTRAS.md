@@ -414,7 +414,9 @@ masked value is never an option, and a `where` or a search over a masked field n
 
 A panel's `form:` lets people edit the records the panel shows, or start new ones, and keeps what they type as **drafts**; a draft that
 passes its own checks raises a `submit` action for the host (SPEC 2.5; a form's shape problems are `RCH-2058`). `form.save` (where a
-submitted draft goes: an overlay, the record itself, a connector command, with approvals) is the `drishti` profile's, not Core's.
+submitted draft goes: an overlay, the record itself, a connector command, with approvals) is the `drishti` profile's, not Core's. With
+approvals, `form.save.stamp: {by: APPROVED_BY, at: APPROVED_AT, status: {field: STATUS, value: APPROVED}}` has the host write who approved,
+when, and the status an approval gives (text) into the record; no field of the form may bind those fields.
 
 | Key | Required | Type | Meaning |
 |---|---|---|---|

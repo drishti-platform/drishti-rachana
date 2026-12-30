@@ -135,6 +135,10 @@ libraries are written for 1.9, and a Sutra uses fragments of its own level or be
 warning `RCH-2049` naming the new key. The painter is Elements 5.0.0, whose grid takes clearer option names; the compiler writes only those, so a
 compiled page raises no "earlier spelling" line in the browser console.
 
+- **`form.save.stamp` (drishti profile): the server writes who approved, when, and the status an approval gives.** `stamp: {by, at,
+  status: {field, value}}` names the record's fields; when the last approval releases a change, the host sets `by` to the approvers,
+  `at` to the time of the last approval and `status.field` to `status.value` (text). It needs `approval: one` or `two`; no form field may
+  bind a stamped field (`RCH-2058`), and the keys are in the Sutra schema.
 - **Drishti Elements 5.0.0 is vendored** (`js/vendor/drishti-elements/5.0.0/`, replacing 4.2.1; the pack of commit `00b27953`, a release candidate
   until the release cut), with Elements' `LICENSE` and `THIRD-PARTY-NOTICES.txt` beside it. Every pin moved with it: the poms, the Python assets and
   their wheel mapping, the command line's site, Studio, the test pages and the guides.
