@@ -352,7 +352,7 @@ case names the manifest its host loads with `given.elements`: a fixture folder b
 | `sutra/level-1-11/elements` | the view of an element panel: `HostPanel` with `tag`, `library`, `data`, `bind`, the dataset, `ViewModel.elements` (2.19.9) |
 
 The generated-path refusals (`RGK-210`, `RGK-211`, `RGK-214`) are a host's, not the compiler's: their cases are in the kit's
-`tools/sajha/tests/fixtures/generated_layers_cases.json`, which every host of generated Sutras reads.
+`spec/1/genui/generated-layers-cases.json` (on the class path of rachana-core as `rachana/genui/generated-layers-cases.json`), which every host of generated Sutras reads.
 
 #### 2.19.14 Why no earlier Sutra changes meaning (the reading proof) [since 1.11]
 

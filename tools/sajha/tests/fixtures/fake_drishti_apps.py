@@ -97,7 +97,17 @@ class FakeDrishtiApps(fake_drishti.FakeDrishti):
         return {"compiled": False, "compiled_note": "the host's checks only"}
 
     def sees(self, v):
-        return v["author"] == self.who() or v["state"] in ("proposed", "approved")
+        """The server's GenUiApps.visible: a draft its author only; proposed and retired the author and approvers; approved whoever holds
+        every permission it requires, its author and approvers."""
+        who, held = self.who(), set(getattr(self, "permissions", None) or [])
+        approver = who in getattr(self, "approvers", ())
+        if v["author"] == who:
+            return True
+        if v["state"] in ("proposed", "retired"):
+            return approver
+        if v["state"] == "approved":
+            return approver or all(r in held for r in v["capability"].get("requires") or [])
+        return False
 
     def check(self, files, provenance):
         lim = getattr(self, "limits", None) or {}

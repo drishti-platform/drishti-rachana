@@ -30,5 +30,5 @@ class CheckCodeTool(KitTool):
             return {"ok": False, "problems": [], "error": tooling.error("RGK-150", f"the bundle check is not available here: {str(e)[:160]}",
                                                                          "the compiler on V8 with check_code (drishti-rachana 1.12 bundle)")}
         if out.get("ok") and out.get("hash"):
-            elements.remember_code_facts(str(out["hash"]), out.get("facts") or {})
+            elements.remember_code_facts(str(out["hash"]), out)
         return out

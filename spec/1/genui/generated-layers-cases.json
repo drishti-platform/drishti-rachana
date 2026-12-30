@@ -1,5 +1,5 @@
 {
- "comment": "Copyright (c) 2026 Ashutosh Sinha. Proprietary: see the LICENSE file at the root of this repository. The generated-path refusals of levels 1.11 and 1.12 (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9): a generated Sutra, the host's context (layers offered to the person, the Elements fixture of conformance/fixtures/elements/, the kinds the site offers, the person's permissions, and for a code panel the four facts check_code reports about its bundle), and the error problems expected as (code, JSON Pointer), RGK-210..214 and RGK-134 only. Every host of generated Sutras reads this file. verified: false: no checker implements them yet (the kit build of these levels wires it into test_check_cases.py beside check_cases.json).",
+ "comment": "Copyright (c) 2026 Ashutosh Sinha. Proprietary: see the LICENSE file at the root of this repository. The generated-path refusals of levels 1.11 and 1.12 (spec/1/LEVEL-1.11.md 2.19.10, LEVEL-1.12.md 2.20.9): a generated Sutra, the host's context (layers offered to the person, the Elements fixture of conformance/fixtures/elements/, the kinds the site offers, the person's permissions, and for a code panel the four facts check_code reports about its bundle), and the error problems expected as (code, JSON Pointer), RGK-210..214 and RGK-134 only. Every host of generated Sutras reads this file. verified: false: no checker implements them yet (the kit build of these levels wires it into test_check_cases.py beside check_cases.json). Shared: the GenUI kit (tools/sajha/tests) and a Drishti server's generated-path rules (GenUiAppPageRules) run these cases; on the class path of rachana-core as rachana/genui/generated-layers-cases.json. checkCode is the part of check_code's report the rules read: its ladder (RGK-212, decided by CodeDeclarations.ladder in check_code).",
  "verified": false,
  "cases": [
   {
@@ -313,10 +313,7 @@
      "genui:code"
     ],
     "checkCode": {
-     "inputs": false,
-     "capture": false,
-     "canvas": false,
-     "measure": false
+     "ladder": "the code panel draws without interaction (no input event, capture, canvas or measure): write a table or a grid over its one read, or say in why what is needed that they do not give"
     }
    },
    "expect": [
@@ -348,10 +345,7 @@
      "genui:code"
     ],
     "checkCode": {
-     "inputs": true,
-     "capture": true,
-     "canvas": false,
-     "measure": true
+     "ladder": null
     }
    },
    "expect": []
@@ -376,10 +370,7 @@
     ],
     "permissions": [],
     "checkCode": {
-     "inputs": true,
-     "capture": true,
-     "canvas": false,
-     "measure": true
+     "ladder": null
     }
    },
    "expect": [
@@ -410,10 +401,7 @@
      "genui:code"
     ],
     "checkCode": {
-     "inputs": true,
-     "capture": true,
-     "canvas": false,
-     "measure": true
+     "ladder": null
     }
    },
    "expect": [
