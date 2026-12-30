@@ -6700,7 +6700,8 @@
                     "const" : true
                   }
                 },
-                "required" : [ "bulk" ]
+                "required" : [ "bulk" ],
+                "type" : "object"
               }
             }
           },
@@ -6725,6 +6726,177 @@
         },
         "then" : {
           "$ref" : "#/$defs/elementPanel"
+        }
+      }, {
+        "if" : {
+          "properties" : {
+            "kind" : {
+              "not" : {
+                "const" : "code"
+              }
+            }
+          },
+          "required" : [ "kind" ]
+        },
+        "then" : {
+          "properties" : {
+            "actions" : {
+              "description" : "Buttons in the panel's header: { id, label, icon, tone, confirm, requires, do: [ effects ] }",
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "bulk" : {
+                    "type" : "boolean"
+                  },
+                  "confirm" : {
+                    "type" : [ "string", "boolean" ]
+                  },
+                  "do" : {
+                    "items" : {
+                      "type" : "object"
+                    },
+                    "type" : "array"
+                  },
+                  "icon" : {
+                    "anyOf" : [ {
+                      "enum" : [ "activity", "add-circle", "alarm", "alert-circle", "alert-triangle", "api", "approve", "archive", "arrow-down", "arrow-left", "arrow-right", "arrow-up", "assay", "attach", "audit", "ban", "bank", "bell", "book", "bookmark", "breach", "briefcase", "bug", "building", "business-date", "calculator", "calendar", "chart-bar", "chart-line", "chart-pie", "check", "check-circle", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "chromosome", "circle", "climate", "clipboard", "clock", "cloud", "code", "cohort", "collapse", "comment", "commodity", "compare", "copy", "counterparty", "currency", "dashboard", "database", "date-range", "device", "document", "download", "drag", "edit", "eraser", "expand", "exposure", "external-link", "eye", "eye-off", "feed", "file", "file-text", "filter", "flag", "folder", "fullscreen", "fullscreen-exit", "gene", "genome", "globe", "grid", "help-circle", "hierarchy", "history", "home", "idea", "image", "inbox", "info", "inspect", "json", "key", "keyboard", "lab", "layers", "limit", "link", "list", "live", "location", "lock", "log-in", "log-out", "mail", "map", "menu", "message", "minus", "module", "money", "more-horizontal", "more-vertical", "news", "package", "pathway", "pause", "pdf", "pencil", "percent", "person-add", "phenotype", "phone", "pin", "pivot", "play", "plugin", "plus", "policy", "portfolio", "position", "power", "price", "printer", "recycle", "redo", "refresh", "report", "risk", "sample", "save", "scenario", "search", "send", "sequence", "server", "settings", "share", "shield", "shortcut", "sort", "sort-ascending", "sort-descending", "spreadsheet", "star", "stop", "stopwatch", "stress", "table", "tag", "terminal", "theme", "timer", "tools", "trade", "trash", "trend-down", "trend-up", "tune", "undo", "unlock", "upload", "user", "users", "variant", "verified", "wand", "weather", "x", "x-circle", "zap", "zip" ]
+                    }, {
+                      "pattern" : "\\$\\{"
+                    } ],
+                    "description" : "An icon by name (SPEC 2.11.7), or a template rendered when the panel binds (2.11.17); whatever carries one keeps its words",
+                    "type" : "string"
+                  },
+                  "id" : {
+                    "type" : "string"
+                  },
+                  "label" : {
+                    "type" : "string"
+                  },
+                  "requires" : {
+                    "type" : "string"
+                  },
+                  "tone" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "do", "label" ],
+                "type" : "object"
+              },
+              "maxItems" : 8,
+              "type" : "array"
+            },
+            "emits" : {
+              "description" : "Events a click fires (table, ladder: row-click; hbar: bar-click)",
+              "items" : {
+                "properties" : {
+                  "name" : {
+                    "description" : "The event's name: select, open, drill, filter, change",
+                    "type" : "string"
+                  },
+                  "on" : {
+                    "enum" : [ "bar-click", "cancel", "point-click", "row-click", "submit" ],
+                    "type" : "string"
+                  },
+                  "payload" : {
+                    "description" : "field: Rachana-EL expression ($ is the document, @ the row) over the clicked row (@), or {bind, type: id|text|number|date|bool|any}; read elsewhere as @<panel>.<event>.<field>",
+                    "type" : "object"
+                  }
+                },
+                "required" : [ "name", "on" ],
+                "type" : "object"
+              },
+              "type" : "array"
+            },
+            "on" : {
+              "additionalProperties" : false,
+              "description" : "Effects by trigger (bar-click, cancel, cell-click, change, close, open, point-click, row-click, row-dblclick, submit): { row-click: [ { set: { state: order, to: \"@.id\" } } ] }",
+              "properties" : {
+                "bar-click" : {
+                  "description" : "Effects run in order when the panel fires bar-click",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "cancel" : {
+                  "description" : "Effects run in order when the panel fires cancel",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "cell-click" : {
+                  "description" : "Effects run in order when the panel fires cell-click",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "change" : {
+                  "description" : "Effects run in order when the panel fires change",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "close" : {
+                  "description" : "Effects run in order when the panel fires close",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "open" : {
+                  "description" : "Effects run in order when the panel fires open",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "point-click" : {
+                  "description" : "Effects run in order when the panel fires point-click",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "row-click" : {
+                  "description" : "Effects run in order when the panel fires row-click",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "row-dblclick" : {
+                  "description" : "Effects run in order when the panel fires row-dblclick",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "step" : {
+                  "description" : "Effects run in order when the panel fires step",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "submit" : {
+                  "description" : "Effects run in order when the panel fires submit",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                }
+              },
+              "type" : "object"
+            },
+            "state" : {
+              "description" : "A field name of the rows",
+              "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "type" : "string"
+            }
+          }
         }
       }, {
         "if" : {

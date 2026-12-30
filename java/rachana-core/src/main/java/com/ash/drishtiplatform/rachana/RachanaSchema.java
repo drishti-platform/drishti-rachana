@@ -587,7 +587,7 @@ public final class RachanaSchema {
         panel.put("properties", allOptions);
         if (level13) {                                          // a bulk action acts on a selection
             perKind.add(Ordered.map("if", Ordered.map("required", List.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS), "properties", Map.of(com.ash.drishtiplatform.rachana.model.Effects.ACTIONS,
-                    Ordered.map("contains", Ordered.map("required", List.of("bulk"), "properties", Map.of("bulk", Map.of("const", true)))))),
+                    Ordered.map("contains", Ordered.map("type", "object", "required", List.of("bulk"), "properties", Map.of("bulk", Map.of("const", true)))))),
                     "then", Ordered.map("required", List.of("select"), "properties", Map.of("select", Map.of("const", "multi")))));
         }
         panel.put("allOf", perKind);

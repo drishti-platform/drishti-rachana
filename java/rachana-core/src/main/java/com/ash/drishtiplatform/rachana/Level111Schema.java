@@ -48,7 +48,11 @@ final class Level111Schema {
             if (code) {
                 Map<String, Object> cp = codePanel();
                 defs.put("codePanel", cp);
-                widen((Map<String, Object>) pp, (Map<String, Object>) cp.get("properties"));
+                Map<String, Object> was = widen((Map<String, Object>) pp, (Map<String, Object>) cp.get("properties"));
+                if (!was.isEmpty()) {                                       // every other kind is held to the shared form, as before
+                    branches.add(Ordered.map("if", Ordered.map("properties", Ordered.map("kind", Map.of("not", Map.of("const", ElementPanel.CODE))),
+                            "required", List.of("kind")), "then", Ordered.map("properties", was)));
+                }
                 kinds.add(Map.of("const", ElementPanel.CODE));
                 branches.add(Ordered.map("if", Ordered.map("properties", Ordered.map("kind", Map.of("const", ElementPanel.CODE)), "required", List.of("kind")),
                         "then", Map.of("$ref", "#/$defs/codePanel")));
@@ -60,14 +64,18 @@ final class Level111Schema {
 
     /**
      * A key a code panel writes in its own form ({@code actions} as action names, {@code emits} as a map) where a Core panel writes another: the
-     * shared panel properties take either form, and the kind's branch ({@code $defs.codePanel} or the Core kind's) holds the panel to its own.
+     * shared panel properties take either form, {@code $defs.codePanel} holds a code panel to its own and a branch holds every other kind to
+     * the shared form; answers the shared forms it widened.
      */
-    private static void widen(Map<String, Object> shared, Map<String, Object> own) {
+    private static Map<String, Object> widen(Map<String, Object> shared, Map<String, Object> own) {
+        Map<String, Object> before = new LinkedHashMap<>();
         for (String key : List.of("actions", "emits", "on", "state", "reads")) {
             if (shared.get(key) instanceof Map<?, ?> was && own.get(key) instanceof Map<?, ?> mine && !was.equals(mine)) {
+                before.put(key, was);
                 shared.put(key, Ordered.map("anyOf", List.of(was, mine)));
             }
         }
+        return before;
     }
 
     /** The frame keys both profiles' panels take, as the transitional schema files wrote them. */
