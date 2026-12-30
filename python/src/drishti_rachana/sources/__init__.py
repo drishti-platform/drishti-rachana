@@ -166,9 +166,14 @@ class Sources:
         service account, result code. Never a cell value. With no ``audit`` hook (or one that fails) the line goes to the log."""
         known = frozenset(c.name for c in r.t.columns)
         asked = q.get("columns") if isinstance(q.get("columns"), list) else None
+        try:
+            shape = rights.rule_shape(q.get("filter"), known)
+        except Exception:  # noqa: BLE001 - a malformed filter never costs the audit line
+            shape = "?"
         line = {"kind": "read", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "caller": who or "-", "source": r.src.name, "table": r.t.name,
-                "columns": [c if c in known else "?" for c in asked] if asked else sorted(known, key=[c.name for c in r.t.columns].index),
-                "filter": rights.rule_shape(q.get("filter"), known),
+                "columns": ([c if isinstance(c, str) and c in known else "?" for c in asked[:256]] if asked
+                            else sorted(known, key=[c.name for c in r.t.columns].index)),
+                "filter": shape,
                 "group": bool(q.get("group")), "rows": count, "ms": int((time.monotonic() - started) * 1000), "auth": r.src.auth_mode,
                 "account": r.src.account if r.src.auth_mode == "service" else "", "result": code}
         if self.audit is None:

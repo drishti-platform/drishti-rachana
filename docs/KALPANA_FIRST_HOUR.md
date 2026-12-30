@@ -117,7 +117,8 @@ Edit the draft into the declaration. What each part does:
 - `mask: pii`: the column is hidden from every reader whose `unmask` claim does not list `pii`; it is never read for them, its cells are
   sent as masked (`masks:` gives the reason in words).
 - `row-rule`: a filter over the table's columns, with `{caller: <claim>}` where the signed-in person's claim goes; it is added to every
-  read. A table read with a service account must have a row rule, or say `everyone: true`; otherwise it does not load.
+  read. A claim the person lacks, or holds empty (an empty or blank text, a list of none), matches no row. A table read with a service
+  account must have a row rule, or say `everyone: true`; otherwise it does not load.
 - `limits`: rows per page and the query time.
 
 The guide's file, `kalpana-data.yaml`, in full:
@@ -295,7 +296,9 @@ into a query parameter (`SYMBOL == 'EURUSD'` becomes `?symbol=EURUSD`); everythi
 refused, never cut, when it is larger than the limit.
 
 The host hands the request's headers to the Kit as `caller["headers"]`. Pass only the headers a source forwards (here `Authorization`),
-never the whole request's. `headers` is a reserved claim name: a `row-rule` or `unmask-claim` that names it is refused.
+never the whole request's. `headers` is a reserved claim name: a `row-rule` or `unmask-claim` that names it is refused. A request
+that lacks a header the source forwards is refused (`rdp.auth.required`); it is never read with anything else, a `token-env` included.
+The byte limit counts the bytes the service sent, over all pages.
 
 ```yaml
   pricing:
