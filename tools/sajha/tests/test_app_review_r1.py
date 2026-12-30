@@ -349,3 +349,44 @@ def test_3_8_the_line_diff_is_bounded_and_keeps_head_and_tail():
     assert sum(r["op"] == "removed" for r in rows) == 3000 and sum(r["op"] == "added" for r in rows) == 3000
     small = apps.line_diff("x\ny\nz", "x\nY\nz")["rows"]
     assert [r["op"] for r in small] == ["same", "removed", "added", "same"]
+
+
+# ---- review R2 -------------------------------------------------------------------------------------------------------------------
+
+def test_r2_a_state_set_from_an_unreadable_expression_is_unknown_never_true(kit):
+    folder, _ = apps.read(app_fixture.FILES)
+    s = drive.Session(folder, {}, lambda a, v: {"outcome": "sent"}, [])
+    notes = []
+    s.effects([{"set": {"state": "app.state.owner", "to": "lookup(@.X)"}}], notes)
+    assert s.state.get("owner") is False and "not judged" in notes[0]
+    assert s.judge({"state": "app.state.owner set"})[0]["result"] == "not-judged"
+    assert s.summary()["state"]["owner"] == "unknown" and isinstance(s.value("app.state.owner"), drive.Unread)
+    s.effects([{"clear": "app.state.owner"}], notes)
+    assert s.judge({"state": "app.state.owner empty"})[0]["result"] == "pass"
+
+
+def test_r2_rgk_212_is_check_codes_ladder(kit):
+    from drishti_rachana_genui import card, elements
+    page = {"panels": [{"id": "c", "kind": "code", "bundle": "sha256:" + "a" * 64, "reads": {"rows": "lim"}}]}
+    ctx = {"layers": ["sutra", "code"], "permissions": ["genui:code"], "check_code": {}}
+    elements.remember_code_facts("sha256:" + "a" * 64, {"ok": True, "ladder": "the code panel draws without interaction: write a table"})
+    ctx["check_code"] = elements.code_facts()
+    assert [(p["code"], p["message"]) for p in card.generated_check(page, ctx)] == [("RGK-212", "the code panel draws without interaction: write a table")]
+    elements.remember_code_facts("sha256:" + "a" * 64, {"ok": True, "ladder": None})
+    ctx["check_code"] = elements.code_facts()
+    assert card.generated_check(page, ctx) == []
+    elements.remember_code_facts("sha256:" + "a" * 64, {"ok": True, "facts": {}})          # an older report: undecided, nothing refused
+    ctx["check_code"] = elements.code_facts()
+    assert card.generated_check(page, ctx) == []
+
+
+def test_r2_the_fake_server_shows_proposals_to_approvers_only(case):
+    backend, t, fake = case
+    if backend != "drishti":
+        return
+    v = t["propose_app"].execute({"files": app_fixture.FILES})["version"]
+    fake.versions[v]["state"] = "proposed"
+    fake.versions[v]["author"] = "carol"
+    assert fake.sees(fake.versions[v]) is False
+    fake.approvers = {fake.who()}
+    assert fake.sees(fake.versions[v]) is True

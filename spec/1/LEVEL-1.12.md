@@ -257,7 +257,7 @@ checked inside. Every other code named here keeps its meaning (`RCH-2008`, `2012
 | `problem/level-1-12-no-profile` | a host without the profile (`RCH-2060`); a `core` case |
 | `sutra/level-1-12/code` | the view of a code panel: `HostPanel {kind: code, options: {}, alt, on, why}`, nothing of the bundle (2.20.7) |
 
-The generated-path refusals (`RGK-212`..`214`) are in the kit's `tools/sajha/tests/fixtures/generated_layers_cases.json`. Cross-page taint
+The generated-path refusals (`RGK-212`..`214`) are in `spec/1/genui/generated-layers-cases.json`, shared by the kit and a Drishti server; `RGK-212` is the `ladder` of `check_code`'s report. Cross-page taint
 (through an application event or application state) is `checkApp`'s and is pinned by the `app` cases when the compiler records them (open
 question 9).
 

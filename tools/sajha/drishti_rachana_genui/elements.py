@@ -58,10 +58,12 @@ def offered() -> List[str]:
     return sorted(k for k, e in kinds.items() if e.get("genui") == "offered" and (not allow or k in allow))
 
 
-def remember_code_facts(bundle: str, facts: dict) -> None:
-    """check_code's facts of a passing bundle, by its name (the ladder of a code panel, RGK-212, is decided from them)."""
+def remember_code_facts(bundle: str, report: dict) -> None:
+    """check_code's verdict on the ladder of a passing bundle, by its name: the report's ``ladder`` (RGK-212's words, or null when the bundle
+    interacts), decided once by the compiler's ``CodeDeclarations.ladder`` (no copy of the rule here). A report without ``ladder`` (a bundle
+    older than that) is kept as undecided: the kit then refuses nothing on RGK-212."""
     with _lock:
-        _facts[bundle] = {k: bool(facts.get(k)) for k in ("inputs", "capture", "canvas", "measure")}
+        _facts[bundle] = {"ladder": report.get("ladder")} if "ladder" in report else {}
 
 
 def code_facts() -> Dict[str, dict]:

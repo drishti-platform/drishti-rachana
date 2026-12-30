@@ -350,9 +350,9 @@ def test_streaming_refused_when_ai_is_off_or_the_server_does_not_stream(kit, too
 # ---- the generated path of levels 1.11 and 1.12 ---------------------------------------------------------------------------
 
 def test_generated_layers_cases():
-    """fixtures/generated_layers_cases.json: RGK-210..214 and RGK-134, as card.generated_check decides them."""
+    """spec/1/genui/generated-layers-cases.json (shared with a Drishti server's rules): RGK-210..214 and RGK-134, as card.generated_check decides them."""
     from drishti_rachana_genui import apps, checker
-    doc = json.loads((KIT / "tests" / "fixtures" / "generated_layers_cases.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "spec" / "1" / "genui" / "generated-layers-cases.json").read_text(encoding="utf-8"))
     manifest = {k["kind"]: k for k in json.loads((KINDS / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"]}
     for c in doc["cases"]:
         ctx = {"layers": c["context"].get("layers"), "offered": c["context"].get("offered") or [], "manifest": manifest,

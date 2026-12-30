@@ -93,6 +93,7 @@ class Session:
         self.row: Optional[dict] = None
         self.event: Dict[str, Any] = {}
         self.writes = 0
+        self.unknown: set = set()                          # states ("app.state.<n>") and controls set from an expression the runner cannot read
 
     # ---- the page and its panels -------------------------------------------------------------------------------------
     def root(self) -> dict:
@@ -141,6 +142,8 @@ class Session:
         if e.startswith("event."):
             return self.event.get(e[6:])
         if e.startswith("app.state."):
+            if e in self.unknown:
+                return Unread(e)
             return "set" if self.state.get(e[10:]) else ""
         if re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", e):
             return float(e) if "." in e else int(e)
@@ -158,12 +161,19 @@ class Session:
             elif "set" in e:
                 s = e["set"]
                 name = str(s.get("state", "")) if isinstance(s, dict) else str(s)
+                to = self.value(s.get("to") if isinstance(s, dict) else e.get("to"))
+                if isinstance(to, Unread):                   # never a guess: the state is unknown, what depends on it is not judged
+                    self.unknown.add(name)
+                    notes.append(f"not judged: {name} is set from an expression the runner cannot read ({str(to)[:60]})")
+                    continue
+                self.unknown.discard(name)
                 if name.startswith("app.state."):
-                    self.state[name[10:]] = self.value(s.get("to") if isinstance(s, dict) else e.get("to")) not in (None, "")
+                    self.state[name[10:]] = to not in (None, "")
                 else:
                     self.controls[name] = True
             elif "clear" in e:
                 name = str(e["clear"])
+                self.unknown.discard(name)
                 if name.startswith("app.state."):
                     self.state[name[10:]] = False
                 else:
@@ -366,6 +376,8 @@ class Session:
             m = STATE_WORDS.match(str(want))
             if not m:
                 return "not-judged", "the runner reads 'app.state.<name> set' or 'empty'"
+            if "app.state." + m.group(1) in self.unknown:
+                return "not-judged", f"app.state.{m.group(1)} was set from an expression the runner cannot read"
             got = self.state.get(m.group(1))
             return ("pass" if bool(got) == (m.group(2) == "set") else "fail"), ""
         if k == "rows":
@@ -411,7 +423,8 @@ class Session:
         return "not-judged", "a painted screen decides it"
 
     def summary(self) -> Dict[str, Any]:
-        return {"page": self.page, "overlay": self.overlay, "state": {n: ("set" if v else "empty") for n, v in sorted(self.state.items())},
+        return {"page": self.page, "overlay": self.overlay, "state": {n: ("unknown" if "app.state." + n in self.unknown else "set" if v else "empty")
+                                                            for n, v in sorted(self.state.items())},
                 "controls": {n: ("set" if v else "empty") for n, v in sorted(self.controls.items())}, "outcome": self.outcome,
                 "writes": self.writes, "dry_run": True}
 

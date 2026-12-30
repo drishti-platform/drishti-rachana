@@ -36,6 +36,12 @@
         <includes><include>render-vocabulary-1.json</include></includes>
         <targetPath>rachana/code</targetPath>
       </resource>
+      <!-- The generated-path cases (RGK-210..214, RGK-134) every host of generated Sutras runs: the kit and a Drishti server read one file. -->
+      <resource>
+        <directory>${rachana.repo.root}/spec/1/genui</directory>
+        <includes><include>generated-layers-cases.json</include></includes>
+        <targetPath>rachana/genui</targetPath>
+      </resource>
     </resources>
   </build>
 </project>

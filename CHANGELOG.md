@@ -21,6 +21,10 @@ Entries are written per release; the regime's unreleased work is listed after th
   answers: `stored: false` with `exists_note` for content already decided, a scenario with nothing judged is not a pass, an expression the
   runner cannot read is not sent and not judged, the server's `options` are read; the driven reader holds the caller's permissions only.
   Names reach the Drishti paths only through the one segment check; the line diff is bounded.
+- **Review R2 of the application tools**: a state or control set from an expression the drive runner cannot read is unknown, never
+  true (what depends on it is not judged); `RGK-212` is `check_code`'s own `ladder` (no Python copy of the rule); the generated-path cases
+  moved to `spec/1/genui/generated-layers-cases.json`, on the class path of rachana-core, so the kit and a Drishti server run one file; the
+  render vocabulary is the contract's 7bb7da52; the kalpana-data fixes merged in.
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic

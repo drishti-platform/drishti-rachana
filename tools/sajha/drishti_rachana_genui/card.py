@@ -179,7 +179,7 @@ def _covered(kind: str, p: dict) -> Optional[str]:
 def generated_check(doc: Any, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The host's refusals of a generated Sutra before the compiler runs. ``ctx``: ``layers`` (usable), ``offered`` (element kinds),
     ``manifest`` (kind -> manifest entry, may be empty), ``host_kinds`` (a module's kinds), ``permissions``, ``check_code`` (bundle -> the
-    facts of its report: inputs, capture, canvas, measure, reads). Problems are ``{code, severity, message, path, fix}``."""
+    part of its check_code report the rules read: ``{ladder}``, RGK-212's words or null). Problems are ``{code, severity, message, path, fix}``."""
     out: List[Dict[str, Any]] = []
     if not isinstance(doc, dict):
         return out
@@ -219,12 +219,9 @@ def generated_check(doc: Any, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
                 if "genui:code" not in perms:
                     no("RGK-213", "a code panel in a generated page needs the permission genui:code", at + "/kind")
                     continue
-                f = facts.get(str(p.get("bundle", ""))) if not {"inputs", "capture", "canvas", "measure"} & set(facts) else facts
-                if f is not None and not (f.get("inputs") or f.get("capture") or f.get("canvas") or f.get("measure")):
-                    reads = list(p.get("reads") or {}) if isinstance(p.get("reads"), (dict, list)) else []
-                    use = "a table or grid" if len(reads) == 1 else "Core panels or an offered element"
-                    no("RGK-212", f"the bundle draws without interaction (no input event, capture, canvas or measure): write {use}, or say in "
-                       "why what is needed", at + "/bundle")
+                f = facts if "ladder" in facts else facts.get(str(p.get("bundle", ""))) or {}
+                if f.get("ladder"):                      # check_code's own verdict (CodeDeclarations.ladder): no copy of the rule here
+                    no("RGK-212", str(f["ladder"]), at + "/bundle")
             elif kind in host_kinds or (ctx.get("core") is not None and kind not in ctx["core"]):
                 no("RGK-134", f"'{kind}' is a module's host kind, not Core and not an Elements kind: a generated Sutra writes Core kinds"
                    + (" or the el.* kinds search_elements lists" if "elements" in layers else ""), at + "/kind")
