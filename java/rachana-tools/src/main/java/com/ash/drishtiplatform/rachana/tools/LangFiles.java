@@ -395,12 +395,12 @@ public final class LangFiles {
                 m.put("required", r.stream().map(String::valueOf).sorted().toList());
             }
             if (m.get("enum") instanceof List<?> l && l.containsAll(List.of("links", "provenance")) && l.contains("table")) {
-                m.put("enum", l.stream().filter(x -> !List.of("links", "provenance").contains(x)).toList());
+                m.put("enum", l.stream().filter(x -> !"links".equals(x) && !"provenance".equals(x)).toList());
             }
             if (m.get("allOf") instanceof List<?> l) {
                 m.put("allOf", l.stream().filter(x -> !(x instanceof Map<?, ?> c && c.get("if") instanceof Map<?, ?> i
                         && i.get("properties") instanceof Map<?, ?> ip && ip.get("kind") instanceof Map<?, ?> kk
-                        && List.of("links", "provenance").contains(kk.get("const")))).toList());
+                        && ("links".equals(kk.get("const")) || "provenance".equals(kk.get("const"))))).toList());
             }
             return m;
         }

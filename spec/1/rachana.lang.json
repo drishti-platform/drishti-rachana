@@ -1,5 +1,41 @@
 {
   "$comment" : "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Generated from the compiler's own tables by rachana-tools LangFiles (plan R0 H4, decision D9). Do not edit: tools/regime/levels.py writes it with each language level. Every entry has its profile and since.",
+  "bundleCodes" : [ {
+    "code" : "RCH-2190",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2191",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2192",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2193",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2194",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2195",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2196",
+    "profile" : "code",
+    "raisedBy" : [ "code.CheckCode" ],
+    "since" : "1.12"
+  } ],
   "codes" : [ {
     "code" : "RCH-2001",
     "profile" : "core",
@@ -475,6 +511,141 @@
     "profile" : "core",
     "raisedBy" : [ "parse.AppEffects" ],
     "since" : "1.10"
+  }, {
+    "code" : "RCH-2160",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2161",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2162",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2163",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2164",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2165",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2166",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2167",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2168",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2169",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2170",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels", "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2171",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2172",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2173",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.PropsCheck" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2174",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2175",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2176",
+    "profile" : "elements",
+    "raisedBy" : [ "parse.ElementPanels" ],
+    "since" : "1.11"
+  }, {
+    "code" : "RCH-2180",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels", "parse.GenuiPanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2181",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2182",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2183",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2184",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2185",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2186",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2187",
+    "profile" : "code",
+    "raisedBy" : [ "parse.CodePanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2188",
+    "profile" : "code",
+    "raisedBy" : [ "app.AppCheck", "parse.GenuiPanels" ],
+    "since" : "1.12"
+  }, {
+    "code" : "RCH-2189",
+    "profile" : "code",
+    "raisedBy" : [ "parse.GenuiPanels" ],
+    "since" : "1.12"
   }, {
     "code" : "RCH-2300",
     "profile" : "analytic",
@@ -3064,6 +3235,39 @@
       "profile" : "core",
       "since" : "1.0"
     } ],
+    "codePanel" : [ {
+      "name" : "actions",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "alt",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "bundle",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "emits",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "on",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "reads",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "state",
+      "profile" : "code",
+      "since" : "1.12"
+    }, {
+      "name" : "why",
+      "profile" : "code",
+      "since" : "1.12"
+    } ],
     "column" : [ {
       "name" : "bar",
       "profile" : "core",
@@ -3222,6 +3426,27 @@
       "name" : "tail",
       "profile" : "core",
       "since" : "1.5"
+    } ],
+    "elementPanel" : [ {
+      "name" : "alt",
+      "profile" : "elements",
+      "since" : "1.11"
+    }, {
+      "name" : "bind",
+      "profile" : "elements",
+      "since" : "1.11"
+    }, {
+      "name" : "data",
+      "profile" : "elements",
+      "since" : "1.11"
+    }, {
+      "name" : "on",
+      "profile" : "elements",
+      "since" : "1.11"
+    }, {
+      "name" : "props",
+      "profile" : "elements",
+      "since" : "1.11"
     } ],
     "emit" : [ {
       "name" : "name",
@@ -3474,6 +3699,10 @@
       "name" : "reason",
       "profile" : "drishti",
       "since" : "1.0"
+    }, {
+      "name" : "stamp",
+      "profile" : "drishti",
+      "since" : "1.11"
     }, {
       "name" : "target",
       "profile" : "drishti",
@@ -3941,7 +4170,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.10",
+  "language" : "1.12",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -3987,6 +4216,12 @@
     "profile" : "core",
     "required" : [ "rows", "x", "y" ],
     "since" : "1.1"
+  }, {
+    "name" : "code",
+    "optional" : [ "actions", "emits", "on", "reads", "state" ],
+    "profile" : "code",
+    "required" : [ "alt", "bundle", "why" ],
+    "since" : "1.12"
   }, {
     "name" : "flow",
     "optional" : [ "cancelLabel", "initial", "submitLabel" ],
@@ -5072,7 +5307,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.10",
+  "reference" : "Drishti Rachana language 1.12",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",
