@@ -5,6 +5,13 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
+- **Language level 1.13, the specification** (`spec/1/LEVEL-1.13.md`, SPEC 2.21; text only, no compiler or painter change): complete
+  applications: jobs (`job:`, the kind `progress`), `secret` inputs fed only by password fields, `upload:` on file fields, server notices
+  (`notices:`, the page trigger `notice`), bulk changes (`form.bulk`, `each:`), the field type `rows`, a field's `check:`, drag and drop
+  (`move`, `reorder`, `drop`), links between applications; text catalogues planned. Action contracts gain the modes `job` and `upload`,
+  the inputs `secret`, `file` and `records` and notice kinds, read narrowed below 1.13. Codes `RCH-2330` to `2339` (`2340` to `2379`
+  reserved), generated-path codes `RGK-250` to `254`, transitional schemas, 137 conformance cases and 12 generated-path cases
+  (`verified: false`); every earlier case and `FROZEN.sha384` unchanged.
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries
