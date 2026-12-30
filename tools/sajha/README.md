@@ -75,6 +75,7 @@ The kit is a SAJHA **plugin** (sajhamcpserver's `config/plugins/<name>/plugin.js
    | `RACHANA_GENUI_MAX_ROWS`, `_MAX_TABLES`, `_MAX_PANELS`, `_MAX_SUTRA_BYTES`, `_MAX_INLINE_ROWS`, `_MAX_ATTEMPTS`, `_BOARD_TTL_MINUTES`, `_MAX_BOARDS` | 50000, 12, 60, 65536, 200, 3, 1440, 500 | limits |
    | `RACHANA_GENUI_REQUIRE_ENGINE` | `1` | publishing needs the compiler's check on V8; `0` only for development |
    | `RACHANA_GENUI_AUDIT_FILE` | none | audit events as JSON lines (besides the log and the hooks) |
+   | `RACHANA_GENUI_CALL_LOG_FOLDER` | none (off) | the tool-call log: one JSON line per tool call in `rachana-genui-calls-<YYYY-MM-DD>.jsonl` there; names, times, codes and sizes only ([TOOLS.md](docs/TOOLS.md), "The tool-call log") |
    | `RACHANA_GENUI_DATA_SOURCES` | none | a `kalpana-data.yaml` of SQL and REST tables the Kit serves and describes (standalone backend only; [guide](../../docs/KALPANA_FIRST_HOUR.md)) |
    | `RACHANA_GENUI_SECRET` | per process | the key of check tokens; set it when SAJHA runs several workers |
    | `RACHANA_GENUI_CONFIG` | none | one JSON file with any of the above (lower-case names: `{"data_tools": ["risk_query"]}`) |

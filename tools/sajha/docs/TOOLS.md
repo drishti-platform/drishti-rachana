@@ -201,6 +201,22 @@ Any file that does not read as YAML (syntax, aliases, repeated or list keys, nes
 SAJHA `report_progress` notifications. A client sees them when it sent a progress token and the answer is a stream; REST is buffered. Outside SAJHA
 the steps go to `drishti_rachana_genui.base.set_progress_sink(fn)` (none by default).
 
+## The tool-call log
+
+Off as shipped. With `call_log_folder` set (`RACHANA_GENUI_CALL_LOG_FOLDER`, or `call_log_folder` in the config file) every tool call adds one
+JSON line to `rachana-genui-calls-<YYYY-MM-DD>.jsonl` (UTC day) in that folder; the Kit makes no other path and no default folder:
+
+```json
+{"at": "2026-12-29T14:02:11Z", "bytes_in": 812, "bytes_out": 2304, "ms": 41, "outcome": "ok", "request": "4bf92f3577b34da6a3ce929d0e0e4736", "tool": "check_sutra"}
+```
+
+`at` is when the call started, `ms` how long it took, `bytes_in` and `bytes_out` the sizes of the arguments and the answer as JSON, and
+`request` SAJHA's trace id of the request (a new id per call outside SAJHA). `outcome` is `ok`, `not-ok` (an answer with `ok: false`),
+the code of an error answer (`RGK-170`, `RCH-2141`), `refused` (an error answer whose code is not of that shape), `error` (an exception)
+or `timeout`. Nothing else is written: never an argument value, a row, a file body, a prompt, a brief, a token or an exception's message.
+Writing the log never fails a call. It sits beside the audit events (`audit_file`, what the Kit decided) and SAJHA's own tool-call audit
+(who called).
+
 ## The board server
 
 `GET /b/<id>` (the page, strict CSP) · `/b/<id>/events` (SSE: `event: board`, data `{type, id, version, title, sutra, protocol,

@@ -25,6 +25,9 @@ Entries are written per release; the regime's unreleased work is listed after th
   true (what depends on it is not judged); `RGK-212` is `check_code`'s own `ladder` (no Python copy of the rule); the generated-path cases
   moved to `spec/1/genui/generated-layers-cases.json`, on the class path of rachana-core, so the kit and a Drishti server run one file; the
   render vocabulary is the contract's 7bb7da52; the kalpana-data fixes merged in.
+- **The Kit's tool-call log** (`tools/sajha/docs/TOOLS.md`, "The tool-call log"): off as shipped; with the `call_log_folder` setting each tool
+  call adds one JSON line (tool, start, milliseconds, outcome code, byte counts, request id) and never an argument value, a row, a file
+  body, a prompt or a token; a canary test proves it for success, refusal, error and timeout.
 - **`check_code`: the static check of a code panel's bundle** (`spec/1/LEVEL-1.12.md` 2.20.5; L3 contract 6.4). One implementation in Core
   (`com.ash.drishtiplatform.rachana.code.CheckCode`): a Drishti server calls it on the JVM, the tools bundle exports it (`checkCode`),
   `drishti_rachana.engine.Rachana.check_code` and both backends of the GenUI kit call that. The script is parsed by a parser of classic
