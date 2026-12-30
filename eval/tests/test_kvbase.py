@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+"""KV-BASE: the task file parses and holds to its own rules, and the adaptors translate or say they cannot."""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from kvbase.adaptors import ADAPTORS, Gap, Unmapped  # noqa: E402
+from kvbase.kvbase import load_tasks, validate_set  # noqa: E402
+
+
+def test_the_five_tasks_are_sound():
+    tasks = load_tasks()
+    assert len(tasks) == 5
+    assert validate_set(tasks) == []
+
+
+def test_an_adaptor_translates_says_gap_or_says_unmapped():
+    users = ADAPTORS["admin-users"]
+    assert users.translate("[data-dialog]") == "[data-overlay='user-form']"
+    assert "tbody tr:has-text('ada') [data-action='edit']" in users.translate("tr[data-user='ada'] [data-edit]")
+    with pytest.raises(Gap):
+        users.translate("window.prompt")
+    with pytest.raises(Unmapped):
+        users.translate("[data-nothing]")
+
+
+def test_patterns_expand():
+    assert ADAPTORS["approvals"].translate("[data-ap-act=reject]") == "[data-action='reject']"
+    assert ADAPTORS["admin-cluster"].translate("#netTabFiles") == "[role=tab]:has-text('Files')"
