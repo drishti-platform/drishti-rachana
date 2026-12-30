@@ -1,0 +1,449 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-levels
+since: "1.13"
+profile: core
+verified: false
+description: "Level 1.13 below 1.13 (SPEC 2.21, 2.21.17): every construct of 1.13 in a 1.12 page is RCH-2008, except notice and go {app, page}, which keep the 1.12 answers; the 1.12 twins that stay as they are, with the contracts read narrowed (2.21.1). The 1.12 application document has no 1.13 key. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: job-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: &ops12
+      ops.app.yaml: |
+        rachana: 1.12
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.12 twins belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.recalc }
+      panels:
+        - { id: m, kind: markdown, text: Runs }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/data/runs/job"}]}
+
+  - id: progress-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: p, kind: progress, rows: "$.history" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/kind"}]}
+
+  - id: upload-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: file, label: File, type: file, upload: loads.file } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/fields/0/upload"}]}
+
+  - id: rows-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: lines, label: Lines, type: rows, fields: [ { id: account, type: text } ] } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/fields/0/type"}]}
+
+  - id: check-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/fields/0/check"}]}
+
+  - id: bulk-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/form/bulk"}]}
+
+  - id: reorder-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          reorder: true
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/reorder"}]}
+
+  - id: drag-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2008)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: task }
+    expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/drag"}]}
+
+  - id: notice-below-1-13-is-an-undeclared-event
+    kind: problem
+    source: "LEVEL-1.13 2.21.17 (at 1.12 notice is read as an event name: RCH-2145)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.failed, do: [ { refresh: page } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/on/notice"}]}
+
+  - id: go-to-an-application-below-1-13
+    kind: problem
+    source: "LEVEL-1.13 2.21.17 (at 1.12 go takes a page id: RCH-2144)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        users: { table: users, key: USER }
+      panels:
+        - id: users
+          kind: table
+          rows: "$.users"
+          key: USER
+          columns: [ { label: User, bind: "@.USER" } ]
+          on: { row-click: [ { go: { app: access-review, page: person } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2144", "path": "/panels/0/on/row-click/0/go"}]}
+
+  - id: twin-a-file-field-without-upload-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.4, 2.21.17 (the 1.4 meaning stays below 1.13)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: avatar, label: Picture, type: file, accept: [ image/png ] } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: twin-a-password-hand-off-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.3, 2.21.17 (a secret input reads as text below 1.13)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: reset
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text, required: true }, { id: password, label: New password, type: password, required: true }, { id: note, label: Note, type: text } ] }
+          on: { submit: [ { host: users.create, with: { username: event.user, password: event.password, note: event.password } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: twin-a-secret-input-reads-as-text-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (narrowed: secret is text)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: reset
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text, required: true }, { id: password, label: New password, type: password, required: true }, { id: note, label: Note, type: text } ] }
+          on: { submit: [ { host: users.reset-password, with: { user: event.user, password: "'temporary'" } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: twin-a-job-contract-is-not-offered-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (narrowed: a job contract is left out)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: p
+          kind: markdown
+          text: Recalculate
+          actions: [ { label: Recalculate, do: [ { host: loads.recalc, with: { book: "'FX'" } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
+
+  - id: twin-a-records-contract-is-not-offered-at-1-12
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (narrowed: a contract with a records input is left out)"
+    files: *ops12
+    sutra: |
+      rachana: 1.12
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: p
+          kind: markdown
+          text: Roles
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}

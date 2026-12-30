@@ -1,0 +1,304 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-checks
+since: "1.13"
+profile: core
+verified: false
+description: "A server check while typing (SPEC 2.21.8, language 1.13): check: on a field, its contract, inputs and bounds. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-check-while-typing
+    kind: problem
+    source: "LEVEL-1.13 2.21.8"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free, with: { username: "username" }, every: 500 } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-check-with-its-default-input
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (default with: the one required input)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-check-whose-answer-is-not-ok-and-message
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2337: the output record)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: loads.preview, with: { book: "username" } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2337", "path": "/panels/0/form/fields/0/check/action"}]}
+
+  - id: every-too-short
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2337: every 300..5000)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free, every: 100 } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2337", "path": "/panels/0/form/fields/0/check/every"}]}
+
+  - id: an-input-the-check-does-not-take
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2337)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free, with: { user: "username" } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2337", "path": "/panels/0/form/fields/0/check/with/user"}]}
+
+  - id: a-key-check-does-not-take
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2337)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free, delay: 300 } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2337", "path": "/panels/0/form/fields/0/check/delay"}]}
+
+  - id: a-check-on-a-password
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2337: not on password, file, rows, hidden)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: password, check: { action: users.name-free } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2337", "path": "/panels/0/form/fields/0/check"}]}
+
+  - id: a-check-naming-a-job
+    kind: problem
+    source: "LEVEL-1.13 2.21.8 (RCH-2331)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: loads.recalc, with: { book: "username" } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/panels/0/form/fields/0/check/action"}]}

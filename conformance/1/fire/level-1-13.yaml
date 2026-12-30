@@ -1,0 +1,426 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: fire/level-1-13
+since: "1.13"
+profile: core
+verified: false
+description: "Level 1.13 triggers fired as a painter fires them (SPEC 2.21, FORMAT 5.15): a run ending, an upload reply in a sent form, a gathered bulk send and 501 records refused, a selection sent with each:, a move, a reorder and a drop, a notice heard. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-run-that-ends-runs-its-list
+    kind: fire
+    source: "LEVEL-1.13 2.21.2 (react: @ is the run)"
+    note: "Once per run per open page is the painter's rule (2.21.2), proved in the browser; here each trigger is fired once."
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - id: load-progress
+          kind: progress
+          rows: "$.runs"
+          on:
+            done:   [ { refresh: { data: [ history ] } }, { notify: "Loaded ${@.result.rows} rows" } ]
+            failed: [ { notify: "@.words", tone: bad } ]
+    steps:
+      - {"panel": "load-progress", "trigger": "done", "value": {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}}
+      - {"panel": "load-progress", "trigger": "failed", "value": {"id": "r3", "state": "failed", "words": "The file has no rows"}}
+    expect: {"steps": [{"effects": [{"do": "refresh", "scope": "data", "names": ["history"]}, {"do": "notify", "text": "Loaded 1200 rows"}]}, {"effects": [{"do": "notify", "text": "The file has no rows", "tone": "bad"}]}]}
+
+  - id: an-upload-reply-fills-the-field
+    kind: fire
+    source: "LEVEL-1.13 2.21.4 (the handle is the value; the facts are read)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields: [ { id: file, label: File, type: file, upload: loads.file, required: true } ]
+          on: { submit: [ { host: loads.run, with: { file: event.file } }, { notify: "Loading ${event.file.name}" } ] }
+    steps:
+      - {"panel": "f", "trigger": "submit", "values": {"file": {"handle": "h-7f3a", "name": "trades.jsonl.gz", "bytes": 1024, "mediaType": "application/gzip", "checks": []}}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "loads.run", "with": {"file": "h-7f3a"}, "contract": {"mode": "job"}}, {"do": "notify", "text": "Loading trades.jsonl.gz"}]}]}
+
+  - id: a-gathered-bulk-send
+    kind: fire
+    source: "LEVEL-1.13 2.21.6 (a): one send of every pending change"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    steps:
+      - {"panel": "g", "trigger": "bulk", "values": {"records": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "limits.update-many", "with": {"records": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}, "contract": {"mode": "write"}}]}]}
+
+  - id: five-hundred-and-one-records-are-refused
+    kind: fire
+    source: "LEVEL-1.13 2.21.6 (above the input's max nothing is sent)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    steps:
+      - {"panel": "g", "trigger": "bulk", "values": {"records": [{"key": "L1", "values": {"limit": 1}}, {"key": "L2", "values": {"limit": 2}}, {"key": "L3", "values": {"limit": 3}}, {"key": "L4", "values": {"limit": 4}}, {"key": "L5", "values": {"limit": 5}}, {"key": "L6", "values": {"limit": 6}}, {"key": "L7", "values": {"limit": 7}}, {"key": "L8", "values": {"limit": 8}}, {"key": "L9", "values": {"limit": 9}}, {"key": "L10", "values": {"limit": 10}}, {"key": "L11", "values": {"limit": 11}}, {"key": "L12", "values": {"limit": 12}}, {"key": "L13", "values": {"limit": 13}}, {"key": "L14", "values": {"limit": 14}}, {"key": "L15", "values": {"limit": 15}}, {"key": "L16", "values": {"limit": 16}}, {"key": "L17", "values": {"limit": 17}}, {"key": "L18", "values": {"limit": 18}}, {"key": "L19", "values": {"limit": 19}}, {"key": "L20", "values": {"limit": 20}}, {"key": "L21", "values": {"limit": 21}}, {"key": "L22", "values": {"limit": 22}}, {"key": "L23", "values": {"limit": 23}}, {"key": "L24", "values": {"limit": 24}}, {"key": "L25", "values": {"limit": 25}}, {"key": "L26", "values": {"limit": 26}}, {"key": "L27", "values": {"limit": 27}}, {"key": "L28", "values": {"limit": 28}}, {"key": "L29", "values": {"limit": 29}}, {"key": "L30", "values": {"limit": 30}}, {"key": "L31", "values": {"limit": 31}}, {"key": "L32", "values": {"limit": 32}}, {"key": "L33", "values": {"limit": 33}}, {"key": "L34", "values": {"limit": 34}}, {"key": "L35", "values": {"limit": 35}}, {"key": "L36", "values": {"limit": 36}}, {"key": "L37", "values": {"limit": 37}}, {"key": "L38", "values": {"limit": 38}}, {"key": "L39", "values": {"limit": 39}}, {"key": "L40", "values": {"limit": 40}}, {"key": "L41", "values": {"limit": 41}}, {"key": "L42", "values": {"limit": 42}}, {"key": "L43", "values": {"limit": 43}}, {"key": "L44", "values": {"limit": 44}}, {"key": "L45", "values": {"limit": 45}}, {"key": "L46", "values": {"limit": 46}}, {"key": "L47", "values": {"limit": 47}}, {"key": "L48", "values": {"limit": 48}}, {"key": "L49", "values": {"limit": 49}}, {"key": "L50", "values": {"limit": 50}}, {"key": "L51", "values": {"limit": 51}}, {"key": "L52", "values": {"limit": 52}}, {"key": "L53", "values": {"limit": 53}}, {"key": "L54", "values": {"limit": 54}}, {"key": "L55", "values": {"limit": 55}}, {"key": "L56", "values": {"limit": 56}}, {"key": "L57", "values": {"limit": 57}}, {"key": "L58", "values": {"limit": 58}}, {"key": "L59", "values": {"limit": 59}}, {"key": "L60", "values": {"limit": 60}}, {"key": "L61", "values": {"limit": 61}}, {"key": "L62", "values": {"limit": 62}}, {"key": "L63", "values": {"limit": 63}}, {"key": "L64", "values": {"limit": 64}}, {"key": "L65", "values": {"limit": 65}}, {"key": "L66", "values": {"limit": 66}}, {"key": "L67", "values": {"limit": 67}}, {"key": "L68", "values": {"limit": 68}}, {"key": "L69", "values": {"limit": 69}}, {"key": "L70", "values": {"limit": 70}}, {"key": "L71", "values": {"limit": 71}}, {"key": "L72", "values": {"limit": 72}}, {"key": "L73", "values": {"limit": 73}}, {"key": "L74", "values": {"limit": 74}}, {"key": "L75", "values": {"limit": 75}}, {"key": "L76", "values": {"limit": 76}}, {"key": "L77", "values": {"limit": 77}}, {"key": "L78", "values": {"limit": 78}}, {"key": "L79", "values": {"limit": 79}}, {"key": "L80", "values": {"limit": 80}}, {"key": "L81", "values": {"limit": 81}}, {"key": "L82", "values": {"limit": 82}}, {"key": "L83", "values": {"limit": 83}}, {"key": "L84", "values": {"limit": 84}}, {"key": "L85", "values": {"limit": 85}}, {"key": "L86", "values": {"limit": 86}}, {"key": "L87", "values": {"limit": 87}}, {"key": "L88", "values": {"limit": 88}}, {"key": "L89", "values": {"limit": 89}}, {"key": "L90", "values": {"limit": 90}}, {"key": "L91", "values": {"limit": 91}}, {"key": "L92", "values": {"limit": 92}}, {"key": "L93", "values": {"limit": 93}}, {"key": "L94", "values": {"limit": 94}}, {"key": "L95", "values": {"limit": 95}}, {"key": "L96", "values": {"limit": 96}}, {"key": "L97", "values": {"limit": 97}}, {"key": "L98", "values": {"limit": 98}}, {"key": "L99", "values": {"limit": 99}}, {"key": "L100", "values": {"limit": 100}}, {"key": "L101", "values": {"limit": 101}}, {"key": "L102", "values": {"limit": 102}}, {"key": "L103", "values": {"limit": 103}}, {"key": "L104", "values": {"limit": 104}}, {"key": "L105", "values": {"limit": 105}}, {"key": "L106", "values": {"limit": 106}}, {"key": "L107", "values": {"limit": 107}}, {"key": "L108", "values": {"limit": 108}}, {"key": "L109", "values": {"limit": 109}}, {"key": "L110", "values": {"limit": 110}}, {"key": "L111", "values": {"limit": 111}}, {"key": "L112", "values": {"limit": 112}}, {"key": "L113", "values": {"limit": 113}}, {"key": "L114", "values": {"limit": 114}}, {"key": "L115", "values": {"limit": 115}}, {"key": "L116", "values": {"limit": 116}}, {"key": "L117", "values": {"limit": 117}}, {"key": "L118", "values": {"limit": 118}}, {"key": "L119", "values": {"limit": 119}}, {"key": "L120", "values": {"limit": 120}}, {"key": "L121", "values": {"limit": 121}}, {"key": "L122", "values": {"limit": 122}}, {"key": "L123", "values": {"limit": 123}}, {"key": "L124", "values": {"limit": 124}}, {"key": "L125", "values": {"limit": 125}}, {"key": "L126", "values": {"limit": 126}}, {"key": "L127", "values": {"limit": 127}}, {"key": "L128", "values": {"limit": 128}}, {"key": "L129", "values": {"limit": 129}}, {"key": "L130", "values": {"limit": 130}}, {"key": "L131", "values": {"limit": 131}}, {"key": "L132", "values": {"limit": 132}}, {"key": "L133", "values": {"limit": 133}}, {"key": "L134", "values": {"limit": 134}}, {"key": "L135", "values": {"limit": 135}}, {"key": "L136", "values": {"limit": 136}}, {"key": "L137", "values": {"limit": 137}}, {"key": "L138", "values": {"limit": 138}}, {"key": "L139", "values": {"limit": 139}}, {"key": "L140", "values": {"limit": 140}}, {"key": "L141", "values": {"limit": 141}}, {"key": "L142", "values": {"limit": 142}}, {"key": "L143", "values": {"limit": 143}}, {"key": "L144", "values": {"limit": 144}}, {"key": "L145", "values": {"limit": 145}}, {"key": "L146", "values": {"limit": 146}}, {"key": "L147", "values": {"limit": 147}}, {"key": "L148", "values": {"limit": 148}}, {"key": "L149", "values": {"limit": 149}}, {"key": "L150", "values": {"limit": 150}}, {"key": "L151", "values": {"limit": 151}}, {"key": "L152", "values": {"limit": 152}}, {"key": "L153", "values": {"limit": 153}}, {"key": "L154", "values": {"limit": 154}}, {"key": "L155", "values": {"limit": 155}}, {"key": "L156", "values": {"limit": 156}}, {"key": "L157", "values": {"limit": 157}}, {"key": "L158", "values": {"limit": 158}}, {"key": "L159", "values": {"limit": 159}}, {"key": "L160", "values": {"limit": 160}}, {"key": "L161", "values": {"limit": 161}}, {"key": "L162", "values": {"limit": 162}}, {"key": "L163", "values": {"limit": 163}}, {"key": "L164", "values": {"limit": 164}}, {"key": "L165", "values": {"limit": 165}}, {"key": "L166", "values": {"limit": 166}}, {"key": "L167", "values": {"limit": 167}}, {"key": "L168", "values": {"limit": 168}}, {"key": "L169", "values": {"limit": 169}}, {"key": "L170", "values": {"limit": 170}}, {"key": "L171", "values": {"limit": 171}}, {"key": "L172", "values": {"limit": 172}}, {"key": "L173", "values": {"limit": 173}}, {"key": "L174", "values": {"limit": 174}}, {"key": "L175", "values": {"limit": 175}}, {"key": "L176", "values": {"limit": 176}}, {"key": "L177", "values": {"limit": 177}}, {"key": "L178", "values": {"limit": 178}}, {"key": "L179", "values": {"limit": 179}}, {"key": "L180", "values": {"limit": 180}}, {"key": "L181", "values": {"limit": 181}}, {"key": "L182", "values": {"limit": 182}}, {"key": "L183", "values": {"limit": 183}}, {"key": "L184", "values": {"limit": 184}}, {"key": "L185", "values": {"limit": 185}}, {"key": "L186", "values": {"limit": 186}}, {"key": "L187", "values": {"limit": 187}}, {"key": "L188", "values": {"limit": 188}}, {"key": "L189", "values": {"limit": 189}}, {"key": "L190", "values": {"limit": 190}}, {"key": "L191", "values": {"limit": 191}}, {"key": "L192", "values": {"limit": 192}}, {"key": "L193", "values": {"limit": 193}}, {"key": "L194", "values": {"limit": 194}}, {"key": "L195", "values": {"limit": 195}}, {"key": "L196", "values": {"limit": 196}}, {"key": "L197", "values": {"limit": 197}}, {"key": "L198", "values": {"limit": 198}}, {"key": "L199", "values": {"limit": 199}}, {"key": "L200", "values": {"limit": 200}}, {"key": "L201", "values": {"limit": 201}}, {"key": "L202", "values": {"limit": 202}}, {"key": "L203", "values": {"limit": 203}}, {"key": "L204", "values": {"limit": 204}}, {"key": "L205", "values": {"limit": 205}}, {"key": "L206", "values": {"limit": 206}}, {"key": "L207", "values": {"limit": 207}}, {"key": "L208", "values": {"limit": 208}}, {"key": "L209", "values": {"limit": 209}}, {"key": "L210", "values": {"limit": 210}}, {"key": "L211", "values": {"limit": 211}}, {"key": "L212", "values": {"limit": 212}}, {"key": "L213", "values": {"limit": 213}}, {"key": "L214", "values": {"limit": 214}}, {"key": "L215", "values": {"limit": 215}}, {"key": "L216", "values": {"limit": 216}}, {"key": "L217", "values": {"limit": 217}}, {"key": "L218", "values": {"limit": 218}}, {"key": "L219", "values": {"limit": 219}}, {"key": "L220", "values": {"limit": 220}}, {"key": "L221", "values": {"limit": 221}}, {"key": "L222", "values": {"limit": 222}}, {"key": "L223", "values": {"limit": 223}}, {"key": "L224", "values": {"limit": 224}}, {"key": "L225", "values": {"limit": 225}}, {"key": "L226", "values": {"limit": 226}}, {"key": "L227", "values": {"limit": 227}}, {"key": "L228", "values": {"limit": 228}}, {"key": "L229", "values": {"limit": 229}}, {"key": "L230", "values": {"limit": 230}}, {"key": "L231", "values": {"limit": 231}}, {"key": "L232", "values": {"limit": 232}}, {"key": "L233", "values": {"limit": 233}}, {"key": "L234", "values": {"limit": 234}}, {"key": "L235", "values": {"limit": 235}}, {"key": "L236", "values": {"limit": 236}}, {"key": "L237", "values": {"limit": 237}}, {"key": "L238", "values": {"limit": 238}}, {"key": "L239", "values": {"limit": 239}}, {"key": "L240", "values": {"limit": 240}}, {"key": "L241", "values": {"limit": 241}}, {"key": "L242", "values": {"limit": 242}}, {"key": "L243", "values": {"limit": 243}}, {"key": "L244", "values": {"limit": 244}}, {"key": "L245", "values": {"limit": 245}}, {"key": "L246", "values": {"limit": 246}}, {"key": "L247", "values": {"limit": 247}}, {"key": "L248", "values": {"limit": 248}}, {"key": "L249", "values": {"limit": 249}}, {"key": "L250", "values": {"limit": 250}}, {"key": "L251", "values": {"limit": 251}}, {"key": "L252", "values": {"limit": 252}}, {"key": "L253", "values": {"limit": 253}}, {"key": "L254", "values": {"limit": 254}}, {"key": "L255", "values": {"limit": 255}}, {"key": "L256", "values": {"limit": 256}}, {"key": "L257", "values": {"limit": 257}}, {"key": "L258", "values": {"limit": 258}}, {"key": "L259", "values": {"limit": 259}}, {"key": "L260", "values": {"limit": 260}}, {"key": "L261", "values": {"limit": 261}}, {"key": "L262", "values": {"limit": 262}}, {"key": "L263", "values": {"limit": 263}}, {"key": "L264", "values": {"limit": 264}}, {"key": "L265", "values": {"limit": 265}}, {"key": "L266", "values": {"limit": 266}}, {"key": "L267", "values": {"limit": 267}}, {"key": "L268", "values": {"limit": 268}}, {"key": "L269", "values": {"limit": 269}}, {"key": "L270", "values": {"limit": 270}}, {"key": "L271", "values": {"limit": 271}}, {"key": "L272", "values": {"limit": 272}}, {"key": "L273", "values": {"limit": 273}}, {"key": "L274", "values": {"limit": 274}}, {"key": "L275", "values": {"limit": 275}}, {"key": "L276", "values": {"limit": 276}}, {"key": "L277", "values": {"limit": 277}}, {"key": "L278", "values": {"limit": 278}}, {"key": "L279", "values": {"limit": 279}}, {"key": "L280", "values": {"limit": 280}}, {"key": "L281", "values": {"limit": 281}}, {"key": "L282", "values": {"limit": 282}}, {"key": "L283", "values": {"limit": 283}}, {"key": "L284", "values": {"limit": 284}}, {"key": "L285", "values": {"limit": 285}}, {"key": "L286", "values": {"limit": 286}}, {"key": "L287", "values": {"limit": 287}}, {"key": "L288", "values": {"limit": 288}}, {"key": "L289", "values": {"limit": 289}}, {"key": "L290", "values": {"limit": 290}}, {"key": "L291", "values": {"limit": 291}}, {"key": "L292", "values": {"limit": 292}}, {"key": "L293", "values": {"limit": 293}}, {"key": "L294", "values": {"limit": 294}}, {"key": "L295", "values": {"limit": 295}}, {"key": "L296", "values": {"limit": 296}}, {"key": "L297", "values": {"limit": 297}}, {"key": "L298", "values": {"limit": 298}}, {"key": "L299", "values": {"limit": 299}}, {"key": "L300", "values": {"limit": 300}}, {"key": "L301", "values": {"limit": 301}}, {"key": "L302", "values": {"limit": 302}}, {"key": "L303", "values": {"limit": 303}}, {"key": "L304", "values": {"limit": 304}}, {"key": "L305", "values": {"limit": 305}}, {"key": "L306", "values": {"limit": 306}}, {"key": "L307", "values": {"limit": 307}}, {"key": "L308", "values": {"limit": 308}}, {"key": "L309", "values": {"limit": 309}}, {"key": "L310", "values": {"limit": 310}}, {"key": "L311", "values": {"limit": 311}}, {"key": "L312", "values": {"limit": 312}}, {"key": "L313", "values": {"limit": 313}}, {"key": "L314", "values": {"limit": 314}}, {"key": "L315", "values": {"limit": 315}}, {"key": "L316", "values": {"limit": 316}}, {"key": "L317", "values": {"limit": 317}}, {"key": "L318", "values": {"limit": 318}}, {"key": "L319", "values": {"limit": 319}}, {"key": "L320", "values": {"limit": 320}}, {"key": "L321", "values": {"limit": 321}}, {"key": "L322", "values": {"limit": 322}}, {"key": "L323", "values": {"limit": 323}}, {"key": "L324", "values": {"limit": 324}}, {"key": "L325", "values": {"limit": 325}}, {"key": "L326", "values": {"limit": 326}}, {"key": "L327", "values": {"limit": 327}}, {"key": "L328", "values": {"limit": 328}}, {"key": "L329", "values": {"limit": 329}}, {"key": "L330", "values": {"limit": 330}}, {"key": "L331", "values": {"limit": 331}}, {"key": "L332", "values": {"limit": 332}}, {"key": "L333", "values": {"limit": 333}}, {"key": "L334", "values": {"limit": 334}}, {"key": "L335", "values": {"limit": 335}}, {"key": "L336", "values": {"limit": 336}}, {"key": "L337", "values": {"limit": 337}}, {"key": "L338", "values": {"limit": 338}}, {"key": "L339", "values": {"limit": 339}}, {"key": "L340", "values": {"limit": 340}}, {"key": "L341", "values": {"limit": 341}}, {"key": "L342", "values": {"limit": 342}}, {"key": "L343", "values": {"limit": 343}}, {"key": "L344", "values": {"limit": 344}}, {"key": "L345", "values": {"limit": 345}}, {"key": "L346", "values": {"limit": 346}}, {"key": "L347", "values": {"limit": 347}}, {"key": "L348", "values": {"limit": 348}}, {"key": "L349", "values": {"limit": 349}}, {"key": "L350", "values": {"limit": 350}}, {"key": "L351", "values": {"limit": 351}}, {"key": "L352", "values": {"limit": 352}}, {"key": "L353", "values": {"limit": 353}}, {"key": "L354", "values": {"limit": 354}}, {"key": "L355", "values": {"limit": 355}}, {"key": "L356", "values": {"limit": 356}}, {"key": "L357", "values": {"limit": 357}}, {"key": "L358", "values": {"limit": 358}}, {"key": "L359", "values": {"limit": 359}}, {"key": "L360", "values": {"limit": 360}}, {"key": "L361", "values": {"limit": 361}}, {"key": "L362", "values": {"limit": 362}}, {"key": "L363", "values": {"limit": 363}}, {"key": "L364", "values": {"limit": 364}}, {"key": "L365", "values": {"limit": 365}}, {"key": "L366", "values": {"limit": 366}}, {"key": "L367", "values": {"limit": 367}}, {"key": "L368", "values": {"limit": 368}}, {"key": "L369", "values": {"limit": 369}}, {"key": "L370", "values": {"limit": 370}}, {"key": "L371", "values": {"limit": 371}}, {"key": "L372", "values": {"limit": 372}}, {"key": "L373", "values": {"limit": 373}}, {"key": "L374", "values": {"limit": 374}}, {"key": "L375", "values": {"limit": 375}}, {"key": "L376", "values": {"limit": 376}}, {"key": "L377", "values": {"limit": 377}}, {"key": "L378", "values": {"limit": 378}}, {"key": "L379", "values": {"limit": 379}}, {"key": "L380", "values": {"limit": 380}}, {"key": "L381", "values": {"limit": 381}}, {"key": "L382", "values": {"limit": 382}}, {"key": "L383", "values": {"limit": 383}}, {"key": "L384", "values": {"limit": 384}}, {"key": "L385", "values": {"limit": 385}}, {"key": "L386", "values": {"limit": 386}}, {"key": "L387", "values": {"limit": 387}}, {"key": "L388", "values": {"limit": 388}}, {"key": "L389", "values": {"limit": 389}}, {"key": "L390", "values": {"limit": 390}}, {"key": "L391", "values": {"limit": 391}}, {"key": "L392", "values": {"limit": 392}}, {"key": "L393", "values": {"limit": 393}}, {"key": "L394", "values": {"limit": 394}}, {"key": "L395", "values": {"limit": 395}}, {"key": "L396", "values": {"limit": 396}}, {"key": "L397", "values": {"limit": 397}}, {"key": "L398", "values": {"limit": 398}}, {"key": "L399", "values": {"limit": 399}}, {"key": "L400", "values": {"limit": 400}}, {"key": "L401", "values": {"limit": 401}}, {"key": "L402", "values": {"limit": 402}}, {"key": "L403", "values": {"limit": 403}}, {"key": "L404", "values": {"limit": 404}}, {"key": "L405", "values": {"limit": 405}}, {"key": "L406", "values": {"limit": 406}}, {"key": "L407", "values": {"limit": 407}}, {"key": "L408", "values": {"limit": 408}}, {"key": "L409", "values": {"limit": 409}}, {"key": "L410", "values": {"limit": 410}}, {"key": "L411", "values": {"limit": 411}}, {"key": "L412", "values": {"limit": 412}}, {"key": "L413", "values": {"limit": 413}}, {"key": "L414", "values": {"limit": 414}}, {"key": "L415", "values": {"limit": 415}}, {"key": "L416", "values": {"limit": 416}}, {"key": "L417", "values": {"limit": 417}}, {"key": "L418", "values": {"limit": 418}}, {"key": "L419", "values": {"limit": 419}}, {"key": "L420", "values": {"limit": 420}}, {"key": "L421", "values": {"limit": 421}}, {"key": "L422", "values": {"limit": 422}}, {"key": "L423", "values": {"limit": 423}}, {"key": "L424", "values": {"limit": 424}}, {"key": "L425", "values": {"limit": 425}}, {"key": "L426", "values": {"limit": 426}}, {"key": "L427", "values": {"limit": 427}}, {"key": "L428", "values": {"limit": 428}}, {"key": "L429", "values": {"limit": 429}}, {"key": "L430", "values": {"limit": 430}}, {"key": "L431", "values": {"limit": 431}}, {"key": "L432", "values": {"limit": 432}}, {"key": "L433", "values": {"limit": 433}}, {"key": "L434", "values": {"limit": 434}}, {"key": "L435", "values": {"limit": 435}}, {"key": "L436", "values": {"limit": 436}}, {"key": "L437", "values": {"limit": 437}}, {"key": "L438", "values": {"limit": 438}}, {"key": "L439", "values": {"limit": 439}}, {"key": "L440", "values": {"limit": 440}}, {"key": "L441", "values": {"limit": 441}}, {"key": "L442", "values": {"limit": 442}}, {"key": "L443", "values": {"limit": 443}}, {"key": "L444", "values": {"limit": 444}}, {"key": "L445", "values": {"limit": 445}}, {"key": "L446", "values": {"limit": 446}}, {"key": "L447", "values": {"limit": 447}}, {"key": "L448", "values": {"limit": 448}}, {"key": "L449", "values": {"limit": 449}}, {"key": "L450", "values": {"limit": 450}}, {"key": "L451", "values": {"limit": 451}}, {"key": "L452", "values": {"limit": 452}}, {"key": "L453", "values": {"limit": 453}}, {"key": "L454", "values": {"limit": 454}}, {"key": "L455", "values": {"limit": 455}}, {"key": "L456", "values": {"limit": 456}}, {"key": "L457", "values": {"limit": 457}}, {"key": "L458", "values": {"limit": 458}}, {"key": "L459", "values": {"limit": 459}}, {"key": "L460", "values": {"limit": 460}}, {"key": "L461", "values": {"limit": 461}}, {"key": "L462", "values": {"limit": 462}}, {"key": "L463", "values": {"limit": 463}}, {"key": "L464", "values": {"limit": 464}}, {"key": "L465", "values": {"limit": 465}}, {"key": "L466", "values": {"limit": 466}}, {"key": "L467", "values": {"limit": 467}}, {"key": "L468", "values": {"limit": 468}}, {"key": "L469", "values": {"limit": 469}}, {"key": "L470", "values": {"limit": 470}}, {"key": "L471", "values": {"limit": 471}}, {"key": "L472", "values": {"limit": 472}}, {"key": "L473", "values": {"limit": 473}}, {"key": "L474", "values": {"limit": 474}}, {"key": "L475", "values": {"limit": 475}}, {"key": "L476", "values": {"limit": 476}}, {"key": "L477", "values": {"limit": 477}}, {"key": "L478", "values": {"limit": 478}}, {"key": "L479", "values": {"limit": 479}}, {"key": "L480", "values": {"limit": 480}}, {"key": "L481", "values": {"limit": 481}}, {"key": "L482", "values": {"limit": 482}}, {"key": "L483", "values": {"limit": 483}}, {"key": "L484", "values": {"limit": 484}}, {"key": "L485", "values": {"limit": 485}}, {"key": "L486", "values": {"limit": 486}}, {"key": "L487", "values": {"limit": 487}}, {"key": "L488", "values": {"limit": 488}}, {"key": "L489", "values": {"limit": 489}}, {"key": "L490", "values": {"limit": 490}}, {"key": "L491", "values": {"limit": 491}}, {"key": "L492", "values": {"limit": 492}}, {"key": "L493", "values": {"limit": 493}}, {"key": "L494", "values": {"limit": 494}}, {"key": "L495", "values": {"limit": 495}}, {"key": "L496", "values": {"limit": 496}}, {"key": "L497", "values": {"limit": 497}}, {"key": "L498", "values": {"limit": 498}}, {"key": "L499", "values": {"limit": 499}}, {"key": "L500", "values": {"limit": 500}}, {"key": "L501", "values": {"limit": 501}}]}}
+    expect: {"steps": [{"problems": [{"code": "RCH-5003"}], "effects": []}]}
+
+  - id: a-selection-sent-with-each
+    kind: fire
+    source: "LEVEL-1.13 2.21.6 (b)"
+    note: "values.selection is the panel's selection as the painter reports it (1.3): the keys in the order shown."
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}, "state": {}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          key: USER
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
+    steps:
+      - {"panel": "queue", "trigger": "action", "values": {"selection": ["ana"]}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "users.set-roles-many", "with": {"changes": [{"user": "ana", "roles": ["viewer"]}]}, "contract": {"mode": "write", "approval": "four-eyes"}}]}]}
+
+  - id: a-move-is-handed-to-the-host
+    kind: fire
+    source: "LEVEL-1.13 2.21.9 (nothing moves before the server says so)"
+    note: "A refused move goes back with the server's words: the painter's rule, proved in the browser."
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: board
+          kind: board
+          rows: "$.tasks"
+          rowKey: ID
+          column: STAGE
+          card: TITLE
+          stages: [ { value: open, label: Open }, { value: doing, label: Doing }, { value: done, label: Done } ]
+          on: { move: [ { host: tasks.move, with: { key: event.key, to: event.to } }, { refresh: { data: [ tasks ] } } ] }
+    steps:
+      - {"panel": "board", "trigger": "move", "value": {"key": "T1", "from": "open", "to": "done"}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "tasks.move", "with": {"key": "T1", "to": "done"}, "contract": {"mode": "write"}}, {"do": "refresh", "scope": "data", "names": ["tasks"]}]}]}
+
+  - id: a-reorder-is-handed-to-the-host
+    kind: fire
+    source: "LEVEL-1.13 2.21.9"
+    note: "before is absent (the item goes last): an expression that reads nothing gives null (2.18.3.4)."
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          reorder: true
+          on: { reorder: [ { host: tasks.reorder, with: { key: event.key, before: event.before } } ] }
+    steps:
+      - {"panel": "list", "trigger": "reorder", "value": {"key": "T1"}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "tasks.reorder", "with": {"key": "T1", "before": null}, "contract": {"mode": "write"}}]}]}
+
+  - id: a-drop-sets-the-state
+    kind: fire
+    source: "LEVEL-1.13 2.21.9 (drop)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: task }
+        - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
+    steps:
+      - {"panel": "focus", "trigger": "drop", "value": {"type": "task", "key": "T1"}}
+    expect: {"steps": [{"state": {"picked": "T1"}}]}
+
+  - id: a-drop-of-a-foreign-type-does-nothing
+    kind: fire
+    source: "LEVEL-1.13 2.21.9 (a type the target does not accept cannot be dropped)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: task }
+        - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
+    steps:
+      - {"panel": "focus", "trigger": "drop", "value": {"type": "user", "key": "ana"}}
+    expect: {"steps": [{"problems": [{"code": "RCH-5001"}], "effects": []}]}
+
+  - id: a-notice-heard
+    kind: fire
+    source: "LEVEL-1.13 2.21.5 (the bind for one notice)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}], "role_requests": []}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: approvals.waiting, do: [ { refresh: { data: [ requests ] } }, { notify: "${event.title}: ${event.user}" } ] }
+          - { kind: loads.failed, do: [ { notify: "Failed" } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    steps:
+      - {"notice": "approvals.waiting", "payload": {"title": "A request waits for you", "at": "2026-01-15T10:00:00Z", "request": "R9", "user": "ana"}}
+    expect: {"steps": [{"effects": [{"do": "refresh", "scope": "data", "names": ["requests"]}, {"do": "notify", "text": "A request waits for you: ana"}]}]}

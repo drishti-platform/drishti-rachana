@@ -1,0 +1,429 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-drag
+since: "1.13"
+profile: core
+verified: false
+description: "Drag and drop (SPEC 2.21.9, language 1.13): move on a board, reorder, reparent on a tree, drag and drop between panels, and their typed events. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-card-moved-on-a-board
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (board, on: move)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: board
+          kind: board
+          rows: "$.tasks"
+          rowKey: ID
+          column: STAGE
+          card: TITLE
+          stages: [ { value: open, label: Open }, { value: doing, label: Doing }, { value: done, label: Done } ]
+          on: { move: [ { host: tasks.move, with: { key: event.key, to: event.to, before: event.before } }, { refresh: { data: [ tasks ] } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-row-reordered
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (reorder: true, on: reorder)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          reorder: true
+          on: { reorder: [ { host: tasks.reorder, with: { key: event.key, before: event.before } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-node-moved-under-another
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (reparent: true on a tree with parent)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: tree
+          kind: tree
+          rows: "$.tasks"
+          node: ID
+          parent: PARENT
+          label: TITLE
+          reparent: true
+          on: { move: [ { host: tasks.reparent, with: { key: event.key, parent: event.parent } } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-drag-from-one-panel-a-drop-on-another
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (drag: {as}, on: drop)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: task }
+        - id: focus
+          kind: markdown
+          text: "Drop a task here"
+          on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } }
+    expect: {"ok": true, "problems": []}
+
+  - id: reorder-on-a-chart
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: reorder on table, grid, ladder only)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - { id: c, kind: chart, rows: "$.tasks", x: TITLE, y: HOURS, reorder: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/reorder"}]}
+
+  - id: reparent-on-a-tree-by-path
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: reparent needs parent)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - { id: tree, kind: tree, rows: "$.tasks", node: ID, path: PATH, label: TITLE, reparent: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/reparent"}]}
+
+  - id: reorder-trigger-without-reorder
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: a trigger the panel does not offer)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          on: { reorder: [ { host: tasks.reorder, with: { key: event.key } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/on/reorder"}]}
+
+  - id: a-drag-type-that-is-not-a-name
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: the type's pattern)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: Task }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/drag/as"}]}
+
+  - id: a-drag-without-a-row-key
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: a drag needs a row key)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - { id: list, kind: table, rows: "$.tasks", columns: [ { label: Task, bind: "@.TITLE" } ], drag: { as: task } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/drag"}]}
+
+  - id: a-drop-that-accepts-nothing
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: accepts 1..8)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          drag: { as: task }
+        - { id: focus, kind: markdown, text: "Here", on: { drop: { accepts: [], do: [ { set: { state: picked, to: "event.key" } } ] } } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/1/on/drop/accepts"}]}
+
+  - id: a-move-field-the-trigger-does-not-carry
+    kind: problem
+    source: "LEVEL-1.13 2.21.9 (RCH-2338: event.<field>)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: board
+          kind: board
+          rows: "$.tasks"
+          rowKey: ID
+          column: STAGE
+          card: TITLE
+          stages: [ { value: open, label: Open }, { value: doing, label: Doing }, { value: done, label: Done } ]
+          on: { move: [ { host: tasks.move, with: { key: event.key, to: event.colour } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/on/move/0/with/to"}]}

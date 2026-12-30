@@ -1,0 +1,394 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../../LICENSE-SPEC.md.
+suite: sutra/level-1-13/views
+since: "1.13"
+profile: core
+verified: false
+description: "The view of each level 1.13 construct (SPEC 2.21.13, ViewModel contract 1.13): Dataset.job, ProgressData, FormField.upload, rows and check, form.bulk, the drag keys, go to another application, on.notice, and an older painter. given.jobs holds the runs a job: entry reads. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-job-entry-and-its-progress-panel
+    kind: sutra
+    source: "LEVEL-1.13 2.21.2, 2.21.13 (Dataset.job, ProgressData)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: load-progress, kind: progress, rows: "$.runs", steps: [ Read, Check, Write ], cancel: true }
+    expect: {"at": {"/contract": "1.13", "/datasets/runs/job": {"action": "loads.run", "scope": "mine", "last": 5}, "/panels/0/kind": "progress", "/panels/0/data": {"dataset": "runs", "steps": ["Read", "Check", "Write"], "cancel": true}}}
+
+  - id: starting-a-job-is-a-host-effect-with-mode-job
+    kind: sutra
+    source: "LEVEL-1.13 2.21.1, 2.21.13 (EffectView.contract)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: p
+          kind: markdown
+          text: Recalculate
+          actions: [ { label: Recalculate, do: [ { host: loads.recalc, with: { book: "'FX'" } } ] } ]
+    expect: {"at": {"/panels/0/actions/0/effects": [{"do": "host", "action": "loads.recalc", "with": {"book": "FX"}, "contract": {"mode": "job", "changes": false}}]}}
+
+  - id: an-upload-field
+    kind: sutra
+    source: "LEVEL-1.13 2.21.4 (FormField.upload; accept defaults to the contract's)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: file, label: File, type: file, upload: loads.file } ] }
+    expect: {"at": {"/panels/0/form/fields/0/upload": {"action": "loads.file", "multiple": 1}, "/panels/0/form/fields/0/accept": [".jsonl", ".gz", ".zip"]}}
+
+  - id: a-rows-field
+    kind: sutra
+    source: "LEVEL-1.13 2.21.7 (FormField.rows)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: lines, label: Lines, type: rows, min: 1, max: 20, fields: [ { id: account, label: Account, type: text }, { id: amount, label: Amount, type: number } ] } ] }
+    expect: {"at": {"/panels/0/form/fields/0/rows/min": 1, "/panels/0/form/fields/0/rows/max": 20, "/panels/0/form/fields/0/rows/fields/1/id": "amount"}}
+
+  - id: a-field-check
+    kind: sutra
+    source: "LEVEL-1.13 2.21.8 (FormField.check)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: username, label: User name, type: text, check: { action: users.name-free, with: { username: "username" } } } ] }
+    expect: {"at": {"/panels/0/form/fields/0/check": {"action": "users.name-free", "with": {"username": "username"}, "every": 500}}}
+
+  - id: a-bulk-grid
+    kind: sutra
+    source: "LEVEL-1.13 2.21.6 (PanelView.form.bulk, bulkMax)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"at": {"/panels/0/form/bulk": "limits.update-many", "/panels/0/form/bulkMax": 500}}
+
+  - id: drag-and-drop-keys
+    kind: sutra
+    source: "LEVEL-1.13 2.21.9 (reorder, drag, drop)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        tasks: { table: tasks, key: ID }
+      state:
+        picked: { type: text }
+      panels:
+        - id: list
+          kind: table
+          rows: "$.tasks"
+          key: ID
+          columns: [ { label: Task, bind: "@.TITLE" } ]
+          reorder: true
+          drag: { as: task }
+          on: { reorder: [ { host: tasks.reorder, with: { key: event.key } } ] }
+        - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
+    expect: {"at": {"/panels/0/reorder": true, "/panels/0/drag": {"as": "task"}, "/panels/1/drop": {"accepts": ["task"]}}}
+
+  - id: a-go-to-another-application
+    kind: sutra
+    source: "LEVEL-1.13 2.21.10 (EffectView.app)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        users: { table: users, key: USER }
+      panels:
+        - id: users
+          kind: table
+          rows: "$.users"
+          key: USER
+          columns: [ { label: User, bind: "@.USER" } ]
+          on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER" } } ] }
+    expect: {"at": {"/panels/0/data/rows/0/on": {"row-click": [{"do": "go", "app": "access-review", "page": "person", "args": {"user": "ana"}}]}}}
+
+  - id: a-page-hearing-notices
+    kind: sutra
+    source: "LEVEL-1.13 2.21.5 (ViewModel.on.notice)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}], "role_requests": []}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.failed, do: [ { refresh: { data: [ requests ] } } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"at": {"/on/notice": [{"kind": "loads.failed", "do": [{"do": "refresh", "scope": "data", "names": ["requests"]}]}]}}
+
+  - id: an-older-painter-refuses-a-progress-panel
+    kind: sutra
+    source: "LEVEL-1.13 2.21.13 (RCH-5004)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}, "painter": "1.12"}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: load-progress, kind: progress, rows: "$.runs", steps: [ Read, Check, Write ], cancel: true }
+    expect: {"error": {"code": "RCH-5004"}}
+
+  - id: a-page-using-nothing-of-1-13-is-the-view-of-1-12
+    kind: sutra
+    source: "LEVEL-1.13 2.21.13 (contract 1.13 only when used)"
+    note: "The page uses app: and nothing newer, so the contract is the one its constructs need (1.10)."
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        users: { table: users, key: USER }
+      panels:
+        - id: users
+          kind: table
+          rows: "$.users"
+          key: USER
+          columns: [ { label: User, bind: "@.USER" } ]
+    expect: {"at": {"/contract": "1.10"}}

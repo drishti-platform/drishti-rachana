@@ -1,0 +1,324 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-notices
+since: "1.13"
+profile: core
+verified: false
+description: "Notices (SPEC 2.21.5, language 1.13): a page's notice trigger, its entries by kind, event.<field> and the effects a page's on: takes. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: a-page-hears-two-kinds
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (the trigger notice; event.<field>, event.title)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - kind: approvals.waiting
+            do: [ { refresh: { data: [ requests ] } }, { notify: "${event.title}: ${event.user}" } ]
+          - { kind: loads.failed, when: "event.load == state.load", do: [ { notify: "The load failed", tone: bad } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-kind-the-application-does-not-list
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.done, do: [ { refresh: page } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/kind"}]}
+
+  - id: a-field-the-kind-does-not-carry
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334: event.<field>)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.failed, when: "event.colour == 'red'", do: [ { refresh: page } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/when"}]}
+
+  - id: an-entry-without-do
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334: an entry that cannot stand)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.failed }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0"}]}
+
+  - id: an-entry-key-it-does-not-take
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: loads.failed, do: [ { refresh: page } ], then: [ { refresh: page } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/then"}]}
+
+  - id: a-notice-does-not-move-the-reader
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2157: go in a page's on:)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: approvals.waiting, do: [ { go: person } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/notice/0/do/0"}]}
+
+  - id: a-notice-does-not-act-for-the-reader
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2157: host in a page's on:)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        requests: { table: role_requests, key: ID }
+      state:
+        load: { type: text }
+      on:
+        notice:
+          - { kind: approvals.waiting, do: [ { host: notes.add, with: { text: "'seen'" } } ] }
+      panels:
+        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/notice/0/do/0"}]}

@@ -1,0 +1,433 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/sutra-1.13.schema.json",
+ "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Level 1.13 (LEVEL-1.13.md 2.21): the constructs of complete applications as a Sutra writes them, as $defs only, until the compiler build of level 1.13 writes them into the generated sutra.schema.json and rachana.lang.json and deletes this file (2.21.16). The application document's keys are in app.schema.json, the contracts' in action-contract.schema.json.",
+ "$defs": {
+  "jobEntry": {
+   "type": "object",
+   "description": "a data: entry whose source is job: (2.21.2); live by nature, no other source",
+   "required": [
+    "job"
+   ],
+   "additionalProperties": false,
+   "x-since": "1.13",
+   "properties": {
+    "job": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "scope": {
+     "enum": [
+      "mine",
+      "all"
+     ],
+     "default": "mine"
+    },
+    "last": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50,
+     "default": 1
+    },
+    "doc": {}
+   }
+  },
+  "progressPanel": {
+   "type": "object",
+   "description": "a panel kind: progress (2.21.2); the common panel keys are as for every panel",
+   "required": [
+    "id",
+    "kind",
+    "rows"
+   ],
+   "x-since": "1.13",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "const": "progress"
+    },
+    "rows": {
+     "type": "string",
+     "pattern": "^\\$\\.[A-Za-z][A-Za-z0-9_-]*$",
+     "description": "$.<entry> naming a job: entry of the page"
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 12,
+     "items": {
+      "type": "string"
+     }
+    },
+    "cancel": {
+     "type": "boolean",
+     "default": false
+    },
+    "on": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "done": {
+       "type": "array",
+       "description": "@ is the run",
+       "items": {
+        "type": "object"
+       }
+      },
+      "failed": {
+       "type": "array",
+       "description": "@ is the run",
+       "items": {
+        "type": "object"
+       }
+      },
+      "cancelled": {
+       "type": "array",
+       "description": "@ is the run",
+       "items": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "fileFieldKeys": {
+   "type": "object",
+   "description": "the keys level 1.13 adds to a form field of type file (2.21.4)",
+   "x-since": "1.13",
+   "properties": {
+    "upload": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "multiple": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 64,
+     "default": 1
+    }
+   }
+  },
+  "rowsField": {
+   "type": "object",
+   "description": "a form field of type rows (2.21.7)",
+   "required": [
+    "id",
+    "type",
+    "fields"
+   ],
+   "x-since": "1.13",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    },
+    "type": {
+     "const": "rows"
+    },
+    "label": {
+     "type": "string"
+    },
+    "help": {
+     "type": "string"
+    },
+    "when": {
+     "type": "string",
+     "description": "an expression (SPEC 3)"
+    },
+    "step": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    },
+    "readonly": {
+     "type": "boolean"
+    },
+    "required": {
+     "type": "boolean"
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20,
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ],
+      "properties": {
+       "type": {
+        "not": {
+         "enum": [
+          "rows",
+          "file",
+          "password",
+          "code",
+          "hidden"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "min": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 200,
+     "default": 0
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200,
+     "default": 50
+    },
+    "key": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    },
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "fieldCheck": {
+   "type": "object",
+   "description": "check: on a form field (2.21.8)",
+   "required": [
+    "action"
+   ],
+   "additionalProperties": false,
+   "x-since": "1.13",
+   "properties": {
+    "action": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "with": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "description": "an expression (SPEC 3)"
+     }
+    },
+    "every": {
+     "type": "integer",
+     "minimum": 300,
+     "maximum": 5000,
+     "default": 500
+    }
+   }
+  },
+  "formBulk": {
+   "type": "object",
+   "description": "the key level 1.13 adds to a table's or grid's form: with edit: cells (2.21.6)",
+   "x-since": "1.13",
+   "properties": {
+    "bulk": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    }
+   }
+  },
+  "eachRecords": {
+   "type": "object",
+   "description": "the value of a records input in a host: effect's with: (2.21.6)",
+   "required": [
+    "each",
+    "record"
+   ],
+   "additionalProperties": false,
+   "x-since": "1.13",
+   "properties": {
+    "each": {
+     "type": "string",
+     "description": "a panel of the page with select: multi"
+    },
+    "record": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "description": "an expression (SPEC 3)"
+     }
+    }
+   }
+  },
+  "dragKeys": {
+   "type": "object",
+   "description": "the keys level 1.13 adds to a panel (2.21.9)",
+   "x-since": "1.13",
+   "properties": {
+    "reorder": {
+     "type": "boolean",
+     "description": "table, grid, ladder"
+    },
+    "reparent": {
+     "type": "boolean",
+     "description": "tree with parent"
+    },
+    "drag": {
+     "type": "object",
+     "required": [
+      "as"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "as": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      }
+     }
+    }
+   }
+  },
+  "dragTriggers": {
+   "type": "object",
+   "description": "the triggers level 1.13 adds to a panel's on: (2.21.9)",
+   "x-since": "1.13",
+   "properties": {
+    "move": {
+     "type": "array",
+     "description": "event: key, from, to, lane?, before? (board); key, parent, before? (tree)",
+     "items": {
+      "type": "object"
+     }
+    },
+    "reorder": {
+     "type": "array",
+     "description": "event: key, before?",
+     "items": {
+      "type": "object"
+     }
+    },
+    "drop": {
+     "type": "object",
+     "required": [
+      "accepts",
+      "do"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "accepts": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 8,
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+       }
+      },
+      "do": {
+       "type": "array",
+       "description": "event: type, key, at?",
+       "items": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "goApp": {
+   "type": "object",
+   "description": "the value of go: that opens a page of another application (2.21.10)",
+   "required": [
+    "app",
+    "page"
+   ],
+   "additionalProperties": false,
+   "x-since": "1.13",
+   "properties": {
+    "app": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "page": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    }
+   }
+  },
+  "pageLinkApp": {
+   "type": "object",
+   "description": "a page link of another application (2.21.10): a route link with app: beside page:",
+   "required": [
+    "app",
+    "page"
+   ],
+   "x-since": "1.13",
+   "properties": {
+    "app": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "page": {
+     "type": "string",
+     "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+    },
+    "args": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "description": "an expression (SPEC 3)"
+     }
+    },
+    "target": {
+     "enum": [
+      "same",
+      "new"
+     ]
+    },
+    "anchor": {
+     "type": "string"
+    }
+   }
+  },
+  "noticeTrigger": {
+   "type": "array",
+   "description": "a page's on.notice (2.21.5): entries by notice kind",
+   "maxItems": 16,
+   "x-since": "1.13",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "do"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+     },
+     "when": {
+      "type": "string",
+      "description": "an expression (SPEC 3)"
+     },
+     "do": {
+      "type": "array",
+      "description": "set, toggle, clear, notify, refresh, open, close; event.<field>, event.title, event.at",
+      "items": {
+       "type": "object"
+      }
+     }
+    }
+   }
+  }
+ }
+}
