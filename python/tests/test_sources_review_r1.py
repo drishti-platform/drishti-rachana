@@ -50,6 +50,23 @@ def test_caller_mode_without_the_header_is_refused_never_read_with_the_service_t
         fake.close()
 
 
+def test_caller_mode_never_sends_the_service_token_beside_the_persons_header():
+    """R2: caller mode with token-env set and forward naming another header: only the person's header travels."""
+    fake = RestFake()
+    try:
+        doc = rest_declaration(fake.base)
+        doc["sources"]["pricing"]["auth"]["forward"] = ["X-Person-Token"]
+        doc["sources"]["pricing"]["token-env"] = "R2_SERVICE_TOKEN"
+        h, _ = host_of(doc, env={"R2_SERVICE_TOKEN": "service-secret"})
+        st, body = query(h, "quotes", {}, {"id": "ana", "headers": {"X-Person-Token": "person"}})
+        assert st == 200, body
+        sent = {k.lower(): v for k, v in fake.seen[-1]["headers"].items()}
+        assert "authorization" not in sent and "service-secret" not in json.dumps(fake.seen)
+        assert sent["x-person-token"] == "person"
+    finally:
+        fake.close()
+
+
 @pytest.mark.parametrize("value", ["", "   ", [""], ["", " "], []])
 @pytest.mark.parametrize("name", ["starts_with", "contains", "ends_with", "=="])
 def test_an_empty_claim_matches_nothing(tmp_path, name, value):

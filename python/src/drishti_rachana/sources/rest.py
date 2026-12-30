@@ -80,7 +80,7 @@ class RestSource:
         h = {"Accept": "application/json"}
         for k, v in (self.spec.get("headers") or {}).items():
             h[str(k)] = str(v)
-        if self.spec.get("token-env"):
+        if self.spec.get("token-env") and self.src.auth_mode != "caller":   # caller mode: the person's own headers only, never the service's
             h["Authorization"] = "Bearer " + self.env[self.spec["token-env"]]
         h.update(caller_headers)
         return h
