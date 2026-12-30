@@ -67,6 +67,9 @@ class Settings:
     require_engine: bool = True
     #: Where audit lines go (JSON lines); empty: the logger only
     audit_file: str = ""
+    #: The tool-call log (calls.py): a folder for one JSON line per tool call (tool, start, milliseconds, outcome code, byte counts,
+    #: request id; never an argument value, a row, a file body, a prompt or a token). Empty, the default: off, nothing written
+    call_log_folder: str = ""
     #: The Kit's reference data sources: the kalpana-data.yaml file of SQL and REST tables (standalone backend only; empty: none).
     #: Config-file key: "data.sources" (docs/KALPANA_FIRST_HOUR.md)
     data_sources: str = ""
