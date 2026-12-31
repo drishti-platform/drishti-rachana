@@ -15,7 +15,6 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-pytest.importorskip("yaml")
 sys.path.insert(0, str(ROOT / "tools" / "conformance"))
 import protocol_check as pc  # noqa: E402
 from rachana_conformance import load_files, merged  # noqa: E402

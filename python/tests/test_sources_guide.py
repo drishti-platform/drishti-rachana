@@ -26,7 +26,6 @@ EXAMPLE = ROOT / "examples" / "kalpana-data"
 PORTS = ("19610", "19611")
 PASSWORDS = {"ana": "ana-demo", "ben": "ben-demo"}
 RECORD = os.environ.get("KALPANA_GUIDE_RECORD") == "1"
-pytest.importorskip("yaml")
 
 
 def blocks(lines):
