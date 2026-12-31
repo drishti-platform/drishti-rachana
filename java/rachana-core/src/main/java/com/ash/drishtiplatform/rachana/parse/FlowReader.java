@@ -167,6 +167,9 @@ public final class FlowReader {
         }
         String key = m.get("key") == null ? null : EffectsReader.expression(m.get("key"));
         String action = m.get(AppKeys.ACTION) == null ? null : m.get(AppKeys.ACTION).text();
+        if (page.at113 && page.member()) {
+            Secrets113.action(page, m, steps);                            // level 1.13 (SPEC 2.21.3): the password feeds the secret input, on the last step
+        }
         if (page.problems.size() > before) {
             return null;
         }

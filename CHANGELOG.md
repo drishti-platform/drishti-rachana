@@ -15,6 +15,13 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **A value shown once** (LEVEL-1.13 2.21.3): a write contract may say `once: true` (only with `approval: none` and no `records`
   input; `action-contract.schema.json`): the host shows the value in its own dialog and the page never has it; a code panel naming such a
   contract is `RCH-2186`; a document below 1.13 reads it as a plain write. Level 1.13 is the last level of major 1 (ROADMAP).
+- **Language level 1.13 in the compiler, first part** (SPEC 2.21): the compiler builds level 1.13 (`Grammar.LEVELS`, ViewModel contract
+  1.13). Contracts read narrowed below 1.13; `secret` inputs fed only by a password field of the same submit (`RCH-2332`); the
+  application document's `notices:` (`RCH-2334`), `links:` (`RCH-2339`) and a page's `entry:`; the field type `rows` with its own
+  fields, `min`, `max`, `key` and row rules, and the form functions `sum` and `count` over a list (`RCH-2336`); a field's `check:`
+  (`RCH-2337`, `RCH-2331`). A view using rows or a check is stamped 1.13 and refused by an older painter (`RCH-5004`). The generated
+  `sutra.schema.json` and `rachana.lang.json` carry level 1.13; four hand-written cases corrected (an unquoted `yes`, a profile-only
+  `match:`, a fragment parameter without `required`, a panel `key:` that is a function key).
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries

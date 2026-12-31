@@ -287,6 +287,9 @@ final class SutraBuilder {
         calls.levelWords = grammar::levelWords;
         if (appPage != null) {
             AppPages.top(appPage, m, root, extensions, new EffectsReader(file, problems).level14(true));      // level 1.10 (SPEC 2.18.2, 2.18.4)
+            if (appPage.at113 && appPage.member()) {
+                Secrets113.uses(appPage, appPage.source != null ? appPage.source : root);   // level 1.13 (SPEC 2.21.3): event is no fragment argument
+            }
         }
         Title title = title(m.get("title"));
         List<StripItem> strip = strip(m.get("strip"));
@@ -762,7 +765,8 @@ final class SutraBuilder {
         PNode form = m.get(com.ash.drishtiplatform.rachana.model.Form.KEY);          // RACHANA_REFERENCE.md 10: how people edit its records
         boolean l110 = com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level());
         if (form != null && SutraBlocks.atLeast(grammar.level(), "1.4")
-                && !Forms110.check(form, kind, m, l110, grammar::levelWords, this::problemAtNode)) {   // level 1.10 (SPEC 2.18.6, 2.18.7)
+                && (!Forms110.check(form, kind, m, l110, grammar::levelWords, this::problemAtNode)          // level 1.10 (SPEC 2.18.6, 2.18.7)
+                || !Forms113.check(form, kind, grammar.level(), grammar::levelWords, this::problemAtNode))) {   // level 1.13 (SPEC 2.21.4, 2.21.6 to 2.21.8)
             form = null;
         }
         if (form != null) {
@@ -771,7 +775,8 @@ final class SutraBuilder {
             List<String> why = nested ? List.of("a form edits a whole panel's records: put it on the tabs panel")
                     : !grammar.formSave() && raw instanceof Map<?, ?> fm && fm.containsKey("save")
                     ? List.of("'form.save' (where a submitted form goes) comes with a profile that brings it; this grammar has none")
-                    : com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM || kind == PanelKind.GRID, l14on(), l110);
+                    : com.ash.drishtiplatform.rachana.el.FormRules.withLists(com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level()),   // 1.13: sum, count
+                            () -> com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM || kind == PanelKind.GRID, l14on(), l110));
             PNode formAt = form;
             why.forEach(w -> problem("RCH-2058", w, formAt));
             if (why.isEmpty()) {
@@ -787,6 +792,7 @@ final class SutraBuilder {
                 if (appPage != null) {
                     appPage.panel = id;
                     appPage.inFlow = kind == PanelKind.FLOW;
+                    appPage.passwords = appPage.at113 ? Secrets113.passwords(m) : Set.of();   // level 1.13 (SPEC 2.21.3)
                 }
                 EffectsReader.Read r;
                 try {
@@ -795,6 +801,7 @@ final class SutraBuilder {
                     if (appPage != null) {
                         appPage.panel = outerPanel;
                         appPage.inFlow = false;
+                        appPage.passwords = Set.of();
                     }
                 }
                 if (r != null && !r.sets().isEmpty()) {
@@ -1080,14 +1087,16 @@ final class SutraBuilder {
         if (appPage == null || flow == null) {
             return;                                                         // below 1.10 the kind is refused; without flow: RCH-2022
         }
-        if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)) {
+        if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)
+                || !Forms113.check(flow, PanelKind.FLOW, grammar.level(), grammar::levelWords, this::problemAtNode)) {
             return;
         }
         FlowReader.Flow f = FlowReader.read(appPage, n, flow, p -> placed("the panels of a flow step", () -> panel(p, false)), new EffectsReader(file, problems).level14(true));
         if (f == null) {
             return;
         }
-        List<String> why = com.ash.drishtiplatform.rachana.model.Form.problems(com.ash.drishtiplatform.rachana.model.Form.strip110(f.form(), false), true, true, true);
+        List<String> why = com.ash.drishtiplatform.rachana.el.FormRules.withLists(com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level()),
+                () -> com.ash.drishtiplatform.rachana.model.Form.problems(com.ash.drishtiplatform.rachana.model.Form.strip110(f.form(), false), true, true, true));
         why.forEach(w -> problem("RCH-2058", w, flow));
         if (why.isEmpty()) {
             options.put(FlowReader.OPTION, f);
@@ -1133,7 +1142,8 @@ final class SutraBuilder {
             on.values().forEach(list -> {
                 if (list instanceof List<?> effects) {
                     for (Object e : effects) {
-                        if (e instanceof Map<?, ?> em && !"host".equals(em.get("do")) && reads(em, secrets)) {
+                        if (e instanceof Map<?, ?> em && !"host".equals(em.get("do")) && reads(em, secrets)
+                                && !(appPage != null && appPage.at113 && appPage.member() && !Secrets113.LEVEL_14_RULE.contains(em.get("do") == null ? "set" : String.valueOf(em.get("do"))))) {
                             problem("RCH-2058", "a password is handed to the host only (host: ..., with: { secret: event.<field> }); "
                                     + (em.get("do") == null ? "set" : em.get("do")) + " may not read it", m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
                         }

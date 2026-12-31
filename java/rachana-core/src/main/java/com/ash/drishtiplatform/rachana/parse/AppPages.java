@@ -31,6 +31,8 @@ final class AppPages {
         String declared = a != null && a.isScalar() && a.text() != null && AppKeys.NAME.matcher(a.text()).matches() ? a.text() : null;
         AppDocument app = declared == null ? null : grammar.apps().app(declared);
         AppPage page = new AppPage(app, declared, grammar.actions(), file, problems);
+        page.at113 = com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level());
+        page.source = source;
         page.scan(source);
         page.panels.forEach((id, kind) -> {
             if (grammar.hostKind(kind) != null) {

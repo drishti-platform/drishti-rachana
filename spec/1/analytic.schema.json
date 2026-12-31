@@ -13373,6 +13373,36 @@
                     "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
                     "type" : "string"
                   },
+                  "check" : {
+                    "additionalProperties" : false,
+                    "description" : "Asked of the server while the field is typed (level 1.13, SPEC 2.21.8)",
+                    "properties" : {
+                      "action" : {
+                        "description" : "A check contract of the application",
+                        "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                        "type" : "string"
+                      },
+                      "every" : {
+                        "description" : "Milliseconds after the last keystroke before the painter asks (default 500)",
+                        "maximum" : 5000,
+                        "minimum" : 300,
+                        "type" : "integer"
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "type" : "string"
+                        },
+                        "description" : "The contract's inputs: name to an expression over the fields",
+                        "propertyNames" : {
+                          "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                          "type" : "string"
+                        },
+                        "type" : "object"
+                      }
+                    },
+                    "required" : [ "action" ],
+                    "type" : "object"
+                  },
                   "currency" : {
                     "description" : "money: a currency code (USD) or the id of the field holding it",
                     "type" : "string"
@@ -13387,6 +13417,114 @@
                     },
                     "type" : "array"
                   },
+                  "fields" : {
+                    "description" : "rows: the fields of each row (level 1.13, SPEC 2.21.7)",
+                    "items" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "accept" : {
+                          "description" : "file: the media types (image/png) or endings (.csv) the host takes",
+                          "items" : {
+                            "type" : "string"
+                          },
+                          "maxItems" : 16,
+                          "type" : "array"
+                        },
+                        "bind" : {
+                          "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
+                          "type" : "string"
+                        },
+                        "currency" : {
+                          "description" : "money: a currency code (USD) or the id of the field holding it",
+                          "type" : "string"
+                        },
+                        "default" : {
+                          "description" : "What a new record starts with: a value, or =<expression> over the other fields (=notional * 0.01)"
+                        },
+                        "editable-by" : {
+                          "description" : "Role names",
+                          "items" : {
+                            "type" : "string"
+                          },
+                          "type" : "array"
+                        },
+                        "fmt" : {
+                          "type" : "string"
+                        },
+                        "id" : {
+                          "description" : "The field's id, read by rules and hints",
+                          "pattern" : "^[a-z][a-z0-9_]{0,39}$",
+                          "type" : "string"
+                        },
+                        "initial" : {
+                          "description" : "A form panel's field: an expression over the screen ($.name, state.x) for its starting value; never a password's (SPEC 2.11.21)"
+                        },
+                        "label" : {
+                          "type" : "string"
+                        },
+                        "language" : {
+                          "description" : "code: the language the editor colours (yaml, json, sql, python)",
+                          "type" : "string"
+                        },
+                        "max" : {
+                          "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
+                        },
+                        "max-length" : {
+                          "maximum" : 100000,
+                          "minimum" : 1,
+                          "type" : "integer"
+                        },
+                        "min" : {
+                          "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
+                        },
+                        "new" : {
+                          "description" : "Whether the New drawer asks for it (default true)",
+                          "type" : "boolean"
+                        },
+                        "options" : {
+                          "description" : "enum: a list of values or { value, label }; lookup: { source: { pack, kind, where }, value, label, carry }; entity: { source: { pack, kind, where or search }, label, carry } (the entity's id is kept unless value names a field)"
+                        },
+                        "pattern" : {
+                          "description" : "A regular expression the whole text matches",
+                          "type" : "string"
+                        },
+                        "placeholder" : {
+                          "type" : "string"
+                        },
+                        "readonly" : {
+                          "type" : "boolean"
+                        },
+                        "reason" : {
+                          "description" : "Why it is read-only, shown beside it",
+                          "type" : "string"
+                        },
+                        "required" : {
+                          "type" : "boolean"
+                        },
+                        "step" : {
+                          "description" : "The drawer step that asks for it",
+                          "type" : "string"
+                        },
+                        "type" : {
+                          "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search); from 1.4 password, checklist, radio, file (a handle the host gives), code (with its language) and hidden",
+                          "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity", "password", "checklist", "radio", "file", "code", "hidden" ]
+                        },
+                        "tz" : {
+                          "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
+                          "type" : "string"
+                        },
+                        "when" : {
+                          "description" : "Shown, or checked, only while this holds (level 1.10)",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "id" ],
+                      "type" : "object"
+                    },
+                    "maxItems" : 20,
+                    "minItems" : 1,
+                    "type" : "array"
+                  },
                   "fmt" : {
                     "type" : "string"
                   },
@@ -13397,6 +13535,11 @@
                   },
                   "initial" : {
                     "description" : "A form panel's field: an expression over the screen ($.name, state.x) for its starting value; never a password's (SPEC 2.11.21)"
+                  },
+                  "key" : {
+                    "description" : "rows: the row field that tells rows apart",
+                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                    "type" : "string"
                   },
                   "label" : {
                     "type" : "string"
@@ -13440,13 +13583,44 @@
                   "required" : {
                     "type" : "boolean"
                   },
+                  "rules" : {
+                    "items" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "fields" : {
+                          "items" : {
+                            "type" : "string"
+                          },
+                          "type" : "array"
+                        },
+                        "message" : {
+                          "description" : "What to do, in plain words",
+                          "type" : "string"
+                        },
+                        "rule" : {
+                          "description" : "An expression over the fields that must hold",
+                          "type" : "string"
+                        },
+                        "severity" : {
+                          "enum" : [ "error", "warn" ]
+                        },
+                        "when" : {
+                          "description" : "Shown, or checked, only while this holds (level 1.10)",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "message", "rule" ],
+                      "type" : "object"
+                    },
+                    "type" : "array"
+                  },
                   "step" : {
                     "description" : "The drawer step that asks for it",
                     "type" : "string"
                   },
                   "type" : {
                     "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search); from 1.4 password, checklist, radio, file (a handle the host gives), code (with its language) and hidden",
-                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity", "password", "checklist", "radio", "file", "code", "hidden" ]
+                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity", "password", "checklist", "radio", "file", "code", "hidden", "rows" ]
                   },
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
@@ -15045,6 +15219,36 @@
                     "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
                     "type" : "string"
                   },
+                  "check" : {
+                    "additionalProperties" : false,
+                    "description" : "Asked of the server while the field is typed (level 1.13, SPEC 2.21.8)",
+                    "properties" : {
+                      "action" : {
+                        "description" : "A check contract of the application",
+                        "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                        "type" : "string"
+                      },
+                      "every" : {
+                        "description" : "Milliseconds after the last keystroke before the painter asks (default 500)",
+                        "maximum" : 5000,
+                        "minimum" : 300,
+                        "type" : "integer"
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "type" : "string"
+                        },
+                        "description" : "The contract's inputs: name to an expression over the fields",
+                        "propertyNames" : {
+                          "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                          "type" : "string"
+                        },
+                        "type" : "object"
+                      }
+                    },
+                    "required" : [ "action" ],
+                    "type" : "object"
+                  },
                   "currency" : {
                     "description" : "money: a currency code (USD) or the id of the field holding it",
                     "type" : "string"
@@ -15059,12 +15263,110 @@
                     },
                     "type" : "array"
                   },
+                  "fields" : {
+                    "description" : "rows: the fields of each row (level 1.13, SPEC 2.21.7)",
+                    "items" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "bind" : {
+                          "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
+                          "type" : "string"
+                        },
+                        "currency" : {
+                          "description" : "money: a currency code (USD) or the id of the field holding it",
+                          "type" : "string"
+                        },
+                        "default" : {
+                          "description" : "What a new record starts with: a value, or =<expression> over the other fields (=notional * 0.01)"
+                        },
+                        "editable-by" : {
+                          "description" : "Role names",
+                          "items" : {
+                            "type" : "string"
+                          },
+                          "type" : "array"
+                        },
+                        "fmt" : {
+                          "type" : "string"
+                        },
+                        "id" : {
+                          "description" : "The field's id, read by rules and hints",
+                          "pattern" : "^[a-z][a-z0-9_]{0,39}$",
+                          "type" : "string"
+                        },
+                        "label" : {
+                          "type" : "string"
+                        },
+                        "max" : {
+                          "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
+                        },
+                        "max-length" : {
+                          "maximum" : 4000,
+                          "minimum" : 1,
+                          "type" : "integer"
+                        },
+                        "min" : {
+                          "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
+                        },
+                        "new" : {
+                          "description" : "Whether the New drawer asks for it (default true)",
+                          "type" : "boolean"
+                        },
+                        "options" : {
+                          "description" : "enum: a list of values or { value, label }; lookup: { source: { pack, kind, where }, value, label, carry }; entity: { source: { pack, kind, where or search }, label, carry } (the entity's id is kept unless value names a field)"
+                        },
+                        "pattern" : {
+                          "description" : "A regular expression the whole text matches",
+                          "type" : "string"
+                        },
+                        "placeholder" : {
+                          "type" : "string"
+                        },
+                        "readonly" : {
+                          "type" : "boolean"
+                        },
+                        "reason" : {
+                          "description" : "Why it is read-only, shown beside it",
+                          "type" : "string"
+                        },
+                        "required" : {
+                          "type" : "boolean"
+                        },
+                        "step" : {
+                          "description" : "The drawer step that asks for it",
+                          "type" : "string"
+                        },
+                        "type" : {
+                          "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search)",
+                          "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity" ]
+                        },
+                        "tz" : {
+                          "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
+                          "type" : "string"
+                        },
+                        "when" : {
+                          "description" : "Shown, or checked, only while this holds (level 1.10)",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "id" ],
+                      "type" : "object"
+                    },
+                    "maxItems" : 20,
+                    "minItems" : 1,
+                    "type" : "array"
+                  },
                   "fmt" : {
                     "type" : "string"
                   },
                   "id" : {
                     "description" : "The field's id, read by rules and hints",
                     "pattern" : "^[a-z][a-z0-9_]{0,39}$",
+                    "type" : "string"
+                  },
+                  "key" : {
+                    "description" : "rows: the row field that tells rows apart",
+                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
                     "type" : "string"
                   },
                   "label" : {
@@ -15105,13 +15407,44 @@
                   "required" : {
                     "type" : "boolean"
                   },
+                  "rules" : {
+                    "items" : {
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "fields" : {
+                          "items" : {
+                            "type" : "string"
+                          },
+                          "type" : "array"
+                        },
+                        "message" : {
+                          "description" : "What to do, in plain words",
+                          "type" : "string"
+                        },
+                        "rule" : {
+                          "description" : "An expression over the fields that must hold",
+                          "type" : "string"
+                        },
+                        "severity" : {
+                          "enum" : [ "error", "warn" ]
+                        },
+                        "when" : {
+                          "description" : "Shown, or checked, only while this holds (level 1.10)",
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "message", "rule" ],
+                      "type" : "object"
+                    },
+                    "type" : "array"
+                  },
                   "step" : {
                     "description" : "The drawer step that asks for it",
                     "type" : "string"
                   },
                   "type" : {
                     "description" : "text (default), number, date, enum, bool, textarea, lookup, money (an amount and its currency), datetime (a date and a time in a time zone) or entity (a linked record of a kind, picked by search)",
-                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity" ]
+                    "enum" : [ "text", "number", "date", "enum", "bool", "textarea", "lookup", "money", "datetime", "entity", "rows" ]
                   },
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
@@ -15328,7 +15661,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12" ]
+          "enum" : [ 1.3, "1.3", 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12", 1.13, "1.13" ]
         }
       },
       "required" : [ "rachana" ]
@@ -15374,7 +15707,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12" ]
+          "enum" : [ 1.4, "1.4", 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12", 1.13, "1.13" ]
         }
       },
       "required" : [ "rachana" ]
@@ -15396,7 +15729,7 @@
     "if" : {
       "properties" : {
         "rachana" : {
-          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12" ]
+          "enum" : [ 1.5, "1.5", 1.6, "1.6", 1.7, "1.7", 1.8, "1.8", 1.9, "1.9", 1.10, "1.10", 1.11, "1.11", 1.12, "1.12", 1.13, "1.13" ]
         }
       },
       "required" : [ "rachana" ]
@@ -16789,11 +17122,11 @@
     },
     "rachana" : {
       "anyOf" : [ {
-        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12 ]
+        "enum" : [ 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13 ]
       }, {
-        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12" ]
+        "enum" : [ "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13" ]
       } ],
-      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.12)"
+      "description" : "The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.13)"
     },
     "refresh" : {
       "description" : "Refresh every top-level panel without its own refresh:",

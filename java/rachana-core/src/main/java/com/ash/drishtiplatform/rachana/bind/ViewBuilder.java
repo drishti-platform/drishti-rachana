@@ -506,6 +506,9 @@ public final class ViewBuilder {
         if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {   // level 1.10, SPEC 2.18.2
             view = appPage(s, view, eval, r.event());
         }
+        if (com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level()) && com.ash.drishtiplatform.rachana.view.Contract113.uses(view) != null) {
+            view = view.withStamp(com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE);   // contract 1.13 (SPEC 2.21.13)
+        }
         return withContract13(view, r);
     }
 
@@ -638,6 +641,13 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 13 && view.contract() != null && minor(view.contract()) >= 13) {   // contract 1.13: refused, never cut
+            String why = com.ash.drishtiplatform.rachana.view.Contract113.uses(view);
+            if (why != null) {
+                throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, why + " (ViewModel contract 1.13), and the painter "
+                        + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.13 or later");
+            }
+        }
         if (r.painter() != null && minor(r.painter()) < 12 && com.ash.drishtiplatform.rachana.view.Contract111.uses(view) != null) {   // contracts 1.11, 1.12: cut, never refused
             view = com.ash.drishtiplatform.rachana.view.Contract111.forPainter(view, minor(r.painter()));
             view = view.withStamp(com.ash.drishtiplatform.rachana.view.Contract110.uses(view) != null ? "1.10" : ViewModel.CONTRACT);

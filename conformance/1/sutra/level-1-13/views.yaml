@@ -185,7 +185,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -204,7 +203,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -223,7 +221,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -241,7 +238,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -259,7 +255,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -277,7 +272,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -295,7 +289,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -323,7 +316,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -346,7 +338,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -369,7 +360,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -389,7 +379,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -398,7 +387,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
     expect: {"at": {"/contract": "1.10"}}
 
@@ -410,7 +398,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:

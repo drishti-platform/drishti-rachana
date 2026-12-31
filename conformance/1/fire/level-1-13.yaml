@@ -177,7 +177,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -204,7 +203,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -226,7 +224,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -246,7 +243,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -267,7 +263,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -294,7 +289,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -321,7 +315,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -351,7 +344,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -379,7 +371,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -407,7 +398,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -435,7 +425,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:

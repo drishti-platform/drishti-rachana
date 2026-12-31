@@ -459,7 +459,7 @@ cases:
       start: home
       pages:
         home:   { sutra: home@1 }
-        person: { sutra: person@1, entry: yes }
+        person: { sutra: person@1, entry: always }
       actions: [ loads.run ]
     expect: {"ok": false, "problems": [{"code": "RCH-2141", "path": "/pages/person/entry"}], "appView": null}
 

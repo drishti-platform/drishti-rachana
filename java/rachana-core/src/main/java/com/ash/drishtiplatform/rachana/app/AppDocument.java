@@ -39,26 +39,52 @@ import java.util.regex.Pattern;
  * @param events its events by name: field to type, in written order
  * @param actions the action contracts its pages may name
  * @param libraries the libraries its pages may name ({@code name@major})
+ * @param notices the notice kinds its pages may hear (level 1.13, SPEC 2.21.5), in written order
+ * @param links the applications its pages may link to, {@code name@major} (level 1.13, SPEC 2.21.10), in written order
  */
 public record AppDocument(String name, int version, String level, String title, List<String> requires, Map<String, Page> pages, String start,
-        List<Object> nav, Map<String, State> state, Map<String, Map<String, String>> events, List<String> actions, List<String> libraries) {
+        List<Object> nav, Map<String, State> state, Map<String, Map<String, String>> events, List<String> actions, List<String> libraries,
+        List<String> notices, List<String> links) {
 
-    /** One page: its Sutra as {@code name@version}, its title template, fixed arguments, permission and icon. */
-    public record Page(String id, String sutra, String sutraName, int sutraVersion, String title, Map<String, Object> args, String requires, String icon) {}
+    /** An application document of level 1.10 to 1.12: no notice kind, no link. */
+    public AppDocument(String name, int version, String level, String title, List<String> requires, Map<String, Page> pages, String start,
+            List<Object> nav, Map<String, State> state, Map<String, Map<String, String>> events, List<String> actions, List<String> libraries) {
+        this(name, version, level, title, requires, pages, start, nav, state, events, actions, libraries, List.of(), List.of());
+    }
+
+    /**
+     * One page: its Sutra as {@code name@version}, its title template, fixed arguments, permission and icon, and whether other applications
+     * may open it ({@code entry: true}, level 1.13, SPEC 2.21.10).
+     */
+    public record Page(String id, String sutra, String sutraName, int sutraVersion, String title, Map<String, Object> args, String requires, String icon,
+            boolean entry) {
+
+        /** A page of level 1.10 to 1.12: not an entry for other applications. */
+        public Page(String id, String sutra, String sutraName, int sutraVersion, String title, Map<String, Object> args, String requires, String icon) {
+            this(id, sutra, sutraName, sutraVersion, title, args, requires, icon, false);
+        }
+    }
+
+    /** The notice kinds an application lists at most (SPEC 2.21.5) and the applications it links to at most (SPEC 2.21.10). */
+    public static final int MAX_NOTICES = 16;
+    public static final int MAX_LINKS = 8;
 
     /** One value of the application's state: its type, default (or null) and {@code remember} word ({@code session} unless written). */
     public record State(String id, String type, Object dflt, String remember) {}
 
     /** The document's keys (SPEC 2.18.1). */
     public static final Set<String> KEYS = Ordered.set("rachana", "app", "version", "title", "doc", "requires", "pages", "start", "nav", "state", "events",
-            "actions", "libraries");
+            "actions", "libraries", "notices", "links");
+
+    /** The keys of {@link #KEYS} that level 1.13 brings (SPEC 2.21.5, 2.21.10). */
+    public static final Set<String> KEYS_113 = Ordered.set("notices", "links");
 
     /** The keys of a screen, which an application document never holds ({@code RCH-2140}). */
     public static final List<String> SCREEN_KEYS = List.of("panels", "controls", "data", "strip", "layout", "overlays", "page", "args", "let", "functions",
             "keys", "phone", "refresh", "on");
 
     /** The keys of a page entry and of a nav entry and section. */
-    public static final Set<String> PAGE_KEYS = Ordered.set("sutra", "title", "args", "requires", "icon");
+    public static final Set<String> PAGE_KEYS = Ordered.set("sutra", "title", "args", "requires", "icon", "entry");
     public static final Set<String> ENTRY_KEYS = Ordered.set("page", "label", "icon", "args", "when");
     public static final Set<String> SECTION_KEYS = Ordered.set("label", "icon", "entries");
     public static final Set<String> STATE_KEYS = Ordered.set("type", "default", "remember", "doc");
@@ -67,6 +93,9 @@ public record AppDocument(String name, int version, String level, String title, 
     private static final Pattern PAGE_ID = Pattern.compile(com.ash.drishtiplatform.rachana.model.ControlRules.ID_PATTERN);
     private static final Pattern DOTTED = Pattern.compile("[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*");
     private static final Pattern LIBRARY = Pattern.compile("[a-z][a-z0-9-]{0,63}@[1-9][0-9]{0,5}");
+
+    /** A page's trigger for a notice from the server (level 1.13, SPEC 2.21.5): from 1.13 no event is named so. */
+    public static final String NOTICE_TRIGGER = "notice";
 
     /** The default file name of a case's document (CONFORMANCE 5.17). */
     public static final String FILE = "case.app.yaml";
@@ -93,7 +122,16 @@ public record AppDocument(String name, int version, String level, String title, 
      * templates and expressions, which read only {@code app.state.<id>} ({@code RCH-2101}).
      */
     public static Read read(String yaml, String file, String hostLevel, com.ash.drishtiplatform.rachana.el.ElCompiler el) {
+        return read(yaml, file, hostLevel, el, null);
+    }
+
+    /**
+     * {@link #read(String, String, String, com.ash.drishtiplatform.rachana.el.ElCompiler)} against the host's contracts and notice kinds
+     * ({@code contracts}; null: none given, so a notice kind is not checked against what the host publishes, SPEC 2.21.5).
+     */
+    public static Read read(String yaml, String file, String hostLevel, com.ash.drishtiplatform.rachana.el.ElCompiler el, ActionContracts contracts) {
         Reader r = new Reader(file == null ? FILE : file);
+        r.contracts = contracts;
         ProblemPlaces places = ProblemPlaces.of(yaml, r.file);
         PNode root;
         try {
@@ -133,6 +171,9 @@ public record AppDocument(String name, int version, String level, String title, 
     private static final class Reader {
         final String file;
         final List<SutraProblem> problems = new ArrayList<>();
+        ActionContracts contracts;
+        /** Whether the document declares level 1.13 or later (its keys open). */
+        boolean at113;
 
         Reader(String file) {
             this.file = file;
@@ -163,6 +204,7 @@ public record AppDocument(String name, int version, String level, String title, 
                     problem("RCH-2008", "this application is written for Rachana " + level + "; this host runs " + hostLevel + " (raise the host's language level)",
                             lang, "/rachana");
                 }
+                at113 = level != null && level.startsWith("1.") && com.ash.drishtiplatform.rachana.model.PanelKind.compareLevels(level, com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE) >= 0;
             }
             for (Map.Entry<String, PNode> e : m.entrySet()) {
                 String k = e.getKey();
@@ -172,7 +214,10 @@ public record AppDocument(String name, int version, String level, String title, 
                 } else if (SCREEN_KEYS.contains(k)) {
                     problem("RCH-2140", "an application holds no screen: '" + k + "' belongs in a page's Sutra (pages/*.sutra.yaml)", e.getValue(), "/" + k);
                 } else if (!KEYS.contains(k)) {
-                    problem("RCH-2011", "unknown key '" + k + "' in an application document; it takes " + String.join(", ", KEYS), e.getValue(), "/" + esc(k));
+                    problem("RCH-2011", "unknown key '" + k + "' in an application document; it takes " + String.join(", ", at113 ? KEYS : KEYS.stream().filter(x -> !KEYS_113.contains(x)).toList()), e.getValue(), "/" + esc(k));
+                } else if (KEYS_113.contains(k) && level != null && !at113) {
+                    problem("RCH-2008", "'" + k + "' needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE + "; this application is written for "
+                            + level + " (declare rachana: " + com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE + " at its top)", e.getValue(), "/" + k);
                 }
             }
             String name = null;
@@ -240,11 +285,72 @@ public record AppDocument(String name, int version, String level, String title, 
                     }
                 }
             }
+            List<String> notices = at113 ? notices(m.get("notices")) : List.of();
+            List<String> links = at113 ? links(m.get("links"), name) : List.of();
             if (name == null) {
                 return null;
             }
             return new AppDocument(name, version, level, title, requires, Collections.unmodifiableMap(pages), start, nav == null ? null : List.copyOf(nav),
-                    Collections.unmodifiableMap(state), Collections.unmodifiableMap(events), actions, libraries);
+                    Collections.unmodifiableMap(state), Collections.unmodifiableMap(events), actions, libraries, notices, links);
+        }
+
+        /** {@code notices:} (SPEC 2.21.5): at most 16 kinds, each one the host publishes (when it gave its contracts), none twice. */
+        private List<String> notices(PNode n) {
+            List<String> out = new ArrayList<>();
+            if (n == null) {
+                return out;
+            }
+            if (!n.isList() || n.list().size() > MAX_NOTICES) {
+                problem(com.ash.drishtiplatform.rachana.model.AppKeys113.NOTICE, "notices is a list of at most " + MAX_NOTICES + " notice kinds the host publishes", n, "/notices");
+                return out;
+            }
+            for (int i = 0; i < n.list().size(); i++) {
+                PNode x = n.list().get(i);
+                String why = null;
+                if (x.text() == null || !DOTTED.matcher(x.text()).matches() || !x.text().contains(".")) {
+                    why = "a notice kind is a dotted name (loads.failed), not '" + x.value() + "'";
+                } else if (out.contains(x.text())) {
+                    why = "the notice kind " + x.text() + " is listed twice";
+                } else if (contracts != null && !contracts.notices().containsKey(x.text())) {
+                    why = "the host publishes no notice kind '" + x.text() + "'" + (contracts.notices().isEmpty() ? " (it publishes none)"
+                            : " (it publishes " + String.join(", ", contracts.notices().keySet()) + ")");
+                }
+                if (why != null) {
+                    problem(com.ash.drishtiplatform.rachana.model.AppKeys113.NOTICE, why, x, "/notices/" + i);
+                } else {
+                    out.add(x.text());
+                }
+            }
+            return out;
+        }
+
+        /** {@code links:} (SPEC 2.21.10): at most 8 applications, each {@code name@major}, never itself, none twice. */
+        private List<String> links(PNode n, String self) {
+            List<String> out = new ArrayList<>();
+            if (n == null) {
+                return out;
+            }
+            if (!n.isList() || n.list().size() > MAX_LINKS) {
+                problem(com.ash.drishtiplatform.rachana.model.AppKeys113.LINK, "links is a list of at most " + MAX_LINKS + " applications, each name@major", n, "/links");
+                return out;
+            }
+            for (int i = 0; i < n.list().size(); i++) {
+                PNode x = n.list().get(i);
+                String why = null;
+                if (x.text() == null || !LIBRARY.matcher(x.text()).matches()) {
+                    why = "a link names an application as name@major (access-review@1), not '" + x.value() + "'";
+                } else if (self != null && x.text().substring(0, x.text().indexOf('@')).equals(self)) {
+                    why = "an application does not link to itself: its own pages are reached by go: { page }";
+                } else if (out.contains(x.text())) {
+                    why = "the application " + x.text() + " is linked twice";
+                }
+                if (why != null) {
+                    problem(com.ash.drishtiplatform.rachana.model.AppKeys113.LINK, why, x, "/links/" + i);
+                } else {
+                    out.add(x.text());
+                }
+            }
+            return out;
         }
 
         private List<String> names(PNode n, String path, int max, String what) {
@@ -298,7 +404,7 @@ public record AppDocument(String name, int version, String level, String title, 
                 boolean bad = false;
                 for (Map.Entry<String, PNode> k : p.map().entrySet()) {
                     if (!PAGE_KEYS.contains(k.getKey())) {
-                        problem("RCH-2141", "a page takes " + String.join(", ", PAGE_KEYS) + ", not '" + k.getKey() + "'", k.getValue(), at + "/" + esc(k.getKey()));
+                        problem("RCH-2141", "a page takes " + String.join(", ", at113 ? PAGE_KEYS : PAGE_KEYS.stream().filter(x -> !"entry".equals(x)).toList()) + ", not '" + k.getKey() + "'", k.getValue(), at + "/" + esc(k.getKey()));
                         bad = true;
                     }
                 }
@@ -346,11 +452,19 @@ public record AppDocument(String name, int version, String level, String title, 
                     }
                 }
                 String icon = p.map().get("icon") == null ? null : p.map().get("icon").text();
-                if (!bad) {
-                    out.put(id, new Page(id, s.text(), mm.group(1), Integer.parseInt(mm.group(2)), title, args, requires, icon));
-                } else {
-                    out.put(id, new Page(id, s.text(), mm.group(1), Integer.parseInt(mm.group(2)), title, args, requires, icon));
+                boolean entry = false;
+                PNode en = p.map().get("entry");
+                if (en != null) {
+                    if (!at113) {
+                        problem("RCH-2008", "a page's entry needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE + " (declare rachana: "
+                                + com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE + " at the top)", en, at + "/entry");
+                    } else if (!(en.value() instanceof Boolean b)) {
+                        problem("RCH-2141", "a page's entry is true (other applications may open it) or false, not '" + en.value() + "'", en, at + "/entry");
+                    } else {
+                        entry = b;
+                    }
                 }
+                out.put(id, new Page(id, s.text(), mm.group(1), Integer.parseInt(mm.group(2)), title, args, requires, icon, entry));
             }
             return out;
         }
@@ -533,8 +647,9 @@ public record AppDocument(String name, int version, String level, String title, 
             for (Map.Entry<String, PNode> e : n.map().entrySet()) {
                 String name = e.getKey();
                 String at = "/events/" + esc(name);
-                if (!AppKeys.EVENT.matcher(name).matches() || AppKeys.ENTER.equals(name)) {
+                if (!AppKeys.EVENT.matcher(name).matches() || AppKeys.ENTER.equals(name) || at113 && NOTICE_TRIGGER.equals(name)) {
                     problem("RCH-2145", AppKeys.ENTER.equals(name) ? "an event is not named enter: enter is a page's own trigger (the page has opened)"
+                            : NOTICE_TRIGGER.equals(name) ? "from level 1.13 an event is not named notice: notice is a page's trigger for a notice from the server"
                             : "an event name is lower-case words joined by - (breach-changed), at most 32 characters, not '" + name + "'", e.getValue(), at);
                     continue;
                 }

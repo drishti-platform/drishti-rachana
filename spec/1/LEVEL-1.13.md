@@ -200,7 +200,7 @@ feeds a `secret` input sits on the flow's **last** step, asked when the flow is 
 **A value shown once.** A contract may say `once: true`: its write makes a value the reader sees exactly one time (a new API token's
 text). The host keeps that value away from the page. It is not in the answer the page receives, not in state, an event, a draft,
 history or a log, and no expression, effect or `on:` entry can read it. The host shows the value in its own dialog, which a page cannot
-open, read or style. A page learns only that the action is done, through the effect's `then` and `on: done` as for any write. `once`
+open, read or style. A page learns only that the action is done, as for any write. `once`
 is only on a `write` contract whose `approval` is `none` (a waiting request would hold the value) and that has no `records` input. A
 code panel cannot ask for a `once` contract (`RCH-2186`, as for a `secret` input). A host that sends `once: true` on any other contract
 sends a contract the compile refuses to read, as it does any contract outside the schema.

@@ -183,6 +183,9 @@ public final class RachanaSchema {
             Level111Schema.apply(s, grammar.level() == null                // levels 1.11 and 1.12 (SPEC 2.19.11, 2.20.10)
                     || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE));
         }
+        if (grammar.level() == null || com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level())) {
+            Level113Schema.apply(s);                                      // level 1.13 (SPEC 2.21.16)
+        }
         return s;
     }
 

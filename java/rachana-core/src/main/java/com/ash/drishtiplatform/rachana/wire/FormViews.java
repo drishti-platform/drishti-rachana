@@ -151,6 +151,7 @@ public final class FormViews {
                     m.put("shown", on);                                   // the field's when over the bound values
                 }
             }
+            FormViews113.field(m, rawField(p, fd.id()));                  // contract 1.13 (SPEC 2.21.7, 2.21.8): rows, check
             fields.add(m);
         }
         out.put("fields", fields);

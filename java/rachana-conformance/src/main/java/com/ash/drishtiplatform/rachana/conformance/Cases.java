@@ -818,11 +818,11 @@ public final class Cases {
                     (grammar, text, f) -> new com.ash.drishtiplatform.rachana.parse.SutraParser(grammar).parse(text, f, "conformance"),
                     (grammar, sutra) -> new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), grammar.level())).check(sutra));
         } else {
-            var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(text(c.get("app")), file, gr.level(), EL);
+            var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(text(c.get("app")), file, gr.level(), EL, gr.actions());
             ps = read.problems();
             if (read.ok() && read.doc() != null) {
                 java.util.Set<String> perms = g.get("permissions") instanceof List<?> l ? new java.util.LinkedHashSet<>(l.stream().map(Cases::text).toList()) : null;
-                view = com.ash.drishtiplatform.rachana.app.AppViews.view(read.doc(), perms, g.get("app") instanceof Map<?, ?> ? obj(g.get("app")) : Map.of(), EL);
+                view = com.ash.drishtiplatform.rachana.app.AppViews.view(read.doc(), perms, g.get("app") instanceof Map<?, ?> ? obj(g.get("app")) : Map.of(), EL, gr.actions());
             }
         }
         boolean ok = ps.stream().noneMatch(p -> "error".equals(p.severity()));

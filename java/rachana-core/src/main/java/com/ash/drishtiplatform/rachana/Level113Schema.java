@@ -1,0 +1,82 @@
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+package com.ash.drishtiplatform.rachana;
+
+import com.ash.drishtiplatform.rachana.model.AppKeys113;
+import com.ash.drishtiplatform.rachana.model.Ordered;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What language level 1.13 adds to a Sutra's structure (SPEC 2.21), written into the schema {@link RachanaSchema} builds after the
+ * additions of 1.10 to 1.12: a form field's {@code rows} type with its own {@code fields}, {@code key} and {@code rules}, and a field's
+ * {@code check}. The compiler checks the rest (which types take which key, the contract named).
+ */
+final class Level113Schema {
+
+    private Level113Schema() {}
+
+    private static final String CONTRACT = "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$";
+    private static final String NAME = "^[A-Za-z][A-Za-z0-9_]{0,31}$";
+
+    /** {@code schema} (already mutable: {@link Level110Schema} made it so) with the 1.13 additions. */
+    static void apply(Map<String, Object> schema) {
+        walk(schema);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void walk(Object node) {
+        if (node instanceof Map<?, ?> m) {
+            Map<String, Object> map = (Map<String, Object>) m;
+            if (map.get("properties") instanceof Map<?, ?> p && p.containsKey("fields") && p.containsKey("rules") && p.containsKey("hints")
+                    && p.get("fields") instanceof Map<?, ?> fl && fl.get("items") instanceof Map<?, ?> items
+                    && ((Map<String, Object>) items).get("properties") instanceof Map<?, ?> fp && !fp.containsKey(AppKeys113.CHECK)) {   // a form's field
+                field((Map<String, Object>) fp, (Map<String, Object>) items, ((Map<String, Object>) p).get("rules"));
+            }
+            new ArrayList<>(map.values()).forEach(Level113Schema::walk);
+        } else if (node instanceof List<?> l) {
+            new ArrayList<>(l).forEach(Level113Schema::walk);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void field(Map<String, Object> fp, Map<String, Object> items, Object rules) {
+        Map<String, Object> inner = (Map<String, Object>) copy(items);   // a row's field: the grammar of a field, before 1.13's keys
+        if (fp.get("type") instanceof Map<?, ?> t && t.get("enum") instanceof List<?> types && !types.contains(AppKeys113.ROWS)) {
+            List<Object> more = new ArrayList<>(types);
+            more.add(AppKeys113.ROWS);
+            ((Map<String, Object>) t).put("enum", more);
+        }
+        fp.put(AppKeys113.CHECK, Ordered.map("type", "object", "required", List.of("action"), "additionalProperties", false,
+                "description", "Asked of the server while the field is typed (level 1.13, SPEC 2.21.8)",
+                "properties", Ordered.map("action", Ordered.map("type", "string", "pattern", CONTRACT, "description", "A check contract of the application"),
+                        "with", Ordered.map("type", "object", "propertyNames", Ordered.map("type", "string", "pattern", NAME),
+                                "additionalProperties", Ordered.map("type", "string"), "description", "The contract's inputs: name to an expression over the fields"),
+                        "every", Ordered.map("type", "integer", "minimum", AppKeys113.CHECK_EVERY_MIN, "maximum", AppKeys113.CHECK_EVERY_MAX,
+                                "description", "Milliseconds after the last keystroke before the painter asks (default " + AppKeys113.CHECK_EVERY_DEFAULT + ")"))));
+        fp.put("fields", Ordered.map("type", "array", "minItems", 1, "maxItems", AppKeys113.ROWS_MAX_FIELDS, "items", inner,
+                "description", "rows: the fields of each row (level 1.13, SPEC 2.21.7)"));
+        fp.put("key", Ordered.map("type", "string", "pattern", NAME, "description", "rows: the row field that tells rows apart"));
+        if (rules != null) {
+            fp.put("rules", copy(rules));
+        }
+    }
+
+    private static Object copy(Object v) {
+        if (v instanceof Map<?, ?> m) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            m.forEach((k, x) -> out.put(String.valueOf(k), copy(x)));
+            return out;
+        }
+        if (v instanceof List<?> l) {
+            List<Object> out = new ArrayList<>();
+            l.forEach(x -> out.add(copy(x)));
+            return out;
+        }
+        return v;
+    }
+}

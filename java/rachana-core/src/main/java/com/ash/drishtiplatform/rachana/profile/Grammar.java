@@ -49,7 +49,8 @@ public final class Grammar {
 
     /** The language levels this runtime implements, oldest first. */
     public static final List<String> LEVELS = List.of(LEVEL, "1.3", "1.4", "1.5", "1.6", com.ash.drishtiplatform.rachana.model.Interact.SINCE, com.ash.drishtiplatform.rachana.model.ChartFmt.SINCE, com.ash.drishtiplatform.rachana.model.GridKeys.SINCE_19, com.ash.drishtiplatform.rachana.model.AppKeys.SINCE,
-            com.ash.drishtiplatform.rachana.model.ElementsManifest.SINCE, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE);
+            com.ash.drishtiplatform.rachana.model.ElementsManifest.SINCE, com.ash.drishtiplatform.rachana.model.ElementPanel.CODE_SINCE,
+            com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE);
 
     /**
      * THE default language level of the tools (G2 gate F12): what the command lines, {@code <rachana-view>}, the server and the Studio read a
@@ -271,10 +272,22 @@ public final class Grammar {
         return apps;
     }
 
-    /** The action contracts the host gave the compile, or null (SPEC 2.18.9: then the host checks when the action runs). */
+    /**
+     * The action contracts the host gave the compile, or null (SPEC 2.18.9: then the host checks when the action runs), as this grammar's
+     * level reads them: below level 1.13 narrowed (SPEC 2.21.1, {@link com.ash.drishtiplatform.rachana.app.ActionContracts#narrowed()}).
+     */
     public com.ash.drishtiplatform.rachana.app.ActionContracts actions() {
-        return actions;
+        if (actions == null || level == null || com.ash.drishtiplatform.rachana.model.PanelKind.compareLevels(level, com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE) >= 0) {
+            return actions;
+        }
+        if (narrowedActions == null) {
+            narrowedActions = actions.narrowed();
+        }
+        return narrowedActions;
     }
+
+    /** The contracts narrowed for a level below 1.13, made on first use. */
+    private com.ash.drishtiplatform.rachana.app.ActionContracts narrowedActions;
 
     /** The libraries it reads from ({@link com.ash.drishtiplatform.rachana.lib.LibrarySet#none()} unless a host gives some). */
     public com.ash.drishtiplatform.rachana.lib.LibrarySet libraries() {

@@ -99,6 +99,11 @@ public final class EffectsReader {
                 continue;
             }
             List<Map<String, Object>> list = new ArrayList<>();
+            AppPage pg = AppPage.current();
+            String outerTrigger = pg == null ? null : pg.trigger;
+            if (pg != null) {
+                pg.trigger = trigger;
+            }
             for (PNode x : e.getValue().list()) {
                 boolean atFire = Effects.AT_FIRE.contains(trigger) || "flow".equals(kind);
                 Object one = effect(x, !atFire, atFire);
@@ -113,6 +118,9 @@ public final class EffectsReader {
                     Map<String, Object> m = (Map<String, Object>) one;
                     list.add(m);
                 }
+            }
+            if (pg != null) {
+                pg.trigger = outerTrigger;
             }
             if (!list.isEmpty()) {
                 sets.put(trigger, list);
@@ -273,6 +281,9 @@ public final class EffectsReader {
         }
         PNode set = x.map().get(word);
         AppPage page = AppPage.current();
+        if (page != null && page.at113 && page.member() && !Secrets113.effect(page, word, x)) {   // level 1.13 (SPEC 2.21.3)
+            return null;
+        }
         if (page != null && com.ash.drishtiplatform.rachana.model.AppKeys.EFFECTS.contains(word)) {     // level 1.10 (SPEC 2.18.3)
             Map<String, Object> g = AppEffects.read(page, word, set, x);
             if (g != null && when != null) {
