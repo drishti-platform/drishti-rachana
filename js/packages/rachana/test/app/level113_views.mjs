@@ -50,3 +50,20 @@ export function noticeView(contract) {
       { kind: 'loads.failed', do: [{ do: 'notify', text: 'Failed' }] }] }
   };
 }
+
+export const BOARD = { id: 'tasks', kind: 'board', title: 'Tasks', data: { dataset: 'tasks', id: 'ID', column: 'STAGE', title: 'NAME', columns: [{ value: 'todo', label: 'To do' }, { value: 'doing', label: 'Doing' }, { value: 'done', label: 'Done' }] },
+  drag: { as: 'task' }, on: { move: [{ do: 'host', action: 'tasks.move', withEvent: { id: 'key', stage: 'to' }, contract: { mode: 'write' } }, { do: 'refresh', scope: 'page' }] } };
+export const LIST = { id: 'queue', kind: 'table', title: 'Queue', rowKey: 'ID', reorder: true, data: { dataset: 'tasks' },
+  on: { reorder: [{ do: 'host', action: 'tasks.reorder', withEvent: { id: 'key', before: 'before' }, contract: { mode: 'write' } }] } };
+export const BIN = { id: 'bin', kind: 'table', title: 'Bin', data: { dataset: 'bin' }, drop: { accepts: ['task'] }, on: { drop: [{ do: 'set', state: 'dropped', event: 'key' }] } };
+export const TREE = { id: 'org', kind: 'tree', title: 'Org', reparent: true, data: { dataset: 'org', node: 'N', parent: 'P', label: 'NAME' }, on: { move: [{ do: 'host', action: 'org.move', withEvent: { node: 'key', parent: 'parent' }, contract: { mode: 'write' } }] } };
+/** The view of the drag cases: a board whose cards are a task type, a reorderable list, a bin that takes tasks, a tree with reparent. */
+export const dragView = () => ({
+  contract: '1.13', title: { id: 'home' }, strip: [], keys: [], app: { name: 'ops', version: 1, page: 'home' },
+  datasets: {
+    tasks: { fields: [{ name: 'ID' }, { name: 'NAME' }, { name: 'STAGE' }], values: [['t1', 'Read', 'todo'], ['t2', 'Check', 'todo'], ['t3', 'Write', 'doing']], key: ['ID'] },
+    bin: { fields: [{ name: 'ID' }], values: [] },
+    org: { rows: [{ N: 'a', P: '', NAME: 'Top' }, { N: 'b', P: 'a', NAME: 'Desk' }, { N: 'c', P: 'b', NAME: 'Book' }] }
+  },
+  panels: [BOARD, LIST, BIN, TREE]
+});

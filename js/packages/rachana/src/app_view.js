@@ -11,7 +11,10 @@
 //   - element panels (contract 1.11, app_elements.js): the custom element of HostPanel.tag with its options, data places, binds and events,
 //     after the view's elements pin is compared with the Elements release the page loaded;
 //   - code panels (contract 1.12, app_code.js): mounted by names through the sandbox host library, with the page's state store and the
-//     panel's own `on` lists as its one effect runner; its alt and why where the sandbox is off or unhealthy.
+//     panel's own `on` lists as its one effect runner; its alt and why where the sandbox is off or unhealthy;
+//   - complete applications (contract 1.13): the `progress` kind (app_progress.js), forms with upload and rows fields (app_form.js), the
+//     notices a page hears (app_notice.js), the Save bar of a bulk table and the selections a `host:` sends (app_bulk.js), and moves (drag
+//     and "Move to…", in place: app_drag.js).
 // Nothing is painted that the server did not return: a figure the ViewModel lacks is the panel's empty state (Elements draws it), never a sum.
 //
 // The host of an application page (every hook optional; a missing one means "not on this host" and is reported through log):
@@ -26,15 +29,26 @@
 //   codeVersion({name, version, page}) -> the stored version the sandbox mounts: 16 to 60 lower-case hex digits of its content hash, taken
 //                                          only from the store's answer that opened this page; no answer: the code panel is its alt
 //   codeStatus(panel, status)                 each change of a code panel's sandbox status
+//   upload({action, panel, field, file, progress, signal}) -> the server's reply {handle, name, bytes, mediaType, checks} | {refused, words}
+//   pickFiles({accept, multiple}) -> Promise<File[]>   the host's file picker (the painter makes no file input)
+//   jobCancel({panel, dataset, run}) -> {done, words?} | {refused: true, words}   a running job's cancel, confirmed by the host
+//   bulk({action, panel, records}) -> FormAnswer        one bulk save: the host names the contract's records input and confirms once
+//   notices(kinds)                            the notice kinds this page listens to now (the host tells the page through page.notice(n))
+//   evaluate(expr, row) -> value | {value} | {error}   an expression of an `each:` record over a selected row (else only `@.<field>`)
 import { adaptEffects, tailOf, EffectRunner, compareLevels, TAIL_ACTION } from './app_effects.js';
 import { flowKind, flowView } from './app_flow.js';
 import { ChangeRequests, editOf, findPanel } from './app_edit.js';
 import { markScenarios } from './app_whatif.js';
 import { elementKind, elementKinds, pinProblem, isElementKind } from './app_elements.js';
 import { codeKind, PageStore, CODE_KIND } from './app_code.js';
+import { progressKind, PROGRESS_KIND } from './app_progress.js';
+import { NoticeEar, listensTo } from './app_notice.js';
+import { appFormKind, APP_FORM_KIND, needsAppForm, asAppForm } from './app_form.js';
+import { bulkOf, BulkEdits, paintSaveBar, eachOf, eachInputs, eachRecords, eachGate } from './app_bulk.js';
+import { dragOf, moveEvent, dropEvent, fillEvent, refusalOf, Moves, moveTargets, paintMoveMenu, datasetRows } from './app_drag.js';
 
 /** The ViewModel contract this painter speaks. */
-export const PAINTER_CONTRACT = '1.12';
+export const PAINTER_CONTRACT = '1.13';
 /** The prefix of a page link handed to the panel painter as a route (its address comes from the host's pageHref, its click goes to the host's go). */
 export const PAGE_ROUTE = 'rachana-app-page:';
 /** The pause in typing after which a flow's draft is handed to the host to keep. */
@@ -49,9 +63,11 @@ export function isAppView(vm) { return isObj(vm) && typeof vm.contract === 'stri
  * The ViewModel as a panel painter of contract 1.9 is handed it (pure): marks as notices, effect lists cut (adaptEffects), page links as routes
  * with the page prefix, and the 1.10 fields that painter does not read taken off (`app`, `on`, `StateView.remember`). Answers {vm, tails}.
  */
-export function forPanelPainter(vm, changes, words) {
+export function forPanelPainter(vm, changes, words, moves, bulks) {
   let v = markScenarios(vm, words);
   if (changes) v = changes.mark(v, words);
+  if (moves) v = moves.mark(v, words);
+  if (bulks && bulks.size) v = markBulk(v, bulks);
   const { vm: cut, tails } = adaptEffects(v);
   const walk = (x) => {
     if (Array.isArray(x)) return x.map(walk);
@@ -64,7 +80,7 @@ export function forPanelPainter(vm, changes, words) {
     const out = {};
     const element = typeof x.kind === 'string' && (isElementKind(x.kind) || x.kind === CODE_KIND) && typeof x.alt === 'string';   // a HostPanel of 1.11 or 1.12
     for (const k of Object.keys(x)) out[k] = element && k === 'options' ? x[k] : walk(x[k]);            // an element's options are its own data, never page links
-    return out;
+    return needsAppForm(out) ? asAppForm(out) : out;                                                    // a form with upload or rows fields (1.13)
   };
   const out = isObj(cut) ? walk(cut) : cut;
   if (isObj(out)) {
@@ -75,10 +91,35 @@ export function forPanelPainter(vm, changes, words) {
   return { vm: out, tails };
 }
 
-/** Whether a view has a table or grid whose form sends to an action (its submits are change requests). */
+/**
+ * The view with each bulk panel's held changes drawn in its rows (pure): the reader's typed values in place, marked as not saved by the
+ * panel's notice; the server's values stand everywhere else.
+ */
+export function markBulk(vm, bulks) {
+  if (!isObj(vm)) return vm;
+  const out = JSON.parse(JSON.stringify(vm));
+  for (const [id, b] of bulks) {
+    if (!b.edits.count()) continue;
+    const p = findPanel(out, id);
+    if (!p) continue;
+    const name = isObj(p.data) ? p.data.dataset : null, ds = name && isObj(out.datasets) ? out.datasets[name] : null;
+    const key = b.edits.spec.key;
+    if (isObj(ds) && key) {
+      const names = Array.isArray(ds.fields) ? ds.fields.map((f) => (isObj(f) ? String(f.name) : String(f))) : [];
+      const put = (r) => { const h = b.edits.rows.get(String(r[key])); return h ? Object.assign({}, r, h.values) : r; };
+      if (Array.isArray(ds.rows)) ds.rows = ds.rows.map((r) => (isObj(r) ? put(r) : r));
+      else if (Array.isArray(ds.values)) ds.values = ds.values.map((v) => { if (!Array.isArray(v)) return isObj(v) ? put(v) : v; const r = put(Object.fromEntries(names.map((n, i) => [n, v[i]]))); return names.map((n) => r[n]); });
+    }
+    const note = { id: 'rv-bulk-held', text: (b.edits.words.bulkChanged || '').replace('{n}', String(b.edits.count())) + ': not saved yet', tone: 'accent' };
+    p.notices = [note].concat(Array.isArray(p.notices) ? p.notices.filter((n) => !(isObj(n) && n.id === 'rv-bulk-held')) : []);
+  }
+  return out;
+}
+
+/** Whether a view has a table or grid whose form sends to an action (its submits are change requests) or gathers a bulk save (1.13). */
 function hasEdit(vm) {
   let yes = false;
-  const walk = (v) => { if (yes || v === null || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (editOf(v)) { yes = true; return; } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
+  const walk = (v) => { if (yes || v === null || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (editOf(v) || bulkOf(v)) { yes = true; return; } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
   walk(vm && vm.panels); walk(vm && vm.overlays);
   return yes;
 }
@@ -96,6 +137,8 @@ export function registerKinds(views, vm) {
   const add = (name, def) => { if (!done.has(name)) { v.registerKind(name, def); done.add(name); } };
   add('flow', flowKind);
   add(CODE_KIND, codeKind);
+  add(PROGRESS_KIND, progressKind);
+  add(APP_FORM_KIND, appFormKind);
   elementKinds(vm).forEach((k) => add(k, elementKind));
   return true;
 }
@@ -121,8 +164,16 @@ export class AppPage {
     this.previous = new Map();
     this.drafts = new Map();                // a flow's values typed so far, by panel id
     this.changes = new ChangeRequests();
+    this.moves = new Moves();
+    this.bulks = new Map();                 // panel id -> {edits: BulkEdits, bar} of a table or grid with form.bulk (1.13)
+    this.picks = new Map();                 // panel id -> the keys selected now (the panel painter's select event)
+    this.heardKinds = '';
     this.entered = false;
-    this.runner = new EffectRunner(this.host, { runBase: (e, w) => this.runBase(e, w), submit: (p) => this.submit(p), panel: (id) => findPanel(this.vm, id) });
+    const runHost = Object.assign(Object.create(this.host), { run: (e, where, ask) => this.runHost(e, where, ask) });
+    if (typeof this.host.run !== 'function') delete runHost.run;
+    this.runner = new EffectRunner(runHost, { runBase: (e, w) => this.runBase(e, w), submit: (p) => this.submit(p), panel: (id) => findPanel(this.vm, id) });
+    this.ear = new NoticeEar({ host: this.host, vm: () => this.vm, adopt: (v) => { this.vm = v; this.changes.settle(v); this.moves.settle(); this.draw(); },
+      run: (effects, where) => this.runner.run(effects, where), log: (t) => this.log(t) });
     this.views = o.views;
     this.elements = o.elements;             // the head of the loaded Elements kind manifest (else the host's elements(), else the version Elements reports)
     this.sandbox = o.sandbox;               // DrishtiSandbox (else the page's window.DrishtiSandbox)
@@ -155,7 +206,9 @@ export class AppPage {
   async paint(vm) {
     this.vm = vm;
     this.changes.settle(vm);
+    this.moves.settle();
     this.draw();
+    this.listen();
     if (!this.entered) {
       this.entered = true;
       const enter = isObj(vm) && isObj(vm.on) && Array.isArray(vm.on.enter) ? vm.on.enter : null;   // by name, never by key order
@@ -193,6 +246,7 @@ export class AppPage {
       elementSet: (effects, where) => page.runner.run(effects, where || {}),
       elementLibrary: typeof host.elementLibrary === 'function' ? (name) => host.elementLibrary(name) : undefined,
       codeMount: () => page.codeMount(),
+      jobCancel: pick('jobCancel'), upload: pick('upload'), pickFiles: pick('pickFiles'),
       bind: typeof base.bind === 'function' ? (req) => Promise.resolve(base.bind(req)).then((next) => { const v = page.adopt(next); registerKinds(page.views, page.vm); return v; }) : undefined   // a state write's new bind
     };
     Object.keys(hooks).forEach((k) => { if (hooks[k] === undefined) delete hooks[k]; });
@@ -207,7 +261,13 @@ export class AppPage {
           this.runner.run([Object.assign({ do: 'go', page: r.route.slice(PAGE_ROUTE.length), args: isObj(r.args) ? r.args : {} }, r.target ? { target: r.target } : {})], { trigger: 'link' });
         }
       });
+      p.addEventListener('elements-view:select', (ev) => { const d = ev && ev.detail; if (isObj(d) && d.panel != null) this.picks.set(String(d.panel), Array.isArray(d.keys) ? d.keys.slice() : []); });
+      // the drag layer of the panel painter (Elements 5.3) raises the gesture; the painter checks it, draws it in place and runs the list
+      ['move', 'reorder'].forEach((t) => p.addEventListener('elements-view:' + t, (ev) => { const d = ev && ev.detail; if (isObj(d)) this.move(String(d.panel), Object.assign({}, d, { trigger: t })); }));
+      p.addEventListener('elements-view:drop', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.drop(String(d.panel), d); });
+      p.addEventListener('elements-view:move-to', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.moveMenu(String(d.panel), d.key); });
     }
+    this.bars();
     return vm;
   }
 
@@ -218,8 +278,8 @@ export class AppPage {
   adopt(next, keepEntered) {
     if (!isObj(next)) return next;
     this.vm = next;
-    if (!keepEntered) this.changes.settle(next);
-    const { vm, tails } = forPanelPainter(next, this.changes, this.words);
+    if (!keepEntered) { this.changes.settle(next); this.moves.settle(); }
+    const { vm, tails } = forPanelPainter(next, this.changes, this.words, this.moves, this.bulks);
     this.previous = this.current || new Map();                 // a carrier of the view still on screen stays answerable for one more paint
     this.current = tails;
     this.store.took();                                         // the code panels hear the states that changed
@@ -320,7 +380,8 @@ export class AppPage {
    * form goes to the host's own post, or (none) is answered sent so the panel painter runs its list.
    */
   async post(req) {
-    const panel = findPanel(this.vm, req.panel), e = editOf(panel);
+    const panel = findPanel(this.vm, req.panel), e = editOf(panel), b = bulkOf(panel);
+    if (b && req.trigger === 'submit' && this.heldByBulk(panel, b, req.values)) return { outcome: 'sent', effects: [] };
     if (!e || req.trigger !== 'submit') {
       if (typeof this.host.post === 'function') return this.host.post(req);
       return { outcome: req.trigger === 'cancel' ? 'cancelled' : 'sent' };
@@ -337,3 +398,161 @@ export class AppPage {
     return ans;
   }
 }
+
+// ---- level 1.13: notices, bulk saves, selections, moves (methods of AppPage, kept apart for reading) ----
+
+Object.assign(AppPage.prototype, {
+  /** A notice reached this page (the host's inbox): heard as an event is (2.21.5), only that kind's entries of the new bind run. */
+  notice(n) { return this.ear.hear(n); },
+
+  /** The notice kinds this page listens to now. */
+  listens() { return listensTo(this.vm); },
+
+  /** @private tells the host the kinds to send when they change (host.notices) */
+  listen() {
+    const kinds = this.listens(), id = kinds.join(',');
+    if (id === this.heardKinds || typeof this.host.notices !== 'function') return;
+    this.heardKinds = id;
+    try { this.host.notices(kinds.slice()); } catch (e) { this.log('the host could not listen to notices: ' + (e && e.message)); }
+  },
+
+  /** @private a host effect: a selection (`each:`) made into records first; then the host runs it */
+  async runHost(e, where, ask) {
+    const names = eachInputs(e);
+    let effect = e;
+    if (names.length) {
+      effect = Object.assign({}, e, { with: Object.assign({}, e.with) });
+      for (const name of names) {
+        const spec = eachOf(e.with[name]), rows = this.selected(spec.each);
+        const gate = eachGate(rows.length, null, this.words);
+        if (gate) { this.log(`'${e.action}' is not run: ${gate}`, e); return { done: false, why: gate, outcome: 'refused', words: gate }; }
+        try { effect.with[name] = eachRecords(spec, rows, this.evaluator()); } catch (x) { this.log(String(x && x.message), e); return { done: false, outcome: 'refused', words: String(x && x.message) }; }
+      }
+    }
+    return this.host.run(effect, where, ask);
+  },
+
+  /** @private an evaluate for `each:` records over the host's evaluate ({value} | {error} answers read as values; an error stops the send) */
+  evaluator() {
+    if (typeof this.host.evaluate !== 'function') return null;
+    return (expr, row) => {
+      const r = this.host.evaluate(expr, row);
+      if (isObj(r) && 'error' in r) throw new Error(`the expression '${expr}' cannot be read: ${r.error}`);
+      return isObj(r) && 'value' in r ? r.value : r;
+    };
+  },
+
+  /** The rows selected now in a panel of the page (its select event's keys, read over its dataset by its row key). */
+  selected(id) {
+    const panel = findPanel(this.vm, id);
+    if (!panel) return [];
+    const h = this.painter && this.painter.handle;
+    const keys = (this.picks.get(String(id)) || (h && h.picks && typeof h.picks.get === 'function' ? h.picks.get(String(id)) : null) || []).map(String);
+    const d = isObj(panel.data) ? panel.data : {};
+    const key = typeof panel.rowKey === 'string' ? panel.rowKey : typeof d.rowKey === 'string' ? d.rowKey : isObj(panel.form) && panel.form.key ? String(panel.form.key) : null;
+    const name = isObj(panel.data) ? panel.data.dataset : null;
+    if (!key || !name) return [];
+    const rows = datasetRows(this.vm, name);
+    return keys.map((k) => rows.find((r) => String(r[key]) === k)).filter(Boolean);
+  },
+
+  /** @private a cell change of a bulk panel held (not sent): true when it was this panel's to hold */
+  heldByBulk(panel, b, values) {
+    const v = isObj(values) ? values : {};
+    if (!b.key || v[b.key] === undefined || v[b.key] === null) return false;          // no row key: a new row, the form's own action
+    const exists = isObj(panel.data) && panel.data.dataset ? datasetRows(this.vm, panel.data.dataset).some((r) => String(r[b.key]) === String(v[b.key])) : true;
+    if (!exists) return false;
+    const entry = this.bulkOf(panel.id, b);
+    const got = entry.edits.change(v[b.key], v, v.version);
+    if (!got.ok) this.log(got.why);
+    this.draw();
+    return true;
+  },
+
+  /** @private the held changes of one bulk panel (made the first time) */
+  bulkOf(id, b) {
+    let entry = this.bulks.get(String(id));
+    if (!entry) { entry = { edits: new BulkEdits(b, { words: this.words }), bar: null }; this.bulks.set(String(id), entry); }
+    return entry;
+  },
+
+  /** @private the Save bars drawn beside the panel painter (host.barHost() names the place; else the painter's parent) */
+  bars() {
+    for (const [id, entry] of this.bulks) {
+      if (!entry.bar) {
+        const place = typeof this.host.barHost === 'function' ? this.host.barHost(id) : this.painter && this.painter.parent ? this.painter.parent : this.painter && this.painter.parentNode;
+        const doc = place && place.ownerDocument;
+        if (!place || !doc) continue;
+        entry.bar = paintSaveBar(doc, place, entry.edits, { words: this.words, save: () => this.saveBulk(id), discard: () => this.discardBulk(id) });
+      }
+      entry.bar.redraw();
+    }
+  },
+
+  /** Saves a bulk panel's held changes: one request through the host's bulk hook, one answer; then the panel is asked again. */
+  async saveBulk(id) {
+    const entry = this.bulks.get(String(id));
+    if (!entry) return { outcome: 'refused', problems: [] };
+    const run = entry.edits.save(typeof this.host.bulk === 'function' ? (req) => this.host.bulk(req) : null);
+    if (entry.bar) entry.bar.redraw();
+    const ans = await run;
+    this.draw();
+    if (ans && ans.outcome === 'sent' && typeof this.host.refresh === 'function') await this.host.refresh({ scope: 'panels', names: [String(id)] });
+    return ans;
+  },
+
+  /** Takes back every held change of a bulk panel. */
+  discardBulk(id) { const entry = this.bulks.get(String(id)); if (entry) { entry.edits.discard(); this.draw(); } },
+
+  /**
+   * A move gesture on a panel ({trigger: move | reorder, key, to?, lane?, parent?, before?}): checked, drawn in place (pending), then the
+   * panel's list for it runs with the event; a refused list puts the item back with the server's words. Answers {ok, why?, ran?}.
+   */
+  async move(id, g) {
+    const panel = findPanel(this.vm, id), spec = dragOf(panel);
+    if (!spec) return { ok: false, why: 'this panel offers no move' };
+    const got = moveEvent(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], g);
+    if (!got.ok) return got;
+    return this.runMove(spec.panel, got.trigger, got.event, spec.lists[got.trigger]);
+  },
+
+  /** A drop of a key of a type on a target panel ({type, key, at?}). */
+  async drop(id, d) {
+    const target = dragOf(findPanel(this.vm, id));
+    const got = dropEvent(target, d && d.type, d && d.key, d && d.at);
+    if (!got.ok) return got;
+    return this.runMove(target.panel, 'drop', got.event, target.lists.drop);
+  },
+
+  /** @private the pending move and its list */
+  async runMove(panel, trigger, event, list) {
+    if (!Array.isArray(list) || !list.length) return { ok: false, why: `the panel has no '${trigger}' list` };
+    if (trigger !== 'drop' && this.moves.busy(panel, event.key)) return { ok: false, why: 'a move of it is still travelling' };
+    if (trigger !== 'drop') { this.moves.start(panel, trigger, event); this.draw(); }
+    let ran;
+    try { ran = await this.runner.run(fillEvent(list, event), { panel, trigger, event: Object.assign({}, event) }); } catch (x) { ran = { ran: [{ result: { outcome: 'refused', words: String(x && x.message || x) } }] }; }
+    const refusal = refusalOf(ran);
+    if (trigger !== 'drop') { this.moves.ran(panel, event.key, refusal); this.draw(); }
+    return { ok: !refusal, ran, refused: refusal || undefined };
+  },
+
+  /** The places "Move to…" offers for a row of a panel. */
+  moveTargets(id, key) {
+    const panel = findPanel(this.vm, id), spec = dragOf(panel);
+    if (!spec) return [];
+    const others = [];
+    const walk = (v) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (typeof v.kind === 'string' && v.id !== undefined) { const s = dragOf(v); if (s) others.push(s); } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
+    walk(this.vm && this.vm.panels);
+    return moveTargets(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], key, others, this.words);
+  },
+
+  /** Draws "Move to…" for a row (the keyboard and menu way of every drag) where the host says (host.menuHost) or beside the painter. */
+  moveMenu(id, key, box) {
+    const place = box || (typeof this.host.menuHost === 'function' ? this.host.menuHost(id, key) : this.painter && (this.painter.parent || this.painter.parentNode));
+    const doc = place && place.ownerDocument;
+    if (!place || !doc) { this.log('there is no place to draw "Move to…"'); return null; }
+    const places = this.moveTargets(id, key);
+    return paintMoveMenu(doc, place, places, { key: String(key), words: this.words,
+      choose: (p) => (p.drop ? this.drop(p.drop.panel, p.drop) : this.move(id, p.gesture)) });
+  }
+});

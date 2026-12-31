@@ -183,7 +183,7 @@ test('update: the same element takes new options; another tag draws again', asyn
 });
 
 test('the application page registers each Elements kind its view places, checks the pin and runs a bind\'s writes as the page\'s', async () => {
-  assert.equal(PAINTER_CONTRACT, '1.12');
+  assert.equal(PAINTER_CONTRACT, '1.13');
   const kinds = [], views = { registerKind: (n) => kinds.push(n) };
   const vm = { contract: '1.11', panels: [{ id: 'board', kind: 'host', data: GRID }, { id: 'g', kind: 'group', data: { panels: [{ id: 'd', kind: 'host', data: { kind: 'el.date', options: {}, alt: 'a day' } }] } }],
     state: [{ id: 'picked', value: null, url: false, reads: null }], datasets: {}, elements: PIN };
@@ -192,9 +192,9 @@ test('the application page registers each Elements kind its view places, checks 
   const p = fakePainter();
   const page = new AppPage({ painter: p, host: {}, views, elements: LOADED });
   await page.paint(vm);
-  assert.deepEqual(kinds, ['flow', 'code', 'el.grid', 'el.date']);
+  assert.deepEqual(kinds, ['flow', 'code', 'progress', 'rachana-form', 'el.grid', 'el.date']);
   registerKinds(views, vm);
-  assert.equal(kinds.length, 4, 'each kind once');
+  assert.equal(kinds.length, 6, 'each kind once');
   assert.equal(p.options.host.elementsPin(), null);
   assert.equal(p.viewModel.elements, undefined, 'the panel painter is not handed the pin');
   await p.options.host.elementSet([{ do: 'set', state: 'picked', value: 'FX' }], { panel: 'board', trigger: 'drill-through' });
