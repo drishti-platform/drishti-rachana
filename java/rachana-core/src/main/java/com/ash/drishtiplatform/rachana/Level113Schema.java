@@ -35,6 +35,20 @@ final class Level113Schema {
                         "description", "Effects run in order when a run of the job entry ends " + t + " (a progress panel, level 1.13)"));
             }
         }
+        if (schema.get("properties") instanceof Map<?, ?> top && ((Map<String, Object>) top).get("on") instanceof Map<?, ?> pageOn
+                && pageOn.get("additionalProperties") instanceof Map<?, ?> effects) {      // a page's on.notice (SPEC 2.21.5)
+            Map<String, Object> po = new LinkedHashMap<>((Map<String, Object>) pageOn);
+            Map<String, Object> props = po.get("properties") instanceof Map<?, ?> pp ? new LinkedHashMap<>((Map<String, Object>) pp) : new LinkedHashMap<>();
+            props.put("notice", Ordered.map("anyOf", List.of(Ordered.map("type", "array", "maxItems", 16, "items", Ordered.map("type", "object", "required", List.of("kind", "do"),
+                    "additionalProperties", false, "properties", Ordered.map("kind", Ordered.map("type", "string", "pattern", CONTRACT),
+                            "when", Ordered.map("type", "string", "description", "an expression over the notice (event.<field>, event.title, event.at)"),
+                            "do", copy(effects)))), copy(effects)),
+                    "description", "The page's entries for notices from the server, by kind (level 1.13); below 1.13 an application event of that name, a list of effects"));
+            po.put("properties", props);
+            Map<String, Object> t = new LinkedHashMap<>((Map<String, Object>) top);
+            t.put("on", po);
+            schema.put("properties", t);
+        }
         walk(schema);
     }
 
@@ -68,6 +82,10 @@ final class Level113Schema {
                     more.add(Map.of("required", List.of(AppKeys113.JOB_KEY)));
                     map.put("oneOf", more);
                 }
+            }
+            if (map.get("properties") instanceof Map<?, ?> p && p.containsKey("route") && p.containsKey("anchor") && p.containsKey("page") && !p.containsKey("app")) {
+                ((Map<String, Object>) p).put("app", Ordered.map("type", "string", "description",
+                        "beside page: an application the application links to (level 1.13, SPEC 2.21.10)"));   // a page link of another application
             }
             new ArrayList<>(map.values()).forEach(Level113Schema::walk);
         } else if (node instanceof List<?> l) {

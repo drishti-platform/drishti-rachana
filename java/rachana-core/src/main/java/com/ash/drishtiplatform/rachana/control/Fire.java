@@ -53,6 +53,15 @@ public final class Fire {
      */
     public static Result fire(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, int mark, Map<String, Object> values,
             java.time.LocalDate today) {
+        return fire(vm, sutra, panel, trigger, mark, values, today, null);
+    }
+
+    /**
+     * As {@link #fire(ViewModel, com.ash.drishtiplatform.rachana.model.Sutra, String, String, int, Map, java.time.LocalDate)}, with the rows
+     * a panel shows by key ({@code rowsOf}, the painter's own: level 1.13 {@code each:} evaluates its record over each selected row).
+     */
+    public static Result fire(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, int mark, Map<String, Object> values,
+            java.time.LocalDate today, java.util.function.Function<String, Map<String, Map<String, Object>>> rowsOf) {
         Map<String, Object> tree = map(ViewJson.tree(vm));
         Map<String, Object> state = state(tree);
         Map<String, Object> p = find(tree.get("panels"), panel);
@@ -102,7 +111,15 @@ public final class Fire {
             if (map(actions.get(mark)).get("disabled") instanceof String why) {     // level 1.4: the host answered its requires with words
                 return refused(state, "action " + mark + " of panel '" + panel + "' is disabled: " + why);
             }
-            return new Result(state, run(map(actions.get(mark)).get("effects"), state, Map.of()), List.of());
+            List<Map<String, Object>> ran = run(map(actions.get(mark)).get("effects"), state, Map.of());
+            EachFire.Filled filled = EachFire.fill(ran, values == null ? null : values.get("selection"), rowsOf);   // level 1.13 (SPEC 2.21.6): each:
+            if (filled.refusal() != null) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("code", FORM_REFUSED);
+                r.put("message", filled.refusal());
+                return new Result(state, List.of(), List.of(r));
+            }
+            return new Result(state, filled.effects(), List.of());
         }
         if (com.ash.drishtiplatform.rachana.model.Effects.AT_FIRE.contains(trigger)) {           // a standalone form: submit, cancel
             if (!"form".equals(p.get("kind")) || mark != 0) {

@@ -119,6 +119,19 @@ final class Bulk113 {
         return copy;
     }
 
+    /** An {@code each:} value as the view carries it: {@code {each, record}} as written, and {@code max} (the input's) when the contract says it. */
+    @SuppressWarnings("unchecked")
+    static Object eachView(AppPage page, String action, String input, Object written) {
+        ActionContracts.Contract c = page == null || page.contracts == null ? null : page.contracts.get(action);
+        ActionContracts.Input in = c == null ? null : c.input().get(input);
+        if (in == null || in.max() == null || !(written instanceof Map<?, ?> m)) {
+            return written;
+        }
+        Map<String, Object> out = new LinkedHashMap<>((Map<String, Object>) m);
+        out.put("max", in.max().intValue());
+        return out;
+    }
+
     /** The panels of the page that allow several rows selected ({@code select: multi}). */
     static Set<String> multi(AppPage page) {
         Set<String> out = new LinkedHashSet<>();

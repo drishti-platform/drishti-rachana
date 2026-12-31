@@ -49,7 +49,7 @@
   }, {
     "code" : "RCH-2008",
     "profile" : "core",
-    "raisedBy" : [ "parse.DataReader", "parse.Drag113", "parse.Forms113", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
+    "raisedBy" : [ "parse.DataReader", "parse.Drag113", "parse.Forms113", "parse.Links113", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2009",
@@ -69,7 +69,7 @@
   }, {
     "code" : "RCH-2012",
     "profile" : "core",
-    "raisedBy" : [ "parse.ControlsReader", "parse.Secrets113", "parse.SutraBuilder", "parse.WiringReader" ],
+    "raisedBy" : [ "parse.ControlsReader", "parse.Notices113", "parse.Secrets113", "parse.SutraBuilder", "parse.WiringReader" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2020",
@@ -509,7 +509,7 @@
   }, {
     "code" : "RCH-2157",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Notices113" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2160",
@@ -734,7 +734,7 @@
   }, {
     "code" : "RCH-2334",
     "profile" : "core",
-    "raisedBy" : [ "app.AppDocument" ],
+    "raisedBy" : [ "app.AppDocument", "parse.Notices113" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-2335",
@@ -759,7 +759,7 @@
   }, {
     "code" : "RCH-2339",
     "profile" : "core",
-    "raisedBy" : [ "app.AppDocument" ],
+    "raisedBy" : [ "app.AppDocument", "parse.Links113" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-5003",

@@ -1451,7 +1451,12 @@ public sealed interface PanelData {
      *     written after the fields of its record (SPEC 2.18.12)
      */
     @Include(Include.Rule.NON_NULL)
-    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor, String page) {
+    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor, String page, String app) {
+
+        /** A link to a page of this page's application, or of the host (not of another application: contract 1.13, SPEC 2.21.10). */
+        public RouteRef(String route, Map<String, String> args, String target, String anchor, String page) {
+            this(route, args, target, anchor, page, null);
+        }
 
         /** A link without an anchor. */
         public RouteRef(String route, Map<String, String> args, String target) {

@@ -531,3 +531,10 @@ conformance/1/problem/level-1-13-drag.yaml#a-move-field-the-trigger-does-not-car
 conformance/1/problem/level-1-13-drag.yaml#reorder-trigger-without-reorder
 conformance/1/problem/level-1-13-levels.yaml#drag-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#reorder-below-1-13
+conformance/1/problem/level-1-13-levels.yaml#go-to-an-application-below-1-13
+conformance/1/problem/level-1-13-levels.yaml#notice-below-1-13-is-an-undeclared-event
+conformance/1/problem/level-1-13-links.yaml#an-application-not-in-links
+conformance/1/problem/level-1-13-links.yaml#go-to-an-application-without-a-page
+conformance/1/problem/level-1-13-links.yaml#go-to-itself-by-name
+conformance/1/problem/level-1-13-notices.yaml#a-field-the-kind-does-not-carry
+conformance/1/problem/level-1-13-notices.yaml#a-kind-the-application-does-not-list

@@ -635,6 +635,7 @@ final class ViewRecords {
                 ViewJson.put(m, "target", r.target(), Rule.NON_NULL);
                 ViewJson.put(m, "anchor", r.anchor(), Rule.NON_NULL);
                 ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
+                ViewJson.put(m, "app", r.app(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Row r -> {

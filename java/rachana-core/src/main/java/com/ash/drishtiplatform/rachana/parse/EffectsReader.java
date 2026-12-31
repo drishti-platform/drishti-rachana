@@ -499,7 +499,7 @@ public final class EffectsReader {
                     for (Map.Entry<String, PNode> f : with.map().entrySet()) {
                         AppPage pg = AppPage.current();
                         if (pg != null && pg.at113 && f.getValue().isMap() && f.getValue().map().get(Bulk113.EACH) != null) {   // level 1.13 (SPEC 2.21.6): {each, record}
-                            w.put(f.getKey(), plain(f.getValue()));
+                            w.put(f.getKey(), Bulk113.eachView(pg, text, f.getKey(), plain(f.getValue())));
                             continue;
                         }
                         String x = expression(f.getValue());

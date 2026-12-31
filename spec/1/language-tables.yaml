@@ -28,11 +28,11 @@ comments:
 codes:
 - {code: "RCH-2001", profile: core, since: "1.0", raisedBy: [SutraRegistry, parse.SutraBlocks, parse.SutraParser]}
 - {code: "RCH-2004", profile: drishti, since: "1.0", raisedBy: [SutraRegistry]}
-- {code: "RCH-2008", profile: core, since: "1.1", raisedBy: [parse.DataReader, parse.Drag113, parse.Forms113, parse.SutraBlocks, parse.SutraBuilder, profile.Grammar]}
+- {code: "RCH-2008", profile: core, since: "1.1", raisedBy: [parse.DataReader, parse.Drag113, parse.Forms113, parse.Links113, parse.SutraBlocks, parse.SutraBuilder, profile.Grammar]}
 - {code: "RCH-2009", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2010", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder, parse.WiringReader]}
 - {code: "RCH-2011", profile: core, since: "1.0", raisedBy: [parse.ControlsReader, parse.SutraBuilder, parse.WiringReader]}
-- {code: "RCH-2012", profile: core, since: "1.0", raisedBy: [parse.ControlsReader, parse.Secrets113, parse.SutraBuilder, parse.WiringReader]}
+- {code: "RCH-2012", profile: core, since: "1.0", raisedBy: [parse.ControlsReader, parse.Notices113, parse.Secrets113, parse.SutraBuilder, parse.WiringReader]}
 - {code: "RCH-2020", profile: core, since: "1.0", raisedBy: [SutraRegistry, parse.SutraBuilder]}
 - {code: "RCH-2021", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
 - {code: "RCH-2022", profile: core, since: "1.0", raisedBy: [parse.SutraBuilder]}
@@ -120,7 +120,7 @@ codes:
 - {code: "RCH-2154", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.Bulk113, parse.Forms110, parse.Forms113, parse.Jobs113, parse.Uploads113, parse.WhatIfReader]}
 - {code: "RCH-2155", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.AppPages, parse.Bulk113, parse.DataReader, parse.Forms113, parse.Level14Reader, parse.SutraBuilder, parse.Uploads113]}
 - {code: "RCH-2156", profile: core, since: "1.10", raisedBy: [app.AppCheck]}
-- {code: "RCH-2157", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
+- {code: "RCH-2157", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.Notices113]}
 - {code: "RCH-2160", profile: elements, since: "1.11", raisedBy: [parse.ElementPanels]}
 - {code: "RCH-2161", profile: elements, since: "1.11", raisedBy: [parse.ElementPanels]}
 - {code: "RCH-2162", profile: elements, since: "1.11", raisedBy: [parse.ElementPanels, parse.PropsCheck]}
@@ -165,12 +165,12 @@ codes:
 - {code: "RCH-2331", profile: core, since: "1.13", raisedBy: [parse.Bulk113, parse.Forms110, parse.Forms113, parse.Jobs113, parse.WhatIfReader]}
 - {code: "RCH-2332", profile: core, since: "1.13", raisedBy: [parse.Secrets113]}
 - {code: "RCH-2333", profile: core, since: "1.13", raisedBy: [parse.AppEffects, parse.Forms110, parse.Forms113, parse.Uploads113, parse.WhatIfReader]}
-- {code: "RCH-2334", profile: core, since: "1.13", raisedBy: [app.AppDocument]}
+- {code: "RCH-2334", profile: core, since: "1.13", raisedBy: [app.AppDocument, parse.Notices113]}
 - {code: "RCH-2335", profile: core, since: "1.13", raisedBy: [parse.Bulk113]}
 - {code: "RCH-2336", profile: core, since: "1.13", raisedBy: [parse.Forms113]}
 - {code: "RCH-2337", profile: core, since: "1.13", raisedBy: [parse.Forms113]}
 - {code: "RCH-2338", profile: core, since: "1.13", raisedBy: [parse.Drag113]}
-- {code: "RCH-2339", profile: core, since: "1.13", raisedBy: [app.AppDocument]}
+- {code: "RCH-2339", profile: core, since: "1.13", raisedBy: [app.AppDocument, parse.Links113]}
 - {code: "RCH-5003", profile: core, since: "1.2", raisedBy: [control.Fire]}
 - {code: "RCH-5020", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.Bind, design.ops.Move, design.ops.OpChecks, design.ops.OpException, design.ops.SetControls, design.ops.SetKeys, design.ops.SetMatch, design.ops.SetStrip, design.ops.SetTitle, design.ops.Text]}
 - {code: "RCH-5021", profile: core, since: "1.0", raisedBy: [design.ops.AddPanel, design.ops.OpException, design.ops.SutraDoc]}

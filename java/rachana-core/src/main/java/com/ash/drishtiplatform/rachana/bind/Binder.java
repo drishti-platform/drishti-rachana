@@ -598,6 +598,9 @@ public final class Binder {
                     }
                 }
                 case "go" -> {                                               // level 1.10 (SPEC 2.18.3.1): the host opens the page
+                    if (e.get("app") != null) {
+                        v.put("app", e.get("app"));                         // level 1.13 (SPEC 2.21.10): a page of another application
+                    }
                     v.put("page", e.get("page"));
                     if (e.get("args") instanceof Map<?, ?> args) {
                         Map<String, Object> a = new java.util.LinkedHashMap<>();

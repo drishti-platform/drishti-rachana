@@ -221,6 +221,10 @@
                 "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
                 "type" : "string"
               },
+              "app" : {
+                "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                "type" : "string"
+              },
               "args" : {
                 "additionalProperties" : {
                   "type" : [ "string", "number", "boolean" ]
@@ -12055,6 +12059,10 @@
                   "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
                   "type" : "string"
                 },
+                "app" : {
+                  "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                  "type" : "string"
+                },
                 "args" : {
                   "additionalProperties" : {
                     "type" : [ "string", "number", "boolean" ]
@@ -12294,6 +12302,10 @@
                       "anchor" : {
                         "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
                         "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                        "type" : "string"
+                      },
+                      "app" : {
+                        "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
                         "type" : "string"
                       },
                       "args" : {
@@ -14326,6 +14338,10 @@
                   "anchor" : {
                     "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
                     "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                    "type" : "string"
+                  },
+                  "app" : {
+                    "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
                     "type" : "string"
                   },
                   "args" : {
@@ -17033,6 +17049,49 @@
         "type" : "array"
       },
       "description" : "A page's on: (level 1.10, SPEC 2.18.4): enter and the application's events to effects; only the effects no gesture needs",
+      "properties" : {
+        "notice" : {
+          "anyOf" : [ {
+            "items" : {
+              "additionalProperties" : false,
+              "properties" : {
+                "do" : {
+                  "items" : {
+                    "minProperties" : 1,
+                    "propertyNames" : {
+                      "enum" : [ "set", "toggle", "clear", "notify", "refresh", "open", "close", "when", "field", "tone" ]
+                    },
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "kind" : {
+                  "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                  "type" : "string"
+                },
+                "when" : {
+                  "description" : "an expression over the notice (event.<field>, event.title, event.at)",
+                  "type" : "string"
+                }
+              },
+              "required" : [ "do", "kind" ],
+              "type" : "object"
+            },
+            "maxItems" : 16,
+            "type" : "array"
+          }, {
+            "items" : {
+              "minProperties" : 1,
+              "propertyNames" : {
+                "enum" : [ "set", "toggle", "clear", "notify", "refresh", "open", "close", "when", "field", "tone" ]
+              },
+              "type" : "object"
+            },
+            "type" : "array"
+          } ],
+          "description" : "The page's entries for notices from the server, by kind (level 1.13); below 1.13 an application event of that name, a list of effects"
+        }
+      },
       "propertyNames" : {
         "pattern" : "^[a-z][a-z0-9-]{0,31}$"
       },
@@ -17121,6 +17180,10 @@
                   "anchor" : {
                     "description" : "The place in that page the address ends at, a template, with or without a leading #; the host writes the fragment",
                     "pattern" : "^#?([A-Za-z0-9_.:-]|\\$\\{[^}]*\\})+$",
+                    "type" : "string"
+                  },
+                  "app" : {
+                    "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
                     "type" : "string"
                   },
                   "args" : {

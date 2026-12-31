@@ -33,6 +33,12 @@ Entries are written per release; the regime's unreleased work is listed after th
   carries `Dataset.job {action, scope, last}` and `ProgressData {dataset, steps?, cancel, on?}`, whose lists keep their words and
   expressions for the painter to evaluate over the run; the conformance runner reads `given.jobs` and fires a run's end with the run as `@`.
   The spec's examples write a run's words as the template `${@.words}`.
+- **Level 1.13 in the compiler: notices, links, and the last of bulk** (SPEC 2.21.5, 2.21.6, 2.21.10): a page's `on: notice`
+  entries `{kind, when?, do}` (`RCH-2334`; an effect that acts for or moves the reader `RCH-2157`), in the view as `ViewModel.on.notice`
+  and, for a bind of one notice, only that kind's entries whose `when` holds; `go: { app, page }` and a page link's `app:` to an
+  application the application links to (`RCH-2339`; below 1.13 `RCH-2008`), as `EffectView.app` and `RouteRef.app`; an `each:` value
+  carries the input's `max`, and the reference runtime sends one record per selected row and refuses a selection above `max`. The
+  transitional `sutra-1.13.schema.json` and `viewmodel-1.13.schema.json` are merged into the generated schemas and deleted.
 - **Level 1.13 in the compiler: drag and drop** (SPEC 2.21.9): `reorder` (table, grid, ladder), `reparent` (a tree with `parent`),
   `drag: { as }` (a panel with a row key) and the triggers `move`, `reorder` and `drop: { accepts, do }`, each checked with the
   `event.` fields it carries (`RCH-2338`; below 1.13 `RCH-2008`). Keys only and in place: the view carries `PanelView.reorder`,

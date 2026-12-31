@@ -2114,6 +2114,83 @@
                     "type": "boolean",
                     "description": "the field's when over the bound values (SPEC 2.18.6)",
                     "x-since": "1.10"
+                  },
+                  "upload": {
+                    "type": "object",
+                    "required": [
+                      "action",
+                      "multiple"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+                      },
+                      "multiple": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "description": "a file field sent to the host as its own upload (SPEC 2.21.4, contract 1.13)",
+                    "x-since": "1.13"
+                  },
+                  "rows": {
+                    "type": "object",
+                    "required": [
+                      "fields",
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "description": "FormField"
+                        }
+                      },
+                      "min": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      },
+                      "key": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "a rows field: its row fields, min, max and key (SPEC 2.21.7, contract 1.13)",
+                    "x-since": "1.13"
+                  },
+                  "check": {
+                    "type": "object",
+                    "required": [
+                      "action",
+                      "every"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+                      },
+                      "with": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "description": "expression text"
+                        }
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 300,
+                        "maximum": 5000
+                      }
+                    },
+                    "description": "checked by the host while it is typed (SPEC 2.21.8, contract 1.13)",
+                    "x-since": "1.13"
                   }
                 }
               }
@@ -2140,6 +2217,19 @@
               "const": true,
               "description": "the painter shows a typed value at once, marked pending; written only when true (SPEC 2.18.7)",
               "x-since": "1.10"
+            },
+            "bulk": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "x-since": "1.13",
+              "description": "the write contract the edited cells are sent to together (SPEC 2.21.6, contract 1.13)"
+            },
+            "bulkMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "x-since": "1.13",
+              "description": "the most records one bulk save carries: the records input's max (SPEC 2.21.6, contract 1.13)"
             }
           }
         },
@@ -5952,6 +6042,11 @@
           "$ref": "#/$defs/ContractRef",
           "description": "host: the action contract the host confirms, its mode and approval (SPEC 2.18.9, contract 1.10)",
           "x-since": "1.10"
+        },
+        "app": {
+          "type": "string",
+          "description": "go: the application whose page it opens; absent: a page of this page's application (SPEC 2.21.10, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "required": [
@@ -6950,6 +7045,11 @@
           "type": "string",
           "description": "a page of this page's application, its id (SPEC 2.18.3.1, contract 1.10)",
           "x-since": "1.10"
+        },
+        "app": {
+          "type": "string",
+          "description": "page: a page of this application, another one the application links to (SPEC 2.21.10, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "additionalProperties": false,
@@ -7650,7 +7750,14 @@
           "$ref": "#/$defs/EffectView"
         }
       },
-      "x-since": "1.10"
+      "x-since": "1.10",
+      "properties": {
+        "notice": {
+          "$ref": "#/$defs/NoticeOn",
+          "description": "the page's notice entries (SPEC 2.21.5, contract 1.13)",
+          "x-since": "1.13"
+        }
+      }
     },
     "ContractRef": {
       "type": "object",
@@ -7662,11 +7769,17 @@
         "mode": {
           "enum": [
             "write",
-            "compute"
+            "compute",
+            "job"
           ]
         },
         "approval": {
           "type": "string"
+        },
+        "changes": {
+          "const": false,
+          "description": "a job that changes nothing (SPEC 2.21.1, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "x-since": "1.10"
@@ -7908,6 +8021,38 @@
           "items": {
             "type": "string"
           }
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object"
+              }
+            }
+          },
+          "x-since": "1.13",
+          "description": "the notice kinds the application's pages hear, each as the host publishes it (SPEC 2.21.5, contract 1.13)"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-since": "1.13",
+          "description": "the applications its pages may open, each name@major (SPEC 2.21.10, contract 1.13)"
         }
       },
       "x-since": "1.10"
@@ -7938,6 +8083,11 @@
         },
         "icon": {
           "type": "string"
+        },
+        "entry": {
+          "const": true,
+          "x-since": "1.13",
+          "description": "other applications may open this page (SPEC 2.21.10, contract 1.13)"
         }
       },
       "x-since": "1.10"
@@ -8103,6 +8253,30 @@
         }
       },
       "additionalProperties": false
+    },
+    "NoticeOn": {
+      "description": "A page's notice entries (SPEC 2.21.5, contract 1.13): for a bind of one notice, only the entries of its kind whose when holds, evaluated with the notice as event",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "do": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EffectView"
+            }
+          }
+        }
+      },
+      "x-since": "1.13"
     }
   }
 }

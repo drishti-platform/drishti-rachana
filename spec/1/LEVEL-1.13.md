@@ -6,7 +6,8 @@ that each file stays readable. Every convention, section number and code of SPEC
 "2.11.13" a section of [LEVEL-1.4.md](LEVEL-1.4.md), "2.18.x" one of [LEVEL-1.10.md](LEVEL-1.10.md), "2.19.x" one of
 [LEVEL-1.11.md](LEVEL-1.11.md), "2.20.x" one of [LEVEL-1.12.md](LEVEL-1.12.md) and "2.21.x" one of this file. Its machine forms are
 [action-contract.schema.json](action-contract.schema.json) and [app.schema.json](app.schema.json) (extended at this level),
-[sutra-1.13.schema.json](sutra-1.13.schema.json) and [viewmodel-1.13.schema.json](viewmodel-1.13.schema.json) (2.21.16); its cases are the
+`sutra-1.13.schema.json` (now merged into the generated schema) and `viewmodel-1.13.schema.json` (now merged into the generated schema)
+(2.21.16); its cases are the
 level 1.13 suites of `conformance/1/` (2.21.19).
 
 ### 2.21 Level 1.13: complete applications [since 1.13]
@@ -321,7 +322,7 @@ action whose `do` holds such a `host:` is drawn disabled, with the host's words,
 (the action's request carries the selected keys to a host action); an action does not carry both (`RCH-2335`).
 
 **Compile result.** `PanelView.form.bulk` (the contract's name) and `PanelView.form.bulkMax` (the input's `max`); a `host` effect's
-`with` value `{each, record}` as written, with `record` as expression texts the painter evaluates per selected row (2.21.13). **Errors.**
+`with` value `{each, record, max?}`: `each` and `record` as written, with `record` as expression texts the painter evaluates per selected row, and `max` the input's `max` when the contract gives one, so the painter can draw the action disabled above it (2.21.13). **Errors.**
 `RCH-2335` `form.bulk` or `each:` that cannot stand: `bulk` on a form without `edit: cells` or on a panel other than a `table` or `grid`, a
 contract that is not a write contract with exactly one `records` input, an `of` without `key` and `values`, a `max` above 500, `new:`
 without `action`, `each:` naming a panel that is not of the page or has no `select: multi`, a `record` field the input does not declare or a
@@ -466,7 +467,7 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
 | `PanelView.on` | last (after `drop`) | the panel's gesture lists `move`, `reorder`, `drop` (new on PanelView: row triggers stay on the marks); a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
-| `EffectView.with` | `host` | a `records` value `{each, record}` (2.21.6) |
+| `EffectView.with` | `host` | a `records` value `{each, record, max?}` (2.21.6) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |
 | `RouteRef.app` | last (after `page`) | the application of a page link (2.21.10) |
 | `ViewModel.on.notice` | | `[{kind, do: [EffectView]}]` (2.21.5) |
@@ -508,11 +509,11 @@ person approves it. The cases are in `spec/1/genui/generated-apps-1-13-cases.jso
 |---|---|
 | [action-contract.schema.json](action-contract.schema.json) | the contract fields and notice kinds of 2.21.1 (one file for every level; the narrowing of 2.21.1 says what a lower level reads) |
 | [app.schema.json](app.schema.json) | `notices`, `links` and a page's `entry` (2.21.5, 2.21.10) |
-| [sutra-1.13.schema.json](sutra-1.13.schema.json) | the Sutra constructs of 2.21.2–2.21.10 as definitions |
-| [viewmodel-1.13.schema.json](viewmodel-1.13.schema.json) | contract 1.13's additions (2.21.13) |
+| `sutra-1.13.schema.json` (now merged into the generated schema) | the Sutra constructs of 2.21.2–2.21.10 |
+| `viewmodel-1.13.schema.json` (now merged into the generated schema) | contract 1.13's additions (2.21.13) |
 
-The last two are transitional, as for 1.11 and 1.12: the compiler build of this level writes them into the generated `sutra.schema.json`,
-`rachana.lang.json` and `viewmodel.schema.json` and deletes them.
+The last two were transitional, as for 1.11 and 1.12: the compiler build of this level wrote them into the generated `sutra.schema.json`,
+`rachana.lang.json` and `viewmodel.schema.json` and deleted them.
 
 **Rachana-EL.** Level 1.13 adds **no token and no syntax**: [rachana-el.ebnf](rachana-el.ebnf) is unchanged. The names an expression reads
 are paths over names, recognised by the checker only in their scope (4.3); written in the grammar's notation, for reading only:
