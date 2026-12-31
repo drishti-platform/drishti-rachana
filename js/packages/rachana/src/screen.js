@@ -97,6 +97,7 @@ export class Screen {
    */
   hear(event) {
     const e = { name: String(event && event.name), payload: event && event.payload && typeof event.payload === 'object' ? Object.assign({}, event.payload) : {} };
+    if (event && typeof event.kind === 'string') e.kind = event.kind;                 // a notice's kind (level 1.13: the bind keeps only that kind's entries)
     return call(this.rt, 'view', { id: this.id, ctl: this.ctl, state: this.stateDelta || undefined, event: e }).viewModel;
   }
 
