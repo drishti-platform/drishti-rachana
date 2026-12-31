@@ -3,7 +3,7 @@
   "readme": "docs/WEB_COMPONENTS.md",
   "package": {
     "name": "drishti-elements",
-    "version": "5.1.0-dev.7624c12"
+    "version": "5.1.0"
   },
   "modules": [
     {

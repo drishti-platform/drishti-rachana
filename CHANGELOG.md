@@ -5,8 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
-- **Drishti Elements 5.1.0-dev.7624c12 is vendored** (`js/vendor/drishti-elements/5.1.0-dev.7624c12/`, replacing 5.0.0; the pack of commit
-  `7624c12f`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
+- **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
+  `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries
   it packs and copies the page-side modules under `elements/drishti-sandbox/src/` (`drishti_nodes.js`) from the release tree beside the pack, for
   pages that load the node builder by path. Every pin moved with it (poms, Python assets, the command line's site, Studio, the test pages, the
