@@ -50,6 +50,74 @@ final class Level113Schema {
             schema.put("properties", t);
         }
         walk(schema);
+        for (Map.Entry<String, Object> e : new ArrayList<>(schema.entrySet())) {
+            Object next = effects(e.getValue(), e.getKey());
+            if (next != e.getValue()) {
+                schema.put(e.getKey(), next);
+            }
+        }
+    }
+
+    /** An application's name, as a link names it. */
+    private static final String APP = "^[a-z][a-z0-9-]{1,63}$";
+    /** A page id, as a link names it. */
+    private static final String PAGE = "^[A-Za-z][A-Za-z0-9_]{0,31}$";
+
+    /** The lists whose items are effects: the triggers of every level and an action's {@code do}. */
+    private static final java.util.Set<String> EFFECT_LISTS = Ordered.set("row-click", "row-dblclick", "bar-click", "point-click", "cell-click", "change",
+            "open", "close", "submit", "cancel", "done", "failed", "cancelled", "move", "reorder", "do");
+
+    /**
+     * What level 1.13 says of one effect, written over every effect list whose items are untyped objects: {@code go} is a page id or
+     * {@code {app, page}} (SPEC 2.21.10), and a {@code with:} value that is a mapping is {@code {each, record}} (SPEC 2.21.6).
+     */
+    private static Map<String, Object> effect() {
+        Map<String, Object> goApp = Ordered.map("type", "object", "required", List.of("app", "page"), "additionalProperties", false,
+                "properties", Ordered.map("app", Ordered.map("type", "string", "pattern", APP), "page", Ordered.map("type", "string", "pattern", PAGE)),
+                "description", "A page of another application the application links to (level 1.13)");
+        Map<String, Object> each = Ordered.map("type", "object", "required", List.of("each", "record"), "additionalProperties", false,
+                "properties", Ordered.map("each", Ordered.map("type", "string", "description", "a panel of the page with select: multi"),
+                        "record", Ordered.map("type", "object", "minProperties", 1, "propertyNames", Ordered.map("type", "string", "pattern", NAME),
+                                "additionalProperties", Ordered.map("type", "string", "description", "an expression over the selected row (@)"))),
+                "description", "The selected rows of a panel sent as records (level 1.13)");
+        return Ordered.map("type", "object", "properties", Ordered.map(
+                "go", Ordered.map("anyOf", List.of(Ordered.map("type", "string"), goApp)),
+                "with", Ordered.map("type", "object", "additionalProperties", Ordered.map("anyOf", List.of(Ordered.map("not", Ordered.map("type", "object")), each)))));
+    }
+
+    /** {@code node} with every untyped effect list typed (the same object when nothing under it changes; a copy where something does). */
+    @SuppressWarnings("unchecked")
+    private static Object effects(Object node, String key) {
+        if (node instanceof Map<?, ?> m) {
+            Map<String, Object> map = (Map<String, Object>) m;
+            if (key != null && EFFECT_LISTS.contains(key) && "array".equals(map.get("type")) && map.get("items") instanceof Map<?, ?> items
+                    && items.size() == 1 && "object".equals(items.get("type"))) {
+                Map<String, Object> out = new LinkedHashMap<>(map);
+                out.put("items", effect());
+                return out;
+            }
+            Map<String, Object> out = null;
+            for (Map.Entry<String, Object> e : map.entrySet()) {
+                Object next = effects(e.getValue(), e.getKey());
+                if (next != e.getValue()) {
+                    out = out == null ? new LinkedHashMap<>(map) : out;
+                    out.put(e.getKey(), next);
+                }
+            }
+            return out == null ? map : out;
+        }
+        if (node instanceof List<?> l) {
+            List<Object> out = null;
+            for (int i = 0; i < l.size(); i++) {
+                Object next = effects(l.get(i), null);
+                if (next != l.get(i)) {
+                    out = out == null ? new ArrayList<>(l) : out;
+                    out.set(i, next);
+                }
+            }
+            return out == null ? l : out;
+        }
+        return node;
     }
 
     @SuppressWarnings("unchecked")
@@ -78,13 +146,19 @@ final class Level113Schema {
                 props.put("scope", Ordered.map("enum", AppKeys113.JOB_SCOPES, "description", "job: the reader's own runs (mine, the default) or every person's (all)"));
                 props.put("last", Ordered.map("type", "integer", "minimum", 1, "maximum", AppKeys113.JOB_LAST_MAX, "description", "job: the most recent runs read (default 1)"));
                 if (map.get("oneOf") instanceof List<?> one) {
-                    List<Object> more = new ArrayList<>(one);
-                    more.add(Map.of("required", List.of(AppKeys113.JOB_KEY)));
+                    List<Object> more = new ArrayList<>();
+                    for (Object alt : one) {                                     // another source never sits beside job:
+                        Map<String, Object> a = new LinkedHashMap<>((Map<String, Object>) alt);
+                        a.put("not", Ordered.map("required", List.of(AppKeys113.JOB_KEY)));
+                        more.add(a);
+                    }
+                    more.add(Ordered.map("required", List.of(AppKeys113.JOB_KEY), "propertyNames",
+                            Ordered.map("enum", List.of(AppKeys113.JOB_KEY, "scope", "last", "doc"))));   // a job entry takes no other key
                     map.put("oneOf", more);
                 }
             }
             if (map.get("properties") instanceof Map<?, ?> p && p.containsKey("route") && p.containsKey("anchor") && p.containsKey("page") && !p.containsKey("app")) {
-                ((Map<String, Object>) p).put("app", Ordered.map("type", "string", "description",
+                ((Map<String, Object>) p).put("app", Ordered.map("type", "string", "pattern", APP, "description",
                         "beside page: an application the application links to (level 1.13, SPEC 2.21.10)"));   // a page link of another application
             }
             new ArrayList<>(map.values()).forEach(Level113Schema::walk);
@@ -131,6 +205,16 @@ final class Level113Schema {
         fp.put("fields", Ordered.map("type", "array", "minItems", 1, "maxItems", AppKeys113.ROWS_MAX_FIELDS, "items", inner,
                 "description", "rows: the fields of each row (level 1.13, SPEC 2.21.7)"));
         fp.put("key", Ordered.map("type", "string", "pattern", NAME, "description", "rows: the row field that tells rows apart"));
+        List<Object> all = items.get("allOf") instanceof List<?> l ? new ArrayList<>(l) : new ArrayList<>();
+        Map<String, Object> rowTypes = Ordered.map("items", Ordered.map("properties", Ordered.map("type",
+                Ordered.map("not", Ordered.map("enum", List.of(AppKeys113.ROWS, "file", "password", "code", "hidden"))))));
+        Map<String, Object> then = Ordered.map("required", List.of("fields"), "properties", Ordered.map(
+                "min", Ordered.map("type", "integer", "minimum", 0, "maximum", AppKeys113.ROWS_MAX),
+                "max", Ordered.map("type", "integer", "minimum", 1, "maximum", AppKeys113.ROWS_MAX),
+                "fields", rowTypes));
+        all.add(Ordered.map("if", Ordered.map("properties", Ordered.map("type", Ordered.map("const", AppKeys113.ROWS)), "required", List.of("type")),
+                "then", then));
+        items.put("allOf", all);
         if (rules != null) {
             fp.put("rules", copy(rules));
         }

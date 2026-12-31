@@ -39,6 +39,18 @@ Entries are written per release; the regime's unreleased work is listed after th
   application the application links to (`RCH-2339`; below 1.13 `RCH-2008`), as `EffectView.app` and `RouteRef.app`; an `each:` value
   carries the input's `max`, and the reference runtime sends one record per selected row and refuses a selection above `max`. The
   transitional `sutra-1.13.schema.json` and `viewmodel-1.13.schema.json` are merged into the generated schemas and deleted.
+- **Level 1.13 in the compiler: review fixes** (SPEC 2.21.3 to 2.21.10): the secret rule reads an expression the way the binder does,
+  so a bracketed or spaced `event . password` and the whole `event` (in a host input, `go` arguments, a fired payload or a template) are
+  `RCH-2332`, and the fire runtime never hands a password field to a list that reads the whole event; an `each:` value always carries
+  `max` (at most 500), an input without `max` or above 500 and an `each:` outside an action's `do` are `RCH-2335`, and a selected key
+  with no row is refused, never sent with empty values; a table or ladder that reorders, drags or is named by an `each:` writes each
+  row's key as `Row.key` (`reorder` needs a single-field key, `RCH-2338`); the ViewModel schema's `PageOn.notice` takes the list of a
+  1.10 to 1.12 event named `notice`; `checkApp` checks a link to another application against the target the host serves (its page,
+  `entry`, the arguments declared and required; `RCH-2339`); a submit list's `notify` and `copy` render words over the sent form
+  (`EffectView.textEvent`); the generated schema is as strict as the transitional one was (a `go` mapping, a rows field's bounds and
+  inner types, a job entry's keys, an `each:` value, a link's `app`); a typed fragment that calls the host is reported in its own file.
+  The GenUI kit decides the generated-path codes `RGK-250` to `254` (uploads, drag lists, the site's bulk limit, `scope: all`, blind
+  links) over `spec/1/genui/generated-apps-1-13-cases.json`.
 - **Level 1.13 in the compiler: drag and drop** (SPEC 2.21.9): `reorder` (table, grid, ladder), `reparent` (a tree with `parent`),
   `drag: { as }` (a panel with a row key) and the triggers `move`, `reorder` and `drop: { accepts, do }`, each checked with the
   `event.` fields it carries (`RCH-2338`; below 1.13 `RCH-2008`). Keys only and in place: the view carries `PanelView.reorder`,

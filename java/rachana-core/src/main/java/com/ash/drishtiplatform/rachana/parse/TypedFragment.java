@@ -921,7 +921,7 @@ public final class TypedFragment {
                     walk(p.map().get(hands), n -> {
                         if (n.isMap() && n.map().get("host") != null && !n.map().get("host").isMap() && !n.map().get("host").isList()) {
                             out.add(problem(SCOPE, "fragment " + name + " runs the host action '" + n.map().get("host").text() + "': a fragment never "
-                                    + "calls the host; it returns an event and the Sutra that uses it decides", sutraFile, n.map().get("host")));
+                                    + "calls the host; it returns an event and the Sutra that uses it decides", file, n.map().get("host")));
                         }
                     });
                 }

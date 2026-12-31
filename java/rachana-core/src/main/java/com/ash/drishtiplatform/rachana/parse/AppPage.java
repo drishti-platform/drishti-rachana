@@ -30,7 +30,13 @@ public final class AppPage {
      * One {@code go} or page link: the page it names, the argument names it gives (name to the pointer of its value), the pointer of the
      * page's name and where it is written.
      */
-    public record Go(String page, Map<String, String> args, String at, SourceLocation location) {}
+    public record Go(String page, Map<String, String> args, String at, SourceLocation location, String app) {
+
+        /** A go or page link to a page of this page's application. */
+        public Go(String page, Map<String, String> args, String at, SourceLocation location) {
+            this(page, args, at, location, null);
+        }
+    }
 
     /** What {@code checkApp} reads of a page: its gos and page links, the events it fires, the events it hears (name to the pointer of the trigger). */
     public record Sites(List<Go> gos, Set<String> fires, Map<String, String> hears) {}

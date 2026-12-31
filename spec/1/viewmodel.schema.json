@@ -4086,6 +4086,11 @@
           },
           "description": "the row's own actions (row-actions, SPEC 2.11.10): those whose when is true for the row, texts rendered and effects evaluated for it; absent when the row keeps none (contract 1.5)",
           "x-since": "1.5"
+        },
+        "key": {
+          "type": "string",
+          "description": "the row's key as text, written only on a table or ladder that offers reorder or drag or whose rows an each: sends (SPEC 2.21.9, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "required": [
@@ -6047,6 +6052,11 @@
           "type": "string",
           "description": "go: the application whose page it opens; absent: a page of this page's application (SPEC 2.21.10, contract 1.13)",
           "x-since": "1.13"
+        },
+        "textEvent": {
+          "type": "string",
+          "description": "notify, copy (level 1.13): the words as written when they read the sent form (event); the runtime renders them over the event when the list fires and sends text",
+          "x-since": "1.13"
         }
       },
       "required": [
@@ -7753,8 +7763,18 @@
       "x-since": "1.10",
       "properties": {
         "notice": {
-          "$ref": "#/$defs/NoticeOn",
-          "description": "the page's notice entries (SPEC 2.21.5, contract 1.13)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NoticeOn"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EffectView"
+              }
+            }
+          ],
+          "description": "the page's notice entries (SPEC 2.21.5, contract 1.13); a view of 1.10 to 1.12 whose application declares an event named notice has its list of effects here",
           "x-since": "1.13"
         }
       }

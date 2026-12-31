@@ -27,6 +27,8 @@ public final class Drag113 {
     public static final String SINCE = "1.13";
     /** The panel keys of the gestures, in the order the view writes them. */
     public static final List<String> KEYS = List.of("reorder", "reparent", "drag");
+    /** The compiled option naming a table's or ladder's row key field (the {@code data:} entry's key), written into each row as {@code Row.key}. */
+    public static final String ROW_KEY = "$rowKey";
     /** The triggers of the gestures. */
     public static final List<String> TRIGGERS = List.of("move", "reorder", "drop");
     /** The kinds that may be reordered. */
@@ -69,6 +71,13 @@ public final class Drag113 {
             r.problem(code, !REORDER.contains(kind) ? "reorder is offered by table, grid and ladder panels, not '" + kind.id() + "'" : "reorder is true or false", reorder);
             return false;
         }
+        if (reorder != null && Boolean.TRUE.equals(reorder.value())) {
+            String why = keyProblem(kind, m, root);
+            if (why != null) {
+                r.problem(code, "a reorder carries the row's key: " + why, reorder);
+                return false;
+            }
+        }
         PNode reparent = m.get("reparent");
         if (reparent != null && (kind != PanelKind.TREE || m.get("parent") == null || !(reparent.value() instanceof Boolean))) {
             r.problem(code, kind != PanelKind.TREE ? "reparent is offered by tree panels, not '" + kind.id() + "'"
@@ -91,8 +100,9 @@ public final class Drag113 {
                 r.problem(code, "a drag type is a name of lower-case letters, digits and - (at most 32), not '" + as.text() + "'", as);
                 return false;
             }
-            if (!rowKey(kind, m, root)) {
-                r.problem(code, "a drag carries the row's key: the panel needs a row key (rowKey, the tree's node, or a key on the data entry its rows read)", drag);
+            String why = keyProblem(kind, m, root);
+            if (why != null) {
+                r.problem(code, "a drag carries the row's key: " + why, drag);
                 return false;
             }
         }
@@ -195,17 +205,64 @@ public final class Drag113 {
         return null;
     }
 
-    /** Whether the panel's rows have a key: {@code rowKey}, a tree's {@code node}, or a key on the {@code data:} entry its rows read. */
-    private static boolean rowKey(PanelKind kind, Map<String, PNode> m, PNode root) {
+    /**
+     * Why the panel's rows have no single key, or null when they have one: {@code rowKey}, a tree's {@code node}, or for a table or ladder
+     * the one field of the key of the {@code data:} entry its rows read (the event's key is one text, so a key of several fields is refused).
+     */
+    static String keyProblem(PanelKind kind, Map<String, PNode> m, PNode root) {
         if (m.get("rowKey") != null || kind == PanelKind.TREE && m.get("node") != null) {
-            return true;
+            return null;
         }
+        PNode key = entryKey(m, root);
+        if (key == null) {
+            return "the panel needs a row key (rowKey, the tree's node, or a key on the data entry its rows read)";
+        }
+        if (key.isList() && key.list().size() != 1) {
+            return "the key of the data entry its rows read has " + key.list().size() + " fields; a dragged row is named by one";
+        }
+        return null;
+    }
+
+    /** The {@code key} of the {@code data:} entry the panel's rows read ({@code rows: "$.<entry>"}), or null. */
+    static PNode entryKey(Map<String, PNode> m, PNode root) {
         String rows = m.get("rows") == null ? null : m.get("rows").text();
         if (rows == null || !rows.startsWith("$.") || root == null || !root.isMap() || root.map().get("data") == null || !root.map().get("data").isMap()) {
-            return false;
+            return null;
         }
         PNode entry = root.map().get("data").map().get(rows.substring(2));
-        return entry != null && entry.isMap() && entry.map().get("key") != null;
+        return entry != null && entry.isMap() ? entry.map().get("key") : null;
+    }
+
+    /** The one field of a key node ({@code KEY} or {@code [KEY]}), or null. */
+    static String field(PNode key) {
+        if (key == null) {
+            return null;
+        }
+        if (key.isList()) {
+            return key.list().size() == 1 ? key.list().get(0).text() : null;
+        }
+        return key.text();
+    }
+
+    /** The panel ids an {@code each:} names anywhere in the Sutra. */
+    static java.util.Set<String> eachNamed(PNode n) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        collectEach(n, out);
+        return out;
+    }
+
+    private static void collectEach(PNode n, java.util.Set<String> out) {
+        if (n == null) {
+            return;
+        }
+        if (n.isMap()) {
+            if (n.map().get("each") != null && n.map().get("record") != null && n.map().get("each").text() != null) {
+                out.add(n.map().get("each").text());
+            }
+            n.map().values().forEach(v -> collectEach(v, out));
+        } else if (n.isList()) {
+            n.list().forEach(v -> collectEach(v, out));
+        }
     }
 
     /** The drop's list of effects, as the effect reader reads a trigger's list: {@code do} of {@code drop: {accepts, do}}. */
@@ -214,7 +271,14 @@ public final class Drag113 {
     }
 
     /** The compiled gestures of a panel, put into its options: {@code reorder}, {@code reparent} (when true), {@code drag}, {@code drop}. */
-    static void options(Map<String, PNode> m, Map<String, Object> options) {
+    static void options(PanelKind kind, Map<String, PNode> m, Map<String, Object> options, PNode root) {
+        if ((kind == PanelKind.TABLE || kind == PanelKind.LADDER) && m.get("id") != null
+                && (m.get("reorder") != null && Boolean.TRUE.equals(m.get("reorder").value()) || m.get("drag") != null || eachNamed(root).contains(m.get("id").text()))) {
+            String f = field(entryKey(m, root));
+            if (f != null) {
+                options.put(ROW_KEY, f);                                       // contract 1.13: Row.key on each row
+            }
+        }
         for (String k : List.of("reorder", "reparent")) {
             if (m.get(k) != null && Boolean.TRUE.equals(m.get(k).value())) {
                 options.put(k, true);

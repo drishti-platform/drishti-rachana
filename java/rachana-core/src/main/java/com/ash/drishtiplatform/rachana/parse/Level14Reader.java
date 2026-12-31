@@ -256,9 +256,7 @@ final class Level14Reader {
             if (n.map().get("args") != null && n.map().get("args").isMap()) {
                 n.map().get("args").map().forEach((k, v) -> at.put(k, app.pointer(v)));
             }
-            if (other == null) {
-                app.gos.add(new AppPage.Go(target, at, app.pointer(pageNode), new SourceLocation(file, pageNode.line(), pageNode.column())));
-            }
+            app.gos.add(new AppPage.Go(target, at, app.pointer(pageNode), new SourceLocation(file, pageNode.line(), pageNode.column()), other == null ? null : other.app()));
         }
         PNode route = n.map().get("route");
         if (route != null) {

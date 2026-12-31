@@ -30,6 +30,9 @@ public final class Contract113 {
             if (m.get("job") instanceof Map<?, ?> j && j.containsKey("scope") && j.containsKey("last")) {
                 return "it reads the runs of a job";
             }
+            if (m.get("textEvent") instanceof String) {
+                return "it renders words over a sent form's values";
+            }
             if (m.get("app") instanceof String && m.get("page") instanceof String && ("go".equals(m.get("do")) || !m.containsKey("do"))) {
                 return "it opens a page of another application";
             }

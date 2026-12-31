@@ -651,6 +651,7 @@ final class ViewRecords {
                 ViewJson.put(m, "set", r.set(), Rule.NON_EMPTY);
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 ViewJson.put(m, "actions", r.actions(), Rule.NON_EMPTY);
+                ViewJson.put(m, "key", r.key(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Scatter r -> {

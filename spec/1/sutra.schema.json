@@ -223,6 +223,7 @@
               },
               "app" : {
                 "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                "pattern" : "^[a-z][a-z0-9-]{1,63}$",
                 "type" : "string"
               },
               "args" : {
@@ -1179,6 +1180,61 @@
                   },
                   "do" : {
                     "items" : {
+                      "properties" : {
+                        "go" : {
+                          "anyOf" : [ {
+                            "type" : "string"
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "A page of another application the application links to (level 1.13)",
+                            "properties" : {
+                              "app" : {
+                                "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                "type" : "string"
+                              },
+                              "page" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              }
+                            },
+                            "required" : [ "app", "page" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "with" : {
+                          "additionalProperties" : {
+                            "anyOf" : [ {
+                              "not" : {
+                                "type" : "object"
+                              }
+                            }, {
+                              "additionalProperties" : false,
+                              "description" : "The selected rows of a panel sent as records (level 1.13)",
+                              "properties" : {
+                                "each" : {
+                                  "description" : "a panel of the page with select: multi",
+                                  "type" : "string"
+                                },
+                                "record" : {
+                                  "additionalProperties" : {
+                                    "description" : "an expression over the selected row (@)",
+                                    "type" : "string"
+                                  },
+                                  "minProperties" : 1,
+                                  "propertyNames" : {
+                                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                    "type" : "string"
+                                  },
+                                  "type" : "object"
+                                }
+                              },
+                              "required" : [ "each", "record" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "type" : "object"
+                        }
+                      },
                       "type" : "object"
                     },
                     "type" : "array"
@@ -2051,6 +2107,61 @@
                   },
                   "do" : {
                     "items" : {
+                      "properties" : {
+                        "go" : {
+                          "anyOf" : [ {
+                            "type" : "string"
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "A page of another application the application links to (level 1.13)",
+                            "properties" : {
+                              "app" : {
+                                "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                "type" : "string"
+                              },
+                              "page" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              }
+                            },
+                            "required" : [ "app", "page" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "with" : {
+                          "additionalProperties" : {
+                            "anyOf" : [ {
+                              "not" : {
+                                "type" : "object"
+                              }
+                            }, {
+                              "additionalProperties" : false,
+                              "description" : "The selected rows of a panel sent as records (level 1.13)",
+                              "properties" : {
+                                "each" : {
+                                  "description" : "a panel of the page with select: multi",
+                                  "type" : "string"
+                                },
+                                "record" : {
+                                  "additionalProperties" : {
+                                    "description" : "an expression over the selected row (@)",
+                                    "type" : "string"
+                                  },
+                                  "minProperties" : 1,
+                                  "propertyNames" : {
+                                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                    "type" : "string"
+                                  },
+                                  "type" : "object"
+                                }
+                              },
+                              "required" : [ "each", "record" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "type" : "object"
+                        }
+                      },
                       "type" : "object"
                     },
                     "type" : "array"
@@ -6301,6 +6412,7 @@
                 },
                 "app" : {
                   "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                  "pattern" : "^[a-z][a-z0-9-]{1,63}$",
                   "type" : "string"
                 },
                 "args" : {
@@ -6450,6 +6562,7 @@
                       },
                       "app" : {
                         "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                        "pattern" : "^[a-z][a-z0-9-]{1,63}$",
                         "type" : "string"
                       },
                       "args" : {
@@ -6865,6 +6978,61 @@
                   },
                   "do" : {
                     "items" : {
+                      "properties" : {
+                        "go" : {
+                          "anyOf" : [ {
+                            "type" : "string"
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "A page of another application the application links to (level 1.13)",
+                            "properties" : {
+                              "app" : {
+                                "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                "type" : "string"
+                              },
+                              "page" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              }
+                            },
+                            "required" : [ "app", "page" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "with" : {
+                          "additionalProperties" : {
+                            "anyOf" : [ {
+                              "not" : {
+                                "type" : "object"
+                              }
+                            }, {
+                              "additionalProperties" : false,
+                              "description" : "The selected rows of a panel sent as records (level 1.13)",
+                              "properties" : {
+                                "each" : {
+                                  "description" : "a panel of the page with select: multi",
+                                  "type" : "string"
+                                },
+                                "record" : {
+                                  "additionalProperties" : {
+                                    "description" : "an expression over the selected row (@)",
+                                    "type" : "string"
+                                  },
+                                  "minProperties" : 1,
+                                  "propertyNames" : {
+                                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                    "type" : "string"
+                                  },
+                                  "type" : "object"
+                                }
+                              },
+                              "required" : [ "each", "record" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "type" : "object"
+                        }
+                      },
                       "type" : "object"
                     },
                     "type" : "array"
@@ -6938,6 +7106,61 @@
                 "bar-click" : {
                   "description" : "Effects run in order when the panel fires bar-click",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6945,6 +7168,61 @@
                 "cancel" : {
                   "description" : "Effects run in order when the panel fires cancel",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6952,6 +7230,61 @@
                 "cancelled" : {
                   "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6959,6 +7292,61 @@
                 "cell-click" : {
                   "description" : "Effects run in order when the panel fires cell-click",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6966,6 +7354,61 @@
                 "change" : {
                   "description" : "Effects run in order when the panel fires change",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6973,6 +7416,61 @@
                 "close" : {
                   "description" : "Effects run in order when the panel fires close",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6980,6 +7478,61 @@
                 "done" : {
                   "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -6999,6 +7552,61 @@
                     },
                     "do" : {
                       "items" : {
+                        "properties" : {
+                          "go" : {
+                            "anyOf" : [ {
+                              "type" : "string"
+                            }, {
+                              "additionalProperties" : false,
+                              "description" : "A page of another application the application links to (level 1.13)",
+                              "properties" : {
+                                "app" : {
+                                  "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                  "type" : "string"
+                                },
+                                "page" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                }
+                              },
+                              "required" : [ "app", "page" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "with" : {
+                            "additionalProperties" : {
+                              "anyOf" : [ {
+                                "not" : {
+                                  "type" : "object"
+                                }
+                              }, {
+                                "additionalProperties" : false,
+                                "description" : "The selected rows of a panel sent as records (level 1.13)",
+                                "properties" : {
+                                  "each" : {
+                                    "description" : "a panel of the page with select: multi",
+                                    "type" : "string"
+                                  },
+                                  "record" : {
+                                    "additionalProperties" : {
+                                      "description" : "an expression over the selected row (@)",
+                                      "type" : "string"
+                                    },
+                                    "minProperties" : 1,
+                                    "propertyNames" : {
+                                      "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                      "type" : "string"
+                                    },
+                                    "type" : "object"
+                                  }
+                                },
+                                "required" : [ "each", "record" ],
+                                "type" : "object"
+                              } ]
+                            },
+                            "type" : "object"
+                          }
+                        },
                         "type" : "object"
                       },
                       "type" : "array"
@@ -7010,6 +7618,61 @@
                 "failed" : {
                   "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7017,6 +7680,61 @@
                 "move" : {
                   "description" : "Effects run in order when the reader moves a card or a node (level 1.13)",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7024,6 +7742,61 @@
                 "open" : {
                   "description" : "Effects run in order when the panel fires open",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7031,6 +7804,61 @@
                 "point-click" : {
                   "description" : "Effects run in order when the panel fires point-click",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7038,6 +7866,61 @@
                 "reorder" : {
                   "description" : "Effects run in order when the reader drops a row in another place (level 1.13)",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7045,6 +7928,61 @@
                 "row-click" : {
                   "description" : "Effects run in order when the panel fires row-click",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7052,6 +7990,61 @@
                 "row-dblclick" : {
                   "description" : "Effects run in order when the panel fires row-dblclick",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7066,6 +8059,61 @@
                 "submit" : {
                   "description" : "Effects run in order when the panel fires submit",
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7129,6 +8177,61 @@
                 },
                 "do" : {
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -7530,6 +8633,42 @@
             "fields" : {
               "items" : {
                 "additionalProperties" : false,
+                "allOf" : [ {
+                  "if" : {
+                    "properties" : {
+                      "type" : {
+                        "const" : "rows"
+                      }
+                    },
+                    "required" : [ "type" ]
+                  },
+                  "then" : {
+                    "properties" : {
+                      "fields" : {
+                        "items" : {
+                          "properties" : {
+                            "type" : {
+                              "not" : {
+                                "enum" : [ "rows", "file", "password", "code", "hidden" ]
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "max" : {
+                        "maximum" : 200,
+                        "minimum" : 1,
+                        "type" : "integer"
+                      },
+                      "min" : {
+                        "maximum" : 200,
+                        "minimum" : 0,
+                        "type" : "integer"
+                      }
+                    },
+                    "required" : [ "fields" ]
+                  }
+                } ],
                 "properties" : {
                   "accept" : {
                     "description" : "file: the media types (image/png) or endings (.csv) the host takes",
@@ -8206,6 +9345,7 @@
                   },
                   "app" : {
                     "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                    "pattern" : "^[a-z][a-z0-9-]{1,63}$",
                     "type" : "string"
                   },
                   "args" : {
@@ -8321,6 +9461,61 @@
               "bar-click" : {
                 "description" : "Effects run in order when the panel fires bar-click",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8328,6 +9523,61 @@
               "cancel" : {
                 "description" : "Effects run in order when the panel fires cancel",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8335,6 +9585,61 @@
               "cancelled" : {
                 "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8342,6 +9647,61 @@
               "cell-click" : {
                 "description" : "Effects run in order when the panel fires cell-click",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8349,6 +9709,61 @@
               "change" : {
                 "description" : "Effects run in order when the panel fires change",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8356,6 +9771,61 @@
               "close" : {
                 "description" : "Effects run in order when the panel fires close",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8363,6 +9833,61 @@
               "done" : {
                 "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8382,6 +9907,61 @@
                   },
                   "do" : {
                     "items" : {
+                      "properties" : {
+                        "go" : {
+                          "anyOf" : [ {
+                            "type" : "string"
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "A page of another application the application links to (level 1.13)",
+                            "properties" : {
+                              "app" : {
+                                "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                "type" : "string"
+                              },
+                              "page" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              }
+                            },
+                            "required" : [ "app", "page" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "with" : {
+                          "additionalProperties" : {
+                            "anyOf" : [ {
+                              "not" : {
+                                "type" : "object"
+                              }
+                            }, {
+                              "additionalProperties" : false,
+                              "description" : "The selected rows of a panel sent as records (level 1.13)",
+                              "properties" : {
+                                "each" : {
+                                  "description" : "a panel of the page with select: multi",
+                                  "type" : "string"
+                                },
+                                "record" : {
+                                  "additionalProperties" : {
+                                    "description" : "an expression over the selected row (@)",
+                                    "type" : "string"
+                                  },
+                                  "minProperties" : 1,
+                                  "propertyNames" : {
+                                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                    "type" : "string"
+                                  },
+                                  "type" : "object"
+                                }
+                              },
+                              "required" : [ "each", "record" ],
+                              "type" : "object"
+                            } ]
+                          },
+                          "type" : "object"
+                        }
+                      },
                       "type" : "object"
                     },
                     "type" : "array"
@@ -8393,6 +9973,61 @@
               "failed" : {
                 "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8400,6 +10035,61 @@
               "move" : {
                 "description" : "Effects run in order when the reader moves a card or a node (level 1.13)",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8407,6 +10097,61 @@
               "open" : {
                 "description" : "Effects run in order when the panel fires open",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8414,6 +10159,61 @@
               "point-click" : {
                 "description" : "Effects run in order when the panel fires point-click",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8421,6 +10221,61 @@
               "reorder" : {
                 "description" : "Effects run in order when the reader drops a row in another place (level 1.13)",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8428,6 +10283,61 @@
               "row-click" : {
                 "description" : "Effects run in order when the panel fires row-click",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8435,6 +10345,61 @@
               "row-dblclick" : {
                 "description" : "Effects run in order when the panel fires row-dblclick",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8449,6 +10414,61 @@
               "submit" : {
                 "description" : "Effects run in order when the panel fires submit",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -8716,6 +10736,61 @@
               },
               "do" : {
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -9285,6 +11360,42 @@
             "fields" : {
               "items" : {
                 "additionalProperties" : false,
+                "allOf" : [ {
+                  "if" : {
+                    "properties" : {
+                      "type" : {
+                        "const" : "rows"
+                      }
+                    },
+                    "required" : [ "type" ]
+                  },
+                  "then" : {
+                    "properties" : {
+                      "fields" : {
+                        "items" : {
+                          "properties" : {
+                            "type" : {
+                              "not" : {
+                                "enum" : [ "rows", "file", "password", "code", "hidden" ]
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "max" : {
+                        "maximum" : 200,
+                        "minimum" : 1,
+                        "type" : "integer"
+                      },
+                      "min" : {
+                        "maximum" : 200,
+                        "minimum" : 0,
+                        "type" : "integer"
+                      }
+                    },
+                    "required" : [ "fields" ]
+                  }
+                } ],
                 "properties" : {
                   "bind" : {
                     "description" : "The record's field it edits (COUNTERPARTY); the id when absent",
@@ -9900,6 +12011,61 @@
               "change" : {
                 "description" : "Effects run in order when the control fires change",
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -9958,16 +12124,34 @@
           "additionalProperties" : false,
           "description" : "One data entry: exactly one of table, url, rows, record",
           "oneOf" : [ {
+            "not" : {
+              "required" : [ "job" ]
+            },
             "required" : [ "table" ]
           }, {
+            "not" : {
+              "required" : [ "job" ]
+            },
             "required" : [ "url" ]
           }, {
+            "not" : {
+              "required" : [ "job" ]
+            },
             "required" : [ "rows" ]
           }, {
+            "not" : {
+              "required" : [ "job" ]
+            },
             "required" : [ "record" ]
           }, {
+            "not" : {
+              "required" : [ "job" ]
+            },
             "required" : [ "what-if" ]
           }, {
+            "propertyNames" : {
+              "enum" : [ "job", "scope", "last", "doc" ]
+            },
             "required" : [ "job" ]
           } ],
           "properties" : {
@@ -10723,12 +12907,122 @@
             "properties" : {
               "close" : {
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
               },
               "open" : {
                 "items" : {
+                  "properties" : {
+                    "go" : {
+                      "anyOf" : [ {
+                        "type" : "string"
+                      }, {
+                        "additionalProperties" : false,
+                        "description" : "A page of another application the application links to (level 1.13)",
+                        "properties" : {
+                          "app" : {
+                            "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                            "type" : "string"
+                          },
+                          "page" : {
+                            "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                            "type" : "string"
+                          }
+                        },
+                        "required" : [ "app", "page" ],
+                        "type" : "object"
+                      } ]
+                    },
+                    "with" : {
+                      "additionalProperties" : {
+                        "anyOf" : [ {
+                          "not" : {
+                            "type" : "object"
+                          }
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "The selected rows of a panel sent as records (level 1.13)",
+                          "properties" : {
+                            "each" : {
+                              "description" : "a panel of the page with select: multi",
+                              "type" : "string"
+                            },
+                            "record" : {
+                              "additionalProperties" : {
+                                "description" : "an expression over the selected row (@)",
+                                "type" : "string"
+                              },
+                              "minProperties" : 1,
+                              "propertyNames" : {
+                                "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                "type" : "string"
+                              },
+                              "type" : "object"
+                            }
+                          },
+                          "required" : [ "each", "record" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "type" : "object"
+                    }
+                  },
                   "type" : "object"
                 },
                 "type" : "array"
@@ -10795,6 +13089,7 @@
                   },
                   "app" : {
                     "description" : "beside page: an application the application links to (level 1.13, SPEC 2.21.10)",
+                    "pattern" : "^[a-z][a-z0-9-]{1,63}$",
                     "type" : "string"
                   },
                   "args" : {
@@ -10883,6 +13178,61 @@
                 },
                 "do" : {
                   "items" : {
+                    "properties" : {
+                      "go" : {
+                        "anyOf" : [ {
+                          "type" : "string"
+                        }, {
+                          "additionalProperties" : false,
+                          "description" : "A page of another application the application links to (level 1.13)",
+                          "properties" : {
+                            "app" : {
+                              "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                              "type" : "string"
+                            },
+                            "page" : {
+                              "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                              "type" : "string"
+                            }
+                          },
+                          "required" : [ "app", "page" ],
+                          "type" : "object"
+                        } ]
+                      },
+                      "with" : {
+                        "additionalProperties" : {
+                          "anyOf" : [ {
+                            "not" : {
+                              "type" : "object"
+                            }
+                          }, {
+                            "additionalProperties" : false,
+                            "description" : "The selected rows of a panel sent as records (level 1.13)",
+                            "properties" : {
+                              "each" : {
+                                "description" : "a panel of the page with select: multi",
+                                "type" : "string"
+                              },
+                              "record" : {
+                                "additionalProperties" : {
+                                  "description" : "an expression over the selected row (@)",
+                                  "type" : "string"
+                                },
+                                "minProperties" : 1,
+                                "propertyNames" : {
+                                  "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                  "type" : "string"
+                                },
+                                "type" : "object"
+                              }
+                            },
+                            "required" : [ "each", "record" ],
+                            "type" : "object"
+                          } ]
+                        },
+                        "type" : "object"
+                      }
+                    },
                     "type" : "object"
                   },
                   "type" : "array"
@@ -10941,6 +13291,61 @@
                       },
                       "do" : {
                         "items" : {
+                          "properties" : {
+                            "go" : {
+                              "anyOf" : [ {
+                                "type" : "string"
+                              }, {
+                                "additionalProperties" : false,
+                                "description" : "A page of another application the application links to (level 1.13)",
+                                "properties" : {
+                                  "app" : {
+                                    "pattern" : "^[a-z][a-z0-9-]{1,63}$",
+                                    "type" : "string"
+                                  },
+                                  "page" : {
+                                    "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                    "type" : "string"
+                                  }
+                                },
+                                "required" : [ "app", "page" ],
+                                "type" : "object"
+                              } ]
+                            },
+                            "with" : {
+                              "additionalProperties" : {
+                                "anyOf" : [ {
+                                  "not" : {
+                                    "type" : "object"
+                                  }
+                                }, {
+                                  "additionalProperties" : false,
+                                  "description" : "The selected rows of a panel sent as records (level 1.13)",
+                                  "properties" : {
+                                    "each" : {
+                                      "description" : "a panel of the page with select: multi",
+                                      "type" : "string"
+                                    },
+                                    "record" : {
+                                      "additionalProperties" : {
+                                        "description" : "an expression over the selected row (@)",
+                                        "type" : "string"
+                                      },
+                                      "minProperties" : 1,
+                                      "propertyNames" : {
+                                        "pattern" : "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                                        "type" : "string"
+                                      },
+                                      "type" : "object"
+                                    }
+                                  },
+                                  "required" : [ "each", "record" ],
+                                  "type" : "object"
+                                } ]
+                              },
+                              "type" : "object"
+                            }
+                          },
                           "type" : "object"
                         },
                         "type" : "array"

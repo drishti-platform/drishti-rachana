@@ -456,6 +456,20 @@ public final class Binder {
         return out.isEmpty() ? null : Map.of(trigger, out);
     }
 
+    /** Whether the lists being bound run when a form is sent (level 1.13: words that read the event are rendered then). */
+    private boolean textAtFire;
+    /** A template that reads the event (not a field named event of a row or the document). */
+    private static final java.util.regex.Pattern READS_EVENT = java.util.regex.Pattern.compile("(?<![A-Za-z0-9_.$@#^])event(?![A-Za-z0-9_])");
+
+    /** The row's key as text on a table or ladder the compiler marked keyed ({@code $rowKey}, level 1.13), or null. */
+    private static String rowKey(Panel p, com.ash.drishtiplatform.rachana.api.Node row) {
+        if (!(p.options().get(com.ash.drishtiplatform.rachana.parse.Drag113.ROW_KEY) instanceof String field) || row == null) {
+            return null;
+        }
+        com.ash.drishtiplatform.rachana.api.Node v = row.get(field);
+        return v == null || v.isMissing() || v.unwrap() == null ? null : String.valueOf(v.unwrap());
+    }
+
     /** The panel's drag and drop (contract 1.13, SPEC 2.21.9): the keys as compiled, and the gesture lists evaluated over the panel. */
     private PanelView gestures(Panel p, BindContext c, PanelView v) {
         Map<String, Object> on = new java.util.LinkedHashMap<>();
@@ -593,6 +607,9 @@ public final class Binder {
                         t = e.get("text");
                     }
                     v.put("text", Values.text(t));
+                    if (textAtFire && READS_EVENT.matcher(String.valueOf(e.get("text"))).find()) {
+                        v.put("textEvent", e.get("text"));                   // level 1.13: the words again as written, rendered over the event when it fires
+                    }
                     if (e.get("tone") != null) {
                         v.put("tone", e.get("tone"));
                     }
@@ -659,7 +676,12 @@ public final class Binder {
                         v.put("fileName", rendered(n, rc));
                     }
                 }
-                case "copy" -> v.put("text", rendered(String.valueOf(e.get("text")), rc));
+                case "copy" -> {
+                    v.put("text", rendered(String.valueOf(e.get("text")), rc));
+                    if (textAtFire && READS_EVENT.matcher(String.valueOf(e.get("text"))).find()) {
+                        v.put("textEvent", e.get("text"));                   // level 1.13: rendered over the event when it fires
+                    }
+                }
                 default -> {
                     v.put("action", e.get("action"));
                     if (e.get("with") instanceof Map<?, ?> with) {
@@ -832,7 +854,8 @@ public final class Binder {
             out.add(new PanelData.Row(cells, hl, rowPath, null, pick(rows.get(i), pickField), null, null,
                     emits ? String.valueOf(origin == null ? i : origin[i]) : null,     // a click sends the row's place in the data back
                     sets(rowSets, rc),                                                // level 1.2, I1: what a click writes into state
-                    on(p, "row-click", rc)).withActions(level14.rowActions(p, rc)));  // ... or its whole effect list; level 1.4: the row's actions
+                    on(p, "row-click", rc)).withActions(level14.rowActions(p, rc))   // ... or its whole effect list; level 1.4: the row's actions
+                    .withKey(rowKey(p, rows.get(i))));                                // level 1.13 (SPEC 2.21.9): the row's key, for a keyed table
         }
         if (looks != null) {
             out = looks.apply(out);
@@ -1406,11 +1429,16 @@ public final class Binder {
         Map<String, Object> ordered = new java.util.LinkedHashMap<>();
         f.fields().forEach(x -> ordered.put(x.id(), "password".equals(x.type()) ? null : start.get(x.id())));   // a secret is never written into a view
         Map<String, Object> on = new java.util.LinkedHashMap<>();
-        for (String t : com.ash.drishtiplatform.rachana.model.Effects.AT_FIRE) {
-            Map<String, Object> one = on(p, t, c.eval());
-            if (one != null) {
-                on.putAll(one);
+        textAtFire = com.ash.drishtiplatform.rachana.model.AppKeys113.at(c.level());   // level 1.13 (SPEC 2.21.4): words over the event, rendered when it fires
+        try {
+            for (String t : com.ash.drishtiplatform.rachana.model.Effects.AT_FIRE) {
+                Map<String, Object> one = on(p, t, c.eval());
+                if (one != null) {
+                    on.putAll(one);
+                }
             }
+        } finally {
+            textAtFire = false;
         }
         return new PanelData.FormPanel(ordered, p.option("submitLabel").orElse(null), p.option("cancelLabel").orElse(null), on);
     }

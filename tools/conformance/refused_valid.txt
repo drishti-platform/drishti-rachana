@@ -474,10 +474,8 @@ conformance/1/problem/level-1-13-levels.yaml#check-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#rows-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#twin-a-job-contract-is-not-offered-at-1-12
 conformance/1/problem/level-1-13-levels.yaml#twin-a-records-contract-is-not-offered-at-1-12
-conformance/1/problem/level-1-13-rows.yaml#a-hidden-field-inside
 conformance/1/problem/level-1-13-rows.yaml#a-key-that-is-not-a-field
 conformance/1/problem/level-1-13-rows.yaml#min-above-max
-conformance/1/problem/level-1-13-rows.yaml#more-than-200-rows
 conformance/1/problem/level-1-13-rows.yaml#rows-in-a-tables-form
 conformance/1/problem/level-1-13-secrets.yaml#a-check-that-reads-a-password
 conformance/1/problem/level-1-13-secrets.yaml#a-code-panel-may-not-ask-for-a-once-contract
@@ -507,7 +505,6 @@ conformance/1/problem/level-1-13-uploads.yaml#upload-naming-a-compute-contract
 conformance/1/problem/level-1-13-uploads.yaml#upload-on-a-text-field
 conformance/1/problem/level-1-13-jobs.yaml#a-job-as-a-forms-action
 conformance/1/problem/level-1-13-jobs.yaml#a-job-entry-outside-an-application
-conformance/1/problem/level-1-13-jobs.yaml#a-job-entry-takes-no-live
 conformance/1/problem/level-1-13-jobs.yaml#a-job-naming-a-compute-contract
 conformance/1/problem/level-1-13-jobs.yaml#progress-in-a-flow-step
 conformance/1/problem/level-1-13-jobs.yaml#progress-rows-not-a-job-entry
@@ -534,7 +531,17 @@ conformance/1/problem/level-1-13-levels.yaml#reorder-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#go-to-an-application-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#notice-below-1-13-is-an-undeclared-event
 conformance/1/problem/level-1-13-links.yaml#an-application-not-in-links
-conformance/1/problem/level-1-13-links.yaml#go-to-an-application-without-a-page
 conformance/1/problem/level-1-13-links.yaml#go-to-itself-by-name
 conformance/1/problem/level-1-13-notices.yaml#a-field-the-kind-does-not-carry
 conformance/1/problem/level-1-13-notices.yaml#a-kind-the-application-does-not-list
+conformance/1/problem/level-1-13-bulk.yaml#each-in-a-row-click
+conformance/1/problem/level-1-13-bulk.yaml#each-on-an-input-above-500
+conformance/1/problem/level-1-13-bulk.yaml#each-on-an-input-without-max
+conformance/1/problem/level-1-13-secrets.yaml#a-bracketed-password-in-go-arguments
+conformance/1/problem/level-1-13-secrets.yaml#a-bracketed-password-to-a-text-input
+conformance/1/problem/level-1-13-secrets.yaml#a-password-inside-a-longer-expression
+conformance/1/problem/level-1-13-secrets.yaml#a-spaced-password-in-a-copy-template
+conformance/1/problem/level-1-13-secrets.yaml#a-spaced-password-to-a-text-input
+conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-in-an-event-payload
+conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-in-go-arguments
+conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-to-a-host-input

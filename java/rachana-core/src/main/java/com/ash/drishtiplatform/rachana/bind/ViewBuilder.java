@@ -533,7 +533,7 @@ public final class ViewBuilder {
             for (Map.Entry<?, ?> e : lists.entrySet()) {
                 String trigger = String.valueOf(e.getKey());
                 Object payload = event != null && trigger.equals(event.get("name")) ? event.get("payload") : null;
-                if ("notice".equals(trigger)) {                                   // level 1.13 (SPEC 2.21.5): the entries, for one notice only its kind's that hold
+                if ("notice".equals(trigger) && com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level())) {                                   // level 1.13 (SPEC 2.21.5): the entries, for one notice only its kind's that hold
                     on.put(trigger, NoticeBinder.bind(binder, el, (List<Map<String, Object>>) e.getValue(), eval, payload == null ? null : event));
                     continue;
                 }

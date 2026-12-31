@@ -119,16 +119,16 @@ final class Bulk113 {
         return copy;
     }
 
-    /** An {@code each:} value as the view carries it: {@code {each, record}} as written, and {@code max} (the input's) when the contract says it. */
+    /** An {@code each:} value as the view carries it: {@code {each, record}} as written, and {@code max}: the input's, never above 500 (500 when unknown). */
     @SuppressWarnings("unchecked")
     static Object eachView(AppPage page, String action, String input, Object written) {
         ActionContracts.Contract c = page == null || page.contracts == null ? null : page.contracts.get(action);
         ActionContracts.Input in = c == null ? null : c.input().get(input);
-        if (in == null || in.max() == null || !(written instanceof Map<?, ?> m)) {
+        if (!(written instanceof Map<?, ?> m)) {
             return written;
         }
         Map<String, Object> out = new LinkedHashMap<>((Map<String, Object>) m);
-        out.put("max", in.max().intValue());
+        out.put("max", in == null || in.max() == null ? AppKeys113.RECORDS_CEILING : (int) Math.min(in.max(), AppKeys113.RECORDS_CEILING));   // always a cap
         return out;
     }
 
@@ -184,6 +184,16 @@ final class Bulk113 {
             ActionContracts.Input in = c == null ? null : c.input().get(e.getKey());
             if (c != null && (in == null || !"records".equals(in.type()))) {
                 page.problem(code, "each: is the value of a records input; " + e.getKey() + " is " + (in == null ? "not an input of " + name.text() : "a " + in.type() + " input"), v);
+                return false;
+            }
+            if (in != null && (in.max() == null || in.max() > AppKeys113.RECORDS_CEILING)) {
+                page.problem(code, "each: sends at most " + AppKeys113.RECORDS_CEILING + " records: the records input " + e.getKey() + " says its max (at most "
+                        + AppKeys113.RECORDS_CEILING + ")" + (in.max() == null ? "; it says none" : "; it says " + in.max().intValue()), v);
+                return false;
+            }
+            if (page.trigger != null) {
+                page.problem(code, "each: sends the selected rows of a panel when the reader presses an action: it stands in an action's do, not in the "
+                        + page.trigger + " list", v);
                 return false;
             }
             if (inBulkTrue(page).contains(x)) {

@@ -171,7 +171,7 @@ def _strings(v: Any, path: str):
 # dotted kind (bi.report) to a module: a generated Sutra uses none of them (RGK-134).
 CORE_KINDS = frozenset((
     "alert area board bullet candlestick chart flow form gauge graph grid group hbar histogram image kv ladder line live map markdown "
-    "metric pivot prose scatter sequence spans status surface table tabs thread timeline tree treemap waterfall").split())
+    "metric pivot progress prose scatter sequence spans status surface table tabs thread timeline tree treemap waterfall").split())
 
 
 def _effect_lists(node: Any, path: str):

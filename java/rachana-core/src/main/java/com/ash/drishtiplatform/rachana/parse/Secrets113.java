@@ -26,8 +26,6 @@ final class Secrets113 {
     /** The effects 1.4's own password rule covers ({@code RCH-2058}); this level leaves them to it. */
     static final List<String> LEVEL_14_RULE = List.of("set", "toggle", "clear", "notify");
 
-    private static final Pattern EVENT_FIELD = Pattern.compile("^\\s*event\\.([A-Za-z_][A-Za-z0-9_]*)\\s*$");
-
     /** The ids of the {@code password} fields of a form panel's {@code form:} or a flow panel's {@code flow:} ({@code m} the panel). */
     static Set<String> passwords(Map<String, PNode> m) {
         Set<String> out = new LinkedHashSet<>();
@@ -80,12 +78,12 @@ final class Secrets113 {
             ActionContracts.Input in = c == null ? null : c.input().get(e.getKey());
             PNode v = e.getValue();
             if (in != null && "secret".equals(in.type())) {
-                java.util.regex.Matcher mm = v.isScalar() && v.value() instanceof String t ? EVENT_FIELD.matcher(t) : null;
+                String path = v.isScalar() ? com.ash.drishtiplatform.rachana.model.Effects.eventPath(v.value()) : null;   // the binder's own reading
                 String why = null;
-                if (mm == null || !mm.matches()) {
+                if (path == null || path.isEmpty() || path.contains(".")) {
                     why = "the secret input " + e.getKey() + " takes its value only from a password field of the form that sends it, written event.<field>";
-                } else if (!page.passwords.contains(mm.group(1))) {
-                    why = "the secret input " + e.getKey() + " takes its value only from a password field; " + mm.group(1) + " is not one of this form's"
+                } else if (!page.passwords.contains(path)) {
+                    why = "the secret input " + e.getKey() + " takes its value only from a password field; " + path + " is not one of this form's"
                             + (page.passwords.isEmpty() ? "" : " (" + String.join(", ", page.passwords) + ")");
                 } else if (!"submit".equals(page.trigger)) {
                     why = "a password is sent only by the form's on: submit list";
@@ -200,12 +198,34 @@ final class Secrets113 {
         return null;
     }
 
-    private static boolean reads(String text, Set<String> fields) {
-        for (String f : fields) {
-            if (Pattern.compile("(?<![A-Za-z0-9_.])event\\." + Pattern.quote(f) + "(?![A-Za-z0-9_])").matcher(text).find()) {
+    /**
+     * Whether {@code text} reads one of {@code fields} of the event, or the whole event (which carries them). First as the binder reads a
+     * value ({@link com.ash.drishtiplatform.rachana.model.Effects#eventPath}: white space and brackets set aside, the whole {@code event}
+     * accepted); then, for a longer expression or a template, every reading of the name {@code event} with white space and brackets set
+     * aside: {@code event.<password>}, {@code event[...]} and {@code event} on its own all count (a false alarm costs a rewrite; a miss
+     * leaks a password).
+     */
+    static boolean reads(String text, Set<String> fields) {
+        String path = com.ash.drishtiplatform.rachana.model.Effects.eventPath(text);
+        if (path != null) {
+            return path.isEmpty() || fields.contains(path.split("\\.")[0]);
+        }
+        StringBuilder bare = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            if (c != '(' && c != ')' && !Character.isWhitespace(c)) {
+                bare.append(c);
+            }
+        }
+        java.util.regex.Matcher m = EVENT_NAME.matcher(bare);
+        while (m.find()) {
+            String rest = m.group(1);
+            if (rest == null || rest.startsWith("[") || fields.contains(rest.substring(1))) {
                 return true;
             }
         }
         return false;
     }
+
+    /** The name {@code event} (not part of a longer name or path), and what follows it: {@code .<name>}, {@code [}, or nothing. */
+    private static final Pattern EVENT_NAME = Pattern.compile("(?<![A-Za-z0-9_.$@#^])event(?![A-Za-z0-9_])(\\.[A-Za-z_][A-Za-z0-9_]*|\\[)?");
 }

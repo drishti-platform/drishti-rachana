@@ -853,7 +853,7 @@ final class SutraBuilder {
         }
         if (kind != null) {
             if (SutraBlocks.atLeast(grammar.level(), Drag113.SINCE)) {
-                Drag113.options(m, options);                                    // level 1.13 (SPEC 2.21.9): reorder, reparent, drag, drop
+                Drag113.options(kind, m, options, pointerRoot);                                    // level 1.13 (SPEC 2.21.9): reorder, reparent, drag, drop
             }
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);

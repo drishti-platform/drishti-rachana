@@ -148,7 +148,7 @@ public final class SutraExpressions {
     private void level110(Sutra s, Run out) {
         if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_ON) instanceof Map<?, ?> on) {
             on.forEach((trigger, list) -> {
-                if ("notice".equals(trigger)) {                                // level 1.13 (SPEC 2.21.5): entries {kind, when?, do}
+                if ("notice".equals(trigger) && com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level())) {                                // level 1.13 (SPEC 2.21.5): entries {kind, when?, do}
                     for (Map<String, Object> entry : maps(list)) {
                         if (entry.get("when") instanceof String w) {
                             expr(w, s.location(), "/on/notice", out);

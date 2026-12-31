@@ -77,9 +77,8 @@ final class AppEffects {
                     }
                     out.put("target", t.text());
                 }
-                if (other == null) {
-                    page.gos.add(new AppPage.Go(target, argsAt, page.pointer(v), loc(page, v)));
-                }
+                PNode at = other != null ? v.map().get("page") : v;
+                page.gos.add(new AppPage.Go(target, argsAt, page.pointer(at), loc(page, at), other == null ? null : other.app()));   // 1.13: checkApp reads a link to another application too
             }
             case "submit" -> {
                 String id = v == null || !v.isScalar() ? null : v.text();

@@ -379,3 +379,19 @@ def test_copy_of_examples_never_serves_a_broken_folder(kit, tmp_path):
     kit.examples = [str(root)]
     examples.reset()
     assert examples.search("", ["sutra", "elements", "code"]) == []
+
+
+# ---- the generated path of level 1.13 -------------------------------------------------------------------------------------------
+
+def test_generated_apps_1_13_cases():
+    """spec/1/genui/generated-apps-1-13-cases.json: RGK-250..254 as apps113.generated_app_check decides them (the language codes the
+    file also carries are the compiler's)."""
+    from drishti_rachana_genui import apps, apps113
+    doc = json.loads((ROOT / "spec" / "1" / "genui" / "generated-apps-1-13-cases.json").read_text(encoding="utf-8"))
+    for c in doc["cases"]:
+        ctx = c["context"]
+        contracts = {k["name"]: k for k in (apps.load_yaml(ctx["actions"]) or {}).get("contracts", [])}
+        got = sorted((p["code"], p["path"], p.get("file")) for p in apps113.generated_app_check(
+            apps.load_yaml(c["sutra"]), apps.load_yaml(ctx["app"]), contracts, (ctx.get("site") or {}).get("bulkMaxRecords"), ctx.get("authorApps")))
+        want = sorted((e["code"], e["path"], e.get("file")) for e in c["expect"] if e["code"].startswith("RGK-"))
+        assert got == want, c["id"]

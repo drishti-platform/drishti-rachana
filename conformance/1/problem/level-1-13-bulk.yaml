@@ -27,7 +27,7 @@ cases:
           load-changed: { id: text, note: text }
         notices: [ approvals.waiting, loads.failed ]
         links: [ access-review@1 ]
-        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, users.tag-many, users.tag-lots ]
       actions.yaml: |
         contracts:
           - name: loads.run
@@ -84,6 +84,29 @@ cases:
                 of:
                   user:  { type: text, required: true }
                   roles: { type: list, required: true }
+          - name: users.tag-many
+            mode: write
+            label: Tag several users
+            requires: users.admin
+            confirm: "Tag ${count} users"
+            input:
+              tags:
+                type: records
+                required: true
+                of:
+                  user: { type: text, required: true }
+          - name: users.tag-lots
+            mode: write
+            label: Tag a great many users
+            requires: users.admin
+            confirm: "Tag ${count} users"
+            input:
+              tags:
+                type: records
+                required: true
+                max: 5000
+                of:
+                  user: { type: text, required: true }
           - name: users.reset-password
             mode: write
             label: Reset a password
@@ -416,3 +439,69 @@ cases:
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Apply, bulk: true, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
     expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/changes"}]}
+
+  - id: each-on-an-input-without-max
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: needs the input's max, at most 500)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Tag, do: [ { host: users.tag-many, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/tags"}]}
+
+  - id: each-on-an-input-above-500
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: sends at most 500 records)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Tag, do: [ { host: users.tag-lots, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/tags"}]}
+
+  - id: each-in-a-row-click
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: stands in an action's do)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          on: { row-click: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.PROPOSED_ROLES" } } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/on/row-click/0/with/changes"}]}

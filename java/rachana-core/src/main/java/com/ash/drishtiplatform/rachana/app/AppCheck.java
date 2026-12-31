@@ -127,6 +127,10 @@ public final class AppCheck {
             ProblemPlaces places = ProblemPlaces.of(r.text(), r.file());
             if (r.sites() != null) {
                 for (AppPage.Go go : r.sites().gos()) {
+                    if (go.app() != null) {                                       // level 1.13 (SPEC 2.21.10): a page of another application
+                        found.addAll(Links113Check.check(go, grammar.apps(), pages, places, r.file()));
+                        continue;
+                    }
                     Read target = byId.get(go.page());
                     if (target == null) {
                         continue;                                             // a page that does not resolve: said at the document

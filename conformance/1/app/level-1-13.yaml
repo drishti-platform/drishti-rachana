@@ -478,3 +478,243 @@ cases:
       actions: [ loads.run ]
       notices: [ loads.failed ]
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/notices"}], "appView": null}
+
+  - id: whole-a-link-to-an-entry-page-of-another-application
+    kind: app
+    source: "LEVEL-1.13 2.21.10 (checkApp: the target's page, its entry and its arguments)"
+    files:
+      access-review.app.yaml: |
+        rachana: 1.13
+        app: access-review
+        version: 1
+        title: Access review
+        start: person
+        pages:
+          person:  { sutra: person-card@1, title: Person, entry: true }
+          history: { sutra: person-history@1, title: History }
+      person-card.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: person-card
+        version: 1
+        app: access-review
+        args:
+          user: { type: text, required: true }
+        title: { id: "args.user" }
+        panels:
+          - { id: m, kind: markdown, text: "A person" }
+      desk-home.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: desk-home
+        version: 1
+        app: desk
+        title: { id: "'Home'" }
+        data:
+          users: { table: users, key: USER }
+        panels:
+          - id: users
+            kind: table
+            rows: "$.users"
+            columns: [ { label: User, bind: "@.USER" } ]
+            on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER" } } ] }
+    check: whole
+    app: |
+      rachana: 1.13
+      app: desk
+      version: 1
+      title: Desk
+      links: [ access-review@1 ]
+      pages:
+        home: { sutra: desk-home@1 }
+    expect: {"ok": true, "problems": []}
+
+  - id: whole-a-link-to-a-page-the-target-does-not-have
+    kind: app
+    source: "LEVEL-1.13 2.21.10 (RCH-2339: no such page)"
+    files:
+      access-review.app.yaml: |
+        rachana: 1.13
+        app: access-review
+        version: 1
+        title: Access review
+        start: person
+        pages:
+          person:  { sutra: person-card@1, title: Person, entry: true }
+          history: { sutra: person-history@1, title: History }
+      person-card.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: person-card
+        version: 1
+        app: access-review
+        args:
+          user: { type: text, required: true }
+        title: { id: "args.user" }
+        panels:
+          - { id: m, kind: markdown, text: "A person" }
+      desk-home.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: desk-home
+        version: 1
+        app: desk
+        title: { id: "'Home'" }
+        data:
+          users: { table: users, key: USER }
+        panels:
+          - id: users
+            kind: table
+            rows: "$.users"
+            columns: [ { label: User, bind: "@.USER" } ]
+            on: { row-click: [ { go: { app: access-review, page: nobody }, args: { user: "@.USER" } } ] }
+    check: whole
+    app: |
+      rachana: 1.13
+      app: desk
+      version: 1
+      title: Desk
+      links: [ access-review@1 ]
+      pages:
+        home: { sutra: desk-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go/page", "file": "desk-home.v1.sutra.yaml"}]}
+
+  - id: whole-a-link-to-a-page-that-is-not-an-entry
+    kind: app
+    source: "LEVEL-1.13 2.21.10 (RCH-2339: an application's other pages are not addresses for outsiders)"
+    files:
+      access-review.app.yaml: |
+        rachana: 1.13
+        app: access-review
+        version: 1
+        title: Access review
+        start: person
+        pages:
+          person:  { sutra: person-card@1, title: Person, entry: true }
+          history: { sutra: person-history@1, title: History }
+      person-card.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: person-card
+        version: 1
+        app: access-review
+        args:
+          user: { type: text, required: true }
+        title: { id: "args.user" }
+        panels:
+          - { id: m, kind: markdown, text: "A person" }
+      desk-home.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: desk-home
+        version: 1
+        app: desk
+        title: { id: "'Home'" }
+        data:
+          users: { table: users, key: USER }
+        panels:
+          - id: users
+            kind: table
+            rows: "$.users"
+            columns: [ { label: User, bind: "@.USER" } ]
+            on: { row-click: [ { go: { app: access-review, page: history } } ] }
+    check: whole
+    app: |
+      rachana: 1.13
+      app: desk
+      version: 1
+      title: Desk
+      links: [ access-review@1 ]
+      pages:
+        home: { sutra: desk-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go/page", "file": "desk-home.v1.sutra.yaml"}]}
+
+  - id: whole-a-link-with-an-argument-the-target-does-not-declare
+    kind: app
+    source: "LEVEL-1.13 2.21.10 (RCH-2339: an undeclared argument)"
+    files:
+      access-review.app.yaml: |
+        rachana: 1.13
+        app: access-review
+        version: 1
+        title: Access review
+        start: person
+        pages:
+          person:  { sutra: person-card@1, title: Person, entry: true }
+          history: { sutra: person-history@1, title: History }
+      person-card.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: person-card
+        version: 1
+        app: access-review
+        args:
+          user: { type: text, required: true }
+        title: { id: "args.user" }
+        panels:
+          - { id: m, kind: markdown, text: "A person" }
+      desk-home.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: desk-home
+        version: 1
+        app: desk
+        title: { id: "'Home'" }
+        data:
+          users: { table: users, key: USER }
+        panels:
+          - id: users
+            kind: table
+            rows: "$.users"
+            columns: [ { label: User, bind: "@.USER" } ]
+            on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER", who: "@.USER" } } ] }
+    check: whole
+    app: |
+      rachana: 1.13
+      app: desk
+      version: 1
+      title: Desk
+      links: [ access-review@1 ]
+      pages:
+        home: { sutra: desk-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/args/who", "file": "desk-home.v1.sutra.yaml"}]}
+
+  - id: whole-a-link-without-a-required-argument
+    kind: app
+    source: "LEVEL-1.13 2.21.10 (RCH-2339: a required argument not given)"
+    files:
+      access-review.app.yaml: |
+        rachana: 1.13
+        app: access-review
+        version: 1
+        title: Access review
+        start: person
+        pages:
+          person:  { sutra: person-card@1, title: Person, entry: true }
+          history: { sutra: person-history@1, title: History }
+      person-card.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: person-card
+        version: 1
+        app: access-review
+        args:
+          user: { type: text, required: true }
+        title: { id: "args.user" }
+        panels:
+          - { id: m, kind: markdown, text: "A person" }
+      desk-home.v1.sutra.yaml: |
+        rachana: 1.13
+        sutra: desk-home
+        version: 1
+        app: desk
+        title: { id: "'Home'" }
+        data:
+          users: { table: users, key: USER }
+        panels:
+          - id: users
+            kind: table
+            rows: "$.users"
+            columns: [ { label: User, bind: "@.USER" } ]
+            on: { row-click: [ { go: { app: access-review, page: person } } ] }
+    check: whole
+    app: |
+      rachana: 1.13
+      app: desk
+      version: 1
+      title: Desk
+      links: [ access-review@1 ]
+      pages:
+        home: { sutra: desk-home@1 }
+    expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go/page", "file": "desk-home.v1.sutra.yaml"}]}

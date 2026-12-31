@@ -4,6 +4,9 @@
  */
 package com.ash.drishtiplatform.rachana.control;
 
+import com.ash.drishtiplatform.rachana.api.Node;
+import com.ash.drishtiplatform.rachana.el.EvalContext;
+import com.ash.drishtiplatform.rachana.el.Values;
 import com.ash.drishtiplatform.rachana.view.ViewJson;
 import com.ash.drishtiplatform.rachana.view.ViewModel;
 import java.util.ArrayList;
@@ -112,7 +115,7 @@ public final class Fire {
                 return refused(state, "action " + mark + " of panel '" + panel + "' is disabled: " + why);
             }
             List<Map<String, Object>> ran = run(map(actions.get(mark)).get("effects"), state, Map.of());
-            EachFire.Filled filled = EachFire.fill(ran, values == null ? null : values.get("selection"), rowsOf);   // level 1.13 (SPEC 2.21.6): each:
+            EachFire.Filled filled = EachFire.fill(ran, panel, values == null ? null : values.get("selection"), rowsOf);   // level 1.13 (SPEC 2.21.6): each:
             if (filled.refusal() != null) {
                 Map<String, Object> r = new LinkedHashMap<>();
                 r.put("code", FORM_REFUSED);
@@ -139,7 +142,7 @@ public final class Fire {
                     return new Result(state, List.of(), problems);
                 }
             }
-            return new Result(state, run(map(data.get("on")).get(trigger), state, event), List.of());
+            return new Result(state, run(map(data.get("on")).get(trigger), state, guarded(p, event)), List.of());
         }
         List<Map<String, Object>> marks = marks(trigger, data);
         if (marks == null) {
@@ -238,6 +241,15 @@ public final class Fire {
                 }
                 e = placed;
             }
+            if (e.remove("textEvent") instanceof String words) {            // level 1.13 (SPEC 2.21.4): words over the event, rendered now
+                try {
+                    EvalContext ctx = EvalContext.of(Node.of(Map.of()), null).withState(state)
+                            .withRoot(Node.of(Map.of("event", read(event, "") == null ? Map.of() : read(event, ""))));
+                    e.put("text", Values.text(WORDS.template(words).render(ctx)));
+                } catch (RuntimeException ex) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);
+                }
+            }
             switch (String.valueOf(e.get("do"))) {
                 case "set" -> state.put(id, e.get("value"));
                 case "toggle" -> {
@@ -260,6 +272,11 @@ public final class Fire {
     static Object read(Object event, String path) {
         Object at = event;
         if (path.isEmpty()) {
+            if (event instanceof Guarded g) {                              // level 1.13 (SPEC 2.21.3): the whole event never carries a password
+                Map<String, Object> copy = new LinkedHashMap<>(g);
+                g.passwords.forEach(copy::remove);
+                return copy;
+            }
             return event instanceof Map<?, ?> m ? new LinkedHashMap<>(m) : event instanceof List<?> l ? new ArrayList<>(l) : event;
         }
         for (String part : path.split("\\.")) {
@@ -274,6 +291,32 @@ public final class Fire {
             return l.stream().map(x -> ((Map<?, ?>) x).get("handle")).toList();
         }
         return at;
+    }
+
+    private static final com.ash.drishtiplatform.rachana.el.ElCompiler WORDS = new com.ash.drishtiplatform.rachana.el.ElCompiler(64);
+
+    /** A form's submitted values with the ids of its password fields: read whole, they are left out (a belt for SPEC 2.21.3). */
+    private static final class Guarded extends LinkedHashMap<String, Object> {
+        private static final long serialVersionUID = 1L;
+        final transient java.util.Set<String> passwords;
+
+        Guarded(Map<String, Object> values, java.util.Set<String> passwords) {
+            super(values);
+            this.passwords = passwords;
+        }
+    }
+
+    /** {@code event} guarded by the password fields of form panel {@code p} (none: as it is). */
+    private static Map<String, Object> guarded(Map<String, Object> p, Map<String, Object> event) {
+        java.util.Set<String> passwords = new java.util.LinkedHashSet<>();
+        if (map(p.get("form")).get("fields") instanceof List<?> fields) {
+            for (Object f : fields) {
+                if ("password".equals(map(f).get("type")) && map(f).get("id") instanceof String id) {
+                    passwords.add(id);
+                }
+            }
+        }
+        return passwords.isEmpty() ? event : new Guarded(event, passwords);
     }
 
     /** Whether {@code v} is an upload's reply (SPEC 2.21.4: {handle, name, bytes, mediaType, checks}), whose value is its handle. */

@@ -322,11 +322,11 @@ action whose `do` holds such a `host:` is drawn disabled, with the host's words,
 (the action's request carries the selected keys to a host action); an action does not carry both (`RCH-2335`).
 
 **Compile result.** `PanelView.form.bulk` (the contract's name) and `PanelView.form.bulkMax` (the input's `max`); a `host` effect's
-`with` value `{each, record, max?}`: `each` and `record` as written, with `record` as expression texts the painter evaluates per selected row, and `max` the input's `max` when the contract gives one, so the painter can draw the action disabled above it (2.21.13). **Errors.**
+`with` value `{each, record, max}`: `each` and `record` as written, with `record` as expression texts the painter evaluates per selected row, and `max` the input's `max` (at most 500), always written, so the painter can draw the action disabled above it (2.21.13). The panel `each` names writes each row's key on the row (`Row.key`), so the painter sends the selected rows by key; a selected key with no row sends nothing (the action is refused, never sent with empty values). **Errors.**
 `RCH-2335` `form.bulk` or `each:` that cannot stand: `bulk` on a form without `edit: cells` or on a panel other than a `table` or `grid`, a
 contract that is not a write contract with exactly one `records` input, an `of` without `key` and `values`, a `max` above 500, `new:`
 without `action`, `each:` naming a panel that is not of the page or has no `select: multi`, a `record` field the input does not declare or a
-required one not given, `each:` on an input that is not `records` or outside a `host:`'s `with:`, `each:` in an action with `bulk: true`.
+required one not given, `each:` on an input that is not `records`, on a `records` input without `max` or with one above 500, or outside a `host:`'s `with:` in an action's `do` (a row click, a submit or a drag list has no selection to send), `each:` in an action with `bulk: true`.
 `RCH-2331` a job contract named by `bulk`.
 
 #### 2.21.7 Line items in a form: the field type `rows` [since 1.13]
@@ -404,7 +404,7 @@ until the server's data says so: the painter shows the item *pending* at its tar
 
 **Compile result.** `PanelView.reorder`, `.reparent` (written when `true`), `PanelView.drag {as}`, `PanelView.drop {accepts}` and the lists as
 `PanelView.on.move`, `.reorder`, `.drop` (2.21.13). **Errors.** `RCH-2338` a drag, drop, move or reorder that cannot stand: `reorder` on
-another kind or not a boolean, `reparent` on another kind or on a `tree` without `parent`, `drag` on another kind or without a row key, a
+another kind or not a boolean, `reparent` on another kind or on a `tree` without `parent`, `drag` or `reorder` on another kind or without a single-field row key (a `table` or `ladder` that drags or reorders writes each row's key as `Row.key`), a
 type that does not match its pattern, `accepts` empty or above 8, a `drop` without `do`, a `move` or `reorder` trigger the panel does not
 offer, an `event.<field>` the trigger does not carry.
 
@@ -428,7 +428,7 @@ the language's.
 **Compile result.** `EffectView.app` on a `go`, `RouteRef.app` on a page link, `AppView.links`, `AppPage.entry` (2.21.13). **Errors.**
 `RCH-2339` a link to another application that cannot stand: `links` of the wrong shape, more than 8, itself or twice; a `go` or page link
 whose `app` is not in `links`, written without `page`, or naming the application itself; for `checkApp`, a target page that does not exist
-or is not `entry`, or arguments it does not declare. `RCH-2141` `entry` that is not a boolean.
+or is not `entry`, an argument it does not declare, or one it requires not given (checked when the host has the target application and its page). `RCH-2141` `entry` that is not a boolean.
 
 #### 2.21.11 Text catalogues: planned, not specified at this level
 
@@ -467,7 +467,9 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
 | `PanelView.on` | last (after `drop`) | the panel's gesture lists `move`, `reorder`, `drop` (new on PanelView: row triggers stay on the marks); a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
-| `EffectView.with` | `host` | a `records` value `{each, record, max?}` (2.21.6) |
+| `EffectView.with` | `host` | a `records` value `{each, record, max}` (2.21.6) |
+| `EffectView.textEvent` | `notify`, `copy` in a form's `submit` list | the words as written when they read the sent form (`event.<field>`, an upload's facts): rendered over the event when the list fires (2.21.4) |
+| `Row.key` | last (after `actions`) | the row's key as text, on a `table` or `ladder` that offers `reorder` or `drag` or whose rows an `each:` sends (2.21.6, 2.21.9) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |
 | `RouteRef.app` | last (after `page`) | the application of a page link (2.21.10) |
 | `ViewModel.on.notice` | | `[{kind, do: [EffectView]}]` (2.21.5) |
