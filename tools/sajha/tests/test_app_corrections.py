@@ -337,6 +337,37 @@ def test_3_7_the_empty_list_is_a_literal(kit):
     assert s.value("[]") == [] and isinstance(s.value("union(@.a, [])"), drive.Unread)
 
 
+def test_3_7_an_effects_when_is_read_or_not_judged(kit):
+    folder, _ = apps.read(app_fixture.FILES)
+    sent = []
+    s = drive.Session(folder, {}, lambda a, v: sent.append(a) or {"outcome": "sent"}, [])
+    s.event = {"what": "b", "limit": "L1"}
+    s.effects([{"host": "x.a", "with": {"limit": "event.limit"}, "when": "event.what == 'a'"},
+               {"host": "x.b", "with": {"limit": "event.limit"}, "when": "event.what == 'b'"},
+               {"host": "x.c", "with": {"limit": "event.limit"}, "when": "event.what != 'b'"}], [])
+    assert sent == ["x.b"] and s.outcome == "sent"
+    s.row = {"ID": None}
+    s.effects([{"open": "about", "when": "@.ID != null"}], [])
+    assert s.overlay is None
+    notes = []
+    s.effects([{"host": "x.d", "with": {"limit": "event.limit"}, "when": "contains(event.what, 'b')"}], notes)
+    assert sent == ["x.b"] and "not judged" in notes[0]
+    assert s.judge({"outcome": "sent"})[0]["result"] == "not-judged"
+
+
+def test_3_7_a_click_on_rows_of_an_expression_is_not_judged(kit):
+    folder, _ = apps.read(app_fixture.FILES)
+    s = drive.Session(folder, {}, lambda a, v: {"outcome": "sent"}, [])
+    s.page = next(iter(s.pages))
+    panel = next(iter(s.panels().values()))
+    panel["rows"], panel["on"] = "map($.items, lambda r: r)", {"row-click": [{"open": "about"}]}
+    r = drive.run(s, [{"click": {"panel": panel["id"], "row": 1}}, {"expect": {"overlay": "about"}}])
+    assert r["failed"] == 0 and r["passed"] == 0 and r["not_judged"] == 1 and "not judged" in r["steps"][0]["notes"][0]
+    panel["rows"] = "$.items"
+    r = drive.run(s, [{"click": {"panel": panel["id"], "row": 1}}])
+    assert r["failed"] == 1, r                         # rows the runner reads, and none: a click on row 1 fails as before
+
+
 # ---- 3.8 segments, cap, diff ---------------------------------------------------------------------------------------------------
 
 def test_3_8_names_with_dots_never_reach_a_path(kit, tools, fake, monkeypatch):
