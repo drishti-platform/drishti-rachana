@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Drishti Rachana. Proprietary: see LICENSE.
 product: Drishti Rachana
 summary: A declarative UI platform - describe a screen in a short YAML Sutra, supply data over the Rachana Data Protocol, get a fast, dense, professional screen painted by Drishti Elements.
-language: "rachana: 1 (levels 1.0 to 1.9)"
+language: "rachana: 1 (levels 1.0 to 1.12)"
 version: 1.12.0
 parts: [specification, conformance suite, Java compiler, JavaScript build, Python package, Data Protocol, live tables, server, CLI, Studio, libraries, GenUI kit for SAJHA, Sutra test set]
 runtimes: [JVM (Java 25), Node 20+, browsers, Python 3.10+ on V8]
@@ -39,11 +39,20 @@ panels:
   - { id: by-region, kind: hbar, title: Revenue by region, rows: "group($.sales, 'region', 'revenue')", label: label, value: value, span: 9 }
 ```
 
+## Version 1.12.0
+
+Rachana 1.12.0 (Drishti s15) compiles language levels 1.0 to 1.12, paints with Drishti Elements 5.1.0 and builds on Drishti Tools 1.3.1. New:
+
+- **Applications**: pages linked by one application document, with flows in steps, edited tables that send change requests, what-if and preview, painted in the browser.
+- **Code panels** drawn by a reviewed script in a sandbox, with a static check (`check_code`) and one declaration hash on the JVM and in Node.
+- **The GenUI kit's application tools** (describe, check, preview, drive, test, propose) and a tool-call log, off as shipped.
+- **Data sources** for SQL and REST tables from one file, and server-stamped approvals on a form (`stamp:`).
+
 ## What it is made of
 
 | Part | What it does | Where |
 |---|---|---|
-| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.9: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)), and linked brushing (`interact`) and the page clock of 1.7 ([LEVEL-1.7.md](spec/1/LEVEL-1.7.md)), and, at 1.8 ([LEVEL-1.8.md](spec/1/LEVEL-1.8.md)), a chart figure with its own format, the looks of a chart, a map that drills, a box with outliers, a live chart in buckets and table `steps`; framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule, and the clearer grid layout words of 1.9 ([LEVEL-1.9.md](spec/1/LEVEL-1.9.md)), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
+| **Specification** | the language (`rachana: 1`, levels 1.0 to 1.12: the four flow kinds `spans`, `sequence`, `thread` and `board` of 1.3, pages, arguments, groups, documents, overlays and route links of 1.4 ([LEVEL-1.4.md](spec/1/LEVEL-1.4.md)), and the live mapping of a data entry and a grid's `row-model` of 1.5 ([LEVEL-1.5.md](spec/1/LEVEL-1.5.md)), and linked brushing (`interact`) and the page clock of 1.7 ([LEVEL-1.7.md](spec/1/LEVEL-1.7.md)), and, at 1.8 ([LEVEL-1.8.md](spec/1/LEVEL-1.8.md)), a chart figure with its own format, the looks of a chart, a map that drills, a box with outliers, a live chart in buckets and table `steps`; framed streaming of a screen ([STREAMING.md](spec/1/STREAMING.md)), a host rule, and the clearer grid layout words of 1.9 ([LEVEL-1.9.md](spec/1/LEVEL-1.9.md)), applications of several pages with flows, what-if and actions at 1.10 ([LEVEL-1.10.md](spec/1/LEVEL-1.10.md)), Elements components at 1.11 ([LEVEL-1.11.md](spec/1/LEVEL-1.11.md)) and sandboxed code panels at 1.12 ([LEVEL-1.12.md](spec/1/LEVEL-1.12.md)), the expression language Rachana-EL, the function catalogue, formats, the translation rules and the ViewModel schema | [SPEC.md](spec/1/SPEC.md) |
 | **Data Protocol** | tables as JSON, Arrow or NDJSON rows; paging, filters, grouping, graph sampling and distinct values; live keyed patches over SSE or WebSocket; an in-process bridge | [PROTOCOL.md](spec/1/PROTOCOL.md) |
 | **Conformance suite** | cases in fourteen areas under `conformance/1/` (a Sutra plus data in, the exact expected result out), and a generated split run that streams each `sutra` case in frames and checks it against the whole compile; any runtime that passes them is Rachana | [CONFORMANCE.md](conformance/CONFORMANCE.md) |
 | **Compiler** | one reference implementation in Java; built for JavaScript (TeaVM); Python runs that bundle on V8; byte-identical answers everywhere | [DESIGN.md](docs/DESIGN.md), [DEVELOPING.md](docs/DEVELOPING.md) |
@@ -51,7 +60,7 @@ panels:
 | **Live tables, server, CLI, Studio, SDKs** | tables kept current by key and version with guarded edits and approvals; a server over files, JDBC and REST; `rachana new`, `lint`, `preview`, `build`, `studio`, `lib`, `serve`; a visual editor | [IN_YOUR_APP.md](docs/IN_YOUR_APP.md), [WRITING_SUTRAS.md](docs/WRITING_SUTRAS.md) |
 | **Libraries** | typed fragments to assemble screens from: ten libraries, 192 fragments (`core` 46, `finance` 57, six banking and genomics domain libraries, `ops` and `ai`); your own with `rachana lib` | [FRAGMENT_LIBRARIES.md](docs/FRAGMENT_LIBRARIES.md), [libraries/core](libraries/core/README.md) |
 | **Sutra test set** | `eval/tasks/*.jsonl`: 396 tasks (a prompt, the data it may use and the answers that count, checked by the compiler and by what the view shows) that measure how well a model writes Sutras with the libraries; the same tasks replay byte for byte without a model | [eval/](eval/rachana_eval.py), [GENUI_AGENT_GUIDE.md](docs/GENUI_AGENT_GUIDE.md) |
-| **GenUI kit for SAJHA** | nine MCP tools (`describe_data`, `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`, `describe_links`, and `begin_ui`, `add_panel`, `end_ui` for framed streaming, a screen drawn panel by panel while the agent writes it, [STREAMING.md](spec/1/STREAMING.md)) that let an agent build a checked, live screen from the libraries; rows never pass through the model | [tools/sajha](tools/sajha/README.md), [GENUI_KIT.md](docs/GENUI_KIT.md) |
+| **GenUI kit for SAJHA** | MCP tools: nine to write a screen (`describe_data`, `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`, `describe_links`, and `begin_ui`, `add_panel`, `end_ui` for framed streaming, a screen drawn panel by panel while the agent writes it, [STREAMING.md](spec/1/STREAMING.md)) that let an agent build a checked, live screen from the libraries, and application tools for levels 1.10 to 1.12; rows never pass through the model | [tools/sajha](tools/sajha/README.md), [GENUI_KIT.md](docs/GENUI_KIT.md) |
 | **Flask and SPA guides** | the short customer paths: [Rachana in your Flask app](docs/RACHANA_IN_FLASK.md) (wheel, compile a Sutra, the page, strict CSP) and [Rachana in a JavaScript SPA](docs/RACHANA_IN_SPA.md) (npm or browser zip, render, events); the JavaScript facade is experimental at 1.x | [Flask](docs/RACHANA_IN_FLASK.md), [SPA](docs/RACHANA_IN_SPA.md) |
 
 ## Ways to use it

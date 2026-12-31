@@ -100,7 +100,7 @@ Entries are written per release; the regime's unreleased work is listed after th
   `at` to the time of the last approval and `status.field` to `status.value` (text). It needs `approval: one` or `two`; no form field may
   bind a stamped field (`RCH-2058`), and the keys are in the Sutra schema.
 
-## Unreleased (S15): language level 1.10, draft
+### Language level 1.10
 
 **Applications (`spec/1/LEVEL-1.10.md`), checked.**
 
@@ -263,7 +263,7 @@ Your Sutras, fragments and data services need no change. No public Java API was 
 - **Two keys for the live screens (language 1.7, SPEC 2.15.8a; ViewModel contract 1.7; the files of 1.0 to 1.6 and a Sutra that writes neither key are byte for byte as before)**: (1) **`last` on a `chart` panel**, `last: { choices: [30s, 1m, 5m], default: 1m }` (one to six durations as `live.every` writes them, strictly ascending; `default` one of them, the first when left out): the time windows a reader may choose for a chart that follows a live table (`rows: $.<live entry>`, `x` a date or time field). The chart's dataset follows the entry as a live panel's does (`live` with the entry's `tail` capped at 5,000 as its window, no rows), the plan reads the table a window at a time, and `DataChart.last = {choicesMs, defaultMs}`. The word is `last`, never `window` (`window` counts rows). `line` and `area` take none (`RCH-2011`); `RCH-2008` below 1.7, `RCH-2023` when `rows` is not a live entry, `RCH-2029` when `x` is not a date or time field, `RCH-2012` for a bad, unordered, empty, more than six or default-less choice. (2) **`pivot` on kinds `live` and `grid`**, `true` or `{ fields, rows, columns, values, chart, heat }` read by the one `PivotSpec`; it lowers to `Grid.pivot`, which gains optional `fields`, `chart` and `heat`. A live panel pivots the window it follows (at most 5,000 rows), never the whole table; `filters`, `mode`, `totals`, a field the rows lack, more than four levels and more than six values are `RCH-2031`. Classes `ChartLast`, `GridPivots`; conformance `sutra/level-1-7/chart-last` (5), `grid-pivot` (3), `live-pivot` (2), `problem/level-1-7-chart-last` (10), `level-1-7-live-pivot` (5), `plan/level-1-7-chart-last` (1) in Java, Node and Python; schemas, language file, key reference, fragment catalogue, API surface, FROZEN and the bundles regenerated.
 - Version 1.8.0 everywhere (poms, Facade, conformance runner, npm packages, Python package, uv.lock); the runtime and tools bundles and `SHA256SUMS` rebuilt with `tools/js/build_js.py`; the key reference, the fragment catalogue and the generated spec files regenerated.
 
-## Unreleased (i10b)
+### Also in 1.8.0: expression budgets, Studio and the passage pipeline
 
 - **Counted expression budgets (RCH-011, SPEC 4.12; in progress until slice S4 lands).** Every evaluation counts steps, cells, text and call depth against bounds of 1,000,000 / 1,000,000 / 1,000,000 / 64 and fails with `RCH-2103` naming the bound passed; the error is never caught by `iferror`, `is_error`, `??`, a template or a default, and a panel or control that goes over fails alone. Merged: S1 steps (`ElBudget`, `Charged`, every catch site passes the budget through) and S2 cells, text and depth (conformance `el/budgets`, 38 cases). Under way: S3 the four lowering settings (`rachana.max-steps`, `max-cells`, `max-text`, `max-call-depth`), the per-call and shared budget, `used` in the three facades, the panel and control rule and the let's own budget; S4 the rest of the cases (`conformance/pending/el/budgets-s4.yaml`: 59 expression and 8 view cases, a `budget` key on `sutra` cases) on Java, JavaScript and Python, and the bind-time check (at most 3% slower).
 - **Docs: Studio's canvas and the passage pane.** WRITING_SUTRAS (Rachana Studio): the five panes, the three arrangements, the phone and tablet tiers, the keyboard, Properties, the design warnings, and the Passage flow (Describe, Plan, Questions, Confirm, keep mine / take the passage) with the refusals RMK-808, 810, 813 and 814; PASSAGE.md lists every `RMK-` code; the expression budgets (RCH-011, counted steps, cells, text and depth) in the language chapter.
@@ -392,7 +392,7 @@ Upgrade: take the i10a tags with `python clone_all.py --release i10a` and `build
 - **Level 1.4 spec, part A completed and split (i9d lane R1)**: `spec/1/SPEC.md` sections 2.11 and 2.12 move to `spec/1/LEVEL-1.4.md` (SPEC.md keeps a pointer; the 2,500-line cap), each 2.11 section now carries its own `[planned]` mark, and three constructs are specified: `row-actions:` on `table` and `ladder` (2.11.10: actions read once per row, `when` per row, `Row.actions`), a column's `sub` (2.11.11: a second line, `Cell.sub`) and `plural(n, one, other?)` (2.11.12). New codes `RCH-2137` (a row action that cannot stand) and `RCH-2138` (`sub` on a column that takes none); contract 1.5 lists `Row.actions` and `Cell.sub`.
 - **Language level 1.4 and ViewModel contract 1.5 specified ahead of the build (i9d lane L0; text only, nothing compiles it yet)**: `spec/1/SPEC.md` 2.11 defines `args:`, the `page:` block (title, breadcrumb, section, notices, head tools, chrome mode), `group` with `each`, `prose` (Markdown parsed by the server to blocks, never HTML), `overlays:` with the effects `open` and `close`, the kind `alert` and `core/page-state`, `icon:` and the kind `image`, route links, the table search rule (on unless `search: false`; the compiler writes it), the timeline's producer order with "N earlier events not shown", and the reserved key `messages`; 2.12 says what a generated Sutra may use (`RGK-131` page, `RGK-132` chrome mode, `RGK-133` overlays, `RGK-134` host kind). New compiler codes `RCH-2130`..`2136`. Additive: no Sutra of level 1.0 to 1.3 changes meaning.
 
-## 1.4.3 (unreleased)
+## 1.4.3 (2026-12-05, released in 1.5.0)
 
 - **Retrieval: the two held-out misses of 1.4.2 fixed at their cause (vocabulary), no ranker change**: "which survey respondents are unusual compared with the rest" never reached `core/distribution` or `core/scatter-plot` (neither doc block said unusual, atypical or anomalous; `compared` pulled `core/compare-ab`, `core/period-compare` and `finance/curve-compare`) and "walk the org chart from the director down to team leads" never reached `core/tree-table` (its doc block spoke of hierarchy and parent links, never of an organisation chart, reporting lines or a manager). The doc blocks gained a use-when sentence and keywords in those words (`distribution`, `scatter-plot`, `tree-table`; manifest hashes updated, `exports` unchanged). The two questions moved to `eval/heldout/tuned.yaml` (in-sample now, kept at 100% by a test) and two fresh questions replaced them in the held-out set, which scores 25 of 25 on its first run with the new mix; the 1.4.2 figure (23 of 25) stands as measured. Tuning set: 64 of 64 on replay, retrieval@3 100% of 64 needs, unchanged.
 
@@ -862,7 +862,7 @@ Patch: the published Sutra schema only (no language change, no case changed, no 
   the bundled libraries and the Elements pack are the repository's. The dependency allow-list admits a JDBC driver (H2) in the server's
   tests only.
 
-## Unreleased (G2)
+### Also in 0.12.0: the JavaScript data client and the last conformance cases
 
 - **The last unverified conformance cases closed (the spec-gap pass)**: 24 decisions (`SG-1` to `SG-24`, `conformance/1/VERIFIED.md`)
   written into the specification: SPEC 2.2 and 2.4 (`data` is a key of 1.1, a data name is a field name, `as: record` is the first
@@ -1469,7 +1469,7 @@ failing. API baseline changes since v0.9.0 to note: the binder packages (`bind`,
 - Changes to the moved code, all without a change of behaviour: `Formats` no longer implements the host's Spring reload hook;
   `Signatures` reads its own module's resource first.
 
-## Unreleased (M1, the compatibility regime)
+### Also in 0.9.0: the compatibility regime
 
 - The customer-corpus export (`tools/regime/corpus_export.py`, `CorpusCompile.java`) and `compat/customers/drishti/2.9.11.i7a/`.
 - `java/rachana-compat`: `CustomerCorpusTest` (CG3), `RecordedHost`, `FrozenCasesTest` (CG1), `ContractAppendOnlyTest` (CG4),
