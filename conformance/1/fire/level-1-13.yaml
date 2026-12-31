@@ -28,7 +28,7 @@ cases:
           load-changed: { id: text, note: text }
         notices: [ approvals.waiting, loads.failed ]
         links: [ access-review@1 ]
-        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.change-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
       actions.yaml: |
         contracts:
           - name: loads.run
@@ -124,6 +124,19 @@ cases:
                   key:     { type: text, required: true }
                   values:  { type: record, required: true }
                   version: { type: text }
+          - name: limits.change-many
+            mode: write
+            label: Change several limits, by another name
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 100
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
           - name: limits.update
             mode: write
             label: Change a limit
@@ -233,6 +246,25 @@ cases:
     steps:
       - {"panel": "g", "trigger": "bulk", "values": {"records": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}}
     expect: {"steps": [{"effects": [{"do": "host", "action": "limits.update-many", "with": {"records": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}, "contract": {"mode": "write"}}]}]}
+
+  - id: a-bulk-send-uses-the-input-name-of-its-contract
+    kind: fire
+    source: "LEVEL-1.13 2.21.6 (PanelView.form.bulkInput: the changes go to the records input the contract names)"
+    files: *ops
+    given: {"today": "2026-01-15", "tables": {"load_history": [], "limits": [{"LIMIT_ID": "L1", "LIMIT": 10}], "tasks": [{"ID": "T1", "TITLE": "Check", "STAGE": "open", "PARENT": null}], "users": [{"USER": "ana"}], "role_queue": [{"USER": "ana", "ROLES": ["viewer"]}]}, "jobs": {"runs": [{"id": "r2", "state": "running", "step": 2, "of": 3, "percent": 40, "words": "Checking 2 of 5 files", "started": "2026-01-15T09:00:00Z", "by": "ana"}, {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}]}}
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.change-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    steps:
+      - {"panel": "g", "trigger": "bulk", "values": {"records": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "limits.change-many", "with": {"changes": [{"key": "L1", "values": {"limit": 12}}, {"key": "L2", "values": {"limit": 7}, "version": "v3"}]}, "contract": {"mode": "write"}}]}]}
 
   - id: five-hundred-and-one-records-are-refused
     kind: fire

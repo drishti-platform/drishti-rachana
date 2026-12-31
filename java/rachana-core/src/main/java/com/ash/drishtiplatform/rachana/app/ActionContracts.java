@@ -180,6 +180,10 @@ public final class ActionContracts {
         PNode ns = root != null && root.isMap() ? root.map().get("notices") : null;
         if (ns != null && ns.isList()) {
             for (PNode n : ns.list()) {
+                PNode nf = n.isMap() ? n.map().get("fields") : null;
+                if (nf != null && nf.isMap() && (nf.map().containsKey("title") || nf.map().containsKey("at"))) {
+                    continue;                                             // title and at are every notice's own (2.21.5): a kind not read, so RCH-2334
+                }
                 if (n.isMap() && text(n, "kind") != null) {
                     Map<String, String> fields = new LinkedHashMap<>();
                     PNode f = n.map().get("fields");
@@ -210,9 +214,15 @@ public final class ActionContracts {
                 }
             }
         }
+        if (c.map().get("once") != null && !(c.map().get("once").value() instanceof Boolean)) {
+            return null;                                                  // once is true or false (2.21.3), never read as false
+        }
         boolean once = flag(c, "once", false);
         String mode = text(c, "mode");
         String approval = text(c, "approval");
+        if (!shaped(c.map().get("input"), approval)) {
+            return null;                                                  // outside the schema (2.21.1): a contract the compile refuses to read
+        }
         if (once && (!"write".equals(mode) || (approval != null && !"none".equals(approval)) || c.map().containsKey("partial")
                 || input.values().stream().anyMatch(i -> "records".equals(i.type())))) {
             return null;                                                  // outside the schema (2.21.3): a contract the compile refuses to read
@@ -221,6 +231,35 @@ public final class ActionContracts {
                 whole(c.map().get("max-bytes")), whole(c.map().get("max-files")), flag(c, "partial", false), once);
         return new Contract(text(c, "name"), mode, text(c, "label"), input, as, fields, text(c, "requires"), text(c, "confirm"), approval,
                 more.equals(More.NONE) ? More.NONE : more);
+    }
+
+    /**
+     * Whether the inputs keep the shapes of action-contract.schema.json that level 1.13 adds (2.21.1): a {@code records} input with
+     * {@code of} and a whole {@code max} of 1 to 500, a {@code file} input with {@code from}, and no {@code secret} input beside an
+     * approval other than {@code none} (a waiting request would hold the secret).
+     */
+    private static boolean shaped(PNode in, String approval) {
+        if (in == null || !in.isMap()) {
+            return true;
+        }
+        for (PNode v : in.map().values()) {
+            String type = v.isMap() ? text(v, "type") : null;
+            if ("records".equals(type)) {
+                PNode max = v.map().get("max");
+                PNode of = v.map().get("of");
+                if (of == null || !of.isMap() || of.map().isEmpty() || max == null || !(max.value() instanceof Long n) || n < 1 || n > 500) {
+                    return false;
+                }
+            } else if ("file".equals(type)) {
+                PNode from = v.map().get("from");
+                if (from == null || !from.isList() || from.list().isEmpty()) {
+                    return false;
+                }
+            } else if ("secret".equals(type) && approval != null && !"none".equals(approval)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Map<String, Input> inputs(PNode in) {

@@ -51,6 +51,12 @@ Entries are written per release; the regime's unreleased work is listed after th
   inner types, a job entry's keys, an `each:` value, a link's `app`); a typed fragment that calls the host is reported in its own file.
   The GenUI kit decides the generated-path codes `RGK-250` to `254` (uploads, drag lists, the site's bulk limit, `scope: all`, blind
   links) over `spec/1/genui/generated-apps-1-13-cases.json`.
+- **Level 1.13 in the compiler: the last review items** (SPEC 2.21.1, 2.21.3, 2.21.6): a table's or grid's `form.action` keeps the
+  secret rule as a flow's does (a `secret` input only from the `password` field of its name, a password only to a `secret` input;
+  `RCH-2332`); contracts outside the 1.13 shapes are not read (a `records` input without `of` or a whole `max` of 1 to 500, a `file` input
+  without `from`, a `secret` input beside an approval, a `once` that is not a boolean), nor a notice kind with a field named `title` or
+  `at`; the view carries `PanelView.form.bulkInput`, the records input's name, and the reference runtime sends a bulk save under it. The
+  compiler bundles are rebuilt; the every-level bundle check is left for the cut (LEVEL-1.13 2.21.19).
 - **The ladder for the kinds Elements 5.3 offers** (LEVEL-1.11 2.19.10): `el.tree` (Core `tree`), `el.tabs` (`tabs`, `layout.tabs`),
   `el.split` (`layout.split`) and `el.accordion` (`layout.sections`) each have a Core equal: refused on the generated path (`RGK-210`) when
   they write only what Core says, accepted when they climb (an org chart or sunburst, a vertical or three-pane split, closeable tabs,

@@ -28,6 +28,8 @@ final class Bulk113 {
     static final String EACH = "each";
     /** The view's {@code PanelView.form.bulkMax}: the records input's {@code max}, added to the form as compiled. */
     static final String MAX = "bulkMax";
+    /** The view's {@code PanelView.form.bulkInput}: the name of the contract's records input. */
+    static final String INPUT = "bulkInput";
 
     /** The records input of a bulk contract: its name, or null when the contract cannot take a bulk save (the reason in {@code why[0]}). */
     static String recordsInput(ActionContracts.Contract c, String[] why) {
@@ -111,11 +113,14 @@ final class Bulk113 {
             return written;
         }
         String in = recordsInput(c, new String[1]);
-        if (in == null || c.input().get(in).max() == null) {
+        if (in == null) {
             return written;
         }
         Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) form);
-        copy.put(MAX, c.input().get(in).max().intValue());
+        if (c.input().get(in).max() != null) {
+            copy.put(MAX, c.input().get(in).max().intValue());
+        }
+        copy.put(INPUT, in);
         return copy;
     }
 

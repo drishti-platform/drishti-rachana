@@ -545,3 +545,9 @@ conformance/1/problem/level-1-13-secrets.yaml#a-spaced-password-to-a-text-input
 conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-in-an-event-payload
 conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-in-go-arguments
 conformance/1/problem/level-1-13-secrets.yaml#the-whole-event-to-a-host-input
+conformance/1/problem/level-1-13-bulk.yaml#a-contract-whose-once-is-not-a-boolean
+conformance/1/problem/level-1-13-bulk.yaml#a-contract-with-a-file-input-without-from
+conformance/1/problem/level-1-13-bulk.yaml#a-contract-with-a-secret-input-and-an-approval
+conformance/1/problem/level-1-13-bulk.yaml#a-notice-kind-with-a-field-named-title
+conformance/1/problem/level-1-13-secrets.yaml#a-grid-form-sends-a-password-to-a-plain-input
+conformance/1/problem/level-1-13-secrets.yaml#a-table-form-feeds-a-secret-input-from-a-text-field

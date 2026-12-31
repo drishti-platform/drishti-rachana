@@ -278,7 +278,7 @@ cases:
         limits: { table: limits, key: LIMIT_ID }
       panels:
         - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
-    expect: {"at": {"/panels/0/form/bulk": "limits.update-many", "/panels/0/form/bulkMax": 500}}
+    expect: {"at": {"/panels/0/form/bulk": "limits.update-many", "/panels/0/form/bulkMax": 500, "/panels/0/form/bulkInput": "records"}}
 
   - id: drag-and-drop-keys
     kind: sutra

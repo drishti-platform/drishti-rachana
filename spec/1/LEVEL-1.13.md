@@ -85,7 +85,9 @@ A contract keeps the shape of 2.18.9 and gains two modes, three input types and 
 | `once` | `write` | boolean, default `false` | the write makes a value the reader sees once; the host shows it, the page never has it (2.21.3) |
 
 A contract with a `secret` input has no `approval` other than `none` (a waiting request would hold the secret). A contract that says `once`
-has no `approval` other than `none` and no `records` input. A `job` contract may carry
+has no `approval` other than `none` and no `records` input. A `records` input has `of` and a whole `max` of 1 to 500, a `file` input has
+`from`, and `once` is `true` or `false`. A contract outside these shapes is not read (a page that names it has `RCH-2154`), and a notice kind
+with a field named `title` or `at` is not read either (`RCH-2334` where a page or the application names it). A `job` contract may carry
 `confirm` and `approval` when it `changes`; an `upload` contract carries neither, nor `output`.
 
 **Notice kinds.** The same document lists the notice kinds the host publishes: `notices: [ {kind, title, fields: {name: type}, requires?} ]`
@@ -181,7 +183,8 @@ sends it:
 
 1. in the `with:` of a `host:` in that form's or flow's `on: submit` list, written `event.<field>` where `<field>` is a `password` field of
    that form or flow; or
-2. through the form's or flow's `action` (2.18.5, 2.18.7), from the `password` field of the input's name.
+2. through the form's or flow's `action` (2.18.5, 2.18.7: a flow's, and a table's or grid's editing form), from the `password` field of the
+   input's name; a `password` field of such a form feeds only a `secret` input.
 
 Any other value of a `secret` input is `RCH-2332`: a literal, a state, a `let`, an argument, a control, a template or any expression
 other than `event.<field>` itself, an event's payload, a `check:`'s `with`, or a field that is not a password. Three routes are closed
@@ -321,7 +324,7 @@ action whose `do` holds such a `host:` is drawn disabled, with the host's words,
 `max`; a host asked anyway refuses a body above `max` and nothing runs. 1.3's `bulk: true` on an action stays what it is
 (the action's request carries the selected keys to a host action); an action does not carry both (`RCH-2335`).
 
-**Compile result.** `PanelView.form.bulk` (the contract's name) and `PanelView.form.bulkMax` (the input's `max`); a `host` effect's
+**Compile result.** `PanelView.form.bulk` (the contract's name), `PanelView.form.bulkMax` (the input's `max`) and `PanelView.form.bulkInput` (the input's name: the painter sends the changes under it without asking the host); a `host` effect's
 `with` value `{each, record, max}`: `each` and `record` as written, with `record` as expression texts the painter evaluates per selected row, and `max` the input's `max` (at most 500), always written, so the painter can draw the action disabled above it (2.21.13). The panel `each` names writes each row's key on the row (`Row.key`), so the painter sends the selected rows by key; a selected key with no row sends nothing (the action is refused, never sent with empty values). **Errors.**
 `RCH-2335` `form.bulk` or `each:` that cannot stand: `bulk` on a form without `edit: cells` or on a panel other than a `table` or `grid`, a
 contract that is not a write contract with exactly one `records` input, an `of` without `key` and `values`, a `max` above 500, `new:`
@@ -463,7 +466,7 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | `FormField.upload` | after `accept` | `{action, multiple}` (2.21.4) |
 | `FormField.rows` | last | `{fields: [FormField], min, max, key?}` (2.21.7) |
 | `FormField.check` | last | `{action, with?: {input: expression text}, every}` (2.21.8) |
-| `PanelView.form.bulk`, `.bulkMax` | after `optimistic` | the contract's name; the input's `max` (2.21.6) |
+| `PanelView.form.bulk`, `.bulkMax`, `.bulkInput` | after `optimistic` | the contract's name; the input's `max`; the input's name, which a painter's bulk send uses (2.21.6) |
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
 | `PanelView.on` | last (after `drop`) | the panel's gesture lists `move`, `reorder`, `drop` (new on PanelView: row triggers stay on the marks); a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
@@ -624,6 +627,10 @@ The generated-path refusals (`RGK-250`..`254`) are in `spec/1/genui/generated-ap
 `FROZEN.sha384` stay byte for byte. Each case is `verified: false` until the compiler build of this level records it (RUNNER 6) and a person
 reviews it. The painter's own rules (a run's list fires once, a refused move goes back, a pending item, the keyboard way, a secret never in
 the store, file bytes host-side only) are proved in a real browser by the painter build, not by these cases.
+
+**Before the release is cut.** The compiler bundles were proved at level 1.13 on the JVM, Node and Python on V8 (every case the same). The
+full bundle check, `python3 tools/js/build_js.py` (or `--check-only` on built bundles), which runs both bundles at **every** language level,
+is run once at the cut, before the tag, and must be green.
 
 #### 2.21.20 Open questions for the gate review
 

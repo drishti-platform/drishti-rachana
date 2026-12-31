@@ -266,6 +266,7 @@ public record Form(String title, String key, String edit, String create, String 
         }
         out.remove("bulk");                                               // level 1.13 (SPEC 2.21.6): read by the panel, not the form's grammar
         out.remove("bulkMax");
+        out.remove("bulkInput");
         for (String list : List.of("fields", "rules")) {
             if (out.get(list) instanceof List<?> l) {
                 List<Object> copy = new ArrayList<>();

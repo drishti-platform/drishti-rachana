@@ -64,6 +64,9 @@ final class Forms110 {
                 r.problem("RCH-2152", "a form panel sends with its on: submit (a flow with flow.action); form.action is a table's or a grid's form", action);
             } else {
                 contract(page, action, flow ? "flow.action" : "form.action", r);
+                if (!flow && page != null && page.at113 && page.member()) {
+                    Secrets113.action(page, m, null);                         // level 1.13 (SPEC 2.21.3 rule 2): a table's or grid's form.action too
+                }
             }
         }
         PNode optimistic = m.get(AppKeys.OPTIMISTIC);

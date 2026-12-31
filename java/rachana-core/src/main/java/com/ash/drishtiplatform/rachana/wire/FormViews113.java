@@ -65,6 +65,9 @@ final class FormViews113 {
             if (m.get("bulkMax") instanceof Number n) {
                 view.put("bulkMax", n.intValue());
             }
+            if (m.get("bulkInput") instanceof String in) {
+                view.put("bulkInput", in);                                   // the records input's name: the painter sends without asking the host
+            }
         }
     }
 

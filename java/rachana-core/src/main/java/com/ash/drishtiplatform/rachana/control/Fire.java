@@ -95,7 +95,8 @@ public final class Fire {
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("do", "host");
             e.put("action", bulk);
-            e.put("with", Map.of("records", records));
+            Object input = map(p.get("form")).get("bulkInput");
+            e.put("with", Map.of(input instanceof String in ? in : "records", records));   // the contract's own name for its records input
             e.put("contract", Map.of("mode", "write"));
             return new Result(state, List.of(e), List.of());
         }

@@ -2230,6 +2230,11 @@
               "maximum": 500,
               "x-since": "1.13",
               "description": "the most records one bulk save carries: the records input's max (SPEC 2.21.6, contract 1.13)"
+            },
+            "bulkInput": {
+              "type": "string",
+              "x-since": "1.13",
+              "description": "the name of the contract's records input the edited cells go to, so a painter sends them without asking the host (SPEC 2.21.6, contract 1.13)"
             }
           }
         },

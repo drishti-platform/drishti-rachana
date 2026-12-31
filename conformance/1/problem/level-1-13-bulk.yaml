@@ -27,7 +27,7 @@ cases:
           load-changed: { id: text, note: text }
         notices: [ approvals.waiting, loads.failed ]
         links: [ access-review@1 ]
-        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, users.tag-many, users.tag-lots ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, users.tag-many, users.tag-lots, docs.attach, users.reset-later, users.issue-key ]
       actions.yaml: |
         contracts:
           - name: loads.run
@@ -187,7 +187,35 @@ cases:
             confirm: "Add a note"
             input:
               text: { type: text, required: true }
+          - name: docs.attach
+            mode: write
+            label: Attach a document
+            requires: notes.edit
+            confirm: "Attach it"
+            input:
+              file: { type: file, required: true }
+          - name: users.reset-later
+            mode: write
+            label: Reset a password after approval
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.issue-key
+            mode: write
+            label: Issue a key
+            requires: users.admin
+            approval: none
+            once: "yes"
+            confirm: "Issue a key"
+            input:
+              user: { type: text, required: true }
         notices:
+          - kind: users.flagged
+            title: A user was flagged
+            fields: { user: text, title: text }
           - kind: approvals.waiting
             title: A request waits for you
             fields: { request: text, user: text }
@@ -442,7 +470,7 @@ cases:
 
   - id: each-on-an-input-without-max
     kind: problem
-    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: needs the input's max, at most 500)"
+    source: "LEVEL-1.13 2.21.1 (a records input without max is outside the contract schema: the contract is not read, so RCH-2154 at its use)"
     files: *ops
     sutra: |
       rachana: 1.13
@@ -460,11 +488,11 @@ cases:
           select: multi
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Tag, do: [ { host: users.tag-many, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
-    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/tags"}]}
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
 
   - id: each-on-an-input-above-500
     kind: problem
-    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: sends at most 500 records)"
+    source: "LEVEL-1.13 2.21.1 (a records input's max is at most 500: a contract above it is not read, so RCH-2154 at its use)"
     files: *ops
     sutra: |
       rachana: 1.13
@@ -482,7 +510,7 @@ cases:
           select: multi
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Tag, do: [ { host: users.tag-lots, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
-    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/tags"}]}
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
 
   - id: each-in-a-row-click
     kind: problem
@@ -505,3 +533,75 @@ cases:
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.PROPOSED_ROLES" } } } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/on/row-click/0/with/changes"}]}
+
+  - id: a-contract-with-a-file-input-without-from
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a file input names the upload contracts it accepts: without from the contract is not read, RCH-2154)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: file, label: File, type: file, upload: docs.file } ] }
+          on: { submit: [ { host: docs.attach, with: { file: event.file } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: a-contract-with-a-secret-input-and-an-approval
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a secret input never waits for an approval: the contract is not read, so the password has no secret input to go to, RCH-2332)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: reset
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text }, { id: password, label: Password, type: password } ] }
+          on: { submit: [ { host: users.reset-later, with: { user: event.user, password: event.password } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2332", "path": "/panels/0/on/submit/0/with/password"}]}
+
+  - id: a-contract-whose-once-is-not-a-boolean
+    kind: problem
+    source: "LEVEL-1.13 2.21.3 (once is true or false, never read as false: the contract is not read, RCH-2154)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: issue
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text } ] }
+          on: { submit: [ { host: users.issue-key, with: { user: event.user } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: a-notice-kind-with-a-field-named-title
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334: title and at are every notice's own; a kind that declares them is not read)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      on:
+        notice:
+          - { kind: users.flagged, do: [ { notify: "Flagged" } ] }
+      panels:
+        - { id: m, kind: markdown, text: Users }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/kind"}]}
