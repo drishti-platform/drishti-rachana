@@ -19,22 +19,27 @@
 //
 // The host of an application page (every hook optional; a missing one means "not on this host" and is reported through log):
 //   bind({event})      -> {viewModel} | {on}       the page bound again hearing an event (the on lists of that bind)
-//   go({page, args, target}), refresh({scope, names}), fire({name, payload}), export({panel, format, fileName?, scenario?})
+//   go({page, app?, args, target}), refresh({scope, names}), fire({name, payload}), export({panel, format, fileName?, scenario?})
 //   run(effect, where, {contract, pageConfirm?})   a host action; on a contract the HOST draws the confirmation, the server's words first
 //   flow({op, panel, step, values})  -> {problems?, viewModel?, answer?}    next | back | send | cancel | keep: the host checks, keeps, sends, binds
 //   change({action, key, values, version?, panel}) -> FormAnswer           an edited row: confirmed by the host, decided by its server
-//   pageHref({page, args}) -> absolute address | null; notify, confirm, allowed, check, post, log, clipboard: as Elements' host hooks.
+//   pageHref({page, app?, args}) -> absolute address | null; with `app` (1.13) another application's page, opened by the host only when it
+//                                          is in AppView.links and that page is `entry` (an `app` outside links is refused here first); notify, confirm, allowed, check, post, log, clipboard: as Elements' host hooks.
 //   elements() -> the head of the loaded Elements kind manifest {elementsVersion, manifestVersion, schemaSubset, schemas} (or o.elements)
 //   elementLibrary(name) -> Promise          loads an Elements library (else the panel painter's own loader)
 //   codeVersion({name, version, page}) -> the stored version the sandbox mounts: 16 to 60 lower-case hex digits of its content hash, taken
 //                                          only from the store's answer that opened this page; no answer: the code panel is its alt
 //   codeStatus(panel, status)                 each change of a code panel's sandbox status
 //   upload({action, panel, field, file, progress, signal}) -> the server's reply {handle, name, bytes, mediaType, checks} | {refused, words}
-//   pickFiles({accept, multiple}) -> Promise<File[]>   the host's file picker (the painter makes no file input)
 //   jobCancel({panel, dataset, run}) -> {done, words?} | {refused: true, words}   a running job's cancel, confirmed by the host
 //   bulk({action, panel, records}) -> FormAnswer        one bulk save: the host names the contract's records input and confirms once
-//   notices(kinds)                            the notice kinds this page listens to now (the host tells the page through page.notice(n))
+//   notices(kinds)                            the notice kinds this page listens to now (the host tells the page through page.notice(n));
+//                                          a notice is bound as bind({event: {name: 'notice', kind, payload: {title, at, ...fields}}})
+//   barHost(panel) -> Element                 where a bulk panel's Save bar (Elements' BulkBar) is drawn (else the painter's parent)
+// The upload list, the rows editor, the Save bar and the progress element are Drishti Elements 5.3's (drishti-inputs-more, drishti-inputs-forms),
+// loaded through elementLibrary; a progress panel's end list is fired by the panel painter host's fireList (the runtime evaluates it).
 //   evaluate(expr, row) -> value | {value} | {error}   an expression of an `each:` record over a selected row (else only `@.<field>`)
+import { el } from './nodes.js';
 import { adaptEffects, tailOf, EffectRunner, compareLevels, TAIL_ACTION } from './app_effects.js';
 import { flowKind, flowView } from './app_flow.js';
 import { ChangeRequests, editOf, findPanel } from './app_edit.js';
@@ -44,8 +49,8 @@ import { codeKind, PageStore, CODE_KIND } from './app_code.js';
 import { progressKind, PROGRESS_KIND } from './app_progress.js';
 import { NoticeEar, listensTo } from './app_notice.js';
 import { appFormKind, APP_FORM_KIND, needsAppForm, asAppForm } from './app_form.js';
-import { bulkOf, BulkEdits, paintSaveBar, eachOf, eachInputs, eachRecords, eachGate } from './app_bulk.js';
-import { dragOf, moveEvent, dropEvent, fillEvent, refusalOf, Moves, moveTargets, paintMoveMenu, datasetRows } from './app_drag.js';
+import { bulkOf, mountBulkBar, heldWords, eachOf, eachInputs, eachRecords, eachGate, BULK_LIBRARY } from './app_bulk.js';
+import { dragOf, rowKeyOf, moveEvent, dropEvent, fillEvent, refusalOf, Moves, moveTargets, paintMoveMenu, datasetRows } from './app_drag.js';
 
 /** The ViewModel contract this painter speaks. */
 export const PAINTER_CONTRACT = '1.13';
@@ -72,7 +77,7 @@ export function forPanelPainter(vm, changes, words, moves, bulks) {
   const walk = (x) => {
     if (Array.isArray(x)) return x.map(walk);
     if (!isObj(x)) return x;
-    if (typeof x.page === 'string' && x.route === undefined && Object.keys(x).every((k) => ['page', 'args', 'target', 'anchor'].includes(k))) {
+    if (typeof x.page === 'string' && x.route === undefined && Object.keys(x).every((k) => ['page', 'app', 'args', 'target', 'anchor'].includes(k))) {   // a page link (RouteRef; `app`: another application's, 1.13)
       const r = Object.assign({}, x, { route: PAGE_ROUTE + x.page });
       delete r.page;
       return r;
@@ -99,18 +104,19 @@ export function markBulk(vm, bulks) {
   if (!isObj(vm)) return vm;
   const out = JSON.parse(JSON.stringify(vm));
   for (const [id, b] of bulks) {
-    if (!b.edits.count()) continue;
+    const held = b.bar ? b.bar.getValue() : [];
+    if (!held.length) continue;
     const p = findPanel(out, id);
     if (!p) continue;
     const name = isObj(p.data) ? p.data.dataset : null, ds = name && isObj(out.datasets) ? out.datasets[name] : null;
-    const key = b.edits.spec.key;
+    const key = b.spec.key, byKey = new Map(held.map((r) => [String(r.key), r]));
     if (isObj(ds) && key) {
       const names = Array.isArray(ds.fields) ? ds.fields.map((f) => (isObj(f) ? String(f.name) : String(f))) : [];
-      const put = (r) => { const h = b.edits.rows.get(String(r[key])); return h ? Object.assign({}, r, h.values) : r; };
+      const put = (r) => { const h = byKey.get(String(r[key])); return h ? Object.assign({}, r, h.values) : r; };
       if (Array.isArray(ds.rows)) ds.rows = ds.rows.map((r) => (isObj(r) ? put(r) : r));
       else if (Array.isArray(ds.values)) ds.values = ds.values.map((v) => { if (!Array.isArray(v)) return isObj(v) ? put(v) : v; const r = put(Object.fromEntries(names.map((n, i) => [n, v[i]]))); return names.map((n) => r[n]); });
     }
-    const note = { id: 'rv-bulk-held', text: (b.edits.words.bulkChanged || '').replace('{n}', String(b.edits.count())) + ': not saved yet', tone: 'accent' };
+    const note = { id: 'rv-bulk-held', text: heldWords(held.length, b.words), tone: 'accent' };
     p.notices = [note].concat(Array.isArray(p.notices) ? p.notices.filter((n) => !(isObj(n) && n.id === 'rv-bulk-held')) : []);
   }
   return out;
@@ -165,11 +171,12 @@ export class AppPage {
     this.drafts = new Map();                // a flow's values typed so far, by panel id
     this.changes = new ChangeRequests();
     this.moves = new Moves();
-    this.bulks = new Map();                 // panel id -> {edits: BulkEdits, bar} of a table or grid with form.bulk (1.13)
+    this.bulks = new Map();                 // panel id -> {spec, bar, ready, words} of a table or grid with form.bulk (1.13; the bar is Elements' BulkBar)
     this.picks = new Map();                 // panel id -> the keys selected now (the panel painter's select event)
     this.heardKinds = '';
     this.entered = false;
-    const runHost = Object.assign(Object.create(this.host), { run: (e, where, ask) => this.runHost(e, where, ask) });
+    const runHost = Object.assign(Object.create(this.host), { run: (e, where, ask) => this.runHost(e, where, ask), go: (to, where) => this.goTo(to, where) });
+    if (typeof this.host.go !== 'function') delete runHost.go;
     if (typeof this.host.run !== 'function') delete runHost.run;
     this.runner = new EffectRunner(runHost, { runBase: (e, w) => this.runBase(e, w), submit: (p) => this.submit(p), panel: (id) => findPanel(this.vm, id) });
     this.ear = new NoticeEar({ host: this.host, vm: () => this.vm, adopt: (v) => { this.vm = v; this.changes.settle(v); this.moves.settle(); this.draw(); },
@@ -246,7 +253,8 @@ export class AppPage {
       elementSet: (effects, where) => page.runner.run(effects, where || {}),
       elementLibrary: typeof host.elementLibrary === 'function' ? (name) => host.elementLibrary(name) : undefined,
       codeMount: () => page.codeMount(),
-      jobCancel: pick('jobCancel'), upload: pick('upload'), pickFiles: pick('pickFiles'),
+      jobCancel: pick('jobCancel'), upload: pick('upload'),
+      endList: (req) => page.endList(req),
       bind: typeof base.bind === 'function' ? (req) => Promise.resolve(base.bind(req)).then((next) => { const v = page.adopt(next); registerKinds(page.views, page.vm); return v; }) : undefined   // a state write's new bind
     };
     Object.keys(hooks).forEach((k) => { if (hooks[k] === undefined) delete hooks[k]; });
@@ -258,7 +266,7 @@ export class AppPage {
         const r = ev && ev.detail && ev.detail.route;
         if (isObj(r) && typeof r.route === 'string' && r.route.startsWith(PAGE_ROUTE)) {
           if (typeof ev.preventDefault === 'function') ev.preventDefault();
-          this.runner.run([Object.assign({ do: 'go', page: r.route.slice(PAGE_ROUTE.length), args: isObj(r.args) ? r.args : {} }, r.target ? { target: r.target } : {})], { trigger: 'link' });
+          this.runner.run([Object.assign({ do: 'go', page: r.route.slice(PAGE_ROUTE.length), args: isObj(r.args) ? r.args : {} }, typeof r.app === 'string' ? { app: r.app } : {}, r.target ? { target: r.target } : {})], { trigger: 'link' });
         }
       });
       p.addEventListener('elements-view:select', (ev) => { const d = ev && ev.detail; if (isObj(d) && d.panel != null) this.picks.set(String(d.panel), Array.isArray(d.keys) ? d.keys.slice() : []); });
@@ -267,7 +275,7 @@ export class AppPage {
       p.addEventListener('elements-view:drop', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.drop(String(d.panel), d); });
       p.addEventListener('elements-view:move-to', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.moveMenu(String(d.panel), d.key); });
     }
-    this.bars();
+    this.mountBars();
     return vm;
   }
 
@@ -290,7 +298,9 @@ export class AppPage {
   routeHref(ref) {
     if (!isObj(ref) || typeof ref.route !== 'string') return null;
     if (!ref.route.startsWith(PAGE_ROUTE)) { return this.ownRoute ? this.ownRoute(ref) : null; }
-    const h = typeof this.host.pageHref === 'function' ? this.host.pageHref({ page: ref.route.slice(PAGE_ROUTE.length), args: isObj(ref.args) ? ref.args : {} }) : null;
+    const to = Object.assign({ page: ref.route.slice(PAGE_ROUTE.length), args: isObj(ref.args) ? ref.args : {} }, typeof ref.app === 'string' ? { app: ref.app } : {});
+    if (to.app && !this.links().includes(to.app)) return null;                // another application only through the view's links (1.13)
+    const h = typeof this.host.pageHref === 'function' ? this.host.pageHref(to) : null;
     return typeof h === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(h) ? h : null;
   }
 
@@ -380,8 +390,8 @@ export class AppPage {
    * form goes to the host's own post, or (none) is answered sent so the panel painter runs its list.
    */
   async post(req) {
-    const panel = findPanel(this.vm, req.panel), e = editOf(panel), b = bulkOf(panel);
-    if (b && req.trigger === 'submit' && this.heldByBulk(panel, b, req.values)) return { outcome: 'sent', effects: [] };
+    const panel = findPanel(this.vm, req.panel), e = editOf(panel), b = bulkOf(panel, this.vm);
+    if (b && req.trigger === 'submit' && await this.heldByBulk(panel, b, req.values)) return { outcome: 'sent', effects: [] };
     if (!e || req.trigger !== 'submit') {
       if (typeof this.host.post === 'function') return this.host.post(req);
       return { outcome: req.trigger === 'cancel' ? 'cancelled' : 'sent' };
@@ -402,6 +412,33 @@ export class AppPage {
 // ---- level 1.13: notices, bulk saves, selections, moves (methods of AppPage, kept apart for reading) ----
 
 Object.assign(AppPage.prototype, {
+  /** The applications this page may open (AppView.links, 1.13: `<name>@<major>`). */
+  links() { return isObj(this.vm) && isObj(this.vm.app) && Array.isArray(this.vm.app.links) ? this.vm.app.links.map(String) : []; },
+
+  /**
+   * @private a `go` (or a page link) to the host: one of this application's pages, or with `app` another application's page, which the host
+   * opens only as that application's (never a same-named page of this one); an `app` outside the view's links is refused here first.
+   */
+  goTo(to, where) {
+    if (isObj(to) && typeof to.app === 'string' && !this.links().includes(to.app)) {
+      this.log(`the application '${to.app}' is not one this page may open`, to);
+      return { done: false, why: 'not in links' };
+    }
+    return this.host.go(to, where);
+  },
+
+  /** @private every bulk panel of the view has its Save bar (loaded once) */
+  mountBars() {
+    const walk = (v) => {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      const b = typeof v.kind === 'string' && v.id !== undefined ? bulkOf(v, this.vm) : null;
+      if (b) { this.bulkOf(v.id, b); return; }
+      for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]);
+    };
+    walk(isObj(this.vm) ? this.vm.panels : null);
+  },
+
   /** A notice reached this page (the host's inbox): heard as an event is (2.21.5), only that kind's entries of the new bind run. */
   notice(n) { return this.ear.hear(n); },
 
@@ -423,9 +460,10 @@ Object.assign(AppPage.prototype, {
     if (names.length) {
       effect = Object.assign({}, e, { with: Object.assign({}, e.with) });
       for (const name of names) {
-        const spec = eachOf(e.with[name]), rows = this.selected(spec.each);
-        const gate = eachGate(rows.length, null, this.words);
+        const spec = eachOf(e.with[name]), got = this.selected(spec.each);
+        const gate = got.why || eachGate(got.rows.length, spec.max, this.words);
         if (gate) { this.log(`'${e.action}' is not run: ${gate}`, e); return { done: false, why: gate, outcome: 'refused', words: gate }; }
+        const rows = got.rows;
         try { effect.with[name] = eachRecords(spec, rows, this.evaluator()); } catch (x) { this.log(String(x && x.message), e); return { done: false, outcome: 'refused', words: String(x && x.message) }; }
       }
     }
@@ -442,74 +480,101 @@ Object.assign(AppPage.prototype, {
     };
   },
 
-  /** The rows selected now in a panel of the page (its select event's keys, read over its dataset by its row key). */
+  /**
+   * A panel's list the host's runtime fires and evaluates (a progress panel's end, 1.13: the run as `@`): the effects it answers run through
+   * the page's one runner. A host without fireList runs nothing (the list is never evaluated here).
+   * @param {{panel: string, trigger: string, values: Object}} req
+   */
+  async endList(req) {
+    const base = this.base || {};
+    if (typeof base.fireList !== 'function') { this.log(`the ${req.trigger} list of '${req.panel}' is not run: this host does not fire lists`); return { ran: [] }; }
+    const r = (await base.fireList({ panel: String(req.panel), trigger: String(req.trigger), values: isObj(req.values) ? Object.assign({}, req.values) : {} })) || {};
+    (Array.isArray(r.problems) ? r.problems : []).forEach((p) => this.log(`the ${req.trigger} list of '${req.panel}': ${p && p.message}`));
+    return Array.isArray(r.effects) && r.effects.length ? this.runner.run(r.effects, { panel: String(req.panel), trigger: String(req.trigger) }) : { ran: [] };
+  },
+
+  /**
+   * The rows selected now in a panel of the page (its select event's keys, read over its dataset by its row key): {rows, why?}. A selected key
+   * whose row the page no longer has refuses the send in words (it is never dropped without a word).
+   */
   selected(id) {
     const panel = findPanel(this.vm, id);
-    if (!panel) return [];
+    if (!panel) return { rows: [], why: `no panel '${id}' on this page` };
     const h = this.painter && this.painter.handle;
     const keys = (this.picks.get(String(id)) || (h && h.picks && typeof h.picks.get === 'function' ? h.picks.get(String(id)) : null) || []).map(String);
     const d = isObj(panel.data) ? panel.data : {};
-    const key = typeof panel.rowKey === 'string' ? panel.rowKey : typeof d.rowKey === 'string' ? d.rowKey : isObj(panel.form) && panel.form.key ? String(panel.form.key) : null;
+    const key = rowKeyOf(panel, this.vm);
     const name = isObj(panel.data) ? panel.data.dataset : null;
-    if (!key || !name) return [];
-    const rows = datasetRows(this.vm, name);
-    return keys.map((k) => rows.find((r) => String(r[key]) === k)).filter(Boolean);
+    if (!keys.length) return { rows: [] };
+    if (!key || !name) return { rows: [], why: `the panel '${id}' has no row key: its selection cannot be sent` };
+    const rows = datasetRows(this.vm, name), found = keys.map((k) => rows.find((r) => String(r[key]) === k));
+    const lost = keys.filter((k, i) => !found[i]);
+    if (lost.length) return { rows: [], why: `${lost.length} selected row(s) are no longer on the page: select again` };
+    return { rows: found };
   },
 
-  /** @private a cell change of a bulk panel held (not sent): true when it was this panel's to hold */
-  heldByBulk(panel, b, values) {
+  /** @private a cell change of a bulk panel handed to its Save bar (not sent): true when it was this panel's to hold */
+  async heldByBulk(panel, b, values) {
     const v = isObj(values) ? values : {};
     if (!b.key || v[b.key] === undefined || v[b.key] === null) return false;          // no row key: a new row, the form's own action
-    const exists = isObj(panel.data) && panel.data.dataset ? datasetRows(this.vm, panel.data.dataset).some((r) => String(r[b.key]) === String(v[b.key])) : true;
-    if (!exists) return false;
+    const rows = isObj(panel.data) && panel.data.dataset ? datasetRows(this.vm, panel.data.dataset) : null;
+    const row = rows ? rows.find((r) => String(r[b.key]) === String(v[b.key])) : null;
+    if (rows && !row) return false;
     const entry = this.bulkOf(panel.id, b);
-    const got = entry.edits.change(v[b.key], v, v.version);
-    if (!got.ok) this.log(got.why);
+    const bar = await entry.ready;
+    if (!bar) { this.log('the Save bar cannot be drawn here: the change is not kept', panel); return true; }
+    b.fields.filter((f) => Object.prototype.hasOwnProperty.call(v, f) && f !== b.key).forEach((f) => {
+      if (!bar.change(String(v[b.key]), f, v[f], row ? { original: row[f], version: row.version } : undefined)) this.log(`the change of '${f}' was not kept`);
+    });
     this.draw();
     return true;
   },
 
-  /** @private the held changes of one bulk panel (made the first time) */
+  /** @private one bulk panel's Save bar (made, and loaded, the first time) */
   bulkOf(id, b) {
     let entry = this.bulks.get(String(id));
-    if (!entry) { entry = { edits: new BulkEdits(b, { words: this.words }), bar: null }; this.bulks.set(String(id), entry); }
+    if (!entry) {
+      entry = { spec: b, bar: null, words: this.words, ready: null };
+      this.bulks.set(String(id), entry);
+      entry.ready = this.mountBar(String(id), entry);
+    }
     return entry;
   },
 
-  /** @private the Save bars drawn beside the panel painter (host.barHost() names the place; else the painter's parent) */
-  bars() {
-    for (const [id, entry] of this.bulks) {
-      if (!entry.bar) {
-        const place = typeof this.host.barHost === 'function' ? this.host.barHost(id) : this.painter && this.painter.parent ? this.painter.parent : this.painter && this.painter.parentNode;
-        const doc = place && place.ownerDocument;
-        if (!place || !doc) continue;
-        entry.bar = paintSaveBar(doc, place, entry.edits, { words: this.words, save: () => this.saveBulk(id), discard: () => this.discardBulk(id) });
-      }
-      entry.bar.redraw();
-    }
+  /** @private loads Elements' BulkBar and draws it beside the panel painter (host.barHost(id) names the place; else the painter's parent) */
+  async mountBar(id, entry) {
+    const load = typeof this.host.elementLibrary === 'function' ? (n) => this.host.elementLibrary(n) : this.base && typeof this.base.elementLibrary === 'function' ? (n) => this.base.elementLibrary(n) : null;
+    const place = typeof this.host.barHost === 'function' ? this.host.barHost(id) : this.painter && (this.painter.parent || this.painter.parentNode);
+    const doc = place && place.ownerDocument;
+    if (!load || !place || !doc) { this.log(`the Save bar of '${id}' cannot be drawn here`); return null; }
+    try {
+      const lib = await load(BULK_LIBRARY);
+      const at = el(doc, 'div', { class: 'rv-bulk', 'data-bulk': id });
+      place.appendChild(at);
+      entry.bar = mountBulkBar(lib, at, entry.spec, { save: (records) => this.saveBulk(id, records), changed: () => this.draw() });
+      return entry.bar;
+    } catch (x) { this.log(`the Save bar of '${id}' cannot be drawn here: ${x && x.message}`); return null; }
   },
 
-  /** Saves a bulk panel's held changes: one request through the host's bulk hook, one answer; then the panel is asked again. */
-  async saveBulk(id) {
+  /**
+   * One bulk save of a panel's held records: one request through the host's bulk hook, one answer (the bar shows it); a sent save asks the
+   * panel again. Answers the FormAnswer.
+   */
+  async saveBulk(id, records) {
     const entry = this.bulks.get(String(id));
     if (!entry) return { outcome: 'refused', problems: [] };
-    const run = entry.edits.save(typeof this.host.bulk === 'function' ? (req) => this.host.bulk(req) : null);
-    if (entry.bar) entry.bar.redraw();
-    const ans = await run;
-    this.draw();
-    if (ans && ans.outcome === 'sent' && typeof this.host.refresh === 'function') await this.host.refresh({ scope: 'panels', names: [String(id)] });
+    if (typeof this.host.bulk !== 'function') return { outcome: 'refused', problems: [{ message: (this.words && this.words.bulkNoHost) || 'This page cannot save many rows at once' }] };
+    const ans = (await this.host.bulk({ action: entry.spec.action, panel: String(id), records })) || { outcome: 'refused', problems: [] };
+    if (ans.outcome === 'sent' && typeof this.host.refresh === 'function') await this.host.refresh({ scope: 'panels', names: [String(id)] });
     return ans;
   },
-
-  /** Takes back every held change of a bulk panel. */
-  discardBulk(id) { const entry = this.bulks.get(String(id)); if (entry) { entry.edits.discard(); this.draw(); } },
 
   /**
    * A move gesture on a panel ({trigger: move | reorder, key, to?, lane?, parent?, before?}): checked, drawn in place (pending), then the
    * panel's list for it runs with the event; a refused list puts the item back with the server's words. Answers {ok, why?, ran?}.
    */
   async move(id, g) {
-    const panel = findPanel(this.vm, id), spec = dragOf(panel);
+    const panel = findPanel(this.vm, id), spec = dragOf(panel, this.vm);
     if (!spec) return { ok: false, why: 'this panel offers no move' };
     const got = moveEvent(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], g);
     if (!got.ok) return got;
@@ -518,7 +583,7 @@ Object.assign(AppPage.prototype, {
 
   /** A drop of a key of a type on a target panel ({type, key, at?}). */
   async drop(id, d) {
-    const target = dragOf(findPanel(this.vm, id));
+    const target = dragOf(findPanel(this.vm, id), this.vm);
     const got = dropEvent(target, d && d.type, d && d.key, d && d.at);
     if (!got.ok) return got;
     return this.runMove(target.panel, 'drop', got.event, target.lists.drop);
@@ -538,10 +603,10 @@ Object.assign(AppPage.prototype, {
 
   /** The places "Move to…" offers for a row of a panel. */
   moveTargets(id, key) {
-    const panel = findPanel(this.vm, id), spec = dragOf(panel);
+    const panel = findPanel(this.vm, id), spec = dragOf(panel, this.vm);
     if (!spec) return [];
     const others = [];
-    const walk = (v) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (typeof v.kind === 'string' && v.id !== undefined) { const s = dragOf(v); if (s) others.push(s); } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
+    const walk = (v) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (typeof v.kind === 'string' && v.id !== undefined) { const s = dragOf(v, this.vm); if (s) others.push(s); } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
     walk(this.vm && this.vm.panels);
     return moveTargets(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], key, others, this.words);
   },

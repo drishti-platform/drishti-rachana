@@ -8,7 +8,8 @@
 // never run (they were evaluated without it). A notice does not act for the reader and does not move them: only the effects of a page's `on:`
 // (set, toggle, clear, notify, refresh, open, close) run; any other effect in a list is left out and logged (the compile refuses it,
 // RCH-2157; this is the painter's own guard). A page whose view is below contract 1.13 hears no notice (there `notice` is an event name).
-// The notice handed to the host is data only: its kind, title and time and the fields its kind declares, at most 16 and 4 KB of text.
+// The notice handed to the host's bind is the event the runtime's NoticeBinder reads, {name: 'notice', kind, payload: {title, at, ...fields}},
+// data only: its kind, title and time and the fields its kind declares, at most 16 and 4 KB of text.
 
 import { compareLevels, PAYLOAD_FIELDS, PAYLOAD_TEXT } from './app_effects.js';
 
@@ -88,6 +89,15 @@ export function noticeOf(n, kinds) {
 }
 
 /**
+ * A notice as the bind hears it (pure; the runtime's NoticeBinder): {name: 'notice', kind, payload} with the title, the time and the fields
+ * flat in payload (a notice kind may not declare a field named title or at, RCH-2334).
+ * @param {{kind, title, at, fields}} notice a notice as noticeOf answers it
+ */
+export function bindEvent(notice) {
+  return { name: NOTICE_TRIGGER, kind: notice.kind, payload: Object.assign({}, notice.fields, { title: notice.title, at: notice.at }) };
+}
+
+/**
  * The notices of one painted page. The page side is {host, vm() -> the view now, adopt(viewModel) -> paints a view the bind answered,
  * run(effects, where) -> Promise (the page's effect runner), log(text)}: an AppPage hands its own.
  */
@@ -122,7 +132,7 @@ export class NoticeEar {
     }
     const host = this.page.host || {};
     if (typeof host.bind !== 'function') { this.log(`the notice '${kind}' is not heard: this host does not bind with a notice`); return { ran: [], heard: false }; }
-    const ask = { notice: { kind, title: got.notice.title, at: got.notice.at, fields: Object.assign({}, got.notice.fields) } };
+    const ask = { event: bindEvent(got.notice) };
     const answer = (await host.bind(ask)) || {};
     if (isObj(answer.viewModel) && typeof this.page.adopt === 'function') this.page.adopt(answer.viewModel);
     const on = isObj(answer.on) ? answer.on : isObj(answer.viewModel) && isObj(answer.viewModel.on) ? answer.viewModel.on : {};

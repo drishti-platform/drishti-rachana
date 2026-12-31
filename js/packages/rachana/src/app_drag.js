@@ -39,12 +39,29 @@ export function datasetRows(vm, name) {
 }
 
 /**
+ * The field that names a row of a panel (pure; SPEC 2.21.9): the panel's `rowKey`, its data's `rowKey`, its form's `key`, else the one
+ * field of the `data:` entry's key (Dataset.key) its rows read; null when there is none (a selection or a move of it is then refused).
+ * @param {Object} panel a PanelView
+ * @param {Object} [vm] the ViewModel (its datasets)
+ */
+export function rowKeyOf(panel, vm) {
+  if (!isObj(panel)) return null;
+  const d = isObj(panel.data) ? panel.data : {};
+  if (typeof panel.rowKey === 'string' && panel.rowKey) return panel.rowKey;
+  if (typeof d.rowKey === 'string' && d.rowKey) return d.rowKey;
+  if (isObj(panel.form) && panel.form.key) return text(panel.form.key);
+  const ds = isObj(vm) && isObj(vm.datasets) && typeof d.dataset === 'string' ? vm.datasets[d.dataset] : null;
+  return isObj(ds) && Array.isArray(ds.key) && ds.key.length === 1 && typeof ds.key[0] === 'string' ? ds.key[0] : null;
+}
+
+/**
  * A panel's move facts (pure), or null when it offers no move and takes no drop: {panel, kind, dataset, key, title, board?, reorder, reparent?,
  * drag?, drop?, lists}. `board` {column, lane, columns}; `reparent` {node, parent}; `drag` the type it offers; `drop` the types it accepts;
  * `lists` the panel's `on` lists of the three triggers.
  * @param {Object} panel a PanelView
+ * @param {Object} [vm] the ViewModel (a table's row key from its data entry)
  */
-export function dragOf(panel) {
+export function dragOf(panel, vm) {
   if (!isObj(panel) || typeof panel.kind !== 'string') return null;
   const d = isObj(panel.data) ? panel.data : {}, on = isObj(panel.on) ? panel.on : {};
   const lists = {};
@@ -57,7 +74,7 @@ export function dragOf(panel) {
     out.key = d.node ? text(d.node) : null;
     if (panel.reparent === true && d.parent) out.reparent = { node: text(d.node), parent: text(d.parent), label: d.label ? text(d.label) : text(d.node) };
   } else {
-    out.key = typeof panel.rowKey === 'string' ? panel.rowKey : typeof d.rowKey === 'string' ? d.rowKey : isObj(panel.form) && panel.form.key ? text(panel.form.key) : null;
+    out.key = rowKeyOf(panel, vm);
     out.reorder = panel.reorder === true && ['table', 'grid', 'ladder'].includes(panel.kind);
   }
   if (isObj(panel.drag) && DRAG_TYPE.test(text(panel.drag.as))) out.drag = text(panel.drag.as);
@@ -208,7 +225,7 @@ export class Moves {
     const byPanel = new Map();
     for (const m of this.items.values()) { const l = byPanel.get(m.panel) || []; l.push(m); byPanel.set(m.panel, l); }
     for (const [id, list] of byPanel) {
-      const p = findIn(out, id), spec = p ? dragOf(p) : null;
+      const p = findIn(out, id), spec = p ? dragOf(p, out) : null;
       if (!p) continue;
       if (spec && spec.dataset && isObj(out.datasets) && isObj(out.datasets[spec.dataset])) {
         let rows = datasetRows(out, spec.dataset).map((r) => Object.assign({}, r));

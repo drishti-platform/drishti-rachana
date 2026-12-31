@@ -65,7 +65,8 @@ test('the bind for one notice: the host binds WITH the notice and only that kind
   const p = pageOf(vm, () => answer);
   const out = await new NoticeEar(p.side).hear(WAITING);
   assert.equal(out.heard, true);
-  assert.deepEqual(p.binds, [{ notice: { kind: 'approvals.waiting', title: 'A request waits for you', at: '2026-01-15T10:00:00Z', fields: { request: 'R9', user: 'ana' } } }]);
+  // the event NoticeBinder reads: {name: notice, kind, payload} with the title, the time and the fields flat in payload
+  assert.deepEqual(p.binds, [{ event: { name: 'notice', kind: 'approvals.waiting', payload: { request: 'R9', user: 'ana', title: 'A request waits for you', at: '2026-01-15T10:00:00Z' } } }]);
   assert.deepEqual(p.ran, [{ effects: [{ do: 'refresh', scope: 'data', names: ['requests'] }, { do: 'notify', text: 'A request waits for you: ana' }], where: { trigger: 'notice', kind: 'approvals.waiting' } }]);
 });
 

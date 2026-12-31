@@ -3,8 +3,9 @@
 //
 // ViewModels of contract 1.13 for the painter's Node tests, written by hand in the shapes of viewmodel-1.13.schema.json (Dataset.job,
 // ProgressData, FormField.upload, ViewModel.on.notice, AppView.notices) and of the level 1.13 view and fire cases (conformance/1/sutra/
-// level-1-13/views.yaml, conformance/1/fire/level-1-13.yaml): the same runs, contracts and notices. Until the compiler of level 1.13 is
-// built, these stand for its answers; the tests that read compiled views come with that build. Synthetic data only.
+// level-1-13/views.yaml, conformance/1/fire/level-1-13.yaml): the same runs, contracts and notices, in the shapes of the merged
+// spec/1/viewmodel.schema.json (ProgressData.on, NoticeOn, EffectView.app, Dataset.key). Until the checked-in runtime bundles are rebuilt
+// from the 1.13 compiler, these stand for its answers. Synthetic data only.
 
 export const RUNS = Object.freeze([
   { id: 'r2', state: 'running', step: 2, of: 3, percent: 40, words: 'Checking 2 of 5 files', started: '2026-01-15T09:00:00Z', by: 'ana' },
@@ -20,11 +21,11 @@ export function progressView(runs) {
       history: { fields: [{ name: 'ID' }], values: [], key: ['ID'] }
     },
     panels: [{
-      id: 'load-progress', kind: 'progress', data: { dataset: 'runs', steps: ['Read', 'Check', 'Write'], cancel: true },
-      on: {
-        done: [{ do: 'refresh', scope: 'data', names: ['history'] }, { do: 'notify', text: 'Loaded rows' }],
-        failed: [{ do: 'notify', text: 'The load failed', tone: 'bad' }]
-      }
+      id: 'load-progress', kind: 'progress', data: { dataset: 'runs', steps: ['Read', 'Check', 'Write'], cancel: true,
+        on: {                                                                         // ProgressData.on: as written, evaluated over the run by the runtime
+          done: [{ do: 'refresh', scope: 'data', names: ['history'] }, { do: 'notify', text: 'Loaded ${@.words}' }],
+          failed: [{ do: 'notify', text: 'The load failed: ${@.words}', tone: 'bad' }]
+        } }
     }]
   };
 }

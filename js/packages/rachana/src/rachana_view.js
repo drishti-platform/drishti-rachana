@@ -244,7 +244,14 @@ export function defineRachanaView(o) {
         refresh: async () => { if (!view.screen) return { done: false }; const m = stamp(await view.screen.setState(view.screen.stateDelta || {})); await view.show(m); return { done: true }; },
         bind: async (req) => {                                                     // the view built again WITH the event (screen operation view, event): its on lists hear it
           if (!view.screen || !req || !req.event) return {};
-          return { viewModel: stamp(await view.screen.hear({ name: req.event.name, payload: req.event.payload || {} })) };
+          const ev = Object.assign({ name: req.event.name, payload: req.event.payload || {} }, typeof req.event.kind === 'string' ? { kind: req.event.kind } : {});   // a notice carries its kind (1.13)
+          return { viewModel: stamp(await view.screen.hear(ev)) };
+        },
+        fireList: async (req) => {                                                 // a panel's list fired by the reference runtime (a progress panel's end, 1.13): evaluated there, run by the page
+          if (!view.screen || !req) return { effects: [], problems: [{ message: 'The page is not bound' }] };
+          const r = await view.screen.fire([{ panel: req.panel, trigger: req.trigger, values: req.values || {} }]);
+          const step = (r.steps || [])[0] || {};
+          return { effects: Array.isArray(step.effects) ? step.effects : [], problems: Array.isArray(step.problems) ? step.problems : [] };
         },
         flow: async (req) => {
           const u = user(), sc = view.screen;

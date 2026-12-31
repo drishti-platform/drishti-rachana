@@ -22,11 +22,11 @@ export { markScenarios, previewDataset, runtimeEvaluate, WhatIfClock, scenarioPa
 export { AppPage, isAppView, forPanelPainter, PAINTER_CONTRACT, PAGE_ROUTE, registerKinds } from './app_view.js';
 export { elementKind, elementKinds, elementOptions, pinProblem, bindWrites, plainData } from './app_elements.js';
 export { codeKind, PageStore } from './app_code.js';
-export { progressKind, progressOf, jobOf, runOf, runRows, RunWatch, PROGRESS_KIND } from './app_progress.js';
-export { uploadOf, UploadField, paintUpload, accepts, replyOf } from './app_upload.js';
-export { NoticeEar, listensTo, noticeOf, hearsNotices } from './app_notice.js';
-export { rowsOf, RowsValue, paintRows } from './app_rows.js';
-export { bulkOf, BulkEdits, paintSaveBar, cellProblems, eachOf, eachRecords, eachGate } from './app_bulk.js';
-export { dragOf, moveEvent, dropEvent, fillEvent, Moves, moveTargets, paintMoveMenu } from './app_drag.js';
+export { progressKind, progressOf, jobOf, runRows, PROGRESS_KIND } from './app_progress.js';
+export { uploadOf, uploadValue, mountUpload } from './app_upload.js';
+export { NoticeEar, listensTo, noticeOf, hearsNotices, bindEvent } from './app_notice.js';
+export { rowsOf, rowsValue, mountRows } from './app_rows.js';
+export { bulkOf, mountBulkBar, barProblems, eachOf, eachRecords, eachGate } from './app_bulk.js';
+export { dragOf, rowKeyOf, moveEvent, dropEvent, fillEvent, Moves, moveTargets, paintMoveMenu } from './app_drag.js';
 export { appFormKind, needsAppForm, APP_FORM_KIND } from './app_form.js';
 export const STATUS = "bundles built; data client and <rachana-view> (B2, B3), the worker bind (R4), applications (contract 1.10), element and code panels (contracts 1.11, 1.12), complete applications (contract 1.13: progress, upload, notices, bulk, rows, moves)";

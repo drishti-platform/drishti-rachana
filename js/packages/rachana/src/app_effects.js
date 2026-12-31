@@ -198,7 +198,7 @@ export class EffectRunner {
       return (await h[name](arg, where)) || { done: true };
     };
     switch (e.do) {
-      case 'go': return call('go', Object.assign({ page: e.page, args: isObj(e.args) ? Object.assign({}, e.args) : {} }, e.target ? { target: e.target } : {}));
+      case 'go': return call('go', Object.assign({ page: e.page, args: isObj(e.args) ? Object.assign({}, e.args) : {} }, typeof e.app === 'string' && e.app ? { app: e.app } : {}, e.target ? { target: e.target } : {}));   // app: another application's page (1.13)
       case 'refresh': return call('refresh', Object.assign({ scope: e.scope || 'page' }, Array.isArray(e.names) ? { names: e.names.slice() } : {}));
       case 'fire': {
         const fits = payloadFits(e.payload);
