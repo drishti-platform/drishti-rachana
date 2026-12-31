@@ -150,6 +150,10 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **GenUI kit fixes**: a page control with only `kind`, `id` and `label` (a search box) is no longer read as a hand-written link
   (`RGK-135`); a scenario's or a driven session's `action:` step also finds the page's tools (`page: tools:`), not only actions of panels; `dryRun` is
   not judged when nothing was sent; the runner reads the empty list `[]`; a work order's language card says the application's level.
+- **The drive runner reads an effect's `when:`**: a comparison `==` or `!=` of two values it reads (`null` is empty), or one value it
+  reads; a false `when` skips the effect, and one it cannot read skips it with "not judged" (a write so skipped makes the outcome not
+  judged). A click on a panel whose `rows` are an expression it cannot read (a tree table built with `map`) is not judged, and so are the
+  overlay and state assertions after it, instead of failing as a click on a panel with no rows.
 - **The Kit's tool-call log** (`tools/sajha/docs/TOOLS.md`, "The tool-call log"): off as shipped; with the `call_log_folder` setting each tool
   call adds one JSON line (tool, start, milliseconds, outcome code, byte counts, request id) and never an argument value, a row, a file
   body, a prompt or a token; a canary test proves it for success, refusal, error and timeout.
