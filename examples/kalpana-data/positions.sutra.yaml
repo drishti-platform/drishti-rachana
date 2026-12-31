@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 # Synthetic demo content: fictional desks, clients and figures. The board of the first-hour guide (docs/KALPANA_FIRST_HOUR.md).
-rachana: 1.10
+rachana: 1.9
 sutra: positions-board
 version: 1
 title: { id: "'Positions by desk'" }

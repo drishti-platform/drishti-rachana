@@ -2,7 +2,7 @@
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """The owner's rule (2026-12-10): every Sutra writer uses the LATEST language level, taken from Rachana (Core's Grammar.DEFAULT_LEVEL, the key
 `language` of spec/1/rachana.lang.json), and DEFAULT_LEVEL stays the newest. No writer of this repository holds a level literal, and every
-bundled library is written for that level (its manifest and each fragment, Sutra and example). Comparisons of a level in the compiler
+bundled library is written for the newest released level (its manifest and each fragment, Sutra and example), never a draft level. Comparisons of a level in the compiler
 (`atLeast(level, "1.4")`) are not writers and are not read here."""
 import json
 import re
@@ -11,7 +11,11 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LATEST = str(json.loads((ROOT / "spec/1/rachana.lang.json").read_text(encoding="utf-8"))["language"])
+NEWEST = str(json.loads((ROOT / "spec/1/rachana.lang.json").read_text(encoding="utf-8"))["language"])     # the runtime's newest level (may be a draft)
+# The level the libraries and examples are written at: the newest RELEASED level, read from the release marker of CHANGELOG.md (each release
+# heading names its language level, "## 1.11.0 (2026-12-30): language level 1.9"). A draft level never forces content forward.
+_RELEASED = re.findall(r"^## \d+\.\d+\.\d+ \([0-9-]+\): language level (1\.\d+)$", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+LATEST = _RELEASED[0] if _RELEASED else NEWEST
 
 # a writer: code that makes the text `rachana: 1.N`, or a string that is a level in a tool that writes Sutras
 WRITER_ROOTS = ["tools/sajha", "tools/libraries", "js/packages/rachana-cli/src", "js/packages/rachana-studio/src", "js/packages/rachana/src",
