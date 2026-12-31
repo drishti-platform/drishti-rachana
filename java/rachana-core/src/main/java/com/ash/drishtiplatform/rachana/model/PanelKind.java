@@ -131,13 +131,14 @@ public enum PanelKind {
      * Language 1.10 (SPEC 2.18.5): a form in steps a reader walks through ({@code flow:} the form's grammar with its {@code steps}, required),
      * a draft and a status the server keeps; {@code initial}, {@code submitLabel}, {@code cancelLabel} as a form panel's.
      */
-    FLOW(Set.of("flow"), Ordered.set("initial", "submitLabel", "cancelLabel"));
+    FLOW(Set.of("flow"), Ordered.set("initial", "submitLabel", "cancelLabel")),
+    PROGRESS(Set.of("rows"), Ordered.set("steps", "cancel"));
 
 
 
     /** The language level that brought each kind not of level 1.0 (SUTRA_EXPANSION 6.2). */
     private static final java.util.Map<PanelKind, String> SINCE = Ordered.map(GRID, "1.1", TREE, "1.1", CHART, "1.1", LIVE, "1.2", TREEMAP, "1.2",
-            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3", GROUP, "1.4", PROSE, "1.4", IMAGE, "1.4", ALERT, "1.4", HOST, "1.4", FLOW, "1.10");
+            BULLET, "1.2", FORM, "1.2", SPANS, "1.3", SEQUENCE, "1.3", THREAD, "1.3", BOARD, "1.3", GROUP, "1.4", PROSE, "1.4", IMAGE, "1.4", ALERT, "1.4", HOST, "1.4", FLOW, "1.10", PROGRESS, "1.13");
 
     /** The options a later level added to a kind of an earlier one, with that level: used below it they are {@code RCH-2008}. */
     private static final java.util.Map<PanelKind, java.util.Map<String, String>> OPTION_SINCE = Ordered.map(

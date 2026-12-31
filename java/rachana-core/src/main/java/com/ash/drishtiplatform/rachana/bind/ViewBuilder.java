@@ -506,6 +506,20 @@ public final class ViewBuilder {
         if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {   // level 1.10, SPEC 2.18.2
             view = appPage(s, view, eval, r.event());
         }
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys113.COMPILED_JOBS) instanceof Map<?, ?> jobs && view.datasets() != null) {   // contract 1.13: Dataset.job
+            Map<String, ViewModel.Dataset> marked = new LinkedHashMap<>(view.datasets());
+            jobs.forEach((k, j) -> {
+                if (marked.get(String.valueOf(k)) instanceof ViewModel.Dataset d) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> job = (Map<String, Object>) j;
+                    marked.put(String.valueOf(k), d.withJob(job));
+                }
+            });
+            view = view.withDatasets(marked);
+        }
+        if (com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level()) && com.ash.drishtiplatform.rachana.view.Contract113.uses(view) != null) {
+            view = view.withStamp(com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE);   // contract 1.13 (SPEC 2.21.13)
+        }
         return withContract13(view, r);
     }
 
@@ -519,6 +533,10 @@ public final class ViewBuilder {
             for (Map.Entry<?, ?> e : lists.entrySet()) {
                 String trigger = String.valueOf(e.getKey());
                 Object payload = event != null && trigger.equals(event.get("name")) ? event.get("payload") : null;
+                if ("notice".equals(trigger)) {                                   // level 1.13 (SPEC 2.21.5): the entries, for one notice only its kind's that hold
+                    on.put(trigger, NoticeBinder.bind(binder, el, (List<Map<String, Object>>) e.getValue(), eval, payload == null ? null : event));
+                    continue;
+                }
                 on.put(trigger, binder.effects((List<Map<String, Object>>) e.getValue(), FlowBinder.withEntry(eval, "event", payload == null ? Map.of() : payload)));
             }
         }
@@ -638,6 +656,13 @@ public final class ViewBuilder {
      * so a view that would carry them is refused ({@code RCH-5004}); reasons and the point read degrade to the plain mask and are left out.
      */
     private ViewModel withContract13(ViewModel view, Request r) {
+        if (r.painter() != null && minor(r.painter()) < 13 && view.contract() != null && minor(view.contract()) >= 13) {   // contract 1.13: refused, never cut
+            String why = com.ash.drishtiplatform.rachana.view.Contract113.uses(view);
+            if (why != null) {
+                throw new com.ash.drishtiplatform.rachana.RachanaException(com.ash.drishtiplatform.rachana.RachanaCode.PAINTER_TOO_OLD, why + " (ViewModel contract 1.13), and the painter "
+                        + "speaks contract " + r.painter() + ": the view is not cut but refused; build it for a painter of contract 1.13 or later");
+            }
+        }
         if (r.painter() != null && minor(r.painter()) < 12 && com.ash.drishtiplatform.rachana.view.Contract111.uses(view) != null) {   // contracts 1.11, 1.12: cut, never refused
             view = com.ash.drishtiplatform.rachana.view.Contract111.forPainter(view, minor(r.painter()));
             view = view.withStamp(com.ash.drishtiplatform.rachana.view.Contract110.uses(view) != null ? "1.10" : ViewModel.CONTRACT);

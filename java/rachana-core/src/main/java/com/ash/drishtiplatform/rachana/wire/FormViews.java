@@ -151,6 +151,7 @@ public final class FormViews {
                     m.put("shown", on);                                   // the field's when over the bound values
                 }
             }
+            FormViews113.field(m, rawField(p, fd.id()));                  // contract 1.13 (SPEC 2.21.7, 2.21.8): rows, check
             fields.add(m);
         }
         out.put("fields", fields);
@@ -181,6 +182,7 @@ public final class FormViews {
                 out.put("optimistic", true);
             }
         }
+        FormViews113.form(out, p.options().get(Form.KEY));                // level 1.13 (SPEC 2.21.6): bulk, bulkMax
         if (f.edit() != null && rows != null && rows.kind() == Node.Kind.ARRAY) {
             Node arr = rows;
             List<Map<String, Object>> rv = new ArrayList<>();

@@ -264,12 +264,14 @@ public record Form(String title, String key, String edit, String create, String 
             out.remove("edit");
             out.remove("new");
         }
+        out.remove("bulk");                                               // level 1.13 (SPEC 2.21.6): read by the panel, not the form's grammar
+        out.remove("bulkMax");
         for (String list : List.of("fields", "rules")) {
             if (out.get(list) instanceof List<?> l) {
                 List<Object> copy = new ArrayList<>();
                 for (Object o : l) {
-                    if (o instanceof Map<?, ?> om && om.containsKey("when")) {
-                        Map<Object, Object> c = new LinkedHashMap<>(om);
+                    if (o instanceof Map<?, ?> om && (om.containsKey("when") || "fields".equals(list) && strip113(om) != om)) {
+                        Map<Object, Object> c = new LinkedHashMap<>("fields".equals(list) ? strip113(om) : om);
                         c.remove("when");
                         copy.add(c);
                     } else {
@@ -280,6 +282,36 @@ public record Form(String title, String key, String edit, String create, String 
             }
         }
         return out;
+    }
+
+    /** The field type of level 1.13's line items (SPEC 2.21.7). */
+    public static final String ROWS = "rows";
+
+    /**
+     * A field without the words of level 1.13 (SPEC 2.21.4, 2.21.7, 2.21.8), for the form's grammar: no {@code check}, {@code upload} or
+     * {@code multiple}; a {@code rows} field read as a text field of the same id, label, step and when (its own keys are checked where it is
+     * written, and its view is drawn from the text as written). The same map when it has none of them.
+     */
+    static Map<?, ?> strip113(Map<?, ?> f) {
+        boolean rows = ROWS.equals(f.get("type"));
+        if (!rows && !f.containsKey("check") && !f.containsKey("upload") && !f.containsKey("multiple")) {
+            return f;
+        }
+        Map<Object, Object> c = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> e : f.entrySet()) {
+            String k = String.valueOf(e.getKey());
+            if (List.of("check", "upload", "multiple").contains(k)) {
+                continue;
+            }
+            if (rows && List.of("type", "fields", "min", "max", "key", "rules").contains(k)) {
+                continue;
+            }
+            c.put(e.getKey(), e.getValue());
+        }
+        if (rows) {
+            c.put("type", "text");
+        }
+        return c;
     }
 
     /** The first names a rule of language level 1.10 may read beside the fields (SPEC 2.18.6): the screen's. */
@@ -293,10 +325,10 @@ public record Form(String title, String key, String edit, String create, String 
     /** As {@link #fromOption(Object)}; {@code standalone} for a form panel's form (level 1.2), which opens as the panel itself. */
     public static Optional<Form> fromOption(Object raw, boolean standalone) {
         Object plain = strip110(raw, false);
-        if (!(plain instanceof Map<?, ?>) || !problems(plain, standalone, true, true).isEmpty()) {   // read at its level when the Sutra was
+        if (!(plain instanceof Map<?, ?>) || !com.ash.drishtiplatform.rachana.el.FormRules.withLists(true, () -> problems(plain, standalone, true, true)).isEmpty()) {   // read at its level when the Sutra was
             return Optional.empty();
         }
-        return Optional.of(read((Map<?, ?>) plain));
+        return Optional.of(com.ash.drishtiplatform.rachana.el.FormRules.withLists(true, () -> read((Map<?, ?>) plain)));
     }
 
     /** What is wrong with a written {@code form:}, in words (empty when it reads). */

@@ -182,6 +182,7 @@ public final class Binder {
             case IMAGE -> level14.image(p, c);
             case ALERT -> level14.alert(p, c);
             case HOST -> level14.host(p, c);                               // a module's own kind (SPEC 2.11.14)
+            case PROGRESS -> ProgressBinder.bind(this, p, c);              // language 1.13 (SPEC 2.21.2): the runs of a job
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.drishtiplatform.rachana.view.Emptiness.of(data);
         PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer() || explanation != null,
@@ -207,6 +208,7 @@ public final class Binder {
         if (p.options().get(com.ash.drishtiplatform.rachana.model.Interact.ENTRY) instanceof String entry) {   // contract 1.7: the entry the panel's rows come from (R6)
             v = v.withEntry(entry);
         }
+        v = gestures(p, c, v);                                               // contract 1.13, SPEC 2.21.9: drag and drop
         if (v.data() instanceof PanelData.Table t) {                        // contract 1.5, SPEC 2.11.22: the caption and the declared row actions
             boolean declared = p.options().containsKey(com.ash.drishtiplatform.rachana.model.Effects.ROW_ACTIONS) && !t.rowsHaveActions();   // a row with actions shows the header itself
             String caption = p.option("caption").isPresent() ? landmarkLabel(p.option("caption").get(), c) : null;
@@ -454,6 +456,28 @@ public final class Binder {
         return out.isEmpty() ? null : Map.of(trigger, out);
     }
 
+    /** The panel's drag and drop (contract 1.13, SPEC 2.21.9): the keys as compiled, and the gesture lists evaluated over the panel. */
+    private PanelView gestures(Panel p, BindContext c, PanelView v) {
+        Map<String, Object> on = new java.util.LinkedHashMap<>();
+        for (String t : com.ash.drishtiplatform.rachana.parse.Drag113.TRIGGERS) {
+            List<Map<String, Object>> list = com.ash.drishtiplatform.rachana.model.Effects.list(p, t);
+            if (!list.isEmpty()) {
+                on.put(t, effects(list, c.eval()));
+            }
+        }
+        Object drag = p.options().get("drag");
+        Object drop = p.options().get("drop");
+        if (on.isEmpty() && drag == null && drop == null && p.options().get("reorder") == null && p.options().get("reparent") == null) {
+            return v;
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> dragView = drag instanceof Map<?, ?> d ? (Map<String, Object>) d : null;
+        @SuppressWarnings("unchecked")
+        Map<String, Object> dropView = drop instanceof Map<?, ?> d ? (Map<String, Object>) d : null;
+        return v.withGestures(Boolean.TRUE.equals(p.options().get("reorder")) ? Boolean.TRUE : null,
+                Boolean.TRUE.equals(p.options().get("reparent")) ? Boolean.TRUE : null, dragView, dropView, on);
+    }
+
     /**
      * The effect lists of control {@code control} of {@code s} (level 1.2, I1: {@code change}) for the view, evaluated over the screen
      * ({@code rc}, no row); a value read from the event ({@code event}: the control's new value) is filled in when it fires. Null when
@@ -574,6 +598,9 @@ public final class Binder {
                     }
                 }
                 case "go" -> {                                               // level 1.10 (SPEC 2.18.3.1): the host opens the page
+                    if (e.get("app") != null) {
+                        v.put("app", e.get("app"));                         // level 1.13 (SPEC 2.21.10): a page of another application
+                    }
                     v.put("page", e.get("page"));
                     if (e.get("args") instanceof Map<?, ?> args) {
                         Map<String, Object> a = new java.util.LinkedHashMap<>();
@@ -639,6 +666,10 @@ public final class Binder {
                         Map<String, Object> w = new java.util.LinkedHashMap<>();
                         Map<String, Object> we = new java.util.LinkedHashMap<>();
                         with.forEach((k, x) -> {
+                            if (x instanceof Map<?, ?> each) {                      // level 1.13 (SPEC 2.21.6): {each, record}, the record's expressions as written
+                                w.put(String.valueOf(k), each);
+                                return;
+                            }
                             if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) != null) {
                                 we.put(String.valueOf(k), com.ash.drishtiplatform.rachana.model.Effects.eventPath(x));
                                 return;

@@ -212,7 +212,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
           on: { reorder: [ { host: tasks.reorder, with: { key: event.key, before: event.before } } ] }
@@ -263,7 +262,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - id: focus
@@ -329,7 +327,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           on: { reorder: [ { host: tasks.reorder, with: { key: event.key } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/on/reorder"}]}
@@ -353,7 +350,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: Task }
     expect: {"ok": false, "problems": [{"code": "RCH-2338", "path": "/panels/0/drag/as"}]}
@@ -370,7 +366,7 @@ cases:
       app: ops
       title: { id: "'home'" }
       data:
-        tasks: { table: tasks, key: ID }
+        tasks: { table: tasks }
       state:
         picked: { type: text }
       panels:
@@ -396,7 +392,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - { id: focus, kind: markdown, text: "Here", on: { drop: { accepts: [], do: [ { set: { state: picked, to: "event.key" } } ] } } }

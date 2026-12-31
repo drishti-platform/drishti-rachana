@@ -322,5 +322,5 @@ cases:
       data:
         limits: { table: limits, key: LIMIT_ID }
       panels:
-        - { id: t, kind: table, rows: "$.limits", key: LIMIT_ID, columns: [ { label: Id, bind: "@.LIMIT_ID" } ], form: { edit: beside, action: limits.update, fields: [ { id: lines, label: Lines, type: rows, fields: [ { id: account, type: text } ] } ] } }
+        - { id: t, kind: table, rows: "$.limits", columns: [ { label: Id, bind: "@.LIMIT_ID" } ], form: { key: id, edit: beside, action: limits.update, fields: [ { id: lines, label: Lines, type: rows, fields: [ { id: account, type: text } ] } ] } }
     expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0"}]}

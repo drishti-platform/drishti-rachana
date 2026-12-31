@@ -47,6 +47,14 @@ public final class EffectsReader {
         return this;
     }
 
+    private boolean drag113;
+
+    /** Reads the drag triggers {@code move}, {@code reorder} and {@code drop} (level 1.13, SPEC 2.21.9; checked first by {@link Drag113}). */
+    public EffectsReader drag113(boolean on) {
+        this.drag113 = on;
+        return this;
+    }
+
     private List<String> built() {
         return AppPage.current() != null ? Effects.BUILT_EFFECTS_110 : level14 ? Effects.BUILT_EFFECTS_14 : Effects.BUILT_EFFECTS;
     }
@@ -82,7 +90,9 @@ public final class EffectsReader {
         Map<String, Object> onSelect = null;
         for (Map.Entry<String, PNode> e : on.map().entrySet()) {
             String trigger = e.getKey();
-            List<String> kinds = "flow".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys.FLOW_TRIGGERS.contains(trigger) ? List.of("flow") : null)
+            List<String> kinds = drag113 && Drag113.TRIGGERS.contains(trigger) ? List.of(kind)   // level 1.13 (SPEC 2.21.9): checked by Drag113
+                    : "flow".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys.FLOW_TRIGGERS.contains(trigger) ? List.of("flow") : null)
+                    : "progress".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS.contains(trigger) ? List.of("progress") : null)   // level 1.13 (SPEC 2.21.2)
                     : Effects.BUILT.get(trigger);
             if (kinds == null) {
                 problem("RCH-2023", Effects.TRIGGERS.contains(trigger)
@@ -94,13 +104,19 @@ public final class EffectsReader {
                 problem("RCH-2023", "'" + kind + "' panels do not fire " + trigger + " (" + trigger + ": " + String.join(", ", kinds) + ")", e.getValue());
                 continue;
             }
-            if (!e.getValue().isList()) {
+            PNode listed = drag113 ? Drag113.list(trigger, e.getValue()) : e.getValue();
+            if (!listed.isList()) {
                 problem("RCH-2012", "on." + trigger + " is a list of effects, run in order", e.getValue());
                 continue;
             }
             List<Map<String, Object>> list = new ArrayList<>();
-            for (PNode x : e.getValue().list()) {
-                boolean atFire = Effects.AT_FIRE.contains(trigger) || "flow".equals(kind);
+            AppPage pg = AppPage.current();
+            String outerTrigger = pg == null ? null : pg.trigger;
+            if (pg != null) {
+                pg.trigger = trigger;
+            }
+            for (PNode x : listed.list()) {
+                boolean atFire = Effects.AT_FIRE.contains(trigger) || "flow".equals(kind) || drag113 && Drag113.TRIGGERS.contains(trigger);
                 Object one = effect(x, !atFire, atFire);
                 if (one instanceof OnSelect sel) {
                     if (onSelect != null) {
@@ -113,6 +129,9 @@ public final class EffectsReader {
                     Map<String, Object> m = (Map<String, Object>) one;
                     list.add(m);
                 }
+            }
+            if (pg != null) {
+                pg.trigger = outerTrigger;
             }
             if (!list.isEmpty()) {
                 sets.put(trigger, list);
@@ -273,6 +292,10 @@ public final class EffectsReader {
         }
         PNode set = x.map().get(word);
         AppPage page = AppPage.current();
+        if (page != null && page.at113 && page.member() && (!Secrets113.effect(page, word, x)   // level 1.13 (SPEC 2.21.3)
+                || "host".equals(word) && (!Uploads113.host(page, x) || !Bulk113.host(page, x)))) {   // level 1.13 (SPEC 2.21.4, 2.21.6)
+            return null;
+        }
         if (page != null && com.ash.drishtiplatform.rachana.model.AppKeys.EFFECTS.contains(word)) {     // level 1.10 (SPEC 2.18.3)
             Map<String, Object> g = AppEffects.read(page, word, set, x);
             if (g != null && when != null) {
@@ -474,6 +497,11 @@ public final class EffectsReader {
                     }
                     Map<String, Object> w = new LinkedHashMap<>();
                     for (Map.Entry<String, PNode> f : with.map().entrySet()) {
+                        AppPage pg = AppPage.current();
+                        if (pg != null && pg.at113 && f.getValue().isMap() && f.getValue().map().get(Bulk113.EACH) != null) {   // level 1.13 (SPEC 2.21.6): {each, record}
+                            w.put(f.getKey(), Bulk113.eachView(pg, text, f.getKey(), plain(f.getValue())));
+                            continue;
+                        }
                         String x = expression(f.getValue());
                         if (x == null) {
                             problem("RCH-2012", "with." + f.getKey() + " is an expression (or a literal)", f.getValue());

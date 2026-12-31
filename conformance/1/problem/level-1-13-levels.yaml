@@ -295,7 +295,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/reorder"}]}
@@ -319,7 +318,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/drag"}]}
@@ -343,7 +341,7 @@ cases:
         notice:
           - { kind: loads.failed, do: [ { refresh: page } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2145", "path": "/on/notice"}]}
 
   - id: go-to-an-application-below-1-13
@@ -363,7 +361,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: access-review, page: person } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/on/row-click/0/go/app"}]}
@@ -385,7 +382,6 @@ cases:
         - id: queue
           kind: table
           rows: "$.queue"
-          key: USER
           select: multi
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Note, bulk: true, do: [ { host: notes.add, with: { text: "'reviewed'" } } ] } ]

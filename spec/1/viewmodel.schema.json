@@ -4,7 +4,7 @@
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
   "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact, asOf and entry (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.12",
+  "x-contract": "1.13",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -1902,6 +1902,9 @@
           "$ref": "#/$defs/FormPanel"
         },
         {
+          "$ref": "#/$defs/ProgressData"
+        },
+        {
           "$ref": "#/$defs/FlowPanel"
         },
         {
@@ -2020,7 +2023,8 @@
             "prose",
             "image",
             "alert",
-            "host"
+            "host",
+            "progress"
           ],
           "description": "panel kind: one of the grammar's kinds; decides which record data carries"
         },
@@ -2110,6 +2114,83 @@
                     "type": "boolean",
                     "description": "the field's when over the bound values (SPEC 2.18.6)",
                     "x-since": "1.10"
+                  },
+                  "upload": {
+                    "type": "object",
+                    "required": [
+                      "action",
+                      "multiple"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+                      },
+                      "multiple": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "description": "a file field sent to the host as its own upload (SPEC 2.21.4, contract 1.13)",
+                    "x-since": "1.13"
+                  },
+                  "rows": {
+                    "type": "object",
+                    "required": [
+                      "fields",
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "description": "FormField"
+                        }
+                      },
+                      "min": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      },
+                      "key": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "a rows field: its row fields, min, max and key (SPEC 2.21.7, contract 1.13)",
+                    "x-since": "1.13"
+                  },
+                  "check": {
+                    "type": "object",
+                    "required": [
+                      "action",
+                      "every"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+                      },
+                      "with": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "description": "expression text"
+                        }
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 300,
+                        "maximum": 5000
+                      }
+                    },
+                    "description": "checked by the host while it is typed (SPEC 2.21.8, contract 1.13)",
+                    "x-since": "1.13"
                   }
                 }
               }
@@ -2136,6 +2217,19 @@
               "const": true,
               "description": "the painter shows a typed value at once, marked pending; written only when true (SPEC 2.18.7)",
               "x-since": "1.10"
+            },
+            "bulk": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "x-since": "1.13",
+              "description": "the write contract the edited cells are sent to together (SPEC 2.21.6, contract 1.13)"
+            },
+            "bulkMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "x-since": "1.13",
+              "description": "the most records one bulk save carries: the records input's max (SPEC 2.21.6, contract 1.13)"
             }
           }
         },
@@ -2215,6 +2309,58 @@
           "const": true,
           "description": "the panel reads a what-if entry: drawn with the scenario mark (SPEC 2.18.8, contract 1.10)",
           "x-since": "1.10"
+        },
+        "reorder": {
+          "const": true,
+          "description": "the reader may drag the rows into another order; the panel fires reorder (SPEC 2.21.9, contract 1.13)",
+          "x-since": "1.13"
+        },
+        "reparent": {
+          "const": true,
+          "description": "the reader may drag a node under another parent; the tree fires move (SPEC 2.21.9, contract 1.13)",
+          "x-since": "1.13"
+        },
+        "drag": {
+          "type": "object",
+          "description": "the rows may be dragged as things of type as, carrying their key (SPEC 2.21.9, contract 1.13)",
+          "required": [
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "as": {
+              "type": "string"
+            }
+          },
+          "x-since": "1.13"
+        },
+        "drop": {
+          "type": "object",
+          "description": "the drag types the panel accepts; a drop fires drop (SPEC 2.21.9, contract 1.13)",
+          "required": [
+            "accepts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "accepts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "x-since": "1.13"
+        },
+        "on": {
+          "type": "object",
+          "description": "the panel's gesture lists by trigger (move, reorder, drop), each a list of effects (SPEC 2.21.9, contract 1.13)",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "x-since": "1.13"
         }
       },
       "required": [
@@ -3230,6 +3376,32 @@
                 "anyOf": [
                   {
                     "$ref": "#/$defs/HostPanel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "progress"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ProgressData"
                   },
                   {
                     "type": "null"
@@ -4895,6 +5067,11 @@
           "const": true,
           "description": "a preview stands: the painter's estimate until the answer comes (SPEC 2.18.8, contract 1.10)",
           "x-since": "1.10"
+        },
+        "job": {
+          "type": "object",
+          "description": "the runs of a job entry: {action, scope, last} (SPEC 2.21.2, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "additionalProperties": false,
@@ -5865,6 +6042,11 @@
           "$ref": "#/$defs/ContractRef",
           "description": "host: the action contract the host confirms, its mode and approval (SPEC 2.18.9, contract 1.10)",
           "x-since": "1.10"
+        },
+        "app": {
+          "type": "string",
+          "description": "go: the application whose page it opens; absent: a page of this page's application (SPEC 2.21.10, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "required": [
@@ -6863,6 +7045,11 @@
           "type": "string",
           "description": "a page of this page's application, its id (SPEC 2.18.3.1, contract 1.10)",
           "x-since": "1.10"
+        },
+        "app": {
+          "type": "string",
+          "description": "page: a page of this application, another one the application links to (SPEC 2.21.10, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "additionalProperties": false,
@@ -7563,7 +7750,14 @@
           "$ref": "#/$defs/EffectView"
         }
       },
-      "x-since": "1.10"
+      "x-since": "1.10",
+      "properties": {
+        "notice": {
+          "$ref": "#/$defs/NoticeOn",
+          "description": "the page's notice entries (SPEC 2.21.5, contract 1.13)",
+          "x-since": "1.13"
+        }
+      }
     },
     "ContractRef": {
       "type": "object",
@@ -7575,11 +7769,17 @@
         "mode": {
           "enum": [
             "write",
-            "compute"
+            "compute",
+            "job"
           ]
         },
         "approval": {
           "type": "string"
+        },
+        "changes": {
+          "const": false,
+          "description": "a job that changes nothing (SPEC 2.21.1, contract 1.13)",
+          "x-since": "1.13"
         }
       },
       "x-since": "1.10"
@@ -7711,6 +7911,43 @@
       },
       "x-since": "1.10"
     },
+    "ProgressData": {
+      "type": "object",
+      "description": "data of progress (contract 1.13, SPEC 2.21.2): the runs of a job entry, read from the dataset of that name; on holds the lists run when a run ends, their words and expressions as written, evaluated over the run (@) by the painter",
+      "x-since": "1.13",
+      "properties": {
+        "dataset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the words of steps 1..n (none: the run's words)"
+        },
+        "cancel": {
+          "type": "boolean",
+          "description": "a Cancel is offered on a running run the reader may cancel"
+        },
+        "on": {
+          "type": "object",
+          "description": "done, failed and cancelled to [EffectView]"
+        }
+      },
+      "required": [
+        "dataset",
+        "cancel"
+      ],
+      "additionalProperties": false
+    },
     "AppView": {
       "type": "object",
       "required": [
@@ -7784,6 +8021,38 @@
           "items": {
             "type": "string"
           }
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object"
+              }
+            }
+          },
+          "x-since": "1.13",
+          "description": "the notice kinds the application's pages hear, each as the host publishes it (SPEC 2.21.5, contract 1.13)"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-since": "1.13",
+          "description": "the applications its pages may open, each name@major (SPEC 2.21.10, contract 1.13)"
         }
       },
       "x-since": "1.10"
@@ -7814,6 +8083,11 @@
         },
         "icon": {
           "type": "string"
+        },
+        "entry": {
+          "const": true,
+          "x-since": "1.13",
+          "description": "other applications may open this page (SPEC 2.21.10, contract 1.13)"
         }
       },
       "x-since": "1.10"
@@ -7979,6 +8253,30 @@
         }
       },
       "additionalProperties": false
+    },
+    "NoticeOn": {
+      "description": "A page's notice entries (SPEC 2.21.5, contract 1.13): for a bind of one notice, only the entries of its kind whose when holds, evaluated with the notice as event",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "do": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EffectView"
+            }
+          }
+        }
+      },
+      "x-since": "1.13"
     }
   }
 }

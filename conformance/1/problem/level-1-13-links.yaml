@@ -184,7 +184,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER" } } ] }
     expect: {"ok": true, "problems": []}
@@ -206,7 +205,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER", link: { app: access-review, page: person, args: { user: "@.USER" } } } ]
     expect: {"ok": true, "problems": []}
 
@@ -227,7 +225,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: limit-breaches, page: list } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go/app"}]}
@@ -249,7 +246,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: access-review } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go"}]}
@@ -271,7 +267,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: ops, page: person } } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/on/row-click/0/go/app"}]}
@@ -293,6 +288,5 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER", link: { app: limit-breaches, page: list } } ]
     expect: {"ok": false, "problems": [{"code": "RCH-2339", "path": "/panels/0/columns/0/link/app"}]}

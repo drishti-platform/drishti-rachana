@@ -49,7 +49,7 @@ public final class AppCheck {
      */
     public static List<SutraProblem> check(String appText, String file, Grammar grammar, Map<String, String> pages, com.ash.drishtiplatform.rachana.el.ElCompiler el,
             Compile compile, BiFunction<Grammar, Sutra, List<SutraProblem>> expressions) {
-        AppDocument.Read read = AppDocument.read(appText, file, grammar.level(), el);
+        AppDocument.Read read = AppDocument.read(appText, file, grammar.level(), el, grammar.actions());
         List<SutraProblem> out = new ArrayList<>(read.problems());
         AppDocument doc = read.doc();
         if (doc == null || !read.ok()) {

@@ -15,6 +15,42 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **A value shown once** (LEVEL-1.13 2.21.3): a write contract may say `once: true` (only with `approval: none` and no `records`
   input; `action-contract.schema.json`): the host shows the value in its own dialog and the page never has it; a code panel naming such a
   contract is `RCH-2186`; a document below 1.13 reads it as a plain write. Level 1.13 is the last level of major 1 (ROADMAP).
+- **Language level 1.13 in the compiler, first part** (SPEC 2.21): the compiler builds level 1.13 (`Grammar.LEVELS`, ViewModel contract
+  1.13). Contracts read narrowed below 1.13; `secret` inputs fed only by a password field of the same submit (`RCH-2332`); the
+  application document's `notices:` (`RCH-2334`), `links:` (`RCH-2339`) and a page's `entry:`; the field type `rows` with its own
+  fields, `min`, `max`, `key` and row rules, and the form functions `sum` and `count` over a list (`RCH-2336`); a field's `check:`
+  (`RCH-2337`, `RCH-2331`). A view using rows or a check is stamped 1.13 and refused by an older painter (`RCH-5004`). The generated
+  `sutra.schema.json` and `rachana.lang.json` carry level 1.13; four hand-written cases corrected (an unquoted `yes`, a profile-only
+  `match:`, a fragment parameter without `required`, a panel `key:` that is a function key).
+- **Level 1.13 in the compiler: upload** (SPEC 2.21.4): a file field's `upload:`, `multiple` and `accept` (a subset of the
+  contract's, the contract's when absent), every file field of an application page names its door, a `file` input takes only a file
+  field's value from a door its `from` lists, and an upload contract is never named by `host:`, `action`, `what-if` or `check:`
+  (`RCH-2333`); `FormField.upload {action, multiple}` in the view. A `host:` may start a job contract (`contract: {mode: job}`,
+  `changes: false` for a job that changes nothing). The fire runtime sends an upload reply's handle and reads its facts.
+- **Level 1.13 in the compiler: jobs** (SPEC 2.21.2): the data source `job:` (`scope`, `last`; `RCH-2330`, `RCH-2331`, a second
+  source `RCH-2073`) and the panel kind `progress` (`rows` a job entry, `steps`, `cancel`, `on: done | failed | cancelled` with the
+  effects a run's end may take, never in a flow's step). A job is never a form's, a flow's or a what-if's action (`RCH-2331`). The view
+  carries `Dataset.job {action, scope, last}` and `ProgressData {dataset, steps?, cancel, on?}`, whose lists keep their words and
+  expressions for the painter to evaluate over the run; the conformance runner reads `given.jobs` and fires a run's end with the run as `@`.
+  The spec's examples write a run's words as the template `${@.words}`.
+- **Level 1.13 in the compiler: notices, links, and the last of bulk** (SPEC 2.21.5, 2.21.6, 2.21.10): a page's `on: notice`
+  entries `{kind, when?, do}` (`RCH-2334`; an effect that acts for or moves the reader `RCH-2157`), in the view as `ViewModel.on.notice`
+  and, for a bind of one notice, only that kind's entries whose `when` holds; `go: { app, page }` and a page link's `app:` to an
+  application the application links to (`RCH-2339`; below 1.13 `RCH-2008`), as `EffectView.app` and `RouteRef.app`; an `each:` value
+  carries the input's `max`, and the reference runtime sends one record per selected row and refuses a selection above `max`. The
+  transitional `sutra-1.13.schema.json` and `viewmodel-1.13.schema.json` are merged into the generated schemas and deleted.
+- **Level 1.13 in the compiler: drag and drop** (SPEC 2.21.9): `reorder` (table, grid, ladder), `reparent` (a tree with `parent`),
+  `drag: { as }` (a panel with a row key) and the triggers `move`, `reorder` and `drop: { accepts, do }`, each checked with the
+  `event.` fields it carries (`RCH-2338`; below 1.13 `RCH-2008`). Keys only and in place: the view carries `PanelView.reorder`,
+  `.reparent`, `.drag`, `.drop` and the gesture lists in the new `PanelView.on` (schema appended); the reference runtime hands a move or
+  a reorder to the host and refuses a drop of a type the panel does not accept. The spec names the Elements 5.3 view events the painter
+  expects (`elements-view:move`, `reorder`, `drop`, `move-to`), for the widget library to confirm, and says a table's row key for a drag
+  is its data entry's key.
+- **Level 1.13 in the compiler: bulk changes** (SPEC 2.21.6): a table's or grid's `form.bulk` (edit: cells; a write contract with one
+  records input of `{key, values, version?}`, at most 500; `new:` only beside `action`) and `each:` as a records input's value (a
+  `select: multi` panel of the page, the record's fields the input's, never with 1.3's `bulk: true`) (`RCH-2335`, a job `RCH-2331`).
+  The view carries `PanelView.form.bulk` and `bulkMax`, and `{each, record}` as written; the reference runtime sends a bulk save and
+  refuses one above `bulkMax`. Panel `key:` lines that named a row key in hand-written cases are removed (a panel's `key` is a function key).
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries

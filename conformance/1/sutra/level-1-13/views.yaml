@@ -185,7 +185,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -204,7 +203,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -223,7 +221,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -241,7 +238,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -259,7 +255,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -277,7 +272,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -295,7 +289,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -306,7 +299,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
           drag: { as: task }
@@ -323,7 +315,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -332,7 +323,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER" } } ] }
     expect: {"at": {"/panels/0/data/rows/0/on": {"row-click": [{"do": "go", "app": "access-review", "page": "person", "args": {"user": "ana"}}]}}}
@@ -346,7 +336,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -357,7 +346,7 @@ cases:
         notice:
           - { kind: loads.failed, do: [ { refresh: { data: [ requests ] } } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"at": {"/on/notice": [{"kind": "loads.failed", "do": [{"do": "refresh", "scope": "data", "names": ["requests"]}]}]}}
 
   - id: an-older-painter-refuses-a-progress-panel
@@ -369,7 +358,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -389,7 +377,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -398,7 +385,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
     expect: {"at": {"/contract": "1.10"}}
 
@@ -410,7 +396,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:

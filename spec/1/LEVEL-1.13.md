@@ -6,7 +6,8 @@ that each file stays readable. Every convention, section number and code of SPEC
 "2.11.13" a section of [LEVEL-1.4.md](LEVEL-1.4.md), "2.18.x" one of [LEVEL-1.10.md](LEVEL-1.10.md), "2.19.x" one of
 [LEVEL-1.11.md](LEVEL-1.11.md), "2.20.x" one of [LEVEL-1.12.md](LEVEL-1.12.md) and "2.21.x" one of this file. Its machine forms are
 [action-contract.schema.json](action-contract.schema.json) and [app.schema.json](app.schema.json) (extended at this level),
-[sutra-1.13.schema.json](sutra-1.13.schema.json) and [viewmodel-1.13.schema.json](viewmodel-1.13.schema.json) (2.21.16); its cases are the
+`sutra-1.13.schema.json` (now merged into the generated schema) and `viewmodel-1.13.schema.json` (now merged into the generated schema)
+(2.21.16); its cases are the
 level 1.13 suites of `conformance/1/` (2.21.19).
 
 ### 2.21 Level 1.13: complete applications [since 1.13]
@@ -120,7 +121,7 @@ panels:
     cancel: true
     on:
       done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
-      failed: [ { notify: "@.words", tone: bad } ]
+      failed: [ { notify: "${@.words}", tone: bad } ]
 ```
 
 **Start.** `host: <job contract>` with `with:`, exactly as a write (2.18.9): the inputs are checked the same way, the host confirms the
@@ -163,7 +164,8 @@ never again for the same run, and a page opened after the run ended does not run
 A `progress` panel sits wherever a panel may, except in the panels of a flow step and in a typed fragment (it reads a page's entry).
 
 **Compile result.** `Dataset.job {action, scope, last}` on the entry's dataset; `PanelView.kind` `progress` with `PanelView.data`:
-`ProgressData {dataset, steps?, cancel}`, and the panel's `on` lists as `PanelView.on` (2.21.13). **Errors.** `RCH-2330` a `job:` entry or
+`ProgressData {dataset, steps?, cancel, on?}`: its `on` lists as every panel's lists are written, except that the words of `notify` and
+`copy`, a `set`'s `to` and a `when` stay as written, for the painter to evaluate over the run when it ends (2.21.13). **Errors.** `RCH-2330` a `job:` entry or
 a `progress` panel that cannot stand: a key the entry does not take, `scope` outside its words or `all` on a contract without `watch`, `last`
 outside 1..50, `rows` that is not a `job:` entry of the page, `steps` of the wrong shape, a trigger other than `done`, `failed`,
 `cancelled`, an effect the list does not take (`go` on a `scope: all` entry among them), the panel in a flow step or a typed fragment. `RCH-2331` a `job:` naming a contract that is
@@ -200,7 +202,7 @@ feeds a `secret` input sits on the flow's **last** step, asked when the flow is 
 **A value shown once.** A contract may say `once: true`: its write makes a value the reader sees exactly one time (a new API token's
 text). The host keeps that value away from the page. It is not in the answer the page receives, not in state, an event, a draft,
 history or a log, and no expression, effect or `on:` entry can read it. The host shows the value in its own dialog, which a page cannot
-open, read or style. A page learns only that the action is done, through the effect's `then` and `on: done` as for any write. `once`
+open, read or style. A page learns only that the action is done, as for any write. `once`
 is only on a `write` contract whose `approval` is `none` (a waiting request would hold the value) and that has no `records` input. A
 code panel cannot ask for a `once` contract (`RCH-2186`, as for a `secret` input). A host that sends `once: true` on any other contract
 sends a contract the compile refuses to read, as it does any contract outside the schema.
@@ -320,7 +322,7 @@ action whose `do` holds such a `host:` is drawn disabled, with the host's words,
 (the action's request carries the selected keys to a host action); an action does not carry both (`RCH-2335`).
 
 **Compile result.** `PanelView.form.bulk` (the contract's name) and `PanelView.form.bulkMax` (the input's `max`); a `host` effect's
-`with` value `{each, record}` as written, with `record` as expression texts the painter evaluates per selected row (2.21.13). **Errors.**
+`with` value `{each, record, max?}`: `each` and `record` as written, with `record` as expression texts the painter evaluates per selected row, and `max` the input's `max` when the contract gives one, so the painter can draw the action disabled above it (2.21.13). **Errors.**
 `RCH-2335` `form.bulk` or `each:` that cannot stand: `bulk` on a form without `edit: cells` or on a panel other than a `table` or `grid`, a
 contract that is not a write contract with exactly one `records` input, an `of` without `key` and `values`, a `max` above 500, `new:`
 without `action`, `each:` naming a panel that is not of the page or has no `select: multi`, a `record` field the input does not declare or a
@@ -389,13 +391,16 @@ until the server's data says so: the painter shows the item *pending* at its tar
 - **`drop`** is written on the target panel (any Core panel kind): `on: { drop: { accepts: [ <type>, … ], do: [effects] } }`, `accepts` 1
   to 8 types, a type matching `[a-z][a-z0-9-]{0,31}`. A drop carries a key and a type, never a row; `at` is the target panel's row key under
   the pointer, when it has one. A thing of a type the target does not accept cannot be dropped there.
-- **The panel that offers a drag needs a row key** (`rowKey`, or a `table`'s `key`); `reparent` needs `parent` (not `path`); a `board` always
+- **The panel that offers a drag needs a row key** (`rowKey`, a `tree`'s `node`, or, for a `table` or `ladder`, the `key` of the `data:` entry its rows read; a panel's own `key` is a function key); `reparent` needs `parent` (not `path`); a `board` always
   offers `move`.
 - **The lists** are started by the reader's gesture and take the full effect list (2.8 item 4, 2.18.3); `event.<field>` reads the fields of
   the table above, typed as the panel's key (text), and the stage values of a board.
 - **Every drag has a keyboard and menu way** drawn by the painter ("Move to…"), so no page is mouse-only.
 - **Elements.** The element kinds `el.tree`, `el.split`, `el.tabs` and `el.accordion` become offered kinds with Elements 5.3, with these
   trigger names and typed details (2.19.6); `el.board` stays not offered, since Core's `board` does the job.
+- **Expected Elements event names.** The painter maps the triggers to the Elements 5.3 view events it expects to be named
+  `elements-view:move`, `elements-view:reorder`, `elements-view:drop` and `elements-view:move-to` (the keyboard and menu "Move to…"); the
+  widget library confirms these names when it ships them, and this list follows it.
 
 **Compile result.** `PanelView.reorder`, `.reparent` (written when `true`), `PanelView.drag {as}`, `PanelView.drop {accepts}` and the lists as
 `PanelView.on.move`, `.reorder`, `.drop` (2.21.13). **Errors.** `RCH-2338` a drag, drop, move or reorder that cannot stand: `reorder` on
@@ -454,15 +459,15 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | Field | Where | What |
 |---|---|---|
 | `Dataset.job` | last (after `preview`) | `{action, scope, last}` (2.21.2) |
-| `PanelView.kind` `progress`, `ProgressData` | | `{dataset, steps?, cancel}` (2.21.2) |
+| `PanelView.kind` `progress`, `ProgressData` | | `{dataset, steps?, cancel, on?}` (2.21.2) |
 | `FormField.upload` | after `accept` | `{action, multiple}` (2.21.4) |
 | `FormField.rows` | last | `{fields: [FormField], min, max, key?}` (2.21.7) |
 | `FormField.check` | last | `{action, with?: {input: expression text}, every}` (2.21.8) |
 | `PanelView.form.bulk`, `.bulkMax` | after `optimistic` | the contract's name; the input's `max` (2.21.6) |
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
-| `PanelView.on` | | gains the triggers `done`, `failed`, `cancelled` (a `progress` panel), `move`, `reorder`, `drop` |
+| `PanelView.on` | last (after `drop`) | the panel's gesture lists `move`, `reorder`, `drop` (new on PanelView: row triggers stay on the marks); a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
-| `EffectView.with` | `host` | a `records` value `{each, record}` (2.21.6) |
+| `EffectView.with` | `host` | a `records` value `{each, record, max?}` (2.21.6) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |
 | `RouteRef.app` | last (after `page`) | the application of a page link (2.21.10) |
 | `ViewModel.on.notice` | | `[{kind, do: [EffectView]}]` (2.21.5) |
@@ -504,11 +509,11 @@ person approves it. The cases are in `spec/1/genui/generated-apps-1-13-cases.jso
 |---|---|
 | [action-contract.schema.json](action-contract.schema.json) | the contract fields and notice kinds of 2.21.1 (one file for every level; the narrowing of 2.21.1 says what a lower level reads) |
 | [app.schema.json](app.schema.json) | `notices`, `links` and a page's `entry` (2.21.5, 2.21.10) |
-| [sutra-1.13.schema.json](sutra-1.13.schema.json) | the Sutra constructs of 2.21.2–2.21.10 as definitions |
-| [viewmodel-1.13.schema.json](viewmodel-1.13.schema.json) | contract 1.13's additions (2.21.13) |
+| `sutra-1.13.schema.json` (now merged into the generated schema) | the Sutra constructs of 2.21.2–2.21.10 |
+| `viewmodel-1.13.schema.json` (now merged into the generated schema) | contract 1.13's additions (2.21.13) |
 
-The last two are transitional, as for 1.11 and 1.12: the compiler build of this level writes them into the generated `sutra.schema.json`,
-`rachana.lang.json` and `viewmodel.schema.json` and deletes them.
+The last two were transitional, as for 1.11 and 1.12: the compiler build of this level wrote them into the generated `sutra.schema.json`,
+`rachana.lang.json` and `viewmodel.schema.json` and deleted them.
 
 **Rachana-EL.** Level 1.13 adds **no token and no syntax**: [rachana-el.ebnf](rachana-el.ebnf) is unchanged. The names an expression reads
 are paths over names, recognised by the checker only in their scope (4.3); written in the grammar's notation, for reading only:

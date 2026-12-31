@@ -607,6 +607,14 @@ final class ViewRecords {
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
+            case PanelData.ProgressData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.ALWAYS);
+                ViewJson.put(m, "steps", r.steps(), Rule.NON_NULL);
+                ViewJson.put(m, "cancel", r.cancel(), Rule.ALWAYS);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                yield m;
+            }
             case PanelData.Prose r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "blocks", r.blocks(), Rule.ALWAYS);
@@ -627,6 +635,7 @@ final class ViewRecords {
                 ViewJson.put(m, "target", r.target(), Rule.NON_NULL);
                 ViewJson.put(m, "anchor", r.anchor(), Rule.NON_NULL);
                 ViewJson.put(m, "page", r.page(), Rule.NON_NULL);
+                ViewJson.put(m, "app", r.app(), Rule.NON_NULL);
                 yield m;
             }
             case PanelData.Row r -> {
@@ -1013,6 +1022,7 @@ final class ViewRecords {
                 ViewJson.put(m, "feed", r.feed(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "whatIf", r.whatIf(), Rule.NON_NULL);
                 ViewJson.put(m, "preview", r.preview(), Rule.NON_NULL);
+                ViewJson.put(m, "job", r.job(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.FeedState r -> {
@@ -1156,6 +1166,11 @@ final class ViewRecords {
                 ViewJson.put(m, "entry", r.entry(), Rule.NON_NULL);
                 ViewJson.put(m, "srcLine", r.srcLine(), Rule.NON_NULL);
                 ViewJson.put(m, "scenario", r.scenario(), Rule.NON_NULL);
+                ViewJson.put(m, "reorder", r.reorder(), Rule.NON_NULL);
+                ViewJson.put(m, "reparent", r.reparent(), Rule.NON_NULL);
+                ViewJson.put(m, "drag", r.drag(), Rule.NON_NULL);
+                ViewJson.put(m, "drop", r.drop(), Rule.NON_NULL);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.Provenance r -> {

@@ -112,6 +112,7 @@ public final class ViewModelSchema {
         m.put("image", PanelData.Image.class);
         m.put("alert", PanelData.Alert.class);
         m.put("host", PanelData.HostPanel.class);
+        m.put("progress", PanelData.ProgressData.class);      // contract 1.13: the runs of a job (SPEC 2.21.2)
         return java.util.Collections.unmodifiableMap(m);
     }
 

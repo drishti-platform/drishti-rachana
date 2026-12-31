@@ -177,7 +177,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -189,7 +188,7 @@ cases:
           rows: "$.runs"
           on:
             done:   [ { refresh: { data: [ history ] } }, { notify: "Loaded ${@.result.rows} rows" } ]
-            failed: [ { notify: "@.words", tone: bad } ]
+            failed: [ { notify: "${@.words}", tone: bad } ]
     steps:
       - {"panel": "load-progress", "trigger": "done", "value": {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}}
       - {"panel": "load-progress", "trigger": "failed", "value": {"id": "r3", "state": "failed", "words": "The file has no rows"}}
@@ -204,7 +203,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       panels:
@@ -212,10 +210,10 @@ cases:
           kind: form
           form:
             fields: [ { id: file, label: File, type: file, upload: loads.file, required: true } ]
-          on: { submit: [ { host: loads.run, with: { file: event.file } }, { notify: "Loading ${event.file.name}" } ] }
+          on: { submit: [ { host: loads.run, with: { file: event.file } } ] }
     steps:
       - {"panel": "f", "trigger": "submit", "values": {"file": {"handle": "h-7f3a", "name": "trades.jsonl.gz", "bytes": 1024, "mediaType": "application/gzip", "checks": []}}}
-    expect: {"steps": [{"effects": [{"do": "host", "action": "loads.run", "with": {"file": "h-7f3a"}, "contract": {"mode": "job"}}, {"do": "notify", "text": "Loading trades.jsonl.gz"}]}]}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "loads.run", "with": {"file": "h-7f3a"}, "contract": {"mode": "job"}}]}]}
 
   - id: a-gathered-bulk-send
     kind: fire
@@ -226,7 +224,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -246,7 +243,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -267,7 +263,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -276,7 +271,6 @@ cases:
         - id: queue
           kind: table
           rows: "$.queue"
-          key: USER
           select: multi
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
@@ -294,7 +288,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -303,7 +296,6 @@ cases:
         - id: queue
           kind: table
           rows: "$.queue"
-          key: USER
           select: multi
           columns: [ { label: User, bind: "@.USER" } ]
           actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
@@ -321,7 +313,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -351,7 +342,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -362,7 +352,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
           on: { reorder: [ { host: tasks.reorder, with: { key: event.key, before: event.before } } ] }
@@ -379,7 +368,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -390,7 +378,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
@@ -407,7 +394,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -418,7 +404,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
@@ -435,7 +420,6 @@ cases:
       rachana: 1.13
       sutra: home
       version: 1
-      match: { kind: record }
       app: ops
       title: { id: "'home'" }
       data:
@@ -447,7 +431,7 @@ cases:
           - { kind: approvals.waiting, do: [ { refresh: { data: [ requests ] } }, { notify: "${event.title}: ${event.user}" } ] }
           - { kind: loads.failed, do: [ { notify: "Failed" } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     steps:
       - {"notice": "approvals.waiting", "payload": {"title": "A request waits for you", "at": "2026-01-15T10:00:00Z", "request": "R9", "user": "ana"}}
     expect: {"steps": [{"effects": [{"do": "refresh", "scope": "data", "names": ["requests"]}, {"do": "notify", "text": "A request waits for you: ana"}]}]}

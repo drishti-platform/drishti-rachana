@@ -350,6 +350,10 @@ final class CodePanels {
                 why = "'" + name + "' has no action contract the host knows: a code panel asks only for a write contract it can name";
             } else if (!contracts.get(name).write()) {
                 why = "'" + name + "' is a contract of mode " + contracts.get(name).mode() + ": a code panel asks only for a write (a compute contract is a what-if entry's)";
+            } else if (contracts.get(name).more().once()) {         // level 1.13 (SPEC 2.21.3, 2.21.12)
+                why = "'" + name + "' makes a value the reader sees once: a code panel never asks for such a write";
+            } else if (contracts.get(name).hasInput("secret") || contracts.get(name).hasInput("file") || contracts.get(name).hasInput("records")) {
+                why = "'" + name + "' takes a secret, a file or records: a code panel never asks for such a contract (SPEC 2.21.12)";
             } else if (out.contains(name)) {
                 why = "'" + name + "' is written twice";
             }

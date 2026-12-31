@@ -51,6 +51,7 @@ public final class Emptiness {
             case PanelData.BoardData bd -> false;
             case PanelData.FormPanel f -> false;        // a form is never empty: its fields are there to fill
             case PanelData.FlowPanel f -> false;        // a flow neither (level 1.10)
+            case PanelData.ProgressData p -> false;     // a progress panel says when there is no run (level 1.13)
             case PanelData.Group g -> g.groups() == null || g.groups().stream().allMatch(i -> i == null || i.panels() == null
                     || i.panels().stream().allMatch(ViewModel.PanelView::empty));   // contract 1.5: no item, or every inner panel empty
             case PanelData.Prose pr -> pr.blocks() == null || pr.blocks().isEmpty();

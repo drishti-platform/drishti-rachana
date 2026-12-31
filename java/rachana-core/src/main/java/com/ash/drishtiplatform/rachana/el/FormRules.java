@@ -33,6 +33,26 @@ public final class FormRules {
 
     private static final Map<String, Integer> FUNCTIONS = Ordered.map("empty", 1, "len", 1, "abs", 1, "min", 2, "max", 2);
 
+    /**
+     * The list functions a form's rules read from language level 1.13 (SPEC 2.21.7: a {@code rows} field's value is a list of records):
+     * {@code sum(list, field?)} and {@code count(list)}, with Core's meaning (the sum of nothing is 0); by name, the most arguments.
+     */
+    private static final Map<String, Integer> LIST_FUNCTIONS = Ordered.map("sum", 2, "count", 1);
+
+    /** Whether the rules being read are of level 1.13 or later (the list functions open); set around a compile by {@link #withLists}. */
+    private static final ThreadLocal<Boolean> LISTS = ThreadLocal.withInitial(() -> false);
+
+    /** Runs {@code work} with the list functions of level 1.13 open ({@code on}) or not, for the rules it reads. */
+    public static <T> T withLists(boolean on, java.util.function.Supplier<T> work) {
+        boolean outer = LISTS.get();
+        LISTS.set(on);
+        try {
+            return work.get();
+        } finally {
+            LISTS.set(outer);
+        }
+    }
+
     /** The profile's one function the Core table does not have: {@code empty(x)} (the others are Core's names, read with this meaning). */
     private static final FunctionProvider FORM = new FunctionProvider() {
         @Override
@@ -186,10 +206,19 @@ public final class FormRules {
                 check(b.l(), text, screen);
                 check(b.r(), text, screen);
             }
+            case Expr.Call c when LISTS.get() && LIST_FUNCTIONS.containsKey(c.name()) -> {
+                if (c.args().isEmpty() || c.args().size() > LIST_FUNCTIONS.get(c.name()) || !c.named().isEmpty()) {
+                    throw new IllegalArgumentException(c.name() + "() takes a list" + ("sum".equals(c.name()) ? " and, for a list of records, the text of a field" : ""));
+                }
+                if (c.args().size() == 2 && !(c.args().get(1) instanceof Expr.Lit l && l.value() instanceof String)) {
+                    throw new IllegalArgumentException("sum()'s second value is the text of a field of the records ('amount')");
+                }
+                check(c.args().get(0), text, screen);
+            }
             case Expr.Call c -> {
                 Integer arity = FUNCTIONS.get(c.name());
                 if (arity == null) {
-                    throw new IllegalArgumentException("'" + c.name() + "' is not a function here (empty, len, abs, min, max)");
+                    throw new IllegalArgumentException("'" + c.name() + "' is not a function here (empty, len, abs, min, max" + (LISTS.get() ? ", sum, count)" : ")"));
                 }
                 if (c.args().size() != arity || !c.named().isEmpty()) {
                     throw new IllegalArgumentException(c.name() + "() takes " + arity + (arity == 1 ? " value" : " values"));
@@ -336,6 +365,23 @@ public final class FormRules {
             case "abs" -> {
                 BigDecimal x = number(xs.get(0));
                 return x == null ? null : x.abs();
+            }
+            case "count" -> {                                             // level 1.13 (SPEC 2.21.7)
+                return xs.get(0) instanceof Collection<?> c ? BigDecimal.valueOf(c.size()) : xs.get(0) == null ? BigDecimal.ZERO : null;
+            }
+            case "sum" -> {                                               // level 1.13: the sum of nothing is 0; an empty value counts as nothing
+                if (!(xs.get(0) instanceof Collection<?> c)) {
+                    return xs.get(0) == null ? BigDecimal.ZERO : null;
+                }
+                BigDecimal total = BigDecimal.ZERO;
+                for (Object o : c) {
+                    Object v = xs.size() > 1 && o instanceof Map<?, ?> m ? m.get(String.valueOf(xs.get(1))) : o;
+                    BigDecimal n = number(v);
+                    if (n != null) {
+                        total = total.add(n, MathContext.DECIMAL64);
+                    }
+                }
+                return total;
             }
             default -> {
                 BigDecimal x = number(xs.get(0));

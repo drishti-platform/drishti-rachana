@@ -131,7 +131,7 @@ public record ViewModel(
     public static final String CONTRACT = "1.0";
 
     /** The newest contract minor this library writes. */
-    public static final String NEWEST = "1.12";
+    public static final String NEWEST = "1.13";
 
     /** The panel kinds contract 1.1 adds: panels that read a dataset. */
     public static final List<String> KINDS_1_1 = List.of("grid", "tree", "chart");
@@ -849,7 +849,23 @@ public record ViewModel(
             @Include(Include.Rule.NON_EMPTY) List<Notice> notices, String load, String select, String icon,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> landmark,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> interact, String asOf, String entry, Integer srcLine,
-            @Include(Include.Rule.NON_NULL) Boolean scenario) {
+            @Include(Include.Rule.NON_NULL) Boolean scenario, @Include(Include.Rule.NON_NULL) Boolean reorder, @Include(Include.Rule.NON_NULL) Boolean reparent,
+            @Include(Include.Rule.NON_NULL) Map<String, Object> drag, @Include(Include.Rule.NON_NULL) Map<String, Object> drop,
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) {
+
+        /** A panel without drag and drop (contract 1.13, SPEC 2.21.9: {@code reorder}, {@code reparent}, {@code drag}, {@code drop} and the gesture lists {@code on}). */
+        public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
+                String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
+                Map<String, Object> form, PanelProvenance provenance, PanelCompute compute, List<Map<String, Object>> actions,
+                List<Notice> notices, String load, String select, String icon, Map<String, Object> landmark, Map<String, Object> interact, String asOf, String entry,
+                Integer srcLine, Boolean scenario) {
+            this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, null, null, null, null, null);
+        }
+
+        /** The same panel with its drag and drop (contract 1.13): {@code reorder}, {@code reparent} (true or null), {@code drag {as}}, {@code drop {accepts}}, the gesture lists. */
+        public PanelView withGestures(Boolean nextReorder, Boolean nextReparent, Map<String, Object> nextDrag, Map<String, Object> nextDrop, Map<String, Object> nextOn) {
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, nextReorder, nextReparent, nextDrag, nextDrop, nextOn);
+        }
 
         /** A panel that reads no what-if entry (contract 1.10, SPEC 2.18.8: a scenario panel says so). */
         public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
@@ -862,7 +878,7 @@ public record ViewModel(
 
         /** The same panel marked a scenario panel (contract 1.10: it reads a what-if entry), or not (null). */
         public PanelView withScenario(Boolean next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, next);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, next, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without its design-time {@code srcLine}: the line, in the posted text, of the item that made it (only a design build says it). */
@@ -875,7 +891,7 @@ public record ViewModel(
 
         /** The same panel with its source line (design builds), or none (null). */
         public PanelView withSrcLine(Integer next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, next, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, next, scenario, reorder, reparent, drag, drop, on);
         }
 
 
@@ -900,17 +916,17 @@ public record ViewModel(
 
         /** The same panel with the name of the {@code data:} entry its rows come from (contract 1.7), or none (null). */
         public PanelView withEntry(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, next, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, next, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel with how it joins the page's linked brushing ({@code interact}, contract 1.7), or not (null). */
         public PanelView withInteract(Map<String, Object> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, next, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, next, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel with the page clock its table follows ({@code follow}, {@code fixed} or a date, contract 1.7), or none (null). */
         public PanelView withAsOf(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, next, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, next, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel that is not a named landmark (language level 1.4, SPEC 2.11.22 adds it). */
@@ -923,7 +939,7 @@ public record ViewModel(
 
         /** The same panel as a named landmark ({@code {role, label}}, contract 1.5, SPEC 2.11.22), or none (null). */
         public PanelView withLandmark(Map<String, Object> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, next, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, next, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without an {@code icon} (contract 1.5 adds it). */
@@ -936,12 +952,12 @@ public record ViewModel(
 
         /** The same panel with the icon of its header (contract 1.5, SPEC 2.11.7), or none (null). */
         public PanelView withIcon(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, next, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, next, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel under another id (an inner panel of a group bound once per element, SPEC 2.11.3: {@code <id>/<n>}). */
         public PanelView withId(String next) {
-            return new PanelView(next, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(next, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without {@code load} and {@code select} (contract 1.4 adds them). */
@@ -964,17 +980,17 @@ public record ViewModel(
 
         /** The same panel that reads its data when it is first on screen ({@code load: "visible"}, contract 1.4), or as the Sutra says (null). */
         public PanelView withLoad(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, next, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, next, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel that lets the reader select several rows ({@code select: "multi"}, contract 1.4), or one (null). */
         public PanelView withSelect(String next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, next, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, next, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel with the notices on it (contract 1.3, PROTOCOL 11), or none (null). */
         public PanelView withNotices(List<Notice> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, next, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
 
@@ -990,7 +1006,7 @@ public record ViewModel(
 
         /** The same panel with the buttons of its header (contract 1.2), or none (null). */
         public PanelView withActions(List<Map<String, Object>> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, next, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel whose source is not computed. */
@@ -1002,7 +1018,7 @@ public record ViewModel(
 
         /** The same panel with the state of its computed source (DATA_ARCHITECTURE.md › Reactive connectors, section 12.4), or none (null). */
         public PanelView withCompute(PanelCompute next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, next, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without a provenance of its own (it reads the page's record). */
@@ -1014,7 +1030,7 @@ public record ViewModel(
 
         /** The same panel with the provenance of its own {@code source:} (RACHANA_REFERENCE.md 9), or none (null). */
         public PanelView withProvenance(PanelProvenance next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, next, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without a form (RACHANA_REFERENCE.md 10). */
@@ -1028,7 +1044,7 @@ public record ViewModel(
          * the rules, the hints, the lookups' choices and, for a table, each row's values; null for none.
          */
         public PanelView withForm(Map<String, Object> next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, next, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel that does not refresh on its own. */
@@ -1039,12 +1055,12 @@ public record ViewModel(
 
         /** The same panel refreshing as the Sutra says ({@code refresh:}, RACHANA_REFERENCE.md 9), or not at all (null). */
         public PanelView withRefresh(RefreshView next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, next, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** The same panel showing {@code next} (a mask, a filter), everything else kept. */
         public PanelView withData(PanelData next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, next, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** A panel without Sutra Next wiring. */
@@ -1055,7 +1071,7 @@ public record ViewModel(
 
         /** The same panel with its wiring for the console. */
         public PanelView withWire(Wire next) {
-            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario);
+            return new PanelView(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, next, refresh, form, provenance, compute, actions, notices, load, select, icon, landmark, interact, asOf, entry, srcLine, scenario, reorder, reparent, drag, drop, on);
         }
 
         /** {@code denied} is set when the panel's {@code source} is an entity the caller may not open (no data, no error). */
@@ -1094,7 +1110,19 @@ public record ViewModel(
     @Include(Include.Rule.NON_DEFAULT)
     public record Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
             String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed,
-            @Include(Include.Rule.NON_NULL) Map<String, Object> whatIf, @Include(Include.Rule.NON_NULL) Boolean preview) {
+            @Include(Include.Rule.NON_NULL) Map<String, Object> whatIf, @Include(Include.Rule.NON_NULL) Boolean preview,
+            @Include(Include.Rule.NON_NULL) Map<String, Object> job) {
+
+        /** A dataset of contract 1.12 and before (not the runs of a job, contract 1.13). */
+        public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
+                String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed, Map<String, Object> whatIf, Boolean preview) {
+            this(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, whatIf, preview, null);
+        }
+
+        /** The same dataset as the runs of a job entry (contract 1.13, SPEC 2.21.2): {@code {action, scope, last}}. */
+        public Dataset withJob(Map<String, Object> next) {
+            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, whatIf, preview, next);
+        }
 
         /** A dataset of contract 1.9 and before (not the answer of a what-if entry, contract 1.10). */
         public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
@@ -1107,7 +1135,7 @@ public record ViewModel(
          * inputs evaluated for the bind.
          */
         public Dataset withWhatIf(Map<String, Object> next) {
-            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, next, preview);
+            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, next, preview, job);
         }
 
         /** A dataset of contract 1.5 and before (no feed state, contract 1.6). */
