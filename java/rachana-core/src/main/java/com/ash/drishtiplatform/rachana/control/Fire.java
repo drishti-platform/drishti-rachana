@@ -87,6 +87,13 @@ public final class Fire {
             e.put("contract", Map.of("mode", "write"));
             return new Result(state, List.of(e), List.of());
         }
+        if (com.ash.drishtiplatform.rachana.parse.Drag113.TRIGGERS.contains(trigger) && map(p.get("on")).get(trigger) instanceof List<?> gesture) {   // level 1.13 (SPEC 2.21.9)
+            Map<String, Object> event = values == null ? Map.of() : values;
+            if ("drop".equals(trigger) && !(map(p.get("drop")).get("accepts") instanceof List<?> accepts && accepts.contains(event.get("type")))) {
+                return refused(state, "panel '" + panel + "' does not accept a drop of type '" + event.get("type") + "'");
+            }
+            return new Result(state, run(gesture, state, event), List.of());
+        }
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
             if (mark < 0 || mark >= actions.size()) {

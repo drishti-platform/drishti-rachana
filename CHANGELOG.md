@@ -33,6 +33,13 @@ Entries are written per release; the regime's unreleased work is listed after th
   carries `Dataset.job {action, scope, last}` and `ProgressData {dataset, steps?, cancel, on?}`, whose lists keep their words and
   expressions for the painter to evaluate over the run; the conformance runner reads `given.jobs` and fires a run's end with the run as `@`.
   The spec's examples write a run's words as the template `${@.words}`.
+- **Level 1.13 in the compiler: drag and drop** (SPEC 2.21.9): `reorder` (table, grid, ladder), `reparent` (a tree with `parent`),
+  `drag: { as }` (a panel with a row key) and the triggers `move`, `reorder` and `drop: { accepts, do }`, each checked with the
+  `event.` fields it carries (`RCH-2338`; below 1.13 `RCH-2008`). Keys only and in place: the view carries `PanelView.reorder`,
+  `.reparent`, `.drag`, `.drop` and the gesture lists in the new `PanelView.on` (schema appended); the reference runtime hands a move or
+  a reorder to the host and refuses a drop of a type the panel does not accept. The spec names the Elements 5.3 view events the painter
+  expects (`elements-view:move`, `reorder`, `drop`, `move-to`), for the widget library to confirm, and says a table's row key for a drag
+  is its data entry's key.
 - **Level 1.13 in the compiler: bulk changes** (SPEC 2.21.6): a table's or grid's `form.bulk` (edit: cells; a write contract with one
   records input of `{key, values, version?}`, at most 500; `new:` only beside `action`) and `each:` as a records input's value (a
   `select: multi` panel of the page, the record's fields the input's, never with 1.3's `bulk: true`) (`RCH-2335`, a job `RCH-2331`).

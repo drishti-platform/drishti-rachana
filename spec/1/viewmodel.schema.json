@@ -2219,6 +2219,58 @@
           "const": true,
           "description": "the panel reads a what-if entry: drawn with the scenario mark (SPEC 2.18.8, contract 1.10)",
           "x-since": "1.10"
+        },
+        "reorder": {
+          "const": true,
+          "description": "the reader may drag the rows into another order; the panel fires reorder (SPEC 2.21.9, contract 1.13)",
+          "x-since": "1.13"
+        },
+        "reparent": {
+          "const": true,
+          "description": "the reader may drag a node under another parent; the tree fires move (SPEC 2.21.9, contract 1.13)",
+          "x-since": "1.13"
+        },
+        "drag": {
+          "type": "object",
+          "description": "the rows may be dragged as things of type as, carrying their key (SPEC 2.21.9, contract 1.13)",
+          "required": [
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "as": {
+              "type": "string"
+            }
+          },
+          "x-since": "1.13"
+        },
+        "drop": {
+          "type": "object",
+          "description": "the drag types the panel accepts; a drop fires drop (SPEC 2.21.9, contract 1.13)",
+          "required": [
+            "accepts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "accepts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "x-since": "1.13"
+        },
+        "on": {
+          "type": "object",
+          "description": "the panel's gesture lists by trigger (move, reorder, drop), each a list of effects (SPEC 2.21.9, contract 1.13)",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "x-since": "1.13"
         }
       },
       "required": [

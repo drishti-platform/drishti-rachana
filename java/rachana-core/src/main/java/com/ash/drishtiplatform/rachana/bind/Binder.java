@@ -208,6 +208,7 @@ public final class Binder {
         if (p.options().get(com.ash.drishtiplatform.rachana.model.Interact.ENTRY) instanceof String entry) {   // contract 1.7: the entry the panel's rows come from (R6)
             v = v.withEntry(entry);
         }
+        v = gestures(p, c, v);                                               // contract 1.13, SPEC 2.21.9: drag and drop
         if (v.data() instanceof PanelData.Table t) {                        // contract 1.5, SPEC 2.11.22: the caption and the declared row actions
             boolean declared = p.options().containsKey(com.ash.drishtiplatform.rachana.model.Effects.ROW_ACTIONS) && !t.rowsHaveActions();   // a row with actions shows the header itself
             String caption = p.option("caption").isPresent() ? landmarkLabel(p.option("caption").get(), c) : null;
@@ -453,6 +454,28 @@ public final class Binder {
         }
         List<Map<String, Object>> out = effects(com.ash.drishtiplatform.rachana.model.Effects.list(p, trigger), rc);
         return out.isEmpty() ? null : Map.of(trigger, out);
+    }
+
+    /** The panel's drag and drop (contract 1.13, SPEC 2.21.9): the keys as compiled, and the gesture lists evaluated over the panel. */
+    private PanelView gestures(Panel p, BindContext c, PanelView v) {
+        Map<String, Object> on = new java.util.LinkedHashMap<>();
+        for (String t : com.ash.drishtiplatform.rachana.parse.Drag113.TRIGGERS) {
+            List<Map<String, Object>> list = com.ash.drishtiplatform.rachana.model.Effects.list(p, t);
+            if (!list.isEmpty()) {
+                on.put(t, effects(list, c.eval()));
+            }
+        }
+        Object drag = p.options().get("drag");
+        Object drop = p.options().get("drop");
+        if (on.isEmpty() && drag == null && drop == null && p.options().get("reorder") == null && p.options().get("reparent") == null) {
+            return v;
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> dragView = drag instanceof Map<?, ?> d ? (Map<String, Object>) d : null;
+        @SuppressWarnings("unchecked")
+        Map<String, Object> dropView = drop instanceof Map<?, ?> d ? (Map<String, Object>) d : null;
+        return v.withGestures(Boolean.TRUE.equals(p.options().get("reorder")) ? Boolean.TRUE : null,
+                Boolean.TRUE.equals(p.options().get("reparent")) ? Boolean.TRUE : null, dragView, dropView, on);
     }
 
     /**

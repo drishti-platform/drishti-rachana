@@ -49,7 +49,7 @@
   }, {
     "code" : "RCH-2008",
     "profile" : "core",
-    "raisedBy" : [ "parse.DataReader", "parse.Forms113", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
+    "raisedBy" : [ "parse.DataReader", "parse.Drag113", "parse.Forms113", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2009",
@@ -754,7 +754,7 @@
   }, {
     "code" : "RCH-2338",
     "profile" : "core",
-    "raisedBy" : [ ],
+    "raisedBy" : [ "parse.Drag113" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-2339",

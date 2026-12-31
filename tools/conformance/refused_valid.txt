@@ -527,3 +527,7 @@ conformance/1/problem/level-1-13-bulk.yaml#each-record-field-not-declared
 conformance/1/problem/level-1-13-bulk.yaml#each-record-missing-a-required-field
 conformance/1/problem/level-1-13-bulk.yaml#new-without-an-action
 conformance/1/problem/level-1-13-levels.yaml#bulk-below-1-13
+conformance/1/problem/level-1-13-drag.yaml#a-move-field-the-trigger-does-not-carry
+conformance/1/problem/level-1-13-drag.yaml#reorder-trigger-without-reorder
+conformance/1/problem/level-1-13-levels.yaml#drag-below-1-13
+conformance/1/problem/level-1-13-levels.yaml#reorder-below-1-13

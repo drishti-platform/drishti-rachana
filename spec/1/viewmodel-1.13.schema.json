@@ -207,9 +207,20 @@
       }
      },
      "x-since": "1.13"
+    },
+    "on": {
+     "type": "object",
+     "description": "The panel's gesture lists: move, reorder, drop, each a list of effects",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "x-since": "1.13"
     }
    },
-   "description": "last (after scenario); PanelView.on gains done, failed, cancelled, move, reorder, drop"
+   "description": "last (after scenario), in this order; PanelView.on is new: the gesture lists move, reorder, drop. A progress panel's done, failed, cancelled are ProgressData.on"
   },
   "EffectViewAdditions113": {
    "type": "object",

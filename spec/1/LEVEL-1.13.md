@@ -390,13 +390,16 @@ until the server's data says so: the painter shows the item *pending* at its tar
 - **`drop`** is written on the target panel (any Core panel kind): `on: { drop: { accepts: [ <type>, … ], do: [effects] } }`, `accepts` 1
   to 8 types, a type matching `[a-z][a-z0-9-]{0,31}`. A drop carries a key and a type, never a row; `at` is the target panel's row key under
   the pointer, when it has one. A thing of a type the target does not accept cannot be dropped there.
-- **The panel that offers a drag needs a row key** (`rowKey`, or a `table`'s `key`); `reparent` needs `parent` (not `path`); a `board` always
+- **The panel that offers a drag needs a row key** (`rowKey`, a `tree`'s `node`, or, for a `table` or `ladder`, the `key` of the `data:` entry its rows read; a panel's own `key` is a function key); `reparent` needs `parent` (not `path`); a `board` always
   offers `move`.
 - **The lists** are started by the reader's gesture and take the full effect list (2.8 item 4, 2.18.3); `event.<field>` reads the fields of
   the table above, typed as the panel's key (text), and the stage values of a board.
 - **Every drag has a keyboard and menu way** drawn by the painter ("Move to…"), so no page is mouse-only.
 - **Elements.** The element kinds `el.tree`, `el.split`, `el.tabs` and `el.accordion` become offered kinds with Elements 5.3, with these
   trigger names and typed details (2.19.6); `el.board` stays not offered, since Core's `board` does the job.
+- **Expected Elements event names.** The painter maps the triggers to the Elements 5.3 view events it expects to be named
+  `elements-view:move`, `elements-view:reorder`, `elements-view:drop` and `elements-view:move-to` (the keyboard and menu "Move to…"); the
+  widget library confirms these names when it ships them, and this list follows it.
 
 **Compile result.** `PanelView.reorder`, `.reparent` (written when `true`), `PanelView.drag {as}`, `PanelView.drop {accepts}` and the lists as
 `PanelView.on.move`, `.reorder`, `.drop` (2.21.13). **Errors.** `RCH-2338` a drag, drop, move or reorder that cannot stand: `reorder` on
@@ -461,7 +464,7 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | `FormField.check` | last | `{action, with?: {input: expression text}, every}` (2.21.8) |
 | `PanelView.form.bulk`, `.bulkMax` | after `optimistic` | the contract's name; the input's `max` (2.21.6) |
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
-| `PanelView.on` | | gains the triggers `move`, `reorder`, `drop`; a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
+| `PanelView.on` | last (after `drop`) | the panel's gesture lists `move`, `reorder`, `drop` (new on PanelView: row triggers stay on the marks); a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
 | `EffectView.with` | `host` | a `records` value `{each, record}` (2.21.6) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |

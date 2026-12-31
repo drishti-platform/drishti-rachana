@@ -1165,6 +1165,11 @@ final class ViewRecords {
                 ViewJson.put(m, "entry", r.entry(), Rule.NON_NULL);
                 ViewJson.put(m, "srcLine", r.srcLine(), Rule.NON_NULL);
                 ViewJson.put(m, "scenario", r.scenario(), Rule.NON_NULL);
+                ViewJson.put(m, "reorder", r.reorder(), Rule.NON_NULL);
+                ViewJson.put(m, "reparent", r.reparent(), Rule.NON_NULL);
+                ViewJson.put(m, "drag", r.drag(), Rule.NON_NULL);
+                ViewJson.put(m, "drop", r.drop(), Rule.NON_NULL);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
             case ViewModel.Provenance r -> {

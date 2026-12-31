@@ -30,6 +30,11 @@ public final class Contract113 {
             if (m.get("job") instanceof Map<?, ?> j && j.containsKey("scope") && j.containsKey("last")) {
                 return "it reads the runs of a job";
             }
+            if (m.containsKey("kind") && m.containsKey("id") && (m.get("drag") instanceof Map<?, ?> || m.get("drop") instanceof Map<?, ?>
+                    || Boolean.TRUE.equals(m.get("reorder")) || Boolean.TRUE.equals(m.get("reparent"))
+                    || m.get("on") instanceof Map<?, ?> o && (o.containsKey("move") || o.containsKey("reorder") || o.containsKey("drop")))) {
+                return "it has drag and drop";
+            }
             if ("progress".equals(m.get("kind")) && m.get("data") instanceof Map<?, ?> d && d.containsKey("dataset") && d.containsKey("cancel")) {
                 return "it has a progress panel";
             }

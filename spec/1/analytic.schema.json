@@ -12941,6 +12941,18 @@
               "maxItems" : 8,
               "type" : "array"
             },
+            "drag" : {
+              "additionalProperties" : false,
+              "description" : "The rows may be dragged as things of this type, carrying their key (level 1.13)",
+              "properties" : {
+                "as" : {
+                  "pattern" : "^[a-z][a-z0-9-]{0,31}$",
+                  "type" : "string"
+                }
+              },
+              "required" : [ "as" ],
+              "type" : "object"
+            },
             "emits" : {
               "description" : "Events a click fires (table, ladder: row-click; hbar: bar-click)",
               "items" : {
@@ -13016,8 +13028,38 @@
                   },
                   "type" : "array"
                 },
+                "drop" : {
+                  "additionalProperties" : false,
+                  "description" : "What the panel accepts dropped on it, and the effects a drop runs (level 1.13)",
+                  "properties" : {
+                    "accepts" : {
+                      "items" : {
+                        "pattern" : "^[a-z][a-z0-9-]{0,31}$",
+                        "type" : "string"
+                      },
+                      "maxItems" : 8,
+                      "minItems" : 1,
+                      "type" : "array"
+                    },
+                    "do" : {
+                      "items" : {
+                        "type" : "object"
+                      },
+                      "type" : "array"
+                    }
+                  },
+                  "required" : [ "accepts", "do" ],
+                  "type" : "object"
+                },
                 "failed" : {
                   "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "move" : {
+                  "description" : "Effects run in order when the reader moves a card or a node (level 1.13)",
                   "items" : {
                     "type" : "object"
                   },
@@ -13032,6 +13074,13 @@
                 },
                 "point-click" : {
                   "description" : "Effects run in order when the panel fires point-click",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "reorder" : {
+                  "description" : "Effects run in order when the reader drops a row in another place (level 1.13)",
                   "items" : {
                     "type" : "object"
                   },
@@ -13067,6 +13116,14 @@
                 }
               },
               "type" : "object"
+            },
+            "reorder" : {
+              "description" : "The reader may drag the rows into another order: the panel fires reorder (table, grid, ladder; level 1.13)",
+              "type" : "boolean"
+            },
+            "reparent" : {
+              "description" : "The reader may drag a node under another parent: the tree fires move (a tree with parent; level 1.13)",
+              "type" : "boolean"
             },
             "state" : {
               "description" : "A field name of the rows",
@@ -14434,8 +14491,38 @@
                 },
                 "type" : "array"
               },
+              "drop" : {
+                "additionalProperties" : false,
+                "description" : "What the panel accepts dropped on it, and the effects a drop runs (level 1.13)",
+                "properties" : {
+                  "accepts" : {
+                    "items" : {
+                      "pattern" : "^[a-z][a-z0-9-]{0,31}$",
+                      "type" : "string"
+                    },
+                    "maxItems" : 8,
+                    "minItems" : 1,
+                    "type" : "array"
+                  },
+                  "do" : {
+                    "items" : {
+                      "type" : "object"
+                    },
+                    "type" : "array"
+                  }
+                },
+                "required" : [ "accepts", "do" ],
+                "type" : "object"
+              },
               "failed" : {
                 "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "move" : {
+                "description" : "Effects run in order when the reader moves a card or a node (level 1.13)",
                 "items" : {
                   "type" : "object"
                 },
@@ -14450,6 +14537,13 @@
               },
               "point-click" : {
                 "description" : "Effects run in order when the panel fires point-click",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "reorder" : {
+                "description" : "Effects run in order when the reader drops a row in another place (level 1.13)",
                 "items" : {
                   "type" : "object"
                 },

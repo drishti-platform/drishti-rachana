@@ -660,6 +660,9 @@ final class SutraBuilder {
                 return null;
             }
         }
+        if (kind != null && !Drag113.panel(kind, m, pointerRoot, grammar.level(), grammar::levelWords, this::problemAtNode)) {   // level 1.13 (SPEC 2.21.9)
+            return null;
+        }
         if (nested && kind == PanelKind.GROUP) {                                  // level 1.4 (SPEC 2.11.3): a group is not written inside a tab
             problem("RCH-2133", "a group is not written inside a tab; put the tabs inside the group", m.get("kind"));
             return null;
@@ -814,7 +817,8 @@ final class SutraBuilder {
                 }
                 EffectsReader.Read r;
                 try {
-                    r = new EffectsReader(file, problems).level14(l14on()).panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
+                    r = new EffectsReader(file, problems).level14(l14on()).drag113(SutraBlocks.atLeast(grammar.level(), Drag113.SINCE))
+                            .panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
                 } finally {
                     if (appPage != null) {
                         appPage.panel = outerPanel;
@@ -848,6 +852,9 @@ final class SutraBuilder {
             }
         }
         if (kind != null) {
+            if (SutraBlocks.atLeast(grammar.level(), Drag113.SINCE)) {
+                Drag113.options(m, options);                                    // level 1.13 (SPEC 2.21.9): reorder, reparent, drag, drop
+            }
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
             panelIcon(m.get("icon"), options);
@@ -863,6 +870,9 @@ final class SutraBuilder {
                 }
                 if (!hostPass && genui().foreignKey(opt, val, kind.id())) {
                     return;                                                   // levels 1.11 and 1.12: a key of an element or a code panel
+                }
+                if (Drag113.KEYS.contains(opt) && SutraBlocks.atLeast(grammar.level(), Drag113.SINCE)) {
+                    return;                                                   // level 1.13: read with the gestures (Drag113)
                 }
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {

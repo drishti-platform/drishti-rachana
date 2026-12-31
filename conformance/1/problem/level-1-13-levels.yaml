@@ -295,7 +295,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/reorder"}]}
@@ -319,7 +318,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
     expect: {"ok": false, "problems": [{"code": "RCH-2008", "path": "/panels/0/drag"}]}

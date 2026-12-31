@@ -299,7 +299,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
           drag: { as: task }
@@ -347,7 +346,7 @@ cases:
         notice:
           - { kind: loads.failed, do: [ { refresh: { data: [ requests ] } } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"at": {"/on/notice": [{"kind": "loads.failed", "do": [{"do": "refresh", "scope": "data", "names": ["requests"]}]}]}}
 
   - id: an-older-painter-refuses-a-progress-panel

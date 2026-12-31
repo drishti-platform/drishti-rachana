@@ -55,6 +55,7 @@ final class Level113Schema {
                     ((Map<String, Object>) op).putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
                             "description", "Effects run in order when a run of the job entry ends " + t + " (a progress panel, level 1.13)"));
                 }
+                drag((Map<String, Object>) p, (Map<String, Object>) op);
             }
             if (map.get("properties") instanceof Map<?, ?> p && p.containsKey("table") && p.containsKey("url") && p.containsKey("record")
                     && p.containsKey(com.ash.drishtiplatform.rachana.model.AppKeys.WHAT_IF) && !p.containsKey(AppKeys113.JOB_KEY)) {   // a data entry (SPEC 2.21.2)
@@ -72,6 +73,24 @@ final class Level113Schema {
         } else if (node instanceof List<?> l) {
             new ArrayList<>(l).forEach(Level113Schema::walk);
         }
+    }
+
+    /** A panel's drag and drop (SPEC 2.21.9): {@code reorder}, {@code reparent}, {@code drag}, and the triggers {@code move}, {@code reorder}, {@code drop}. */
+    private static void drag(Map<String, Object> panel, Map<String, Object> on) {
+        String type = "^[a-z][a-z0-9-]{0,31}$";
+        panel.putIfAbsent("reorder", Ordered.map("type", "boolean", "description", "The reader may drag the rows into another order: the panel fires reorder (table, grid, ladder; level 1.13)"));
+        panel.putIfAbsent("reparent", Ordered.map("type", "boolean", "description", "The reader may drag a node under another parent: the tree fires move (a tree with parent; level 1.13)"));
+        panel.putIfAbsent("drag", Ordered.map("type", "object", "required", List.of("as"), "additionalProperties", false,
+                "properties", Map.of("as", Ordered.map("type", "string", "pattern", type)),
+                "description", "The rows may be dragged as things of this type, carrying their key (level 1.13)"));
+        for (String t : List.of("move", "reorder")) {
+            on.putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
+                    "description", "Effects run in order when the reader " + ("move".equals(t) ? "moves a card or a node" : "drops a row in another place") + " (level 1.13)"));
+        }
+        on.putIfAbsent("drop", Ordered.map("type", "object", "required", List.of("accepts", "do"), "additionalProperties", false,
+                "properties", Ordered.map("accepts", Ordered.map("type", "array", "minItems", 1, "maxItems", 8, "items", Ordered.map("type", "string", "pattern", type)),
+                        "do", Ordered.map("type", "array", "items", Map.of("type", "object"))),
+                "description", "What the panel accepts dropped on it, and the effects a drop runs (level 1.13)"));
     }
 
     @SuppressWarnings("unchecked")

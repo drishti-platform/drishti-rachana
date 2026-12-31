@@ -352,7 +352,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           reorder: true
           on: { reorder: [ { host: tasks.reorder, with: { key: event.key, before: event.before } } ] }
@@ -379,7 +378,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
@@ -406,7 +404,6 @@ cases:
         - id: list
           kind: table
           rows: "$.tasks"
-          key: ID
           columns: [ { label: Task, bind: "@.TITLE" } ]
           drag: { as: task }
         - { id: focus, kind: markdown, text: Here, on: { drop: { accepts: [ task ], do: [ { set: { state: picked, to: "event.key" } } ] } } }
