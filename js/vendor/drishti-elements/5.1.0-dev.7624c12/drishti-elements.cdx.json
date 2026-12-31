@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:46cf5fff-0e0e-5287-882a-0c2258c9ec48",
+  "serialNumber": "urn:uuid:0299abfe-3813-59c4-a004-ccbb356abfe6",
   "version": 1,
   "metadata": {
     "tools": {
@@ -1268,6 +1268,30 @@
     },
     {
       "type": "library",
+      "bom-ref": "elements:drishti-sandbox",
+      "name": "drishti-sandbox",
+      "version": "5.0.0",
+      "description": "Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary: see LICENSE (no licence is granted without a written agreement)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "drishti:bundle",
+          "value": "elements/drishti-sandbox/drishti_sandbox.js"
+        },
+        {
+          "name": "drishti:stability",
+          "value": "preview"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "elements:drishti-tables",
       "name": "drishti-tables",
       "version": "5.0.0",
@@ -2157,6 +2181,7 @@
         "elements:drishti-linked-live",
         "elements:drishti-maps",
         "elements:drishti-resize",
+        "elements:drishti-sandbox",
         "elements:drishti-tables",
         "elements:drishti-tree-compare",
         "elements:drishti-tree-core",
@@ -2583,6 +2608,12 @@
     },
     {
       "ref": "elements:drishti-resize",
+      "dependsOn": [
+        "elements:drishti-kernel"
+      ]
+    },
+    {
+      "ref": "elements:drishti-sandbox",
       "dependsOn": [
         "elements:drishti-kernel"
       ]

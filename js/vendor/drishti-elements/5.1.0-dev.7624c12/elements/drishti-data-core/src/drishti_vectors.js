@@ -15,9 +15,10 @@
  */
 /* Column vectors: a table held by column, never by row. A number column is a typed array (and a byte per row for the nulls, only when there are
    any), a text column is dictionary encoded (one Int32 code per row into the list of distinct words; -1 is a null), a boolean column is a byte
-   per row, anything else (a date object, a list, a record) a plain array. A row is then only its number: rowView(i) makes the small object a
-   grid or a host wants for one row, and the grid asks for the forty in view, never for a million. The vectors are pure (no DOM, no Arrow), so
-   a worker holds the same ones; the kernels that read them are in drishti_kernels.js. */
+   per row, a fixed-size list of floats one typed array (ListVector: a row is a view on it), anything else (a date object, a record) a plain
+   array. A row is then only its number: rowView(i) makes the small object a grid or a host wants for one row, and the grid asks for the forty
+   in view, never for a million. The vectors are pure (no DOM, no Arrow), so a worker holds the same ones; the kernels that read them are in
+   drishti_kernels.js. */
 
 /** A column of numbers: a typed array, and where some are null a byte per row (1 = null; the array then holds NaN there when it can). */
 export class NumberVector {
@@ -123,6 +124,25 @@ export class ArrayVector {
   bytes() { return this.values.length * 8; }
 }
 
+/** @private (read by kind 'list') a column of fixed-size number lists (a P&L over scenarios): one typed array of length × size, a row a view on it */
+export class ListVector extends NumberVector {
+  constructor(data, size, nulls, n) { super(data, nulls); this.size = size; this.length = n; this.kind = 'list'; }
+  get(i) { const s = this.size; return this.isNull(i) ? null : this.data.subarray(i * s, i * s + s); }
+}
+
+/** @private a class of row views (a view holds its row number, $i): each name a property read by get(name, row), set by set(view, name, value)
+    when given; toObject() (and toJSON) a plain copy */
+export function viewClass(names, get, set) {
+  function View(i) { this.$i = i; }
+  names.forEach((n) => Object.defineProperty(View.prototype, n, { get() { return get(n, this.$i); }, set: set && function (v) { set(this, n, v); }, enumerable: true, configurable: true }));
+  View.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
+  View.prototype.toJSON = View.prototype.toObject;
+  return View;
+}
+
+/** @private typed arrays joined into one of n */
+export function joined(T, pieces, n) { const out = new T(n); let at = 0; pieces.forEach((p) => { out.set(p, at); at += p.length; }); return out; }
+
 const NUMERIC = [Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array];
 
 /**
@@ -142,7 +162,8 @@ export function vectorOf(get, n) {
     if (kind === null) { kind = k; } else if (kind !== k) { kind = 'any'; }
     if (kind === 'any') { return new ArrayVector(Array.from({ length: n }, (_, j) => get(j))); }
   }
-  if (kind === null) { return new ArrayVector(vals); }                                       // every value null
+  /* every value null */
+  if (kind === null) { return new ArrayVector(vals); }
   if (kind === 'number') {
     const data = new Float64Array(n), mask = nulls ? new Uint8Array(n) : null;
     for (let i = 0; i < n; i++) { const v = vals[i]; if (v === null || v === undefined) { data[i] = NaN; mask[i] = 1; } else { data[i] = v; } }
@@ -172,16 +193,53 @@ export function vectorOf(get, n) {
  * @returns {(NumberVector|DictVector|BoolVector|ArrayVector)}
  */
 export function vectorOfColumn(col, n) {
+  /* a list column's vector, read straight from Arrow */
+  if (col.vector) { return col.vector; }
   const d = col.data;
   if (col.type === 'number' && d && NUMERIC.some((T) => d instanceof T) && d.length === n) {
     let nulls = null;
     for (let i = 0; i < n; i++) { if (col.get(i) === null) { if (!nulls) { nulls = new Uint8Array(n); } nulls[i] = 1; } }
     return new NumberVector(d, nulls);
   }
-  if (col.type === 'text') {                                                  // a text column is words: a 64-bit integer that was safe (a number) beside exact text is text too
+  /* a text column is words: a 64-bit integer that was safe (a number) beside exact text is text too */
+  if (col.type === 'text') {
     return vectorOf((i) => { const v = col.get(i); return v === null || v === undefined || typeof v === 'string' ? v : String(v); }, n);
   }
   return vectorOf((i) => col.get(i), n);
+}
+
+/**
+ * Vectors of one column, one per batch, as one vector. Numbers keep a typed array (of the common type, else Float64), words are one dictionary,
+ * booleans stay bytes, lists of one size one typed array; pieces of different kinds (a 64-bit column that was exact text in one batch and a number in another) become exact text.
+ * @param {Array} parts the batches' vectors, in order
+ * @returns {Object}
+ */
+export function concatVectors(parts) {
+  if (parts.length === 1) { return parts[0]; }
+  const n = parts.reduce((s, p) => s + p.length, 0), kinds = new Set(parts.map((p) => p.kind));
+  const size = parts[0].size, list = kinds.has('list') && parts.every((p) => p.size === size);
+  if (kinds.size === 1 && (list || kinds.has('number'))) {
+    const T = parts[0].data.constructor, same = parts.every((p) => p.data.constructor === T), Out = same ? T : Float64Array;
+    const nulls = parts.some((p) => p.nulls !== null) ? joined(Uint8Array, parts.map((p) => p.nulls || new Uint8Array(p.length)), n) : null;
+    const data = joined(Out, parts.map((p) => p.data), n * (size || 1));
+    return list ? new ListVector(data, size, nulls, n) : new NumberVector(data, nulls);
+  }
+  if (kinds.size === 1 && kinds.has('text')) {
+    const dict = [], seen = new Map(), codes = new Int32Array(n);
+    let at = 0;
+    parts.forEach((p) => {
+      const map = new Int32Array(p.dict.length);
+      p.dict.forEach((w, d) => { let c = seen.get(w); if (c === undefined) { c = dict.length; dict.push(w); seen.set(w, c); } map[d] = c; });
+      for (let i = 0; i < p.length; i++, at++) { const c = p.codes[i]; codes[at] = c < 0 ? -1 : map[c]; }
+    });
+    return new DictVector(codes, dict);
+  }
+  if (kinds.size === 1 && kinds.has('boolean')) { return new BoolVector(joined(Uint8Array, parts.map((p) => p.bits), n)); }
+  /* numbers beside words: all words (exact) */
+  const mixed = kinds.has('text') || kinds.has('number');
+  const all = [];
+  parts.forEach((p) => { for (let i = 0; i < p.length; i++) { const v = p.get(i); all.push(mixed && v !== null && v !== undefined && typeof v !== 'string' ? String(v) : v); } });
+  return vectorOf((i) => all[i], n);
 }
 
 /**
@@ -233,10 +291,13 @@ export class ColumnTable {
    * @returns {ColumnTable}
    */
   static fromRows(rows, names) {
-    let keys = names && names.filter((k) => k !== '$i');                       // $i is a view's place, never a column (a row copied from a view carries it as its own key)
-    if (!keys) {                                                              // a frame's row is a view: its columns are on its prototype, and $i (its place) is not one
+    /* $i is a view's place, never a column (a row copied from a view carries it as its own key) */
+    let keys = names && names.filter((k) => k !== '$i');
+    /* a frame's row is a view: its columns are on its prototype, and $i (its place) is not one */
+    if (!keys) {
       keys = [];
-      const seen = new Set();                                                 // every key of any row, in order of first appearance: a row that lacks a field is a blank, a field only a later row has is still a column
+      /* every key of any row, in order of first appearance: a row that lacks a field is a blank, a field only a later row has is still a column */
+      const seen = new Set();
       for (let i = 0; i < rows.length; i++) { for (const k in rows[i]) { if (k !== '$i' && !seen.has(k) && typeof rows[i][k] !== 'function') { seen.add(k); keys.push(k); } } }
     }
     return new ColumnTable(keys, keys.map((k) => vectorOf((i) => rows[i][k], rows.length)));
@@ -278,14 +339,7 @@ export class ColumnTable {
    * @returns {Object}
    */
   rowView(i) {
-    if (!this.View) {
-      const byName = this.byName, names = this.names;
-      function View(n) { this.$i = n; }
-      this.names.forEach((n) => Object.defineProperty(View.prototype, n, { get() { return byName.get(n).get(this.$i); }, enumerable: true, configurable: true }));
-      View.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
-      View.prototype.toJSON = View.prototype.toObject;
-      this.View = View;
-    }
+    this.View = this.View || viewClass(this.names, (n, r) => this.byName.get(n).get(r));
     return new this.View(i);
   }
 }

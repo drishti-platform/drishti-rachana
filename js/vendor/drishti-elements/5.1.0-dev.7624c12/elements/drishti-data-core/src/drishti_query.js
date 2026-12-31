@@ -38,13 +38,16 @@ import { BitSet, columnBits, sortKeyOf, sortIndex } from './drishti_kernels.js';
  */
 export function queryable(vec) { return !!vec && (vec.kind === 'number' || vec.kind === 'text' || vec.kind === 'boolean'); }
 
+/** @private refuses, in words, a column the query kernels cannot read for what was asked */
+function refuse(bad, field, what) { if (bad) { throw new Error('column ' + field + ' cannot be ' + what + ' by the query kernels'); } }
+
 /** @private the rows that pass the filters of a spec: bitmaps anded, then the quick filter on what is left */
 function matching(table, spec) {
   const n = table.length;
   let bits = null;
   (spec.filters || []).forEach((f) => {
     const vec = table.vector(f.field);
-    if (!queryable(vec)) { throw new Error('column ' + f.field + ' cannot be filtered by the query kernels'); }
+    refuse(!queryable(vec), f.field, 'filtered');
     const keep = rowFilter({ [f.id]: f.filter }, '', [{ id: f.id }], (v) => v);                      // the value itself stands for the row
     const mask = columnBits(vec, keep);
     bits = bits ? bits.and(mask) : mask;
@@ -92,7 +95,7 @@ function levelCodes(vec, view) {
 function groupView(table, view, group) {
   const n = view.length, levels = group.by.map((c) => {
     const vec = table.vector(c.field);
-    if (!queryable(vec)) { throw new Error('column ' + c.field + ' cannot be grouped by the query kernels'); }
+    refuse(!queryable(vec), c.field, 'grouped');
     return { vec: vec, lv: levelCodes(vec, view) };
   });
   // pass 1, level by level: every row's node at each level (a node is a path of codes)
@@ -135,7 +138,7 @@ function groupView(table, view, group) {
   const aggregates = {};
   (group.values || []).forEach((c) => {
     const vec = table.vector(c.field), f = aggFunc(c.func);
-    if (!queryable(vec) || !f) { throw new Error('column ' + c.field + ' cannot be aggregated by the query kernels'); }
+    refuse(!queryable(vec) || !f, c.field, 'aggregated');
     const results = new Array(count), states = new Array(count);
     for (let g = 0; g < count; g++) {
       let st = f.init();
@@ -160,7 +163,7 @@ export function runQuery(table, spec) {
   if (sort.length) {
     const keys = sort.map((s) => {
       const vec = table.vector(s.field);
-      if (!queryable(vec)) { throw new Error('column ' + s.field + ' cannot be sorted by the query kernels'); }
+      refuse(!queryable(vec), s.field, 'sorted');
       return sortKeyOf(vec, compareValues, s.numeric);
     });
     view = sortIndex(view, keys, sort.map((s) => s.dir));

@@ -3,7 +3,7 @@
   "readme": "docs/WEB_COMPONENTS.md",
   "package": {
     "name": "drishti-elements",
-    "version": "5.0.0"
+    "version": "5.1.0-dev.7624c12"
   },
   "modules": [
     {
@@ -59,7 +59,7 @@
               "name": "spec",
               "description": "What to draw: the kind, the data and the fields. Setting it draws, or redraws, the chart. (read and write)",
               "type": {
-                "text": "Record<string, unknown>"
+                "text": "ChartSpec"
               }
             },
             {
@@ -680,7 +680,7 @@
             {
               "name": "drishti:completed",
               "type": {
-                "text": "{ entry: Object }"
+                "text": "{ entry: import('./drishti_code-text.js').CatalogueEntry }"
               },
               "description": "A completion was taken."
             },
@@ -694,7 +694,7 @@
             {
               "name": "drishti:lint",
               "type": {
-                "text": "{ problems: Object[] }"
+                "text": "{ problems: import('./drishti_code-editor.js').LintProblem[] }"
               },
               "description": "The checks ran."
             },
@@ -781,10 +781,11 @@
             },
             {
               "name": "mode",
-              "description": "read when the element joins the page",
+              "description": "the language that highlights both (as a CodeEditor's mode) (read when the element joins the page)",
               "type": {
                 "text": "string"
-              }
+              },
+              "fieldName": "mode"
             },
             {
               "name": "name",
@@ -830,10 +831,11 @@
             },
             {
               "name": "value",
-              "description": "read when the element joins the page",
+              "description": "the newer text (read when the element joins the page)",
               "type": {
                 "text": "string"
-              }
+              },
+              "fieldName": "value"
             },
             {
               "name": "variant",
@@ -857,7 +859,7 @@
               "name": "options",
               "description": "Every option at once; setting it draws the element again. (read and write)",
               "type": {
-                "text": "Record<string, unknown>"
+                "text": "CodeDiffOptions"
               }
             },
             {
@@ -1036,7 +1038,7 @@
               "name": "variant",
               "description": "plain, primary, link or bare (read when the element joins the page)",
               "type": {
-                "text": "string"
+                "text": "('plain'|'primary'|'link'|'bare')"
               },
               "default": "'plain'",
               "fieldName": "variant"
@@ -1167,7 +1169,7 @@
               "name": "mode",
               "description": "single: exactly one button is pressed and a click moves it; none: the buttons are left alone (read when the element joins the page)",
               "type": {
-                "text": "string"
+                "text": "('none'|'single')"
               },
               "default": "'none'",
               "fieldName": "mode"
@@ -1398,7 +1400,7 @@
               "name": "value",
               "description": "The value picked when the element joins the page. (read when the element joins the page)",
               "type": {
-                "text": "{value: *, label: string}"
+                "text": "({value: (string|number|boolean), label: string}|'')"
               },
               "fieldName": "value"
             },
@@ -1445,7 +1447,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: Object | null }"
+                "text": "{ value: {value: (string|number|boolean), label: string} | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }"
               },
               "description": "An option was picked or the field was cleared."
             },
@@ -1647,21 +1649,21 @@
             {
               "name": "drishti:done",
               "type": {
-                "text": "{ status: number, body: Object | Object[] | null }"
+                "text": "{ status: number, body: JsonValue }"
               },
               "description": "The upload finished."
             },
             {
               "name": "drishti:file",
               "type": {
-                "text": "{ path: string, status: number, body: Object | null }"
+                "text": "{ path: string, status: number, body: JsonValue }"
               },
               "description": "One file of several finished."
             },
             {
               "name": "drishti:pick",
               "type": {
-                "text": "{ file: File, files?: Object[] }"
+                "text": "{ file: File, files?: Array<{file: File, path: string}> }"
               },
               "description": "Files were accepted."
             },
@@ -1810,7 +1812,7 @@
               "name": "value",
               "description": "the picked values (read when the element joins the page)",
               "type": {
-                "text": "Array<*>"
+                "text": "(Array<(string|number|boolean)>|'')"
               },
               "fieldName": "value"
             },
@@ -1857,7 +1859,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: string[], added: string[], removed: string[] }"
+                "text": "{ value: Array<(string|number|boolean)>, added: Array<(string|number|boolean)>, removed: Array<(string|number|boolean)> }"
               },
               "description": "The set of picked values changed."
             },
@@ -2058,7 +2060,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: string, item: Object }"
+                "text": "{ value: string, item: import('./drishti_nav-list.js').NavItem | null }"
               },
               "description": "The reader chose an item."
             },
@@ -2162,7 +2164,7 @@
             },
             {
               "name": "name",
-              "description": "a hidden input of this name carries the value in a plain form (read when the element joins the page)",
+              "description": "the field's name in a form: <drishti-select> is the field itself; a plain element gets a hidden input of this name (read when the element joins the page)",
               "type": {
                 "text": "string"
               },
@@ -2217,7 +2219,7 @@
               "name": "value",
               "description": "the value picked (default: the option marked selected, else the first enabled option; null with placeholder) (read when the element joins the page)",
               "type": {
-                "text": "*"
+                "text": "?(string|number|boolean)"
               },
               "fieldName": "value"
             },
@@ -2264,7 +2266,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: string | null, option: Object | null }"
+                "text": "{ value: string | number | boolean | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }"
               },
               "description": "Another option was picked."
             },
@@ -2285,7 +2287,7 @@
             {
               "name": "drishti:pick",
               "type": {
-                "text": "{ value: string | null, option: Object | null }"
+                "text": "{ value: string | number | boolean | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }"
               },
               "description": "Every pick, the same option again too."
             }
@@ -3022,7 +3024,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: Object, leaves: Object }"
+                "text": "{ value: string[], leaves: string[] }"
               },
               "description": "The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids."
             },
@@ -3173,7 +3175,7 @@
               "name": "calendar",
               "description": "the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar (read when the element joins the page)",
               "type": {
-                "text": "(string|Object)"
+                "text": "(string|import('./drishti_calendar.js').HolidayCalendar)"
               },
               "default": "'weekends'",
               "fieldName": "calendar"
@@ -3277,9 +3279,9 @@
             },
             {
               "name": "value",
-              "description": "the date (ISO) (read when the element joins the page)",
+              "description": "the date (read when the element joins the page)",
               "type": {
-                "text": "string"
+                "text": "import('./drishti_calendar.js').IsoDate"
               },
               "fieldName": "value"
             },
@@ -3311,7 +3313,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "the date (ISO) (read and write)",
+              "description": "the date (read and write)",
               "type": {
                 "text": "DatePickerOptions['value']"
               }
@@ -3326,7 +3328,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: string | null }"
+                "text": "DateChange"
               },
               "description": "A date was chosen or cleared (yyyy-mm-dd)."
             },
@@ -3381,7 +3383,7 @@
               "name": "calendar",
               "description": "The holiday calendar that marks non business days. (read when the element joins the page)",
               "type": {
-                "text": "(string|Object)"
+                "text": "(string|import('./drishti_calendar.js').HolidayCalendar)"
               },
               "default": "'weekends'",
               "fieldName": "calendar"
@@ -3484,7 +3486,7 @@
               "name": "value",
               "description": "The range when the element joins the page. (read when the element joins the page)",
               "type": {
-                "text": "DateRange"
+                "text": "(DateRange|string)"
               },
               "fieldName": "value"
             },
@@ -3531,7 +3533,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ from: string, to: string } | null"
+                "text": "DateRangeChange"
               },
               "description": "A range was chosen or cleared."
             },
@@ -3585,7 +3587,7 @@
               "name": "calendar",
               "description": "The holiday calendar that marks non business days. (read when the element joins the page)",
               "type": {
-                "text": "(string|Object)"
+                "text": "(string|import('./drishti_calendar.js').HolidayCalendar)"
               },
               "fieldName": "calendar"
             },
@@ -4146,7 +4148,7 @@
               "name": "value",
               "description": "The filters as the bar reports them. (read and write)",
               "type": {
-                "text": "Record<string, unknown>"
+                "text": "FilterBarValue"
               }
             },
             {
@@ -4159,9 +4161,9 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ [field: string]: unknown }"
+                "text": "FilterBarValue"
               },
-              "description": "The filters changed; detail is the filter model that also goes on the bus."
+              "description": "The filters changed; detail is the filter model and the quick filter, as they also go on the bus."
             }
           ],
           "slots": [],
@@ -4356,7 +4358,7 @@
             {
               "name": "drishti:change",
               "type": {
-                "text": "{ value: Object, problems: Object[] }"
+                "text": "{ value: Object<string, string>, problems: Array<{name: string, message: string}> }"
               },
               "description": "The mapping changed; detail.problems is what is still wrong."
             }
@@ -5979,7 +5981,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ tree: object }"
+                "text": "{ tree: import('./drishti_tree-view.js').Tree }"
               },
               "description": "After the element has drawn; `detail.tree` is the plain JavaScript Tree."
             }
@@ -6062,7 +6064,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ sequence: object }"
+                "text": "{ sequence: import('./drishti_sequence-view.js').Sequence }"
               },
               "description": "After the element has drawn; `detail.sequence` is the plain JavaScript Sequence."
             }
@@ -6139,7 +6141,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ spans: object }"
+                "text": "{ spans: import('./drishti_spans-view.js').Spans }"
               },
               "description": "After the element has drawn; `detail.spans` is the plain JavaScript Spans."
             }
@@ -6207,7 +6209,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ board: object }"
+                "text": "{ board: import('./drishti_board-view.js').Board }"
               },
               "description": "After the element has drawn; `detail.board` is the plain JavaScript Board."
             }
@@ -6316,7 +6318,7 @@
               "name": "controls",
               "description": "The control values a reader has set, as query text, such as `legs=2`. (watched: a change draws the element again)",
               "type": {
-                "text": "(string|Object<string, *>|boolean)"
+                "text": "(string|Object<string, (string|number|boolean|null|string[]|number[])>|boolean)"
               },
               "fieldName": "controls"
             },
@@ -6516,7 +6518,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ shell: object }"
+                "text": "{ shell: import('./drishti_shell-view.js').Shell }"
               },
               "description": "After the element has drawn; `detail.shell` is the plain JavaScript Shell."
             },
@@ -6591,7 +6593,7 @@
             {
               "name": "drishti:ready",
               "type": {
-                "text": "{ threads: object }"
+                "text": "{ threads: import('./drishti_threads-view.js').Threads }"
               },
               "description": "After the element has drawn; `detail.threads` is the plain JavaScript Threads."
             }

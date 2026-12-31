@@ -102,7 +102,8 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-views-tabletools": {"entry": "drishti-views-tabletools/src/drishti_tabletools.js", "requires": ["drishti-kernel", "drishti-values", "drishti-views-core", "drishti-views-kinds"], "provides": {"views.part": ["tabletools"]}},
     "drishti-views-threads": {"entry": "drishti-views-threads/src/drishti_threads.js", "requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-views-core"], "css": ["elements/drishti-views-threads/drishti_views-threads.css"], "provides": {"views.part": ["threads"]}},
     "drishti-linked-live": {"entry": "drishti-linked-live/src/drishti_live-entry.js", "requires": ["drishti-kernel", "drishti-linked"], "provides": {"linked.part": ["live"]}},
-    "drishti-locale-hi": {"requires": ["drishti-kernel"], "provides": {"words": ["hi"]}}
+    "drishti-locale-hi": {"requires": ["drishti-kernel"], "provides": {"words": ["hi"]}},
+    "drishti-sandbox": {"requires": ["drishti-kernel"], "css": ["elements/drishti-sandbox/drishti_sandbox.css"]}
   }
 }));
 

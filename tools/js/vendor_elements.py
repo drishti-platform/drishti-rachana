@@ -3,12 +3,13 @@
 # Drishti Rachana. Proprietary: see LICENSE.
 """Vendors a Drishti Elements release into ``js/vendor/drishti-elements/<version>/`` and moves every pin of it, in one step.
 
-    python3 tools/js/vendor_elements.py --elements PATH_TO_ELEMENTS_CHECKOUT --version 5.0.0 [--pack BUILT_PACK] [--dist BUILT_TREE] [--dry]
+    python3 tools/js/vendor_elements.py --elements PATH_TO_ELEMENTS_CHECKOUT --version 5.1.0 [--pack BUILT_PACK] [--dist BUILT_TREE] [--dry]
 
 The pack is the one Rachana has always vendored (one script, one style sheet, the lazy parts under ``elements/``, ``fixtures/fire_cases.json``):
 ``python3 tools/elements/cli.py pack --with-uses --libs <LIBS> --data --label <version>``, run in the Elements checkout (a clean checkout of the commit to ship;
 no tag is needed before the release cut) unless ``--pack`` names a folder that command already wrote. Elements' ``LICENSE`` and ``THIRD-PARTY-NOTICES.txt`` (the
-third-party libraries inside the bundles) are copied beside the pack from the release tree (``cli.py dist``; ``--dist`` names it, else it is
+third-party libraries inside the bundles) and the page-side modules a page loads by path (``elements/drishti-sandbox/src``, whose ``drishti_nodes.js`` is the
+painter's node builder) are copied beside the pack from the release tree (``cli.py dist``; ``--dist`` names it, else it is
 built). Then the folder of the earlier version is removed, the pins below move to the new version, and the row of ``js/vendor/README.md`` is
 rewritten with the commit, the command and the pack's SHA-384. Nothing is fetched from a network; only this repository is written.
 
@@ -30,13 +31,15 @@ ROOT = Path(__file__).resolve().parents[2]
 VENDOR = ROOT / "js" / "vendor" / "drishti-elements"
 README = ROOT / "js" / "vendor" / "README.md"
 NOTICES = ("LICENSE", "THIRD-PARTY-NOTICES.txt")
+# the page-side modules a page may load by path beside the pack (the painter's node builder, drishti_nodes.js), copied from the release tree
+MODULES = ("elements/drishti-sandbox/src",)
 
 # The libraries Rachana reads (the painter, its inputs, charts, tables, the grid, graph, tree, data, Studio's designer shell, the lazy views parts)
 LIBS = ("kernel,values,visual,keys,resize,app,views-spec,views-core,views-kinds,events-core,events-link,inputs-core,inputs-dates,inputs-code,"
         "inputs-forms,inputs-filters,chart-core,chart-kinds,chart-panels,chart-vega,maps,chart-maps,tables,grid-model,grid-window,grid-view,"
         "grid-live,graph-core,graph-table,tree-core,tree-grid,tree-spans,tree-decomposition,data-core,data-rdp,designer,views-makers,views-board,"
         "views-dense,views-overlays,views-pages,views-shell,views-tabletools,views-threads,icons,chart-report,inputs-approval,tree-sequence,"
-        "events-inspector,events-mock")
+        "events-inspector,events-mock,sandbox")
 
 
 def git(repo: Path, *args: str) -> str:
@@ -105,10 +108,16 @@ def main(argv: list[str] | None = None) -> int:
         if not (tree / f).is_file():
             print(f"the release tree {tree} has no {f}", file=sys.stderr)
             return 1
+    for d in MODULES:
+        if not (tree / d).is_dir():
+            print(f"the release tree {tree} has no {d}", file=sys.stderr)
+            return 1
     shutil.rmtree(VENDOR / old)
     shutil.copytree(pack, VENDOR / new)
     for f in NOTICES:
         shutil.copy2(tree / f, VENDOR / new / f)
+    for d in MODULES:
+        shutil.copytree(tree / d, VENDOR / new / d, dirs_exist_ok=True)
     sha = hashlib.sha384((VENDOR / new / "drishti-elements.js").read_bytes()).hexdigest()
     print("pins:", ", ".join(move_pins(old, new, False)))
     text = README.read_text(encoding="utf-8")

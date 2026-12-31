@@ -24,6 +24,7 @@
    back; ArrowClient asks the server's capabilities once), else Arrow over HTTP (Accept: application/vnd.apache.arrow.stream), else JSON.
    A server can answer Arrow over HTTP; a Flight service over gRPC is something a browser cannot speak. */
 import { staticUrl, loadScript, endpoint, pad, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { NumberVector, DictVector, ListVector, concatVectors, viewClass } from './drishti_vectors.js';
 
 /** The media type of an Arrow IPC stream. */
 export const ARROW_MEDIA = 'application/vnd.apache.arrow.stream';
@@ -51,7 +52,8 @@ function isoTime(ms, zoned) {
 
 /**
  * One Arrow vector as a column: data (the Arrow buffer where it can be: a Float64Array with no nulls), get(i) (the JSON value), and
- * its type for a grid (number, text, date, boolean).
+ * its type for a grid (number, text, date, boolean). A fixed-size list of floats: each row a Float32Array or Float64Array view of its numbers
+ * (vector: the column's list vector).
  * @param {Object} vec an Arrow Vector
  * @param {Object} field its Field
  * @param {Object} A Arrow JS
@@ -62,9 +64,7 @@ export function readColumn(vec, field, A) {
   const valid = (i) => !nulls || vec.isValid(i);
   if (id === T.Float || (id === T.Int && field.type.bitWidth <= 32)) {
     const raw = vec.data.length === 1 ? vec.data[0].values : vec.toArray();
-    if (!nulls && raw instanceof Float64Array) { return { data: raw, get: (i) => raw[i], type: 'number', copied: vec.data.length !== 1 }; }
-    if (!nulls) { return { data: raw, get: (i) => raw[i], type: 'number', copied: vec.data.length !== 1 }; }
-    return { data: raw, get: (i) => (valid(i) ? Number(raw[i]) : null), type: 'number', copied: vec.data.length !== 1 };
+    return { data: raw, get: nulls ? (i) => (valid(i) ? Number(raw[i]) : null) : (i) => raw[i], type: 'number', copied: vec.data.length !== 1 };
   }
   if (id === T.Int) {
     const raw = vec.toArray();
@@ -97,15 +97,56 @@ export function readColumn(vec, field, A) {
     });
     return { data: data, get: (i) => data[i], type: 'text', copied: true };
   }
-  let conv = null, type = 'text';
+  let conv = null, type = 'text', lv;
   if (id === T.Decimal) { conv = (v) => decimalText(v, field.type.scale, A); }
   else if (id === T.Date) { conv = (v) => isoDay(Number(v)); type = 'date'; }
   else if (id === T.Timestamp) { conv = (v) => isoTime(Number(v), !!field.type.timezone); }
   else if (id === T.Bool) { conv = (v) => !!v; type = 'boolean'; }
+  /* a list of floats: one shape everywhere (a frame, a stream, a ColumnTable): a row is a view of its numbers, never words */
+  else if (isList(field.type, T)) { lv = concatVectors(vec.data.map(listOf)); conv = (v, i) => lv.get(i); }
   else if (id !== T.Utf8 && id !== T.LargeUtf8) { conv = (v) => (typeof v === 'bigint' ? Number(v) : v); }
   const data = new Array(n);
-  for (let i = 0; i < n; i++) { const v = valid(i) ? vec.get(i) : null; data[i] = v === null || v === undefined ? null : conv ? conv(v) : v; }
-  return { data: data, get: (i) => data[i], type: type, copied: true };
+  for (let i = 0; i < n; i++) { const v = valid(i) ? vec.get(i) : null; data[i] = v === null || v === undefined ? null : conv ? conv(v, i) : v; }
+  return { data: data, get: (i) => data[i], type: type, copied: true, vector: lv };
+}
+
+/** @private a fixed-size list of 32- or 64-bit floats (precision 0, half floats, are bit patterns: the general reader's) */
+const isList = (t, T) => t.typeId === T.FixedSizeList && (t = t.children[0].type).typeId === T.Float && t.precision > 0;
+
+/** @private 1 per null row of one Arrow Data, or null when none is */
+function nullsOf(d) {
+  const b = d.nullBitmap, n = d.length, out = d.nullCount ? new Uint8Array(n) : null;
+  for (let i = 0, p = d.offset; out !== null && i < n; i++, p++) { out[i] = ((b[p >> 3] >> (p & 7)) & 1) ^ 1; }
+  return out;
+}
+
+/** @private one Data of a fixed-size list of floats: a view on its child's numbers (a copy only where a number inside is null: NaN there) */
+function listOf(d) {
+  const s = d.type.listSize, c = d.children[0], v = c.values.subarray(0, d.length * s);
+  return new ListVector(c.nullCount ? v.map((x, i) => (c.getValid(i) ? x : NaN)) : v, s, nullsOf(d), d.length);
+}
+
+/** @private one batch's column read from its buffers where that saves work (numbers the buffer; dictionary words and days made once per
+    distinct key, not per row; a list of floats as views): the vector vectorOfColumn(readColumn(...)) makes, else null */
+export function vectorOfArrow(vec, field, A, enc) {   /* enc: the column's {dict, code(word)} (drishti_stream.js) */
+  const T = A.Type, t = field.type, id = t.typeId, d = vec.data[0], n = vec.length;
+  let word = (k) => k, keys = d && d.values, any = false;
+  if (vec.data.length !== 1) { return null; }
+  if (id === T.Float) { return keys.length === n ? new NumberVector(keys, nullsOf(d)) : null; }
+  if (isList(t, T)) { return listOf(d); }
+  if (id === T.Dictionary && t.dictionary.typeId === T.Utf8 && keys.BYTES_PER_ELEMENT <= 4) { const w = readColumn(d.dictionary, { type: t.dictionary }, A).data; word = (k) => w[k]; }
+  else if (id === T.Date && t.unit === A.DateUnit.DAY) { word = (k) => isoDay(k * 86400000); }
+  else if (id === T.Utf8) { keys = readColumn(vec, field, A).data; }
+  else { return null; }
+  /* each key (a dictionary index, a day, a word) is coded once */
+  const c = new Map(), nl = nullsOf(d), codes = new Int32Array(n);
+  for (let i = 0, k, x; i < n; i++) {
+    x = nl !== null && nl[i] === 1 ? -1 : c.get((k = keys[i]));
+    if (x === undefined) { c.set(k, (x = enc.code(word(k)))); }
+    codes[i] = x; any = any || x >= 0;
+  }
+  /* no value at all: the general reader's (an array, as vectorOf makes it) */
+  return any ? new DictVector(codes, enc.dict) : null;
 }
 
 function decimalText(raw, scale, A) {
@@ -159,10 +200,8 @@ export class DataFrame {
   rows() {
     if (this._rows) { return this._rows; }
     const cols = this.cols, names = this.names, absent = new Set((this.table && this.table.absent) || []);    // a column some records leave out reads undefined, not null
-    function Row(i) { this.$i = i; }
-    names.forEach((n) => Object.defineProperty(Row.prototype, n, { get() { const v = cols[n].get(this.$i); return v === null && absent.has(n) ? undefined : v; }, set(v) { Object.defineProperty(this, n, { value: v, writable: true, enumerable: true, configurable: true }); }, enumerable: true, configurable: true }));
-    Row.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
-    Row.prototype.toJSON = Row.prototype.toObject;
+    const Row = viewClass(names, (n, i) => { const v = cols[n].get(i); return v === null && absent.has(n) ? undefined : v; },
+      (row, n, v) => Object.defineProperty(row, n, { value: v, writable: true, enumerable: true, configurable: true }));
     const out = new Array(this.length);
     for (let i = 0; i < this.length; i++) { out[i] = new Row(i); }
     this._rows = out;
@@ -307,14 +346,12 @@ export class ArrowClient {
    * @returns {Promise<{flightHttp: ?{doGet: string}}>}
    */
   capabilities() {
-    if (this.caps) { return this.caps; }
-    if (this.o.flight === false) { this.caps = Promise.resolve({ flightHttp: null }); return this.caps; }
-    if (this.o.flight && this.o.flight.doGet) { this.caps = Promise.resolve({ flightHttp: { doGet: this.o.flight.doGet } }); return this.caps; }
-    if (!this.o.capabilitiesUrl) { this.caps = Promise.resolve({ flightHttp: null }); return this.caps; }   // no address: Arrow over HTTP only
-    const f = fetcher(this.o.fetch);
-    this.caps = f(this.o.capabilitiesUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    const o = this.o;
+    /* told (never asked: flight false, or no address, is Arrow over HTTP only), or asked once */
+    const told = o.flight === false ? null : o.flight && o.flight.doGet ? { doGet: o.flight.doGet } : o.capabilitiesUrl ? undefined : null;
+    this.caps = this.caps || (told !== undefined ? Promise.resolve({ flightHttp: told }) : fetcher(o.fetch)(o.capabilitiesUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : {}), () => ({}))
-      .then((c) => ({ flightHttp: c && c.flightHttp && c.flightHttp.doGet ? { doGet: c.flightHttp.doGet } : null }), () => ({ flightHttp: null }));
+      .then((c) => ({ flightHttp: c && c.flightHttp && c.flightHttp.doGet ? { doGet: c.flightHttp.doGet } : null }), () => ({ flightHttp: null })));
     return this.caps;
   }
 

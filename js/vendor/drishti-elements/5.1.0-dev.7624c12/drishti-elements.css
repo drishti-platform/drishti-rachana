@@ -13,19 +13,20 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 5.0.0, packed by tools/elements/cli.py pack: drishti-kernel 5.0.0, drishti-values 5.0.0, drishti-visual 5.0.0, drishti-keys 5.0.0, drishti-resize 5.0.0, drishti-app 5.0.0, drishti-views-spec 5.0.0, drishti-views-core 5.0.0, drishti-views-kinds 5.0.0, drishti-events-core 5.0.0, drishti-events-link 5.0.0, drishti-inputs-core 5.0.0, drishti-inputs-dates 5.0.0, drishti-inputs-code 5.0.0, drishti-inputs-forms 5.0.0, drishti-inputs-more 5.0.0, drishti-inputs-filters 5.0.0, drishti-chart-core 5.0.0, drishti-chart-kinds 5.0.0, drishti-chart-panels 5.0.0, drishti-chart-vega 5.0.0, drishti-maps 5.0.0, drishti-chart-maps 5.0.0, drishti-tables 5.0.0, drishti-grid-model 5.0.0, drishti-grid-window 5.0.0, drishti-grid-view 5.0.0, drishti-grid-live 5.0.0, drishti-graph-core 5.0.0, drishti-graph-table 5.0.0, drishti-tree-core 5.0.0, drishti-tree-grid 5.0.0, drishti-tree-spans 5.0.0, drishti-tree-decomposition 5.0.0, drishti-data-core 5.0.0, drishti-data-rdp 5.0.0, drishti-designer 5.0.0, drishti-views-makers 5.0.0, drishti-views-board 5.0.0, drishti-views-dense 5.0.0, drishti-views-overlays 5.0.0, drishti-views-pages 5.0.0, drishti-views-shell 5.0.0, drishti-views-tabletools 5.0.0, drishti-views-threads 5.0.0, drishti-icons 5.0.0, drishti-chart-report 5.0.0, drishti-inputs-approval 5.0.0, drishti-tree-sequence 5.0.0, drishti-events-inspector 5.0.0, drishti-events-mock 5.0.0, drishti-tree-compare 5.0.0, drishti-events-agui 5.0.0, drishti-chart-map 5.0.0, drishti-chart-map-zoom 5.0.0, drishti-grid-xlsx 5.0.0, drishti-grid-export 5.0.0, drishti-grid-formula 5.0.0, drishti-grid-groups 5.0.0, drishti-grid-charts 5.0.0, drishti-grid-clipboard 5.0.0, drishti-grid-detail 5.0.0, drishti-grid-fill 5.0.0, drishti-grid-headings 5.0.0, drishti-grid-chrome 5.0.0, drishti-kits 5.0.0, drishti-grid-tools 5.0.0, drishti-designer-rules 5.0.0, drishti-grid-columnar 5.0.0, drishti-linked 5.0.0, drishti-linked-live 5.0.0.
+/* Drishti Elements 5.1.0-dev.7624c12, packed by tools/elements/cli.py pack: drishti-kernel 5.1.0-dev.7624c12, drishti-values 5.1.0-dev.7624c12, drishti-visual 5.1.0-dev.7624c12, drishti-keys 5.1.0-dev.7624c12, drishti-resize 5.1.0-dev.7624c12, drishti-app 5.1.0-dev.7624c12, drishti-views-spec 5.1.0-dev.7624c12, drishti-views-core 5.1.0-dev.7624c12, drishti-views-kinds 5.1.0-dev.7624c12, drishti-events-core 5.1.0-dev.7624c12, drishti-events-link 5.1.0-dev.7624c12, drishti-inputs-core 5.1.0-dev.7624c12, drishti-inputs-dates 5.1.0-dev.7624c12, drishti-inputs-code 5.1.0-dev.7624c12, drishti-inputs-forms 5.1.0-dev.7624c12, drishti-inputs-more 5.1.0-dev.7624c12, drishti-inputs-filters 5.1.0-dev.7624c12, drishti-chart-core 5.1.0-dev.7624c12, drishti-chart-kinds 5.1.0-dev.7624c12, drishti-chart-panels 5.1.0-dev.7624c12, drishti-chart-vega 5.1.0-dev.7624c12, drishti-maps 5.1.0-dev.7624c12, drishti-chart-maps 5.1.0-dev.7624c12, drishti-tables 5.1.0-dev.7624c12, drishti-grid-model 5.1.0-dev.7624c12, drishti-grid-window 5.1.0-dev.7624c12, drishti-grid-view 5.1.0-dev.7624c12, drishti-grid-live 5.1.0-dev.7624c12, drishti-graph-core 5.1.0-dev.7624c12, drishti-graph-table 5.1.0-dev.7624c12, drishti-tree-core 5.1.0-dev.7624c12, drishti-tree-grid 5.1.0-dev.7624c12, drishti-tree-spans 5.1.0-dev.7624c12, drishti-tree-decomposition 5.1.0-dev.7624c12, drishti-data-core 5.1.0-dev.7624c12, drishti-data-rdp 5.1.0-dev.7624c12, drishti-designer 5.1.0-dev.7624c12, drishti-views-makers 5.1.0-dev.7624c12, drishti-views-board 5.1.0-dev.7624c12, drishti-views-dense 5.1.0-dev.7624c12, drishti-views-overlays 5.1.0-dev.7624c12, drishti-views-pages 5.1.0-dev.7624c12, drishti-views-shell 5.1.0-dev.7624c12, drishti-views-tabletools 5.1.0-dev.7624c12, drishti-views-threads 5.1.0-dev.7624c12, drishti-icons 5.1.0-dev.7624c12, drishti-chart-report 5.1.0-dev.7624c12, drishti-inputs-approval 5.1.0-dev.7624c12, drishti-tree-sequence 5.1.0-dev.7624c12, drishti-events-inspector 5.1.0-dev.7624c12, drishti-events-mock 5.1.0-dev.7624c12, drishti-sandbox 5.1.0-dev.7624c12, drishti-tree-compare 5.1.0-dev.7624c12, drishti-events-agui 5.1.0-dev.7624c12, drishti-chart-map 5.1.0-dev.7624c12, drishti-chart-map-zoom 5.1.0-dev.7624c12, drishti-grid-xlsx 5.1.0-dev.7624c12, drishti-grid-export 5.1.0-dev.7624c12, drishti-grid-formula 5.1.0-dev.7624c12, drishti-grid-groups 5.1.0-dev.7624c12, drishti-grid-charts 5.1.0-dev.7624c12, drishti-grid-clipboard 5.1.0-dev.7624c12, drishti-grid-detail 5.1.0-dev.7624c12, drishti-grid-fill 5.1.0-dev.7624c12, drishti-grid-headings 5.1.0-dev.7624c12, drishti-grid-chrome 5.1.0-dev.7624c12, drishti-kits 5.1.0-dev.7624c12, drishti-grid-tools 5.1.0-dev.7624c12, drishti-designer-rules 5.1.0-dev.7624c12, drishti-grid-columnar 5.1.0-dev.7624c12, drishti-linked 5.1.0-dev.7624c12, drishti-linked-live 5.1.0-dev.7624c12.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
    Themes: terminal (default, navy + amber as in the reference mockups), light (parchment), wallstreet, blue,
    green, crimson and crimson-dark (the Maya palette), terminal-green, terminal-crimson and terminal-blue (the Terminal
-   look in one dominant hue), and simple and simple-dark (flat, one blue accent, hairlines; chart series --d-series-1..8).
+   look in one dominant hue), simple and simple-dark (flat, one blue accent, hairlines; chart series --d-series-1..8), and contrast
+   (high contrast: black, white and one yellow accent, text at 7:1 or more).
    Each theme block is preceded by `@theme <id> "<label>" <menu position>`: the build reads those lines into the one list of themes
    (elements/drishti-kernel/drishti_themes.json, shipped as themes/drishti-themes.json) that every host's menu, allow-list and tests read.
    Selected by data-theme on <html>; "terminal" also answers prefers-color-scheme: dark.
    Every colour used for text (ink, muted, faint, link, accent, accent-strong, pos, neg, ok, warn, bad) reads at 4.5:1 or
    more on every ground of its theme (bg, bg-2, surface, surface-2), and --d-on-accent on the accent fills (WCAG AA;
-   computed by tests/test_contrast.py). */
+   computed by tests/test_elements_contrast.py). */
 /* @theme terminal "Terminal" 1 */
 :root,
 :root[data-theme="terminal"] {
@@ -496,6 +497,77 @@
   color-scheme: dark;
 }
 
+/* High contrast: black grounds, white text and lines, one strong yellow accent and plain, saturated marks; no soft greys, no
+   gradients, no shadows; thick focus rings. Every text colour reads at 7:1 or more on every ground (WCAG AAA), lines at 3:1 or more
+   (tests/test_elements_contrast.py). Under the system's forced colours the browser's own colours win, as the components' sheets allow. */
+/* @theme contrast "High contrast" 13 */
+:root[data-theme="contrast"] {
+  --d-bg: #000000;
+  --d-bg-2: #000000;
+  --d-surface: #000000;
+  --d-surface-2: #0a0a0a;
+  --d-border: #ffffff;
+  --d-ink: #ffffff;
+  --d-muted: #f0f0f0;
+  --d-faint: #e0e0e0;
+  --d-accent: #ffd400;
+  --d-accent-strong: #ffe14d;
+  --d-accent-tint: rgba(255,212,0,.14);
+  --d-on-accent: #000000;
+  --d-fill: #ffd400;
+  --d-fill-strong: #ffe14d;
+  --d-on-fill: #000000;
+  --d-link: #66ccff;
+  --d-pos: #66ccff;
+  --d-neg: #ffae5c;
+  --d-ok: #33ff33;
+  --d-warn: #ffd400;
+  --d-bad: #ffa8a8;
+  --d-ok-tint: rgba(51,255,51,.22);
+  --d-warn-tint: rgba(255,212,0,.22);
+  --d-bad-tint: rgba(255,112,112,.22);
+  --d-highlight: rgba(255,255,255,.08);
+  --d-emph-bg: rgba(255,212,0,.18);
+  --d-glow: #ffd400;
+  --d-grad-from: #ffd400;
+  --d-grad-to: #ffd400;
+  --d-gold-from: #ffd400;
+  --d-gold-to: #ffd400;
+  --d-nav: #000000;
+  --d-nav-from: #000000;
+  --d-nav-via: #000000;
+  --d-nav-to: #000000;
+  --d-shadow: none;
+  --d-radius: 8px;
+  --d-radius-control: 6px;
+  --d-market-violet: #d0b3ff;
+  --d-trading-green: #33ff33;
+  --d-world-teal: #33ffe0;
+  --d-cap-violet: #e0b3ff;
+  --d-cap-teal: #33ffe0;
+  --d-band-button-ink: #000000;
+  --d-series-1: #ffd400;
+  --d-series-2: #66ccff;
+  --d-series-3: #33ff33;
+  --d-series-4: #ff9e3d;
+  --d-series-5: #ff66ff;
+  --d-series-6: #ffffff;
+  --d-series-7: #ff7070;
+  --d-series-8: #33ffe0;
+  /* the fixed colours this theme changes: a label on a bright fill is black; edges and form messages are visible */
+  --d-on-color: #000000;
+  --d-calc-edge: #8c8c8c;
+  --d-form-problem: #ffa8a8;
+  --d-print-edge: #555555;
+  /* the FRTB-SA view: black panel here, not the Terminal navy */
+  --d-frtb-panel: #0a0a0a;
+  --d-frtb-line: #ffffff;
+  --d-frtb-muted: #f0f0f0;
+  --d-frtb-bad: #ffa8a8;
+  color-scheme: dark;
+}
+:root[data-theme="contrast"] :focus-visible { outline: 3px solid #ffd400 !important; outline-offset: 2px; }
+
 /* ---- Fixed colours: the same in every theme ----
    Colours that do not follow the theme: a white label on a coloured fill, the navigation band's whites, scrims under dialogs, the
    theme menu's swatches (each shows its own theme), print paper, and the few screens drawn in fixed colours. Each one is what its
@@ -529,6 +601,7 @@
   --d-swatch-terminal-blue-ground: #050f1e; --d-swatch-terminal-blue-mark: #3ab8ff;
   --d-swatch-simple-ground: #f4f6f9; --d-swatch-simple-mark: #1f5fbf;
   --d-swatch-simple-dark-ground: #12161c; --d-swatch-simple-dark-mark: #6aa3f5;
+  --d-swatch-contrast-ground: #000000; --d-swatch-contrast-mark: #ffd400;
   --d-cmd-bg: #0e131a;                /* the command strip: dark in every theme */
   --d-cmd-ink: #d6e2f0;
   --d-on-trading-green: #06210f;      /* the trading landing's button label and limit heat map */
@@ -705,6 +778,8 @@
     --d-nav: #fff;
     --d-shadow: none;
     --d-glow: none;
+    --d-on-color: #fff;      /* the print fills are dark: the high-contrast theme's black labels do not apply on paper */
+    --d-form-problem: #c33;
     color-scheme: light;
   }
 }
@@ -3682,6 +3757,7 @@ body.dd-dragging, body.dd-dragging * { cursor: grabbing; user-select: none; }
 .dsh-sw-terminal-blue { background: linear-gradient(135deg, var(--d-swatch-terminal-blue-ground) 50%, var(--d-swatch-terminal-blue-mark) 50%); }
 .dsh-sw-simple { background: linear-gradient(135deg, var(--d-swatch-simple-ground) 50%, var(--d-swatch-simple-mark) 50%); }
 .dsh-sw-simple-dark { background: linear-gradient(135deg, var(--d-swatch-simple-dark-ground) 50%, var(--d-swatch-simple-dark-mark) 50%); }
+.dsh-sw-contrast { background: linear-gradient(135deg, var(--d-swatch-contrast-ground) 50%, var(--d-swatch-contrast-mark) 50%); }
 .dsh-packs { width: 360px; max-width: 92vw; padding: 0; overflow: hidden; }
 .dsh-packs-h { display: flex; justify-content: space-between; align-items: baseline; padding: var(--d-sp-10_4) var(--d-sp-14_4) var(--d-sp-6_4); font-size: var(--d-fs-11_52); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--d-muted); }
 .dsh-fk { background: none; border: 0; padding: 0; color: var(--d-link); font: inherit; text-transform: none; letter-spacing: 0; font-weight: 500; cursor: pointer; }
@@ -3950,6 +4026,30 @@ body.dd-dragging, body.dd-dragging * { cursor: grabbing; user-select: none; }
 .dei-drawer[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .drishti-events-inspector * { transition: none !important; animation: none !important; } }
 @media (forced-colors: active) { .dei-tab[aria-selected="true"] { border: 2px solid Highlight; } }
+/* ---- elements/drishti-sandbox/drishti_sandbox.css (drishti-sandbox) ---- */
+/* drishti-sandbox, the page side: the "Generated code" bar above a code panel, the fixed frame box, the alt drawn on a stop or refusal,
+   and the confirmation the host draws in the page (outside the frame's box). Theme tokens only. */
+.drishti-sbx { display: block; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); overflow: hidden; }
+.drishti-sbx-bar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--d-border); font-size: var(--d-fs-12, 12px); }
+.drishti-sbx-badge { font-weight: 600; color: var(--d-warn); }
+.drishti-sbx-state { color: var(--d-muted); }
+.drishti-sbx-details, .drishti-sbx-stop { font: inherit; color: var(--d-ink); background: transparent; border: 1px solid var(--d-border); border-radius: var(--d-radius-6); padding: 1px 8px; cursor: pointer; }
+.drishti-sbx-details { margin-inline-start: auto; }
+.drishti-sbx-details:focus-visible, .drishti-sbx-stop:focus-visible { outline: 2px solid var(--d-link); outline-offset: 1px; }
+.drishti-sbx-may { padding: 4px 8px; color: var(--d-muted); font-size: var(--d-fs-12, 12px); border-bottom: 1px solid var(--d-border); }
+.drishti-sbx-may p { margin: 2px 0; }
+.drishti-sbx-frame { display: block; width: 100%; border: 0; }
+.drishti-sbx-alt { padding: 8px 10px; }
+.drishti-sbx-alt-text { margin: 0 0 4px; color: var(--d-ink); }
+.drishti-sbx-reason { margin: 0; color: var(--d-muted); font-size: var(--d-fs-12, 12px); }
+.drishti-sbx-shade { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--d-scrim, rgba(0, 0, 0, .45)); z-index: 1000; }
+.drishti-sbx-confirm { min-width: 320px; max-width: 520px; padding: 14px 16px; background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius); box-shadow: var(--d-shadow); }
+.drishti-sbx-confirm-title { margin: 0 0 6px; font-weight: 600; }
+.drishti-sbx-confirm-label { margin: 0 0 4px; color: var(--d-accent); }
+.drishti-sbx-confirm-summary { margin: 0 0 12px; white-space: pre-wrap; }
+.drishti-sbx-confirm-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.drishti-sbx-cancel, .drishti-sbx-approve { font: inherit; padding: 3px 12px; border-radius: var(--d-radius-6); border: 1px solid var(--d-border); background: var(--d-surface-2); color: var(--d-ink); cursor: pointer; }
+.drishti-sbx-approve { background: var(--d-accent); color: var(--d-on-accent); border-color: var(--d-accent); }
 /* ---- elements/drishti-tree-compare/drishti_tree-compare.css (drishti-tree-compare) ---- */
 /* Run compare (drishti_compare-view.js): the spans component's sheet draws the names, bars and axes; this one adds the second waterfall, the change bands and the deltas. Tokens only. */
 .dsc-rows { display: flex; min-width: min-content; }

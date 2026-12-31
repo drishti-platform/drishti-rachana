@@ -5,6 +5,12 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased (language level 1.12)
 
+- **Drishti Elements 5.1.0-dev.7624c12 is vendored** (`js/vendor/drishti-elements/5.1.0-dev.7624c12/`, replacing 5.0.0; the pack of commit
+  `7624c12f`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
+  that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries
+  it packs and copies the page-side modules under `elements/drishti-sandbox/src/` (`drishti_nodes.js`) from the release tree beside the pack, for
+  pages that load the node builder by path. Every pin moved with it (poms, Python assets, the command line's site, Studio, the test pages, the
+  guides). The painter's Node tests take the node builder from the newest vendored folder, a release candidate's folder name included.
 - **One declaration hash** (2.20.6): `CodeDeclarations.hash` hashes the stored form of whatever spelling it is given (`CodeDeclarations.stored(Map)`,
   idempotent), so it and `CheckCode.declarationHash` (now a one-line delegate) can no longer disagree on a host's declaration (kind present,
   `on` absent, lists in any order). Shared vectors `spec/1/l3-contract/declaration-hash-vectors.json` pin the stored form and the hash on the
