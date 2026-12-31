@@ -204,6 +204,13 @@ def test_legitimate_text_and_external_links_are_left_alone(with_):
     assert codes(sutra(with_)) == []
 
 
+def test_a_page_control_with_only_kind_id_and_label_is_not_a_link():
+    text = sutra("{ rows: \"$.t\", columns: [{ label: Id, bind: \"@.LABEL\" }] }").replace(
+        "data:\n", "controls:\n  - { id: q, kind: search, label: Search }\ndata:\n")
+    assert codes(text) == []
+    assert codes(text.replace("controls:\n  - { id: q, kind: search, label: Search }", "filters: [ { kind: trade, id: \"@.TRADE_ID\" } ]"))
+
+
 def test_the_rule_is_documented_with_its_code():
     for doc in ("docs/TOOLS.md", "docs/GENUI_GUIDE.md"):
         assert "RGK-135" in (KIT / doc).read_text(encoding="utf-8")

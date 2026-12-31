@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "app-plan-1.schema.json",
+  "title": "Application plan 1 (draft)",
+  "description": "plan.yaml of an application folder (the build loop): the whole application decided before any page is written, frozen by plan_app. Each page: its archetype (picked from the library, never invented; null with mockup: when none fits), its layer on the ladder, the contracts, arguments, state, events, pages and overlays it may name, and the acceptance sentences it covers. Names and words only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["app-plan", "brief", "contracts", "app", "pages"],
+  "properties": {
+    "app-plan": {"const": 1},
+    "brief": {"$ref": "#/$defs/digest"},
+    "contracts": {"type": "object", "additionalProperties": false, "required": ["reads", "actions"], "properties": {
+      "reads": {"$ref": "#/$defs/contracts"}, "actions": {"$ref": "#/$defs/contracts"}}},
+    "app": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}\\.app\\.yaml$"},
+    "pages": {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+              "additionalProperties": {"$ref": "#/$defs/page"}},
+    "digest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "contract": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,127}$"},
+    "contracts": {"type": "array", "maxItems": 40, "uniqueItems": true, "items": {"$ref": "#/$defs/contract"}},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "ids": {"type": "array", "maxItems": 40, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "word": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "page": {"type": "object", "additionalProperties": false, "required": ["archetype", "layer", "covers", "writer"], "properties": {
+      "archetype": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}@[1-9][0-9]{0,3}$"}]},
+      "mockup": {"type": "string", "minLength": 1, "maxLength": 300},
+      "layer": {"enum": ["core", "elements", "code"]},
+      "why": {"type": "string", "minLength": 1, "maxLength": 300},
+      "reads": {"$ref": "#/$defs/contracts"},
+      "actions": {"$ref": "#/$defs/contracts"},
+      "args": {"$ref": "#/$defs/ids"},
+      "state": {"type": "object", "additionalProperties": false, "properties": {"reads": {"$ref": "#/$defs/ids"}, "writes": {"$ref": "#/$defs/ids"}}},
+      "fires": {"type": "array", "maxItems": 40, "uniqueItems": true, "items": {"$ref": "#/$defs/word"}},
+      "hears": {"type": "array", "maxItems": 40, "uniqueItems": true, "items": {"$ref": "#/$defs/word"}},
+      "goes": {"$ref": "#/$defs/ids"},
+      "overlays": {"$ref": "#/$defs/ids"},
+      "phone": {"$ref": "#/$defs/word"},
+      "covers": {"type": "array", "maxItems": 40, "uniqueItems": true, "items": {"type": "string", "pattern": "^A[1-9][0-9]{0,2}$"}},
+      "writer": {"enum": ["page", "planner"]}}}
+  }
+}

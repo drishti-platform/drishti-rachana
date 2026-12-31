@@ -312,6 +312,31 @@ def test_3_7_a_scenario_with_nothing_judged_is_not_a_pass(kit):
     assert r[0]["ok"] is False and r[0]["judged"] is False and r[0]["note"], r
 
 
+def test_3_7_an_action_is_found_among_the_page_tools(kit):
+    folder, _ = apps.read(app_fixture.FILES)
+    s = drive.Session(folder, {}, lambda a, v: {"outcome": "sent"}, [])
+    s.page = next(iter(s.pages))
+    s.root()["page"] = {"tools": [{"id": "new", "label": "New account", "do": [{"open": "new"}]}]}
+    assert s.step({"action": "New account"})["ok"] and s.overlay == "new"
+
+
+def test_3_7_dry_run_is_not_judged_when_nothing_was_sent(kit):
+    f = dict(app_fixture.FILES)
+    f["tests/request.scenario.yaml"] = "scenario: unread\nsteps:\n- open: list\n- expect: {dryRun: true}\n"
+    folder, _ = apps.read(f)
+    s = drive.Session(folder, {}, lambda a, v: {"outcome": "sent"}, [])
+    s.write("limits.request-temp", {"limit": drive.Unread("lookup(@.X)")}, [])
+    assert s.judge({"dryRun": True})[0]["result"] == "not-judged"
+    r = drive.run(s, [{"expect": {"dryRun": True}}])
+    assert r["passed"] == 0 and r["not_judged"] == 1
+
+
+def test_3_7_the_empty_list_is_a_literal(kit):
+    folder, _ = apps.read(app_fixture.FILES)
+    s = drive.Session(folder, {}, lambda a, v: {"outcome": "sent"}, [])
+    assert s.value("[]") == [] and isinstance(s.value("union(@.a, [])"), drive.Unread)
+
+
 # ---- 3.8 segments, cap, diff ---------------------------------------------------------------------------------------------------
 
 def test_3_8_names_with_dots_never_reach_a_path(kit, tools, fake, monkeypatch):

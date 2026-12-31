@@ -104,13 +104,15 @@ def ai_refusal() -> Dict[str, Any]:
             "still run; describe_app, inspect_app, drive_app and test_app still answer", "fix": {"hint": "ask an administrator, or work on a stored version"}}
 
 
-def card(usable: List[str], kinds: List[str], ai: bool, extra_limits: Optional[dict] = None) -> Dict[str, Any]:
-    """The card for these layers (one writer for both backends: the Drishti backend passes the server's layers and kinds)."""
+def card(usable: List[str], kinds: List[str], ai: bool, extra_limits: Optional[dict] = None,
+         app_level: Optional[str] = None) -> Dict[str, Any]:
+    """The card for these layers (one writer for both backends: the Drishti backend passes the server's layers and kinds). ``app_level``:
+    the level of the application a page is written for; its pages are at that level, so the card says it."""
     layers = [x for x in ("sutra", "elements", "code") if x in usable]
     profiles = [{"layer": "sutra", "level": LEVELS["sutra"], "constructs": [
         "app: document <name>.app.yaml with title, pages (id: {sutra: <name>@<version>, requires?}), navigation, state (type, shared, remember: "
         "session), events, actions, start",
-        "a page: pages/<sutra>.sutra.yaml with rachana: 1.10, sutra, version, app: <name>; data: { <entry>: { table: <offered table> } }",
+        f"a page: pages/<sutra>.sutra.yaml with rachana: {app_level or LEVELS['sutra']}, sutra, version, app: <name>; data: {{ <entry>: {{ table: <offered table> }} }}",
         "effects: go, submit, refresh, fire, export, copy, set, toggle, clear, notify, open, close; host: <write action> with: {inputs}",
         "flows: form.steps (flat fields, each naming its step); the server keeps the draft and owns the status",
         "edit: on a grid sends change requests through a write action (no optimistic paint)",
@@ -127,7 +129,7 @@ def card(usable: List[str], kinds: List[str], ai: bool, extra_limits: Optional[d
             "the bundle uses only the SDK object (drishti.h, render, the bridge calls) and only what the panel declares; check_code first",
             "the bridge answers declared reads as the reader; writes only as a declared action the person confirms"],
             "limits": {"code_panels_per_page": LIMITS["code_panels_per_page"]}})
-    return {"levels": {x: LEVELS[x] for x in layers}, "level": LEVELS[layers[-1]], "layers": layers, "profiles": profiles,
+    return {"levels": {x: LEVELS[x] for x in layers}, "level": app_level or LEVELS[layers[-1]], "layers": layers, "profiles": profiles,
             "ai": "on" if ai else "off", "limits": {**LIMITS, **(extra_limits or {})},
             "ladder": "Core first, then an offered element, then code: each step up is refused where the step below covers the need",
             "rules": ["rows never come from a model: name offered tables only", "no address written by hand", "save, share, approve and promote "

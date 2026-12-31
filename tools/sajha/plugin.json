@@ -2,7 +2,7 @@
   "name": "rachana-genui",
   "version": "0.5.0",
   "author": "Ashutosh Sinha",
-  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, describe_links, check_sutra and publish_ui, and begin_ui, add_panel and end_ui (framed streaming: the screen is drawn panel by panel) let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Applications (level 1.10 and later): get_language, search_elements, get_element, describe_actions, describe_app, search_examples, check_sutra with files, check_code, preview_app, inspect_app, diff_app, propose_app, drive_app, test_app and request_promotion; card gating by the layers a deployment offers this person. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
+  "description": "Rachana GenUI kit: search_fragments, get_fragment, describe_data, describe_links, check_sutra and publish_ui, and begin_ui, add_panel and end_ui (framed streaming: the screen is drawn panel by panel) let an agent compose a checked Sutra from the Rachana fragment libraries and publish it as a live board painted by <rachana-view>. Rows never pass through the model. Applications (level 1.10 and later): get_language, search_elements, get_element, describe_actions, describe_app, search_examples, check_sutra with files, check_code, preview_app, inspect_app, diff_app, propose_app, drive_app, test_app and request_promotion; the build loop (put_brief, plan_app, get_work_order, score_run: a brief a person approves, a frozen plan, one work order a page, a score row; standalone backend, the Drishti backend answers RGK-275 until its half lands); card gating by the layers a deployment offers this person. Two backends: standalone (own libraries and board server) or a Drishti server (setting drishti.url, the user's own token).",
   "min_sajha_version": "8.0.0",
   "dependencies": [
     "drishti-rachana[v8]>=1.1.2",
@@ -32,7 +32,11 @@
     "propose_app",
     "drive_app",
     "test_app",
-    "request_promotion"
+    "request_promotion",
+    "put_brief",
+    "plan_app",
+    "get_work_order",
+    "score_run"
   ],
   "config_keys": [
     "backend",

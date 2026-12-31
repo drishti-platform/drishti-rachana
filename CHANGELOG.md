@@ -138,6 +138,18 @@ Entries are written per release; the regime's unreleased work is listed after th
   true (what depends on it is not judged); `RGK-212` is `check_code`'s own `ladder` (no Python copy of the rule); the generated-path cases
   moved to `spec/1/genui/generated-layers-cases.json`, on the class path of rachana-core, so the kit and a Drishti server run one file; the
   render vocabulary is the contract's 7bb7da52; the kalpana-data fixes merged in.
+- **The GenUI kit's build loop, kit half** (`tools/sajha/docs/TOOLS.md`, "The build loop"): `put_brief`, `plan_app`, `get_work_order` and
+  `score_run` on the standalone backend, with the application brief (`brief: 3`, the draft application part of Design Brief 3,
+  `schemas/build/app-brief-3.schema.json`) and plan (`app-plan: 1`, draft, `schemas/build/app-plan-1.schema.json`) as names and words only. A shippable brief waits for a person's approval in the host's screen (no
+  tool approves); a plan is checked whole (pages, contracts offered, archetypes from the library or `needs-mockup`, acceptance coverage,
+  the ladder, a skeleton of stub pages through the application check) and frozen or not at all; a work order is one page's slice of the
+  plan; rounds and budgets end a run as `incomplete`; the score row leaves unmeasured columns empty. A brief with `reference:` is an
+  evaluation task and its person's `propose_app` refuses it (kept in memory only: lost at a restart, not yet a guarantee). A freeze says
+  `skeleton_proven`; `score_run` answers `complete: not-judged` until the kit sees check results; approvals are audited. Every answer carries `next`. The Drishti backend answers `RGK-275` until the
+  server's half. New kit codes `RGK-260` to `RGK-275`.
+- **GenUI kit fixes**: a page control with only `kind`, `id` and `label` (a search box) is no longer read as a hand-written link
+  (`RGK-135`); a scenario's or a driven session's `action:` step also finds the page's tools (`page: tools:`), not only actions of panels; `dryRun` is
+  not judged when nothing was sent; the runner reads the empty list `[]`; a work order's language card says the application's level.
 - **The Kit's tool-call log** (`tools/sajha/docs/TOOLS.md`, "The tool-call log"): off as shipped; with the `call_log_folder` setting each tool
   call adds one JSON line (tool, start, milliseconds, outcome code, byte counts, request id) and never an argument value, a row, a file
   body, a prompt or a token; a canary test proves it for success, refusal, error and timeout.

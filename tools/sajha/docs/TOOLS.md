@@ -195,6 +195,42 @@ code panel whose bundle draws without interaction, `RGK-213` a code panel withou
 rules too: `RGK-130` markup, `RGK-134` a host kind, `RGK-135` a link written by hand (`link: {page, args}` is an application's route).
 Any file that does not read as YAML (syntax, aliases, repeated or list keys, nesting past 40, a number too large) is `RCH-2001`; dates stay text.
 
+## The build loop (put_brief, plan_app, get_work_order, score_run)
+
+An application is built in a fixed order, and the order lives in the tools, not in the agent that drives them: every answer carries
+`next`, the lawful next steps, each with `tool` (empty when a person acts), `by` (`agent` or `person`) and `words`.
+
+```
+put_brief ─► [a person approves the brief] ─► plan_app ─► frozen plan ─► get_work_order (one a page) ─► check_sutra(files) ─► …
+                                                 └─► problems (the planner again, at most 3) │ needs-mockup (a person picks)
+```
+
+The folder's reasons are two files beside the application: `brief.yaml` (`brief: 3`, [`schemas/build/app-brief-3.schema.json`](../schemas/build/app-brief-3.schema.json))
+and `plan.yaml` (`app-plan: 1`, [`schemas/build/app-plan-1.schema.json`](../schemas/build/app-plan-1.schema.json)). **Both formats are drafts**: the
+brief is the application part of Design Brief 3, and one Design Brief 3 schema (Design Brief 2 unchanged plus this part) will replace the
+kit's file; the plan's marker is `app-plan`, so it is never mistaken for a Binding Plan (`plan: 1`). Both are **names and words only**: no
+row, no value, no secret (`RGK-110`); a problem names the rule and the place, never the value sent.
+
+| Tool | Reads or writes | What it answers |
+|---|---|---|
+| `put_brief {folder, brief}` | writes the folder's brief | the brief checked (schema `RGK-260`; limits `RGK-261`: 40 pages, 60 intents a page, 40 acceptance sentences, 300 characters a sentence; data and actions offered to you, `RGK-111`, `RGK-203`: what is not offered goes under `findings`) and stored with its `digest`. `approved` and `shippable` stay false: **a person reads the brief and approves it in the host's screen**; no tool approves, and a sent brief has no key that could say so. The same brief again keeps its approval and plan; a changed brief voids both (`voids`) |
+| `plan_app {folder, plan, app}` | freezes the folder's plan | needs the approved brief (`RGK-263`) and its digest in `plan.brief` (`RGK-265`). `app` is the application document's text. Checks: exactly the brief's pages, which are the document's pages; the document's actions are the plan's; every contract offered to you; every page's archetype from the library (`RGK-267`; `archetypes` lists them) or `null` with `mockup:` (status `needs-mockup`, `RGK-268`: a person picks from mock-ups); what a page reads, does, hears, fires, goes to and keeps in state is in the plan and the brief (`RGK-264`); its arguments are the brief's; every acceptance sentence covered (`RGK-269`); its layer on your card, a code page with `why` (`RGK-271`); then the **skeleton** (the document and one stub page a plan page, arguments and tables but no panel, titled by the page id) passes the application check (`RGK-274`). A freeze says `skeleton_proven`: true only when the compiler of application levels compiled the skeleton; false is the host's checks only, and `next` then asks for a compile on an engine before the first work order. A plan with problems freezes nothing; after 3 such plans the planning ends (`RGK-272`). A new freeze names what it voids |
+| `get_work_order {folder, page, role}` | reads, counts a round | the frozen plan's slice for one page: file and sutra, archetype (its signature when the archetypes library is in the catalogue), layer, intents, the columns of its tables (name, type, words, label, mask, ref; never a row), its actions' inputs, its arguments, state, events, pages and overlays it may name, the acceptance sentences it covers, the application document (`app_file`), the language card up to its layer, the rules and the budget left. A page not in the plan is `RGK-270` (outside the plan; until `check_sutra` reads the plan, that is checked for the page name only); no frozen plan `RGK-273`. `role`: `page` (6 rounds), then `repair` (3, from the compiler's messages only), then `escalate` (1, the planner); then the page has failed and the application is incomplete (`RGK-272`, also at 400 calls or 30 minutes after the freeze: wall time since the freeze, not model time) |
+| `score_run {folder, run}` | reads | the run's row (`columns`, `row`, `tsv`, `header`) for the evaluation's `kalpana-runs.tsv`: run, date, toolchain, task, layer, pages, rounds per page (median, max), repaired pages, escalations, containment refusals, wall seconds. The kit does not see check results yet, so `complete` is `not-judged` (or false when no plan is frozen or a page spent every round, listed in `out_of_rounds`). The columns the kit does not measure (`not_measured`: models, counts, failed pages, first-pass rate, scenarios, accessibility, phone, tokens, hand edits, rewrite-page operations) are empty, never a guessed number; whether an evaluation task counts is the evaluation runner's judgement |
+
+**Evaluation tasks.** A brief with `reference: {screen, tests}` names a hand-built screen whose behaviour is the target of an evaluation. It
+needs no approval, plans, gets work orders and scores, and `propose_app` refuses its application (`RGK-262`) for the person who keeps such a
+brief. **This is not yet a guarantee**: the mark lives in the kit's memory, so it is lost at a restart or when the folder is evicted (64 a
+person), and an application proposed without `put_brief` carries no mark; until the folder check reads `brief.yaml` itself, use it for
+standalone and evaluation work only. Clearing `reference:` is a person's decision.
+
+**Approval is the host's.** `build.STORE.approve_brief(owner, folder, digest, approver)` is for the host's own screen: the person whose folder it
+is approves the exact brief they read (a changed brief is `RGK-265`; a brief with `reference:` needs and takes none); every approval and
+every refused approval is an audit event (`approve-brief`). A changed brief keeps the calls already spent (the budget never starts again). The budgets are
+`build.BUDGETS` (plan rounds 3, page rounds 6, repair rounds 3, escalations 1, calls 400, deadline 30 minutes). Every call goes through the
+kit's one tool path, so the tool-call log covers the four tools (never a brief's text). Folders are kept in memory per process and per
+person (64 a person) and are lost at a restart. **Standalone backend only for now**: the Drishti backend answers `RGK-275` until the server keeps build folders.
+
 ## Progress
 
 `check_sutra` reports three steps (safety rules, compile and doc lint) and `publish_ui` one per table fetched ("table limit_use fetched: 8 rows"), as

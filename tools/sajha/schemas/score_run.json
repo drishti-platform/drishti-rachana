@@ -1,0 +1,151 @@
+{
+  "name": "score_run",
+  "implementation": "score_run.ScoreRunTool",
+  "description": "The run's row of kalpana-runs.tsv as the kit knows it: run, date, toolchain, task, layer, pages, rounds per page (median, max), repaired pages, escalations, containment refusals, wall seconds. The columns the kit does not measure (models, counts, failed pages, first-pass rate, scenarios, accessibility, phone, tokens, hand edits, rewrite-page operations) are empty, never a guessed number: the evaluation runner fills them. Whether a corpus screen counts is the runner's judgement, never the kit's. Reads only.\nInputs: folder*, run.\nExample: {\"folder\": \"limit-requests\", \"run\": \"r1\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "folder"
+    ],
+    "properties": {
+      "folder": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The build folder: the application's name (brief.yaml says it again as app:)"
+      },
+      "run": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+        "description": "The run's id (default: the folder and its plan digest)"
+      }
+    },
+    "examples": [
+      {
+        "folder": "limit-requests",
+        "run": "r1"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "folder": {
+        "type": "string"
+      },
+      "run": {
+        "type": "string"
+      },
+      "row": {
+        "type": "object"
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "header": {
+        "type": "string"
+      },
+      "tsv": {
+        "type": "string"
+      },
+      "measured": {
+        "type": "array"
+      },
+      "not_measured": {
+        "type": "array"
+      },
+      "complete": {
+        "enum": [
+          false,
+          "not-judged"
+        ],
+        "description": "false when no plan is frozen or a page spent every round; otherwise not-judged: the kit does not see check results"
+      },
+      "corpus": {
+        "type": "boolean"
+      },
+      "counts_note": {
+        "type": "string"
+      },
+      "next": {
+        "type": "array",
+        "description": "The lawful next steps: tool (empty when a person acts), by (agent or person), words",
+        "items": {
+          "type": "object",
+          "required": [
+            "tool",
+            "by",
+            "words"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "by": {
+              "enum": [
+                "agent",
+                "person"
+              ]
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "out_of_rounds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "build-loop"
+    ],
+    "pack": "rachana-genui"
+  }
+}

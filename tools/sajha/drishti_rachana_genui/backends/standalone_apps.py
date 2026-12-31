@@ -138,6 +138,11 @@ class StandaloneApps:
         if not checked["ok"]:
             return {"stored": False, "proposed": False, "problems": checked["problems"], "compiled": bool(checked.get("compiled")),
                     "error": tooling.error("RGK-171", "the application does not pass the check: mend what the problems name")}
+        from .. import build
+        if build.STORE.is_reference(audit.caller(), checked["capability"]["name"]):     # an evaluation task (brief with reference:) is never shipped
+            return {"stored": False, "proposed": False, "compiled": bool(checked.get("compiled")),
+                    "error": tooling.error("RGK-262", f"{checked['capability']['name']} is an evaluation task (its brief has reference:): "
+                                           "it is never proposed, shared or promoted", build.CODES["RGK-262"])}
         try:
             v = appstore.STORE.put(audit.caller(), checked, files, appstore.DRAFT, a.get("base"), str(a.get("note") or ""), card.permissions())
         except ValueError as e:

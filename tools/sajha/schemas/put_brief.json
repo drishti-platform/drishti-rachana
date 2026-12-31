@@ -1,0 +1,213 @@
+{
+  "name": "put_brief",
+  "implementation": "put_brief.PutBriefTool",
+  "description": "Store the brief of an application (brief.yaml, schemas/build/app-brief-3.schema.json, a draft): purpose, readers, pages with their intents, the data and actions it uses (each offered to you), state, events, acceptance sentences (A1..), findings (what was asked and cannot be carried, in words). Checked: the schema (RGK-260), the limits (RGK-261: 40 pages, 60 intents a page, 40 sentences, 300 characters a sentence), no row or value (RGK-110), contracts offered (RGK-111, RGK-203). It never approves: a person reads the brief and approves it in the host's screen before plan_app (an approval holds for the exact brief; a changed brief voids it and the frozen plan). reference: makes it an evaluation task: no approval, never proposed, shared or promoted (RGK-262). Refused with RGK-215 when AI is off.\nInputs: folder*, brief* (a mapping or its YAML text).\nExample: {\"folder\": \"limit-requests\", \"brief\": {\"brief\": 2, \"app\": \"limit-requests\", ...}}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "folder",
+      "brief"
+    ],
+    "properties": {
+      "folder": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The build folder: the application's name (brief.yaml says it again as app:)"
+      },
+      "brief": {
+        "type": [
+          "object",
+          "string"
+        ],
+        "description": "The brief: a mapping, or its YAML text (at most 65536 bytes)",
+        "maxLength": 65536
+      }
+    },
+    "examples": [
+      {
+        "folder": "limit-requests",
+        "brief": {
+          "brief": 3,
+          "app": "limit-requests",
+          "purpose": "Desk heads ask for a temporary limit and follow its approval.",
+          "readers": [
+            {
+              "role": "desk-head",
+              "does": "asks and follows requests"
+            }
+          ],
+          "pages": [
+            {
+              "id": "list",
+              "title": "Limits",
+              "archetype": "list-detail",
+              "intents": [
+                "table",
+                "search"
+              ]
+            }
+          ],
+          "data": [
+            {
+              "use": "limit_use",
+              "for": "the list"
+            }
+          ],
+          "actions": [],
+          "acceptance": [
+            {
+              "id": "A1",
+              "text": "A desk head sees every limit with what is used."
+            }
+          ],
+          "reference": null,
+          "findings": []
+        }
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "stored": {
+        "type": "boolean"
+      },
+      "folder": {
+        "type": "string"
+      },
+      "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "changed": {
+        "type": "boolean"
+      },
+      "reference": {
+        "type": "boolean"
+      },
+      "reference_note": {
+        "type": "string"
+      },
+      "approved": {
+        "type": "boolean"
+      },
+      "shippable": {
+        "type": "boolean",
+        "description": "true only after a person approved this exact brief in the host's screen; never for a brief with reference:"
+      },
+      "pages": {
+        "type": "integer"
+      },
+      "acceptance": {
+        "type": "integer"
+      },
+      "findings": {
+        "type": "integer"
+      },
+      "voids": {
+        "type": "object"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "fix": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "next": {
+        "type": "array",
+        "description": "The lawful next steps: tool (empty when a person acts), by (agent or person), words",
+        "items": {
+          "type": "object",
+          "required": [
+            "tool",
+            "by",
+            "words"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "by": {
+              "enum": [
+                "agent",
+                "person"
+              ]
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "build-loop"
+    ],
+    "pack": "rachana-genui"
+  }
+}

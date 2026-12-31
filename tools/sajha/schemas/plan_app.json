@@ -1,0 +1,270 @@
+{
+  "name": "plan_app",
+  "implementation": "plan_app.PlanAppTool",
+  "description": "Check and freeze the plan of an application (plan.yaml, app-plan: 1, schemas/build/app-plan-1.schema.json, a draft) with its application document (app: the text of <name>.app.yaml). Needs the folder's brief approved by a person (RGK-263; a brief with reference: needs none) and the brief's digest in plan.brief (RGK-265). Checks: exactly the brief's pages, which are the document's pages; every contract offered to you (RGK-111, RGK-203); every archetype from the library (RGK-267; the answer lists them), or null with mockup: (status needs-mockup, RGK-268: a person picks from mock-ups); every acceptance sentence covered (RGK-269); each page's layer on your card and a code page with why (RGK-271); what a page names is in the brief and the plan (RGK-264); the skeleton (the document and one stub page a plan page) passes the application check (RGK-274). A plan with problems freezes nothing; a new freeze names what it voids. Refused with RGK-215 when AI is off.\nInputs: folder*, plan* (a mapping or its YAML text), app*.\nExample: {\"folder\": \"limit-requests\", \"plan\": {\"plan\": 1, ...}, \"app\": \"rachana: 1.10\\napp: limit-requests\\n...\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "folder",
+      "plan",
+      "app"
+    ],
+    "properties": {
+      "folder": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The build folder: the application's name (brief.yaml says it again as app:)"
+      },
+      "plan": {
+        "type": [
+          "object",
+          "string"
+        ],
+        "maxLength": 65536,
+        "description": "The plan: a mapping, or its YAML text"
+      },
+      "app": {
+        "type": "string",
+        "maxLength": 65536,
+        "description": "The application document's text (<name>.app.yaml), written by the planner"
+      }
+    },
+    "examples": [
+      {
+        "folder": "limit-requests",
+        "plan": {
+          "app-plan": 1,
+          "brief": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "contracts": {
+            "reads": [
+              "limit_use"
+            ],
+            "actions": []
+          },
+          "app": "limit-requests.app.yaml",
+          "pages": {
+            "list": {
+              "archetype": "list-detail@1",
+              "layer": "core",
+              "reads": [
+                "limit_use"
+              ],
+              "covers": [
+                "A1"
+              ],
+              "writer": "page"
+            }
+          }
+        },
+        "app": "rachana: 1.10\napp: limit-requests\nversion: 1\npages:\n  list: {sutra: limit-requests-list@1}\n"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "frozen": {
+        "type": "boolean"
+      },
+      "status": {
+        "enum": [
+          "frozen",
+          "problems",
+          "needs-mockup",
+          "incomplete",
+          "refused"
+        ]
+      },
+      "folder": {
+        "type": "string"
+      },
+      "brief": {
+        "type": "string"
+      },
+      "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "archetypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "needs_mockup": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "page",
+            "reason"
+          ]
+        }
+      },
+      "skeleton": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "compiled": {
+            "type": "boolean"
+          },
+          "compiled_note": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "fix": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "voids": {
+        "type": "object"
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "fix": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "next": {
+        "type": "array",
+        "description": "The lawful next steps: tool (empty when a person acts), by (agent or person), words",
+        "items": {
+          "type": "object",
+          "required": [
+            "tool",
+            "by",
+            "words"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "by": {
+              "enum": [
+                "agent",
+                "person"
+              ]
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "skeleton_proven": {
+        "type": "boolean",
+        "description": "true only when the skeleton was compiled by the compiler of application levels; false: the host's checks only, not a proof"
+      },
+      "skeleton_note": {
+        "type": "string"
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "build-loop"
+    ],
+    "pack": "rachana-genui"
+  }
+}

@@ -252,7 +252,7 @@ def link_check(doc: Any, probs: "_Problems", app_routes: bool = False) -> None:
                 walk(v, here)
         elif isinstance(node, list):
             for i, x in enumerate(node):
-                walk(x, f"{path}/{i}", path.endswith("/panels"))
+                walk(x, f"{path}/{i}", path.endswith("/panels") or path == "/controls")   # a panel or a page control has its own kind and id
         elif isinstance(node, str):
             if _LINK_CALL.search(node):
                 probs.add("RGK-135", f"link(...) writes a link and its kind by hand; {fix}", path)

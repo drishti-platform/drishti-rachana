@@ -1,4 +1,7 @@
 results/
+!/eval/results/
+/eval/results/*
+!/eval/results/kalpana-runs.tsv
 dist/
 python/src/drishti_rachana/bundle/*.js
 !python/src/drishti_rachana/bundle/rachana.runtime.js

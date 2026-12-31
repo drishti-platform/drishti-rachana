@@ -11,6 +11,7 @@ from typing import Any, Dict
 from .. import audit, boards, catalogue, checker, links, rows, streams
 from ..settings import settings
 from .standalone_apps import StandaloneApps
+from .standalone_build import StandaloneBuild
 
 _TABLES: Dict[str, Dict[str, Any]] = {}
 
@@ -36,7 +37,7 @@ def unregister_table(name: str) -> None:
     _TABLES.pop(name, None)
 
 
-class StandaloneBackend(StandaloneApps):
+class StandaloneBackend(StandaloneApps, StandaloneBuild):
     name = "standalone"
 
     def search(self, arguments):

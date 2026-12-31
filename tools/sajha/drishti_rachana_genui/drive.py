@@ -149,6 +149,8 @@ class Session:
             return float(e) if "." in e else int(e)
         if e in ("true", "false"):
             return e == "true"
+        if e == "[]":                                    # the empty list, a literal: no other list expression is read
+            return []
         return Unread(e)
 
     # ---- effects -----------------------------------------------------------------------------------------------------
@@ -346,7 +348,8 @@ class Session:
                             self.row = rows[0] if rows else {}
                         self.effects(a.get("do") or [], notes)
                         return True
-        for a in self.root().get("actions") or []:
+        page = self.root().get("page")
+        for a in [*(self.root().get("actions") or []), *((page.get("tools") or []) if isinstance(page, dict) else [])]:
             if isinstance(a, dict) and str(a.get("label")) == label:
                 self.effects(a.get("do") or [], notes)
                 return True
@@ -370,6 +373,8 @@ class Session:
             return "not-judged", "the write's inputs hold an expression the runner cannot read"
         if k == "outcome":
             return ("pass" if self.outcome == want else "fail"), ("" if self.outcome == want else f"the outcome is {self.outcome}")
+        if k == "dryRun" and self.outcome == UNREAD:
+            return "not-judged", "nothing was sent"
         if k == "dryRun":
             return "pass", "every write of a driven session is a dry run"
         if k == "state":

@@ -1,0 +1,223 @@
+{
+  "name": "get_work_order",
+  "implementation": "get_work_order.GetWorkOrderTool",
+  "description": "The frozen plan's slice for one page, for the model that writes it: the archetype (and its signature when the archetypes library is present), the layer, the intents, the columns of its tables (names, types, words, masks; never a row), its actions' inputs, its arguments, the state, events, pages and overlays it may name, the acceptance sentences it covers, the application document, the language card for its layer and the rounds left. role: page (at most 6 rounds), then repair (3, from the compiler's messages only), then escalate (1, the planner); after that the page has failed and the application is incomplete (RGK-272, also at 400 calls or the deadline). A page not in the plan is RGK-270; no frozen plan RGK-273.\nInputs: folder*, page*, role.\nExample: {\"folder\": \"limit-requests\", \"page\": \"list\"}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "folder",
+      "page"
+    ],
+    "properties": {
+      "folder": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The build folder: the application's name (brief.yaml says it again as app:)"
+      },
+      "page": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "role": {
+        "enum": [
+          "page",
+          "repair",
+          "escalate"
+        ],
+        "default": "page"
+      }
+    },
+    "examples": [
+      {
+        "folder": "limit-requests",
+        "page": "list"
+      },
+      {
+        "folder": "limit-requests",
+        "page": "list",
+        "role": "repair"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "folder": {
+        "type": "string"
+      },
+      "page": {
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "page",
+          "repair",
+          "planner"
+        ]
+      },
+      "round": {
+        "type": "integer"
+      },
+      "plan": {
+        "type": "string"
+      },
+      "app": {
+        "type": "string"
+      },
+      "file": {
+        "type": "string"
+      },
+      "sutra": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "archetype": {
+        "type": "object"
+      },
+      "layer": {
+        "enum": [
+          "core",
+          "elements",
+          "code"
+        ]
+      },
+      "why": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "intents": {
+        "type": "array"
+      },
+      "notes": {
+        "type": "string"
+      },
+      "reads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "table",
+            "columns"
+          ]
+        }
+      },
+      "actions": {
+        "type": "array"
+      },
+      "args": {
+        "type": "array"
+      },
+      "state": {
+        "type": "object"
+      },
+      "fires": {
+        "type": "array"
+      },
+      "hears": {
+        "type": "array"
+      },
+      "goes": {
+        "type": "array"
+      },
+      "overlays": {
+        "type": "array"
+      },
+      "acceptance": {
+        "type": "array"
+      },
+      "app_file": {
+        "type": "object"
+      },
+      "language": {
+        "type": "object"
+      },
+      "rules": {
+        "type": "array"
+      },
+      "budget": {
+        "type": "object"
+      },
+      "incomplete": {
+        "type": "boolean"
+      },
+      "failed": {
+        "type": "array"
+      },
+      "next": {
+        "type": "array",
+        "description": "The lawful next steps: tool (empty when a person acts), by (agent or person), words",
+        "items": {
+          "type": "object",
+          "required": [
+            "tool",
+            "by",
+            "words"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "by": {
+              "enum": [
+                "agent",
+                "person"
+              ]
+            },
+            "words": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "RGK-nnn (this kit), RCH-nnnn (the compiler) or DRS-nnn (the Drishti server)"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "object",
+            "properties": {
+              "hint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "application",
+      "build-loop"
+    ],
+    "pack": "rachana-genui"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "app-brief-3.schema.json",
+  "title": "Design Brief 3, application part (draft)",
+  "description": "DRAFT: the application part of Design Brief 3; the one Design Brief 3 schema (Design Brief 2 and this part) replaces this file. brief.yaml of an application folder (the build loop): what the application is for, its readers, its pages and their intents, the contracts it uses, its state and events, the acceptance sentences and the findings. Names and words only: no row, no value, no secret. A person approves a shippable brief in the host's screen; no tool does. A brief with reference: is an evaluation task and is never proposed, shared or promoted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["brief", "app", "purpose", "readers", "pages", "acceptance"],
+  "properties": {
+    "brief": {"const": 3},
+    "app": {"$ref": "#/$defs/name"},
+    "purpose": {"$ref": "#/$defs/sentence"},
+    "readers": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/reader"}},
+    "pages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/page"}},
+    "data": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/use"}},
+    "actions": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/contract"}},
+    "states": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/state"}},
+    "events": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/event"}},
+    "acceptance": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/acceptance"}},
+    "reference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/reference"}]},
+    "findings": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/sentence"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "word": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+    "contract": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,127}$"},
+    "sentence": {"type": "string", "minLength": 1, "maxLength": 300},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "type": {"enum": ["string", "text", "number", "integer", "decimal", "date", "datetime", "boolean"]},
+    "reader": {"type": "object", "additionalProperties": false, "required": ["role", "does"], "properties": {
+      "role": {"$ref": "#/$defs/contract"}, "does": {"$ref": "#/$defs/sentence"}}},
+    "arg": {"type": "object", "additionalProperties": false, "required": ["name", "type"], "properties": {
+      "name": {"$ref": "#/$defs/id"}, "type": {"$ref": "#/$defs/type"}}},
+    "page": {"type": "object", "additionalProperties": false, "required": ["id", "title", "intents"], "properties": {
+      "id": {"$ref": "#/$defs/id"},
+      "title": {"$ref": "#/$defs/title"},
+      "archetype": {"$ref": "#/$defs/word"},
+      "args": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/arg"}},
+      "layout": {"$ref": "#/$defs/word"},
+      "intents": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/word"}},
+      "notes": {"$ref": "#/$defs/sentence"}}},
+    "use": {"type": "object", "additionalProperties": false, "required": ["use", "for"], "properties": {
+      "use": {"$ref": "#/$defs/contract"}, "for": {"$ref": "#/$defs/sentence"}}},
+    "state": {"type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": {
+      "id": {"$ref": "#/$defs/id"}, "type": {"$ref": "#/$defs/type"}, "for": {"$ref": "#/$defs/sentence"}}},
+    "event": {"type": "object", "additionalProperties": false, "required": ["name"], "properties": {
+      "name": {"$ref": "#/$defs/word"},
+      "fields": {"type": "object", "maxProperties": 12, "propertyNames": {"pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+                 "additionalProperties": {"$ref": "#/$defs/type"}}}},
+    "acceptance": {"type": "object", "additionalProperties": false, "required": ["id", "text"], "properties": {
+      "id": {"type": "string", "pattern": "^A[1-9][0-9]{0,2}$"}, "text": {"$ref": "#/$defs/sentence"}}},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["screen"], "properties": {
+      "screen": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_./-]{0,127}$"},
+      "tests": {"type": "array", "maxItems": 40, "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]{0,199}$"}}}}
+  }
+}
