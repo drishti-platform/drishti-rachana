@@ -116,3 +116,7 @@ promoted:               # 68 names among `names` that Drishti supplies today: it
 # the panel kind prefix `el.` belongs to the `elements` profile (LEVEL-1.11.md 2.19.2, 2.19.14), the panel kind `code` to the `code` profile
 # (LEVEL-1.12.md 2.20.1). The context name `event` (SPEC 4.3) is not new: a form's `on:` (2.8 item 5) and a page's `on:` (2.18.4) already read
 # it; levels 1.11 and 1.12 add two more places, an element panel's and a code panel's `on:`, each reading its own event's declared detail.
+
+# Level 1.13 reserves no token and no function name (LEVEL-1.13.md 2.21.17). Its words are YAML keys, kind and trigger names; the context
+# name `event` is also read in a notice entry and in a move, reorder or drop list. `messages` stays a reserved top-level key and `msg`, `locale`
+# stay reserved names: text catalogues are planned, not specified (2.21.11).

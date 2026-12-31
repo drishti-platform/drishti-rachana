@@ -1,0 +1,607 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-bulk
+since: "1.13"
+profile: core
+verified: false
+description: "Bulk changes (SPEC 2.21.6, language 1.13): form.bulk on a table or grid with edit: cells, each: as a records input's value, and what neither takes. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: edited-cells-sent-together
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (a)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add, users.tag-many, users.tag-lots, docs.attach, users.reset-later, users.issue-key ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.tag-many
+            mode: write
+            label: Tag several users
+            requires: users.admin
+            confirm: "Tag ${count} users"
+            input:
+              tags:
+                type: records
+                required: true
+                of:
+                  user: { type: text, required: true }
+          - name: users.tag-lots
+            mode: write
+            label: Tag a great many users
+            requires: users.admin
+            confirm: "Tag ${count} users"
+            input:
+              tags:
+                type: records
+                required: true
+                max: 5000
+                of:
+                  user: { type: text, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+          - name: docs.attach
+            mode: write
+            label: Attach a document
+            requires: notes.edit
+            confirm: "Attach it"
+            input:
+              file: { type: file, required: true }
+          - name: users.reset-later
+            mode: write
+            label: Reset a password after approval
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.issue-key
+            mode: write
+            label: Issue a key
+            requires: users.admin
+            approval: none
+            once: "yes"
+            confirm: "Issue a key"
+            input:
+              user: { type: text, required: true }
+        notices:
+          - kind: users.flagged
+            title: A user was flagged
+            fields: { user: text, title: text }
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": true, "problems": []}
+
+  - id: bulk-beside-an-action
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (a): action serves edit: beside and New, bulk the cells"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, action: limits.update, new: drawer, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": true, "problems": []}
+
+  - id: selected-rows-sent-as-records
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (b)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.PROPOSED_ROLES" } } } } ] } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: bulk-without-edit-cells
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: beside, bulk: limits.update-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/form/bulk"}]}
+
+  - id: bulk-on-a-contract-without-records
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: exactly one records input)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: notes.add, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/form/bulk"}]}
+
+  - id: bulk-records-without-key-and-values
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: of declares key and values)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: users.set-roles-many, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/form/bulk"}]}
+
+  - id: new-without-an-action
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: new: needs action)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: limits.update-many, new: drawer, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/form/new"}]}
+
+  - id: bulk-naming-a-job
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2331)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: g, kind: grid, rows: "$.limits", rowKey: LIMIT_ID, form: { edit: cells, bulk: loads.run, fields: [ { id: limit, label: Limit, bind: LIMIT, type: number } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/panels/0/form/bulk"}]}
+
+  - id: each-on-a-panel-without-multi-select
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/changes/each"}]}
+
+  - id: each-record-field-not-declared
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES", colour: "'red'" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/changes/record/colour"}]}
+
+  - id: each-record-missing-a-required-field
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/changes/record"}]}
+
+  - id: each-on-an-input-that-is-not-records
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Note, do: [ { host: notes.add, with: { text: { each: queue, record: { text: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/text"}]}
+
+  - id: each-in-a-bulk-true-action
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: never both on one action)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Apply, bulk: true, do: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.ROLES" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/actions/0/do/0/with/changes"}]}
+
+  - id: each-on-an-input-without-max
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a records input without max is outside the contract schema: the contract is not read, so RCH-2154 at its use)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Tag, do: [ { host: users.tag-many, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
+
+  - id: each-on-an-input-above-500
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a records input's max is at most 500: a contract above it is not read, so RCH-2154 at its use)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          actions: [ { label: Tag, do: [ { host: users.tag-lots, with: { tags: { each: queue, record: { user: "@.USER" } } } } ] } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/actions/0/do/0/host"}]}
+
+  - id: each-in-a-row-click
+    kind: problem
+    source: "LEVEL-1.13 2.21.6 (RCH-2335: each: stands in an action's do)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        queue: { table: role_queue, key: USER }
+      panels:
+        - id: queue
+          kind: table
+          rows: "$.queue"
+          select: multi
+          columns: [ { label: User, bind: "@.USER" } ]
+          on: { row-click: [ { host: users.set-roles-many, with: { changes: { each: queue, record: { user: "@.USER", roles: "@.PROPOSED_ROLES" } } } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2335", "path": "/panels/0/on/row-click/0/with/changes"}]}
+
+  - id: a-contract-with-a-file-input-without-from
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a file input names the upload contracts it accepts: without from the contract is not read, RCH-2154)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form: { fields: [ { id: file, label: File, type: file, upload: docs.file } ] }
+          on: { submit: [ { host: docs.attach, with: { file: event.file } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: a-contract-with-a-secret-input-and-an-approval
+    kind: problem
+    source: "LEVEL-1.13 2.21.1 (a secret input never waits for an approval: the contract is not read, so the password has no secret input to go to, RCH-2332)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: reset
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text }, { id: password, label: Password, type: password } ] }
+          on: { submit: [ { host: users.reset-later, with: { user: event.user, password: event.password } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2332", "path": "/panels/0/on/submit/0/with/password"}]}
+
+  - id: a-contract-whose-once-is-not-a-boolean
+    kind: problem
+    source: "LEVEL-1.13 2.21.3 (once is true or false, never read as false: the contract is not read, RCH-2154)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: issue
+          kind: form
+          form: { fields: [ { id: user, label: User, type: text } ] }
+          on: { submit: [ { host: users.issue-key, with: { user: event.user } } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2154", "path": "/panels/0/on/submit/0/host"}]}
+
+  - id: a-notice-kind-with-a-field-named-title
+    kind: problem
+    source: "LEVEL-1.13 2.21.5 (RCH-2334: title and at are every notice's own; a kind that declares them is not read)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      on:
+        notice:
+          - { kind: users.flagged, do: [ { notify: "Flagged" } ] }
+      panels:
+        - { id: m, kind: markdown, text: Users }
+    expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/kind"}]}

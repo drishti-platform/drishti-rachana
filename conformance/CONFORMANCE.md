@@ -245,6 +245,7 @@ document in full on the case's results line (RUNNER section 4) and compares the 
 | `tables` | `data:` tables by name: a list of row objects, or `{ schema, rows }` with a Data Protocol schema (PROTOCOL 2) | `sutra`, `patch`, `plan` |
 | `schemas` | Data Protocol schemas by table name, for planning without rows | `plan` |
 | `profiles` | profiles loaded, beyond `core` (the runner loads at least what `profile` names) | all |
+| `jobs` | level 1.13: the runs the host's job read answers, by `data:` entry id, newest first: `{ id, state, step?, of?, percent?, words?, started?, ended?, by?, result? }` (SPEC 2.21.2) | `sutra`, `fire` |
 | `elements` | level 1.11: the fixture folder `conformance/fixtures/elements/<name>/` whose kind manifest and option schemas the host's `ElementsResolver` serves to the `elements` profile (SPEC 2.19.1); absent or `null`: the profile, when loaded, holds no kind (a case writes `null` to override a file-level fixture, since `given` merges key by key) | `sutra`, `problem`, `patch`, `fire` |
 | `limits` | host-lowered bounds of SPEC 4.12: `{ depth, length }` | `expr`, `expr-error`, `check`, `problem` |
 
@@ -469,7 +470,7 @@ say `event`); or a control's change, `{ control, trigger: change, value }`: the 
 multi-select) and its `on.change` effects run with `event` the value (a control the screen lacks is `RCH-5001`). From level 1.10: a flow
 panel's triggers `next`, `back`, `submit` and `cancel` (`{ panel, trigger, values }`, `values` the draft: `next` checks the current step and
 moves to the next shown one, `submit` checks every shown step and the flow's rules), and a page hearing a trigger of its top-level `on:`,
-`{ event: enter }` or `{ event: <name>, payload: { … } }` (an event the application does not declare is `RCH-5001`). An effect handed to the
+`{ event: enter }` or `{ event: <name>, payload: { … } }` (an event the application does not declare is `RCH-5001`). From level 1.13 (SPEC 2.21): a `progress` panel's `done`, `failed`, `cancelled` with `value` the run; a `move`, `reorder` or `drop` with `value` the trigger's event (a drop of a type the target does not accept is `RCH-5001`); a table's or grid's gathered bulk save, `{ panel, trigger: bulk, values: { records } }` (above the input's `max` a problem `RCH-5003` and nothing runs); an action's selection as `values.selection` (the keys in the order shown); a sent form's file field as the server's upload reply; and a page hearing a notice, `{ notice: <kind>, payload: { title, at, <fields> } }` (a kind the page does not list is `RCH-5001`). An effect handed to the
 host (`go`, `submit`, `refresh`, `fire`, `export`, `host`) is listed in `effects` as the view carries it; `copy` too, the painter's own. The effects the mark
 carries run in order; the state they write goes into the next bind request and the view is built again. The actual,
 per step: `state` (every state value of the screen after the step, id to value), `effects` (the effects run, in order:

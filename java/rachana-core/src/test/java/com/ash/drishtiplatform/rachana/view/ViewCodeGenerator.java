@@ -246,7 +246,9 @@ public final class ViewCodeGenerator {
             "FlowStep.id", "FlowStep.label", "FlowStep.shown", "FlowStep.panels", "FlowStep.next", "FlowStep.back",
             "PanelView.form",                                           // GU1 B2: the form stays open, its 1.10 keys typed (SPEC 2.18.6, 2.18.7)
             // contracts 1.11 and 1.12 (SPEC 2.19.9, 2.20.7): an element panel's parts, the Elements pin, a code panel's why
-            "HostPanel.tag", "HostPanel.library", "HostPanel.data", "HostPanel.bind", "HostPanel.why", "ViewModel.elements");
+            "HostPanel.tag", "HostPanel.library", "HostPanel.data", "HostPanel.bind", "HostPanel.why", "ViewModel.elements",
+            // contract 1.13 (SPEC 2.21.9): drag and drop
+            "PanelView.reorder", "PanelView.reparent", "PanelView.drag", "PanelView.drop", "PanelView.on");
 
     private static Map<String, Object> specDefs;
 

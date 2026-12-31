@@ -1,9 +1,9 @@
 {
-  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.1; where they disagree, that is a defect in one of them.",
+  "$comment": "Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../LICENSE-SPEC.md. Written by hand, normative with LEVEL-1.10.md section 2.18.1 and, for notices, links and a page's entry, LEVEL-1.13.md sections 2.21.5 and 2.21.10; where they disagree, that is a defect in one of them.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/app.schema.json",
   "title": "Application document",
-  "description": "An application document of Rachana level 1.10 (<name>.app.yaml, header app:): the pages of one application, its navigation, the state its pages share, its events and the action contracts it uses. It holds no panel.",
+  "description": "An application document of Rachana level 1.10 or later (<name>.app.yaml, header app:): the pages of one application, its navigation, the state its pages share, its events and the action contracts it uses. It holds no panel.",
   "type": "object",
   "required": [
     "rachana",
@@ -14,9 +14,12 @@
   "properties": {
     "rachana": {
       "enum": [
-        "1.10"
+        "1.10",
+        "1.11",
+        "1.12",
+        "1.13"
       ],
-      "description": "The language level, read as written (SPEC 2.1 rule 4): 1.10 is ten. Written as text in JSON; a validator that reads YAML loads this key as text, because a YAML number 1.10 is the number 1.1, which is level 1.1 (an application document below 1.10 is RCH-2008)."
+      "description": "The language level, read as written (SPEC 2.1 rule 4): 1.10 is ten (1.11, 1.12 and 1.13 likewise). Written as text in JSON; a validator that reads YAML loads this key as text, because a YAML number 1.10 is the number 1.1, which is level 1.1 (an application document below 1.10 is RCH-2008)."
     },
     "app": {
       "type": "string",
@@ -105,6 +108,25 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9-]*@[0-9]+$"
       }
+    },
+    "notices": {
+      "description": "Level 1.13 (2.21.5): the notice kinds the host publishes that the pages may hear.",
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "links": {
+      "description": "Level 1.13 (2.21.10): the applications the pages may open, as name@major; not this application.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}@[0-9]+$"
+      }
     }
   },
   "$defs": {
@@ -170,6 +192,10 @@
         },
         "icon": {
           "type": "string"
+        },
+        "entry": {
+          "type": "boolean",
+          "description": "Level 1.13 (2.21.10): true when other applications may open this page."
         }
       }
     },
@@ -252,5 +278,59 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "description": "notices, links, entry and the event name notice belong to level 1.13 (2.21.5, 2.21.10)",
+      "if": {
+        "properties": {
+          "rachana": {
+            "const": "1.13"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "events": {
+            "propertyNames": {
+              "not": {
+                "const": "notice"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "notices"
+              ]
+            },
+            {
+              "required": [
+                "links"
+              ]
+            },
+            {
+              "properties": {
+                "pages": {
+                  "not": {
+                    "additionalProperties": {
+                      "not": {
+                        "required": [
+                          "entry"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

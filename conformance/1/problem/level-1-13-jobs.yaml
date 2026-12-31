@@ -1,0 +1,464 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-jobs
+since: "1.13"
+profile: core
+verified: false
+description: "Jobs (SPEC 2.21.2, language 1.13): the data source job:, the panel kind progress, starting a job with host:, and where a job contract is never named. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: the-worked-example
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (start, read, draw, react)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - id: start
+          kind: form
+          form: { fields: [ { id: file, label: File, type: file, upload: loads.file, required: true } ] }
+          on: { submit: [ { host: loads.run, with: { file: event.file } } ] }
+        - id: load-progress
+          kind: progress
+          rows: "$.runs"
+          steps: [ Read, Check, Write ]
+          cancel: true
+          on:
+            done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
+            failed: [ { notify: "${@.words}", tone: bad } ]
+            cancelled: [ { go: person } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: scope-all-on-a-watched-job
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (scope: all needs the contract's watch)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: all, last: 50 }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs" }
+    expect: {"ok": true, "problems": []}
+
+  - id: a-job-that-changes-nothing-started-from-an-action
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (start: host: on a job contract, as a write)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.recalc }
+      panels:
+        - id: p
+          kind: progress
+          rows: "$.runs"
+          actions: [ { label: Recalculate, do: [ { host: loads.recalc, with: { book: "'FX'" } } ] } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: last-outside-its-bounds
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: last 1..50)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, last: 51 }
+      panels:
+        - { id: load-progress, kind: progress, rows: "$.runs", steps: [ Read, Check, Write ], cancel: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/data/runs/last"}]}
+
+  - id: scope-all-without-watch
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: all on a contract without watch)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.recalc, scope: all }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/data/runs/scope"}]}
+
+  - id: a-job-entry-takes-no-live
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: a job: entry is live by nature)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, live: true }
+      panels:
+        - { id: load-progress, kind: progress, rows: "$.runs", steps: [ Read, Check, Write ], cancel: true }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/data/runs/live"}]}
+
+  - id: progress-rows-not-a-job-entry
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: rows names a job: entry)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: p, kind: progress, rows: "$.history" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/rows"}]}
+
+  - id: progress-trigger-it-does-not-fire
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: done, failed, cancelled only)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs", on: { started: [ { notify: "Started" } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/on/started"}]}
+
+  - id: progress-list-may-not-act
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: a run ends without a gesture; no host)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs", on: { done: [ { host: notes.add, with: { text: "'done'" } } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/on/done/0"}]}
+
+  - id: progress-in-a-flow-step
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: not in a flow step)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: mine, last: 5 }
+        history: { table: load_history, key: ID }
+      panels:
+        - id: f
+          kind: flow
+          flow:
+            steps:
+              - { id: a, label: A }
+              - { id: b, label: B, panels: [ { id: p, kind: progress, rows: "$.runs" } ] }
+            fields: [ { id: note, label: Note, type: text, step: a } ]
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/flow/steps/1/panels/0"}]}
+
+  - id: go-when-another-persons-run-ends
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2330: go only on a scope: mine entry; a watcher is never moved)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, scope: all }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs", on: { done: [ { go: person } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2330", "path": "/panels/0/on/done/0"}]}
+
+  - id: a-job-naming-a-compute-contract
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2331)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.preview }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/data/runs/job"}]}
+
+  - id: a-job-as-a-forms-action
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2331: form.action)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: ID }
+      panels:
+        - { id: t, kind: table, rows: "$.limits", columns: [ { label: Id, bind: "@.ID" } ], form: { key: ID, edit: beside, action: loads.recalc, fields: [ { id: book, label: Book, bind: BOOK, type: text } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/panels/0/form/action"}]}
+
+  - id: a-job-as-a-what-if
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2331: what-if)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        x: { what-if: loads.recalc, inputs: { book: "'FX'" } }
+      panels:
+        - { id: t, kind: table, rows: "$.x", columns: [ { label: Book, bind: "@.book" } ] }
+    expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/data/x/what-if"}]}
+
+  - id: a-job-entry-with-a-second-source
+    kind: problem
+    source: "LEVEL-1.13 2.21.2 (RCH-2073: exactly one source)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        runs: { job: loads.run, table: load_runs }
+      panels:
+        - { id: p, kind: progress, rows: "$.runs" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2073", "path": "/data/runs"}]}
+
+  - id: a-job-entry-outside-an-application
+    kind: problem
+    source: "LEVEL-1.13 2.21 (RCH-2155: a construct that names a contract)"
+    sutra: |
+      rachana: 1.13
+      sutra: loose
+      version: 1
+      match: { kind: record }
+      title: { id: "'loose'" }
+      data:
+        runs: { job: loads.run }
+      panels:
+        - { id: p, kind: markdown, text: "Runs" }
+    expect: {"ok": false, "problems": [{"code": "RCH-2155", "path": "/data/runs"}]}

@@ -109,6 +109,10 @@ public final class FlowReader {
                     } else {
                         for (PNode p : sp.list()) {
                             String kind = p.isMap() && p.map().get("kind") != null ? p.map().get("kind").text() : null;
+                            if ("progress".equals(kind) && page.at113) {           // level 1.13 (SPEC 2.21.2): it reads a page's entry
+                                page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB, "a progress panel reads a job: entry of the page: it is not shown in a flow's step", p);
+                                continue;
+                            }
                             if ("flow".equals(kind) || "form".equals(kind) || "live".equals(kind)) {
                                 page.problem("RCH-2149", "a step shows panels of the screen's data: a '" + kind + "' panel is not one (a flow is one form)", p);
                                 continue;
@@ -167,6 +171,9 @@ public final class FlowReader {
         }
         String key = m.get("key") == null ? null : EffectsReader.expression(m.get("key"));
         String action = m.get(AppKeys.ACTION) == null ? null : m.get(AppKeys.ACTION).text();
+        if (page.at113 && page.member()) {
+            Secrets113.action(page, m, steps);                            // level 1.13 (SPEC 2.21.3): the password feeds the secret input, on the last step
+        }
         if (page.problems.size() > before) {
             return null;
         }

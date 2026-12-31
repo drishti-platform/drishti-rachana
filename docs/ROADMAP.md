@@ -8,6 +8,9 @@ A proposal that would change the meaning of anything that works today is not bui
 level and an explicit decision first. Text is measured by code point in every runtime (SPEC, decided). What exists today is in
 [DESIGN.md](DESIGN.md); the decisions behind it in [DECISIONS.md](DECISIONS.md).
 
+**Level 1.13 is the last language level of major 1** ([LEVEL-1.13.md](../spec/1/LEVEL-1.13.md)): no level 1.14 is planned. The proposals
+below are built, if at all, as library functions, host work or tools, or wait for a decision on a new major.
+
 ## 1. Language growth: Rachana-EL (expressions)
 
 The aim: the one expression language a person or a model needs for a data screen, with the function names of Excel, the table work of

@@ -4,6 +4,9 @@
  */
 package com.ash.drishtiplatform.rachana.control;
 
+import com.ash.drishtiplatform.rachana.api.Node;
+import com.ash.drishtiplatform.rachana.el.EvalContext;
+import com.ash.drishtiplatform.rachana.el.Values;
 import com.ash.drishtiplatform.rachana.view.ViewJson;
 import com.ash.drishtiplatform.rachana.view.ViewModel;
 import java.util.ArrayList;
@@ -53,6 +56,15 @@ public final class Fire {
      */
     public static Result fire(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, int mark, Map<String, Object> values,
             java.time.LocalDate today) {
+        return fire(vm, sutra, panel, trigger, mark, values, today, null);
+    }
+
+    /**
+     * As {@link #fire(ViewModel, com.ash.drishtiplatform.rachana.model.Sutra, String, String, int, Map, java.time.LocalDate)}, with the rows
+     * a panel shows by key ({@code rowsOf}, the painter's own: level 1.13 {@code each:} evaluates its record over each selected row).
+     */
+    public static Result fire(ViewModel vm, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panel, String trigger, int mark, Map<String, Object> values,
+            java.time.LocalDate today, java.util.function.Function<String, Map<String, Map<String, Object>>> rowsOf) {
         Map<String, Object> tree = map(ViewJson.tree(vm));
         Map<String, Object> state = state(tree);
         Map<String, Object> p = find(tree.get("panels"), panel);
@@ -68,6 +80,33 @@ public final class Fire {
             return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state, today).fired();
         }
         Map<String, Object> data = map(p.get("data"));
+        if ("progress".equals(p.get("kind")) && com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS.contains(trigger)) {   // level 1.13: a run ended
+            return new Result(state, ProgressFire.run(map(data.get("on")).get(trigger), state, values), List.of());
+        }
+        if ("bulk".equals(trigger) && map(p.get("form")).get("bulk") instanceof String bulk) {   // level 1.13 (SPEC 2.21.6): the edited cells sent together
+            List<?> records = values != null && values.get("records") instanceof List<?> l ? l : List.of();
+            int max = map(p.get("form")).get("bulkMax") instanceof Number n ? n.intValue() : com.ash.drishtiplatform.rachana.model.AppKeys113.RECORDS_CEILING;
+            if (records.size() > max) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("code", FORM_REFUSED);
+                r.put("message", "a bulk save carries at most " + max + " records; " + records.size() + " were changed");
+                return new Result(state, List.of(), List.of(r));
+            }
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("do", "host");
+            e.put("action", bulk);
+            Object input = map(p.get("form")).get("bulkInput");
+            e.put("with", Map.of(input instanceof String in ? in : "records", records));   // the contract's own name for its records input
+            e.put("contract", Map.of("mode", "write"));
+            return new Result(state, List.of(e), List.of());
+        }
+        if (com.ash.drishtiplatform.rachana.parse.Drag113.TRIGGERS.contains(trigger) && map(p.get("on")).get(trigger) instanceof List<?> gesture) {   // level 1.13 (SPEC 2.21.9)
+            Map<String, Object> event = values == null ? Map.of() : values;
+            if ("drop".equals(trigger) && !(map(p.get("drop")).get("accepts") instanceof List<?> accepts && accepts.contains(event.get("type")))) {
+                return refused(state, "panel '" + panel + "' does not accept a drop of type '" + event.get("type") + "'");
+            }
+            return new Result(state, run(gesture, state, event), List.of());
+        }
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
             if (mark < 0 || mark >= actions.size()) {
@@ -76,7 +115,15 @@ public final class Fire {
             if (map(actions.get(mark)).get("disabled") instanceof String why) {     // level 1.4: the host answered its requires with words
                 return refused(state, "action " + mark + " of panel '" + panel + "' is disabled: " + why);
             }
-            return new Result(state, run(map(actions.get(mark)).get("effects"), state, Map.of()), List.of());
+            List<Map<String, Object>> ran = run(map(actions.get(mark)).get("effects"), state, Map.of());
+            EachFire.Filled filled = EachFire.fill(ran, panel, values == null ? null : values.get("selection"), rowsOf);   // level 1.13 (SPEC 2.21.6): each:
+            if (filled.refusal() != null) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("code", FORM_REFUSED);
+                r.put("message", filled.refusal());
+                return new Result(state, List.of(), List.of(r));
+            }
+            return new Result(state, filled.effects(), List.of());
         }
         if (com.ash.drishtiplatform.rachana.model.Effects.AT_FIRE.contains(trigger)) {           // a standalone form: submit, cancel
             if (!"form".equals(p.get("kind")) || mark != 0) {
@@ -96,7 +143,7 @@ public final class Fire {
                     return new Result(state, List.of(), problems);
                 }
             }
-            return new Result(state, run(map(data.get("on")).get(trigger), state, event), List.of());
+            return new Result(state, run(map(data.get("on")).get(trigger), state, guarded(p, event)), List.of());
         }
         List<Map<String, Object>> marks = marks(trigger, data);
         if (marks == null) {
@@ -185,8 +232,24 @@ public final class Fire {
                 String into = "go".equals(e.get("do")) ? "args" : "fire".equals(e.get("do")) ? "payload" : "with";   // level 1.10: go's args, fire's payload
                 Map<String, Object> w = new LinkedHashMap<>(map(e.get(into)));
                 we.forEach((k, path) -> w.put(String.valueOf(k), read(event, String.valueOf(path))));
-                e.remove("withEvent");
-                e.put(into, w);
+                Map<String, Object> placed = new LinkedHashMap<>();        // the filled list where the effect said it comes from
+                for (Map.Entry<String, Object> x : e.entrySet()) {
+                    if ("withEvent".equals(x.getKey())) {
+                        placed.put(into, w);
+                    } else if (!into.equals(x.getKey())) {
+                        placed.put(x.getKey(), x.getValue());
+                    }
+                }
+                e = placed;
+            }
+            if (e.remove("textEvent") instanceof String words) {            // level 1.13 (SPEC 2.21.4): words over the event, rendered now
+                try {
+                    EvalContext ctx = EvalContext.of(Node.of(Map.of()), null).withState(state)
+                            .withRoot(Node.of(Map.of("event", read(event, "") == null ? Map.of() : read(event, ""))));
+                    e.put("text", Values.text(WORDS.template(words).render(ctx)));
+                } catch (RuntimeException ex) {
+                    com.ash.drishtiplatform.rachana.el.ElBudget.passThrough(ex);
+                }
             }
             switch (String.valueOf(e.get("do"))) {
                 case "set" -> state.put(id, e.get("value"));
@@ -210,12 +273,56 @@ public final class Fire {
     static Object read(Object event, String path) {
         Object at = event;
         if (path.isEmpty()) {
+            if (event instanceof Guarded g) {                              // level 1.13 (SPEC 2.21.3): the whole event never carries a password
+                Map<String, Object> copy = new LinkedHashMap<>(g);
+                g.passwords.forEach(copy::remove);
+                return copy;
+            }
             return event instanceof Map<?, ?> m ? new LinkedHashMap<>(m) : event instanceof List<?> l ? new ArrayList<>(l) : event;
         }
         for (String part : path.split("\\.")) {
-            at = at instanceof Map<?, ?> m ? m.get(part) : null;
+            at = at instanceof Map<?, ?> m ? m.get(part)
+                    : at instanceof List<?> l && !l.isEmpty() && l.stream().allMatch(Fire::isReply) ? l.stream().map(x -> ((Map<?, ?>) x).get(part)).toList()   // 1.13: a fact of each file
+                    : null;
+        }
+        if (isReply(at)) {
+            return ((Map<?, ?>) at).get("handle");                       // level 1.13 (SPEC 2.21.4): a file field's value is the reply's handle
+        }
+        if (at instanceof List<?> l && !l.isEmpty() && l.stream().allMatch(Fire::isReply)) {
+            return l.stream().map(x -> ((Map<?, ?>) x).get("handle")).toList();
         }
         return at;
+    }
+
+    private static final com.ash.drishtiplatform.rachana.el.ElCompiler WORDS = new com.ash.drishtiplatform.rachana.el.ElCompiler(64);
+
+    /** A form's submitted values with the ids of its password fields: read whole, they are left out (a belt for SPEC 2.21.3). */
+    private static final class Guarded extends LinkedHashMap<String, Object> {
+        private static final long serialVersionUID = 1L;
+        final transient java.util.Set<String> passwords;
+
+        Guarded(Map<String, Object> values, java.util.Set<String> passwords) {
+            super(values);
+            this.passwords = passwords;
+        }
+    }
+
+    /** {@code event} guarded by the password fields of form panel {@code p} (none: as it is). */
+    private static Map<String, Object> guarded(Map<String, Object> p, Map<String, Object> event) {
+        java.util.Set<String> passwords = new java.util.LinkedHashSet<>();
+        if (map(p.get("form")).get("fields") instanceof List<?> fields) {
+            for (Object f : fields) {
+                if ("password".equals(map(f).get("type")) && map(f).get("id") instanceof String id) {
+                    passwords.add(id);
+                }
+            }
+        }
+        return passwords.isEmpty() ? event : new Guarded(event, passwords);
+    }
+
+    /** Whether {@code v} is an upload's reply (SPEC 2.21.4: {handle, name, bytes, mediaType, checks}), whose value is its handle. */
+    private static boolean isReply(Object v) {
+        return v instanceof Map<?, ?> m && m.get("handle") instanceof String && m.containsKey("mediaType") && m.containsKey("bytes");
     }
 
     /** The refusals of a submitted form ({@link #FORM_REFUSED}, one per failing check), or none. */

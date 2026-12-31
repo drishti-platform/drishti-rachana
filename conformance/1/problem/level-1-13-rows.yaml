@@ -1,0 +1,326 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md.
+suite: problem/level-1-13-rows
+since: "1.13"
+profile: core
+verified: false
+description: "Line items (SPEC 2.21.7, language 1.13): the field type rows, its fields, bounds, key and rules. Synthetic data only."
+given: {"today": "2026-01-15"}
+cases:
+
+  - id: line-items-and-a-rule-over-them
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (the worked example; a form rule with sum)"
+    files: &ops
+      ops.app.yaml: |
+        rachana: 1.13
+        app: ops
+        version: 1
+        title: Operations
+        doc: { summary: "The application the level 1.13 cases belong to." }
+        start: home
+        pages:
+          home:   { sutra: home@1, title: Home }
+          person: { sutra: person@1, title: Person, entry: true }
+        state:
+          desk: { type: text }
+        events:
+          load-changed: { id: text, note: text }
+        notices: [ approvals.waiting, loads.failed ]
+        links: [ access-review@1 ]
+        actions: [ loads.run, loads.recalc, loads.file, docs.file, loads.preview, users.set-roles-many, users.reset-password, users.create, users.name-free, limits.update-many, limits.update, tasks.move, tasks.reorder, tasks.reparent, notes.add ]
+      actions.yaml: |
+        contracts:
+          - name: loads.run
+            mode: job
+            label: Load a file
+            requires: loads.run
+            changes: true
+            watch: loads.watch
+            cancel: loads.admin
+            confirm: "Load this file into the lake"
+            result: load_history
+            input:
+              file: { type: file, required: true, from: [ loads.file ] }
+            output: { as: record, fields: { rows: number } }
+          - name: loads.recalc
+            mode: job
+            label: Recalculate a book
+            requires: loads.run
+            changes: false
+            input:
+              book: { type: text, required: true }
+          - name: loads.file
+            mode: upload
+            label: A file to load
+            requires: loads.run
+            accept: [ .jsonl, .gz, .zip ]
+            max-bytes: 2000000000
+            max-files: 3
+          - name: docs.file
+            mode: upload
+            label: A document
+            requires: loads.run
+            accept: [ application/pdf ]
+            max-bytes: 20000000
+            max-files: 1
+          - name: loads.preview
+            mode: compute
+            label: Preview a load
+            requires: loads.run
+            input:
+              book: { type: text, required: true }
+            output: { as: rows, fields: { book: text, rows: number } }
+          - name: users.set-roles-many
+            mode: write
+            label: Change the roles of several users
+            requires: users.admin
+            approval: four-eyes
+            confirm: "Change the roles of ${count} users"
+            input:
+              changes:
+                type: records
+                required: true
+                max: 200
+                of:
+                  user:  { type: text, required: true }
+                  roles: { type: list, required: true }
+          - name: users.reset-password
+            mode: write
+            label: Reset a password
+            requires: users.admin
+            approval: none
+            confirm: "Reset the password of ${user}"
+            input:
+              user:     { type: text, required: true }
+              password: { type: secret, required: true }
+          - name: users.create
+            mode: write
+            label: Create a user
+            requires: users.admin
+            confirm: "Create the user ${username}"
+            input:
+              username: { type: text, required: true }
+              password: { type: secret, required: true }
+              note:     { type: text }
+          - name: users.name-free
+            mode: compute
+            label: Is a user name free
+            requires: users.admin
+            input:
+              username: { type: text, required: true }
+            output: { as: record, fields: { ok: boolean, message: text } }
+          - name: limits.update-many
+            mode: write
+            label: Change several limits
+            requires: limits.edit
+            confirm: "Change ${count} limits"
+            input:
+              records:
+                type: records
+                required: true
+                max: 500
+                of:
+                  key:     { type: text, required: true }
+                  values:  { type: record, required: true }
+                  version: { type: text }
+          - name: limits.update
+            mode: write
+            label: Change a limit
+            requires: limits.edit
+            confirm: "Change the limit ${key}"
+            input:
+              key:    { type: text, required: true }
+              values: { type: record, required: true }
+          - name: tasks.move
+            mode: write
+            label: Move a task
+            requires: tasks.edit
+            confirm: "Move ${key} to ${to}"
+            input:
+              key:    { type: text, required: true }
+              to:     { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reorder
+            mode: write
+            label: Reorder a task
+            requires: tasks.edit
+            confirm: "Move ${key}"
+            input:
+              key:    { type: text, required: true }
+              before: { type: text }
+          - name: tasks.reparent
+            mode: write
+            label: Move a task under another
+            requires: tasks.edit
+            confirm: "Move ${key} under ${parent}"
+            input:
+              key:    { type: text, required: true }
+              parent: { type: text, required: true }
+              before: { type: text }
+          - name: notes.add
+            mode: write
+            label: Add a note
+            requires: notes.edit
+            confirm: "Add a note"
+            input:
+              text: { type: text, required: true }
+        notices:
+          - kind: approvals.waiting
+            title: A request waits for you
+            fields: { request: text, user: text }
+          - kind: loads.failed
+            title: A load failed
+            fields: { load: text, reason: text }
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, min: 1, max: 50, key: line_id, fields: [ { id: line_id, type: text, readonly: true }, { id: account, type: enum, options: [ cash, fees, tax ], required: true }, { id: amount, type: money, currency: USD } ], rules: [ { rule: "amount != 0", message: "An amount is needed", fields: [ amount ] } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+            rules: [ { rule: "sum(lines, 'amount') == total", message: "The lines add up to the total" } ]
+    expect: {"ok": true, "problems": []}
+
+  - id: rows-without-fields
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, fields: [] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/fields"}]}
+
+  - id: a-hidden-field-inside
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336: no rows, file, password, code or hidden inside)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, min: 1, max: 50, key: line_id, fields: [ { id: line_id, type: hidden }, { id: account, type: enum, options: [ cash, fees, tax ], required: true }, { id: amount, type: money, currency: USD } ], rules: [ { rule: "amount != 0", message: "An amount is needed", fields: [ amount ] } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/fields/0"}]}
+
+  - id: a-file-field-inside
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, fields: [ { id: account, type: text }, { id: proof, type: file, upload: docs.file } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/fields/1"}]}
+
+  - id: more-than-200-rows
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336: max 1..200)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, max: 201, fields: [ { id: account, type: text } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/max"}]}
+
+  - id: min-above-max
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, min: 5, max: 3, fields: [ { id: account, type: text } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/min"}]}
+
+  - id: a-key-that-is-not-a-field
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      panels:
+        - id: f
+          kind: form
+          form:
+            fields:
+              - { id: lines, label: Lines, type: rows, key: line_id, fields: [ { id: account, type: text } ] }
+              - { id: total, label: Total, type: money, currency: USD }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0/key"}]}
+
+  - id: rows-in-a-tables-form
+    kind: problem
+    source: "LEVEL-1.13 2.21.7 (RCH-2336: a table is already rows)"
+    files: *ops
+    sutra: |
+      rachana: 1.13
+      sutra: home
+      version: 1
+      match: { kind: record }
+      app: ops
+      title: { id: "'home'" }
+      data:
+        limits: { table: limits, key: LIMIT_ID }
+      panels:
+        - { id: t, kind: table, rows: "$.limits", columns: [ { label: Id, bind: "@.LIMIT_ID" } ], form: { key: id, edit: beside, action: limits.update, fields: [ { id: lines, label: Lines, type: rows, fields: [ { id: account, type: text } ] } ] } }
+    expect: {"ok": false, "problems": [{"code": "RCH-2336", "path": "/panels/0/form/fields/0"}]}

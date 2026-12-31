@@ -689,6 +689,29 @@ public final class Cases {
      * painter does ({@code Fire}): the effects the mark carries run in order, the state they write is carried by the next bind request,
      * and the view is built again. Per step: the screen's state after it, the effects run, the refusals and the ViewModel.
      */
+    /**
+     * The rows panel {@code panelId} shows, by key, as the painter holds them (level 1.13 {@code each:}): the {@code given.tables} rows of
+     * the {@code data:} entry its {@code rows} read, keyed by the entry's key. Null when there are none.
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Map<String, Object>> rowsOf(Map<String, Object> c, com.ash.drishtiplatform.rachana.model.Sutra sutra, String panelId) {
+        if (sutra == null) {
+            return null;
+        }
+        String rows = sutra.panels().stream().filter(p -> p.id().equals(panelId)).findFirst().flatMap(p -> p.option("rows")).orElse(null);
+        if (rows == null || !rows.startsWith("$.")) {
+            return null;
+        }
+        var entry = sutra.data().stream().filter(d -> d.name().equals(rows.substring(2))).findFirst().orElse(null);
+        if (entry == null || entry.table() == null || entry.key() == null || entry.key().isEmpty()) {
+            return null;
+        }
+        Object t = obj(obj(c.get("given")).get("tables")).get(entry.table());
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        items(t instanceof Map<?, ?> m ? m.get("rows") : t).forEach(r -> out.put(text(((Map<String, Object>) r).get(entry.key().get(0))), (Map<String, Object>) r));
+        return out;
+    }
+
     public static void fire(Map<String, Object> c, StringBuilder sb) {
         var s = screen(c);
         var vm = s.view();
@@ -698,6 +721,11 @@ public final class Cases {
         obj(obj(c.get("given")).get("flows")).forEach((k, v) -> flowDrafts.put(k, new LinkedHashMap<>(obj(v))));
         for (Object o : items(c.get("steps"))) {
             Map<String, Object> step = obj(o);
+            if (step.containsKey("notice")) {                               // level 1.13: a notice from the server, the page bound again with it
+                vm = notice(c, s, vm, step, sb, first);
+                first = false;
+                continue;
+            }
             if (step.containsKey("event")) {                                // level 1.10: a page hears enter or an event of its application
                 vm = pageEvent(c, s, vm, step, sb, first);
                 first = false;
@@ -707,8 +735,9 @@ public final class Cases {
             Object picked = step.get("value") instanceof List<?> l ? l.stream().map(Cases::text).toList() : step.get("value") == null ? "" : text(step.get("value"));
             var r = change ? com.ash.drishtiplatform.rachana.control.Fire.change(vm, text(step.get("control")), picked)
                     : com.ash.drishtiplatform.rachana.control.Fire.fire(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
-                    step.get("mark") == null ? 0 : Integer.parseInt(text(step.get("mark"))), step.get("values") == null ? null : obj(step.get("values")),
-                    today(c));
+                    step.get("mark") == null ? 0 : Integer.parseInt(text(step.get("mark"))), step.get("values") != null ? obj(step.get("values"))
+                            : step.get("value") instanceof Map<?, ?> run ? obj(run) : null,                                       // level 1.13: the run that ended
+                    today(c), panelId -> rowsOf(c, s.sutra(), panelId));
             var moved = change ? null : com.ash.drishtiplatform.rachana.control.Fire.flow(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
                     step.get("values") == null ? null : obj(step.get("values")), today(c));   // level 1.10: a flow's draft goes back with the next bind
             boolean flowMoved = moved != null && moved.fired().refusals().isEmpty() && List.of("next", "back").contains(text(step.get("trigger")));
@@ -785,6 +814,38 @@ public final class Cases {
         return vm;
     }
 
+    /**
+     * A notice of kind {@code step.notice} with {@code step.payload} (level 1.13, SPEC 2.21.5): the host binds the page again with it and
+     * the painter runs the entries of that answer; state writes are kept, and the view is built again.
+     */
+    @SuppressWarnings("unchecked")
+    private static com.ash.drishtiplatform.rachana.view.ViewModel notice(Map<String, Object> c, com.ash.drishtiplatform.rachana.table.LiveScreen s,
+            com.ash.drishtiplatform.rachana.view.ViewModel vm, Map<String, Object> step, StringBuilder sb, boolean first) {
+        Map<String, Object> state = com.ash.drishtiplatform.rachana.control.Fire.state(vm);
+        s.event(com.ash.drishtiplatform.rachana.model.Ordered.map("name", "notice", "kind", text(step.get("notice")), "payload", obj(step.get("payload"))));
+        var heard = s.view();
+        s.event(null);
+        List<Map<String, Object>> effects = new ArrayList<>();
+        Object entries = heard.on() == null ? null : heard.on().get("notice");
+        for (Object e : items(entries)) {
+            effects.addAll(com.ash.drishtiplatform.rachana.control.Fire.run(((Map<String, Object>) e).get("do"), state, obj(step.get("payload"))));
+        }
+        Map<String, Object> writes = new LinkedHashMap<>();
+        effects.stream().filter(e -> List.of("set", "toggle", "clear").contains(text(e.get("do")))).forEach(e -> writes.put(text(e.get("state")), e.get("value")));
+        if (!writes.isEmpty()) {
+            s.state(writes);
+        }
+        vm = s.view();
+        Map<String, Object> doc = new LinkedHashMap<>();
+        doc.put("state", com.ash.drishtiplatform.rachana.control.Fire.state(vm));
+        doc.put("effects", effects);
+        doc.put("problems", List.of());
+        sb.append(first ? "" : ",").append(Json.write(doc));
+        sb.setLength(sb.length() - 1);
+        sb.append(",\"viewModel\":").append(com.ash.drishtiplatform.rachana.view.ViewJson.write(vm)).append('}');
+        return vm;
+    }
+
     /** The events the application of page {@code sutra} declares (level 1.10), from the case's files; none when it is no page of one. */
     private static java.util.Set<String> appEvents(Map<String, Object> c, com.ash.drishtiplatform.rachana.model.Sutra sutra) {
         if (!(sutra.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_REF) instanceof Map<?, ?> ref)) {
@@ -818,11 +879,11 @@ public final class Cases {
                     (grammar, text, f) -> new com.ash.drishtiplatform.rachana.parse.SutraParser(grammar).parse(text, f, "conformance"),
                     (grammar, sutra) -> new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), grammar.level())).check(sutra));
         } else {
-            var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(text(c.get("app")), file, gr.level(), EL);
+            var read = com.ash.drishtiplatform.rachana.app.AppDocument.read(text(c.get("app")), file, gr.level(), EL, gr.actions());
             ps = read.problems();
             if (read.ok() && read.doc() != null) {
                 java.util.Set<String> perms = g.get("permissions") instanceof List<?> l ? new java.util.LinkedHashSet<>(l.stream().map(Cases::text).toList()) : null;
-                view = com.ash.drishtiplatform.rachana.app.AppViews.view(read.doc(), perms, g.get("app") instanceof Map<?, ?> ? obj(g.get("app")) : Map.of(), EL);
+                view = com.ash.drishtiplatform.rachana.app.AppViews.view(read.doc(), perms, g.get("app") instanceof Map<?, ?> ? obj(g.get("app")) : Map.of(), EL, gr.actions());
             }
         }
         boolean ok = ps.stream().noneMatch(p -> "error".equals(p.severity()));
@@ -982,8 +1043,15 @@ public final class Cases {
             items(t instanceof Map<?, ?> m ? m.get("rows") : t).forEach(r -> rows.add((Map<String, Object>) r));
             s.table(e.getKey(), schema, rows);
         }
+        for (String t : s.tableNames()) {                                   // level 1.13 (SPEC 2.21.2): the runs the host's job read answers, by entry
+            if (t.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE)) {
+                List<Map<String, Object>> runs = new ArrayList<>();
+                items(obj(g.get("jobs")).get(t.substring(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE.length()))).forEach(r -> runs.add((Map<String, Object>) r));
+                s.table(t, null, runs);
+            }
+        }
         for (String t : s.tableNames()) {                                   // given.tables are the host's tables: any other is missing (SPEC 2.4)
-            if (!obj(g.get("tables")).containsKey(t)) {
+            if (!t.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE) && !obj(g.get("tables")).containsKey(t)) {
                 s.missing(t);
             }
         }

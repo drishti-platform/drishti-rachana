@@ -120,7 +120,18 @@ public sealed interface PanelData {
             @Include(Include.Rule.NON_NULL) Row kidsTotal, @Include(Include.Rule.NON_NULL) String ev,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> on,
-            @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> actions) {
+            @Include(Include.Rule.NON_EMPTY) List<Map<String, Object>> actions, @Include(Include.Rule.NON_NULL) String key) {
+
+        /** A row without its key (contract 1.13 writes it only on a table or ladder that offers reorder or drag, or whose rows an each: sends). */
+        public Row(List<Cell> cells, boolean highlight, String path, List<Row> children, String pick, String crumb, Row kidsTotal, String ev,
+                Map<String, Object> set, Map<String, Object> on, List<Map<String, Object>> actions) {
+            this(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions, null);
+        }
+
+        /** The same row with its key (contract 1.13, SPEC 2.21.9: the text the painter sends for a move, a reorder, a drag or a selection), or none. */
+        public Row withKey(String next) {
+            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions, next);
+        }
 
         /** A row of contract 1.4: no actions of its own. */
         public Row(List<Cell> cells, boolean highlight, String path, List<Row> children, String pick, String crumb, Row kidsTotal, String ev,
@@ -130,12 +141,12 @@ public sealed interface PanelData {
 
         /** The same row with other cells (a column's bar, colour scale or icon written into them, contract 1.7). */
         public Row withCells(List<Cell> next) {
-            return new Row(next, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions);
+            return new Row(next, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, actions, key);
         }
 
         /** The same row with the actions kept for it (contract 1.5, SPEC 2.11.10: {@code row-actions}), or none (null or empty). */
         public Row withActions(List<Map<String, Object>> next) {
-            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, next == null || next.isEmpty() ? null : next);
+            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, set, on, next == null || next.isEmpty() ? null : next, key);
         }
 
         /** As it was before {@code on} (contract 1.2): {@code on} is the whole effect list a click on the mark runs (trigger to its effects, evaluated for the mark) when it holds more than state writes. */
@@ -150,7 +161,7 @@ public sealed interface PanelData {
 
         /** The same row writing {@code next} into the screen's state when clicked (none: null or empty). */
         public Row withSet(Map<String, Object> next) {
-            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, next, null, actions);   // as before contract 1.5: the set replaces the effect list
+            return new Row(cells, highlight, path, children, pick, crumb, kidsTotal, ev, next, null, actions, key);   // as before contract 1.5: the set replaces the effect list
         }
 
         /** A row without an event key ({@code ev}: on a panel that emits on row-click, the row's place in the data, sent back by a click). */
@@ -1177,6 +1188,18 @@ public sealed interface PanelData {
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
 
     /**
+     * {@code progress} (contract 1.13, SPEC 2.21.2): the runs of a job entry, read from the view's dataset of that name.
+     *
+     * @param dataset the job entry's dataset
+     * @param steps the words of steps 1..n, or null (the run's words)
+     * @param cancel whether a Cancel is offered on a running run the reader may cancel
+     * @param on the lists run when a run ends ({@code done}, {@code failed}, {@code cancelled}): their templates and expressions as written,
+     *     evaluated over the run ({@code @}) when it ends
+     */
+    record ProgressData(String dataset, @Include(Include.Rule.NON_NULL) List<String> steps, boolean cancel,
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
+
+    /**
      * {@code flow} (contract 1.10, SPEC 2.18.5): a form in steps. {@link FormPanel}'s fields plus the flow's own; the form itself is in
      * {@code PanelView.form}.
      *
@@ -1439,7 +1462,12 @@ public sealed interface PanelData {
      *     written after the fields of its record (SPEC 2.18.12)
      */
     @Include(Include.Rule.NON_NULL)
-    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor, String page) {
+    record RouteRef(String route, @Include(Include.Rule.NON_EMPTY) Map<String, String> args, String target, String anchor, String page, String app) {
+
+        /** A link to a page of this page's application, or of the host (not of another application: contract 1.13, SPEC 2.21.10). */
+        public RouteRef(String route, Map<String, String> args, String target, String anchor, String page) {
+            this(route, args, target, anchor, page, null);
+        }
 
         /** A link without an anchor. */
         public RouteRef(String route, Map<String, String> args, String target) {

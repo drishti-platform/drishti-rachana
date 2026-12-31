@@ -280,6 +280,11 @@ final class SutraBuilder {
             if (!dataReader.whatIfs.isEmpty()) {                               // level 1.10 (SPEC 2.18.8)
                 extensions.put(WHAT_IF, java.util.Collections.unmodifiableMap(dataReader.whatIfs));
             }
+            if (appPage != null && !appPage.jobs.isEmpty()) {                  // level 1.13 (SPEC 2.21.2): Dataset.job of each job entry
+                Map<String, Object> jobs = new LinkedHashMap<>();
+                appPage.jobs.forEach((k, j) -> jobs.put(k, j.view()));
+                extensions.put(com.ash.drishtiplatform.rachana.model.AppKeys113.COMPILED_JOBS, java.util.Collections.unmodifiableMap(jobs));
+            }
         }
         dataEntries = extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) instanceof List<?> de
                 ? de.stream().filter(com.ash.drishtiplatform.rachana.model.DataEntry.class::isInstance).map(com.ash.drishtiplatform.rachana.model.DataEntry.class::cast).toList() : List.of();
@@ -287,6 +292,9 @@ final class SutraBuilder {
         calls.levelWords = grammar::levelWords;
         if (appPage != null) {
             AppPages.top(appPage, m, root, extensions, new EffectsReader(file, problems).level14(true));      // level 1.10 (SPEC 2.18.2, 2.18.4)
+            if (appPage.at113 && appPage.member()) {
+                Secrets113.uses(appPage, appPage.source != null ? appPage.source : root);   // level 1.13 (SPEC 2.21.3): event is no fragment argument
+            }
         }
         Title title = title(m.get("title"));
         List<StripItem> strip = strip(m.get("strip"));
@@ -643,6 +651,18 @@ final class SutraBuilder {
             problem("RCH-2023", "a live panel is a panel of the screen, not of a tab", m.get("kind"));
             return null;
         }
+        if (kind == PanelKind.PROGRESS) {                                         // level 1.13 (SPEC 2.21.2): it draws a page's job entry
+            if (appPage == null || !appPage.member()) {
+                problem("RCH-2155", "a progress panel draws a job: entry: it sits only in a page of an application (app:)", m.get("kind"));
+                return null;
+            }
+            if (!Jobs113.panel(appPage, m, appPage.jobs)) {
+                return null;
+            }
+        }
+        if (kind != null && !Drag113.panel(kind, m, pointerRoot, grammar.level(), grammar::levelWords, this::problemAtNode)) {   // level 1.13 (SPEC 2.21.9)
+            return null;
+        }
         if (nested && kind == PanelKind.GROUP) {                                  // level 1.4 (SPEC 2.11.3): a group is not written inside a tab
             problem("RCH-2133", "a group is not written inside a tab; put the tabs inside the group", m.get("kind"));
             return null;
@@ -762,20 +782,25 @@ final class SutraBuilder {
         PNode form = m.get(com.ash.drishtiplatform.rachana.model.Form.KEY);          // RACHANA_REFERENCE.md 10: how people edit its records
         boolean l110 = com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level());
         if (form != null && SutraBlocks.atLeast(grammar.level(), "1.4")
-                && !Forms110.check(form, kind, m, l110, grammar::levelWords, this::problemAtNode)) {   // level 1.10 (SPEC 2.18.6, 2.18.7)
+                && (!Forms110.check(form, kind, m, l110, grammar::levelWords, this::problemAtNode)          // level 1.10 (SPEC 2.18.6, 2.18.7)
+                || !Forms113.check(form, kind, grammar.level(), grammar::levelWords, this::problemAtNode))) {   // level 1.13 (SPEC 2.21.4, 2.21.6 to 2.21.8)
             form = null;
         }
         if (form != null) {
             Object written = form.isScalar() ? form.value() : plain(form);
+            if (appPage != null && appPage.at113) {
+                written = Uploads113.defaults(written, appPage);                 // level 1.13 (SPEC 2.21.13): accept from the contract
+            }
             Object raw = SutraBlocks.atLeast(grammar.level(), "1.4") ? Forms110.strip(written, kind == PanelKind.GRID) : written;
             List<String> why = nested ? List.of("a form edits a whole panel's records: put it on the tabs panel")
                     : !grammar.formSave() && raw instanceof Map<?, ?> fm && fm.containsKey("save")
                     ? List.of("'form.save' (where a submitted form goes) comes with a profile that brings it; this grammar has none")
-                    : com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM || kind == PanelKind.GRID, l14on(), l110);
+                    : com.ash.drishtiplatform.rachana.el.FormRules.withLists(com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level()),   // 1.13: sum, count
+                            () -> com.ash.drishtiplatform.rachana.model.Form.problems(raw, kind == PanelKind.FORM || kind == PanelKind.GRID, l14on(), l110));
             PNode formAt = form;
             why.forEach(w -> problem("RCH-2058", w, formAt));
             if (why.isEmpty()) {
-                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, written);
+                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, appPage != null && appPage.at113 ? Bulk113.withMax(written, appPage) : written);
             }
         }
         boolean on = m.containsKey(com.ash.drishtiplatform.rachana.model.Effects.KEY) && SutraBlocks.atLeast(grammar.level(), "1.2");   // I1: the effect list
@@ -787,14 +812,19 @@ final class SutraBuilder {
                 if (appPage != null) {
                     appPage.panel = id;
                     appPage.inFlow = kind == PanelKind.FLOW;
+                    appPage.passwords = appPage.at113 ? Secrets113.passwords(m) : Set.of();   // level 1.13 (SPEC 2.21.3)
+                    appPage.files = appPage.at113 ? Uploads113.files(m) : Map.of();          // level 1.13 (SPEC 2.21.4)
                 }
                 EffectsReader.Read r;
                 try {
-                    r = new EffectsReader(file, problems).level14(l14on()).panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
+                    r = new EffectsReader(file, problems).level14(l14on()).drag113(SutraBlocks.atLeast(grammar.level(), Drag113.SINCE))
+                            .panel(kind.id(), m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
                 } finally {
                     if (appPage != null) {
                         appPage.panel = outerPanel;
                         appPage.inFlow = false;
+                        appPage.passwords = Set.of();
+                        appPage.files = Map.of();
                     }
                 }
                 if (r != null && !r.sets().isEmpty()) {
@@ -822,6 +852,9 @@ final class SutraBuilder {
             }
         }
         if (kind != null) {
+            if (SutraBlocks.atLeast(grammar.level(), Drag113.SINCE)) {
+                Drag113.options(kind, m, options, pointerRoot);                                    // level 1.13 (SPEC 2.21.9): reorder, reparent, drag, drop
+            }
             panelLoadAndSelect(m, kind, nested, options);
             bulkActions(m, kind, options, nested);
             panelIcon(m.get("icon"), options);
@@ -837,6 +870,9 @@ final class SutraBuilder {
                 }
                 if (!hostPass && genui().foreignKey(opt, val, kind.id())) {
                     return;                                                   // levels 1.11 and 1.12: a key of an element or a code panel
+                }
+                if (Drag113.KEYS.contains(opt) && SutraBlocks.atLeast(grammar.level(), Drag113.SINCE)) {
+                    return;                                                   // level 1.13: read with the gestures (Drag113)
                 }
                 if (PANEL.contains(opt) || WiringReader.isWiring(opt, val) || on && com.ash.drishtiplatform.rachana.model.Effects.KEY.equals(opt)
                         || actions && com.ash.drishtiplatform.rachana.model.Effects.ACTIONS.equals(opt)) {
@@ -1080,14 +1116,16 @@ final class SutraBuilder {
         if (appPage == null || flow == null) {
             return;                                                         // below 1.10 the kind is refused; without flow: RCH-2022
         }
-        if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)) {
+        if (!Forms110.check(flow, PanelKind.FLOW, m, true, grammar::levelWords, this::problemAtNode)
+                || !Forms113.check(flow, PanelKind.FLOW, grammar.level(), grammar::levelWords, this::problemAtNode)) {
             return;
         }
         FlowReader.Flow f = FlowReader.read(appPage, n, flow, p -> placed("the panels of a flow step", () -> panel(p, false)), new EffectsReader(file, problems).level14(true));
         if (f == null) {
             return;
         }
-        List<String> why = com.ash.drishtiplatform.rachana.model.Form.problems(com.ash.drishtiplatform.rachana.model.Form.strip110(f.form(), false), true, true, true);
+        List<String> why = com.ash.drishtiplatform.rachana.el.FormRules.withLists(com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level()),
+                () -> com.ash.drishtiplatform.rachana.model.Form.problems(com.ash.drishtiplatform.rachana.model.Form.strip110(f.form(), false), true, true, true));
         why.forEach(w -> problem("RCH-2058", w, flow));
         if (why.isEmpty()) {
             options.put(FlowReader.OPTION, f);
@@ -1133,7 +1171,8 @@ final class SutraBuilder {
             on.values().forEach(list -> {
                 if (list instanceof List<?> effects) {
                     for (Object e : effects) {
-                        if (e instanceof Map<?, ?> em && !"host".equals(em.get("do")) && reads(em, secrets)) {
+                        if (e instanceof Map<?, ?> em && !"host".equals(em.get("do")) && reads(em, secrets)
+                                && !(appPage != null && appPage.at113 && appPage.member() && !Secrets113.LEVEL_14_RULE.contains(em.get("do") == null ? "set" : String.valueOf(em.get("do"))))) {
                             problem("RCH-2058", "a password is handed to the host only (host: ..., with: { secret: event.<field> }); "
                                     + (em.get("do") == null ? "set" : em.get("do")) + " may not read it", m.get(com.ash.drishtiplatform.rachana.model.Effects.KEY));
                         }

@@ -35,6 +35,15 @@ public final class AppViews {
      * permission of {@code requires} lacking).
      */
     public static Map<String, Object> view(AppDocument doc, Set<String> permissions, Map<String, Object> state, ElCompiler el) {
+        return view(doc, permissions, state, el, null);
+    }
+
+    /**
+     * {@link #view(AppDocument, Set, Map, ElCompiler)} with the host's contracts and notice kinds ({@code contracts}, or null): from level 1.13
+     * the view carries {@code notices} (each kind with its title and fields, as the host publishes it) and {@code links} (SPEC 2.21.5,
+     * 2.21.10, contract 1.13), and a page other applications may open says {@code entry: true}.
+     */
+    public static Map<String, Object> view(AppDocument doc, Set<String> permissions, Map<String, Object> state, ElCompiler el, ActionContracts contracts) {
         if (permissions != null && !permissions.containsAll(doc.requires())) {
             return null;
         }
@@ -79,6 +88,9 @@ public final class AppViews {
             }
             if (p.icon() != null) {
                 page.put("icon", p.icon());
+            }
+            if (p.entry()) {
+                page.put("entry", true);                                  // contract 1.13 (SPEC 2.21.10)
             }
             pages.add(page);
         }
@@ -141,6 +153,28 @@ public final class AppViews {
         });
         out.put("events", events);
         out.put("actions", doc.actions());
+        if (!doc.notices().isEmpty()) {                                   // contract 1.13 (SPEC 2.21.5): the kinds, each as the host publishes it
+            List<Map<String, Object>> notices = new ArrayList<>();
+            for (String kind : doc.notices()) {
+                ActionContracts.Notice n = contracts == null ? null : contracts.notices().get(kind);
+                if (n != null && n.requires() != null && permissions != null && !permissions.contains(n.requires())) {
+                    continue;                                             // a kind the reader may not hear is not offered
+                }
+                Map<String, Object> one = new LinkedHashMap<>();
+                one.put("kind", kind);
+                if (n != null && n.title() != null) {
+                    one.put("title", n.title());
+                }
+                if (n != null) {
+                    one.put("fields", new LinkedHashMap<>(n.fields()));
+                }
+                notices.add(one);
+            }
+            out.put("notices", notices);
+        }
+        if (!doc.links().isEmpty()) {
+            out.put("links", doc.links());                                // contract 1.13 (SPEC 2.21.10)
+        }
         return out;
     }
 

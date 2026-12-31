@@ -30,7 +30,13 @@ public final class AppPage {
      * One {@code go} or page link: the page it names, the argument names it gives (name to the pointer of its value), the pointer of the
      * page's name and where it is written.
      */
-    public record Go(String page, Map<String, String> args, String at, SourceLocation location) {}
+    public record Go(String page, Map<String, String> args, String at, SourceLocation location, String app) {
+
+        /** A go or page link to a page of this page's application. */
+        public Go(String page, Map<String, String> args, String at, SourceLocation location) {
+            this(page, args, at, location, null);
+        }
+    }
 
     /** What {@code checkApp} reads of a page: its gos and page links, the events it fires, the events it hears (name to the pointer of the trigger). */
     public record Sites(List<Go> gos, Set<String> fires, Map<String, String> hears) {}
@@ -60,6 +66,20 @@ public final class AppPage {
     boolean inFlow;
     /** The host's own panel kinds (2.11.14): they have no data to export. */
     final Set<String> hostKinds = new LinkedHashSet<>();
+    /** The page's own text as written (before any fragment is expanded), or null. */
+    PNode source;
+    /** Whether the page declares level 1.13 or later (SPEC 2.21): its constructs and rules hold. */
+    boolean at113;
+    /** The password fields of the form or flow panel whose lists are being read (level 1.13, SPEC 2.21.3), by id; empty elsewhere. */
+    Set<String> passwords = Set.of();
+    /** The file fields of the panel whose on: is read (level 1.13, SPEC 2.21.4): id to its upload contract. */
+    Map<String, String> files = Map.of();
+    /** The page's job entries (level 1.13, SPEC 2.21.2), by name. */
+    final Map<String, Jobs113.Job> jobs = new LinkedHashMap<>();
+    /** The job entries written but refused (reported once): a panel reading one is left out without a second problem. */
+    final Set<String> refusedJobs = new LinkedHashSet<>();
+    /** The trigger of the list being read ({@code submit}, {@code row-click}, ...), or null. */
+    String trigger;
 
     AppPage(AppDocument app, String declared, ActionContracts contracts, String file, java.util.List<SutraProblem> problems) {
         this.app = app;

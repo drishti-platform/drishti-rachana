@@ -213,6 +213,7 @@
         "hostKinds": { "description": "The kind manifests of the host's modules (language level 1.4, SPEC 2.11.14).", "type": "array", "items": { "type": "object" } },
         "images": { "description": "The host's pictures (language level 1.4, SPEC 2.11.7): handle to { url, width?, height? }; any other handle resolves to nothing.", "type": "object", "additionalProperties": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string" }, "width": { "type": "integer" }, "height": { "type": "integer" } }, "additionalProperties": false } },
         "elements": { "description": "Level 1.11 (SPEC 2.19.1): the Elements kind manifest and option schemas the host's ElementsResolver serves to the elements profile, named by its fixture folder below conformance/fixtures/elements/ (drishti_kinds.json and the option schemas at the paths its schemas and schema name). Absent or null (null overrides a file-level fixture): the profile, when loaded, holds no kind.", "anyOf": [ { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" }, { "type": "null" } ] },
+        "jobs": { "description": "Level 1.13 (SPEC 2.21.2): the runs the host's job read answers, by data: entry id, newest first: each {id, state, step?, of?, percent?, words?, started?, ended?, by?, result?}.", "type": "object", "additionalProperties": { "type": "array", "items": { "type": "object", "required": ["id", "state"] } } },
         "today": { "$ref": "#/$defs/date" },
         "tables": { "type": "object", "additionalProperties": { "$ref": "#/$defs/table" } },
         "schemas": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tableSchema" } },
@@ -632,7 +633,7 @@
           "type": "array", "minItems": 1,
           "items": {
             "type": "object", "additionalProperties": false,
-            "oneOf": [ { "required": ["panel", "trigger"] }, { "required": ["control", "trigger"] }, { "required": ["event"], "not": { "anyOf": [ { "required": ["panel"] }, { "required": ["control"] }, { "required": ["trigger"] } ] } } ],
+            "oneOf": [ { "required": ["panel", "trigger"] }, { "required": ["control", "trigger"] }, { "required": ["event"], "not": { "anyOf": [ { "required": ["panel"] }, { "required": ["control"] }, { "required": ["trigger"] }, { "required": ["notice"] } ] } }, { "required": ["notice"], "not": { "anyOf": [ { "required": ["panel"] }, { "required": ["control"] }, { "required": ["trigger"] }, { "required": ["event"] } ] } } ],
             "properties": {
               "panel": { "type": "string" },
               "control": { "type": "string" },
@@ -641,7 +642,8 @@
               "values": { "type": "object" },
               "value": {},
               "event": { "description": "Level 1.10 (FORMAT 5.15): the page hears a trigger of its top-level on: (enter, or an event of the application).", "type": "string" },
-              "payload": { "description": "Level 1.10: the event's payload.", "type": "object" }
+              "payload": { "description": "Level 1.10: the event's payload; level 1.13: a notice's title, at and declared fields.", "type": "object" },
+              "notice": { "description": "Level 1.13 (SPEC 2.21.5): the page hears a notice of this kind (its on.notice entries of that kind); payload holds it.", "type": "string" }
             }
           }
         },

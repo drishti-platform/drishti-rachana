@@ -918,6 +918,52 @@ Before you ship a Sutra:
 - `description` says what the layout is for; `notes` say why it is what it is.
 - It previews against a thin table and a rich one, and `rachana lint` reports no problem.
 
+## Complete applications (level 1.13)
+
+Level 1.13 lets a page of an application do what business screens do beyond reading and editing a record. The normative text, with every
+key, rule and code, is [LEVEL-1.13.md](../spec/1/LEVEL-1.13.md); this is the short tour. Each construct names an **action contract** the host
+publishes and the application lists in `actions:`; the server checks and decides everything, and the page only asks.
+
+| You want | Write | Section |
+|---|---|---|
+| to start long work and watch it | `host: <job contract>` to start; a `job:` data entry and a `progress` panel to watch | 2.21.2 |
+| a new password or token | a `password` field sent to a contract input of type `secret` (nowhere else) | 2.21.3 |
+| a file | `upload: <upload contract>` on a `file` field; send the handle to a `file` input | 2.21.4 |
+| to react when the server tells the reader something | `notices:` in the application document; `on: { notice: [ { kind, do } ] }` in the page | 2.21.5 |
+| to change many rows at once | `form: { edit: cells, bulk: <contract> }` on a table or grid, or `{ each: <panel>, record: {…} }` over a multi-select | 2.21.6 |
+| line items in a form | a field of `type: rows` with its own `fields` | 2.21.7 |
+| the server to check a field while it is typed | `check: { action: <compute contract> }` on the field | 2.21.8 |
+| drag and drop | `on: move` on a board, `reorder: true` with `on: reorder`, `drag: { as }` with `on: drop` | 2.21.9 |
+| to open another application | `links:` in the application document; `go: { app, page }` | 2.21.10 |
+
+```yaml
+rachana: 1.13
+sutra: loads
+version: 1
+app: data-loads
+title: { id: "'Loads'" }
+data:
+  runs:    { job: loads.run, last: 5 }              # the reader's last five runs; live by nature
+  history: { table: load_history, key: ID }
+panels:
+  - id: start
+    kind: form
+    form: { fields: [ { id: file, label: File, type: file, upload: loads.file, required: true } ] }
+    on: { submit: [ { host: loads.run, with: { file: event.file } } ] }   # the host confirms with the server's words
+  - id: progress
+    kind: progress
+    rows: "$.runs"
+    steps: [ Read, Check, Write ]
+    cancel: true
+    on:
+      done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
+      failed: [ { notify: "${@.words}", tone: bad } ]
+```
+
+Three rules to keep in mind: nothing is drawn as moved, saved or done before the server says so; a secret goes from a password field to a
+`secret` input and nowhere else; and a list that runs without the reader's gesture (a page's `on:`, a notice, a finished run) never starts an
+action. Text catalogues for other languages are planned and not yet part of the language (2.21.11).
+
 ## Libraries and `rachana lib`
 
 A **library** is a versioned, signed folder of [typed fragments](WRITING_SUTRAS.md#7-fragments-and-fragments-as-functions) (and optionally

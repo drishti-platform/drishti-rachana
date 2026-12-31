@@ -147,7 +147,18 @@ public final class SutraExpressions {
      */
     private void level110(Sutra s, Run out) {
         if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_ON) instanceof Map<?, ?> on) {
-            on.forEach((trigger, list) -> effects(maps(list), s.location(), "/on/" + pointer(String.valueOf(trigger)), out));
+            on.forEach((trigger, list) -> {
+                if ("notice".equals(trigger) && com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level())) {                                // level 1.13 (SPEC 2.21.5): entries {kind, when?, do}
+                    for (Map<String, Object> entry : maps(list)) {
+                        if (entry.get("when") instanceof String w) {
+                            expr(w, s.location(), "/on/notice", out);
+                        }
+                        effects(maps(entry.get("do")), s.location(), "/on/notice", out);
+                    }
+                } else {
+                    effects(maps(list), s.location(), "/on/" + pointer(String.valueOf(trigger)), out);
+                }
+            });
         }
         if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys.COMPILED_WHAT_IF) instanceof Map<?, ?> whatIfs) {
             whatIfs.forEach((name, w) -> {
@@ -416,7 +427,13 @@ public final class SutraExpressions {
             }
             for (String k : List.of("with", "args")) {
                 if (e.get(k) instanceof Map<?, ?> w) {
-                    w.values().stream().filter(x -> com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null).forEach(x -> expr(String.valueOf(x), at, path, out));
+                    for (Object x : w.values()) {
+                        if (x instanceof Map<?, ?> each && each.get("record") instanceof Map<?, ?> record) {   // level 1.13 (SPEC 2.21.6): each record's expressions
+                            record.values().forEach(r -> expr(String.valueOf(r), at, path, out));
+                        } else if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null) {
+                            expr(String.valueOf(x), at, path, out);
+                        }
+                    }
                 }
             }
             if (("notify".equals(e.get("do")) || "copy".equals(e.get("do"))) && e.get("text") instanceof String t) {

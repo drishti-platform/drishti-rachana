@@ -36,8 +36,15 @@ final class AppEffects {
                     page.problem("RCH-2155", "'go' opens a page of an application: this Sutra declares no app: (a page of the host is opened by a route link)", x);
                     return null;
                 }
-                String target = v == null || !v.isScalar() ? null : v.text();
-                if (target == null || page.app != null && !page.app.pages().containsKey(target)) {
+                Links113.Target other = v != null && v.isMap() ? Links113.go(page, v, x) : null;   // level 1.13 (SPEC 2.21.10): a page of another application
+                if (v != null && v.isMap() && other == null) {
+                    return null;
+                }
+                if (other != null) {
+                    out.put("app", other.app());
+                }
+                String target = other != null ? other.page() : v == null || !v.isScalar() ? null : v.text();
+                if (other == null && (target == null || page.app != null && !page.app.pages().containsKey(target))) {
                     page.problem("RCH-2144", "go names a page of the application" + (page.app == null ? "" : " (it has " + String.join(", ", page.app.pages().keySet()) + ")")
                             + ", not '" + (target == null ? "" : target) + "'", v == null ? x : v);
                     return null;
@@ -70,7 +77,8 @@ final class AppEffects {
                     }
                     out.put("target", t.text());
                 }
-                page.gos.add(new AppPage.Go(target, argsAt, page.pointer(v), loc(page, v)));
+                PNode at = other != null ? v.map().get("page") : v;
+                page.gos.add(new AppPage.Go(target, argsAt, page.pointer(at), loc(page, at), other == null ? null : other.app()));   // 1.13: checkApp reads a link to another application too
             }
             case "submit" -> {
                 String id = v == null || !v.isScalar() ? null : v.text();
@@ -238,7 +246,11 @@ final class AppEffects {
             }
             return true;
         }
-        if (!c.write()) {
+        if (c.upload()) {                                                // level 1.13 (SPEC 2.21.4)
+            page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.UPLOAD, "'" + action + "' is an upload contract: it is the door of a file field (upload:), never run by host:", name);
+            return false;
+        }
+        if (!c.write() && !c.job()) {
             page.problem("RCH-2154", "'" + action + "' is a compute contract: it answers rows for a what-if entry and is never run by host:", name);
             return false;
         }
@@ -247,6 +259,9 @@ final class AppEffects {
         }
         Map<String, Object> contract = new LinkedHashMap<>();
         contract.put("mode", c.mode());
+        if (c.job() && !c.more().changes()) {
+            contract.put("changes", false);                              // level 1.13 (SPEC 2.21.13): a job that changes nothing
+        }
         if (c.approval() != null && !"none".equals(c.approval())) {
             contract.put("approval", c.approval());
         }
@@ -398,6 +413,13 @@ final class AppEffects {
         Map<String, List<Map<String, Object>>> out = new LinkedHashMap<>();
         for (Map.Entry<String, PNode> e : on.map().entrySet()) {
             String trigger = e.getKey();
+            if (page.at113 && Notices113.TRIGGER.equals(trigger)) {                    // level 1.13 (SPEC 2.21.5): a notice from the server
+                List<Map<String, Object>> entries = Notices113.read(page, reader, e.getValue());
+                if (entries != null && !entries.isEmpty()) {
+                    out.put(trigger, entries);
+                }
+                continue;
+            }
             if (!AppKeys.ENTER.equals(trigger) && (page.app == null || !page.app.events().containsKey(trigger))) {
                 if (page.app != null) {
                     page.problem("RCH-2145", "a page hears enter or an event the application declares" + (page.app.events().isEmpty() ? " (it declares none)"
@@ -451,6 +473,11 @@ final class AppEffects {
      * ({@code enter} carries none); a field it does not declare is {@code RCH-2145}. False when one is found (reported at its node).
      */
     private static boolean eventFields(AppPage page, String trigger, Map<String, String> payload, PNode x) {
+        return eventFields(page, trigger, payload, x, "RCH-2145");
+    }
+
+    /** As {@link #eventFields(AppPage, String, Map, PNode)}, reported with {@code code} (a notice's fields: {@code RCH-2334}, SPEC 2.21.5). */
+    static boolean eventFields(AppPage page, String trigger, Map<String, String> payload, PNode x, String code) {
         List<PNode> bad = new ArrayList<>();
         List<String> names = new ArrayList<>();
         walk(x, null, (n, template) -> {
@@ -475,7 +502,7 @@ final class AppEffects {
         if (bad.isEmpty()) {
             return true;
         }
-        page.problem("RCH-2145", AppKeys.ENTER.equals(trigger) ? "enter carries no event: 'event." + names.get(0) + "' reads nothing (the page's arguments are args.<name>)"
+        page.problem(code, AppKeys.ENTER.equals(trigger) ? "enter carries no event: 'event." + names.get(0) + "' reads nothing (the page's arguments are args.<name>)"
                 : "the event " + trigger + " carries " + (payload.isEmpty() ? "no field" : String.join(", ", payload.keySet())) + ": 'event." + names.get(0)
                 + "' is not one of them", bad.get(0));
         return false;

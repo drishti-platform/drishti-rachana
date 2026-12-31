@@ -49,7 +49,7 @@
   }, {
     "code" : "RCH-2008",
     "profile" : "core",
-    "raisedBy" : [ "parse.DataReader", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
+    "raisedBy" : [ "parse.DataReader", "parse.Drag113", "parse.Forms113", "parse.Links113", "parse.SutraBlocks", "parse.SutraBuilder", "profile.Grammar" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2009",
@@ -69,7 +69,7 @@
   }, {
     "code" : "RCH-2012",
     "profile" : "core",
-    "raisedBy" : [ "parse.ControlsReader", "parse.SutraBuilder", "parse.WiringReader" ],
+    "raisedBy" : [ "parse.ControlsReader", "parse.Notices113", "parse.Secrets113", "parse.SutraBuilder", "parse.WiringReader" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2020",
@@ -244,7 +244,7 @@
   }, {
     "code" : "RCH-2058",
     "profile" : "core",
-    "raisedBy" : [ "parse.SutraBuilder" ],
+    "raisedBy" : [ "parse.Bulk113", "parse.SutraBuilder" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2059",
@@ -274,7 +274,7 @@
   }, {
     "code" : "RCH-2073",
     "profile" : "core",
-    "raisedBy" : [ "parse.DataReader" ],
+    "raisedBy" : [ "parse.DataReader", "parse.Jobs113" ],
     "since" : "1.1"
   }, {
     "code" : "RCH-2074",
@@ -494,12 +494,12 @@
   }, {
     "code" : "RCH-2154",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.WhatIfReader" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Bulk113", "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.Uploads113", "parse.WhatIfReader" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2155",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Level14Reader" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Bulk113", "parse.DataReader", "parse.Forms113", "parse.Level14Reader", "parse.SutraBuilder", "parse.Uploads113" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2156",
@@ -509,7 +509,7 @@
   }, {
     "code" : "RCH-2157",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Notices113" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2160",
@@ -711,6 +711,56 @@
     "profile" : "analytic",
     "raisedBy" : [ "analytic.PanelKeys" ],
     "since" : "1.6"
+  }, {
+    "code" : "RCH-2330",
+    "profile" : "core",
+    "raisedBy" : [ "parse.FlowReader", "parse.Jobs113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2331",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Bulk113", "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.WhatIfReader" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2332",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Secrets113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2333",
+    "profile" : "core",
+    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.Forms113", "parse.Uploads113", "parse.WhatIfReader" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2334",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument", "parse.Notices113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2335",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Bulk113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2336",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Forms113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2337",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Forms113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2338",
+    "profile" : "core",
+    "raisedBy" : [ "parse.Drag113" ],
+    "since" : "1.13"
+  }, {
+    "code" : "RCH-2339",
+    "profile" : "core",
+    "raisedBy" : [ "app.AppDocument", "parse.Links113" ],
+    "since" : "1.13"
   }, {
     "code" : "RCH-5003",
     "profile" : "core",
@@ -4170,7 +4220,7 @@
       "since" : "1.0"
     } ]
   },
-  "language" : "1.12",
+  "language" : "1.13",
   "limits" : {
     "controls" : 12,
     "expressionDepth" : 200,
@@ -4331,6 +4381,12 @@
     "required" : [ "across", "by", "rows" ],
     "since" : "1.0"
   }, {
+    "name" : "progress",
+    "optional" : [ "cancel", "steps" ],
+    "profile" : "core",
+    "required" : [ "rows" ],
+    "since" : "1.13"
+  }, {
     "name" : "prose",
     "optional" : [ "level", "toc" ],
     "profile" : "core",
@@ -4468,6 +4524,11 @@
   }, {
     "kinds" : [ "chart", "line", "pivot" ],
     "name" : "by",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "progress" ],
+    "name" : "cancel",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -4981,7 +5042,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "hbar", "histogram", "kv", "ladder", "line", "live", "pivot", "progress", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "rows",
     "profile" : "core",
     "since" : "1.0"
@@ -5046,7 +5107,7 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "prose", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "live", "map", "markdown", "metric", "pivot", "progress", "prose", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "source",
     "profile" : "core",
     "since" : "1.0"
@@ -5118,6 +5179,11 @@
   }, {
     "kinds" : [ "pivot" ],
     "name" : "stepped",
+    "profile" : "core",
+    "since" : "1.0"
+  }, {
+    "kinds" : [ "progress" ],
+    "name" : "steps",
     "profile" : "core",
     "since" : "1.0"
   }, {
@@ -5266,12 +5332,12 @@
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "prose", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "alert", "area", "board", "bullet", "candlestick", "chart", "flow", "form", "gauge", "graph", "grid", "group", "hbar", "histogram", "image", "kv", "ladder", "line", "links", "live", "map", "markdown", "metric", "pivot", "progress", "prose", "provenance", "scatter", "sequence", "spans", "status", "surface", "table", "tabs", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "when",
     "profile" : "core",
     "since" : "1.0"
   }, {
-    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "group", "hbar", "histogram", "ladder", "line", "live", "pivot", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
+    "kinds" : [ "area", "board", "candlestick", "chart", "grid", "group", "hbar", "histogram", "ladder", "line", "live", "pivot", "progress", "scatter", "sequence", "spans", "surface", "table", "thread", "timeline", "tree", "treemap", "waterfall" ],
     "name" : "where",
     "profile" : "core",
     "since" : "1.0"
@@ -5307,7 +5373,7 @@
     "since" : "1.0"
   } ],
   "rachana" : "1",
-  "reference" : "Drishti Rachana language 1.12",
+  "reference" : "Drishti Rachana language 1.13",
   "tones" : [ {
     "name" : "sign",
     "profile" : "core",

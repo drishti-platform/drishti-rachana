@@ -18,7 +18,7 @@ import time
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import actions as actions_mod
-from . import apps, card, checker
+from . import apps, apps113, card, checker
 from .settings import settings
 
 EPHEMERAL, DRAFT, PROPOSED, APPROVED, REJECTED, RETIRED = "ephemeral", "draft", "proposed", "approved", "rejected", "retired"
@@ -46,11 +46,15 @@ def check(files: Dict[str, str], provenance: Optional[Dict[str, str]] = None, wh
     if folder is None:
         return {"ok": False, "problems": problems, "compiled": False, "compiled_note": _NOTE}
     ctx = checker.layer_context()
+    contracts = {a["name"]: a for a in actions_mod.describe(perms)}
     for path, root in folder.roots.items():
         if path.startswith("tests/"):
             continue
         seen = set()
-        for p in card.generated_check(root, ctx):
+        found = card.generated_check(root, ctx)
+        if not path.endswith(".app.yaml"):                                  # level 1.13 (2.21.15): uploads, drags, bulk changes, job lists
+            found += apps113.generated_app_check(root, folder.roots.get(f"{folder.capability['name']}.app.yaml"), contracts)
+        for p in found:
             seen.add((p["code"], p["path"]))
             problems.append({"code": p["code"], "severity": "error", "message": p["message"], "file": path, "path": p["path"], "fix": p["fix"]})
         problems += [{**p, "file": path, "fix": {"hint": card.CODES.get(p["code"], "")}}     # pages and the application document alike
