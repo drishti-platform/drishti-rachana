@@ -397,7 +397,7 @@ until the server's data says so: the painter shows the item *pending* at its tar
   the table above, typed as the panel's key (text), and the stage values of a board.
 - **Every drag has a keyboard and menu way** drawn by the painter ("Move to…"), so no page is mouse-only.
 - **Elements.** The element kinds `el.tree`, `el.split`, `el.tabs` and `el.accordion` become offered kinds with Elements 5.3, with these
-  trigger names and typed details (2.19.6); `el.board` stays not offered, since Core's `board` does the job.
+  trigger names and typed details (2.19.6), and their rows on the ladder (LEVEL-1.11 2.19.10: each has a Core equal and climbs beyond it); `el.board` stays not offered, since Core's `board` does the job.
 - **Expected Elements event names.** The painter maps the triggers to the Elements 5.3 view events it expects to be named
   `elements-view:move`, `elements-view:reorder`, `elements-view:drop` and `elements-view:move-to` (the keyboard and menu "Move to…"); the
   widget library confirms these names when it ships them, and this list follows it.

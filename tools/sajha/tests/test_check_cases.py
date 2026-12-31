@@ -7,7 +7,7 @@ import json
 import pytest
 
 from conftest import KIT, ROOT
-from drishti_rachana_genui import checker
+from drishti_rachana_genui import card, checker
 
 CASES = json.loads((KIT / "tests" / "fixtures" / "check_cases.json").read_text())["cases"]
 
@@ -143,6 +143,15 @@ def _ladder():
     return rows, re.findall(r"`(el\.[a-z0-9-]+)`", plain)
 
 
+def _waiting():
+    """The ladder rows marked "Offered from Elements 5.3" while the fixture manifest is older: their kinds are not offered yet."""
+    text = (REPO / "spec" / "1" / "LEVEL-1.11.md").read_text()
+    section = text[text.index("#### 2.19.10"):text.index("#### 2.19.11")]
+    later = set(re.findall(r"^\| `(el\.[a-z0-9-]+)` \|.*Offered from Elements 5\.3 \|$", section, re.M))
+    version = tuple(int(x) for x in _manifest("kinds-format-1")["elementsVersion"].split(".")[:2])
+    return later if version < (5, 3) else set()
+
+
 @pytest.mark.parametrize("case", LAYERS["cases"], ids=[c["id"] for c in LAYERS["cases"]])
 def test_a_layer_case_stands(case):
     """Each case names known kinds of its fixture and expects only the layer codes; the answers are verified once the checker has them."""
@@ -161,7 +170,7 @@ def test_every_offered_kind_is_on_the_ladder_or_has_no_core_equal():
     assert not set(rows) & set(plain), "a kind both on the ladder and without a Core equal"
     missing = offered - set(rows) - set(plain)
     assert not missing, f"offered kinds in neither list of LEVEL-1.11 2.19.10: {sorted(missing)}"
-    assert not (set(rows) | set(plain)) - offered, "the ladder names a kind the manifest does not offer"
+    assert not (set(rows) | set(plain)) - offered - _waiting(), "the ladder names a kind the manifest does not offer"
 
 
 def test_every_ladder_row_has_a_refusal_case():
@@ -170,7 +179,35 @@ def test_every_ladder_row_has_a_refusal_case():
     for c in LAYERS["cases"]:
         if any(e["code"] == "RGK-210" for e in c["expect"]):
             refused |= set(re.findall(r"kind: (el\.[a-z0-9-]+)", c["sutra"]))
-    assert set(rows) <= refused, f"ladder rows without an RGK-210 case: {sorted(set(rows) - refused)}"
+    waiting = _waiting()
+    assert set(rows) - waiting <= refused, f"ladder rows without an RGK-210 case: {sorted(set(rows) - waiting - refused)}"
+
+
+def _el(kind, props, data=None):
+    """card.generated_check of one element panel of ``kind``, offered by a manifest of Elements 5.3 (the four kinds it offers)."""
+    p = {"id": "e", "kind": kind, "props": props}
+    if data:
+        p["data"] = data
+    ctx = {"layers": ["sutra", "elements"], "offered": [kind], "manifest": {kind: {"kind": kind, "genui": "offered"}}}
+    return [(x["code"], x["path"]) for x in card.generated_check({"panels": [p]}, ctx)]
+
+
+@pytest.mark.parametrize("kind,props,data,core", [
+    ("el.tree", {"title": "Books", "mode": "grid"}, {"data": "$.books"}, True),
+    ("el.tree", {"title": "Books", "mode": "sunburst"}, {"data": "$.books"}, False),
+    ("el.tree", {"title": "Books", "editable": True}, {"data": "$.books"}, False),
+    ("el.tabs", {"tabs": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}], "label": "Views"}, None, True),
+    ("el.tabs", {"tabs": [{"id": "a", "label": "A"}], "orientation": "vertical"}, None, False),
+    ("el.split", {"panes": [{"id": "l"}, {"id": "r"}], "direction": "horizontal"}, None, True),
+    ("el.split", {"panes": [{"id": "t"}, {"id": "b"}], "direction": "vertical"}, None, False),
+    ("el.split", {"panes": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}, None, False),
+    ("el.accordion", {"sections": [{"id": "a", "title": "A"}], "collapsible": True}, None, True),
+    ("el.accordion", {"sections": [{"id": "a", "title": "A"}], "single": True}, None, False),
+])
+def test_elements_5_3_ladder_rows(kind, props, data, core):
+    """LEVEL-1.11 2.19.10, the rows offered from Elements 5.3: refused (RGK-210) when Core's tree, tabs, layout.split or layout.sections
+    covers everything written; anything beyond climbs."""
+    assert _el(kind, props, data) == ([("RGK-210", "/panels/0/kind")] if core else [])
 
 
 def _closed(schema):

@@ -40,6 +40,12 @@ LADDER: Dict[str, Dict[str, Any]] = {
                  "named": {"line", "area", "scatter", "histogram", "waterfall", "candlestick", "gauge", "treemap", "map"}},
     "el.graph": {"core": "graph", "options": {"title", "layout", "height"}, "data": {"data"}},
     "el.form": {"core": "form", "options": {"schema", "value", "submitLabel", "cancelLabel", "label", "layout", "readOnly", "steps"}, "data": set()},
+    # offered from Elements 5.3: each row applies once the loaded manifest offers the kind (RGK-211 before)
+    "el.tree": {"core": "tree", "options": {"title", "label", "density", "openDepth", "emptyText", "mode"}, "data": {"data"}, "literal": {"mode": "grid"}},
+    "el.tabs": {"core": "tabs", "options": {"tabs", "value", "label"}, "data": set()},
+    "el.split": {"core": "layout.split", "options": {"panes", "direction", "label"}, "data": set(), "literal": {"direction": "horizontal"},
+                 "panes": 2},
+    "el.accordion": {"core": "layout.sections", "options": {"sections", "collapsible", "label"}, "data": set()},
 }
 # The seven control rows of the same table: the element is refused when it writes only the input options, and at most one bind or one
 # on.change whose effects only set a state. el.button-group's buttons and el.tree-picker's nodes stand for options when they are flat.
@@ -243,6 +249,14 @@ def _covered(kind: str, p: dict) -> Optional[str]:
         if data:
             return None
         return "flow" if "steps" in props else "form"
+    if kind in ("el.tree", "el.tabs", "el.split", "el.accordion"):
+        if set(data) - row["data"]:
+            return None
+        if any(k in props and props[k] != v for k, v in row.get("literal", {}).items()):
+            return None                                                       # an org chart, a vertical split: Core has no such shape
+        if "panes" in row and not (isinstance(props.get("panes"), list) and len(props["panes"]) == row["panes"]):
+            return None
+        return row["core"]
     return None
 
 

@@ -51,6 +51,11 @@ Entries are written per release; the regime's unreleased work is listed after th
   inner types, a job entry's keys, an `each:` value, a link's `app`); a typed fragment that calls the host is reported in its own file.
   The GenUI kit decides the generated-path codes `RGK-250` to `254` (uploads, drag lists, the site's bulk limit, `scope: all`, blind
   links) over `spec/1/genui/generated-apps-1-13-cases.json`.
+- **The ladder for the kinds Elements 5.3 offers** (LEVEL-1.11 2.19.10): `el.tree` (Core `tree`), `el.tabs` (`tabs`, `layout.tabs`),
+  `el.split` (`layout.split`) and `el.accordion` (`layout.sections`) each have a Core equal: refused on the generated path (`RGK-210`) when
+  they write only what Core says, accepted when they climb (an org chart or sunburst, a vertical or three-pane split, closeable tabs,
+  one-open sections). A split's `persistKey` is the host's (`RCH-2164`). The rows apply once the loaded manifest offers the kinds; the
+  kit's ladder and its tests carry them.
 - **Level 1.13 in the compiler: drag and drop** (SPEC 2.21.9): `reorder` (table, grid, ladder), `reparent` (a tree with `parent`),
   `drag: { as }` (a panel with a row key) and the triggers `move`, `reorder` and `drop: { accepts, do }`, each checked with the
   `event.` fields it carries (`RCH-2338`; below 1.13 `RCH-2008`). Keys only and in place: the view carries `PanelView.reorder`,

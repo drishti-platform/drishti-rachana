@@ -321,6 +321,10 @@ event beyond the list is the reason to climb, and is accepted. A kind not in the
 | `el.date-range` | control `date-range` | the input options below |
 | `el.tree-picker` | control `cascading` | the input options below; `nodes` stands for `options` only when the list is flat (the same item keys, no `children`): a literal tree has no Core equal, since `cascading` takes its levels from chained controls over data |
 | `el.button` | a header action (`actions:`, 2.8 item 6) | `label`, `variant` (the action's `tone`) and one `on.click` with the effects a header action takes; `disabled` written as anything but the literal `false` climbs (a header action has no such key; `requires` is a permission) |
+| `el.tree` | `tree` (2.3; a data entry with `node` and `parent` or `path`) | `title`, `label`, `density`, `openDepth`, `emptyText`, and `mode` written as the literal `grid` (the org chart, sunburst and icicle modes, `modes`, measures and editing climb); data place `data`. Offered from Elements 5.3 |
+| `el.tabs` | `tabs` (a tabs panel: `each`, `tabTitle`, `panels`), or `layout.tabs` on the screen | `tabs`, `value`, `label` (a vertical `orientation`, `manual`, `disabled` and the `close` event climb). Offered from Elements 5.3 |
+| `el.split` | `layout.split` (`between: [left, right]`, `resizable`) | `panes` with exactly two items, `direction` written as the literal `horizontal`, `label` (a vertical split, more panes, `step`, `value` and the `resize` events climb). `persistKey` is the host's (a storage key, `x-host`): a Sutra never writes it (`RCH-2164`), so it neither covers nor climbs. Offered from Elements 5.3 |
+| `el.accordion` | `layout.sections` with `collapsed` (collapsible sections of the screen) | `sections`, `collapsible`, `label` (`single`, `level`, `value` and the `change` event climb). Offered from Elements 5.3 |
 
 **The input options** (the seven control rows): `label`, `value`, `options`, `default`, `disabled`, `required`, `min`, `max` (those the kind
 has), and at most one `bind`, or one `on.change` whose effects are only `set` of a state. Anything beyond climbs.
@@ -328,7 +332,8 @@ has), and at most one `bind`, or one `on.change` whose effects are only `set` of
 **No Core equal.** Every other kind the manifest offers is listed here and is never refused by the ladder: `el.code`, `el.code-diff`,
 `el.column-map`, `el.combobox`, `el.datetime`, `el.filter-bar`, `el.masked`, `el.nav-list`, `el.number`, `el.sequence`, `el.slider`,
 `el.spans`, `el.tags`, `el.threads`, `el.time`. An offered kind of the loaded manifest in neither list is a defect of this table, which the
-kit's test finds (a new Elements kind comes with its row here).
+kit's test finds (a new Elements kind comes with its row here). A row marked "Offered from Elements 5.3" applies once the loaded manifest
+offers the kind; with an older manifest the kind is not offered (`RGK-211`) and its row waits.
 
 The kit reads the table and the list from this section; a host may add a row for a kind its own fragments cover (naming the fragment), never
 remove one.
