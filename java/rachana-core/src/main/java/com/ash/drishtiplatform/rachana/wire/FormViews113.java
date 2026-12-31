@@ -13,7 +13,8 @@ import java.util.Map;
 
 /**
  * What ViewModel contract 1.13 adds to a form field's view (SPEC 2.21.13): {@code FormField.rows {fields, min, max, key?}} for a
- * {@code rows} field (its row fields drawn as form fields) and {@code FormField.check {action, with?, every}}; both last in the field.
+ * {@code rows} field (its row fields drawn as form fields), {@code FormField.upload {action, multiple}} and {@code FormField.check
+ * {action, with?, every}}; each last in the field.
  * Read from the field as written, since the form's grammar reads a {@code rows} field as text (Form.strip113).
  */
 final class FormViews113 {
@@ -37,6 +38,12 @@ final class FormViews113 {
             view.remove("min");
             view.remove("max");
             view.put("rows", rows);
+        }
+        if ("file".equals(raw.get("type")) && raw.get("upload") instanceof String u) {   // SPEC 2.21.4: the door and how many files
+            Map<String, Object> up = new LinkedHashMap<>();
+            up.put("action", u);
+            up.put("multiple", raw.get("multiple") instanceof Number n ? n.intValue() : 1);
+            view.put("upload", up);
         }
         if (raw.get(AppKeys113.CHECK) instanceof Map<?, ?> check) {
             Map<String, Object> c = new LinkedHashMap<>();

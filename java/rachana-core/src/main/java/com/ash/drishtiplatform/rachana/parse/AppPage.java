@@ -66,6 +66,8 @@ public final class AppPage {
     boolean at113;
     /** The password fields of the form or flow panel whose lists are being read (level 1.13, SPEC 2.21.3), by id; empty elsewhere. */
     Set<String> passwords = Set.of();
+    /** The file fields of the panel whose on: is read (level 1.13, SPEC 2.21.4): id to its upload contract. */
+    Map<String, String> files = Map.of();
     /** The trigger of the list being read ({@code submit}, {@code row-click}, ...), or null. */
     String trigger;
 

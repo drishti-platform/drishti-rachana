@@ -68,6 +68,9 @@ final class Forms113 {
                 continue;
             }
             String type = f.map().get("type") == null ? "text" : f.map().get("type").text();
+            if (!Uploads113.field(page, type, f, r)) {
+                continue;
+            }
             if (AppKeys113.ROWS.equals(type)) {
                 rows(f, tableForm, r);
             }
@@ -184,6 +187,10 @@ final class Forms113 {
             return;
         }
         ActionContracts.Contract c = page.contracts == null ? null : page.contracts.get(action.text());
+        if (c != null && c.upload()) {
+            r.problem(AppKeys113.UPLOAD, "'" + action.text() + "' is an upload contract: it is the door of a file field, not a check", action);
+            return;
+        }
         if (c != null && c.job()) {
             r.problem(AppKeys113.NOT_A_JOB, "'" + action.text() + "' is a job: a check is answered at once by a compute contract", action);
             return;

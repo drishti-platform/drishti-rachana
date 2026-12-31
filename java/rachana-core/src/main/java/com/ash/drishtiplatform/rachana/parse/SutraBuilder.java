@@ -771,6 +771,9 @@ final class SutraBuilder {
         }
         if (form != null) {
             Object written = form.isScalar() ? form.value() : plain(form);
+            if (appPage != null && appPage.at113) {
+                written = Uploads113.defaults(written, appPage);                 // level 1.13 (SPEC 2.21.13): accept from the contract
+            }
             Object raw = SutraBlocks.atLeast(grammar.level(), "1.4") ? Forms110.strip(written, kind == PanelKind.GRID) : written;
             List<String> why = nested ? List.of("a form edits a whole panel's records: put it on the tabs panel")
                     : !grammar.formSave() && raw instanceof Map<?, ?> fm && fm.containsKey("save")
@@ -793,6 +796,7 @@ final class SutraBuilder {
                     appPage.panel = id;
                     appPage.inFlow = kind == PanelKind.FLOW;
                     appPage.passwords = appPage.at113 ? Secrets113.passwords(m) : Set.of();   // level 1.13 (SPEC 2.21.3)
+                    appPage.files = appPage.at113 ? Uploads113.files(m) : Map.of();          // level 1.13 (SPEC 2.21.4)
                 }
                 EffectsReader.Read r;
                 try {
@@ -802,6 +806,7 @@ final class SutraBuilder {
                         appPage.panel = outerPanel;
                         appPage.inFlow = false;
                         appPage.passwords = Set.of();
+                        appPage.files = Map.of();
                     }
                 }
                 if (r != null && !r.sets().isEmpty()) {

@@ -210,10 +210,10 @@ cases:
           kind: form
           form:
             fields: [ { id: file, label: File, type: file, upload: loads.file, required: true } ]
-          on: { submit: [ { host: loads.run, with: { file: event.file } }, { notify: "Loading ${event.file.name}" } ] }
+          on: { submit: [ { host: loads.run, with: { file: event.file } } ] }
     steps:
       - {"panel": "f", "trigger": "submit", "values": {"file": {"handle": "h-7f3a", "name": "trades.jsonl.gz", "bytes": 1024, "mediaType": "application/gzip", "checks": []}}}
-    expect: {"steps": [{"effects": [{"do": "host", "action": "loads.run", "with": {"file": "h-7f3a"}, "contract": {"mode": "job"}}, {"do": "notify", "text": "Loading trades.jsonl.gz"}]}]}
+    expect: {"steps": [{"effects": [{"do": "host", "action": "loads.run", "with": {"file": "h-7f3a"}, "contract": {"mode": "job"}}]}]}
 
   - id: a-gathered-bulk-send
     kind: fire

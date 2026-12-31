@@ -185,8 +185,15 @@ public final class Fire {
                 String into = "go".equals(e.get("do")) ? "args" : "fire".equals(e.get("do")) ? "payload" : "with";   // level 1.10: go's args, fire's payload
                 Map<String, Object> w = new LinkedHashMap<>(map(e.get(into)));
                 we.forEach((k, path) -> w.put(String.valueOf(k), read(event, String.valueOf(path))));
-                e.remove("withEvent");
-                e.put(into, w);
+                Map<String, Object> placed = new LinkedHashMap<>();        // the filled list where the effect said it comes from
+                for (Map.Entry<String, Object> x : e.entrySet()) {
+                    if ("withEvent".equals(x.getKey())) {
+                        placed.put(into, w);
+                    } else if (!into.equals(x.getKey())) {
+                        placed.put(x.getKey(), x.getValue());
+                    }
+                }
+                e = placed;
             }
             switch (String.valueOf(e.get("do"))) {
                 case "set" -> state.put(id, e.get("value"));
@@ -213,9 +220,22 @@ public final class Fire {
             return event instanceof Map<?, ?> m ? new LinkedHashMap<>(m) : event instanceof List<?> l ? new ArrayList<>(l) : event;
         }
         for (String part : path.split("\\.")) {
-            at = at instanceof Map<?, ?> m ? m.get(part) : null;
+            at = at instanceof Map<?, ?> m ? m.get(part)
+                    : at instanceof List<?> l && !l.isEmpty() && l.stream().allMatch(Fire::isReply) ? l.stream().map(x -> ((Map<?, ?>) x).get(part)).toList()   // 1.13: a fact of each file
+                    : null;
+        }
+        if (isReply(at)) {
+            return ((Map<?, ?>) at).get("handle");                       // level 1.13 (SPEC 2.21.4): a file field's value is the reply's handle
+        }
+        if (at instanceof List<?> l && !l.isEmpty() && l.stream().allMatch(Fire::isReply)) {
+            return l.stream().map(x -> ((Map<?, ?>) x).get("handle")).toList();
         }
         return at;
+    }
+
+    /** Whether {@code v} is an upload's reply (SPEC 2.21.4: {handle, name, bytes, mediaType, checks}), whose value is its handle. */
+    private static boolean isReply(Object v) {
+        return v instanceof Map<?, ?> m && m.get("handle") instanceof String && m.containsKey("mediaType") && m.containsKey("bytes");
     }
 
     /** The refusals of a submitted form ({@link #FORM_REFUSED}, one per failing check), or none. */

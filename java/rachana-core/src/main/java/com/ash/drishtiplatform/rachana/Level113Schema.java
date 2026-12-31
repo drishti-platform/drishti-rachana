@@ -13,8 +13,8 @@ import java.util.Map;
 
 /**
  * What language level 1.13 adds to a Sutra's structure (SPEC 2.21), written into the schema {@link RachanaSchema} builds after the
- * additions of 1.10 to 1.12: a form field's {@code rows} type with its own {@code fields}, {@code key} and {@code rules}, and a field's
- * {@code check}. The compiler checks the rest (which types take which key, the contract named).
+ * additions of 1.10 to 1.12: a form field's {@code rows} type with its own {@code fields}, {@code key} and {@code rules}, a field's
+ * {@code check}, and a file field's {@code upload} and {@code multiple}. The compiler checks the rest (which types take which key, the contract named).
  */
 final class Level113Schema {
 
@@ -58,6 +58,8 @@ final class Level113Schema {
                                 "additionalProperties", Ordered.map("type", "string"), "description", "The contract's inputs: name to an expression over the fields"),
                         "every", Ordered.map("type", "integer", "minimum", AppKeys113.CHECK_EVERY_MIN, "maximum", AppKeys113.CHECK_EVERY_MAX,
                                 "description", "Milliseconds after the last keystroke before the painter asks (default " + AppKeys113.CHECK_EVERY_DEFAULT + ")"))));
+        fp.put("upload", Ordered.map("type", "string", "pattern", CONTRACT, "description", "file: the upload contract its files go through (level 1.13, SPEC 2.21.4)"));
+        fp.put("multiple", Ordered.map("type", "integer", "minimum", 1, "maximum", 64, "description", "file: the most files the field holds (default 1; at most the contract's max-files)"));
         fp.put("fields", Ordered.map("type", "array", "minItems", 1, "maxItems", AppKeys113.ROWS_MAX_FIELDS, "items", inner,
                 "description", "rows: the fields of each row (level 1.13, SPEC 2.21.7)"));
         fp.put("key", Ordered.map("type", "string", "pattern", NAME, "description", "rows: the row field that tells rows apart"));

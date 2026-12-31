@@ -33,7 +33,7 @@ public final class Contract113 {
             if (m.get("check") instanceof Map<?, ?> c && c.containsKey("every") && c.containsKey("action")) {
                 return "it has a field checked by the server while it is typed";
             }
-            if (m.get("upload") instanceof Map<?, ?> u && u.containsKey("multiple")) {
+            if (m.get("upload") instanceof Map<?, ?> u && u.containsKey("multiple") && u.containsKey("action")) {
                 return "it has a file field with an upload";
             }
             for (Object v : m.values()) {

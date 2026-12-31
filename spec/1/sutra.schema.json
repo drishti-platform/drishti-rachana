@@ -7531,6 +7531,12 @@
                   "min" : {
                     "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
                   },
+                  "multiple" : {
+                    "description" : "file: the most files the field holds (default 1; at most the contract's max-files)",
+                    "maximum" : 64,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
                   "new" : {
                     "description" : "Whether the New drawer asks for it (default true)",
                     "type" : "boolean"
@@ -7596,6 +7602,11 @@
                   },
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
+                    "type" : "string"
+                  },
+                  "upload" : {
+                    "description" : "file: the upload contract its files go through (level 1.13, SPEC 2.21.4)",
+                    "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
                     "type" : "string"
                   },
                   "when" : {
@@ -9175,6 +9186,12 @@
                   "min" : {
                     "description" : "A number, or a date (2026-12-31), a date and time (2026-12-31T17:00) or today"
                   },
+                  "multiple" : {
+                    "description" : "file: the most files the field holds (default 1; at most the contract's max-files)",
+                    "maximum" : 64,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
                   "new" : {
                     "description" : "Whether the New drawer asks for it (default true)",
                     "type" : "boolean"
@@ -9240,6 +9257,11 @@
                   },
                   "tz" : {
                     "description" : "datetime: the time zone it is entered in (Europe/London; UTC when absent)",
+                    "type" : "string"
+                  },
+                  "upload" : {
+                    "description" : "file: the upload contract its files go through (level 1.13, SPEC 2.21.4)",
+                    "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
                     "type" : "string"
                   },
                   "when" : {

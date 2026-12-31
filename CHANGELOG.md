@@ -22,6 +22,11 @@ Entries are written per release; the regime's unreleased work is listed after th
   (`RCH-2337`, `RCH-2331`). A view using rows or a check is stamped 1.13 and refused by an older painter (`RCH-5004`). The generated
   `sutra.schema.json` and `rachana.lang.json` carry level 1.13; four hand-written cases corrected (an unquoted `yes`, a profile-only
   `match:`, a fragment parameter without `required`, a panel `key:` that is a function key).
+- **Level 1.13 in the compiler: upload** (SPEC 2.21.4): a file field's `upload:`, `multiple` and `accept` (a subset of the
+  contract's, the contract's when absent), every file field of an application page names its door, a `file` input takes only a file
+  field's value from a door its `from` lists, and an upload contract is never named by `host:`, `action`, `what-if` or `check:`
+  (`RCH-2333`); `FormField.upload {action, multiple}` in the view. A `host:` may start a job contract (`contract: {mode: job}`,
+  `changes: false` for a job that changes nothing). The fire runtime sends an upload reply's handle and reads its facts.
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries

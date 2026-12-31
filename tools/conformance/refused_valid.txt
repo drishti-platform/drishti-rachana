@@ -496,3 +496,12 @@ conformance/1/problem/level-1-13-secrets.yaml#a-secret-from-an-argument
 conformance/1/problem/level-1-13-secrets.yaml#a-secret-from-state
 conformance/1/problem/level-1-13-secrets.yaml#a-secret-through-a-let
 conformance/1/problem/level-1-13-secrets.yaml#a-secret-through-an-expression
+conformance/1/problem/level-1-13-levels.yaml#upload-below-1-13
+conformance/1/problem/level-1-13-uploads.yaml#a-file-field-without-upload-in-an-application
+conformance/1/problem/level-1-13-uploads.yaml#a-handle-from-another-door
+conformance/1/problem/level-1-13-uploads.yaml#a-handle-typed-by-hand
+conformance/1/problem/level-1-13-uploads.yaml#accept-outside-the-contracts
+conformance/1/problem/level-1-13-uploads.yaml#an-upload-contract-named-by-host
+conformance/1/problem/level-1-13-uploads.yaml#more-files-than-the-contract-takes
+conformance/1/problem/level-1-13-uploads.yaml#upload-naming-a-compute-contract
+conformance/1/problem/level-1-13-uploads.yaml#upload-on-a-text-field

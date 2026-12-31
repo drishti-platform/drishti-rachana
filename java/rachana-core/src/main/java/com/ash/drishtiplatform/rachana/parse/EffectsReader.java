@@ -281,7 +281,8 @@ public final class EffectsReader {
         }
         PNode set = x.map().get(word);
         AppPage page = AppPage.current();
-        if (page != null && page.at113 && page.member() && !Secrets113.effect(page, word, x)) {   // level 1.13 (SPEC 2.21.3)
+        if (page != null && page.at113 && page.member() && (!Secrets113.effect(page, word, x)   // level 1.13 (SPEC 2.21.3)
+                || "host".equals(word) && !Uploads113.host(page, x))) {                         // level 1.13 (SPEC 2.21.4)
             return null;
         }
         if (page != null && com.ash.drishtiplatform.rachana.model.AppKeys.EFFECTS.contains(word)) {     // level 1.10 (SPEC 2.18.3)

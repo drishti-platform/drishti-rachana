@@ -238,7 +238,11 @@ final class AppEffects {
             }
             return true;
         }
-        if (!c.write()) {
+        if (c.upload()) {                                                // level 1.13 (SPEC 2.21.4)
+            page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.UPLOAD, "'" + action + "' is an upload contract: it is the door of a file field (upload:), never run by host:", name);
+            return false;
+        }
+        if (!c.write() && !c.job()) {
             page.problem("RCH-2154", "'" + action + "' is a compute contract: it answers rows for a what-if entry and is never run by host:", name);
             return false;
         }
@@ -247,6 +251,9 @@ final class AppEffects {
         }
         Map<String, Object> contract = new LinkedHashMap<>();
         contract.put("mode", c.mode());
+        if (c.job() && !c.more().changes()) {
+            contract.put("changes", false);                              // level 1.13 (SPEC 2.21.13): a job that changes nothing
+        }
         if (c.approval() != null && !"none".equals(c.approval())) {
             contract.put("approval", c.approval());
         }

@@ -494,12 +494,12 @@
   }, {
     "code" : "RCH-2154",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.WhatIfReader" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.Forms113", "parse.Uploads113", "parse.WhatIfReader" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2155",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Level14Reader" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Forms113", "parse.Level14Reader", "parse.Uploads113" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2156",
@@ -729,7 +729,7 @@
   }, {
     "code" : "RCH-2333",
     "profile" : "core",
-    "raisedBy" : [ ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.Forms113", "parse.Uploads113", "parse.WhatIfReader" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-2334",
