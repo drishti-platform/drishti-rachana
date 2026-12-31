@@ -46,6 +46,8 @@ final class Level113Schema {
                     && p.get("fields") instanceof Map<?, ?> fl && fl.get("items") instanceof Map<?, ?> items
                     && ((Map<String, Object>) items).get("properties") instanceof Map<?, ?> fp && !fp.containsKey(AppKeys113.CHECK)) {   // a form's field
                 field((Map<String, Object>) fp, (Map<String, Object>) items, ((Map<String, Object>) p).get("rules"));
+                ((Map<String, Object>) p).putIfAbsent("bulk", Ordered.map("type", "string", "pattern", CONTRACT,
+                        "description", "A table's or grid's edited cells sent together to this write contract (edit: cells, level 1.13, SPEC 2.21.6)"));
             }
             if (map.get("properties") instanceof Map<?, ?> p && p.get("on") instanceof Map<?, ?> on && on.get("properties") instanceof Map<?, ?> op
                     && op.containsKey("row-click")) {                            // a panel's on: the triggers of a progress panel (SPEC 2.21.2)

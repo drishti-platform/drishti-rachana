@@ -36,6 +36,12 @@ public final class Contract113 {
             if ("host".equals(m.get("do")) && m.get("contract") instanceof Map<?, ?> c && "job".equals(c.get("mode"))) {
                 return "it starts a job";
             }
+            if (m.get("bulk") instanceof String && m.containsKey("fields") && m.containsKey("rules")) {
+                return "it has a form whose edited cells are sent together (form.bulk)";
+            }
+            if ("host".equals(m.get("do")) && m.get("with") instanceof Map<?, ?> w && w.values().stream().anyMatch(v -> v instanceof Map<?, ?> e && e.containsKey("each"))) {
+                return "it sends selected rows as records (each:)";
+            }
             if ("rows".equals(m.get("type")) && m.get("rows") instanceof Map<?, ?>) {
                 return "it has a rows field";
             }

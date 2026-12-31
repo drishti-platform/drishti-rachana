@@ -71,6 +71,22 @@ public final class Fire {
         if ("progress".equals(p.get("kind")) && com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS.contains(trigger)) {   // level 1.13: a run ended
             return new Result(state, ProgressFire.run(map(data.get("on")).get(trigger), state, values), List.of());
         }
+        if ("bulk".equals(trigger) && map(p.get("form")).get("bulk") instanceof String bulk) {   // level 1.13 (SPEC 2.21.6): the edited cells sent together
+            List<?> records = values != null && values.get("records") instanceof List<?> l ? l : List.of();
+            int max = map(p.get("form")).get("bulkMax") instanceof Number n ? n.intValue() : com.ash.drishtiplatform.rachana.model.AppKeys113.RECORDS_CEILING;
+            if (records.size() > max) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("code", FORM_REFUSED);
+                r.put("message", "a bulk save carries at most " + max + " records; " + records.size() + " were changed");
+                return new Result(state, List.of(), List.of(r));
+            }
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("do", "host");
+            e.put("action", bulk);
+            e.put("with", Map.of("records", records));
+            e.put("contract", Map.of("mode", "write"));
+            return new Result(state, List.of(e), List.of());
+        }
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
             if (mark < 0 || mark >= actions.size()) {

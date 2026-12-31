@@ -62,6 +62,9 @@ final class Forms113 {
             return bad[0] == 0;
         }
         AppPage page = AppPage.current();
+        if (!Bulk113.form(page, kind, form, r)) {
+            return false;
+        }
         boolean tableForm = kind == PanelKind.TABLE || kind == PanelKind.GRID;
         for (PNode f : list(fields)) {
             if (!f.isMap()) {

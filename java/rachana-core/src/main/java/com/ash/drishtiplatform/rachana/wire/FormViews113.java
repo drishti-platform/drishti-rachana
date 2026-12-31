@@ -58,6 +58,16 @@ final class FormViews113 {
         }
     }
 
+    /** Adds to a form's view what level 1.13 gives the form written {@code raw}: {@code bulk} and {@code bulkMax}, after {@code optimistic}. */
+    static void form(Map<String, Object> view, Object raw) {
+        if (raw instanceof Map<?, ?> m && m.get("bulk") instanceof String b) {
+            view.put("bulk", b);
+            if (m.get("bulkMax") instanceof Number n) {
+                view.put("bulkMax", n.intValue());
+            }
+        }
+    }
+
     /** The fields of one row, as form fields (the keys a row's field takes). */
     private static List<Map<String, Object>> rowFields(List<?> inner) {
         Map<String, Object> form = new LinkedHashMap<>();

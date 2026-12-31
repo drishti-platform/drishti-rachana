@@ -797,7 +797,7 @@ final class SutraBuilder {
             PNode formAt = form;
             why.forEach(w -> problem("RCH-2058", w, formAt));
             if (why.isEmpty()) {
-                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, written);
+                options.put(com.ash.drishtiplatform.rachana.model.Form.KEY, appPage != null && appPage.at113 ? Bulk113.withMax(written, appPage) : written);
             }
         }
         boolean on = m.containsKey(com.ash.drishtiplatform.rachana.model.Effects.KEY) && SutraBlocks.atLeast(grammar.level(), "1.2");   // I1: the effect list

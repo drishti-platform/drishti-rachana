@@ -13573,6 +13573,11 @@
               "description" : "The write contract that receives each edited or new record (level 1.10)",
               "type" : "string"
             },
+            "bulk" : {
+              "description" : "A table's or grid's edited cells sent together to this write contract (edit: cells, level 1.13, SPEC 2.21.6)",
+              "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "type" : "string"
+            },
             "edit" : {
               "description" : "beside: a form beside the table; cells: edit in the table",
               "enum" : [ "beside", "cells" ]
@@ -15460,6 +15465,11 @@
           "properties" : {
             "action" : {
               "description" : "The write contract that receives each edited or new record (level 1.10)",
+              "type" : "string"
+            },
+            "bulk" : {
+              "description" : "A table's or grid's edited cells sent together to this write contract (edit: cells, level 1.13, SPEC 2.21.6)",
+              "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
               "type" : "string"
             },
             "edit" : {

@@ -324,7 +324,6 @@ cases:
         - id: users
           kind: table
           rows: "$.users"
-          key: USER
           columns: [ { label: User, bind: "@.USER" } ]
           on: { row-click: [ { go: { app: access-review, page: person }, args: { user: "@.USER" } } ] }
     expect: {"at": {"/panels/0/data/rows/0/on": {"row-click": [{"do": "go", "app": "access-review", "page": "person", "args": {"user": "ana"}}]}}}

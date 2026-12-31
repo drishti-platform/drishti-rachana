@@ -416,7 +416,13 @@ public final class SutraExpressions {
             }
             for (String k : List.of("with", "args")) {
                 if (e.get(k) instanceof Map<?, ?> w) {
-                    w.values().stream().filter(x -> com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null).forEach(x -> expr(String.valueOf(x), at, path, out));
+                    for (Object x : w.values()) {
+                        if (x instanceof Map<?, ?> each && each.get("record") instanceof Map<?, ?> record) {   // level 1.13 (SPEC 2.21.6): each record's expressions
+                            record.values().forEach(r -> expr(String.valueOf(r), at, path, out));
+                        } else if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) == null) {
+                            expr(String.valueOf(x), at, path, out);
+                        }
+                    }
                 }
             }
             if (("notify".equals(e.get("do")) || "copy".equals(e.get("do"))) && e.get("text") instanceof String t) {

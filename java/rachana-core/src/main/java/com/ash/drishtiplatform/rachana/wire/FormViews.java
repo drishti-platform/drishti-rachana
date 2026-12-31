@@ -182,6 +182,7 @@ public final class FormViews {
                 out.put("optimistic", true);
             }
         }
+        FormViews113.form(out, p.options().get(Form.KEY));                // level 1.13 (SPEC 2.21.6): bulk, bulkMax
         if (f.edit() != null && rows != null && rows.kind() == Node.Kind.ARRAY) {
             Node arr = rows;
             List<Map<String, Object>> rv = new ArrayList<>();

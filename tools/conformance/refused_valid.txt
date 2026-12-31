@@ -516,3 +516,14 @@ conformance/1/problem/level-1-13-levels.yaml#job-below-1-13
 conformance/1/problem/level-1-13-levels.yaml#progress-below-1-13
 conformance/1/problem/level-1-13-jobs.yaml#go-when-another-persons-run-ends
 conformance/1/problem/level-1-13-jobs.yaml#progress-list-may-not-act
+conformance/1/problem/level-1-13-bulk.yaml#bulk-naming-a-job
+conformance/1/problem/level-1-13-bulk.yaml#bulk-on-a-contract-without-records
+conformance/1/problem/level-1-13-bulk.yaml#bulk-records-without-key-and-values
+conformance/1/problem/level-1-13-bulk.yaml#bulk-without-edit-cells
+conformance/1/problem/level-1-13-bulk.yaml#each-in-a-bulk-true-action
+conformance/1/problem/level-1-13-bulk.yaml#each-on-a-panel-without-multi-select
+conformance/1/problem/level-1-13-bulk.yaml#each-on-an-input-that-is-not-records
+conformance/1/problem/level-1-13-bulk.yaml#each-record-field-not-declared
+conformance/1/problem/level-1-13-bulk.yaml#each-record-missing-a-required-field
+conformance/1/problem/level-1-13-bulk.yaml#new-without-an-action
+conformance/1/problem/level-1-13-levels.yaml#bulk-below-1-13

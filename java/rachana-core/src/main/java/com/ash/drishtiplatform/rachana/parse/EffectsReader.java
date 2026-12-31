@@ -283,7 +283,7 @@ public final class EffectsReader {
         PNode set = x.map().get(word);
         AppPage page = AppPage.current();
         if (page != null && page.at113 && page.member() && (!Secrets113.effect(page, word, x)   // level 1.13 (SPEC 2.21.3)
-                || "host".equals(word) && !Uploads113.host(page, x))) {                         // level 1.13 (SPEC 2.21.4)
+                || "host".equals(word) && (!Uploads113.host(page, x) || !Bulk113.host(page, x)))) {   // level 1.13 (SPEC 2.21.4, 2.21.6)
             return null;
         }
         if (page != null && com.ash.drishtiplatform.rachana.model.AppKeys.EFFECTS.contains(word)) {     // level 1.10 (SPEC 2.18.3)
@@ -487,6 +487,11 @@ public final class EffectsReader {
                     }
                     Map<String, Object> w = new LinkedHashMap<>();
                     for (Map.Entry<String, PNode> f : with.map().entrySet()) {
+                        AppPage pg = AppPage.current();
+                        if (pg != null && pg.at113 && f.getValue().isMap() && f.getValue().map().get(Bulk113.EACH) != null) {   // level 1.13 (SPEC 2.21.6): {each, record}
+                            w.put(f.getKey(), plain(f.getValue()));
+                            continue;
+                        }
                         String x = expression(f.getValue());
                         if (x == null) {
                             problem("RCH-2012", "with." + f.getKey() + " is an expression (or a literal)", f.getValue());

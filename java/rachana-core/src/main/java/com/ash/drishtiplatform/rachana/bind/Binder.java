@@ -640,6 +640,10 @@ public final class Binder {
                         Map<String, Object> w = new java.util.LinkedHashMap<>();
                         Map<String, Object> we = new java.util.LinkedHashMap<>();
                         with.forEach((k, x) -> {
+                            if (x instanceof Map<?, ?> each) {                      // level 1.13 (SPEC 2.21.6): {each, record}, the record's expressions as written
+                                w.put(String.valueOf(k), each);
+                                return;
+                            }
                             if (com.ash.drishtiplatform.rachana.model.Effects.eventPath(x) != null) {
                                 we.put(String.valueOf(k), com.ash.drishtiplatform.rachana.model.Effects.eventPath(x));
                                 return;

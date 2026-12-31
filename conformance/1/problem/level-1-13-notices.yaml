@@ -188,7 +188,7 @@ cases:
             do: [ { refresh: { data: [ requests ] } }, { notify: "${event.title}: ${event.user}" } ]
           - { kind: loads.failed, when: "event.load == state.load", do: [ { notify: "The load failed", tone: bad } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": true, "problems": []}
 
   - id: a-kind-the-application-does-not-list
@@ -210,7 +210,7 @@ cases:
         notice:
           - { kind: loads.done, do: [ { refresh: page } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/kind"}]}
 
   - id: a-field-the-kind-does-not-carry
@@ -232,7 +232,7 @@ cases:
         notice:
           - { kind: loads.failed, when: "event.colour == 'red'", do: [ { refresh: page } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/when"}]}
 
   - id: an-entry-without-do
@@ -254,7 +254,7 @@ cases:
         notice:
           - { kind: loads.failed }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0"}]}
 
   - id: an-entry-key-it-does-not-take
@@ -276,7 +276,7 @@ cases:
         notice:
           - { kind: loads.failed, do: [ { refresh: page } ], then: [ { refresh: page } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2334", "path": "/on/notice/0/then"}]}
 
   - id: a-notice-does-not-move-the-reader
@@ -298,7 +298,7 @@ cases:
         notice:
           - { kind: approvals.waiting, do: [ { go: person } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/notice/0/do/0"}]}
 
   - id: a-notice-does-not-act-for-the-reader
@@ -320,5 +320,5 @@ cases:
         notice:
           - { kind: approvals.waiting, do: [ { host: notes.add, with: { text: "'seen'" } } ] }
       panels:
-        - { id: t, kind: table, rows: "$.requests", key: ID, columns: [ { label: Id, bind: "@.ID" } ] }
+        - { id: t, kind: table, rows: "$.requests", columns: [ { label: Id, bind: "@.ID" } ] }
     expect: {"ok": false, "problems": [{"code": "RCH-2157", "path": "/on/notice/0/do/0"}]}

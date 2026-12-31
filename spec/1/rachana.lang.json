@@ -244,7 +244,7 @@
   }, {
     "code" : "RCH-2058",
     "profile" : "core",
-    "raisedBy" : [ "parse.SutraBuilder" ],
+    "raisedBy" : [ "parse.Bulk113", "parse.SutraBuilder" ],
     "since" : "1.0"
   }, {
     "code" : "RCH-2059",
@@ -494,12 +494,12 @@
   }, {
     "code" : "RCH-2154",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.Uploads113", "parse.WhatIfReader" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.Bulk113", "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.Uploads113", "parse.WhatIfReader" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2155",
     "profile" : "core",
-    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.DataReader", "parse.Forms113", "parse.Level14Reader", "parse.SutraBuilder", "parse.Uploads113" ],
+    "raisedBy" : [ "parse.AppEffects", "parse.AppPages", "parse.Bulk113", "parse.DataReader", "parse.Forms113", "parse.Level14Reader", "parse.SutraBuilder", "parse.Uploads113" ],
     "since" : "1.10"
   }, {
     "code" : "RCH-2156",
@@ -719,7 +719,7 @@
   }, {
     "code" : "RCH-2331",
     "profile" : "core",
-    "raisedBy" : [ "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.WhatIfReader" ],
+    "raisedBy" : [ "parse.Bulk113", "parse.Forms110", "parse.Forms113", "parse.Jobs113", "parse.WhatIfReader" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-2332",
@@ -739,7 +739,7 @@
   }, {
     "code" : "RCH-2335",
     "profile" : "core",
-    "raisedBy" : [ ],
+    "raisedBy" : [ "parse.Bulk113" ],
     "since" : "1.13"
   }, {
     "code" : "RCH-2336",

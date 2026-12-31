@@ -33,6 +33,11 @@ Entries are written per release; the regime's unreleased work is listed after th
   carries `Dataset.job {action, scope, last}` and `ProgressData {dataset, steps?, cancel, on?}`, whose lists keep their words and
   expressions for the painter to evaluate over the run; the conformance runner reads `given.jobs` and fires a run's end with the run as `@`.
   The spec's examples write a run's words as the template `${@.words}`.
+- **Level 1.13 in the compiler: bulk changes** (SPEC 2.21.6): a table's or grid's `form.bulk` (edit: cells; a write contract with one
+  records input of `{key, values, version?}`, at most 500; `new:` only beside `action`) and `each:` as a records input's value (a
+  `select: multi` panel of the page, the record's fields the input's, never with 1.3's `bulk: true`) (`RCH-2335`, a job `RCH-2331`).
+  The view carries `PanelView.form.bulk` and `bulkMax`, and `{each, record}` as written; the reference runtime sends a bulk save and
+  refuses one above `bulkMax`. Panel `key:` lines that named a row key in hand-written cases are removed (a panel's `key` is a function key).
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries
