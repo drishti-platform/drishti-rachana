@@ -1,3 +1,3 @@
 run	date	toolchain	task	layer	models	pages	counts	first_pass_rate	rounds_median	rounds_max	repaired_pages	escalations	failed_pages	rewrite_page_operations	hand_edits	scenarios_passed	scenarios_failed	scenarios_not_judged	accessibility_findings	phone_findings	containment_refusals	tokens	wall_seconds
 access-review-pilot-1	2026-12-31	rachana-genui 0.5.0	access-review	core		3		0.33	2	4	0	0	0	0	0	7	0	1			0		1
-jobs-admin-page-1	2026-12-31	rachana-genui 0.5.0	jobs	core	language model (page writer)	1		0.00	2	2	1	0	0	0	0	6	0	1			0		0
+jobs-admin-page-1	2026-12-31	rachana-genui 0.5.0	jobs	core	language model (page writer)	1		0.00	2	2	1	0	0	0	1	6	0	1			0		0
