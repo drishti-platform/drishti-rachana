@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased (language level 1.12)
+## 1.12.0 (unreleased): language level 1.12
 
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
