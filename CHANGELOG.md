@@ -5,6 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **Evaluation corpus for console screens** (`eval/console_screens/`): five hand-coded console screens as tasks with selector
+  adaptors, so a generated application can be judged by the screen's own browser tests. Offline only; no run has been made.
 - **Language level 1.13, the specification** (`spec/1/LEVEL-1.13.md`, SPEC 2.21; text only, no compiler or painter change): complete
   applications: jobs (`job:`, the kind `progress`), `secret` inputs fed only by password fields, `upload:` on file fields, server notices
   (`notices:`, the page trigger `notice`), bulk changes (`form.bulk`, `each:`), the field type `rows`, a field's `check:`, drag and drop
