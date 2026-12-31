@@ -505,3 +505,14 @@ conformance/1/problem/level-1-13-uploads.yaml#an-upload-contract-named-by-host
 conformance/1/problem/level-1-13-uploads.yaml#more-files-than-the-contract-takes
 conformance/1/problem/level-1-13-uploads.yaml#upload-naming-a-compute-contract
 conformance/1/problem/level-1-13-uploads.yaml#upload-on-a-text-field
+conformance/1/problem/level-1-13-jobs.yaml#a-job-as-a-forms-action
+conformance/1/problem/level-1-13-jobs.yaml#a-job-entry-outside-an-application
+conformance/1/problem/level-1-13-jobs.yaml#a-job-entry-takes-no-live
+conformance/1/problem/level-1-13-jobs.yaml#a-job-naming-a-compute-contract
+conformance/1/problem/level-1-13-jobs.yaml#progress-in-a-flow-step
+conformance/1/problem/level-1-13-jobs.yaml#progress-rows-not-a-job-entry
+conformance/1/problem/level-1-13-jobs.yaml#scope-all-without-watch
+conformance/1/problem/level-1-13-levels.yaml#job-below-1-13
+conformance/1/problem/level-1-13-levels.yaml#progress-below-1-13
+conformance/1/problem/level-1-13-jobs.yaml#go-when-another-persons-run-ends
+conformance/1/problem/level-1-13-jobs.yaml#progress-list-may-not-act

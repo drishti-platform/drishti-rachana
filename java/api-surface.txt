@@ -888,6 +888,7 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$Pivot
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$PivotRow
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$Point
+[experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$ProgressData
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$Prose
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$ProseColumn
 [experimental] class public static final record com.ash.drishtiplatform.rachana.view.PanelData$RouteRef
@@ -3398,6 +3399,8 @@
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_EVERY_DEFAULT
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_EVERY_MAX
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_EVERY_MIN
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_LAST_MAX
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_MAX_STEPS
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.RECORDS_CEILING
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.ROWS_MAX
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final int com.ash.drishtiplatform.rachana.model.AppKeys113.ROWS_MAX_DEFAULT
@@ -3405,8 +3408,11 @@
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.BULK
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_CODE
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.COMPILED_JOBS
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.DRAG
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.JOB
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_KEY
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.LINK
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.NOTICE
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.lang.String com.ash.drishtiplatform.rachana.model.AppKeys113.NOT_A_JOB
@@ -3418,7 +3424,11 @@
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_KEYS
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.CHECK_REFUSED_TYPES
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.INPUT_TYPES
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_KEYS
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_SCOPES
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.MODES
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_EFFECTS
+[experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.ROWS_KEYS
 [experimental] com.ash.drishtiplatform.rachana.model.AppKeys113 :: public static final java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.model.AppKeys113.ROWS_REFUSED_TYPES
 [experimental] com.ash.drishtiplatform.rachana.model.Area :: public static com.ash.drishtiplatform.rachana.model.Area com.ash.drishtiplatform.rachana.model.Area.valueOf(java.lang.String)
@@ -4199,6 +4209,7 @@
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.MARKDOWN
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.METRIC
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.PIVOT
+[experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.PROGRESS
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.PROSE
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.PROVENANCE
 [experimental] com.ash.drishtiplatform.rachana.model.PanelKind :: public static final com.ash.drishtiplatform.rachana.model.PanelKind com.ash.drishtiplatform.rachana.model.PanelKind.SCATTER
@@ -6114,6 +6125,14 @@
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Point :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$Point.yText()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Point :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.view.PanelData$Point.on()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Point :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.view.PanelData$Point.set()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public boolean com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.cancel()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public com.ash.drishtiplatform.rachana.view.PanelData$ProgressData(java.lang.String,java.util.List<java.lang.String>,boolean,java.util.Map<java.lang.String, java.lang.Object>)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public final int com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public final java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.toString()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public java.lang.String com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.dataset()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.steps()
+[experimental] com.ash.drishtiplatform.rachana.view.PanelData$ProgressData :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.view.PanelData$ProgressData.on()
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Prose :: public com.ash.drishtiplatform.rachana.view.PanelData$Prose(java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$Block>,java.util.List<com.ash.drishtiplatform.rachana.view.PanelData$TocEntry>,int)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Prose :: public final boolean com.ash.drishtiplatform.rachana.view.PanelData$Prose.equals(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.view.PanelData$Prose :: public final int com.ash.drishtiplatform.rachana.view.PanelData$Prose.hashCode()
@@ -6596,12 +6615,14 @@
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$DataField :: public java.lang.String com.ash.drishtiplatform.rachana.view.ViewModel$DataField.name()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$DataField :: public java.lang.String com.ash.drishtiplatform.rachana.view.ViewModel$DataField.type()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.arrow()
+[experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.withJob(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.withWhatIf(java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef,com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef,com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef,com.ash.drishtiplatform.rachana.view.ViewModel$RdpRef)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef,com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef,com.ash.drishtiplatform.rachana.view.ViewModel$RdpRef,com.ash.drishtiplatform.rachana.view.ViewModel$FeedState)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef,com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef,com.ash.drishtiplatform.rachana.view.ViewModel$RdpRef,com.ash.drishtiplatform.rachana.view.ViewModel$FeedState,java.util.Map<java.lang.String, java.lang.Object>,java.lang.Boolean)
+[experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$Dataset(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,java.util.List<java.util.Map<java.lang.String, java.lang.Object>>,int,java.lang.String,com.ash.drishtiplatform.rachana.view.ViewModel$ArrowRef,com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef,com.ash.drishtiplatform.rachana.view.ViewModel$ServerRef,com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef,com.ash.drishtiplatform.rachana.view.ViewModel$RdpRef,com.ash.drishtiplatform.rachana.view.ViewModel$FeedState,java.util.Map<java.lang.String, java.lang.Object>,java.lang.Boolean,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$FeedState com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.feed()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$LiveRef com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.live()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public com.ash.drishtiplatform.rachana.view.ViewModel$PagesRef com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.pages()
@@ -6617,6 +6638,7 @@
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.key()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public java.util.List<java.util.List<java.lang.Object>> com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.values()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public java.util.List<java.util.Map<java.lang.String, java.lang.Object>> com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.rows()
+[experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.job()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.whatIf()
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$Dataset :: public static com.ash.drishtiplatform.rachana.view.ViewModel$Dataset com.ash.drishtiplatform.rachana.view.ViewModel$Dataset.of(java.util.List<java.lang.String>,java.util.List<com.ash.drishtiplatform.rachana.view.ViewModel$DataField>,java.util.List<java.util.List<java.lang.Object>>,int)
 [experimental] com.ash.drishtiplatform.rachana.view.ViewModel$FeedState :: public com.ash.drishtiplatform.rachana.view.ViewModel$FeedState(java.lang.String,java.lang.String,java.lang.String)

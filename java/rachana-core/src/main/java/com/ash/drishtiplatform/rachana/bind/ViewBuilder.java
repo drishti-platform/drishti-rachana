@@ -506,6 +506,17 @@ public final class ViewBuilder {
         if (com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(s.level(), com.ash.drishtiplatform.rachana.model.AppKeys.SINCE)) {   // level 1.10, SPEC 2.18.2
             view = appPage(s, view, eval, r.event());
         }
+        if (s.extension(com.ash.drishtiplatform.rachana.model.AppKeys113.COMPILED_JOBS) instanceof Map<?, ?> jobs && view.datasets() != null) {   // contract 1.13: Dataset.job
+            Map<String, ViewModel.Dataset> marked = new LinkedHashMap<>(view.datasets());
+            jobs.forEach((k, j) -> {
+                if (marked.get(String.valueOf(k)) instanceof ViewModel.Dataset d) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> job = (Map<String, Object>) j;
+                    marked.put(String.valueOf(k), d.withJob(job));
+                }
+            });
+            view = view.withDatasets(marked);
+        }
         if (com.ash.drishtiplatform.rachana.model.AppKeys113.at(s.level()) && com.ash.drishtiplatform.rachana.view.Contract113.uses(view) != null) {
             view = view.withStamp(com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE);   // contract 1.13 (SPEC 2.21.13)
         }

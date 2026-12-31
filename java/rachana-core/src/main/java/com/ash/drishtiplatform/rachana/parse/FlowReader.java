@@ -109,6 +109,10 @@ public final class FlowReader {
                     } else {
                         for (PNode p : sp.list()) {
                             String kind = p.isMap() && p.map().get("kind") != null ? p.map().get("kind").text() : null;
+                            if ("progress".equals(kind) && page.at113) {           // level 1.13 (SPEC 2.21.2): it reads a page's entry
+                                page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB, "a progress panel reads a job: entry of the page: it is not shown in a flow's step", p);
+                                continue;
+                            }
                             if ("flow".equals(kind) || "form".equals(kind) || "live".equals(kind)) {
                                 page.problem("RCH-2149", "a step shows panels of the screen's data: a '" + kind + "' panel is not one (a flow is one form)", p);
                                 continue;

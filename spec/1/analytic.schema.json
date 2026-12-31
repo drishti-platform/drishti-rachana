@@ -12653,6 +12653,202 @@
       }, {
         "if" : {
           "properties" : {
+            "kind" : {
+              "const" : "progress"
+            }
+          },
+          "required" : [ "kind" ]
+        },
+        "then" : {
+          "properties" : {
+            "alt" : {
+              "description" : "The words a screen reader says for the panel (language 1.6, analytic profile)",
+              "type" : "string"
+            },
+            "at" : {
+              "additionalProperties" : false,
+              "description" : "The place on the 12-column grid when the page's layout is { grid: placed } (language 1.6, analytic profile)",
+              "properties" : {
+                "h" : {
+                  "minimum" : 1,
+                  "type" : "integer"
+                },
+                "w" : {
+                  "maximum" : 12,
+                  "minimum" : 1,
+                  "type" : "integer"
+                },
+                "x" : {
+                  "maximum" : 11,
+                  "minimum" : 0,
+                  "type" : "integer"
+                },
+                "y" : {
+                  "minimum" : 0,
+                  "type" : "integer"
+                }
+              },
+              "required" : [ "h", "w", "x", "y" ],
+              "type" : "object"
+            },
+            "cancel" : {
+              "description" : "option of progress panels"
+            },
+            "children" : {
+              "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "properties" : {
+                    "panels" : {
+                      "items" : {
+                        "anyOf" : [ {
+                          "allOf" : [ {
+                            "$ref" : "#/$defs/panel"
+                          }, {
+                            "required" : [ "id" ]
+                          } ]
+                        }, {
+                          "$ref" : "#/$defs/use"
+                        } ]
+                      },
+                      "type" : "array"
+                    },
+                    "place" : {
+                      "enum" : [ "expand-row", "detail-right", "detail-below", "tabs" ],
+                      "type" : "string"
+                    },
+                    "show" : {
+                      "enum" : [ "on-select", "always", "on-expand" ],
+                      "type" : "string"
+                    },
+                    "waits" : {
+                      "description" : "What the children say until their parent fires",
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "panels" ],
+                  "type" : "object"
+                },
+                "type" : "array"
+              } ]
+            },
+            "drill-to" : {
+              "additionalProperties" : false,
+              "description" : "A click opens this page of the Sutra, carrying the field (language 1.6, analytic profile)",
+              "properties" : {
+                "field" : {
+                  "type" : "string"
+                },
+                "page" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "page" ],
+              "type" : "object"
+            },
+            "filters" : {
+              "description" : "Filters on this panel (language 1.6, analytic profile)",
+              "items" : {
+                "additionalProperties" : false,
+                "properties" : {
+                  "by" : {
+                    "type" : "string"
+                  },
+                  "dir" : {
+                    "enum" : [ "asc", "desc" ]
+                  },
+                  "field" : {
+                    "type" : "string"
+                  },
+                  "n" : {
+                    "maximum" : 1000,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
+                  "op" : {
+                    "enum" : [ "eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between", "contains", "starts-with", "has", "any-of", "all-of", "is-null", "not-null", "top" ]
+                  },
+                  "values" : {
+                    "type" : "array"
+                  }
+                },
+                "required" : [ "field", "op" ],
+                "type" : "object"
+              },
+              "maxItems" : 100,
+              "type" : "array"
+            },
+            "format" : {
+              "description" : "Display settings of the panel's visual (its family's schema, spec/1/analytic-format) (language 1.6, analytic profile)",
+              "type" : "object"
+            },
+            "hierarchy" : {
+              "description" : "A hierarchy of the model: the panel drills down along it (language 1.6, analytic profile)",
+              "type" : "string"
+            },
+            "interacts" : {
+              "description" : "false: the panel neither takes nor gives a selection (language 1.6, analytic profile)",
+              "type" : "boolean"
+            },
+            "model" : {
+              "description" : "A model for this panel in place of the document's (language 1.6, analytic profile)",
+              "type" : "string"
+            },
+            "rows" : {
+              "description" : "option of progress panels"
+            },
+            "select" : false,
+            "source" : {
+              "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "properties" : {
+                  "limit" : {
+                    "maximum" : 200,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
+                  "table" : {
+                    "description" : "A virtual table read instead of a kind (<domain>.<name>, bi/TABLES_AND_MODELS.md): its rows, as you may read them, are $src; takes where, limit and as-of",
+                    "type" : "string"
+                  },
+                  "where" : {
+                    "description" : "Rachana-EL expression ($ is the document, @ the row) over each entity of the kind (@): $src is the list it keeps",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "table" ],
+                "type" : "object"
+              } ]
+            },
+            "steps" : {
+              "description" : "option of progress panels"
+            },
+            "tooltip" : {
+              "description" : "The id of a tooltip page shown over the panel's marks (language 1.6, analytic profile)",
+              "type" : "string"
+            },
+            "waits" : {
+              "description" : "What the panel says until an event it reads fires",
+              "type" : "string"
+            },
+            "when" : {
+              "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
+              "type" : [ "string", "number", "boolean" ]
+            },
+            "where" : {
+              "description" : "option of progress panels"
+            }
+          },
+          "required" : [ "rows" ],
+          "x-rachana-options" : [ "alt", "at", "cancel", "children", "drill-to", "filters", "format", "hierarchy", "interacts", "model", "rows", "source", "steps", "tooltip", "waits", "when", "where" ]
+        }
+      }, {
+        "if" : {
+          "properties" : {
             "actions" : {
               "contains" : {
                 "properties" : {
@@ -12785,6 +12981,13 @@
                   },
                   "type" : "array"
                 },
+                "cancelled" : {
+                  "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
                 "cell-click" : {
                   "description" : "Effects run in order when the panel fires cell-click",
                   "items" : {
@@ -12801,6 +13004,20 @@
                 },
                 "close" : {
                   "description" : "Effects run in order when the panel fires close",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "done" : {
+                  "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "failed" : {
+                  "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                   "items" : {
                     "type" : "object"
                   },
@@ -13012,6 +13229,9 @@
         },
         "by" : {
           "description" : "option of line panels"
+        },
+        "cancel" : {
+          "description" : "option of progress panels"
         },
         "cancelLabel" : {
           "description" : "option of form panels"
@@ -13897,7 +14117,7 @@
         },
         "kind" : {
           "anyOf" : [ {
-            "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow" ],
+            "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow", "progress" ],
             "type" : "string"
           }, {
             "$ref" : "#/$defs/elementKind"
@@ -14174,6 +14394,13 @@
                 },
                 "type" : "array"
               },
+              "cancelled" : {
+                "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
               "cell-click" : {
                 "description" : "Effects run in order when the panel fires cell-click",
                 "items" : {
@@ -14190,6 +14417,20 @@
               },
               "close" : {
                 "description" : "Effects run in order when the panel fires close",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "done" : {
+                "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "failed" : {
+                "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                 "items" : {
                   "type" : "object"
                 },
@@ -14854,6 +15095,9 @@
         "stepped" : {
           "description" : "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)",
           "type" : "boolean"
+        },
+        "steps" : {
+          "description" : "option of progress panels"
         },
         "submitLabel" : {
           "description" : "option of form panels"
@@ -15924,6 +16168,8 @@
             "required" : [ "record" ]
           }, {
             "required" : [ "what-if" ]
+          }, {
+            "required" : [ "job" ]
           } ],
           "properties" : {
             "as" : {
@@ -15960,6 +16206,11 @@
               "description" : "The contract's inputs: name to an expression or a literal (level 1.10)",
               "type" : "object"
             },
+            "job" : {
+              "description" : "A job contract of the application: the entry is its runs (level 1.13)",
+              "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "type" : "string"
+            },
             "key" : {
               "description" : "The fields that identify a row",
               "oneOf" : [ {
@@ -15970,6 +16221,12 @@
                 },
                 "type" : "array"
               } ]
+            },
+            "last" : {
+              "description" : "job: the most recent runs read (default 1)",
+              "maximum" : 50,
+              "minimum" : 1,
+              "type" : "integer"
             },
             "limit" : {
               "minimum" : 1,
@@ -16035,6 +16292,10 @@
                 "type" : "object"
               },
               "type" : "array"
+            },
+            "scope" : {
+              "description" : "job: the reader's own runs (mine, the default) or every person's (all)",
+              "enum" : [ "mine", "all" ]
             },
             "steps" : {
               "description" : "Table steps the host runs over the entry's rows, in order (language 1.8, SPEC 2.16.6): where, add, columns, group, join, latest, sort, limit, append, pivot, unpivot; each step is a mapping with one key",

@@ -27,6 +27,12 @@ Entries are written per release; the regime's unreleased work is listed after th
   field's value from a door its `from` lists, and an upload contract is never named by `host:`, `action`, `what-if` or `check:`
   (`RCH-2333`); `FormField.upload {action, multiple}` in the view. A `host:` may start a job contract (`contract: {mode: job}`,
   `changes: false` for a job that changes nothing). The fire runtime sends an upload reply's handle and reads its facts.
+- **Level 1.13 in the compiler: jobs** (SPEC 2.21.2): the data source `job:` (`scope`, `last`; `RCH-2330`, `RCH-2331`, a second
+  source `RCH-2073`) and the panel kind `progress` (`rows` a job entry, `steps`, `cancel`, `on: done | failed | cancelled` with the
+  effects a run's end may take, never in a flow's step). A job is never a form's, a flow's or a what-if's action (`RCH-2331`). The view
+  carries `Dataset.job {action, scope, last}` and `ProgressData {dataset, steps?, cancel, on?}`, whose lists keep their words and
+  expressions for the painter to evaluate over the run; the conformance runner reads `given.jobs` and fires a run's end with the run as `@`.
+  The spec's examples write a run's words as the template `${@.words}`.
 - **Drishti Elements 5.1.0 is vendored** (`js/vendor/drishti-elements/5.1.0/`, replacing 5.0.0; the pack of commit
   `2e25b4a5`, a release candidate until the release cut checks its digest against the tagged build). The pack now holds `drishti-sandbox`, so a page
   that loads `drishti-elements.js` has the painter's node builder (`DrishtiNodes`); `tools/js/vendor_elements.py` adds `sandbox` to the libraries

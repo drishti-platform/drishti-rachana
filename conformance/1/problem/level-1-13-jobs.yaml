@@ -193,7 +193,7 @@ cases:
           cancel: true
           on:
             done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
-            failed: [ { notify: "@.words", tone: bad } ]
+            failed: [ { notify: "${@.words}", tone: bad } ]
             cancelled: [ { go: person } ]
     expect: {"ok": true, "problems": []}
 
@@ -411,7 +411,7 @@ cases:
       data:
         limits: { table: limits, key: ID }
       panels:
-        - { id: t, kind: table, rows: "$.limits", key: ID, columns: [ { label: Id, bind: "@.ID" } ], form: { edit: beside, action: loads.recalc, fields: [ { id: book, label: Book, bind: BOOK, type: text } ] } }
+        - { id: t, kind: table, rows: "$.limits", columns: [ { label: Id, bind: "@.ID" } ], form: { key: ID, edit: beside, action: loads.recalc, fields: [ { id: book, label: Book, bind: BOOK, type: text } ] } }
     expect: {"ok": false, "problems": [{"code": "RCH-2331", "path": "/panels/0/form/action"}]}
 
   - id: a-job-as-a-what-if

@@ -120,7 +120,7 @@ panels:
     cancel: true
     on:
       done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
-      failed: [ { notify: "@.words", tone: bad } ]
+      failed: [ { notify: "${@.words}", tone: bad } ]
 ```
 
 **Start.** `host: <job contract>` with `with:`, exactly as a write (2.18.9): the inputs are checked the same way, the host confirms the
@@ -163,7 +163,8 @@ never again for the same run, and a page opened after the run ended does not run
 A `progress` panel sits wherever a panel may, except in the panels of a flow step and in a typed fragment (it reads a page's entry).
 
 **Compile result.** `Dataset.job {action, scope, last}` on the entry's dataset; `PanelView.kind` `progress` with `PanelView.data`:
-`ProgressData {dataset, steps?, cancel}`, and the panel's `on` lists as `PanelView.on` (2.21.13). **Errors.** `RCH-2330` a `job:` entry or
+`ProgressData {dataset, steps?, cancel, on?}`: its `on` lists as every panel's lists are written, except that the words of `notify` and
+`copy`, a `set`'s `to` and a `when` stay as written, for the painter to evaluate over the run when it ends (2.21.13). **Errors.** `RCH-2330` a `job:` entry or
 a `progress` panel that cannot stand: a key the entry does not take, `scope` outside its words or `all` on a contract without `watch`, `last`
 outside 1..50, `rows` that is not a `job:` entry of the page, `steps` of the wrong shape, a trigger other than `done`, `failed`,
 `cancelled`, an effect the list does not take (`go` on a `scope: all` entry among them), the panel in a flow step or a typed fragment. `RCH-2331` a `job:` naming a contract that is
@@ -454,13 +455,13 @@ Appended to 1.12 by the same rules (optional, after the fields of its record, le
 | Field | Where | What |
 |---|---|---|
 | `Dataset.job` | last (after `preview`) | `{action, scope, last}` (2.21.2) |
-| `PanelView.kind` `progress`, `ProgressData` | | `{dataset, steps?, cancel}` (2.21.2) |
+| `PanelView.kind` `progress`, `ProgressData` | | `{dataset, steps?, cancel, on?}` (2.21.2) |
 | `FormField.upload` | after `accept` | `{action, multiple}` (2.21.4) |
 | `FormField.rows` | last | `{fields: [FormField], min, max, key?}` (2.21.7) |
 | `FormField.check` | last | `{action, with?: {input: expression text}, every}` (2.21.8) |
 | `PanelView.form.bulk`, `.bulkMax` | after `optimistic` | the contract's name; the input's `max` (2.21.6) |
 | `PanelView.reorder`, `.reparent`, `.drag`, `.drop` | last (after `scenario`) | `true`; `true`; `{as}`; `{accepts}` (2.21.9) |
-| `PanelView.on` | | gains the triggers `done`, `failed`, `cancelled` (a `progress` panel), `move`, `reorder`, `drop` |
+| `PanelView.on` | | gains the triggers `move`, `reorder`, `drop`; a `progress` panel's `done`, `failed`, `cancelled` are `ProgressData.on` |
 | `EffectView.contract` | `host` | `mode` adds `job`; `changes: false` for a job that changes nothing (2.21.1); it never carries `once` (the painter never needs it, 2.21.3) |
 | `EffectView.with` | `host` | a `records` value `{each, record}` (2.21.6) |
 | `EffectView.app` | `go` | the application a `go` opens (2.21.10) |

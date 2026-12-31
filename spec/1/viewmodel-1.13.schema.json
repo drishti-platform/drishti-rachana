@@ -51,6 +51,23 @@
     },
     "cancel": {
      "type": "boolean"
+    },
+    "on": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "done",
+       "failed",
+       "cancelled"
+      ]
+     },
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "description": "the lists run when a run ends; notify's and copy's text, a set's to and a when as written, evaluated over the run (@) when it ends"
     }
    },
    "description": "PanelView.data of kind progress"

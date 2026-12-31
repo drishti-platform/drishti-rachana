@@ -74,6 +74,26 @@ final class DataReader {
             return null;
         }
         Map<String, PNode> m = n.map();
+        if (m.containsKey(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_KEY)) {        // level 1.13 (SPEC 2.21.2): the runs of a job
+            AppPage page = AppPage.current();
+            if (!com.ash.drishtiplatform.rachana.model.AppKeys113.at(grammar.level())) {
+                problem("RCH-2008", "job of data '" + name + "' needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE + "; "
+                        + grammar.levelWords(com.ash.drishtiplatform.rachana.model.AppKeys113.SINCE), m.get(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_KEY));
+                return null;
+            }
+            if (page == null || !page.member()) {
+                problem("RCH-2155", "a job entry names an action contract: it sits only in a page of an application (app:)", n);
+                return null;
+            }
+            Jobs113.Job j = Jobs113.entry(page, name, n);
+            if (j == null) {
+                page.refusedJobs.add(name);
+                return null;
+            }
+            page.jobs.put(name, j);
+            return new DataEntry(name, DataEntry.Form.TABLE, com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE + name, null, null, null, null, null,
+                    List.of("id"), null, null, j.last(), null, false, null, null, null, null, null, at);
+        }
         if (m.containsKey(com.ash.drishtiplatform.rachana.model.AppKeys.WHAT_IF)) {         // level 1.10 (SPEC 2.18.8): computed from the reader's inputs
             if (!com.ash.drishtiplatform.rachana.model.AppKeys.at(grammar.level()) || AppPage.current() == null) {
                 problem("RCH-2008", "what-if of data '" + name + "' needs Rachana " + com.ash.drishtiplatform.rachana.model.AppKeys.SINCE + "; "

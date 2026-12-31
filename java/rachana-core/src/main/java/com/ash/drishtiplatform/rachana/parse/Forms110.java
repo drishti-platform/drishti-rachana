@@ -194,8 +194,12 @@ final class Forms110 {
             r.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.UPLOAD, who + " names a write contract; '" + name + "' is an upload contract (a file field's door)", action);
             return;
         }
+        if (c != null && c.job()) {                                      // level 1.13 (SPEC 2.21.2)
+            r.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.NOT_A_JOB, who + " names a write contract; '" + name + "' is a job, started by host:", action);
+            return;
+        }
         if (c != null && !c.write()) {
-            r.problem("RCH-2154", who + " names a write contract; '" + name + "' is " + (c.job() ? "a job contract (started by host:)" : "a compute contract (a what-if entry's)"), action);
+            r.problem("RCH-2154", who + " names a write contract; '" + name + "' is a compute contract (a what-if entry's)", action);
         }
     }
 

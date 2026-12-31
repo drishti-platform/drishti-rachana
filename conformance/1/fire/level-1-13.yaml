@@ -188,7 +188,7 @@ cases:
           rows: "$.runs"
           on:
             done:   [ { refresh: { data: [ history ] } }, { notify: "Loaded ${@.result.rows} rows" } ]
-            failed: [ { notify: "@.words", tone: bad } ]
+            failed: [ { notify: "${@.words}", tone: bad } ]
     steps:
       - {"panel": "load-progress", "trigger": "done", "value": {"id": "r1", "state": "done", "step": 3, "of": 3, "words": "Loaded 1200 rows", "started": "2026-01-14T09:00:00Z", "ended": "2026-01-14T09:04:00Z", "by": "ana", "result": {"rows": 1200}}}
       - {"panel": "load-progress", "trigger": "failed", "value": {"id": "r3", "state": "failed", "words": "The file has no rows"}}

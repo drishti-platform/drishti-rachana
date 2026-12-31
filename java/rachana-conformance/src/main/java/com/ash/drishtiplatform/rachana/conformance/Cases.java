@@ -707,7 +707,8 @@ public final class Cases {
             Object picked = step.get("value") instanceof List<?> l ? l.stream().map(Cases::text).toList() : step.get("value") == null ? "" : text(step.get("value"));
             var r = change ? com.ash.drishtiplatform.rachana.control.Fire.change(vm, text(step.get("control")), picked)
                     : com.ash.drishtiplatform.rachana.control.Fire.fire(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
-                    step.get("mark") == null ? 0 : Integer.parseInt(text(step.get("mark"))), step.get("values") == null ? null : obj(step.get("values")),
+                    step.get("mark") == null ? 0 : Integer.parseInt(text(step.get("mark"))), step.get("values") != null ? obj(step.get("values"))
+                            : step.get("value") instanceof Map<?, ?> run ? obj(run) : null,                                       // level 1.13: the run that ended
                     today(c));
             var moved = change ? null : com.ash.drishtiplatform.rachana.control.Fire.flow(vm, s.sutra(), text(step.get("panel")), text(step.get("trigger")),
                     step.get("values") == null ? null : obj(step.get("values")), today(c));   // level 1.10: a flow's draft goes back with the next bind
@@ -982,8 +983,15 @@ public final class Cases {
             items(t instanceof Map<?, ?> m ? m.get("rows") : t).forEach(r -> rows.add((Map<String, Object>) r));
             s.table(e.getKey(), schema, rows);
         }
+        for (String t : s.tableNames()) {                                   // level 1.13 (SPEC 2.21.2): the runs the host's job read answers, by entry
+            if (t.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE)) {
+                List<Map<String, Object>> runs = new ArrayList<>();
+                items(obj(g.get("jobs")).get(t.substring(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE.length()))).forEach(r -> runs.add((Map<String, Object>) r));
+                s.table(t, null, runs);
+            }
+        }
         for (String t : s.tableNames()) {                                   // given.tables are the host's tables: any other is missing (SPEC 2.4)
-            if (!obj(g.get("tables")).containsKey(t)) {
+            if (!t.startsWith(com.ash.drishtiplatform.rachana.model.AppKeys113.JOB_TABLE) && !obj(g.get("tables")).containsKey(t)) {
                 s.missing(t);
             }
         }

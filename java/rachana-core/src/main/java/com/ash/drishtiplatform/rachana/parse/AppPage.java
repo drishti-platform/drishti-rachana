@@ -68,6 +68,10 @@ public final class AppPage {
     Set<String> passwords = Set.of();
     /** The file fields of the panel whose on: is read (level 1.13, SPEC 2.21.4): id to its upload contract. */
     Map<String, String> files = Map.of();
+    /** The page's job entries (level 1.13, SPEC 2.21.2), by name. */
+    final Map<String, Jobs113.Job> jobs = new LinkedHashMap<>();
+    /** The job entries written but refused (reported once): a panel reading one is left out without a second problem. */
+    final Set<String> refusedJobs = new LinkedHashSet<>();
     /** The trigger of the list being read ({@code submit}, {@code row-click}, ...), or null. */
     String trigger;
 

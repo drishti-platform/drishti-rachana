@@ -182,6 +182,7 @@ public final class Binder {
             case IMAGE -> level14.image(p, c);
             case ALERT -> level14.alert(p, c);
             case HOST -> level14.host(p, c);                               // a module's own kind (SPEC 2.11.14)
+            case PROGRESS -> ProgressBinder.bind(this, p, c);              // language 1.13 (SPEC 2.21.2): the runs of a job
         };
         boolean empty = DatasetBinder.reads(p.kind()) ? DatasetBinder.empty(data, c) : com.ash.drishtiplatform.rachana.view.Emptiness.of(data);
         PanelView v = new PanelView(p.id(), p.kind().id(), title, codeOf(p, c), p.key(), area(p), p.infer() || explanation != null,

@@ -83,6 +83,7 @@ public final class EffectsReader {
         for (Map.Entry<String, PNode> e : on.map().entrySet()) {
             String trigger = e.getKey();
             List<String> kinds = "flow".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys.FLOW_TRIGGERS.contains(trigger) ? List.of("flow") : null)
+                    : "progress".equals(kind) ? (com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS.contains(trigger) ? List.of("progress") : null)   // level 1.13 (SPEC 2.21.2)
                     : Effects.BUILT.get(trigger);
             if (kinds == null) {
                 problem("RCH-2023", Effects.TRIGGERS.contains(trigger)

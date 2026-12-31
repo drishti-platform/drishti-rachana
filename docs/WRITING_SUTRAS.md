@@ -957,7 +957,7 @@ panels:
     cancel: true
     on:
       done:   [ { refresh: { data: [ history ] } }, { notify: "The load finished" } ]
-      failed: [ { notify: "@.words", tone: bad } ]
+      failed: [ { notify: "${@.words}", tone: bad } ]
 ```
 
 Three rules to keep in mind: nothing is drawn as moved, saved or done before the server says so; a secret goes from a password field to a

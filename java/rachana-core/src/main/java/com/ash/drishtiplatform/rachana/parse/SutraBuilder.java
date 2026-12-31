@@ -280,6 +280,11 @@ final class SutraBuilder {
             if (!dataReader.whatIfs.isEmpty()) {                               // level 1.10 (SPEC 2.18.8)
                 extensions.put(WHAT_IF, java.util.Collections.unmodifiableMap(dataReader.whatIfs));
             }
+            if (appPage != null && !appPage.jobs.isEmpty()) {                  // level 1.13 (SPEC 2.21.2): Dataset.job of each job entry
+                Map<String, Object> jobs = new LinkedHashMap<>();
+                appPage.jobs.forEach((k, j) -> jobs.put(k, j.view()));
+                extensions.put(com.ash.drishtiplatform.rachana.model.AppKeys113.COMPILED_JOBS, java.util.Collections.unmodifiableMap(jobs));
+            }
         }
         dataEntries = extensions.get(com.ash.drishtiplatform.rachana.model.DataEntry.KEY) instanceof List<?> de
                 ? de.stream().filter(com.ash.drishtiplatform.rachana.model.DataEntry.class::isInstance).map(com.ash.drishtiplatform.rachana.model.DataEntry.class::cast).toList() : List.of();
@@ -645,6 +650,15 @@ final class SutraBuilder {
         if (nested && kind == PanelKind.LIVE) {
             problem("RCH-2023", "a live panel is a panel of the screen, not of a tab", m.get("kind"));
             return null;
+        }
+        if (kind == PanelKind.PROGRESS) {                                         // level 1.13 (SPEC 2.21.2): it draws a page's job entry
+            if (appPage == null || !appPage.member()) {
+                problem("RCH-2155", "a progress panel draws a job: entry: it sits only in a page of an application (app:)", m.get("kind"));
+                return null;
+            }
+            if (!Jobs113.panel(appPage, m, appPage.jobs)) {
+                return null;
+            }
         }
         if (nested && kind == PanelKind.GROUP) {                                  // level 1.4 (SPEC 2.11.3): a group is not written inside a tab
             problem("RCH-2133", "a group is not written inside a tab; put the tabs inside the group", m.get("kind"));

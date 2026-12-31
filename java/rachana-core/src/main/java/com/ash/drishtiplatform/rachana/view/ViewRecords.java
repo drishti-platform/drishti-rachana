@@ -607,6 +607,14 @@ final class ViewRecords {
                 ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
                 yield m;
             }
+            case PanelData.ProgressData r -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                ViewJson.put(m, "dataset", r.dataset(), Rule.ALWAYS);
+                ViewJson.put(m, "steps", r.steps(), Rule.NON_NULL);
+                ViewJson.put(m, "cancel", r.cancel(), Rule.ALWAYS);
+                ViewJson.put(m, "on", r.on(), Rule.NON_EMPTY);
+                yield m;
+            }
             case PanelData.Prose r -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 ViewJson.put(m, "blocks", r.blocks(), Rule.ALWAYS);
@@ -1013,6 +1021,7 @@ final class ViewRecords {
                 ViewJson.put(m, "feed", r.feed(), Rule.NON_DEFAULT);
                 ViewJson.put(m, "whatIf", r.whatIf(), Rule.NON_NULL);
                 ViewJson.put(m, "preview", r.preview(), Rule.NON_NULL);
+                ViewJson.put(m, "job", r.job(), Rule.NON_NULL);
                 yield m;
             }
             case ViewModel.FeedState r -> {

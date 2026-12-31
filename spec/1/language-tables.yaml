@@ -73,7 +73,7 @@ codes:
 - {code: "RCH-2070", profile: core, since: "1.1", raisedBy: [data.TableClient, table.DataPlan, table.TableSteps]}
 - {code: "RCH-2071", profile: core, since: "1.1", raisedBy: [table.DataPlan, table.LiveTableSpec, table.TableSteps]}
 - {code: "RCH-2072", profile: core, since: "1.1", raisedBy: [parse.DataReader, table.LiveTableSpec]}
-- {code: "RCH-2073", profile: core, since: "1.1", raisedBy: [parse.DataReader]}
+- {code: "RCH-2073", profile: core, since: "1.1", raisedBy: [parse.DataReader, parse.Jobs113]}
 - {code: "RCH-2074", profile: core, since: "1.1", raisedBy: [live.LiveTable, table.TableSteps]}
 - {code: "RCH-2080", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}
 - {code: "RCH-2081", profile: core, since: "1.1", raisedBy: [table.LiveTableSpec]}
@@ -117,8 +117,8 @@ codes:
 - {code: "RCH-2151", profile: core, since: "1.10", raisedBy: [parse.Forms110]}
 - {code: "RCH-2152", profile: core, since: "1.10", raisedBy: [parse.Forms110]}
 - {code: "RCH-2153", profile: core, since: "1.10", raisedBy: [parse.WhatIfReader]}
-- {code: "RCH-2154", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.Forms110, parse.Forms113, parse.Uploads113, parse.WhatIfReader]}
-- {code: "RCH-2155", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.AppPages, parse.Forms113, parse.Level14Reader, parse.Uploads113]}
+- {code: "RCH-2154", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.Forms110, parse.Forms113, parse.Jobs113, parse.Uploads113, parse.WhatIfReader]}
+- {code: "RCH-2155", profile: core, since: "1.10", raisedBy: [parse.AppEffects, parse.AppPages, parse.DataReader, parse.Forms113, parse.Level14Reader, parse.SutraBuilder, parse.Uploads113]}
 - {code: "RCH-2156", profile: core, since: "1.10", raisedBy: [app.AppCheck]}
 - {code: "RCH-2157", profile: core, since: "1.10", raisedBy: [parse.AppEffects]}
 - {code: "RCH-2160", profile: elements, since: "1.11", raisedBy: [parse.ElementPanels]}
@@ -161,8 +161,8 @@ codes:
 - {code: "RCH-2310", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks, analytic.Document]}
 - {code: "RCH-2311", profile: analytic, since: "1.6", raisedBy: [analytic.AnalyticPages, analytic.Checks]}
 - {code: "RCH-2312", profile: analytic, since: "1.6", raisedBy: [analytic.PanelKeys]}
-- {code: "RCH-2330", profile: core, since: "1.13", raisedBy: []}
-- {code: "RCH-2331", profile: core, since: "1.13", raisedBy: [parse.Forms113]}
+- {code: "RCH-2330", profile: core, since: "1.13", raisedBy: [parse.FlowReader, parse.Jobs113]}
+- {code: "RCH-2331", profile: core, since: "1.13", raisedBy: [parse.Forms110, parse.Forms113, parse.Jobs113, parse.WhatIfReader]}
 - {code: "RCH-2332", profile: core, since: "1.13", raisedBy: [parse.Secrets113]}
 - {code: "RCH-2333", profile: core, since: "1.13", raisedBy: [parse.AppEffects, parse.Forms110, parse.Forms113, parse.Uploads113, parse.WhatIfReader]}
 - {code: "RCH-2334", profile: core, since: "1.13", raisedBy: [app.AppDocument]}

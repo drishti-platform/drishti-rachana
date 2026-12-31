@@ -56,6 +56,20 @@ public final class AppKeys113 {
     public static final List<String> CHECK_REFUSED_TYPES = List.of("password", "file", "rows", "hidden");
 
     /** The codes of level 1.13 (SPEC 2.21.18). */
+    /** A data entry's source {@code job:} (SPEC 2.21.2) and the keys the entry takes. */
+    public static final String JOB_KEY = "job";
+    public static final List<String> JOB_KEYS = List.of("job", "scope", "last", "doc");
+    public static final List<String> JOB_SCOPES = List.of("mine", "all");
+    public static final int JOB_LAST_MAX = 50;
+    /** The table name a job entry's runs are read under (a name no host table has): the prefix and the entry's name. */
+    public static final String JOB_TABLE = "job:";
+    /** The panel kind {@code progress}: its triggers and the effects their lists take ({@code go} only on a {@code scope: mine} entry). */
+    public static final List<String> PROGRESS_TRIGGERS = List.of("done", "failed", "cancelled");
+    public static final List<String> PROGRESS_EFFECTS = List.of("set", "toggle", "clear", "notify", "refresh", "open", "close", "go");
+    public static final int PROGRESS_MAX_STEPS = 12;
+    /** The view's mark of a job dataset (contract 1.13): {@code Dataset.job}. */
+    public static final String COMPILED_JOBS = "$jobs";
+
     public static final String JOB = "RCH-2330";
     public static final String NOT_A_JOB = "RCH-2331";
     public static final String SECRET = "RCH-2332";

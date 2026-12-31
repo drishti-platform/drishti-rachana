@@ -68,6 +68,9 @@ public final class Fire {
             return FlowFire.fire(p, sutra == null ? null : formOf(sutra, panel), trigger, values, state, today).fired();
         }
         Map<String, Object> data = map(p.get("data"));
+        if ("progress".equals(p.get("kind")) && com.ash.drishtiplatform.rachana.model.AppKeys113.PROGRESS_TRIGGERS.contains(trigger)) {   // level 1.13: a run ended
+            return new Result(state, ProgressFire.run(map(data.get("on")).get(trigger), state, values), List.of());
+        }
         if (com.ash.drishtiplatform.rachana.model.Effects.ACTION.equals(trigger)) {             // a button of the panel's header
             List<?> actions = p.get("actions") instanceof List<?> l ? l : List.of();
             if (mark < 0 || mark >= actions.size()) {

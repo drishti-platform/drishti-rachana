@@ -58,6 +58,10 @@ public final class WhatIfReader {
             page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.UPLOAD, "what-if names a compute contract; '" + action + "' is an upload contract (a file field's door)", w);
             return null;
         }
+        if (c != null && c.job()) {                                      // level 1.13 (SPEC 2.21.2)
+            page.problem(com.ash.drishtiplatform.rachana.model.AppKeys113.NOT_A_JOB, "what-if names a compute contract; '" + action + "' is a job, started by host:", w);
+            return null;
+        }
         if (c == null || !c.compute()) {
             page.problem("RCH-2153", c == null ? "what-if names a compute contract the host offers; it has none called '" + action + "'"
                     : "what-if names a compute contract; '" + action + "' is a write contract (named by host:, form.action or flow.action)", w);

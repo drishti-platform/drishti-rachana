@@ -1177,6 +1177,18 @@ public sealed interface PanelData {
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
 
     /**
+     * {@code progress} (contract 1.13, SPEC 2.21.2): the runs of a job entry, read from the view's dataset of that name.
+     *
+     * @param dataset the job entry's dataset
+     * @param steps the words of steps 1..n, or null (the run's words)
+     * @param cancel whether a Cancel is offered on a running run the reader may cancel
+     * @param on the lists run when a run ends ({@code done}, {@code failed}, {@code cancelled}): their templates and expressions as written,
+     *     evaluated over the run ({@code @}) when it ends
+     */
+    record ProgressData(String dataset, @Include(Include.Rule.NON_NULL) List<String> steps, boolean cancel,
+            @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) implements PanelData {}
+
+    /**
      * {@code flow} (contract 1.10, SPEC 2.18.5): a form in steps. {@link FormPanel}'s fields plus the flow's own; the form itself is in
      * {@code PanelView.form}.
      *

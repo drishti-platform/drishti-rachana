@@ -27,6 +27,15 @@ public final class Contract113 {
 
     private static String walk(Object x) {
         if (x instanceof Map<?, ?> m) {
+            if (m.get("job") instanceof Map<?, ?> j && j.containsKey("scope") && j.containsKey("last")) {
+                return "it reads the runs of a job";
+            }
+            if ("progress".equals(m.get("kind")) && m.get("data") instanceof Map<?, ?> d && d.containsKey("dataset") && d.containsKey("cancel")) {
+                return "it has a progress panel";
+            }
+            if ("host".equals(m.get("do")) && m.get("contract") instanceof Map<?, ?> c && "job".equals(c.get("mode"))) {
+                return "it starts a job";
+            }
             if ("rows".equals(m.get("type")) && m.get("rows") instanceof Map<?, ?>) {
                 return "it has a rows field";
             }

@@ -1094,7 +1094,19 @@ public record ViewModel(
     @Include(Include.Rule.NON_DEFAULT)
     public record Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
             String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed,
-            @Include(Include.Rule.NON_NULL) Map<String, Object> whatIf, @Include(Include.Rule.NON_NULL) Boolean preview) {
+            @Include(Include.Rule.NON_NULL) Map<String, Object> whatIf, @Include(Include.Rule.NON_NULL) Boolean preview,
+            @Include(Include.Rule.NON_NULL) Map<String, Object> job) {
+
+        /** A dataset of contract 1.12 and before (not the runs of a job, contract 1.13). */
+        public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
+                String name, ArrowRef arrow, PagesRef pages, ServerRef server, LiveRef live, RdpRef rdp, FeedState feed, Map<String, Object> whatIf, Boolean preview) {
+            this(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, whatIf, preview, null);
+        }
+
+        /** The same dataset as the runs of a job entry (contract 1.13, SPEC 2.21.2): {@code {action, scope, last}}. */
+        public Dataset withJob(Map<String, Object> next) {
+            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, whatIf, preview, next);
+        }
 
         /** A dataset of contract 1.9 and before (not the answer of a what-if entry, contract 1.10). */
         public Dataset(List<String> key, List<DataField> fields, List<List<Object>> values, List<Map<String, Object>> rows, int more,
@@ -1107,7 +1119,7 @@ public record ViewModel(
          * inputs evaluated for the bind.
          */
         public Dataset withWhatIf(Map<String, Object> next) {
-            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, next, preview);
+            return new Dataset(key, fields, values, rows, more, name, arrow, pages, server, live, rdp, feed, next, preview, job);
         }
 
         /** A dataset of contract 1.5 and before (no feed state, contract 1.6). */

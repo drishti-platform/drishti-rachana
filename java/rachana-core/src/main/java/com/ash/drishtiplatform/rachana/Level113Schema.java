@@ -14,7 +14,8 @@ import java.util.Map;
 /**
  * What language level 1.13 adds to a Sutra's structure (SPEC 2.21), written into the schema {@link RachanaSchema} builds after the
  * additions of 1.10 to 1.12: a form field's {@code rows} type with its own {@code fields}, {@code key} and {@code rules}, a field's
- * {@code check}, and a file field's {@code upload} and {@code multiple}. The compiler checks the rest (which types take which key, the contract named).
+ * {@code check}, a file field's {@code upload} and {@code multiple}, and a data entry's {@code job:} (the panel kind
+ * {@code progress} comes from the grammar's own table). The compiler checks the rest (which types take which key, the contract named).
  */
 final class Level113Schema {
 
@@ -24,7 +25,16 @@ final class Level113Schema {
     private static final String NAME = "^[A-Za-z][A-Za-z0-9_]{0,31}$";
 
     /** {@code schema} (already mutable: {@link Level110Schema} made it so) with the 1.13 additions. */
+    @SuppressWarnings("unchecked")
     static void apply(Map<String, Object> schema) {
+        if (schema.get("$defs") instanceof Map<?, ?> defs && ((Map<String, Object>) defs).get("panel") instanceof Map<?, ?> panel
+                && ((Map<String, Object>) panel).get("properties") instanceof Map<?, ?> pp && ((Map<String, Object>) pp).get("on") instanceof Map<?, ?> on
+                && ((Map<String, Object>) on).get("properties") instanceof Map<?, ?> op) {
+            for (String t : AppKeys113.PROGRESS_TRIGGERS) {                  // a progress panel's triggers (SPEC 2.21.2)
+                ((Map<String, Object>) op).putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
+                        "description", "Effects run in order when a run of the job entry ends " + t + " (a progress panel, level 1.13)"));
+            }
+        }
         walk(schema);
     }
 
@@ -36,6 +46,25 @@ final class Level113Schema {
                     && p.get("fields") instanceof Map<?, ?> fl && fl.get("items") instanceof Map<?, ?> items
                     && ((Map<String, Object>) items).get("properties") instanceof Map<?, ?> fp && !fp.containsKey(AppKeys113.CHECK)) {   // a form's field
                 field((Map<String, Object>) fp, (Map<String, Object>) items, ((Map<String, Object>) p).get("rules"));
+            }
+            if (map.get("properties") instanceof Map<?, ?> p && p.get("on") instanceof Map<?, ?> on && on.get("properties") instanceof Map<?, ?> op
+                    && op.containsKey("row-click")) {                            // a panel's on: the triggers of a progress panel (SPEC 2.21.2)
+                for (String t : AppKeys113.PROGRESS_TRIGGERS) {
+                    ((Map<String, Object>) op).putIfAbsent(t, Ordered.map("type", "array", "items", Map.of("type", "object"),
+                            "description", "Effects run in order when a run of the job entry ends " + t + " (a progress panel, level 1.13)"));
+                }
+            }
+            if (map.get("properties") instanceof Map<?, ?> p && p.containsKey("table") && p.containsKey("url") && p.containsKey("record")
+                    && p.containsKey(com.ash.drishtiplatform.rachana.model.AppKeys.WHAT_IF) && !p.containsKey(AppKeys113.JOB_KEY)) {   // a data entry (SPEC 2.21.2)
+                Map<String, Object> props = (Map<String, Object>) p;
+                props.put(AppKeys113.JOB_KEY, Ordered.map("type", "string", "pattern", CONTRACT, "description", "A job contract of the application: the entry is its runs (level 1.13)"));
+                props.put("scope", Ordered.map("enum", AppKeys113.JOB_SCOPES, "description", "job: the reader's own runs (mine, the default) or every person's (all)"));
+                props.put("last", Ordered.map("type", "integer", "minimum", 1, "maximum", AppKeys113.JOB_LAST_MAX, "description", "job: the most recent runs read (default 1)"));
+                if (map.get("oneOf") instanceof List<?> one) {
+                    List<Object> more = new ArrayList<>(one);
+                    more.add(Map.of("required", List.of(AppKeys113.JOB_KEY)));
+                    map.put("oneOf", more);
+                }
             }
             new ArrayList<>(map.values()).forEach(Level113Schema::walk);
         } else if (node instanceof List<?> l) {

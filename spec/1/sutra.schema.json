@@ -6693,6 +6693,106 @@
       }, {
         "if" : {
           "properties" : {
+            "kind" : {
+              "const" : "progress"
+            }
+          },
+          "required" : [ "kind" ]
+        },
+        "then" : {
+          "properties" : {
+            "cancel" : {
+              "description" : "option of progress panels"
+            },
+            "children" : {
+              "description" : "A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "items" : {
+                  "properties" : {
+                    "panels" : {
+                      "items" : {
+                        "anyOf" : [ {
+                          "allOf" : [ {
+                            "$ref" : "#/$defs/panel"
+                          }, {
+                            "required" : [ "id" ]
+                          } ]
+                        }, {
+                          "$ref" : "#/$defs/use"
+                        } ]
+                      },
+                      "type" : "array"
+                    },
+                    "place" : {
+                      "enum" : [ "expand-row", "detail-right", "detail-below", "tabs" ],
+                      "type" : "string"
+                    },
+                    "show" : {
+                      "enum" : [ "on-select", "always", "on-expand" ],
+                      "type" : "string"
+                    },
+                    "waits" : {
+                      "description" : "What the children say until their parent fires",
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [ "panels" ],
+                  "type" : "object"
+                },
+                "type" : "array"
+              } ]
+            },
+            "rows" : {
+              "description" : "option of progress panels"
+            },
+            "select" : false,
+            "source" : {
+              "description" : "The record the panel reads: Rachana-EL expression ($ is the document, @ the row) naming a linked entity (it reads as $), or {kind, id | where | search, limit, as-of, pack, params} (it reads as $src), or {table, where, limit, as-of} (a virtual table's rows as $src)",
+              "oneOf" : [ {
+                "type" : "string"
+              }, {
+                "properties" : {
+                  "limit" : {
+                    "maximum" : 200,
+                    "minimum" : 1,
+                    "type" : "integer"
+                  },
+                  "table" : {
+                    "description" : "A virtual table read instead of a kind (<domain>.<name>, bi/TABLES_AND_MODELS.md): its rows, as you may read them, are $src; takes where, limit and as-of",
+                    "type" : "string"
+                  },
+                  "where" : {
+                    "description" : "Rachana-EL expression ($ is the document, @ the row) over each entity of the kind (@): $src is the list it keeps",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "table" ],
+                "type" : "object"
+              } ]
+            },
+            "steps" : {
+              "description" : "option of progress panels"
+            },
+            "waits" : {
+              "description" : "What the panel says until an event it reads fires",
+              "type" : "string"
+            },
+            "when" : {
+              "description" : "Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal",
+              "type" : [ "string", "number", "boolean" ]
+            },
+            "where" : {
+              "description" : "option of progress panels"
+            }
+          },
+          "required" : [ "rows" ],
+          "x-rachana-options" : [ "cancel", "children", "rows", "source", "steps", "waits", "when", "where" ]
+        }
+      }, {
+        "if" : {
+          "properties" : {
             "actions" : {
               "contains" : {
                 "properties" : {
@@ -6825,6 +6925,13 @@
                   },
                   "type" : "array"
                 },
+                "cancelled" : {
+                  "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
                 "cell-click" : {
                   "description" : "Effects run in order when the panel fires cell-click",
                   "items" : {
@@ -6841,6 +6948,20 @@
                 },
                 "close" : {
                   "description" : "Effects run in order when the panel fires close",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "done" : {
+                  "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
+                  "items" : {
+                    "type" : "object"
+                  },
+                  "type" : "array"
+                },
+                "failed" : {
+                  "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                   "items" : {
                     "type" : "object"
                   },
@@ -7030,6 +7151,9 @@
         },
         "by" : {
           "description" : "option of line panels"
+        },
+        "cancel" : {
+          "description" : "option of progress panels"
         },
         "cancelLabel" : {
           "description" : "option of form panels"
@@ -7857,7 +7981,7 @@
         },
         "kind" : {
           "anyOf" : [ {
-            "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow" ],
+            "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow", "progress" ],
             "type" : "string"
           }, {
             "$ref" : "#/$defs/elementKind"
@@ -8130,6 +8254,13 @@
                 },
                 "type" : "array"
               },
+              "cancelled" : {
+                "description" : "Effects run in order when a run of the job entry ends cancelled (a progress panel, level 1.13)",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
               "cell-click" : {
                 "description" : "Effects run in order when the panel fires cell-click",
                 "items" : {
@@ -8146,6 +8277,20 @@
               },
               "close" : {
                 "description" : "Effects run in order when the panel fires close",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "done" : {
+                "description" : "Effects run in order when a run of the job entry ends done (a progress panel, level 1.13)",
+                "items" : {
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
+              "failed" : {
+                "description" : "Effects run in order when a run of the job entry ends failed (a progress panel, level 1.13)",
                 "items" : {
                   "type" : "object"
                 },
@@ -8810,6 +8955,9 @@
         "stepped" : {
           "description" : "true (default): the nested rows are one indented column; false: a column for each level (language 1.7)",
           "type" : "boolean"
+        },
+        "steps" : {
+          "description" : "option of progress panels"
         },
         "submitLabel" : {
           "description" : "option of form panels"
@@ -9699,6 +9847,8 @@
             "required" : [ "record" ]
           }, {
             "required" : [ "what-if" ]
+          }, {
+            "required" : [ "job" ]
           } ],
           "properties" : {
             "as" : {
@@ -9735,6 +9885,11 @@
               "description" : "The contract's inputs: name to an expression or a literal (level 1.10)",
               "type" : "object"
             },
+            "job" : {
+              "description" : "A job contract of the application: the entry is its runs (level 1.13)",
+              "pattern" : "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "type" : "string"
+            },
             "key" : {
               "description" : "The fields that identify a row",
               "oneOf" : [ {
@@ -9745,6 +9900,12 @@
                 },
                 "type" : "array"
               } ]
+            },
+            "last" : {
+              "description" : "job: the most recent runs read (default 1)",
+              "maximum" : 50,
+              "minimum" : 1,
+              "type" : "integer"
             },
             "limit" : {
               "minimum" : 1,
@@ -9810,6 +9971,10 @@
                 "type" : "object"
               },
               "type" : "array"
+            },
+            "scope" : {
+              "description" : "job: the reader's own runs (mine, the default) or every person's (all)",
+              "enum" : [ "mine", "all" ]
             },
             "steps" : {
               "description" : "Table steps the host runs over the entry's rows, in order (language 1.8, SPEC 2.16.6): where, add, columns, group, join, latest, sort, limit, append, pivot, unpivot; each step is a mapping with one key",
