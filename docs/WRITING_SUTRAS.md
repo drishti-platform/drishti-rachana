@@ -120,8 +120,6 @@ Rachana-EL is a small, side-effect-free expression language (SPEC 4; grammar in 
     `rachana.max-call-depth` (a value above the default or below 1 is refused). A host that evaluates for a request may hand one budget to
     many evaluations, so their counts add up, and read `used = {steps, cells, text, depth}` from it afterwards in the Java, JavaScript and
     Python facades.
-  - *In progress (RCH-011 S3 and S4, not in a release yet)*: the settings, the shared budget, `used` in the facades and the panel and
-    control rule above are being built; steps, cells, text and depth with `RCH-2103` are in.
 
 ### 5. Declared names: `let` and `functions`
 
