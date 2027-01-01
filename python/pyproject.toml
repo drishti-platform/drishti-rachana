@@ -34,5 +34,7 @@ artifacts = ["src/drishti_rachana/bundle/*.js"]   # built by tools/js/build_js.p
 "../js/vendor/apache-arrow/21.1.0" = "drishti_rachana/web/vendor/apache-arrow/21.1.0"
 
 [tool.pytest.ini_options]
+# pytest's own list, and target: what a Maven or Cargo build leaves there (copies of test files among it) is never collected
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "target"]
 pythonpath = ["src"]
 testpaths = ["tests"]
