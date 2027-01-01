@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## 1.12.0 (unreleased): language level 1.12
+## 1.12.0 (2027-01-01): language level 1.12
 
 - **The reserved names list is complete.** `compat/reserved-names.yaml` holds the code panel keys and the bundle and containment codes the
   Drishti profile declares.
