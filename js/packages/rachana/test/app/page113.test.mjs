@@ -13,6 +13,7 @@ import { datasetRows } from '../../src/app_drag.js';
 import { fakeDocument, fakePainter } from './fake_dom.mjs';
 import { fakeLibraries } from './fake_widgets.mjs';
 import { progressView, noticeView, dragView, UPLOAD_FIELD, REPLY } from './level113_views.mjs';
+import { casesOf, answer as compiled, skip } from './cases.mjs';
 
 const placed = () => { const p = fakePainter(), box = p.ownerDocument.createElement('div'); box.appendChild(p); return { p, box }; };
 
@@ -196,4 +197,24 @@ test('a move is drawn in place while the list runs, goes back with the server\'s
   assert.equal(dropped.ok, true);
   assert.equal((await page.drop('bin', { type: 'person', key: 't2' })).ok, false);
   assert.ok(box.children.length >= 1);
+});
+
+test('a compiled table\'s rows are moved by the key the compiler writes on each row (Row.key); an each: over it is refused in words', { skip }, async () => {
+  const c = casesOf('sutra/level-1-13/views.yaml').find((x) => x.id === 'drag-and-drop-keys');
+  c.given = Object.assign({}, c.given, { tables: Object.assign({}, c.given.tables, { tasks: [{ ID: 'T1', TITLE: 'Check', STAGE: 'open' }, { ID: 'T2', TITLE: 'Sign', STAGE: 'open' }] }) });
+  const vm = (await compiled(c)).actual.viewModel;
+  assert.deepEqual(vm.panels[0].data.rows.map((r) => r.key), ['T1', 'T2'], 'the compiler\'s view: a table with no dataset, each row keyed');
+  const { p } = placed();
+  let sent, during;
+  const host = { run: async (e) => { sent = e; during = p.viewModel.panels[0].data.rows.map((r) => r.key); return { done: true, outcome: 'sent' }; }, refresh: async () => {} };
+  const page = new AppPage({ painter: p, host });
+  await page.paint(vm);
+  const r = await page.move('list', { trigger: 'reorder', key: 'T2', before: 'T1' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.deepEqual(sent.with, { key: 'T2' }, 'the list hears the row\'s key');
+  assert.deepEqual(during, ['T2', 'T1'], 'drawn in place while the server is asked');
+  assert.equal((await page.move('list', { trigger: 'reorder', key: 'T9' })).ok, false, 'a key the page has no row of sends nothing');
+  assert.equal((await page.move('list', { trigger: 'reorder', key: 'T1', before: 'T2' })).ok, false, 'where it is already');
+  page.picks.set('list', ['T1']);
+  assert.match(page.selected('list').why, /carry only their keys/);
 });

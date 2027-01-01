@@ -50,7 +50,7 @@ import { progressKind, PROGRESS_KIND } from './app_progress.js';
 import { NoticeEar, listensTo } from './app_notice.js';
 import { appFormKind, APP_FORM_KIND, needsAppForm, asAppForm } from './app_form.js';
 import { bulkOf, mountBulkBar, heldWords, eachOf, eachInputs, eachRecords, eachGate, BULK_LIBRARY } from './app_bulk.js';
-import { dragOf, rowKeyOf, moveEvent, dropEvent, fillEvent, refusalOf, Moves, moveTargets, paintMoveMenu, datasetRows } from './app_drag.js';
+import { dragOf, rowKeyOf, moveEvent, dropEvent, fillEvent, refusalOf, Moves, moveTargets, paintMoveMenu, datasetRows, panelRows } from './app_drag.js';
 
 /** The ViewModel contract this painter speaks. */
 export const PAINTER_CONTRACT = '1.13';
@@ -506,7 +506,8 @@ Object.assign(AppPage.prototype, {
     const key = rowKeyOf(panel, this.vm);
     const name = isObj(panel.data) ? panel.data.dataset : null;
     if (!keys.length) return { rows: [] };
-    if (!key || !name) return { rows: [], why: `the panel '${id}' has no row key: its selection cannot be sent` };
+    if (!key) return { rows: [], why: `the panel '${id}' has no row key: its selection cannot be sent` };
+    if (!name) return { rows: [], why: `the rows of panel '${id}' carry only their keys here, not their fields: an each: over it is not sent (use a grid)` };
     const rows = datasetRows(this.vm, name), found = keys.map((k) => rows.find((r) => String(r[key]) === k));
     const lost = keys.filter((k, i) => !found[i]);
     if (lost.length) return { rows: [], why: `${lost.length} selected row(s) are no longer on the page: select again` };
@@ -576,7 +577,7 @@ Object.assign(AppPage.prototype, {
   async move(id, g) {
     const panel = findPanel(this.vm, id), spec = dragOf(panel, this.vm);
     if (!spec) return { ok: false, why: 'this panel offers no move' };
-    const got = moveEvent(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], g);
+    const got = moveEvent(spec, panelRows(panel, this.vm), g);
     if (!got.ok) return got;
     return this.runMove(spec.panel, got.trigger, got.event, spec.lists[got.trigger]);
   },
@@ -608,7 +609,7 @@ Object.assign(AppPage.prototype, {
     const others = [];
     const walk = (v) => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(walk); return; } if (typeof v.kind === 'string' && v.id !== undefined) { const s = dragOf(v, this.vm); if (s) others.push(s); } for (const k of Object.keys(v)) if (k !== 'datasets') walk(v[k]); };
     walk(this.vm && this.vm.panels);
-    return moveTargets(spec, spec.dataset ? datasetRows(this.vm, spec.dataset) : [], key, others, this.words);
+    return moveTargets(spec, panelRows(panel, this.vm), key, others, this.words);
   },
 
   /** Draws "Move to…" for a row (the keyboard and menu way of every drag) where the host says (host.menuHost) or beside the painter. */
