@@ -77,7 +77,7 @@ Entries are written per release; the regime's unreleased work is listed after th
   The view carries `PanelView.form.bulk` and `bulkMax`, and `{each, record}` as written; the reference runtime sends a bulk save and
   refuses one above `bulkMax`. Panel `key:` lines that named a row key in hand-written cases are removed (a panel's `key` is a function key).
 
-## 1.12.0 (unreleased): language level 1.12
+## 1.12.0 (2027-01-01): language level 1.12
 
 - **The reserved names list is complete.** `compat/reserved-names.yaml` holds the code panel keys and the bundle and containment codes the
   Drishti profile declares.
