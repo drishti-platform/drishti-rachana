@@ -11,6 +11,8 @@ Five MCP tools (two backends: standalone, or a Drishti server; see GENUI_GUIDE 5
 | `describe_links` | where a record of each kind opens for this user (the data host's link map, as `GET {base}/links`); for hosts and debugging, not for the model |
 | `check_sutra` | the mandatory check: the kit's safety rules and the Rachana compiler; problems at exact positions with the expected names; a `check_token` when clean |
 | `begin_ui`, `add_panel`, `end_ui` | framed streaming: the screen is drawn panel by panel while the agent writes it (spec/1/STREAMING.md); problems go to the agent, ops to the board's readers; `end_ui` settles the board |
+| `describe_table` | one table's columns and, for a board of yours, its row, distinct and empty counts (never values) |
+| `update_dashboard` | changes a published board under its own link: a new Sutra, editing operations, new sources or a title; checked, all or nothing |
 | `publish_ui` | publishes the checked Sutra as a live **board**; the kit fetches the rows itself (as the user) from a data tool, or the page reads a Data Protocol host; rows never pass through the model |
 
 The board page (`spa/`) is plain JavaScript: one `<rachana-view>` (Drishti Elements painter) that receives `{sutra, tables}` over

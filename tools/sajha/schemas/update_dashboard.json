@@ -1,0 +1,220 @@
+{
+  "name": "update_dashboard",
+  "implementation": "update_dashboard.UpdateDashboardTool",
+  "description": "Change a board you published, keeping its link: its open pages follow. Give ONE of sutra (the whole new text) or operations (editing operations applied in order to the board's Sutra: set-option, add-panel, remove, move, set-title, set-strip, bind), and or new table sources or a title; the rows already fetched are kept when tables is omitted. The result is checked like a publish; a refusal changes nothing.\nReturns {updated, board, version, url, sutra, summary} or {updated: false, error, problems}.\nInputs: board*, sutra, operations, tables, title.\nExample: {\"board\": \"...\", \"operations\": [{\"op\": \"set-option\", \"panel\": \"limits\", \"option\": \"span\", \"value\": 12}]}",
+  "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "board"
+    ],
+    "properties": {
+      "board": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]{8,64}$"
+      },
+      "sutra": {
+        "type": "string",
+        "maxLength": 65536
+      },
+      "operations": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "op"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "maxLength": 32
+            }
+          }
+        },
+        "description": "Editing operations (standalone backend), all or none"
+      },
+      "tables": {
+        "type": "object",
+        "maxProperties": 12,
+        "propertyNames": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "description": "A data tool on the kit's allow-list, called as the user"
+            },
+            "arguments": {
+              "type": "object",
+              "description": "The data tool's arguments"
+            },
+            "path": {
+              "type": "string",
+              "description": "Where the rows are in its result, e.g. rows or result.items"
+            },
+            "protocol": {
+              "type": "string",
+              "description": "A Data Protocol base address on the kit's allow-list; the page reads it"
+            },
+            "table": {
+              "type": "string",
+              "description": "The table's name at that host (default: this name)"
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object"
+              },
+              "description": "Rows you wrote yourself (labels, targets): never a tool's data"
+            },
+            "stream": {
+              "type": "string",
+              "description": "A SAJHA streaming tool on the kit's stream allow-list (a live feed from describe_data, source.stream). The rows as of now are read as the user; with `arguments` for its key arguments. A host application follows the feed live; the kit's own board shows it as of publish"
+            }
+          }
+        },
+        "description": " standalone only: {tool|protocol|rows} per table. On the drishti backend omit it (tables are Drishti's, by name; rows written by a model are refused)."
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 400,
+        "description": "the user's question in short, kept as evidence (drishti backend)"
+      }
+    },
+    "examples": [
+      {
+        "board": "AAAAAAAAAAAAAAAA",
+        "title": "Limits today"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "updated"
+    ],
+    "properties": {
+      "updated": {
+        "type": "boolean"
+      },
+      "board": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      },
+      "sutra": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "tables": {
+        "type": "object"
+      },
+      "fragments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "expires_minutes": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "severity",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "RCH-nnnn (the compiler, SPEC 6.2) or RGK-nnn (this kit)"
+            },
+            "severity": {
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer to the node"
+            },
+            "range": {
+              "type": "object"
+            },
+            "expected": {
+              "type": "array",
+              "items": {}
+            },
+            "fix": {
+              "type": "object"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

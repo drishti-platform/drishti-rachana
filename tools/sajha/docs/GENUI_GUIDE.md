@@ -59,7 +59,7 @@ is written in its own column names, you map yours onto them. The compiler rename
 5. **Check**: `check_sutra({sutra, tables})` with the same shapes. On problems, read `summary`, then each problem's `code`, `path`,
    `message` and `expected`, and change **only those lines**. Check again. After three failing attempts the tool answers `stop`:
    simplify (fewer fragments) or ask the user; never loop.
-6. **Publish**: `publish_ui({sutra, check_token, tables: {limit_use: {tool: "risk_query", arguments: {...}, path: "rows"}}, title})`.
+6. **Publish** (later changes keep the link: `update_dashboard` with a new Sutra or editing operations): `publish_ui({sutra, check_token, tables: {limit_use: {tool: "risk_query", arguments: {...}, path: "rows"}}, title})`.
    Give each table's **source**: the kit calls the data tool itself, as the user, and pushes the rows to the page. The text must be
    exactly the one that passed (any change needs a new check). Give the user the `url`. To update the open page (new run, new
    filter), publish again with `board: <id>`.

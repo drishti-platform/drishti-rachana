@@ -151,10 +151,9 @@ then on, so data does not have to travel through the model twice.
 ```
 
 Result: `{ "table": "tbl_7f3a", "name": "sales", "rows": 6, "columns": [ { "name": "region", "type": "string",
-"distinct": 3, "examples": ["North","South","West"] }, { "name": "revenue", "type": "decimal", "min": "60", "max": "135" } ],
-"warnings": [], "expires": "2026-11-17T12:00:00Z" }`. Exactly one of `rows`, `csv`, `result_ref`. Column profile
-(`distinct`, `min`, `max`, three `examples`) is what lets the model choose a chart; `examples` are omitted for a
-column the host marks sensitive.
+"distinct": 3, "empty": 0 }, { "name": "revenue", "type": "decimal", "distinct": 6, "empty": 0 } ],
+"warnings": [], "expires": "2026-11-17T12:00:00Z" }`. Exactly one of `rows`, `csv`, `result_ref`. The column profile is
+counts only (`distinct`, `empty`, beside `rows`): enough for the model to choose a chart, and no value of a row reaches it.
 
 ### 4.2 `sutra_examples`
 
@@ -217,7 +216,7 @@ what it made. An invalid Sutra is refused with the result of `validate_sutra`; r
 
 | Kind | Name | Purpose |
 |---|---|---|
-| tool | `describe_table` | schema and column profile of a handle (after a restart of the conversation) |
+| tool | `describe_table` | columns of a table and, for a published board, its row, distinct and empty counts (never values) |
 | tool | `update_dashboard` | apply an editing operation or a new Sutra to a rendered dashboard, keeping its link |
 | resource | `rachana://spec/1/grammar-card`, `…/functions`, `…/schema`, `…/kinds/{kind}`, `…/examples/{intent}` | the prompt kit, for clients that read resources |
 | prompt | `dashboard` | the `system.md` block as an MCP prompt, with the user's question as its argument |
@@ -236,7 +235,7 @@ store, and calls to `compile`, `bind` and the prompt kit.
 |---|---|---|
 | The model writes code | there is nowhere to put it: no script, HTML, CSS or event-handler text in the language; markdown panels are rendered as text with a fixed safe subset, no raw HTML | the grammar; painter's "strings are text" rule |
 | The model reaches data it should not | a Sutra names tables; only handles created for **this caller** resolve; `url:` sources are refused in AI mode (`data_policy: handles-only`) | tool pack; `TableProvider` |
-| Prompt injection inside the data ("ignore previous instructions…" in a cell) | cells reach the page as text, never as instructions to the compiler; the tools return column profiles, not free text, unless asked; `examples` values are truncated and marked as data | tools; host guidance in `system.md` |
+| Prompt injection inside the data ("ignore previous instructions…" in a cell) | cells reach the page as text, never as instructions to the compiler; the tools return column profiles of counts only, never values | tools; host guidance in `system.md` |
 | Exfiltration through links or images | `link(...)` values resolve through the host's allow-list; a model-written Sutra cannot name a new origin; no remote images | `LinkResolver`; Content-Security-Policy of the dashboard page |
 | Resource exhaustion | size, panel, expression, row and attempt limits; compile and bind time limits; rendered dashboards expire | tools; language limits |
 | A misleading chart | not preventable by a compiler; reduced by lint rules for AI output (section 5.1) and by showing the Sutra and the data table behind every chart | lint; painter |

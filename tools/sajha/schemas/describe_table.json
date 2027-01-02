@@ -1,0 +1,117 @@
+{
+  "name": "describe_table",
+  "implementation": "describe_table.DescribeTableTool",
+  "description": "The columns of one table, for composing or repairing a Sutra after the list of describe_data is gone. With board (one of yours that reads the table) also its row count and, per column, how many values are distinct and how many empty. Never a value of a row.\nReturns {found, name, columns: [{name, type, ref?, distinct?, empty?}], rows?}; found false names the tables there are.\nInputs: table*, board.\nExample: {\"table\": \"limit_use\"}",
+  "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "version": "0.1.0",
+  "enabled": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "table"
+    ],
+    "properties": {
+      "table": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+      },
+      "board": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]{8,64}$",
+        "description": "A board of yours that reads the table: adds counts"
+      }
+    },
+    "examples": [
+      {
+        "table": "limit_use"
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "found"
+    ],
+    "properties": {
+      "found": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "in-words": {
+        "type": "string"
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "distinct": {
+              "type": "integer"
+            },
+            "empty": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "rows": {
+        "type": "integer"
+      },
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "author": "Ashutosh Sinha",
+    "email": "ajsinha@gmail.com",
+    "copyright": "Copyright (c) 2026 Ashutosh Sinha. Drishti Rachana; proprietary",
+    "category": "Generative UI",
+    "tags": [
+      "rachana",
+      "genui",
+      "dashboard",
+      "sutra"
+    ],
+    "pack": "rachana-genui"
+  }
+}

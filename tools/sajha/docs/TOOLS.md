@@ -117,6 +117,23 @@ or failed · `RGK-162` data tool not allowed · `RGK-163` no list of rows at `pa
 allowed · `RGK-166` too many tables · `RGK-167` mixed hand-overs. `board: <id>` publishes a new version of an existing board: its
 open pages repaint.
 
+## describe_table (read-only)
+
+`{"table": "limit_use", "board": "<id>"?}` answers `{found, name, title, in-words, columns: [{name, type, ref?, distinct?, empty?}], rows?}`.
+With `board` (one of the caller's own that reads the table) it adds the row count and, per column, the number of distinct and of empty values.
+**Counts only**: no value of any row is answered. An unknown table answers `{found: false, tables: [...]}`. On the Drishti backend the
+columns are Drishti's and no counts are given.
+
+## update_dashboard (writes a board)
+
+`{"board": "<id>", "operations": [{"op": "set-option", "panel": "limits", "option": "span", "value": 12}]}` changes a published board under
+its own link; its open pages repaint. Give **one** of `sutra` (the whole new text) or `operations` (the compiler's editing operations,
+applied in order), and or `tables` (new sources, as `publish_ui` takes them; omitted, the rows already fetched are kept) or `title`. The
+result is checked like a publish, and a refusal changes nothing. The answer holds the new `sutra`, so a later edit starts from it.
+Refusals: `RGK-171` the result does not pass the check (with `problems`) · `RGK-172` board unknown, expired, someone else's or being
+streamed · `RGK-175` nothing to change, or both `sutra` and `operations` · `RGK-176` an operation was refused · `RGK-177` operations are not
+taken for a Drishti board (send a whole new Sutra as `sutra`).
+
 ## begin_ui, add_panel, end_ui (framed streaming; write a board)
 
 The screen is drawn while the agent writes it (spec/1/STREAMING.md). A stream is whole documents, never half of one: `begin_ui` sends the

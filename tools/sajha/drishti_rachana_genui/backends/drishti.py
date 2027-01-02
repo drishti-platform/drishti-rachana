@@ -194,6 +194,23 @@ class DrishtiBackend(DrishtiApps):
         from .. import checker
         return checker.check_code(a["script"], a["declaration"])
 
+    def describe_table(self, a):
+        out = self.describe({"table": a["table"]})
+        entry = next((t for t in out.get("tables", []) if t.get("name") == a["table"]), None)
+        if entry is None:
+            return {"found": False, "name": a["table"], **({"error": out["error"]} if "error" in out else {})}
+        return {**entry, "found": True}
+
+    def update(self, a):
+        if a.get("operations"):
+            return {"updated": False, "error": {"code": "RGK-177", "message": "editing operations are not taken for a Drishti board: "
+                                                "send a whole new Sutra"}}
+        if not a.get("sutra"):
+            return {"updated": False, "error": {"code": "RGK-175", "message": "give the new sutra"}}
+        out = self.publish({k: a[k] for k in ("board", "sutra", "title", "note", "tables") if a.get(k)})
+        out["updated"] = out.pop("published")
+        return out
+
     def publish(self, a):
         tables = a.get("tables") or {}
         if any("rows" in (t or {}) for t in tables.values()):
