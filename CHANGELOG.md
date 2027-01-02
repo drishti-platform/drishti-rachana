@@ -3,7 +3,7 @@
 
 Entries are written per release; the regime's unreleased work is listed after the releases it follows.
 
-## Unreleased: language level 1.13
+## 1.13.0 (unreleased): language level 1.13
 
 - **Bundled libraries and examples may stay at an older level.** The guard accepts any supported level, 1.2 or later and never newer
   than the newest released one, compared part by part (1.10 after 1.9), instead of requiring the newest.
