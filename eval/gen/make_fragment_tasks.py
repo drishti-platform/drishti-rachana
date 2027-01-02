@@ -38,6 +38,10 @@ TOTAL = 240
 RESERVED = ["liquidity/liquidity-gap-ladder", "treasury/repricing-gap-ladder", "regulatory/capital-requirement-waterfall",
             "regulatory/rwa-movement-waterfall", "regulatory/limit-breach-list", "liquidity/liquidity-ratio-tiles", "regulatory/capital-ratio-tiles",
             "finance/var-histogram", "finance/exposure-profile", "finance/cashflow-ladder", "finance/backtest-traffic-light", "finance/var-path"]
+#: fragments written after the test set was drawn: their examples are not candidates, so the 239 tasks, the held-out draw and the
+#: recorded run stay as they are until the set is drawn again as a whole (which needs a question per new task and a new recording)
+AFTER_THE_DRAW = ("ops/sla-figure", "ops/throughput-chart", "ops/log-tail", "ops/capacity-bars", "ops/lineage-graph", "ops/checklist",
+                  "ai/explanation-tree", "ai/feedback-bar", "ai/generated-frame")
 PAGE_STATE = "page-state-example"
 PURE_REASONS = ("no-data", "lake-table", "nested-value")
 PLACEHOLDER = "Show the view this example makes of its data."
@@ -89,6 +93,8 @@ def candidates(root: Path = ROOT, reserved: bool = False) -> list[dict]:
     for f in sorted((root / "libraries").glob("*/examples/*.sutra.yaml")):
         lib, stem = f.parts[-3], f.name[: -len(".sutra.yaml")]
         full = stem.endswith("-full")
+        if f"{lib}/{stem[:-5] if full else stem}" in AFTER_THE_DRAW:
+            continue
         held = full and f"{lib}/{stem[:-5]}" in RESERVED
         if held and not reserved:
             continue

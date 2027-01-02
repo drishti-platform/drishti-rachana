@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: explanation-tree
+version: 1
+doc:
+  summary: How an answer or a figure is made up - each reason or part under the one it explains, with its share.
+  description: >-
+    One row per node, with the node it belongs under. A node may carry a figure, which a node with none adds up from its
+    children.
+  category: answers
+  tags: [explanation, reasons, tree]
+  use-when:
+    - "The parts behind a conclusion or a figure are opened level by level."
+  avoid-when:
+    - "The sources behind an answer are listed: use ai/citation-list."
+    - "The steps of a run are read in time: use ops/run-timeline."
+  data:
+    table: rows
+    in-words: "One row per node: its id, the id of the node it is under (empty at the top), what it says and optionally a figure."
+    sample-row: { id: rates, parent: total, label: Rates moved up, value: -42 }
+  example: { use: ai/explanation-tree@1, with: { rows: { from: "$.parts", columns: { id: ID, parent: UNDER, label: WHY, value: AMT } } } }
+  see-also: [ai/answer-card, ai/citation-list]
+  keywords: [explain, why, drivers, breakdown, reasoning]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per node
+    columns:
+      id: { type: text, doc: "The node's id" }
+      parent: { type: text, optional: true, doc: "The id of the node it is under; empty at the top" }
+      label: { type: text, doc: "What the node says" }
+      value: { type: number, optional: true, doc: "The figure it stands for" }
+  title: { type: text, default: Why, doc: The panel's title }
+  fmt: { type: format, default: amount2, doc: How the figure is written }
+  open: { type: integer, default: 2, min: 0, max: 8, doc: How many levels start open }
+panels:
+  - id: tree
+    kind: tree
+    title: arg.title
+    rows: "map(arg.rows, {id: @.id, parent: @.parent, label: @.label, value: @.value})"
+    node: id
+    parent: parent
+    label: label
+    mode: grid
+    open: arg.open
+    fmt: "%{fmt}"

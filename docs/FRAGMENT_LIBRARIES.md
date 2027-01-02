@@ -22,8 +22,8 @@ The reference of every fragment (parameters, example, where it is used) is gener
 | `treasury` | interest rate gaps, earnings and value sensitivity, balance sheet, margin, funding maturities | 8 | 1 | yes |
 | `regulatory` | capital ratios, risk-weighted assets, large exposures, limit breaches, regulatory returns | 8 | 1 | yes |
 | `genomics` | variants, genes, cohorts, samples, association results, call-set quality (research display only) | 35 | 6 | yes |
-| `ops` | runs, plans, health, problems, approvals, tasks | 7 | 0 | no |
-| `ai` | conversations, calls, evaluations, answers and their sources | 5 | 0 | no |
+| `ops` | runs, plans, health, throughput, capacity, logs, lineage, problems, approvals, tasks, checklists | 13 | 0 | no |
+| `ai` | conversations, calls, evaluations, answers, their sources and explanations, feedback | 8 | 0 | no |
 
 Every figure arrives as data; no fragment computes a risk number. The folder of each library holds its `README.md` (every fragment's
 parameters), `fragments/`, `examples/` (a Sutra per fragment on synthetic data) and `goldens/` (the compiled view each example must

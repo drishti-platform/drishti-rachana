@@ -1,0 +1,1 @@
+{"contract":"1.0","keys":[],"panels":[{"area":"main","data":{"caption":"Target 99.00%","delta":{"path":"$.sla.MET","text":"−0.30%","tone":"neg"},"unit":null,"value":{"emphasis":true,"label":"Service level","path":"$.sla.MET","text":"98.70%"}},"empty":false,"id":"figure","inferred":false,"kind":"metric"}],"strip":[],"title":{"id":"sla-figure","pill":null,"with":null}}

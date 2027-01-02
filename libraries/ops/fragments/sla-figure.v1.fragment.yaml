@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: sla-figure
+version: 1
+doc:
+  summary: A service level against its target - the share met, the gap to the target and how many were missed.
+  description: >-
+    One record: the share met (0 to 1) and the target, optionally the window it covers and how many were missed. The figure
+    is drawn with the gap to the target beside it, up or down.
+  category: health
+  tags: [sla, service-level, target]
+  use-when:
+    - "One service level is read against its target."
+  avoid-when:
+    - "Many services are compared: use ops/health-board."
+    - "A use of a capacity is read: use ops/capacity-bars."
+  data:
+    table: record
+    in-words: "One record: attained (0 to 1), target (0 to 1), optionally the window in words and the number missed."
+    sample-row: { attained: 0.987, target: 0.99, window: Last 30 days, missed: 4 }
+  example: { use: ops/sla-figure@1, with: { record: "{attained: $.sla.MET, target: $.sla.GOAL, window: $.sla.WINDOW, missed: $.sla.MISSED}" } }
+  see-also: [ops/health-board, ops/throughput-chart]
+  keywords: [sla, slo, availability, attainment, objective]
+params:
+  record: { type: "record{attained: number, target: number, window: text?, missed: number?}", required: true, doc: "The share met and the target (both 0 to 1), optionally the window it covers and how many were missed" }
+  title: { type: text, default: Service level, doc: The figure's label }
+panels:
+  - id: figure
+    kind: metric
+    label: arg.title
+    value: arg.record.attained
+    fmt: pct2
+    delta: arg.record.attained - arg.record.target
+    deltaFmt: pct2
+    caption: "Target ${fmt(arg.record.target, 'pct2')}${is_blank(arg.record.window) ? '' : ', ' + arg.record.window}${is_blank(arg.record.missed) ? '' : ', ' + fmt(arg.record.missed, 'amount0') + ' missed'}"

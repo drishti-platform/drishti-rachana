@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: checklist
+version: 1
+doc:
+  summary: Steps to be done, in order, with who did each and when; the ones still open are marked.
+  description: >-
+    One row per step, in the order given. The title counts what is done. A step not done is marked, and a click names the
+    step.
+  category: approvals
+  tags: [checklist, steps, runbook]
+  use-when:
+    - "A runbook, release or end-of-day list is worked through and its state read."
+  avoid-when:
+    - "Tasks move through several stages: use ops/task-board."
+    - "Changes wait for a decision: use ops/approval-queue."
+  data:
+    table: rows
+    in-words: "One row per step: its name, whether it is done, and optionally who did it, when and a note."
+    sample-row: { step: Check the feeds, done: true, owner: ana, at: "2026-01-15T07:00:00Z", note: All arrived }
+  example: { use: ops/checklist@1, with: { rows: { from: "$.runbook", columns: { step: STEP, done: DONE, owner: BY, at: AT, note: NOTE } } } }
+  see-also: [ops/task-board, ops/approval-queue]
+  keywords: [checklist, runbook, todo, sign-off, end of day]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per step, in order
+    columns:
+      step: { type: text, doc: "What is to be done" }
+      done: { type: boolean, doc: "Whether it is done" }
+      owner: { type: text, optional: true, doc: "Who does or did it" }
+      at: { type: datetime, optional: true, doc: "When it was done (ISO 8601)" }
+      note: { type: text, optional: true, doc: "A line about it" }
+  title: { type: text, default: Checklist, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: open, payload: { step: text }, doc: A step was chosen }
+panels:
+  - id: list
+    kind: table
+    title: "${arg.title} (${size(arg.rows[?@.done])} of ${size(arg.rows)} done)"
+    rows: "map(arg.rows, {step: @.step, state: if(@.done, 'Done', 'Open'), owner: @.owner, at: @.at, note: @.note})"
+    highlight: "@.state == 'Open'"
+    empty: arg.empty
+    columns:
+      - { label: Step, bind: "@.step" }
+      - { label: State, bind: "@.state" }
+      - { label: By, bind: "@.owner" }
+      - { label: When, bind: "@.at" }
+      - { label: Note, bind: "@.note" }
+    emits: [ { name: open, on: row-click, payload: { step: "@.step" } } ]

@@ -5,7 +5,7 @@
   "ai": {
    "title": "AI work",
    "summary": "Conversations, calls, evaluations, answers and their sources as typed fragments, with no product or framework named; every figure arrives as data.",
-   "version": "1.0.1",
+   "version": "1.1.0",
    "needs": {
     "language": "1.9",
     "contract": "1.4"
@@ -297,7 +297,7 @@
   "ops": {
    "title": "Operations",
    "summary": "Runs, plans, health, problems, approvals and tasks as typed fragments, in generic terms; every figure arrives as data.",
-   "version": "1.0.1",
+   "version": "1.1.0",
    "needs": {
     "language": "1.9",
     "contract": "1.4"
@@ -3636,7 +3636,9 @@
     "source": "rachana: 1.9\nsutra: answer-card-example\nversion: 1\nlibraries: [ai@1]\ntitle: { id: \"'answer-card'\" }\ndata:\n  reply: { record: { TEXT: Two limits were raised., CONF: 0.82, BASIS: 3 documents } }\npanels:\n  - use: ai/answer-card@1\n    with:\n      record: \"{answer: $.reply.TEXT, confidence: $.reply.CONF, basis: $.reply.BASIS}\""
    },
    "used_in": [
-    "libraries/ai/examples/answer-card-full.sutra.yaml"
+    "libraries/ai/examples/answer-card-full.sutra.yaml",
+    "libraries/ai/examples/generated-frame-full.sutra.yaml",
+    "libraries/ai/examples/generated-frame.sutra.yaml"
    ],
    "picture": null
   },
@@ -4048,6 +4050,355 @@
    },
    "used_in": [
     "libraries/ai/examples/eval-scorecard-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ai/explanation-tree",
+   "library": "ai",
+   "name": "explanation-tree",
+   "version": 1,
+   "file": "libraries/ai/fragments/explanation-tree.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "answers",
+   "summary": "How an answer or a figure is made up - each reason or part under the one it explains, with its share.",
+   "description": "One row per node, with the node it belongs under. A node may carry a figure, which a node with none adds up from its children.",
+   "tags": [
+    "explanation",
+    "reasons",
+    "tree"
+   ],
+   "keywords": [
+    "explain",
+    "why",
+    "drivers",
+    "breakdown",
+    "reasoning"
+   ],
+   "questions": [],
+   "use_when": [
+    "The parts behind a conclusion or a figure are opened level by level."
+   ],
+   "avoid_when": [
+    "The sources behind an answer are listed: use ai/citation-list.",
+    "The steps of a run are read in time: use ops/run-timeline."
+   ],
+   "data": {
+    "table": "rows",
+    "in-words": "One row per node: its id, the id of the node it is under (empty at the top), what it says and optionally a figure.",
+    "sample-row": {
+     "id": "rates",
+     "parent": "total",
+     "label": "Rates moved up",
+     "value": -42
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "rows",
+     "type": "table",
+     "required": true,
+     "doc": "One row per node",
+     "columns": [
+      {
+       "name": "id",
+       "type": "text",
+       "required": true,
+       "doc": "The node's id"
+      },
+      {
+       "name": "parent",
+       "type": "text",
+       "required": false,
+       "doc": "The id of the node it is under; empty at the top"
+      },
+      {
+       "name": "label",
+       "type": "text",
+       "required": true,
+       "doc": "What the node says"
+      },
+      {
+       "name": "value",
+       "type": "number",
+       "required": false,
+       "doc": "The figure it stands for"
+      }
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Why"
+    },
+    {
+     "name": "fmt",
+     "type": "format",
+     "required": false,
+     "doc": "How the figure is written",
+     "default": "amount2"
+    },
+    {
+     "name": "open",
+     "type": "integer",
+     "required": false,
+     "doc": "How many levels start open",
+     "default": 2,
+     "allowed": {
+      "min": 0,
+      "max": 8
+     }
+    }
+   ],
+   "slots": {},
+   "events": [],
+   "panel_kinds": [
+    "tree"
+   ],
+   "example_use": {
+    "use": "ai/explanation-tree@1",
+    "with": {
+     "rows": {
+      "from": "$.parts",
+      "columns": {
+       "id": "ID",
+       "parent": "UNDER",
+       "label": "WHY",
+       "value": "AMT"
+      }
+     }
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ai/answer-card",
+    "ai/citation-list"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ai/examples/explanation-tree.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: explanation-tree-example\nversion: 1\nlibraries: [ai@1]\ntitle: { id: \"'explanation-tree'\" }\ndata:\n  parts:\n    rows:\n      - { ID: total, UNDER: \"\", WHY: Change in P&L, AMT: -18.25 }\n      - { ID: rates, UNDER: total, WHY: Rates moved up, AMT: -42.5 }\n      - { ID: fx, UNDER: total, WHY: Currency gain, AMT: 12.25 }\n      - { ID: swap, UNDER: rates, WHY: Swap book, AMT: -30 }\npanels:\n  - use: ai/explanation-tree@1\n    with:\n      rows: { from: $.parts, columns: { id: ID, parent: UNDER, label: WHY, value: AMT } }"
+   },
+   "used_in": [
+    "libraries/ai/examples/explanation-tree-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ai/feedback-bar",
+   "library": "ai",
+   "name": "feedback-bar",
+   "version": 1,
+   "file": "libraries/ai/fragments/feedback-bar.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "answers",
+   "summary": "Asks whether an answer helped, with an optional comment, and returns what the reader said.",
+   "description": "A short form under an answer. The host receives the subject, the verdict and the comment; it decides what to keep.",
+   "tags": [
+    "feedback",
+    "rating",
+    "answers"
+   ],
+   "keywords": [
+    "feedback",
+    "thumbs",
+    "helpful",
+    "rating",
+    "comment"
+   ],
+   "questions": [],
+   "use_when": [
+    "The reader is asked whether a generated answer or screen helped."
+   ],
+   "avoid_when": [
+    "A form with other fields is needed: use core/entry-form.",
+    "A change is approved: use ops/approval-queue."
+   ],
+   "data": {
+    "in-words": "No table: a subject, the host's own name for what is being judged.",
+    "sample-row": {
+     "subject": "answer-17"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "subject",
+     "type": "text",
+     "required": true,
+     "doc": "The host's own name for what is judged; sent back unchanged",
+     "dynamic": "true"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Did this help?"
+    },
+    {
+     "name": "comment-label",
+     "type": "text",
+     "required": false,
+     "doc": "The label of the comment box",
+     "default": "Comment"
+    },
+    {
+     "name": "submit-label",
+     "type": "text",
+     "required": false,
+     "doc": "The Send button's text",
+     "default": "Send"
+    }
+   ],
+   "slots": {},
+   "events": [
+    {
+     "name": "feedback",
+     "payload": {
+      "subject": "text",
+      "values": "record"
+     },
+     "doc": "The reader answered: the subject and the values (helpful, comment)"
+    }
+   ],
+   "panel_kinds": [
+    "form"
+   ],
+   "example_use": {
+    "use": "ai/feedback-bar@1",
+    "with": {
+     "subject": "${$.reply.ID}"
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ai/answer-card",
+    "ai/generated-frame"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ai/examples/feedback-bar.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: feedback-bar-example\nversion: 1\nlibraries: [ai@1]\ntitle: { id: \"'feedback-bar'\" }\ndata:\n  reply: { record: { ID: answer-17 } }\npanels:\n  - use: ai/feedback-bar@1\n    with:\n      subject: \"${$.reply.ID}\""
+   },
+   "used_in": [
+    "libraries/ai/examples/feedback-bar-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ai/generated-frame",
+   "library": "ai",
+   "name": "generated-frame",
+   "version": 1,
+   "file": "libraries/ai/fragments/generated-frame.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "answers",
+   "summary": "A frame around generated content that says who made it, when, from what and whether a person has checked it.",
+   "description": "A notice line stays above whatever is placed inside, so generated content is never read as checked fact. The panels it holds are given in the body slot.",
+   "tags": [
+    "generated",
+    "disclosure",
+    "notice"
+   ],
+   "keywords": [
+    "generated",
+    "model",
+    "disclaimer",
+    "unchecked",
+    "provenance"
+   ],
+   "questions": [],
+   "use_when": [
+    "Content written by a model is shown beside, or instead of, checked figures."
+   ],
+   "avoid_when": [
+    "Data from a publisher is credited: use core/source-note."
+   ],
+   "data": {
+    "in-words": "No table: the name of what generated the content, optionally when, what it rests on and who checked it.",
+    "sample-row": {
+     "by": "Assistant",
+     "at": "2026-01-15T09:00:00Z",
+     "basis": "3 documents"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "by",
+     "type": "text",
+     "required": true,
+     "doc": "What generated the content, as the host names it",
+     "dynamic": "true"
+    },
+    {
+     "name": "at",
+     "type": "text",
+     "required": false,
+     "doc": "When, as you want it written",
+     "dynamic": "true"
+    },
+    {
+     "name": "basis",
+     "type": "text",
+     "required": false,
+     "doc": "What the content rests on",
+     "dynamic": "true"
+    },
+    {
+     "name": "checked-by",
+     "type": "text",
+     "required": false,
+     "doc": "The person who checked it; the notice says it is unchecked when not given"
+    }
+   ],
+   "slots": {
+    "body": {
+     "max": 16,
+     "summary": "The panels inside the frame",
+     "fills": []
+    }
+   },
+   "events": [],
+   "panel_kinds": [
+    "markdown"
+   ],
+   "example_use": {
+    "use": "ai/generated-frame@1",
+    "with": {
+     "by": "${$.run.MODEL}"
+    },
+    "slots": {
+     "body": [
+      {
+       "use": "ai/answer-card@1",
+       "with": {
+        "record": "{answer: $.run.ANSWER}"
+       }
+      }
+     ]
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ai/answer-card",
+    "ai/feedback-bar",
+    "core/source-note"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ai/examples/generated-frame.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: generated-frame-example\nversion: 1\nlibraries: [ai@1]\ntitle: { id: \"'generated-frame'\" }\ndata:\n  run: { record: { MODEL: Assistant, WHEN: 15 Jan 2026 09:00, ANSWER: Two limits were raised. } }\npanels:\n  - use: ai/generated-frame@1\n    with:\n      by: \"${$.run.MODEL}\"\n    slots:\n      body:\n        - use: ai/answer-card@1\n          with:\n            record: \"{answer: $.run.ANSWER}\""
+   },
+   "used_in": [
+    "libraries/ai/examples/generated-frame-full.sutra.yaml"
    ],
    "picture": null
   },
@@ -28399,6 +28750,280 @@
    "picture": null
   },
   {
+   "id": "ops/capacity-bars",
+   "library": "ops",
+   "name": "capacity-bars",
+   "version": 1,
+   "file": "libraries/ops/fragments/capacity-bars.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "health",
+   "summary": "How full each resource is - used of capacity as a bar, the fullest first, with a word for what is near or over.",
+   "description": "One row per resource, sorted by the share used. A resource at or over the warning share is marked Near, and over its capacity Over.",
+   "tags": [
+    "capacity",
+    "usage",
+    "resources"
+   ],
+   "keywords": [
+    "capacity",
+    "disk",
+    "pool",
+    "quota",
+    "full",
+    "utilisation"
+   ],
+   "questions": [],
+   "use_when": [
+    "Disks, pools, queues or quotas are watched for running full."
+   ],
+   "avoid_when": [
+    "Money limits are read with their changes: use core/use-bar-table.",
+    "Volume through time matters: use ops/throughput-chart."
+   ],
+   "data": {
+    "table": "rows",
+    "in-words": "One row per resource: its name, how much is used, how much it holds and optionally the unit.",
+    "sample-row": {
+     "resource": "Data disk",
+     "used": 820,
+     "capacity": 1000,
+     "unit": "GB"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "rows",
+     "type": "table",
+     "required": true,
+     "doc": "One row per resource",
+     "columns": [
+      {
+       "name": "resource",
+       "type": "text",
+       "required": true,
+       "doc": "The resource"
+      },
+      {
+       "name": "used",
+       "type": "number",
+       "required": true,
+       "doc": "How much is used"
+      },
+      {
+       "name": "capacity",
+       "type": "number",
+       "required": true,
+       "doc": "How much it holds"
+      },
+      {
+       "name": "unit",
+       "type": "text",
+       "required": false,
+       "doc": "The unit of both figures"
+      }
+     ]
+    },
+    {
+     "name": "warn-at",
+     "type": "number",
+     "required": false,
+     "doc": "The share of the capacity from which a resource is Near",
+     "default": 0.8,
+     "allowed": {
+      "min": 0,
+      "max": 1
+     }
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Capacity"
+    },
+    {
+     "name": "empty",
+     "type": "text",
+     "required": false,
+     "doc": "The words shown when there are no rows; the panel's own default when not given"
+    }
+   ],
+   "slots": {},
+   "events": [],
+   "panel_kinds": [
+    "grid"
+   ],
+   "example_use": {
+    "use": "ops/capacity-bars@1",
+    "with": {
+     "rows": {
+      "from": "$.pools",
+      "columns": {
+       "resource": "NAME",
+       "used": "USED",
+       "capacity": "SIZE",
+       "unit": "UNIT"
+      }
+     }
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/health-board",
+    "core/use-bar-table"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/capacity-bars.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: capacity-bars-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'capacity-bars'\" }\ndata:\n  pools:\n    rows:\n      - { NAME: Data disk, USED: 820, SIZE: 1000, UNIT: GB }\n      - { NAME: Worker pool, USED: 12, SIZE: 32, UNIT: threads }\n      - { NAME: Queue, USED: 1100, SIZE: 1000, UNIT: messages }\npanels:\n  - use: ops/capacity-bars@1\n    with:\n      rows: { from: $.pools, columns: { resource: NAME, used: USED, capacity: SIZE } }"
+   },
+   "used_in": [
+    "libraries/ops/examples/capacity-bars-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ops/checklist",
+   "library": "ops",
+   "name": "checklist",
+   "version": 1,
+   "file": "libraries/ops/fragments/checklist.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "approvals",
+   "summary": "Steps to be done, in order, with who did each and when; the ones still open are marked.",
+   "description": "One row per step, in the order given. The title counts what is done. A step not done is marked, and a click names the step.",
+   "tags": [
+    "checklist",
+    "steps",
+    "runbook"
+   ],
+   "keywords": [
+    "checklist",
+    "runbook",
+    "todo",
+    "sign-off",
+    "end of day"
+   ],
+   "questions": [],
+   "use_when": [
+    "A runbook, release or end-of-day list is worked through and its state read."
+   ],
+   "avoid_when": [
+    "Tasks move through several stages: use ops/task-board.",
+    "Changes wait for a decision: use ops/approval-queue."
+   ],
+   "data": {
+    "table": "rows",
+    "in-words": "One row per step: its name, whether it is done, and optionally who did it, when and a note.",
+    "sample-row": {
+     "step": "Check the feeds",
+     "done": "true",
+     "owner": "ana",
+     "at": "2026-01-15T07:00:00Z",
+     "note": "All arrived"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "rows",
+     "type": "table",
+     "required": true,
+     "doc": "One row per step, in order",
+     "columns": [
+      {
+       "name": "step",
+       "type": "text",
+       "required": true,
+       "doc": "What is to be done"
+      },
+      {
+       "name": "done",
+       "type": "boolean",
+       "required": true,
+       "doc": "Whether it is done"
+      },
+      {
+       "name": "owner",
+       "type": "text",
+       "required": false,
+       "doc": "Who does or did it"
+      },
+      {
+       "name": "at",
+       "type": "datetime",
+       "required": false,
+       "doc": "When it was done (ISO 8601)"
+      },
+      {
+       "name": "note",
+       "type": "text",
+       "required": false,
+       "doc": "A line about it"
+      }
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Checklist"
+    },
+    {
+     "name": "empty",
+     "type": "text",
+     "required": false,
+     "doc": "The words shown when there are no rows; the panel's own default when not given"
+    }
+   ],
+   "slots": {},
+   "events": [
+    {
+     "name": "open",
+     "payload": {
+      "step": "text"
+     },
+     "doc": "A step was chosen"
+    }
+   ],
+   "panel_kinds": [
+    "table"
+   ],
+   "example_use": {
+    "use": "ops/checklist@1",
+    "with": {
+     "rows": {
+      "from": "$.runbook",
+      "columns": {
+       "step": "STEP",
+       "done": "DONE",
+       "owner": "BY",
+       "at": "AT",
+       "note": "NOTE"
+      }
+     }
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/task-board",
+    "ops/approval-queue"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/checklist.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: checklist-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'checklist'\" }\ndata:\n  runbook:\n    rows:\n      - { STEP: Check the feeds, DONE: true, BY: ana, AT: \"2026-01-15T07:00:00Z\", NOTE: All arrived }\n      - { STEP: Run the valuation, DONE: true, BY: bo, AT: \"2026-01-15T07:20:00Z\" }\n      - { STEP: Sign off the report, DONE: false, BY: cy }\npanels:\n  - use: ops/checklist@1\n    with:\n      rows: { from: $.runbook, columns: { step: STEP, done: DONE } }"
+   },
+   "used_in": [
+    "libraries/ops/examples/checklist-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
    "id": "ops/health-board",
    "library": "ops",
    "name": "health-board",
@@ -28663,6 +29288,298 @@
    },
    "used_in": [
     "libraries/ops/examples/job-runs-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ops/lineage-graph",
+   "library": "ops",
+   "name": "lineage-graph",
+   "version": 1,
+   "file": "libraries/ops/fragments/lineage-graph.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "runs",
+   "summary": "Where data comes from and where it goes - sources, steps and outputs joined by what feeds what.",
+   "description": "Nodes are datasets, jobs and reports; an edge says that one feeds the next. Nodes are coloured by their kind and laid out from the sources onwards.",
+   "tags": [
+    "lineage",
+    "dependencies",
+    "graph"
+   ],
+   "keywords": [
+    "lineage",
+    "provenance",
+    "upstream",
+    "downstream",
+    "dag"
+   ],
+   "questions": [],
+   "use_when": [
+    "A figure or a dataset is traced back to its sources, or forward to who reads it."
+   ],
+   "avoid_when": [
+    "The steps of one run are read in time: use ops/run-timeline.",
+    "Relations that are not a flow are shown: use core/network-graph."
+   ],
+   "data": {
+    "table": "nodes",
+    "in-words": "One row per node (id, label and optionally kind) and one row per edge (from, to and optionally a label).",
+    "sample-row": {
+     "id": "trades",
+     "label": "Trades",
+     "kind": "dataset"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "nodes",
+     "type": "table",
+     "required": true,
+     "doc": "One row per node",
+     "allowed": {
+      "max-rows": 2000
+     },
+     "columns": [
+      {
+       "name": "id",
+       "type": "text",
+       "required": true,
+       "doc": "The node's id"
+      },
+      {
+       "name": "label",
+       "type": "text",
+       "required": true,
+       "doc": "The node's name"
+      },
+      {
+       "name": "kind",
+       "type": "text",
+       "required": false,
+       "doc": "What it is, such as dataset, job or report; colours the node"
+      }
+     ]
+    },
+    {
+     "name": "edges",
+     "type": "table",
+     "required": true,
+     "doc": "One row per edge",
+     "allowed": {
+      "max-rows": 2000
+     },
+     "columns": [
+      {
+       "name": "from",
+       "type": "text",
+       "required": true,
+       "doc": "The id of the node that feeds"
+      },
+      {
+       "name": "to",
+       "type": "text",
+       "required": true,
+       "doc": "The id of the node that is fed"
+      },
+      {
+       "name": "label",
+       "type": "text",
+       "required": false,
+       "doc": "What is passed"
+      }
+     ]
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Lineage"
+    }
+   ],
+   "slots": {},
+   "events": [],
+   "panel_kinds": [
+    "graph"
+   ],
+   "example_use": {
+    "use": "ops/lineage-graph@1",
+    "with": {
+     "nodes": {
+      "from": "$.nodes",
+      "columns": {
+       "id": "ID",
+       "label": "NAME",
+       "kind": "TYPE"
+      }
+     },
+     "edges": {
+      "from": "$.edges",
+      "columns": {
+       "from": "SRC",
+       "to": "DST"
+      }
+     }
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/run-timeline",
+    "core/network-graph"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/lineage-graph.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: lineage-graph-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'lineage-graph'\" }\ndata:\n  nodes:\n    rows:\n      - { ID: feed, NAME: Trade feed, TYPE: dataset }\n      - { ID: load, NAME: Daily load, TYPE: job }\n      - { ID: trades, NAME: Trades, TYPE: dataset }\n      - { ID: pnl, NAME: P&L report, TYPE: report }\n  edges:\n    rows:\n      - { SRC: feed, DST: load, WHAT: files }\n      - { SRC: load, DST: trades, WHAT: \"1,204 rows\" }\n      - { SRC: trades, DST: pnl, WHAT: positions }\npanels:\n  - use: ops/lineage-graph@1\n    with:\n      nodes: { from: $.nodes, columns: { id: ID, label: NAME } }\n      edges: { from: $.edges, columns: { from: SRC, to: DST } }"
+   },
+   "used_in": [
+    "libraries/ops/examples/lineage-graph-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ops/log-tail",
+   "library": "ops",
+   "name": "log-tail",
+   "version": 1,
+   "file": "libraries/ops/fragments/log-tail.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "runs",
+   "summary": "The newest lines of a log - when, how serious, from what and what it said; errors marked.",
+   "description": "One row per line, newest first, and no more than the limit. A line of level error is marked. A click names the line's source and time.",
+   "tags": [
+    "log",
+    "messages",
+    "errors"
+   ],
+   "keywords": [
+    "log",
+    "tail",
+    "console",
+    "trace",
+    "errors"
+   ],
+   "questions": [],
+   "use_when": [
+    "The last lines of a service's log are read while it runs."
+   ],
+   "avoid_when": [
+    "Open problems are tracked: use ops/problem-list.",
+    "Calls with durations and costs are reviewed: use ai/call-log."
+   ],
+   "data": {
+    "table": "rows",
+    "in-words": "One row per line: when it was written, its level (error, warn, info or debug), optionally its source, and the message.",
+    "sample-row": {
+     "at": "2026-01-15T09:00:01Z",
+     "level": "error",
+     "origin": "loader",
+     "message": "Feed file missing"
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "rows",
+     "type": "table",
+     "required": true,
+     "doc": "One row per line",
+     "columns": [
+      {
+       "name": "at",
+       "type": "datetime",
+       "required": true,
+       "doc": "When it was written (ISO 8601)"
+      },
+      {
+       "name": "level",
+       "type": "text",
+       "required": true,
+       "doc": "error, warn, info or debug"
+      },
+      {
+       "name": "origin",
+       "type": "text",
+       "required": false,
+       "doc": "What wrote it"
+      },
+      {
+       "name": "message",
+       "type": "text",
+       "required": true,
+       "doc": "What it said"
+      }
+     ]
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "doc": "The most lines shown, the newest",
+     "default": 100,
+     "allowed": {
+      "min": 1,
+      "max": 1000
+     }
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Log"
+    },
+    {
+     "name": "empty",
+     "type": "text",
+     "required": false,
+     "doc": "The words shown when there are no rows; the panel's own default when not given"
+    }
+   ],
+   "slots": {},
+   "events": [
+    {
+     "name": "open",
+     "payload": {
+      "at": "text",
+      "origin": "text"
+     },
+     "doc": "A line was chosen"
+    }
+   ],
+   "panel_kinds": [
+    "table"
+   ],
+   "example_use": {
+    "use": "ops/log-tail@1",
+    "with": {
+     "rows": {
+      "from": "$.log",
+      "columns": {
+       "at": "WHEN",
+       "level": "LEVEL",
+       "origin": "FROM",
+       "message": "TEXT"
+      }
+     },
+     "limit": 100
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/problem-list",
+    "ops/job-runs"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/log-tail.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: log-tail-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'log-tail'\" }\ndata:\n  log:\n    rows:\n      - { WHEN: \"2026-01-15T09:00:01Z\", LEVEL: info, FROM: loader, TEXT: Reading the feed folder }\n      - { WHEN: \"2026-01-15T09:00:04Z\", LEVEL: error, FROM: loader, TEXT: Feed file missing }\n      - { WHEN: \"2026-01-15T09:00:02Z\", LEVEL: warn, FROM: scheduler, TEXT: Run started late }\npanels:\n  - use: ops/log-tail@1\n    with:\n      rows: { from: $.log, columns: { at: WHEN, level: LEVEL, origin: FROM, message: TEXT } }"
+   },
+   "used_in": [
+    "libraries/ops/examples/log-tail-full.sutra.yaml"
    ],
    "picture": null
   },
@@ -29085,6 +30002,89 @@
    "picture": null
   },
   {
+   "id": "ops/sla-figure",
+   "library": "ops",
+   "name": "sla-figure",
+   "version": 1,
+   "file": "libraries/ops/fragments/sla-figure.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "health",
+   "summary": "A service level against its target - the share met, the gap to the target and how many were missed.",
+   "description": "One record: the share met (0 to 1) and the target, optionally the window it covers and how many were missed. The figure is drawn with the gap to the target beside it, up or down.",
+   "tags": [
+    "sla",
+    "service-level",
+    "target"
+   ],
+   "keywords": [
+    "sla",
+    "slo",
+    "availability",
+    "attainment",
+    "objective"
+   ],
+   "questions": [],
+   "use_when": [
+    "One service level is read against its target."
+   ],
+   "avoid_when": [
+    "Many services are compared: use ops/health-board.",
+    "A use of a capacity is read: use ops/capacity-bars."
+   ],
+   "data": {
+    "table": "record",
+    "in-words": "One record: attained (0 to 1), target (0 to 1), optionally the window in words and the number missed.",
+    "sample-row": {
+     "attained": 0.987,
+     "target": 0.99,
+     "window": "Last 30 days",
+     "missed": 4
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "record",
+     "type": "record{attained: number, target: number, window: text?, missed: number?}",
+     "required": true,
+     "doc": "The share met and the target (both 0 to 1), optionally the window it covers and how many were missed"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The figure's label",
+     "default": "Service level"
+    }
+   ],
+   "slots": {},
+   "events": [],
+   "panel_kinds": [
+    "metric"
+   ],
+   "example_use": {
+    "use": "ops/sla-figure@1",
+    "with": {
+     "record": "{attained: $.sla.MET, target: $.sla.GOAL, window: $.sla.WINDOW, missed: $.sla.MISSED}"
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/health-board",
+    "ops/throughput-chart"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/sla-figure.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: sla-figure-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'sla-figure'\" }\ndata:\n  sla: { record: { MET: 0.987, GOAL: 0.99, WINDOW: Last 30 days, MISSED: 4 } }\npanels:\n  - use: ops/sla-figure@1\n    with:\n      record: \"{attained: $.sla.MET, target: $.sla.GOAL}\""
+   },
+   "used_in": [
+    "libraries/ops/examples/sla-figure-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
    "id": "ops/task-board",
    "library": "ops",
    "name": "task-board",
@@ -29218,6 +30218,129 @@
    },
    "used_in": [
     "libraries/ops/examples/task-board-full.sutra.yaml"
+   ],
+   "picture": null
+  },
+  {
+   "id": "ops/throughput-chart",
+   "library": "ops",
+   "name": "throughput-chart",
+   "version": 1,
+   "file": "libraries/ops/fragments/throughput-chart.v1.fragment.yaml",
+   "kind": "fragment",
+   "status": "stable",
+   "category": "health",
+   "summary": "Work done and failed through time, against the capacity when one is given.",
+   "description": "One row per period: how much was done and, optionally, how much failed. The capacity, when given, is drawn as a dashed line.",
+   "tags": [
+    "throughput",
+    "volume",
+    "capacity",
+    "time"
+   ],
+   "keywords": [
+    "throughput",
+    "rate",
+    "volume",
+    "load",
+    "backlog"
+   ],
+   "questions": [],
+   "use_when": [
+    "Volume through time is read against what the system can carry."
+   ],
+   "avoid_when": [
+    "Single runs are reviewed: use ops/job-runs.",
+    "Resources are compared at one moment: use ops/capacity-bars."
+   ],
+   "data": {
+    "table": "rows",
+    "in-words": "One row per period: when it starts, how much was done and optionally how much failed.",
+    "sample-row": {
+     "at": "2026-01-15T09:00:00Z",
+     "done": 1200,
+     "failed": 3
+    }
+   },
+   "aggregates": [],
+   "params": [
+    {
+     "name": "rows",
+     "type": "table",
+     "required": true,
+     "doc": "One row per period",
+     "columns": [
+      {
+       "name": "at",
+       "type": "datetime",
+       "required": true,
+       "doc": "When the period starts (ISO 8601)"
+      },
+      {
+       "name": "done",
+       "type": "number",
+       "required": true,
+       "doc": "How much was done"
+      },
+      {
+       "name": "failed",
+       "type": "number",
+       "required": false,
+       "doc": "How much failed"
+      }
+     ]
+    },
+    {
+     "name": "capacity",
+     "type": "number",
+     "required": false,
+     "doc": "What the system can carry in one period; drawn as a dashed line"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "doc": "The panel's title",
+     "default": "Throughput"
+    },
+    {
+     "name": "unit",
+     "type": "text",
+     "required": false,
+     "doc": "The unit of the axis, such as msg/s"
+    }
+   ],
+   "slots": {},
+   "events": [],
+   "panel_kinds": [
+    "area"
+   ],
+   "example_use": {
+    "use": "ops/throughput-chart@1",
+    "with": {
+     "rows": {
+      "from": "$.traffic",
+      "columns": {
+       "at": "WHEN",
+       "done": "OK",
+       "failed": "ERR"
+      }
+     },
+     "capacity": 2000
+    }
+   },
+   "combines_with": [],
+   "see_also": [
+    "ops/job-runs",
+    "ops/capacity-bars"
+   ],
+   "replaced_by": null,
+   "sutra_example": {
+    "file": "libraries/ops/examples/throughput-chart.sutra.yaml",
+    "source": "rachana: 1.9\nsutra: throughput-chart-example\nversion: 1\nlibraries: [ops@1]\ntitle: { id: \"'throughput-chart'\" }\ndata:\n  traffic:\n    rows:\n      - { WHEN: \"2026-01-15T09:00:00Z\", OK: 1200, ERR: 3 }\n      - { WHEN: \"2026-01-15T10:00:00Z\", OK: 1650, ERR: 12 }\n      - { WHEN: \"2026-01-15T11:00:00Z\", OK: 900, ERR: 1 }\npanels:\n  - use: ops/throughput-chart@1\n    with:\n      rows: { from: $.traffic, columns: { at: WHEN, done: OK } }"
+   },
+   "used_in": [
+    "libraries/ops/examples/throughput-chart-full.sutra.yaml"
    ],
    "picture": null
   },
@@ -31812,7 +32935,7 @@
   }
  ],
  "gaps": {
-  "no_picture": 192,
+  "no_picture": 201,
   "no_example": 0
  }
 }

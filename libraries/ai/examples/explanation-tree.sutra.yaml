@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: explanation-tree-example
+version: 1
+libraries: [ai@1]
+title: { id: "'explanation-tree'" }
+data:
+  parts:
+    rows:
+      - { ID: total, UNDER: "", WHY: Change in P&L, AMT: -18.25 }
+      - { ID: rates, UNDER: total, WHY: Rates moved up, AMT: -42.5 }
+      - { ID: fx, UNDER: total, WHY: Currency gain, AMT: 12.25 }
+      - { ID: swap, UNDER: rates, WHY: Swap book, AMT: -30 }
+panels:
+  - use: ai/explanation-tree@1
+    with:
+      rows: { from: $.parts, columns: { id: ID, parent: UNDER, label: WHY, value: AMT } }

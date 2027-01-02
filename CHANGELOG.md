@@ -5,6 +5,10 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **Nine more fragments for operations and AI work** (`ops` 1.1.0, `ai` 1.1.0; additions only): `ops/sla-figure`, `ops/throughput-chart`,
+  `ops/log-tail`, `ops/capacity-bars`, `ops/lineage-graph`, `ops/checklist`, `ai/explanation-tree`, `ai/feedback-bar` and
+  `ai/generated-frame`, each with two examples and their ViewModels; a test reads every `ops` and `ai` example in the JavaScript runtime
+  against the JVM's answer.
 - **Bundled libraries and examples may stay at an older level.** The guard accepts any supported level, 1.2 or later and never newer
   than the newest released one, compared part by part (1.10 after 1.9), instead of requiring the newest.
 - **Drishti Elements 5.3.0 vendored** (`js/vendor/drishti-elements/5.3.0/`, the pack of commit `aa0f2231`; every pin moved by `tools/js/vendor_elements.py`): the pack now holds `drishti-inputs-runs` and `drishti-views-drag`, and the rows editor ships as the lazy part `elements/drishti-inputs-forms/drishti_inputs-forms-rows.js`. The Elements 5.3 test reads the pack's libraries.
