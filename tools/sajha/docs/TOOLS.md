@@ -131,7 +131,7 @@ applied in order), and or `tables` (new sources, as `publish_ui` takes them; omi
 result is checked like a publish, and a refusal changes nothing. The answer holds the new `sutra`, so a later edit starts from it.
 Refusals: `RGK-171` the result does not pass the check (with `problems`) · `RGK-172` board unknown, expired, someone else's or being
 streamed · `RGK-175` nothing to change, or both `sutra` and `operations` · `RGK-176` an operation was refused · `RGK-177` operations are not
-taken for a Drishti board (send the whole `sutra`).
+taken for a Drishti board (send a whole new Sutra as `sutra`).
 
 ## begin_ui, add_panel, end_ui (framed streaming; write a board)
 

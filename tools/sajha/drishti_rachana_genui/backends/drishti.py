@@ -204,7 +204,7 @@ class DrishtiBackend(DrishtiApps):
     def update(self, a):
         if a.get("operations"):
             return {"updated": False, "error": {"code": "RGK-177", "message": "editing operations are not taken for a Drishti board: "
-                                                "send the whole sutra"}}
+                                                "send a whole new Sutra"}}
         if not a.get("sutra"):
             return {"updated": False, "error": {"code": "RGK-175", "message": "give the new sutra"}}
         out = self.publish({k: a[k] for k in ("board", "sutra", "title", "note", "tables") if a.get(k)})
