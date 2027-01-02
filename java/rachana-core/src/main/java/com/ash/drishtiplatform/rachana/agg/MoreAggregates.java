@@ -295,7 +295,7 @@ public final class MoreAggregates {
     public static final class PercentileExc extends Holistics.OfValues {
         private final double p;
 
-        public PercentileExc(double p) {
+        PercentileExc(double p) {
             if (!(p > 0 && p < 1)) {
                 throw new IllegalArgumentException("percentile_exc takes p between 0 and 1, exclusive (0.25), not " + p);
             }
@@ -331,7 +331,7 @@ public final class MoreAggregates {
         private final double value;
         private final boolean ascending;
 
-        public RankAvg(double value, double ascending) {
+        RankAvg(double value, double ascending) {
             if (Double.isNaN(value)) {
                 throw new IllegalArgumentException("rank_avg takes the value to rank (rank_avg(PNL, 1000))");
             }
@@ -382,7 +382,7 @@ public final class MoreAggregates {
         private final double value;
         private final int digits;
 
-        public PercentRankOf(double value, double digits) {
+        PercentRankOf(double value, double digits) {
             if (Double.isNaN(value)) {
                 throw new IllegalArgumentException("percent_rank_of takes the value to rank (percent_rank_of(PNL, 1000))");
             }

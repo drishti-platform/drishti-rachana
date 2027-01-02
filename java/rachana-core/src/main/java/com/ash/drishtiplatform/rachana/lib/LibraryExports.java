@@ -128,7 +128,7 @@ public final class LibraryExports {
         return null;
     }
 
-    public static Object plain(PNode n) {
+    static Object plain(PNode n) {
         if (n == null) {
             return null;
         }

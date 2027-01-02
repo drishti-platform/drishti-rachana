@@ -253,7 +253,7 @@ public final class Builtins {
     public static final class Count extends Tally {
         private final boolean rows;
 
-        public Count(boolean rows) {
+        Count(boolean rows) {
             this.rows = rows;
         }
 
@@ -293,7 +293,7 @@ public final class Builtins {
     public static final class MinMax implements SqlAggregate<Object> {
         private final boolean max;
 
-        public MinMax(boolean max) {
+        MinMax(boolean max) {
             this.max = max;
         }
 
@@ -607,7 +607,7 @@ public final class Builtins {
         private final double q;
         private final String name;
 
-        public Quantile(String name, double q) {
+        Quantile(String name, double q) {
             if (!(q >= 0 && q <= 1)) {
                 throw new IllegalArgumentException("a percentile is between 0 and 1 (0.99), not " + q);
             }

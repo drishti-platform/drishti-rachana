@@ -73,7 +73,7 @@ class FragmentDocTextTest {
         String manifest = "library: x\nexports:\n  fragments:\n    " + lines.get(0) + "\n";
         PNode root = new PositionalYamlReader().read(manifest);
         @SuppressWarnings("unchecked")
-        Map<String, Object> entry = (Map<String, Object>) ((List<Object>) LibraryExports.plain(root.map().get("exports").map().get("fragments"))).get(0);
+        Map<String, Object> entry = (Map<String, Object>) ((List<Object>) plain(root.map().get("exports").map().get("fragments"))).get(0);
         @SuppressWarnings("unchecked")
         Map<String, Map<String, Object>> params = (Map<String, Map<String, Object>>) entry.get("params");
         assertThat(params.get("delta")).containsOnlyKeys("type", "optional", "doc").containsEntry("doc", HARD_PLAIN);
@@ -82,5 +82,15 @@ class FragmentDocTextTest {
         assertThat(cols.get("x")).containsEntry("doc", "x, the position: \"left\" to right, ü");
         assertThat(entry.get("summary")).isEqualTo("One figure, with commas, colons: and quotes in its docs.");
         assertThat(LibraryExports.stale(root.map().get("exports"), files)).isNull();
+    }
+
+    /** A node as plain maps, lists and values. */
+    private static Object plain(PNode n) {
+        if (n.isMap()) {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            n.map().forEach((k, v) -> m.put(k, plain(v)));
+            return m;
+        }
+        return n.isList() ? n.list().stream().map(FragmentDocTextTest::plain).toList() : n.value();
     }
 }

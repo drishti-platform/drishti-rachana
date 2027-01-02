@@ -5,6 +5,7 @@
 package com.ash.drishtiplatform.rachana.design.ops;
 
 import com.ash.drishtiplatform.rachana.SutraText;
+import com.ash.drishtiplatform.rachana.internal.SutraLines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,7 @@ final class PanelLines {
 
     private static int dashLine(List<String> block, int dash) {
         int d = 0;
-        while (d < block.size() && !(SutraText.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
+        while (d < block.size() && !(SutraLines.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
             d++;
         }
         if (d == block.size()) {
@@ -43,13 +44,13 @@ final class PanelLines {
             SutraText.flow(block, d, m);
             return;
         }
-        int keyIndent = first.substring(dash + 1).isBlank() ? SutraText.indent(block.get(d + 1))
-                : dash + 1 + SutraText.indent(first.substring(dash + 1));
+        int keyIndent = first.substring(dash + 1).isBlank() ? SutraLines.indent(block.get(d + 1))
+                : dash + 1 + SutraLines.indent(first.substring(dash + 1));
         String pad = " ".repeat(keyIndent);
         int at = -1;
         for (int l = d; l < block.size() && at < 0; l++) {
             String body = l == d ? pad + first.substring(keyIndent) : block.get(l);
-            if (SutraText.indent(body) == keyIndent && body.startsWith(key + ":", keyIndent)) {
+            if (SutraLines.indent(body) == keyIndent && body.startsWith(key + ":", keyIndent)) {
                 at = l;
             }
         }
@@ -89,13 +90,13 @@ final class PanelLines {
                 while (n < lines.size() && lines.get(n).isBlank()) {
                     n++;
                 }
-                if (n < lines.size() && SutraText.indent(lines.get(n)) > keyIndent) {
+                if (n < lines.size() && SutraLines.indent(lines.get(n)) > keyIndent) {
                     e = n;
                     continue;
                 }
                 break;
             }
-            int ind = SutraText.indent(t);
+            int ind = SutraLines.indent(t);
             if (ind > keyIndent || ind == keyIndent && t.startsWith("-", keyIndent)) {
                 e++;
             } else {

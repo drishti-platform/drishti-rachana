@@ -4,6 +4,7 @@
  */
 package com.ash.drishtiplatform.rachana;
 
+import com.ash.drishtiplatform.rachana.internal.SutraLines;
 import com.ash.drishtiplatform.rachana.model.Area;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.Sutra;
@@ -84,7 +85,7 @@ public final class SutraLayoutEditor {
             }
         }
         List<String> lines = new ArrayList<>(List.of(source.split("\n", -1)));
-        SutraText.Blocks blocks = SutraText.blocks(lines, root);
+        SutraLines.Blocks blocks = SutraLines.blocks(lines, root);
         List<String> changes = new ArrayList<>();
 
         // the new value of each panel: placement, or as written
@@ -139,7 +140,7 @@ public final class SutraLayoutEditor {
         }
         out.addAll(lines.subList(blocks.end(), lines.size()));
         int fromVersion = sutra.version();
-        int version = bump ? SutraText.bumpVersion(out, root) : fromVersion;
+        int version = bump ? SutraLines.bumpVersion(out, root) : fromVersion;
         String text = String.join("\n", out);
         verify(text, ids, target, dropHidden);
         return new Edit(text, fromVersion, version, changes);
@@ -177,7 +178,7 @@ public final class SutraLayoutEditor {
     /** Sets ({@code value}) or removes ({@code null}) top-level keys of one panel item. */
     private static void edit(List<String> block, int dash, Map<String, String> set) {
         int d = 0;
-        while (d < block.size() && !(SutraText.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
+        while (d < block.size() && !(SutraLines.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
             d++;
         }
         String after = block.get(d).substring(dash + 1).strip();
@@ -190,17 +191,17 @@ public final class SutraLayoutEditor {
 
     private static void mapping(List<String> block, int d, int dash, Map<String, String> set) {
         String first = block.get(d);
-        int keyIndent = first.substring(dash + 1).isBlank() ? SutraText.indent(block.get(d + 1)) : dash + 1 + SutraText.indent(first.substring(dash + 1));
+        int keyIndent = first.substring(dash + 1).isBlank() ? SutraLines.indent(block.get(d + 1)) : dash + 1 + SutraLines.indent(first.substring(dash + 1));
         int kindLine = -1;
         for (Map.Entry<String, String> e : set.entrySet()) {
             int at = -1;
             for (int l = d; l < block.size(); l++) {
                 String t = block.get(l);
                 String body = l == d ? " ".repeat(keyIndent) + t.substring(keyIndent) : t;
-                if (SutraText.indent(body) == keyIndent && body.startsWith(e.getKey() + ":", keyIndent)) {
+                if (SutraLines.indent(body) == keyIndent && body.startsWith(e.getKey() + ":", keyIndent)) {
                     at = l;
                 }
-                if (SutraText.indent(body) == keyIndent && body.startsWith("kind:", keyIndent)) {
+                if (SutraLines.indent(body) == keyIndent && body.startsWith("kind:", keyIndent)) {
                     kindLine = l;
                 }
             }
@@ -219,7 +220,7 @@ public final class SutraLayoutEditor {
                 int after = kindLine >= 0 ? kindLine : d;
                 for (int l = d + 1; l < block.size(); l++) {         // next to the size keys it already has, if any
                     String t = block.get(l);
-                    if (SutraText.indent(t) == keyIndent && SIZE_KEYS.stream().anyMatch(k -> t.startsWith(k + ":", keyIndent))) {
+                    if (SutraLines.indent(t) == keyIndent && SIZE_KEYS.stream().anyMatch(k -> t.startsWith(k + ":", keyIndent))) {
                         after = l;
                     }
                 }

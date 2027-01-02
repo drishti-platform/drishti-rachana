@@ -104,8 +104,8 @@ public final class Analytic {
 
     /** A page id; a bookmark or hierarchy name; a field of the model ({@code table.column}, any depth; spaces allowed as in a model's display names). */
     public static final Pattern PAGE_ID = Pattern.compile("[a-z][a-z0-9-]{0,63}");
-    public static final Pattern LABEL = Pattern.compile("[^\\s][^\\n]{0,119}");
-    public static final Pattern MODEL = Pattern.compile("(table:)?[A-Za-z][A-Za-z0-9_.-]{0,99}(@[0-9]+(\\.[0-9]+){0,2})?");
-    public static final Pattern ISO_DATE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
-    public static final Pattern RELATIVE = Pattern.compile("[a-z][a-z0-9-]{0,39}");
+    static final Pattern LABEL = Pattern.compile("[^\\s][^\\n]{0,119}");
+    static final Pattern MODEL = Pattern.compile("(table:)?[A-Za-z][A-Za-z0-9_.-]{0,99}(@[0-9]+(\\.[0-9]+){0,2})?");
+    static final Pattern ISO_DATE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
+    static final Pattern RELATIVE = Pattern.compile("[a-z][a-z0-9-]{0,39}");
 }

@@ -34,7 +34,7 @@ public final class OrderedPick implements SqlAggregate<Object> {
 
     private final boolean last;
 
-    public OrderedPick(boolean last) {
+    OrderedPick(boolean last) {
         this.last = last;
     }
 

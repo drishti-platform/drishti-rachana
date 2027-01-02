@@ -159,7 +159,7 @@ public final class Holistics {
     public static final class TrimMean extends OfValues {
         private final double pct;
 
-        public TrimMean(double pct) {
+        TrimMean(double pct) {
             if (!(pct >= 0 && pct < 1)) {
                 throw new IllegalArgumentException("trimmean leaves out a fraction from 0 to under 1 of the values (0.1), not " + pct);
             }
@@ -187,7 +187,7 @@ public final class Holistics {
         private final boolean largest;
         private final int k;
 
-        public Kth(String name, double k) {
+        Kth(String name, double k) {
             if (!(k >= 1 && k == CoreMath.rint(k) && k <= Integer.MAX_VALUE)) {
                 throw new IllegalArgumentException(name + " takes a whole k of 1 or more (kth_largest(NOTIONAL, 3)), not " + k);
             }
@@ -396,7 +396,7 @@ public final class Holistics {
         private final String sep;
         private final boolean distinct;
 
-        public StringAgg(String sep, boolean distinct) {
+        StringAgg(String sep, boolean distinct) {
             this.sep = sep == null ? ", " : sep;
             this.distinct = distinct;
         }

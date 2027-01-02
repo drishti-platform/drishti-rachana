@@ -17,8 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Every public and protected type and member of the seven published modules ({@link ApiSurfaceTest#MODULES}) has a doc comment with words,
- * by the compiler's own doclint; missing {@code @param} or {@code @return} tags are not counted. The only exceptions are the members
- * listed in {@code java/undocumented-pending.txt}, which are to be made non-public.
+ * by the compiler's own doclint; missing {@code @param} or {@code @return} tags are not counted. {@code internal} packages are not API
+ * (as in {@link ApiSurfaceTest}) and are not checked.
  */
 class DocCommentsTest {
 
@@ -46,23 +46,17 @@ class DocCommentsTest {
             assertTrue(javac.getTask(null, files, found, options, null, files.getJavaFileObjectsFromPaths(sources)).call(),
                     () -> "the sources do not compile: " + found.getDiagnostics().stream().filter(d -> d.getKind() == Diagnostic.Kind.ERROR).limit(5).toList());
         }
-        List<String> pending = new ArrayList<>(Files.readAllLines(root.resolve("undocumented-pending.txt")).stream()
-                .filter(l -> !l.isBlank() && !l.startsWith("#")).toList());
         List<String> bare = new ArrayList<>();
         for (Diagnostic<? extends JavaFileObject> d : found.getDiagnostics()) {
             String words = d.getMessage(Locale.ROOT);
             if (!words.startsWith("no comment") && !words.startsWith("no main description")) {
                 continue;
             }
-            Path file = Path.of(d.getSource().toUri());
-            String line = Files.readAllLines(file).get((int) d.getLineNumber() - 1).strip();
-            String relative = root.relativize(file).toString().replace('\\', '/')
-                    .replaceFirst("/src/main/java/com/ash/drishtiplatform/rachana/", "/");
-            if (!pending.remove(relative + "\t" + line.substring(0, Math.min(120, line.length())))) {
-                bare.add(relative + ":" + d.getLineNumber() + "  " + line);
+            String file = root.relativize(Path.of(d.getSource().toUri())).toString().replace('\\', '/');
+            if (!file.contains("/internal/")) {
+                bare.add(file + ":" + d.getLineNumber() + "  " + words);
             }
         }
         assertEquals(List.of(), bare, "public members with no doc comment: write what a reader needs, or make them non-public");
-        assertEquals(List.of(), pending, "lines of java/undocumented-pending.txt that no longer apply: delete them");
     }
 }

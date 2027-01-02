@@ -54,7 +54,7 @@ public final class MapSupport {
     private final TtlCache<String, Map<EntityRef, Entity>> documents;
     private final TtlCache<String, List<EntityRef>> listings;
 
-    public MapSupport(TableProvider router, ElCompiler el, Formats formats, PanelLimits limits) {
+    MapSupport(TableProvider router, ElCompiler el, Formats formats, PanelLimits limits) {
         this.router = router;
         this.el = el;
         this.formats = formats;

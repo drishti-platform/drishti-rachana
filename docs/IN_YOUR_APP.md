@@ -3,6 +3,8 @@
 
 How to run what you wrote: embed Rachana and Elements in your own Flask or FastAPI application, run the standalone server, keep tables live and editable, speak the Data Protocol, and use the command line and the SDKs. Writing the Sutra is [WRITING_SUTRAS.md](WRITING_SUTRAS.md).
 
+Packages named `internal` are not API, even when they are on your classpath: they change without notice.
+
 ## Rachana and Elements in your own Flask or FastAPI application
 
 You have a Python web application and you want Rachana screens in it: a Sutra file for the layout, a Python function for each table, and

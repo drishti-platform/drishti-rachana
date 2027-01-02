@@ -516,7 +516,6 @@
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.LangFiles
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.LibraryGates
 [experimental] class public final class com.ash.drishtiplatform.rachana.tools.LibraryTool
-[experimental] class public final class com.ash.drishtiplatform.rachana.tools.Tools
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract110
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract111
 [experimental] class public final class com.ash.drishtiplatform.rachana.view.Contract113
@@ -663,7 +662,6 @@
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraLayoutEditor$Edit
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraLayoutEditor$Placement
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraStore$Change
-[experimental] class public static final record com.ash.drishtiplatform.rachana.SutraText$Blocks
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraWiring$Node
 [experimental] class public static final record com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page
 [experimental] class public static final record com.ash.drishtiplatform.rachana.analytic.Prepass$Ref
@@ -1021,19 +1019,8 @@
 [experimental] com.ash.drishtiplatform.rachana.SutraStore$Change$Kind :: public static com.ash.drishtiplatform.rachana.SutraStore$Change$Kind[] com.ash.drishtiplatform.rachana.SutraStore$Change$Kind.values()
 [experimental] com.ash.drishtiplatform.rachana.SutraStore$Change$Kind :: public static final com.ash.drishtiplatform.rachana.SutraStore$Change$Kind com.ash.drishtiplatform.rachana.SutraStore$Change$Kind.PUT
 [experimental] com.ash.drishtiplatform.rachana.SutraStore$Change$Kind :: public static final com.ash.drishtiplatform.rachana.SutraStore$Change$Kind com.ash.drishtiplatform.rachana.SutraStore$Change$Kind.REMOVED
-[experimental] com.ash.drishtiplatform.rachana.SutraText :: public static com.ash.drishtiplatform.rachana.SutraText$Blocks com.ash.drishtiplatform.rachana.SutraText.blocks(java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.parse.PNode)
-[experimental] com.ash.drishtiplatform.rachana.SutraText :: public static int com.ash.drishtiplatform.rachana.SutraText.bumpVersion(java.util.List<java.lang.String>,com.ash.drishtiplatform.rachana.parse.PNode)
-[experimental] com.ash.drishtiplatform.rachana.SutraText :: public static int com.ash.drishtiplatform.rachana.SutraText.indent(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.SutraText :: public static java.lang.String com.ash.drishtiplatform.rachana.SutraText.flowSet(java.lang.String,java.lang.String,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.SutraText :: public static void com.ash.drishtiplatform.rachana.SutraText.flow(java.util.List<java.lang.String>,int,java.util.Map<java.lang.String, java.lang.String>)
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public com.ash.drishtiplatform.rachana.SutraText$Blocks(int,int,int,java.util.List<java.util.List<java.lang.String>>)
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public final boolean com.ash.drishtiplatform.rachana.SutraText$Blocks.equals(java.lang.Object)
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public final int com.ash.drishtiplatform.rachana.SutraText$Blocks.hashCode()
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public final java.lang.String com.ash.drishtiplatform.rachana.SutraText$Blocks.toString()
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public int com.ash.drishtiplatform.rachana.SutraText$Blocks.dash()
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public int com.ash.drishtiplatform.rachana.SutraText$Blocks.end()
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public int com.ash.drishtiplatform.rachana.SutraText$Blocks.start()
-[experimental] com.ash.drishtiplatform.rachana.SutraText$Blocks :: public java.util.List<java.util.List<java.lang.String>> com.ash.drishtiplatform.rachana.SutraText$Blocks.items()
 [experimental] com.ash.drishtiplatform.rachana.SutraWiring :: public static java.util.List<com.ash.drishtiplatform.rachana.SutraProblem> com.ash.drishtiplatform.rachana.SutraWiring.check(com.ash.drishtiplatform.rachana.model.Sutra)
 [experimental] com.ash.drishtiplatform.rachana.SutraWiring :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.SutraWiring.texts(com.ash.drishtiplatform.rachana.model.Panel,com.ash.drishtiplatform.rachana.model.Wiring$Children)
 [experimental] com.ash.drishtiplatform.rachana.SutraWiring :: public static java.util.Map<java.lang.String, com.ash.drishtiplatform.rachana.SutraWiring$Node> com.ash.drishtiplatform.rachana.SutraWiring.nodes(com.ash.drishtiplatform.rachana.model.Sutra)
@@ -1077,7 +1064,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Avg :: public com.ash.drishtiplatform.rachana.agg.Builtins$Avg()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Avg :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.Builtins$Avg.finish(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Avg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Builtins$Avg.name()
-[experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Count :: public com.ash.drishtiplatform.rachana.agg.Builtins$Count(boolean)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Count :: public int com.ash.drishtiplatform.rachana.agg.Builtins$Count.inputs()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Count :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.Builtins$Count.add(java.lang.Object,com.ash.drishtiplatform.rachana.agg.Batch)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Count :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Builtins$Count.name()
@@ -1098,7 +1084,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Distinct :: public long com.ash.drishtiplatform.rachana.agg.Builtins$Distinct.bytes(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$KSum :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Builtins$KSum.toString()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public byte[] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.encode(java.lang.Object)
-[experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public com.ash.drishtiplatform.rachana.agg.Builtins$MinMax(boolean)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public com.ash.drishtiplatform.rachana.agg.Kind com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.kind()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public int com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.inputs()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.finish(java.lang.Object)
@@ -1110,7 +1095,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.sqlState(java.util.List<java.lang.String>)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$MinMax :: public long com.ash.drishtiplatform.rachana.agg.Builtins$MinMax.bytes(java.lang.Object)
-[experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Quantile :: public com.ash.drishtiplatform.rachana.agg.Builtins$Quantile(java.lang.String,double)
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Quantile :: public double com.ash.drishtiplatform.rachana.agg.Builtins$Quantile.q()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Quantile :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Builtins$Quantile.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Builtins$Quantile :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.Builtins$Quantile.sqlState(java.util.List<java.lang.String>)
@@ -1186,7 +1170,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Iqr :: public com.ash.drishtiplatform.rachana.agg.Holistics$Iqr()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Iqr :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$Iqr.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Iqr :: public java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.agg.Holistics$Iqr.sqlState(java.util.List<java.lang.String>)
-[experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Kth :: public com.ash.drishtiplatform.rachana.agg.Holistics$Kth(java.lang.String,double)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Kth :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$Kth.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Kth :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$Kth.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Mode :: public com.ash.drishtiplatform.rachana.agg.Holistics$Mode()
@@ -1194,13 +1177,11 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Mode :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.Holistics$Mode.result(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Mode :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$Mode.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$Mode :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$Mode.name()
-[experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg(java.lang.String,boolean)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg.finish(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg.result(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$StringAgg.resultUnit()
-[experimental] com.ash.drishtiplatform.rachana.agg.Holistics$TrimMean :: public com.ash.drishtiplatform.rachana.agg.Holistics$TrimMean(double)
 [experimental] com.ash.drishtiplatform.rachana.agg.Holistics$TrimMean :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Holistics$TrimMean.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.Kind :: public java.lang.String com.ash.drishtiplatform.rachana.agg.Kind.word()
 [experimental] com.ash.drishtiplatform.rachana.agg.Kind :: public static com.ash.drishtiplatform.rachana.agg.Kind com.ash.drishtiplatform.rachana.agg.Kind.valueOf(java.lang.String)
@@ -1267,11 +1248,9 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti.resultUnit()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti :: public java.util.List<java.lang.Object> com.ash.drishtiplatform.rachana.agg.MoreAggregates$ModeMulti.values(java.lang.Object)
-[experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf :: public com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf(double,double)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentRankOf.resultUnit()
-[experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc :: public com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc(double)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$PercentileExc.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public byte[] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.encode(java.lang.Object)
@@ -1287,7 +1266,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.resultUnit()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product :: public long com.ash.drishtiplatform.rachana.agg.MoreAggregates$Product.bytes(java.lang.Object)
-[experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg(double,double)
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg.emptyNote()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg.name()
 [experimental] com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg :: public java.lang.String com.ash.drishtiplatform.rachana.agg.MoreAggregates$RankAvg.resultUnit()
@@ -1306,7 +1284,6 @@
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public boolean com.ash.drishtiplatform.rachana.agg.OrderedPick.numeric()
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public byte[] com.ash.drishtiplatform.rachana.agg.OrderedPick.encode(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public com.ash.drishtiplatform.rachana.agg.Kind com.ash.drishtiplatform.rachana.agg.OrderedPick.kind()
-[experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public com.ash.drishtiplatform.rachana.agg.OrderedPick(boolean)
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public int com.ash.drishtiplatform.rachana.agg.OrderedPick.inputs()
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Double com.ash.drishtiplatform.rachana.agg.OrderedPick.finish(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.agg.OrderedPick :: public java.lang.Object com.ash.drishtiplatform.rachana.agg.OrderedPick.add(java.lang.Object,com.ash.drishtiplatform.rachana.agg.Batch)
@@ -1345,11 +1322,7 @@
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.NO_VALUE_OPS
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.PANEL_KEYS
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.Set<java.lang.String> com.ash.drishtiplatform.rachana.analytic.Analytic.QUERY_KEYS
-[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.ISO_DATE
-[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.LABEL
-[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.MODEL
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.PAGE_ID
-[experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.RELATIVE
 [experimental] com.ash.drishtiplatform.rachana.analytic.Analytic :: public static final java.util.regex.Pattern com.ash.drishtiplatform.rachana.analytic.Analytic.WINDOW
 [experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page com.ash.drishtiplatform.rachana.analytic.AnalyticPages.page(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.analytic.AnalyticPages :: public com.ash.drishtiplatform.rachana.analytic.AnalyticPages$Page com.ash.drishtiplatform.rachana.analytic.AnalyticPages.pageOf(java.lang.String)
@@ -1685,7 +1658,6 @@
 [experimental] com.ash.drishtiplatform.rachana.bind.LinkResolver :: public default java.lang.String com.ash.drishtiplatform.rachana.bind.LinkResolver.codeFor(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.LinkResolver :: public default java.util.Optional<java.lang.String> com.ash.drishtiplatform.rachana.bind.LinkResolver.kindOf(java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.bind.LinkResolver :: public static final com.ash.drishtiplatform.rachana.bind.LinkResolver com.ash.drishtiplatform.rachana.bind.LinkResolver.NONE
-[experimental] com.ash.drishtiplatform.rachana.bind.MapSupport :: public com.ash.drishtiplatform.rachana.bind.MapSupport(com.ash.drishtiplatform.rachana.bind.TableProvider,com.ash.drishtiplatform.rachana.el.ElCompiler,com.ash.drishtiplatform.rachana.format.Formats,com.ash.drishtiplatform.rachana.bind.PanelLimits)
 [experimental] com.ash.drishtiplatform.rachana.bind.MapSupport :: public java.util.Map<java.lang.String, com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup> com.ash.drishtiplatform.rachana.bind.MapSupport.resolve(java.util.List<com.ash.drishtiplatform.rachana.model.Panel>,java.util.function.Predicate<java.lang.String>,com.ash.drishtiplatform.rachana.bind.AsOf,com.ash.drishtiplatform.rachana.bind.Masker)
 [experimental] com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup :: public com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup(com.ash.drishtiplatform.rachana.view.PanelData$GeoLink,com.ash.drishtiplatform.rachana.view.PanelData$GeoShade)
 [experimental] com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup :: public com.ash.drishtiplatform.rachana.view.PanelData$GeoLink com.ash.drishtiplatform.rachana.bind.MapSupport$Lookup.link()
@@ -3129,7 +3101,6 @@
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryBundle :: public static com.ash.drishtiplatform.rachana.lib.LibraryBundle com.ash.drishtiplatform.rachana.lib.LibraryBundle.archive(java.lang.String,byte[],java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryBundle :: public static com.ash.drishtiplatform.rachana.lib.LibraryBundle com.ash.drishtiplatform.rachana.lib.LibraryBundle.ofBytes(java.lang.String,java.util.Map<java.lang.String, byte[]>,java.lang.String)
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryBundle :: public static com.ash.drishtiplatform.rachana.lib.LibraryBundle com.ash.drishtiplatform.rachana.lib.LibraryBundle.ofText(java.lang.String,java.util.Map<java.lang.String, java.lang.String>,java.lang.String)
-[experimental] com.ash.drishtiplatform.rachana.lib.LibraryExports :: public static java.lang.Object com.ash.drishtiplatform.rachana.lib.LibraryExports.plain(com.ash.drishtiplatform.rachana.parse.PNode)
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryExports :: public static java.lang.String com.ash.drishtiplatform.rachana.lib.LibraryExports.json(java.lang.Object,boolean)
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryExports :: public static java.lang.String com.ash.drishtiplatform.rachana.lib.LibraryExports.stale(com.ash.drishtiplatform.rachana.parse.PNode,java.util.Map<java.lang.String, byte[]>)
 [experimental] com.ash.drishtiplatform.rachana.lib.LibraryExports :: public static java.util.List<java.lang.String> com.ash.drishtiplatform.rachana.lib.LibraryExports.lines(java.util.Map<java.lang.String, byte[]>)
@@ -5445,7 +5416,6 @@
 [experimental] com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit :: public java.lang.String com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit.needed()
 [experimental] com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit :: public java.lang.String com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit.status()
 [experimental] com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit :: public java.lang.String com.ash.drishtiplatform.rachana.tools.LibraryTool$Fit.table()
-[experimental] com.ash.drishtiplatform.rachana.tools.Tools :: public static final java.lang.String com.ash.drishtiplatform.rachana.tools.Tools.AREA
 [experimental] com.ash.drishtiplatform.rachana.view.Contract110 :: public static java.lang.String com.ash.drishtiplatform.rachana.view.Contract110.uses(com.ash.drishtiplatform.rachana.view.ViewModel)
 [experimental] com.ash.drishtiplatform.rachana.view.Contract111 :: public static com.ash.drishtiplatform.rachana.view.ViewModel com.ash.drishtiplatform.rachana.view.Contract111.forPainter(com.ash.drishtiplatform.rachana.view.ViewModel,int)
 [experimental] com.ash.drishtiplatform.rachana.view.Contract111 :: public static java.lang.String com.ash.drishtiplatform.rachana.view.Contract111.uses(com.ash.drishtiplatform.rachana.view.ViewModel)

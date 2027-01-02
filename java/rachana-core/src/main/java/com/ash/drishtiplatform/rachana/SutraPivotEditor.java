@@ -4,6 +4,7 @@
  */
 package com.ash.drishtiplatform.rachana;
 
+import com.ash.drishtiplatform.rachana.internal.SutraLines;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.PivotSpec;
 import com.ash.drishtiplatform.rachana.model.Sutra;
@@ -70,7 +71,7 @@ public final class SutraPivotEditor {
             throw new IllegalArgumentException("cannot read the Sutra: " + e.getMessage(), e);
         }
         List<String> lines = new ArrayList<>(List.of(source.split("\n", -1)));
-        SutraText.Blocks blocks = SutraText.blocks(lines, root);
+        SutraLines.Blocks blocks = SutraLines.blocks(lines, root);
         List<String> block = new ArrayList<>(blocks.items().get(index));
         Object raw = panel.options().get(Panel.PIVOT);
         Map<String, Object> value = value(raw, before.with(arrangement));
@@ -81,7 +82,7 @@ public final class SutraPivotEditor {
             out.addAll(i == index ? block : blocks.items().get(i));
         }
         out.addAll(lines.subList(blocks.end(), lines.size()));
-        int version = SutraText.bumpVersion(out, root);
+        int version = SutraLines.bumpVersion(out, root);
         String text = String.join("\n", out);
         verify(text, panelId, arrangement);
         return new SutraLayoutEditor.Edit(text, sutra.version(), version, changes(panelId, before, arrangement));
@@ -116,7 +117,7 @@ public final class SutraPivotEditor {
     /** Replaces (or adds) the block's {@code pivot:} key and every line nested under it. */
     private static void replace(List<String> block, int dash, Map<String, Object> value) {
         int d = 0;
-        while (d < block.size() && !(SutraText.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
+        while (d < block.size() && !(SutraLines.indent(block.get(d)) == dash && block.get(d).length() > dash && block.get(d).charAt(dash) == '-')) {
             d++;
         }
         String first = block.get(d);
@@ -138,12 +139,12 @@ public final class SutraPivotEditor {
             block.addAll(d, List.of(edited.split("\n", -1)));
             return;
         }
-        int keyIndent = first.substring(dash + 1).isBlank() ? SutraText.indent(block.get(d + 1))
-                : dash + 1 + SutraText.indent(first.substring(dash + 1));
+        int keyIndent = first.substring(dash + 1).isBlank() ? SutraLines.indent(block.get(d + 1))
+                : dash + 1 + SutraLines.indent(first.substring(dash + 1));
         String pad = " ".repeat(keyIndent);
         int at = -1;
         for (int l = d + 1; l < block.size(); l++) {
-            if (block.get(l).startsWith(pad + Panel.PIVOT + ":") && SutraText.indent(block.get(l)) == keyIndent) {
+            if (block.get(l).startsWith(pad + Panel.PIVOT + ":") && SutraLines.indent(block.get(l)) == keyIndent) {
                 at = l;
             }
         }
@@ -159,7 +160,7 @@ public final class SutraPivotEditor {
         }
         if (at >= 0) {
             int end = at + 1;
-            while (end < block.size() && (block.get(end).isBlank() ? nestedAfter(block, end, keyIndent) : SutraText.indent(block.get(end)) > keyIndent)) {
+            while (end < block.size() && (block.get(end).isBlank() ? nestedAfter(block, end, keyIndent) : SutraLines.indent(block.get(end)) > keyIndent)) {
                 end++;
             }
             for (int l = end - 1; l >= at; l--) {
@@ -179,7 +180,7 @@ public final class SutraPivotEditor {
     private static boolean nestedAfter(List<String> block, int from, int keyIndent) {
         for (int l = from; l < block.size(); l++) {
             if (!block.get(l).isBlank()) {
-                return SutraText.indent(block.get(l)) > keyIndent;
+                return SutraLines.indent(block.get(l)) > keyIndent;
             }
         }
         return false;

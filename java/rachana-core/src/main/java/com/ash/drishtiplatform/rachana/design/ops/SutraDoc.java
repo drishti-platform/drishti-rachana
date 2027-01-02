@@ -5,6 +5,7 @@
 package com.ash.drishtiplatform.rachana.design.ops;
 
 import com.ash.drishtiplatform.rachana.SutraText;
+import com.ash.drishtiplatform.rachana.internal.SutraLines;
 import com.ash.drishtiplatform.rachana.model.Panel;
 import com.ash.drishtiplatform.rachana.model.Sutra;
 import com.ash.drishtiplatform.rachana.parse.PNode;
@@ -70,9 +71,9 @@ final class SutraDoc {
         }
     }
 
-    private SutraText.Blocks blocks() {
+    private SutraLines.Blocks blocks() {
         try {
-            return SutraText.blocks(lines, root());
+            return SutraLines.blocks(lines, root());
         } catch (IllegalArgumentException e) {
             throw new OpException(OpException.UNEDITABLE, e.getMessage());
         }
@@ -126,7 +127,7 @@ final class SutraDoc {
     void moveItem(String id, String near, boolean before) {
         int from = index(id);
         int k = near == null ? -1 : itemOf(near);
-        SutraText.Blocks b = blocks();
+        SutraLines.Blocks b = blocks();
         List<List<String>> items = new ArrayList<>();
         b.items().forEach(it -> items.add(new ArrayList<>(it)));
         List<String> moved = items.remove(from);
@@ -151,7 +152,7 @@ final class SutraDoc {
             throw new OpException(OpException.NO_PANEL, "this Sutra has no use number " + n + " of a shared block");
         }
         String ref = list.get(k).map().get("use").text();
-        SutraText.Blocks b = blocks();
+        SutraLines.Blocks b = blocks();
         List<List<String>> items = new ArrayList<>();
         b.items().forEach(it -> items.add(new ArrayList<>(it)));
         if (remove) {
@@ -175,7 +176,7 @@ final class SutraDoc {
         write(b, items);
     }
 
-    private void write(SutraText.Blocks b, List<List<String>> items) {
+    private void write(SutraLines.Blocks b, List<List<String>> items) {
         List<String> out = new ArrayList<>(lines.subList(0, b.start()));
         items.forEach(out::addAll);
         out.addAll(lines.subList(b.end(), lines.size()));
@@ -185,7 +186,7 @@ final class SutraDoc {
     /** Sets ({@code value}) or removes ({@code null}) one key of the panel {@code id}. */
     void setPanelKey(String id, String key, Object value) {
         int i = index(id);
-        SutraText.Blocks b = blocks();
+        SutraLines.Blocks b = blocks();
         List<List<String>> items = new ArrayList<>();
         b.items().forEach(it -> items.add(new ArrayList<>(it)));
         try {
@@ -199,7 +200,7 @@ final class SutraDoc {
     /** Inserts a new panel so that it becomes the {@code at}-th (0-based) panel in the file. */
     void insertPanel(int expandedAt, Map<String, Object> keys) {
         int at = expandedAt <= 0 ? 0 : item(expandedAt - 1) + 1;       // after the written item of the panel before it (a use is one item)
-        SutraText.Blocks b = blocks();
+        SutraLines.Blocks b = blocks();
         List<List<String>> items = new ArrayList<>();
         b.items().forEach(it -> items.add(new ArrayList<>(it)));
         boolean flow = PanelLines.isFlow(items.get(Math.min(Math.max(at - 1, 0), items.size() - 1)), b.dash());
@@ -209,7 +210,7 @@ final class SutraDoc {
 
     void removePanel(String id) {
         int i = index(id);
-        SutraText.Blocks b = blocks();
+        SutraLines.Blocks b = blocks();
         List<List<String>> items = new ArrayList<>();
         b.items().forEach(it -> items.add(new ArrayList<>(it)));
         items.remove(i);
