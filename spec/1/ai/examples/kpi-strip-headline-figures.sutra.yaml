@@ -1,0 +1,9 @@
+# intent: kpi-strip. Tables: sales(revenue: number, orders: integer).
+rachana: 1.13
+sutra: headline-figures
+version: 1
+title: { id: "'Headline figures'" }
+data: { sales: { table: sales } }
+panels:
+  - { id: revenue, kind: metric, label: Revenue, value: "sum($.sales, 'revenue')", fmt: amount0, span: 6 }
+  - { id: orders, kind: metric, label: Orders, value: "sum($.sales, 'orders')", fmt: amount0, span: 6 }

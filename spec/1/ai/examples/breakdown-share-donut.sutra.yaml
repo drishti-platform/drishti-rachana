@@ -1,0 +1,8 @@
+# intent: breakdown. Tables: sales(region: text, revenue: number).
+rachana: 1.13
+sutra: revenue-share
+version: 1
+title: { id: "'Revenue share'" }
+data: { sales: { table: sales } }
+panels:
+  - { id: share, kind: hbar, shape: donut, rows: $.sales, label: "@.region", value: "@.revenue" }

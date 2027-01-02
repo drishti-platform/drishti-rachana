@@ -1,0 +1,9 @@
+# intent: ranking. Tables: sales(product: text, revenue: number).
+rachana: 1.13
+sutra: top-products
+version: 1
+title: { id: "'Top products'" }
+data: { sales: { table: sales } }
+panels:
+  - { id: total, kind: metric, label: All products, value: "sum($.sales, 'revenue')", fmt: amount0 }
+  - { id: top, kind: hbar, title: Ten largest, rows: "take(sort($.sales, @.revenue, true), 10)", label: "@.product", value: "@.revenue", fmt: amount0 }

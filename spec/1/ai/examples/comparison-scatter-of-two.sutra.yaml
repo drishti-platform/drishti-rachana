@@ -1,0 +1,9 @@
+# intent: comparison. Tables: desks(desk: text, pnl: number, risk: number).
+rachana: 1.13
+sutra: risk-return
+version: 1
+title: { id: "'Risk and return'" }
+data: { desks: { table: desks } }
+panels:
+  - { id: scatter, kind: scatter, rows: $.desks, x: risk, y: pnl, label: desk, xLabel: Risk, yLabel: PnL }
+  - { id: figures, kind: table, rows: $.desks, columns: [ { label: Desk, bind: "@.desk" }, { label: PnL per risk, bind: "@.pnl / @.risk", fmt: pct2 } ] }

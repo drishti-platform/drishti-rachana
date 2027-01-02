@@ -1,0 +1,9 @@
+# intent: trend. Tables: daily(day: date, revenue: number, cost: number).
+rachana: 1.13
+sutra: revenue-and-cost
+version: 1
+title: { id: "'Revenue and cost'" }
+data: { daily: { table: daily } }
+panels:
+  - { id: latest, kind: metric, label: Latest revenue, value: "last(sort($.daily, @.day)).revenue", fmt: amount0 }
+  - { id: trend, kind: area, rows: "sort($.daily, lambda r: r.day)", x: day, series: [revenue, cost] }

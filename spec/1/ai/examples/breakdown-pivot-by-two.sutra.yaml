@@ -1,0 +1,8 @@
+# intent: breakdown. Tables: positions(book: text, currency: text, value: number).
+rachana: 1.13
+sutra: positions-by-book
+version: 1
+title: { id: "'Positions by book and currency'" }
+data: { positions: { table: positions } }
+panels:
+  - { id: by-book, kind: pivot, rows: $.positions, by: book, across: currency, value: value, fmt: amount0 }

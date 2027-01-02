@@ -15,6 +15,9 @@ Entries are written per release; the regime's unreleased work is listed after th
   `ops/log-tail`, `ops/capacity-bars`, `ops/lineage-graph`, `ops/checklist`, `ai/explanation-tree`, `ai/feedback-bar` and
   `ai/generated-frame`, each with two examples and their ViewModels; a test reads every `ops` and `ai` example in the JavaScript runtime
   against the JVM's answer.
+- **The prompt kit** (`spec/1/ai/`), generated from the language: a grammar card, one card per panel kind, the function list, 22 reviewed
+  examples by intent, a system block and a fix guide; every panel and example is a conformance case. The GenUI kit serves it as the MCP
+  prompt `dashboard` and, to a host with its own MCP surface, as `rachana://spec/1/...` resources.
 - **GenUI kit tools `describe_table` and `update_dashboard`**: one table's columns, with row, distinct and empty counts for a board of the
   caller's (never a value); and a published board changed under its own link by a new Sutra or editing operations, checked like a publish,
   all or nothing.

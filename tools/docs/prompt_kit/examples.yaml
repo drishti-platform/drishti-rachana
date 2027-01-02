@@ -1,0 +1,293 @@
+# Copyright (c) 2026 Ashutosh Sinha. Proprietary: see LICENSE.
+# The reviewed examples by intent (tools/docs/prompt_kit.py). `tables` gives the columns each example reads; every example is checked against
+# them by the GenUI kit's rules and compiled, by all three compilers, as a conformance case. Two of each intent, the second larger.
+- intent: kpi-strip
+  name: headline-figures
+  tables: { sales: { revenue: number, orders: integer } }
+  sutra: |
+    rachana: 1.13
+    sutra: headline-figures
+    version: 1
+    title: { id: "'Headline figures'" }
+    data: { sales: { table: sales } }
+    panels:
+      - { id: revenue, kind: metric, label: Revenue, value: "sum($.sales, 'revenue')", fmt: amount0, span: 6 }
+      - { id: orders, kind: metric, label: Orders, value: "sum($.sales, 'orders')", fmt: amount0, span: 6 }
+- intent: kpi-strip
+  name: figures-with-change
+  tables: { sales: { revenue: number, prior: number, margin: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: figures-with-change
+    version: 1
+    title: { id: "'Figures against last year'" }
+    data: { sales: { table: sales } }
+    panels:
+      - { id: revenue, kind: metric, label: Revenue, value: "sum($.sales, 'revenue')", delta: "sum($.sales, 'revenue') - sum($.sales, 'prior')", fmt: amount0, deltaFmt: signed0, goodWhen: higher, span: 4 }
+      - { id: margin, kind: metric, label: Average margin, value: "avg($.sales, 'margin')", fmt: pct2, span: 4 }
+      - { id: rows, kind: metric, label: Rows, value: "count($.sales)", fmt: amount0, span: 4 }
+- intent: ranking
+  name: by-region
+  tables: { sales: { region: text, revenue: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: revenue-by-region
+    version: 1
+    title: { id: "'Revenue by region'" }
+    data: { sales: { table: sales } }
+    panels:
+      - { id: ranked, kind: hbar, rows: "sort($.sales, @.revenue, true)", label: "@.region", value: "@.revenue", fmt: amount0 }
+- intent: ranking
+  name: top-ten-with-total
+  tables: { sales: { product: text, revenue: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: top-products
+    version: 1
+    title: { id: "'Top products'" }
+    data: { sales: { table: sales } }
+    panels:
+      - { id: total, kind: metric, label: All products, value: "sum($.sales, 'revenue')", fmt: amount0 }
+      - { id: top, kind: hbar, title: Ten largest, rows: "take(sort($.sales, @.revenue, true), 10)", label: "@.product", value: "@.revenue", fmt: amount0 }
+- intent: trend
+  name: over-time
+  tables: { daily: { day: date, revenue: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: daily-revenue
+    version: 1
+    title: { id: "'Daily revenue'" }
+    data: { daily: { table: daily } }
+    panels:
+      - { id: trend, kind: line, rows: "sort($.daily, lambda r: r.day)", x: day, y: revenue }
+- intent: trend
+  name: two-series
+  tables: { daily: { day: date, revenue: number, cost: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: revenue-and-cost
+    version: 1
+    title: { id: "'Revenue and cost'" }
+    data: { daily: { table: daily } }
+    panels:
+      - { id: latest, kind: metric, label: Latest revenue, value: "last(sort($.daily, @.day)).revenue", fmt: amount0 }
+      - { id: trend, kind: area, rows: "sort($.daily, lambda r: r.day)", x: day, series: [revenue, cost] }
+- intent: breakdown
+  name: share-donut
+  tables: { sales: { region: text, revenue: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: revenue-share
+    version: 1
+    title: { id: "'Revenue share'" }
+    data: { sales: { table: sales } }
+    panels:
+      - { id: share, kind: hbar, shape: donut, rows: $.sales, label: "@.region", value: "@.revenue" }
+- intent: breakdown
+  name: pivot-by-two
+  tables: { positions: { book: text, currency: text, value: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: positions-by-book
+    version: 1
+    title: { id: "'Positions by book and currency'" }
+    data: { positions: { table: positions } }
+    panels:
+      - { id: by-book, kind: pivot, rows: $.positions, by: book, across: currency, value: value, fmt: amount0 }
+- intent: detail-grid
+  name: plain-table
+  tables: { trades: { trade_id: text, book: text, value: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: trade-list
+    version: 1
+    title: { id: "'Trades'" }
+    data: { trades: { table: trades } }
+    panels:
+      - id: trades
+        kind: table
+        rows: $.trades
+        search: true
+        columns:
+          - { label: Trade, bind: "@.trade_id" }
+          - { label: Book, bind: "@.book" }
+          - { label: Value, bind: "@.value", fmt: amount0, total: sum }
+- intent: detail-grid
+  name: filtered-grid
+  tables: { trades: { trade_id: text, book: text, value: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: trade-blotter
+    version: 1
+    title: { id: "'Trades by book'" }
+    controls: [ { id: book, kind: dropdown, label: Book, options: "unique(map($.trades, @.book))", default: "" } ]
+    data: { trades: { table: trades } }
+    panels:
+      - id: trades
+        kind: grid
+        rows: "if(args.book == '', $.trades, $.trades[?@.book == args.book])"
+        rowKey: trade_id
+        search: true
+        sort: value desc
+- intent: comparison
+  name: two-measures
+  tables: { desks: { desk: text, pnl: number, risk: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: pnl-and-risk
+    version: 1
+    title: { id: "'PnL against risk'" }
+    data: { desks: { table: desks } }
+    panels:
+      - { id: pnl, kind: hbar, title: PnL, rows: $.desks, label: "@.desk", value: "@.pnl", fmt: signed0, span: 6 }
+      - { id: risk, kind: hbar, title: Risk, rows: $.desks, label: "@.desk", value: "@.risk", fmt: amount0, span: 6 }
+- intent: comparison
+  name: scatter-of-two
+  tables: { desks: { desk: text, pnl: number, risk: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: risk-return
+    version: 1
+    title: { id: "'Risk and return'" }
+    data: { desks: { table: desks } }
+    panels:
+      - { id: scatter, kind: scatter, rows: $.desks, x: risk, y: pnl, label: desk, xLabel: Risk, yLabel: PnL }
+      - { id: figures, kind: table, rows: $.desks, columns: [ { label: Desk, bind: "@.desk" }, { label: PnL per risk, bind: "@.pnl / @.risk", fmt: pct2 } ] }
+- intent: distribution
+  name: bins
+  tables: { returns: { low: number, high: number, n: integer } }
+  sutra: |
+    rachana: 1.13
+    sutra: return-distribution
+    version: 1
+    title: { id: "'Distribution of returns'" }
+    data: { returns: { table: returns } }
+    panels:
+      - { id: bins, kind: histogram, rows: $.returns, from: low, to: high, count: n }
+- intent: distribution
+  name: bins-with-figures
+  tables: { returns: { low: number, high: number, n: integer } }
+  sutra: |
+    rachana: 1.13
+    sutra: return-figures
+    version: 1
+    title: { id: "'Returns'" }
+    data: { returns: { table: returns } }
+    panels:
+      - { id: days, kind: metric, label: Days, value: "sum($.returns, 'n')", fmt: amount0 }
+      - { id: bins, kind: histogram, rows: $.returns, from: low, to: high, count: n, markers: [ { label: Zero, value: "0" } ] }
+- intent: master-detail
+  name: pick-and-show
+  tables: { accounts: { id: text, name: text, balance: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: account-picker
+    version: 1
+    title: { id: "'Accounts'" }
+    state: { picked: { type: text } }
+    data: { accounts: { table: accounts } }
+    panels:
+      - id: list
+        kind: table
+        rows: $.accounts
+        columns: [ { label: Name, bind: "@.name" }, { label: Balance, bind: "@.balance", fmt: amount0 } ]
+        emits: [ { name: pick, on: row-click, payload: { id: "@.id" } } ]
+      - { id: chosen, kind: markdown, text: "Chosen: ${@list.pick.id}", waits: list }
+- intent: master-detail
+  name: rows-of-the-picked
+  tables: { accounts: { id: text, name: text }, moves: { account: text, day: date, amount: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: account-moves
+    version: 1
+    title: { id: "'Account moves'" }
+    data: { accounts: { table: accounts }, moves: { table: moves } }
+    panels:
+      - id: list
+        kind: table
+        rows: $.accounts
+        columns: [ { label: Name, bind: "@.name" } ]
+        emits: [ { name: pick, on: row-click, payload: { id: "@.id" } } ]
+        span: 4
+      - id: moves
+        kind: table
+        span: 8
+        waits: list
+        rows: "$.moves[?@.account == @list.pick.id]"
+        columns: [ { label: Day, bind: "@.day", fmt: date }, { label: Amount, bind: "@.amount", fmt: signed0 } ]
+- intent: map
+  name: countries
+  tables: { countries: { iso3: text, value: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: country-map
+    version: 1
+    title: { id: "'By country'" }
+    data: { countries: { table: countries } }
+    panels:
+      - { id: map, kind: map, highlight: $.countries }
+- intent: map
+  name: map-and-ranking
+  tables: { countries: { iso3: text, name: text, value: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: country-exposure
+    version: 1
+    title: { id: "'Exposure by country'" }
+    data: { countries: { table: countries } }
+    panels:
+      - { id: map, kind: map, highlight: $.countries, drill: true, span: 8 }
+      - { id: top, kind: hbar, rows: "take(sort($.countries, @.value, true), 10)", label: "@.name", value: "@.value", fmt: amount0, span: 4 }
+- intent: status-board
+  name: states
+  tables: { jobs: { job: text, state: text } }
+  sutra: |
+    rachana: 1.13
+    sutra: job-states
+    version: 1
+    title: { id: "'Jobs'" }
+    data: { jobs: { table: jobs } }
+    panels:
+      - id: jobs
+        kind: table
+        rows: $.jobs
+        columns: [ { label: Job, bind: "@.job" }, { label: State, bind: "@.state", tone: status } ]
+- intent: status-board
+  name: counts-and-list
+  tables: { jobs: { job: text, state: text, minutes: integer } }
+  sutra: |
+    rachana: 1.13
+    sutra: job-health
+    version: 1
+    title: { id: "'Job health'" }
+    data: { jobs: { table: jobs } }
+    panels:
+      - { id: failed, kind: metric, label: Failed, value: "count($.jobs[?@.state == 'failed'])", fmt: amount0, tone: bad, span: 6 }
+      - { id: all, kind: metric, label: Jobs, value: "count($.jobs)", fmt: amount0, span: 6 }
+      - id: jobs
+        kind: table
+        rows: "sort($.jobs, @.minutes, true)"
+        columns: [ { label: Job, bind: "@.job" }, { label: State, bind: "@.state", tone: status }, { label: Minutes, bind: "@.minutes", fmt: amount0 } ]
+- intent: live-blotter
+  name: following-rows
+  tables: { orders: { id: text, symbol: text, price: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: order-blotter
+    version: 1
+    title: { id: "'Orders'" }
+    data: { orders: { table: orders, key: id, live: true } }
+    panels:
+      - { id: blotter, kind: live, rows: $.orders }
+- intent: live-blotter
+  name: blotter-with-figures
+  tables: { orders: { id: text, symbol: text, qty: number, price: number } }
+  sutra: |
+    rachana: 1.13
+    sutra: live-orders
+    version: 1
+    title: { id: "'Live orders'" }
+    data: { orders: { table: orders, key: id, live: true } }
+    panels:
+      - { id: count, kind: metric, label: Open orders, value: "count($.orders)", fmt: amount0 }
+      - { id: blotter, kind: live, rows: $.orders, sort: price desc }

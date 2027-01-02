@@ -1,0 +1,11 @@
+# intent: status-board. Tables: jobs(job: text, state: text).
+rachana: 1.13
+sutra: job-states
+version: 1
+title: { id: "'Jobs'" }
+data: { jobs: { table: jobs } }
+panels:
+  - id: jobs
+    kind: table
+    rows: $.jobs
+    columns: [ { label: Job, bind: "@.job" }, { label: State, bind: "@.state", tone: status } ]

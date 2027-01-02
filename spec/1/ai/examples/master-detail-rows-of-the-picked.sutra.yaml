@@ -1,0 +1,19 @@
+# intent: master-detail. Tables: accounts(id: text, name: text); moves(account: text, day: date, amount: number).
+rachana: 1.13
+sutra: account-moves
+version: 1
+title: { id: "'Account moves'" }
+data: { accounts: { table: accounts }, moves: { table: moves } }
+panels:
+  - id: list
+    kind: table
+    rows: $.accounts
+    columns: [ { label: Name, bind: "@.name" } ]
+    emits: [ { name: pick, on: row-click, payload: { id: "@.id" } } ]
+    span: 4
+  - id: moves
+    kind: table
+    span: 8
+    waits: list
+    rows: "$.moves[?@.account == @list.pick.id]"
+    columns: [ { label: Day, bind: "@.day", fmt: date }, { label: Amount, bind: "@.amount", fmt: signed0 } ]

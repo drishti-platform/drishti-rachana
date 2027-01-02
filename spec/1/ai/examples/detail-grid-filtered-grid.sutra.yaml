@@ -1,0 +1,14 @@
+# intent: detail-grid. Tables: trades(trade_id: text, book: text, value: number).
+rachana: 1.13
+sutra: trade-blotter
+version: 1
+title: { id: "'Trades by book'" }
+controls: [ { id: book, kind: dropdown, label: Book, options: "unique(map($.trades, @.book))", default: "" } ]
+data: { trades: { table: trades } }
+panels:
+  - id: trades
+    kind: grid
+    rows: "if(args.book == '', $.trades, $.trades[?@.book == args.book])"
+    rowKey: trade_id
+    search: true
+    sort: value desc
