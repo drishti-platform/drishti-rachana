@@ -80,6 +80,10 @@ is written in its own column names, you map yours onto them. The compiler rename
 | `RCH-2101` | an expression does not compile | quote it, check `==`, `group()` and the function names; there is no `number()`: read a control's or a text's number with `value(x)` |
 | `RCH-2023` | an option the panel kind does not take | drop it; `rowKey` on a `table` means keyed rows: use `kind: grid` with `rowKey` |
 | `RCH-2093` (warning) | the board's own doc is thin | write a one-line summary and a description |
+| `RGK-136` to `RGK-139` (warnings) | a donut of more than 12 slices, a line whose `x` is not in order, a metric with no `fmt`, a table of more than 20 columns | the message says what to write instead |
+
+A problem of the compiler may carry `fix.edits` (`[{range, text}]`): a certain repair, applied and compiled again before it is offered, so
+it never leaves more errors. Apply the edits from the last to the first and check again.
 
 ## 3. Safety rules (what the kit enforces, what the prompt should say)
 

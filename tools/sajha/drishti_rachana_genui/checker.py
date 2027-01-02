@@ -16,6 +16,7 @@ Kit codes (a host's, SPEC 6.2):
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
     RGK-135  a hand-written link: link(...), a link kind, an entity address (links come from `ref` columns)
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
+    RGK-136..139  advice, as warnings (drishti_rachana_genui.lint)
     RGK-160..167  publish_ui: a table source that cannot be read (drishti_rachana_genui.rows)
 
 Rows are never an input: tables are described by name and columns only (GD4).
@@ -31,7 +32,7 @@ from typing import Any, Optional
 
 import yaml
 
-from . import audit
+from . import audit, lint
 from .base import report_progress
 from .catalogue import Catalogue
 from .settings import settings
@@ -404,6 +405,8 @@ def kit_check(text: str, tables: Optional[dict], cat: Catalogue, probs: _Problem
                 probs.add("RGK-112", f"table '{t}' has no column '{m.group(2)}'", p, expected=sorted(cols_of[t]))
     if count > s.max_panels:
         probs.add("RGK-103", f"{count} panels; at most {s.max_panels}: split the board or use fewer fragments", "/panels")
+    for a in lint.lint(doc, offered):
+        probs.add(a["code"], a["message"], a["path"], severity="warning")
     for d in doc_lint(text, "sutra.yaml", "sutra"):
         if d["path"] in ("/doc", "/doc/summary", "/doc/description"):
             probs.items.append({**d, "severity": "warning"})
@@ -495,9 +498,9 @@ def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = N
                       severity="error" if s.require_engine else "warning")
         else:
             engine_state = "v8"
-            res = r.check(text, file=f"{name or 'board'}.sutra.yaml", files=cat.library_files(plan["libraries"]))
+            res = r.check(text, file=f"{name or 'board'}.sutra.yaml", files=cat.library_files(plan["libraries"]), fix=True)
             for p in res.get("problems", []):
-                probs.items.append(p)
+                probs.items.append({**p, "fix": {"edits": p["fix"]}} if p.get("fix") else p)
     report_progress(3, 3, "doc lint done")
     errors = [p for p in probs.items if p.get("severity", "error") == "error"]
     items = sorted(probs.items, key=lambda p: (p["range"]["start"]["line"], p["range"]["start"]["column"], p["code"]))

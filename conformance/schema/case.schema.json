@@ -565,6 +565,7 @@
       "allOf": [ { "$ref": "#/$defs/sutraInputs" } ],
       "properties": {
         "given": { "$ref": "#/$defs/given" },
+        "fix": { "description": "True asks the runtime for the certain fixes of the problems (SPEC 6.1).", "type": "boolean" },
         "expect": {
           "type": "object", "additionalProperties": false, "minProperties": 1,
           "properties": {

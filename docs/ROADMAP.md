@@ -135,8 +135,6 @@ this is what it still has to deliver beyond them.
 - A **prompt kit** generated from the specification so it can never describe a language the compiler does not accept: a grammar card
   (about 1,500 tokens), one card per panel kind, a function list, reviewed examples by intent (each one a conformance case), a system
   block, a fix guide and the JSON Schema for structured output; every snippet in every card is compiled by a test.
-- **Certain fixes** on the twenty most frequent problem codes (a machine-applicable `fix`), and lint rules for generated Sutras (a donut
-  of more than 12 slices, a `line` whose `x` is not ordered, a metric with no `fmt`, a table of more than 20 columns).
 - An **evaluation harness** (`rachana eval --provider <adapter> --model <id> --kit <version>`): about 200 tasks, each a plain-words
   question, one to three tables and assertions over the ViewModel checked by code; metrics are first-try validity, validity after
   auto-fix and within three attempts, fulfilment and the fallback rate; a prompt-kit change that lowers first-try validity on the held-out

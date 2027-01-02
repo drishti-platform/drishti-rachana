@@ -343,7 +343,8 @@ shape level 1.0 was recorded in (SPEC 6.1). When the Sutra uses libraries (level
 compares it whole. From level 1.12, when the Sutra compiles without an error and holds a code panel, the actual also has
 `declarations`: the stored form of each code panel by panel id (SPEC 2.20.6), and `expect.declarations` compares it whole. For every `problem` case whose actual problems carry
 a `fix`, the runner also applies every fix, compiles again and fails the case if the number of problems grew
-(SPEC 6.1); a case need not ask for this.
+(SPEC 6.1); a case need not ask for this. A case whose `fix` is `true` asks the runtime for the certain fixes (SPEC 6.1), which a
+problem then carries as `fix: [{range, text}]`; without it no problem carries one.
 
 #### 5.9 `patch`
 
