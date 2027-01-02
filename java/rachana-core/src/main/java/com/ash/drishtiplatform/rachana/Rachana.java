@@ -202,6 +202,36 @@ public final class Rachana {
     }
 
     /**
+     * The certain repairs of a Sutra's problems (SPEC 6.1 "fix"), for a host whose caller asked for them. A proposal is compiled as the
+     * host compiled {@code sutra}: {@link #parser()}, then {@link SutraExpressions} over {@link #compiler()}, so with this instance's
+     * libraries, fragments and formats. {@link ProblemFixes.Fix#problem()} is the place in {@code problems}; a problem that compile does
+     * not report (a host's own check) gets none. Empty when nothing is certain; a fix is extra, so this never throws.
+     */
+    public List<ProblemFixes.Fix> fixes(String sutra, String file, String domain, List<SutraProblem> problems) {
+        java.util.function.Function<String, List<SutraProblem>> compile = text -> {
+            try {
+                return new SutraExpressions(compiler).check(parser.parse(text, file, domain));
+            } catch (SutraException e) {
+                return e.problems();
+            }
+        };
+        try {
+            List<SutraProblem> own = compile.apply(sutra);
+            List<ProblemFixes.Fix> out = new ArrayList<>();
+            for (ProblemFixes.Fix f : ProblemFixes.of(sutra, own, grammar,
+                    allFormats.atLevel(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).names(), compile)) {
+                int at = problems.indexOf(own.get(f.problem()));
+                if (at >= 0) {
+                    out.add(new ProblemFixes.Fix(at, f.offset(), f.endOffset(), f.text()));
+                }
+            }
+            return out;
+        } catch (RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    /**
      * The JSON Schema of its Sutras: Core's grammar and its profiles' keys and kinds.
      *
      * @param formats format names this server knows (core and packs)

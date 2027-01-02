@@ -659,7 +659,8 @@ public final class Cases {
     private static List<com.ash.drishtiplatform.rachana.SutraProblem> compileProblems(Map<String, Object> c,
             com.ash.drishtiplatform.rachana.profile.Grammar g, String file, String text) {
         try {
-            var sutra = new com.ash.drishtiplatform.rachana.parse.SutraParser(g).parse(text, file, "conformance");
+            // the parser of the case's own compile, formats of the Sutra's level included
+            var sutra = (g == at(c).grammar() ? at(c).parser() : new com.ash.drishtiplatform.rachana.parse.SutraParser(g)).parse(text, file, "conformance");
             return new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra);
         } catch (com.ash.drishtiplatform.rachana.SutraException e) {
             return e.problems();

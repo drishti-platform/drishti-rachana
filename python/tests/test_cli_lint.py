@@ -34,6 +34,14 @@ def test_json_and_sarif(tmp_path, capsys):
     assert s["version"] == "2.1.0" and s["runs"][0]["results"][0]["ruleId"].startswith("RCH-")
 
 
+def test_fixes_only_when_asked(tmp_path, capsys):
+    (tmp_path / "a.sutra.yaml").write_text(GOOD.replace("kind: metric,", "kind: metrc,"))
+    assert main(["lint", "--format", "json", str(tmp_path)]) == 1
+    assert "fix" not in json.loads(capsys.readouterr().out)[0]["problems"][0]
+    assert main(["lint", "--fixes", str(tmp_path)]) == 1
+    assert '    fix: 6:' in capsys.readouterr().out
+
+
 def test_usage_error_and_discovery(tmp_path):
     assert main(["lint", str(tmp_path / "missing")]) == 2
     (tmp_path / "node_modules").mkdir()

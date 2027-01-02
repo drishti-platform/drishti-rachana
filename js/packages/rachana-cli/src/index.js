@@ -20,7 +20,7 @@ export const STATUS = "lint, new, build, painter included, preview, studio, lib,
 
 const HELP = `rachana <command>
   new <dir> [--template <name>]                 a starter folder: a Sutra, sample data, rachana.yaml
-  lint [paths] [--format text|json|sarif] [--strict] [--libs <path>,...]   compile and lint, each Sutra at the level its rachana: key declares; exit 1 on errors
+  lint [paths] [--format text|json|sarif] [--strict] [--fixes] [--libs <path>,...]   compile and lint, each Sutra at the level its rachana: key declares; exit 1 on errors (--fixes: also the certain repairs)
   build [--src <dir>] [--out site] [--libs <path>,...]            a static site: Sutras, data, runtime bundle, pages
   preview <file> [--data <dir>] [--port <n>]    one screen in the browser (dev <dir> serves a folder)
   studio [folder] [--libs <path>,...] [--data <dir>] [--port <n>]   Rachana Studio: edit the folder's Sutras with a live preview and a fragment palette
@@ -30,7 +30,7 @@ const HELP = `rachana <command>
 `;
 
 /** Splits argv into positional arguments and --flags (a flag takes a value unless it is a known switch). */
-export function parseArgs(argv, switches = ["strict", "help", "test-once", "check", "reference", "python", "live", "with-live"]) {
+export function parseArgs(argv, switches = ["strict", "fixes", "help", "test-once", "check", "reference", "python", "live", "with-live"]) {
   const pos = [], flags = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];

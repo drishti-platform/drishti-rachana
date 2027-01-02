@@ -25,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     lint.add_argument("--format", choices=("text", "json", "sarif"), default="text")
     lint.add_argument("--strict", action="store_true", help="warnings fail too")
     lint.add_argument("--profiles", default="core")
+    lint.add_argument("--fixes", action="store_true", help="show the certain repair of a problem that has one (SPEC 6.1); no file is changed")
     lint.add_argument("--libs", default="", help="more fragment libraries: paths (comma-separated) of an unpacked library, an .rlib or a folder of them; also RACHANA_LIBS; the bundled libraries/ are always offered")
     conf = top.add_parser("conformance", help="conformance suite").add_subparsers(dest="action", required=True)
     r = conf.add_parser("run", help="run the suite through an adapter and write results/<runtime>.jsonl")
@@ -231,13 +232,14 @@ def find_sutras(paths: Sequence[str]) -> list[Path]:
     return out
 
 
-def lint_files(files: Sequence[Path], profiles: str = "core", level: Optional[str] = None, libs: Optional[dict] = None) -> list[dict]:
+def lint_files(files: Sequence[Path], profiles: str = "core", level: Optional[str] = None, libs: Optional[dict] = None,
+               fix: bool = False) -> list[dict]:
     """``[{"file", "ok", "problems"}]`` per file, from the bundle's ``check``: the same problem objects as the JVM and Node."""
     from .engine import Rachana
     r = Rachana(profiles=profiles)
     results = []
     for f in files:
-        res = r.check(f.read_text(encoding="utf-8"), file=str(f), level=level, files=libs)
+        res = r.check(f.read_text(encoding="utf-8"), file=str(f), level=level, files=libs, fix=fix)
         results.append({"file": str(f), "ok": res["ok"], "problems": res["problems"]})
     return results
 
@@ -253,7 +255,7 @@ def sarif(results: list[dict]) -> dict:
                                   for r in results for p in r["problems"]]}]}
 
 
-def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, profiles: str = "core", libs: str = "") -> int:
+def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, profiles: str = "core", libs: str = "", fixes: bool = False) -> int:
     """Each Sutra is read at the level its ``rachana:`` key declares (SPEC 2.1: the key ``rachana`` set to 1 is 1.0, set to 1.2 it is 1.2)."""
     import json
     from .libraries import bundle_files, project_libraries
@@ -262,7 +264,7 @@ def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, pro
     libraries, lib_problems = project_libraries(root, [x for x in libs.split(",") if x])
     for m in lib_problems:
         print(f"rachana: {m}", file=sys.stderr)
-    results = lint_files(files, profiles, None, bundle_files(libraries))
+    results = lint_files(files, profiles, None, bundle_files(libraries), fixes)
     bad = len(lib_problems) + sum(1 for r in results for p in r["problems"] if p["severity"] == "error" or (strict and p["severity"] == "warning"))
     if fmt == "json":
         print(json.dumps(results, indent=2, ensure_ascii=False))
@@ -274,6 +276,9 @@ def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, pro
                 st = p.get("range", {}).get("start", {})
                 first = p["message"].splitlines()[0] if p["message"] else ""
                 print(f"{r['file']}:{st.get('line', 1)}:{st.get('column', 1)}: {p['severity']} {p['code']}: {first}")
+                for f in p.get("fix") or []:
+                    a, b = f["range"]["start"], f["range"]["end"]
+                    print(f"    fix: {a['line']}:{a['column']}-{b['line']}:{b['column']} {json.dumps(f['text'], ensure_ascii=False)}")
         print(f"{len(results)} file(s), {bad} failing problem(s)")
     return 1 if bad else 0
 
@@ -292,7 +297,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return EXIT_USAGE
     if a.group == "lint":
         try:
-            return lint_main(a.paths, a.format, a.strict, a.profiles, a.libs)
+            return lint_main(a.paths, a.format, a.strict, a.profiles, a.libs, a.fixes)
         except (ImportError, FileNotFoundError) as e:
             print(f"rachana: {e}", file=sys.stderr)
             return EXIT_USAGE

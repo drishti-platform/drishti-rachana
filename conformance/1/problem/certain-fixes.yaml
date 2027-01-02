@@ -445,3 +445,19 @@ cases:
     expect:
       ok: false
       problems: [ { code: RCH-2011, fix: null }, { code: RCH-2010 } ]
+
+  - id: no-rename-to-a-format-newer-than-the-level
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.6
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      panels:
+        - { id: a, kind: metric, value: 1, fmt: amout }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2020, fix: null } ]

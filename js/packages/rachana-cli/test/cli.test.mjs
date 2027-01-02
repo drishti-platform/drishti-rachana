@@ -64,6 +64,18 @@ test("lint: exit codes and formats", { skip: !hasBundle && "bundle not built" },
   rmSync(d, { recursive: true });
 });
 
+test("lint --fixes: a problem with a certain repair carries it; without the flag none does", { skip: !hasBundle && "bundle not built" }, async () => {
+  const d = tmp();
+  writeFileSync(join(d, "a.sutra.yaml"), GOOD.replace("kind: metric,", "kind: metrc,"));
+  const plain = io(), asked = io(), text = io();
+  assert.equal(await main(["lint", "--format", "json", d], plain.io), 1);
+  assert.equal(JSON.parse(plain.o.out[0])[0].problems[0].fix, undefined);
+  assert.equal(await main(["lint", "--fixes", "--format", "json", d], asked.io), 1);
+  assert.equal(JSON.parse(asked.o.out[0])[0].problems[0].fix[0].text, "metric");
+  assert.equal(await main(["lint", "--fixes", d], text.io), 1);
+  assert.ok(text.o.out.some((l) => /^ {4}fix: 6:\d+-6:\d+ "metric"$/.test(l)), text.o.out.join("\n"));
+});
+
 test("lint checks live tables' declarations with the tools bundle", { skip: !hasBundle && "bundle not built" }, async () => {
   const d = tmp();
   writeFileSync(join(d, "orders.live.yaml"), "rachana: 1\nlive-table: orders\nsnapshot: s\nkey: id\ncolumns: [ { name: id } ]\n");

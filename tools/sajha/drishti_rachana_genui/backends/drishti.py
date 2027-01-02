@@ -180,7 +180,7 @@ class DrishtiBackend(DrishtiApps):
         return out if code == 200 else out if "error" in out else _err(f"DRS-{code}", "no link map")
 
     def check(self, a):
-        code, out = self._call("POST", PREFIX + "/check", {"sutra": a["sutra"]})      # the tables are the server's: not sent
+        code, out = self._call("POST", PREFIX + "/check", {"sutra": a["sutra"], "fix": True})      # the tables are the server's: not sent; fix: certain repairs, if it gives them
         if code != 200:
             return {"ok": False, "problems": [{"code": out["error"]["code"], "severity": "error", "message": out["error"]["message"]}],
                     "summary": out["error"]["message"], "attempt": {"n": 0, "max": 0}, "engine": "unavailable", "stop": code == 429}

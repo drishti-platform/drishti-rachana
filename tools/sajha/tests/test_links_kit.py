@@ -225,3 +225,12 @@ def checked_sutra(tools):
 
 def checked_token(tools):
     return tools["check_sutra"].execute({"sutra": checked_sutra(tools), "tables": {"limit_use": risk_data.SCHEMAS["limit_use"]}})["check_token"]
+
+
+def test_the_drishti_backend_asks_the_server_for_certain_fixes():
+    from drishti_rachana_genui.backends.drishti import DrishtiBackend
+    sent = []
+    b = DrishtiBackend.__new__(DrishtiBackend)
+    b._call = lambda *a: (sent.append(a), (200, {"ok": True, "check_token": "t"}))[1]
+    b.check({"sutra": "x"})
+    assert sent[0][2] == {"sutra": "x", "fix": True}

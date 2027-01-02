@@ -1,0 +1,84 @@
+/*
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+ * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+ */
+package com.ash.drishtiplatform.rachana.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.ash.drishtiplatform.rachana.ProblemFixes;
+import com.ash.drishtiplatform.rachana.Rachana;
+import com.ash.drishtiplatform.rachana.SutraException;
+import com.ash.drishtiplatform.rachana.SutraExpressions;
+import com.ash.drishtiplatform.rachana.SutraProblem;
+import com.ash.drishtiplatform.rachana.lib.LibraryResolver;
+import com.ash.drishtiplatform.rachana.lib.LibrarySet;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** The certain fixes a Java host asks its instance for, over the libraries the instance compiles with. */
+class HostFixesTest {
+
+    private static final Path REPO = Path.of("..", "..").toAbsolutePath().normalize();
+    private static final Rachana RACHANA = Rachana.core().language(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL)
+            .libraries(LibrarySet.of(LibraryResolver.folder(REPO.resolve("libraries"))));
+
+    private static String sutra(String level, String fmt) {
+        return """
+                rachana: %s
+                sutra: fix-demo
+                version: 1
+                libraries: [core@1]
+                title: { id: "'T'" }
+                data:
+                  limit: { record: { USED: 1, LIMIT: 2 } }
+                panels:
+                  - use: core/alert-banner@1
+                    as: over
+                    with: { show: "$.limit.USED > $.limit.LIMIT", text: Over }
+                  - { id: a, kind: metric, value: 1, fmt: %s }
+                """.formatted(level, fmt);
+    }
+
+    private static List<SutraProblem> compile(String text) {
+        try {
+            return new SutraExpressions(RACHANA.compiler()).check(RACHANA.parser().parse(text, "a.sutra.yaml", "demo"));
+        } catch (SutraException e) {
+            return e.problems();
+        }
+    }
+
+    @Test
+    void aSutraUsingALibraryGetsItsFixAndTheFixedTextCompiles() {
+        String source = sutra("1.13", "amout0");
+        List<SutraProblem> problems = compile(source);
+        List<ProblemFixes.Fix> fixes = RACHANA.fixes(source, "a.sutra.yaml", "demo", problems);
+        assertEquals(List.of("amount0"), fixes.stream().map(ProblemFixes.Fix::text).toList());
+        assertEquals(List.of(), compile(ProblemFixes.apply(source, fixes)));
+    }
+
+    @Test
+    void aProblemTheCompileDoesNotReportGetsNoFixAndTheIndexIsTheHostsOwn() {
+        String source = sutra("1.13", "amout0");
+        List<SutraProblem> problems = new ArrayList<>(compile(source));
+        problems.add(0, new SutraProblem("HOST-1", "a.sutra.yaml", "unknown panel kind 'metric'; expected one of metrics", null, "/panels/1/kind",
+                problems.get(0).range()));
+        assertEquals(List.of(1), RACHANA.fixes(source, "a.sutra.yaml", "demo", problems).stream().map(ProblemFixes.Fix::problem).toList());
+    }
+
+    @Test
+    void aFormatNewerThanTheSutrasLevelIsNotOffered() {
+        String source = """
+                rachana: 1.6
+                sutra: fix-demo
+                version: 1
+                match: { kind: demo }
+                title: { id: "'T'" }
+                panels:
+                  - { id: a, kind: metric, value: 1, fmt: amout }
+                """;
+        assertEquals(List.of(), RACHANA.fixes(source, "a.sutra.yaml", "demo", compile(source)));
+    }
+}

@@ -42,6 +42,7 @@
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.parse.SutraParser com.ash.drishtiplatform.rachana.Rachana.parser()
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public com.ash.drishtiplatform.rachana.profile.Grammar com.ash.drishtiplatform.rachana.Rachana.grammar()
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public java.lang.String com.ash.drishtiplatform.rachana.Rachana.language()
+[stable] com.ash.drishtiplatform.rachana.Rachana :: public java.util.List<com.ash.drishtiplatform.rachana.ProblemFixes$Fix> com.ash.drishtiplatform.rachana.Rachana.fixes(java.lang.String,java.lang.String,java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.SutraProblem>)
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public java.util.List<com.ash.drishtiplatform.rachana.profile.Profile> com.ash.drishtiplatform.rachana.Rachana.profiles()
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.Rachana.schema(java.util.Collection<java.lang.String>)
 [stable] com.ash.drishtiplatform.rachana.Rachana :: public java.util.Optional<com.ash.drishtiplatform.rachana.profile.Profile> com.ash.drishtiplatform.rachana.Rachana.profile(java.lang.String)
