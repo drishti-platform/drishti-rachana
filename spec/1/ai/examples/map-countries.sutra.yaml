@@ -1,0 +1,8 @@
+# intent: map. Tables: countries(iso3: text, value: number).
+rachana: 1.13
+sutra: country-map
+version: 1
+title: { id: "'By country'" }
+data: { countries: { table: countries } }
+panels:
+  - { id: map, kind: map, highlight: $.countries }

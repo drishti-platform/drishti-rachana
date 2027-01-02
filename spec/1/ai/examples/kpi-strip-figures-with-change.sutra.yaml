@@ -1,0 +1,10 @@
+# intent: kpi-strip. Tables: sales(revenue: number, prior: number, margin: number).
+rachana: 1.13
+sutra: figures-with-change
+version: 1
+title: { id: "'Figures against last year'" }
+data: { sales: { table: sales } }
+panels:
+  - { id: revenue, kind: metric, label: Revenue, value: "sum($.sales, 'revenue')", delta: "sum($.sales, 'revenue') - sum($.sales, 'prior')", fmt: amount0, deltaFmt: signed0, goodWhen: higher, span: 4 }
+  - { id: margin, kind: metric, label: Average margin, value: "avg($.sales, 'margin')", fmt: pct2, span: 4 }
+  - { id: rows, kind: metric, label: Rows, value: "count($.sales)", fmt: amount0, span: 4 }

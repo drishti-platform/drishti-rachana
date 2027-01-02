@@ -1,0 +1,9 @@
+# intent: map. Tables: countries(iso3: text, name: text, value: number).
+rachana: 1.13
+sutra: country-exposure
+version: 1
+title: { id: "'Exposure by country'" }
+data: { countries: { table: countries } }
+panels:
+  - { id: map, kind: map, highlight: $.countries, drill: true, span: 8 }
+  - { id: top, kind: hbar, rows: "take(sort($.countries, @.value, true), 10)", label: "@.name", value: "@.value", fmt: amount0, span: 4 }

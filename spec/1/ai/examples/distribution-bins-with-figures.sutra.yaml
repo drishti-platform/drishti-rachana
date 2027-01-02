@@ -1,0 +1,9 @@
+# intent: distribution. Tables: returns(low: number, high: number, n: integer).
+rachana: 1.13
+sutra: return-figures
+version: 1
+title: { id: "'Returns'" }
+data: { returns: { table: returns } }
+panels:
+  - { id: days, kind: metric, label: Days, value: "sum($.returns, 'n')", fmt: amount0 }
+  - { id: bins, kind: histogram, rows: $.returns, from: low, to: high, count: n, markers: [ { label: Zero, value: "0" } ] }

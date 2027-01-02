@@ -1,0 +1,8 @@
+# intent: ranking. Tables: sales(region: text, revenue: number).
+rachana: 1.13
+sutra: revenue-by-region
+version: 1
+title: { id: "'Revenue by region'" }
+data: { sales: { table: sales } }
+panels:
+  - { id: ranked, kind: hbar, rows: "sort($.sales, @.revenue, true)", label: "@.region", value: "@.revenue", fmt: amount0 }

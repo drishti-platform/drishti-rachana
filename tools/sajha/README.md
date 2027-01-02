@@ -22,6 +22,13 @@ wheel, no CDN.
 How an agent uses them: [docs/GENUI_GUIDE.md](docs/GENUI_GUIDE.md). Each tool's contract: [docs/TOOLS.md](docs/TOOLS.md).
 The design (control path and data path, safety, audit): [docs/GENUI_KIT.md](../../docs/GENUI_KIT.md).
 
+## The prompt kit
+
+The cards a model is given to write a Sutra are generated from the language ([spec/1/ai](../../spec/1/ai)): a grammar card, one card per
+panel kind, the function list, reviewed examples by intent, a system block and a fix guide. SAJHA serves the `dashboard` prompt
+(`prompts/dashboard.json`). SAJHA has no hook for a plugin's resources: a host with its own MCP surface serves the kit from
+`drishti_rachana_genui.promptkit` (`resources()`, `read(uri)`, `prompt(question)`; addresses `rachana://spec/1/...`).
+
 ## Folder
 
 ```

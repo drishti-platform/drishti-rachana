@@ -1,0 +1,13 @@
+# intent: status-board. Tables: jobs(job: text, state: text, minutes: integer).
+rachana: 1.13
+sutra: job-health
+version: 1
+title: { id: "'Job health'" }
+data: { jobs: { table: jobs } }
+panels:
+  - { id: failed, kind: metric, label: Failed, value: "count($.jobs[?@.state == 'failed'])", fmt: amount0, tone: bad, span: 6 }
+  - { id: all, kind: metric, label: Jobs, value: "count($.jobs)", fmt: amount0, span: 6 }
+  - id: jobs
+    kind: table
+    rows: "sort($.jobs, @.minutes, true)"
+    columns: [ { label: Job, bind: "@.job" }, { label: State, bind: "@.state", tone: status }, { label: Minutes, bind: "@.minutes", fmt: amount0 } ]

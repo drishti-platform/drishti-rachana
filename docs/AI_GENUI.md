@@ -39,7 +39,8 @@ flowchart LR
 ## 2. The prompt kit
 
 A versioned set of files generated from the specification, so it can never describe a language the compiler does not
-accept. It is not built yet: it would be published in `spec/1/ai/` and returned by the tools.
+accept: published in [spec/1/ai](../spec/1/ai) by `tools/docs/prompt_kit.py` (a test fails when it is out of date), every panel and example
+also a conformance case. Per-profile cards and choosing examples by the shape of a table are not built.
 
 | File | Size target | Contents |
 |---|---|---|
@@ -49,14 +50,14 @@ accept. It is not built yet: it would be published in `spec/1/ai/` and returned 
 | `examples/*.sutra.yaml` | 10 to 40 lines each | reviewed examples by intent (section 2.1), each with a sample table schema; every one is a conformance case |
 | `system.md` | ≤ 400 tokens | the instruction block for a host to place in its system prompt: role, the loop of section 3, the tools, what not to do |
 | `fix-guide.md` | ≤ 800 tokens | how to read a problem (`code`, `range`, `expected`, `fix`) and the usual repair for the twenty most frequent codes |
-| `sutra.schema.json` | | the JSON Schema, for providers with structured output |
+| `../sutra.schema.json` | | the JSON Schema, for providers with structured output |
 
 **Layering.** A host puts `system.md` and `grammar-card.md` in context always (about 2,000 tokens), and lets the
 model pull `kinds/*`, `functions.md` and examples through `sutra_examples` when needed. Profiles add their own card
 (`drishti` adds its kinds and sources) in the same format.
 
 **Generated, with a gate.** The cards are produced from `rachana.lang.json` and `functions.yaml` by
-`rachana-tools`; hand-written prose lives in small templates. A test compiles every snippet in every card.
+`tools/docs/prompt_kit.py`; the reviewed prose and examples live in `tools/docs/prompt_kit/`. Every snippet is compiled as a conformance case.
 
 ### 2.1 Example intents
 

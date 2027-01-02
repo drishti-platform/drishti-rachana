@@ -1,0 +1,9 @@
+# intent: comparison. Tables: desks(desk: text, pnl: number, risk: number).
+rachana: 1.13
+sutra: pnl-and-risk
+version: 1
+title: { id: "'PnL against risk'" }
+data: { desks: { table: desks } }
+panels:
+  - { id: pnl, kind: hbar, title: PnL, rows: $.desks, label: "@.desk", value: "@.pnl", fmt: signed0, span: 6 }
+  - { id: risk, kind: hbar, title: Risk, rows: $.desks, label: "@.desk", value: "@.risk", fmt: amount0, span: 6 }

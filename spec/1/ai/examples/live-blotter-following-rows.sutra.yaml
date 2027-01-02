@@ -1,0 +1,8 @@
+# intent: live-blotter. Tables: orders(id: text, symbol: text, price: number).
+rachana: 1.13
+sutra: order-blotter
+version: 1
+title: { id: "'Orders'" }
+data: { orders: { table: orders, key: id, live: true } }
+panels:
+  - { id: blotter, kind: live, rows: $.orders }

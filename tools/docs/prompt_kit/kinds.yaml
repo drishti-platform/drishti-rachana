@@ -1,0 +1,154 @@
+# Copyright (c) 2026 Ashutosh Sinha. Proprietary: see LICENSE.
+# The reviewed text of the panel-kind cards (tools/docs/prompt_kit.py): what a kind is for, one minimal panel and the usual mistake. The
+# panel reads $.t, a table; every panel here is compiled, by all three compilers, as a conformance case.
+alert:
+  about: A notice the reader must see.
+  panel: "{ id: a, kind: alert, is: info, text: \"'Limit breached'\" }"
+  mistake: "`is` is a state of the page (info, error, not-found, denied, needs-data...), not a colour."
+area:
+  about: Amounts over time, filled.
+  panel: "{ id: a, kind: area, rows: $.t, x: day, unit: USD }"
+  mistake: "`x` is a column name, not an expression."
+board:
+  about: Cards in stage columns.
+  panel: "{ id: b, kind: board, rows: $.t, rowKey: id, column: stage, card: name, stages: [ { label: To do, value: todo }, { label: Done, value: done } ] }"
+  mistake: "`rowKey`, `column` and `card` are column names; every stage needs `label` and `value`."
+bullet:
+  about: One value against its limits.
+  panel: "{ id: b, kind: bullet, value: \"sum($.t, 'used')\", upper: \"sum($.t, 'cap')\", label: Used, fmt: amount0 }"
+  mistake: "`value` is one number: total a column with sum()."
+candlestick:
+  about: Open, high, low and close by day.
+  panel: "{ id: c, kind: candlestick, rows: $.t, x: day, open: open, high: high, low: low, close: close }"
+  mistake: "The four price keys name columns."
+chart:
+  about: A typed chart (bar, line, donut, funnel and more) with grouping.
+  panel: "{ id: c, kind: chart, type: bar, rows: $.t, x: desk, y: pnl }"
+  mistake: "`x` and `y` are column names; set `agg` when several rows share an x."
+flow:
+  about: A form in steps.
+  panel: "{ id: f, kind: flow, flow: { steps: [ { id: a, label: Who }, { id: b, label: What } ], fields: [ { id: x, label: Name }, { id: y, label: Note, step: b } ] } }"
+  mistake: "Every field's `step` is a step id."
+form:
+  about: Fields the reader fills.
+  panel: "{ id: f, kind: form, form: { fields: [ { id: note, label: Note, type: text } ] } }"
+  mistake: "A field needs `id`; `type` is one of the listed field types."
+gauge:
+  about: A share of a maximum.
+  panel: "{ id: g, kind: gauge, value: \"sum($.t, 'used')\", max: 100, label: Used, fmt: pct0 }"
+  mistake: "Give `max`, or the value is read as a fraction of 1."
+graph:
+  about: Nodes joined by edges.
+  panel: "{ id: g, kind: graph, nodes: $.t, edges: $.e, layout: tree }"
+  data: [t, e]
+  mistake: "`layout` is tree, not free text (RCH-2029)."
+grid:
+  about: A large, sortable, filterable table.
+  panel: "{ id: g, kind: grid, rows: $.t, rowKey: id, search: true }"
+  mistake: "Use `table` for a few rows; `grid` wants a `rowKey`."
+group:
+  about: The same panels repeated for each row.
+  panel: "{ id: g, kind: group, each: $.t, panels: [ { id: p, kind: prose, text: '**${@.name}**' } ] }"
+  mistake: "Inside, `@` is the row; `$` is still the whole document."
+hbar:
+  about: Ranked bars; the usual way to compare.
+  panel: "{ id: h, kind: hbar, rows: $.t, label: '@.name', value: '@.pnl' }"
+  mistake: "`label` and `value` are expressions over the row (`@.column`)."
+histogram:
+  about: A distribution in bins.
+  panel: "{ id: h, kind: histogram, rows: $.t, from: lo, to: hi, count: n }"
+  mistake: "Bins are rows with a lower, an upper and a count column."
+image:
+  about: A picture with alternative text.
+  panel: "{ id: i, kind: image, src: \"'logo'\", alt: Logo }"
+  mistake: "`alt` is required; `src` is a handle the host resolves, not a web address."
+kv:
+  about: The fields of one record.
+  panel: "{ id: k, kind: kv, rows: $.t, columns: [ { label: Name, bind: '@.name' } ] }"
+  mistake: "Columns use `bind` (an expression), not `value`."
+ladder:
+  about: An indented list with totals.
+  panel: "{ id: l, kind: ladder, rows: $.t, columns: [ { label: Name, bind: '@.name' }, { label: Value, bind: '@.pnl', total: sum } ] }"
+  mistake: "`columns` is a list, even for one column."
+line:
+  about: Values over an ordered x.
+  panel: "{ id: l, kind: line, rows: 'sort($.t, lambda r: r.day)', x: day, y: pnl }"
+  mistake: "Sort rows by x, or the line doubles back."
+live:
+  about: A blotter that follows a feed.
+  panel: "{ id: l, kind: live, rows: $.t, sort: pnl desc }"
+  key: id
+  mistake: "The data entry needs a `key` (RCH-2072)."
+map:
+  about: Countries or regions shaded by value.
+  panel: "{ id: m, kind: map, highlight: $.t, drill: true }"
+  mistake: "`highlight` reads rows with ISO country codes."
+markdown:
+  about: Written text.
+  panel: "{ id: m, kind: markdown, text: \"Rows: ${count($.t)}\" }"
+  mistake: "`text` is a template: expressions go in ${...}."
+metric:
+  about: One number, large.
+  panel: "{ id: m, kind: metric, label: PnL, value: \"sum($.t, 'pnl')\", fmt: signed0 }"
+  mistake: "Give `fmt`; total a column with sum()."
+pivot:
+  about: Rows by columns with totals.
+  panel: "{ id: p, kind: pivot, rows: $.t, by: book, across: currency, value: pnl }"
+  mistake: "`by`, `across` and `value` are column names."
+progress:
+  about: A long job's steps.
+  panel: "{ id: p, kind: progress, rows: $.t, steps: [ Read, Check, Write ] }"
+  refused: RCH-2155
+  mistake: "Only in a page of an application: it draws a running job."
+prose:
+  about: A passage of text with formatting.
+  panel: "{ id: p, kind: prose, text: '**${count($.t)}** rows' }"
+  mistake: "No HTML: only the template and simple markup."
+scatter:
+  about: Two numbers against each other.
+  panel: "{ id: s, kind: scatter, rows: $.t, x: risk, y: pnl, label: name }"
+  mistake: "`x` and `y` are numeric columns."
+sequence:
+  about: Messages between parties over time.
+  panel: "{ id: s, kind: sequence, rows: $.t, rowKey: id, at: at, from: caller, to: callee, label: what }"
+  mistake: "`from`, `to`, `at` and `label` are column names."
+spans:
+  about: Bars on a time line (a trace or a plan).
+  panel: "{ id: s, kind: spans, rows: $.t, rowKey: id, label: name, start: begin, end: finish }"
+  mistake: "Give `end` or `after`."
+status:
+  about: A few labelled states.
+  panel: "{ id: s, kind: status, fields: [ { label: Rows, bind: \"count($.t)\", tone: ok } ] }"
+  mistake: "`tone` is a tone name or a template giving one."
+surface:
+  about: A value over two axes, as a heat map.
+  panel: "{ id: s, kind: surface, rows: $.t, y: strike, view: heatmap }"
+  mistake: "`y` names the row axis column."
+table:
+  about: A plain table.
+  panel: "{ id: t, kind: table, rows: $.t, columns: [ { label: Name, bind: '@.name' } ] }"
+  mistake: "`columns` is a list of `{label, bind}` (RCH-2012)."
+tabs:
+  about: One tab for each item.
+  panel: "{ id: t, kind: tabs, each: $.t, tabTitle: '@.name', body: { kind: kv, columns: [ { label: Id, bind: '@.id' } ] } }"
+  mistake: "`body` is a panel without an id."
+thread:
+  about: A conversation.
+  panel: "{ id: c, kind: thread, rows: $.t, rowKey: id, at: at, author: who, message: text }"
+  mistake: "`at`, `author`, `message` are column names."
+timeline:
+  about: Dated events.
+  panel: "{ id: t, kind: timeline, rows: 'sort($.t, lambda e: e.date)', date: date, label: name }"
+  mistake: "Sort the rows by date."
+tree:
+  about: A hierarchy from parent links.
+  panel: "{ id: t, kind: tree, rows: $.t, node: id, parent: parent, label: name }"
+  mistake: "`node` and `parent` are column names; the root has no parent."
+treemap:
+  about: Nested boxes sized by value.
+  panel: "{ id: t, kind: treemap, rows: $.t, group: sector, label: name, value: exposure }"
+  mistake: "`value` must be positive."
+waterfall:
+  about: How a total moves step by step.
+  panel: "{ id: w, kind: waterfall, rows: $.t, label: step, value: pnl, total: Opening, sum: Closing }"
+  mistake: "Rows are the steps; `total` and `sum` are the end labels."

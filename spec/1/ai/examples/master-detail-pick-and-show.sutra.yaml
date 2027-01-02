@@ -1,0 +1,14 @@
+# intent: master-detail. Tables: accounts(id: text, name: text, balance: number).
+rachana: 1.13
+sutra: account-picker
+version: 1
+title: { id: "'Accounts'" }
+state: { picked: { type: text } }
+data: { accounts: { table: accounts } }
+panels:
+  - id: list
+    kind: table
+    rows: $.accounts
+    columns: [ { label: Name, bind: "@.name" }, { label: Balance, bind: "@.balance", fmt: amount0 } ]
+    emits: [ { name: pick, on: row-click, payload: { id: "@.id" } } ]
+  - { id: chosen, kind: markdown, text: "Chosen: ${@list.pick.id}", waits: list }

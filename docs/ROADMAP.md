@@ -127,16 +127,10 @@ levels with `--check` for a build; `status: draft | active | deprecated`, `repla
 Generative UI is built on Rachana, not inside it: the language has no AI key and the compiler calls no model. The GenUI kit (`tools/sajha/`) has its first tools;
 this is what it still has to deliver beyond them.
 
-- The kit's **MCP tools ship only as a sajhamcpserver plugin** (`tools/sajha/`: `search_fragments`, `get_fragment`, `check_sutra`,
-  `publish_ui`). There is no standalone Rachana MCP server and no `drishti-rachana-mcp` package: the
-  governed tool catalogue is the one host, and what is still to build (`describe_table`, `update_dashboard`, a check of a Sutra against
-  the host's table schemas without reading data, resources for the prompt kit, an MCP prompt carrying the system block) is added to that
-  plugin. A host with its own MCP surface calls the same functions in process (`tools/sajha/drishti_rachana_genui`).
-- A **prompt kit** generated from the specification so it can never describe a language the compiler does not accept: a grammar card
-  (about 1,500 tokens), one card per panel kind, a function list, reviewed examples by intent (each one a conformance case), a system
-  block, a fix guide and the JSON Schema for structured output; every snippet in every card is compiled by a test.
-- **Certain fixes** on the twenty most frequent problem codes (a machine-applicable `fix`), and lint rules for generated Sutras (a donut
-  of more than 12 slices, a `line` whose `x` is not ordered, a metric with no `fmt`, a table of more than 20 columns).
+- The kit's **MCP tools ship only as a sajhamcpserver plugin** (`tools/sajha/`). There is no standalone Rachana MCP server and no
+  `drishti-rachana-mcp` package: the governed tool catalogue is the one host. Still to build: a check of a Sutra against the host's table
+  schemas without reading data; and, once SAJHA lets a plugin serve resources, the prompt kit's cards as MCP resources (a host with its
+  own MCP surface has them from `drishti_rachana_genui.promptkit`).
 - An **evaluation harness** (`rachana eval --provider <adapter> --model <id> --kit <version>`): about 200 tasks, each a plain-words
   question, one to three tables and assertions over the ViewModel checked by code; metrics are first-try validity, validity after
   auto-fix and within three attempts, fulfilment and the fallback rate; a prompt-kit change that lowers first-try validity on the held-out
