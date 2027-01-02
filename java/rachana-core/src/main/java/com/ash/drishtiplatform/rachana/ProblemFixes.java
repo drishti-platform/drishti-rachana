@@ -84,8 +84,7 @@ public final class ProblemFixes {
                 continue;                                                    // a problem of another file
             }
             List<Fix> passing = new ArrayList<>();
-            List<Fix> proposed = proposals(source, p, grammar, formats, mayName);
-            proposed.removeIf(f -> f.endOffset() > source.length());
+            List<Fix> proposed = within(source, proposals(source, p, grammar, formats, mayName));
             if (proposed.size() > TRIES) {
                 continue;                                                    // not all would be tried: none is certain
             }
@@ -115,6 +114,11 @@ public final class ProblemFixes {
             out = f.applyTo(out);
         }
         return out;
+    }
+
+    /** The edits that end within the text: one past its end could not be applied. */
+    static List<Fix> within(String source, List<Fix> edits) {
+        return edits.stream().filter(f -> f.endOffset() <= source.length()).toList();
     }
 
     private static boolean same(SutraProblem a, SutraProblem b) {
