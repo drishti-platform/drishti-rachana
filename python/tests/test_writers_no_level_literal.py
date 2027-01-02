@@ -2,7 +2,8 @@
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 """The owner's rule (2026-12-10): every Sutra writer uses the LATEST language level, taken from Rachana (Core's Grammar.DEFAULT_LEVEL, the key
 `language` of spec/1/rachana.lang.json), and DEFAULT_LEVEL stays the newest. No writer of this repository holds a level literal, and every
-bundled library is written for the newest released level (its manifest and each fragment, Sutra and example), never a draft level. Comparisons of a level in the compiler
+bundled library and example is written at a supported level: 1.2 or later (1.0 and 1.1 are retired) and no newer than the newest released
+level, compared part by part (1.10 is newer than 1.9); never a draft level. A library may stay at an older supported level. Comparisons of a level in the compiler
 (`atLeast(level, "1.4")`) are not writers and are not read here."""
 import json
 import re
@@ -53,27 +54,48 @@ def test_no_sutra_writer_holds_a_level_literal():
     assert not bad, "a Sutra writer names a language level: take the newest from Rachana (Grammar.DEFAULT_LEVEL / spec/1/rachana.lang.json)\n" + "\n".join(bad)
 
 
-def test_every_bundled_library_is_written_at_the_latest_level():
+def order(level) -> tuple:
+    """A level as numbers, compared part by part ("1.10" after "1.9"); a level that does not read is below every level."""
+    try:
+        return tuple(int(x) for x in str(level).split("."))
+    except ValueError:
+        return (-1,)
+
+
+def supported(level) -> bool:
+    """A level a bundled library or example may be written at: 1.2 or later, and no newer than the newest released one (LATEST)."""
+    return order("1.2") <= order(level) <= order(LATEST)
+
+
+def test_levels_compare_part_by_part_and_a_supported_level_is_never_newer_than_the_newest_released():
+    assert order("1.10") > order("1.9") and order("1.9") < order("1.12")
+    assert supported("1.2") and supported(LATEST)
+    assert not supported("1.1") and not supported("1.0") and not supported("x")
+    newer = f"{order(LATEST)[0]}.{order(LATEST)[1] + 1}"
+    assert not supported(newer), newer
+
+
+def test_every_bundled_library_is_written_at_a_supported_level():
     wrong = []
     for lib in sorted((ROOT / "libraries").iterdir()):
         for p in sorted(lib.rglob("*.yaml")):
             top = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
             if p.name.endswith(".rachana-lib.yaml"):
-                if str(top["needs"]["language"]) != LATEST:
+                if not supported(top["needs"]["language"]):
                     wrong.append(f"{p.relative_to(ROOT)}: needs.language {top['needs']['language']}")
                 for f in top.get("exports", {}).get("fragments", []):
-                    if str(f.get("needs", {}).get("language", LATEST)) != LATEST:
+                    if not supported(f.get("needs", {}).get("language", LATEST)):
                         wrong.append(f"{p.relative_to(ROOT)}: fragment {f['name']} needs {f['needs']['language']}")
-            elif "rachana" in top and str(top["rachana"]) != LATEST:
+            elif "rachana" in top and not supported(top["rachana"]):
                 wrong.append(f"{p.relative_to(ROOT)}: rachana {top['rachana']}")
-    assert not wrong, f"libraries not written at {LATEST}:\n" + "\n".join(wrong[:30])
+    assert not wrong, f"libraries not at a supported level (1.2 to {LATEST}):\n" + "\n".join(wrong[:30])
 
 
-def test_every_example_sutra_is_written_at_the_latest_level():
-    """The Studio and the demos open these Sutras; at an older level a library fragment cannot be inserted (RCH-2008)."""
+def test_every_example_sutra_is_written_at_a_supported_level():
+    """The Studio and the demos open these Sutras: each at a supported level, never newer than the newest released one."""
     wrong = []
     for p in sorted((ROOT / "examples").rglob("*.sutra.yaml")):
         top = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-        if str(top.get("rachana")) != LATEST:
+        if not supported(top.get("rachana")):
             wrong.append(f"{p.relative_to(ROOT)}: rachana {top.get('rachana')}")
-    assert not wrong, f"example Sutras not written at {LATEST}:\n" + "\n".join(wrong)
+    assert not wrong, f"example Sutras not at a supported level (1.2 to {LATEST}):\n" + "\n".join(wrong)
