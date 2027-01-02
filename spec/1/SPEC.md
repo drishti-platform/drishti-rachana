@@ -1427,14 +1427,14 @@ A compile returns **all** problems of a file, sorted by position (deterministic,
 | `path` | yes | RFC 6901 JSON Pointer to the YAML node (`/panels/2/limit`; `""` the document), so a tool can find it without positions |
 | `expr` | expression problems | the source and 0-based `start`/`end` inside it |
 | `expected` | closed sets, **from a later minor** | valid names, nearest first, at most 40 (then `"more": n`); until then the message names them |
-| `fix` | when certain | text edits; applying every fix of a result MUST NOT increase the number of problems [CS]. Checked mode gives it (4.14); a compile's problems carry it **from a later minor** |
+| `fix` | when certain and asked for | text edits `[{range, text}]`; applying every fix of a result MUST NOT increase the number of problems [CS]. Checked mode gives it (4.14); a compile gives it when the caller asks (a tool's `fix`, a case's `fix: true`), so a result nobody asks it of is unchanged. A runtime gives an edit only after applying it and compiling again: its problem is gone and no error is new; where two repairs of one problem both pass, neither is given. Codes with a certain repair: `RCH-2008`, `2009`, `2010` (a missing `version`), `2011`, `2012` (a mapping where a list is wanted), `2020` (a format or function name), `2021`, `2023`, `2024` (a repeated id), `2029`, `2030` (`span`), `2034` (`type` for `kind`), `2049`, `2101` (`=`, an upper-case operator, a missing closing bracket, a misspelt function), `2036` and `2114`. The list was chosen from how often codes occur in the conformance suite and from common mistakes; it is revisited with usage data |
 | `doc` | **from a later minor** | a stable page per code |
 
 `path` and the full `range` are given for every problem of the file compiled. A problem located in another file (a fragment
 or library file, a library's lock) carries that file's name in `file` and its start only, since the compile did not read that
 file's text. The conformance answers recorded for level 1.0 (`compat/levels/1.0`) hold the start line and column only, and a
 runtime answers level 1.0 cases in that shape so the replay stays byte for byte; from level 1.1 the answers carry `path` and the
-full `range` (gate 2, O4). `doc`, `fix` on compile problems and `expected` are deferred to a later minor: a 1.0 or 1.1 runtime
+full `range` (gate 2, O4). `doc` and `expected` are deferred to a later minor: a 1.0 or 1.1 runtime
 need not give them.
 
 An API that serves compile results wraps the same list (HTTP 422).

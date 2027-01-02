@@ -121,12 +121,16 @@ class Rachana:
             req["budget"] = budget
         return self._call("evaluate", req)
 
-    def check(self, sutra: str, file: str = "case.sutra.yaml", level: str | None = None, files: dict[str, str] | None = None) -> dict[str, Any]:
+    def check(self, sutra: str, file: str = "case.sutra.yaml", level: str | None = None, files: dict[str, str] | None = None,
+              fix: bool = False) -> dict[str, Any]:
         """Compile and lint a Sutra, read at the level its ``rachana:`` key declares (SPEC 2.1), on a host of ``level`` (by default the
-        newest the runtime reads, Core's ``Grammar.DEFAULT_LEVEL``: see :meth:`levels`): ``{"ok": bool, "problems": [...]}``."""
+        newest the runtime reads, Core's ``Grammar.DEFAULT_LEVEL``: see :meth:`levels`): ``{"ok": bool, "problems": [...]}``. With
+        ``fix`` a problem that has a certain repair carries ``fix``: ``[{range, text}]``, edits that leave no more errors (SPEC 6.1)."""
         req: dict[str, Any] = {"sutra": sutra, "file": file, "since": level or self.levels()["default"]}
         if files:
             req["files"] = files                       # the libraries: ``rachana_libs/<library>/<path>`` to text
+        if fix:
+            req["fix"] = True
         return self._call("check", req)
 
     def doc_lint(self, text: str, file: str = "case.sutra.yaml", kind: str | None = None, severity: str | None = None) -> list[dict[str, Any]]:

@@ -81,6 +81,7 @@ a malformed `drishti.protocol`, Drishti's own `DRS-` codes.
 * `problems`: SPEC 6.1's shape: `code`, `severity`, `message`, `range.start` (line, column), `path` (JSON Pointer), `expected`
   (valid names, nearest first). At most 25, sorted by position, `more` beyond.
 * `plan`: the tables, fragments and libraries the Sutra reads.
+* A compiler problem that has a certain repair carries `fix: {edits: [{range, text}]}`: apply the edits (last first) and check again.
 * `attempt`: per user and Sutra name; beyond `max` (3) the answer has `stop: true` and `RGK-140` first.
 * `engine`: `v8` (the compiler ran, RCH codes), `unavailable` (the V8 extra is missing: `RGK-150`), `not-run` (the kit's own errors
   came first).
@@ -88,7 +89,7 @@ a malformed `drishti.protocol`, Drishti's own `DRS-` codes.
 
 Kit codes (a host's, SPEC 6.2): `RGK-101` too large · `RGK-102` not a Sutra · `RGK-103` too many panels · `RGK-110` a source an agent
 may not write (`url:`, a long `rows:`) · `RGK-111` table not offered · `RGK-112` column not in the table (mapped, or read inside a sort or filter source) · `RGK-113` `$.name` no data entry declares · `RGK-120` library not
-listed, allowed or installed · `RGK-121` fragment not in the catalogue · `RGK-130` markup or script text · `RGK-131` a `page:` block · `RGK-132` a chrome mode (`page.chrome`) · `RGK-133` `overlays:` or an `open` or `close` effect · `RGK-134` a panel kind that is not Core's (a host kind) · `RGK-135` a link, kind or address the model wrote by hand (`link(...)`, a link mapping with a `kind`, an `href` that is not a literal http(s), mailto or `#` address, an address built from a column): links come only from a column's `ref` · `RGK-140` too many attempts
+listed, allowed or installed · `RGK-121` fragment not in the catalogue · `RGK-130` markup or script text · `RGK-131` a `page:` block · `RGK-132` a chrome mode (`page.chrome`) · `RGK-133` `overlays:` or an `open` or `close` effect · `RGK-134` a panel kind that is not Core's (a host kind) · `RGK-135` a link, kind or address the model wrote by hand (`link(...)`, a link mapping with a `kind`, an `href` that is not a literal http(s), mailto or `#` address, an address built from a column): links come only from a column's `ref` · `RGK-136` to `RGK-139` (warnings) a donut of more than 12 slices, a line whose x is not in order, a metric with no `fmt`, a table of more than 20 columns · `RGK-140` too many attempts
 · `RGK-150` compiler unavailable. Compiler codes: SPEC 6.2 (`RCH-2071` unknown column, `RCH-2114`..`2118` fragment uses, `RCH-2101`
 expressions, ...). The board's own doc block is linted as a warning (`RCH-2093`).
 

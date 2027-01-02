@@ -360,6 +360,7 @@
 [experimental] class public abstract static sealed interface com.ash.drishtiplatform.rachana.live.spi.Authoriser$Decision
 [experimental] class public final class com.ash.drishtiplatform.rachana.AnswerSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.DocSchema
+[experimental] class public final class com.ash.drishtiplatform.rachana.ProblemFixes
 [experimental] class public final class com.ash.drishtiplatform.rachana.RachanaSchema
 [experimental] class public final class com.ash.drishtiplatform.rachana.SutraExpressions
 [experimental] class public final class com.ash.drishtiplatform.rachana.SutraLayoutEditor
@@ -656,6 +657,7 @@
 [experimental] class public static final enum com.ash.drishtiplatform.rachana.parse.DocBlockLint$Kind
 [experimental] class public static final enum com.ash.drishtiplatform.rachana.server.ServerConfig$AuthMode
 [experimental] class public static final enum com.ash.drishtiplatform.rachana.view.Include$Rule
+[experimental] class public static final record com.ash.drishtiplatform.rachana.ProblemFixes$Fix
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraLayoutEditor$Edit
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraLayoutEditor$Placement
 [experimental] class public static final record com.ash.drishtiplatform.rachana.SutraStore$Change
@@ -961,6 +963,17 @@
 [experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.AnswerSchema.fragment(java.lang.String,java.util.Map<java.lang.String, java.lang.Object>)
 [experimental] com.ash.drishtiplatform.rachana.AnswerSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.AnswerSchema.read(java.lang.Object)
 [experimental] com.ash.drishtiplatform.rachana.DocSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.DocSchema.defs()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes :: public static java.lang.String com.ash.drishtiplatform.rachana.ProblemFixes.apply(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.ProblemFixes$Fix>)
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes :: public static java.util.List<com.ash.drishtiplatform.rachana.ProblemFixes$Fix> com.ash.drishtiplatform.rachana.ProblemFixes.of(java.lang.String,java.util.List<com.ash.drishtiplatform.rachana.SutraProblem>,com.ash.drishtiplatform.rachana.profile.Grammar,java.util.function.Function<java.lang.String, java.util.List<com.ash.drishtiplatform.rachana.SutraProblem>>)
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public com.ash.drishtiplatform.rachana.ProblemFixes$Fix(int,int,int,java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public final boolean com.ash.drishtiplatform.rachana.ProblemFixes$Fix.equals(java.lang.Object)
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public final int com.ash.drishtiplatform.rachana.ProblemFixes$Fix.hashCode()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public final java.lang.String com.ash.drishtiplatform.rachana.ProblemFixes$Fix.toString()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public int com.ash.drishtiplatform.rachana.ProblemFixes$Fix.endOffset()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public int com.ash.drishtiplatform.rachana.ProblemFixes$Fix.offset()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public int com.ash.drishtiplatform.rachana.ProblemFixes$Fix.problem()
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public java.lang.String com.ash.drishtiplatform.rachana.ProblemFixes$Fix.applyTo(java.lang.String)
+[experimental] com.ash.drishtiplatform.rachana.ProblemFixes$Fix :: public java.lang.String com.ash.drishtiplatform.rachana.ProblemFixes$Fix.text()
 [experimental] com.ash.drishtiplatform.rachana.RachanaSchema :: public static java.util.Map<java.lang.String, java.lang.Object> com.ash.drishtiplatform.rachana.RachanaSchema.build(java.util.Collection<java.lang.String>,com.ash.drishtiplatform.rachana.profile.Grammar)
 [experimental] com.ash.drishtiplatform.rachana.SutraExpressions :: public com.ash.drishtiplatform.rachana.SutraExpressions(com.ash.drishtiplatform.rachana.el.ElCompiler)
 [experimental] com.ash.drishtiplatform.rachana.SutraExpressions :: public java.util.List<com.ash.drishtiplatform.rachana.SutraProblem> com.ash.drishtiplatform.rachana.SutraExpressions.check(com.ash.drishtiplatform.rachana.model.Sutra)

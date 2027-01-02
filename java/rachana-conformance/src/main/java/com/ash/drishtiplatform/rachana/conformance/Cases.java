@@ -580,9 +580,11 @@ public final class Cases {
         List<com.ash.drishtiplatform.rachana.model.UsedLibrary> libraries = List.of();
         Object declarations = null;
         String file = c.get("file") == null ? "case.sutra.yaml" : text(c.get("file"));
+        com.ash.drishtiplatform.rachana.profile.Grammar read = null;
         try {
             boolean noProfile = obj(c.get("given")).get("profiles") instanceof List<?> l && l.isEmpty();   // FORMAT 5.7: a runtime with no profile loaded
             var g = grammar(noProfile ? com.ash.drishtiplatform.rachana.profile.Grammar.core().atLevel(level(c)) : at(c).grammar(), c, ps);
+            read = g;
             var sutra = (g == at(c).grammar() ? at(c).parser() : new com.ash.drishtiplatform.rachana.parse.SutraParser(g)).parse(text(c.get("sutra")), file, "conformance");
             ps.addAll(new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra));
             warnings = sutra.advisories();
@@ -591,12 +593,22 @@ public final class Cases {
         } catch (com.ash.drishtiplatform.rachana.SutraException e) {
             ps.addAll(e.problems());
         }
+        // SPEC 6.1 "fix": asked for, so no recorded answer changes
+        var found = Boolean.TRUE.equals(c.get("fix")) && read != null && !ps.isEmpty()
+                ? fixes(c, read, file, ps) : List.<com.ash.drishtiplatform.rachana.ProblemFixes.Fix>of();
         sb.append("{\"ok\":").append(ps.isEmpty()).append(",\"problems\":[");
         boolean f = true;
         for (int i = 0; i < ps.size() + warnings.size(); i++) {           // errors, then advisories (severity warning; ok stays true)
             var p = i < ps.size() ? ps.get(i) : warnings.get(i - ps.size());
             if (!f) { sb.append(','); } f = false;
             problem(p, !"1.0".equals(level(c)), file, sb);
+            for (var fix : found) {
+                if (fix.problem() == i) {
+                    sb.setLength(sb.length() - 1);                             // reopen the problem: "fix" is its last member
+                    fix(c, fix, sb);
+                    sb.append('}');
+                }
+            }
         }
         sb.append(']');
         if (!libraries.isEmpty()) {                                        // the compile result's library hashes (level 1.2)
@@ -612,6 +624,46 @@ public final class Cases {
             sb.append(",\"declarations\":").append(com.ash.drishtiplatform.rachana.app.CodeDeclarations.json(declarations));
         }
         sb.append('}');
+    }
+
+    /** The certain fixes of the problems ({@link com.ash.drishtiplatform.rachana.ProblemFixes}), by the place of the problem. */
+    private static List<com.ash.drishtiplatform.rachana.ProblemFixes.Fix> fixes(Map<String, Object> c,
+            com.ash.drishtiplatform.rachana.profile.Grammar g, String file, List<com.ash.drishtiplatform.rachana.SutraProblem> ps) {
+        return com.ash.drishtiplatform.rachana.ProblemFixes.of(text(c.get("sutra")), ps, g, sutra -> compileProblems(c, g, file, sutra));
+    }
+
+    /** {@code ,"fix":[{range, text}]}: the edit of one problem, its places as a problem's range is written (SPEC 6.1). */
+    private static void fix(Map<String, Object> c, com.ash.drishtiplatform.rachana.ProblemFixes.Fix f, StringBuilder sb) {
+        String source = text(c.get("sutra"));
+        sb.append(",\"fix\":[{\"range\":{\"start\":");
+        place(source, f.offset(), sb);
+        sb.append(",\"end\":");
+        place(source, f.endOffset(), sb);
+        sb.append("},\"text\":").append(str(f.text())).append("}]");
+    }
+
+    /** 1-based line and column (in code points) and the 0-based UTF-16 offset (SPEC 4.13). */
+    private static void place(String source, int offset, StringBuilder sb) {
+        int line = 1, start = 0;
+        for (int i = 0; i < offset; i++) {
+            if (source.charAt(i) == '\n') {
+                line++;
+                start = i + 1;
+            }
+        }
+        sb.append("{\"line\":").append(line).append(",\"column\":").append(source.codePointCount(start, offset) + 1)
+                .append(",\"offset\":").append(offset).append('}');
+    }
+
+    /** The errors of one text read as this case reads: a proposed fix is kept only when they get no worse. */
+    private static List<com.ash.drishtiplatform.rachana.SutraProblem> compileProblems(Map<String, Object> c,
+            com.ash.drishtiplatform.rachana.profile.Grammar g, String file, String text) {
+        try {
+            var sutra = new com.ash.drishtiplatform.rachana.parse.SutraParser(g).parse(text, file, "conformance");
+            return new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra);
+        } catch (com.ash.drishtiplatform.rachana.SutraException e) {
+            return e.problems();
+        }
     }
 
     /**

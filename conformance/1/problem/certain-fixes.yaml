@@ -1,0 +1,362 @@
+# Copyright (c) 2026 Ashutosh Sinha. Specification licence: ../../../LICENSE-SPEC.md (draft, not yet in force).
+suite: problem/certain-fixes
+since: "1.13"
+profile: [core, drishti]
+verified: true
+description: "The certain fixes a problem carries when a case asks for them (SPEC 6.1 fix): each is an edit that leaves no more errors than before."
+cases:
+
+  - id: a-misspelt-kind
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: tabel, rows: $.t }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2021", "fix": [{"range": {"start": {"line": 8, "column": 20, "offset": 153}, "end": {"line": 8, "column": 25, "offset": 158}}, "text": "table"}]}]
+
+  - id: a-misspelt-option
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, colums: [] }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2023", "fix": [{"range": {"start": {"line": 8, "column": 38, "offset": 171}, "end": {"line": 8, "column": 44, "offset": 177}}, "text": "columns"}]}]
+
+  - id: a-misspelt-top-level-key
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      titel: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels: []
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2011", "fix": [{"range": {"start": {"line": 5, "column": 1, "offset": 63}, "end": {"line": 5, "column": 6, "offset": 68}}, "text": "title"}]}]
+
+  - id: a-misspelt-column-key
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, columns: [ { lable: A, bind: '@.a' } ] }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2011", "fix": [{"range": {"start": {"line": 8, "column": 51, "offset": 184}, "end": {"line": 8, "column": 56, "offset": 189}}, "text": "label"}]}]
+
+  - id: a-misspelt-option-value
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: graph, nodes: $.t, layout: treee }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2029", "fix": [{"range": {"start": {"line": 8, "column": 47, "offset": 180}, "end": {"line": 8, "column": 52, "offset": 185}}, "text": "tree"}]}]
+
+  - id: a-misspelt-format
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: 1, fmt: amout0 }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2020", "fix": [{"range": {"start": {"line": 8, "column": 43, "offset": 176}, "end": {"line": 8, "column": 49, "offset": 182}}, "text": "amount0"}]}]
+
+  - id: a-span-too-wide
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: 1, span: 14 }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2030", "fix": [{"range": {"start": {"line": 8, "column": 44, "offset": 177}, "end": {"line": 8, "column": 46, "offset": 179}}, "text": "12"}]}]
+
+  - id: a-quoted-number
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, limit: '6' }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2029", "fix": [{"range": {"start": {"line": 8, "column": 45, "offset": 178}, "end": {"line": 8, "column": 48, "offset": 181}}, "text": "6"}]}]
+
+  - id: a-mapping-where-a-list-is-wanted
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, columns: { label: A, bind: '@.a' } }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2012", "fix": [{"range": {"start": {"line": 8, "column": 47, "offset": 180}, "end": {"line": 8, "column": 72, "offset": 205}}, "text": "[ { label: A, bind: '@.a' } ]"}]}]
+
+  - id: a-misspelt-function
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "summ($.t, 'a')" }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2101", "fix": [{"range": {"start": {"line": 8, "column": 36, "offset": 169}, "end": {"line": 8, "column": 40, "offset": 173}}, "text": "sum"}]}]
+
+  - id: a-function-in-the-wrong-case
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "Sum($.t, 'a')" }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2101", "fix": [{"range": {"start": {"line": 8, "column": 36, "offset": 169}, "end": {"line": 8, "column": 39, "offset": 172}}, "text": "sum"}]}]
+
+  - id: a-single-equals
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "1 = 1" }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2101", "fix": [{"range": {"start": {"line": 8, "column": 38, "offset": 171}, "end": {"line": 8, "column": 39, "offset": 172}}, "text": "=="}]}]
+
+  - id: an-upper-case-operator
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "true AND false" }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2101", "fix": [{"range": {"start": {"line": 8, "column": 41, "offset": 174}, "end": {"line": 8, "column": 44, "offset": 177}}, "text": "and"}]}]
+
+  - id: a-missing-bracket
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "sum($.t, 'a'" }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2101", "fix": [{"range": {"start": {"line": 8, "column": 48, "offset": 181}, "end": {"line": 8, "column": 48, "offset": 181}}, "text": ")"}]}]
+
+  - id: a-repeated-panel-id
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t }
+        - { id: a, kind: table, rows: $.t }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2024", "fix": [{"range": {"start": {"line": 9, "column": 11, "offset": 182}, "end": {"line": 9, "column": 12, "offset": 183}}, "text": "a-2"}]}]
+
+  - id: a-missing-version
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      match: { kind: case }
+      title: { id: "'T'" }
+      panels: []
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2010", "fix": [{"range": {"start": {"line": 1, "column": 1, "offset": 0}, "end": {"line": 1, "column": 1, "offset": 0}}, "text": "version: 1\n"}]}]
+
+  - id: a-level-newer-than-any
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.99
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels: []
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2009", "fix": [{"range": {"start": {"line": 1, "column": 10, "offset": 9}, "end": {"line": 1, "column": 14, "offset": 13}}, "text": "1.13"}]}]
+
+  - id: a-key-of-a-newer-level
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.2
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t }
+        - { id: b, kind: group, panels: [] }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2008", "fix": [{"range": {"start": {"line": 1, "column": 10, "offset": 9}, "end": {"line": 1, "column": 13, "offset": 12}}, "text": "1.4"}]}]
+
+  - id: a-control-typed-for-kinded
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      controls: [ { id: c, type: text } ]
+      panels: []
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2011"}, {"code": "RCH-2034", "fix": [{"range": {"start": {"line": 7, "column": 22, "offset": 147}, "end": {"line": 7, "column": 26, "offset": 151}}, "text": "kind"}]}]
+
+  - id: two-misspellings-at-once
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, colums: [] }
+        - { id: b, kind: metric, value: 1, fmt: amout0 }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2023", "fix": [{"range": {"start": {"line": 8, "column": 38, "offset": 171}, "end": {"line": 8, "column": 44, "offset": 177}}, "text": "columns"}]}, {"code": "RCH-2020", "fix": [{"range": {"start": {"line": 9, "column": 43, "offset": 226}, "end": {"line": 9, "column": 49, "offset": 232}}, "text": "amount0"}]}]
+
+  - id: no-certain-repair
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, rows: $.t }
+    expect:
+      ok: false
+      problems: [{"code": "RCH-2010"}]
