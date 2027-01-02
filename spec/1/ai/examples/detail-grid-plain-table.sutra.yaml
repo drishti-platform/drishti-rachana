@@ -12,4 +12,4 @@ panels:
     columns:
       - { label: Trade, bind: "@.trade_id" }
       - { label: Book, bind: "@.book" }
-      - { label: Value, bind: "@.value", fmt: amount0, total: sum }
+      - { label: Value, bind: "@.value", fmt: amount0, total: true }

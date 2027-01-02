@@ -13,7 +13,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `controls` | 1.0 | list of object | — | — | Controls the reader sets: dropdowns, date ranges, search. Their values are read as ctl.<id> in expressions |
 | `data` | 1.1 | object | — | — | Sources read into $: name: an address, or { table \| url \| rows \| record, key, fields, as, where, limit, refresh, live, mode, format, path, as-of, steps } |
 | `description` | 1.0 | string | — | — | One paragraph: what this layout shows and for which entities |
-| `doc` | 1.0 | docLoose | — | — | — |
+| `doc` | 1.0 | docLoose | — | — | Notes on the Sutra for its authors and tools (one line, or summary and description); not shown on the page |
 | `functions` | 1.2 | object | — | — | Functions of this Sutra: name: { params, is, doc, returns, examples } |
 | `interact` | 1.7 | word | filter, highlight, none | — | Linked brushing of the page (language 1.7, SPEC 2.15): filter, highlight or none; absent is none. With filter or highlight every panel joins the one link group unless it says interact: none |
 | `keys` | 1.0 | object | — | — | Function keys: link(…) to open an entity, impact (F8), raw (F9) |
@@ -24,7 +24,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `on` | 1.10 | object | — | — | A page's on: (level 1.10, SPEC 2.18.4): enter and the application's events to effects; only the effects no gesture needs |
 | `overlays` | 1.4 | object | — | — | Dialogs and drawers (SPEC 2.11.5): id: { kind, title, panels, size?, side?, dismiss?, on? }, opened and closed by the effects open and close |
 | `page` | 1.4 | object | — | — | What the page asks of its host's chrome (SPEC 2.11.2): title, breadcrumb, section, notices, head tools, chrome mode |
-| `panels` | 1.0 | list of any or use | — | — | — |
+| `panels` | 1.0 | list of any or use | — | — | The page's panels, in reading order: each a panel or a fragment call (use:) |
 | `phone` | 1.0 | object | — | tier and summary line | The phone display (docs/guides/BUILD_GUIDE.md 5.2): order, default tier and summary line |
 | `rachana` | 1.0 | word | 1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.1, 1.11, 1.12, 1.13, 1.10 | — | The language level the Sutra is written for: 1 is 1.0, 1.N is 1.N (at most 1.13) |
 | `refresh` | 1.0 | integer or object | — | — | Refresh every top-level panel without its own refresh: |
@@ -32,25 +32,25 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `strip` | 1.0 | list of object | — | — | Up to eight fields in the header strip |
 | `submit` | 1.4 | object or list of object | — | — | The button that applies the controls (SPEC 2.11.22), or a list of buttons, each applying the controls it names: their values then apply when it is pressed or Enter is, not live |
 | `sutra` | 1.0 | string | pattern ^[a-z][a-z0-9-]{1,63}$ | — | The Sutra's name: lower-case kebab |
-| `title` | 1.0 | object | — | — | — |
+| `title` | 1.0 | object | — | — | The page's heading: the pill, the id and the entity named with it |
 | `version` | 1.0 | integer | from 1 | — | The newest version of a name is the one used |
 
 ## A `data:` entry
 
 | Key | Since | Type | Allowed values | Default | When to use it |
 |---|---|---|---|---|---|
-| `as` | 1.1 | string | rows, record | — | — |
+| `as` | 1.1 | string | rows, record | record for a record source, else rows | How the entry reads: rows (a list) or record (one object; of rows, the first after where). Default: record for a record source, else rows |
 | `as-of` | 1.1 | word or any | follow, fixed | — | The page clock the entry follows (language 1.7, SPEC 2.15): follow (read again at each step of the clock), fixed, or a date it is pinned to |
 | `every` | 1.1 | integer | from 200 to 10000 | — | Milliseconds the painter waits after the last input change before it asks again (level 1.10) |
 | `fields` | 1.1 | object | — | — | Declared field types: name: { type, label, fmt } |
-| `format` | 1.1 | string | json, csv, ndjson, arrow | — | — |
+| `format` | 1.1 | string | json, csv, ndjson, arrow | from the address's extension | The format a url source answers in (default: from the address's extension) |
 | `inputs` | 1.1 | object | — | — | The contract's inputs: name to an expression or a literal (level 1.10) |
 | `job` | 1.1 | string | pattern ^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$ | — | A job contract of the application: the entry is its runs (level 1.13) |
 | `key` | 1.1 | string or list of string | — | — | The fields that identify a row |
 | `last` | 1.1 | integer | from 1 to 50 | 1 | job: the most recent runs read (default 1) |
-| `limit` | 1.1 | integer | from 1 | — | — |
+| `limit` | 1.1 | integer | from 1 | — | The most rows read |
 | `live` | 1.1 | boolean or object | — | — | true: the entry follows the table's change stream (needs a key); a mapping (language 1.5) also says how it is shown |
-| `mode` | 1.1 | string | auto, client, server | — | — |
+| `mode` | 1.1 | string | auto, client, server | — | Where the rows are held: client (all in the page), server (the host pages, sorts and filters them) or auto (the host decides) |
 | `path` | 1.1 | string | — | — | Where the rows are inside a wrapped JSON answer |
 | `preview` | 1.1 | object | — | — | Answer column to an expression the painter draws while the answer is on its way (level 1.10) |
 | `record` | 1.1 | object | — | — | One record written in the file |
@@ -87,7 +87,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `axis` | 1.0 | any | — | — | option of sequence panels |
 | `bars` | 1.0 | any | — | — | option of grid panels |
 | `bins` | 1.0 | integer | from 1 to 200 | the square root of the count, 5 to 40 | How many bins (default: the square root of the count, 5 to 40) |
-| `body` | 1.0 | panel | — | — | — |
+| `body` | 1.0 | panel | — | — | tabs: the one panel drawn inside each tab, read with @ as the tab's element (several: panels) |
 | `bucket` | 1.0 | string | pattern ^[0-9]{1,9}(ms\|s\|m\|h)$ | — | A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8) |
 | `by` | 1.0 | any | — | — | option of line panels |
 | `cancel` | 1.0 | any | — | — | option of progress panels |
@@ -97,7 +97,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `category` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `categoryAxis` | 1.0 | object | — | — | The category axis: { rotate (-90 to 90 degrees), show } (language 1.8) |
 | `children` | 1.0 | string or list of object | — | — | A tree table's child rows (Rachana-EL expression ($ is the document, @ the row)), or groups of child panels filled when the panel fires (read @parent; three levels at most) |
-| `chips` | 1.0 | string or list of string | — | — | — |
+| `chips` | 1.0 | string or list of string | — | — | board: the field, or fields, shown as chips on a card; a list field gives a chip for each item |
 | `close` | 1.0 | any | — | — | option of candlestick panels |
 | `code` | 1.0 | string | — | — | A short code at the heading's right (CRV, REFS); at level 1.4 a template, so it can say a count (${count($.items)}) |
 | `collapsible` | 1.0 | boolean | — | — | The reader may fold the panel to its heading (remembered per reader) |
@@ -105,21 +105,21 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `colors` | 1.0 | string | gain-loss, theme | — | gain-loss (default): rises green, falls red; theme: the theme's positive and negative colours (blue and orange, colour-blind friendly). Totals are neutral |
 | `column` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `columnSubtotals` | 1.0 | boolean | — | true: each row's total across the columns, written by the server (language 1.7 | false: no Total column; default true: each row's total across the columns, written by the server (language 1.7) |
-| `columns` | 1.0 | list of column | — | — | — |
+| `columns` | 1.0 | list of column | — | — | kv: the fields shown, each {label, bind, fmt, tone} |
 | `count` | 1.7 | string | — | — | The field that holds how many values fall in the bin (with from and to; language 1.7) |
-| `counts` | 1.0 | object | — | — | — |
+| `counts` | 1.0 | object | — | — | board: the host's count of each column when not every card is sent: {rows: $.<entry>, column, count, lane?} |
 | `critical` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `crumb` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `dataset` | 1.0 | any | — | — | option of grid panels |
 | `date` | 1.0 | any | — | — | option of timeline panels |
-| `decorative` | 1.0 | boolean | — | — | — |
+| `decorative` | 1.0 | boolean | — | — | image: true when the picture says nothing (write alt: ''), so a screen reader passes over it |
 | `delta` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `deltaFmt` | 1.0 | string | — | the format of value | How the change is formatted (default: the format of value) |
 | `deltaTone` | 1.0 | string | — | positive green, negative red | The change's tone: sign (default: positive green, negative red), status, or a fixed tone such as neg, warn or accent |
 | `description` | 1.0 | string | — | — | What the panel answers, for authors and reviewers |
 | `detail` | 1.0 | any | — | — | option of timeline panels |
 | `dir` | 1.7 | string | ltr, rtl, auto | — | ltr, rtl or auto (default): the reading direction of the grid; auto follows the page (grid and live; language 1.7) |
-| `doc` | 1.0 | docLooseOf | — | — | — |
+| `doc` | 1.0 | docLooseOf | — | — | Notes on the panel for authors and tools (one line, or summary and description); not shown on the page |
 | `drill` | 1.0 | boolean | — | — | true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only |
 | `each` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
 | `edges` | 1.0 | string | — | — | Rachana-EL expression ($ is the document, @ the row), written as text (such as $.cashflows) |
@@ -130,7 +130,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `expand` | 1.0 | integer or any | — | 1: only the top level | Levels of the tree shown open at first (default 1: only the top level); all opens every level |
 | `fields` | 1.0 | list of any | — | — | The fields: { label, bind, fmt, tone } |
 | `filterRow` | 1.0 | boolean | — | — | true: a row of small filter inputs under the headings, one per column (grid and live; language 1.9) |
-| `fit` | 1.0 | word | contain, cover, none | — | — |
+| `fit` | 1.0 | word | contain, cover, none | contain | image: how the picture fills its box (default contain) |
 | `floatingFilters` | 1.7 | boolean | — | — | The earlier spelling of filterRow, valid at every level (a warning at 1.9): true: a row of small filter inputs under the headings, one per column (grid and live; language 1.7) |
 | `flow` | 1.0 | any | — | — | option of flow panels |
 | `fmt` | 1.0 | string | amount, amount0, amount2, bp1, compact, date, df4, dmy, pct, pct0, pct2, pct4, price2, price4, share, signed0, signed2, text | — | A number or date format |
@@ -155,9 +155,9 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `infer` | 1.0 | boolean | — | — | Let inference fill the columns |
 | `initial` | 1.0 | any | — | — | option of form panels |
 | `interact` | 1.7 | any or object | — | — | How the panel joins the page's linked brushing (language 1.7, SPEC 2.15): none, or { brush, by, group, as, to } |
-| `is` | 1.0 | word | not-found, denied, unavailable, needs-data, needs-args, not-yet, soon, error, info | — | — |
-| `key` | 1.0 | string | F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 | — | — |
-| `kind` | 1.0 | string or elementKind or any | kv, table, tabs, line, area, hbar, ladder, status, markdown, gauge, surface, waterfall, histogram, scatter, candlestick, graph, timeline, pivot, metric, map, grid, tree, chart, live, treemap, bullet, form, spans, sequence, thread, board, group, prose, image, alert, flow, progress | — | — |
+| `is` | 1.0 | word | not-found, denied, unavailable, needs-data, needs-args, not-yet, soon, error, info | — | alert: the state it tells the reader of |
+| `key` | 1.0 | string | F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 | — | A function key (F1 to F12) that scrolls to the panel; unique in the Sutra |
+| `kind` | 1.0 | string or elementKind or any | kv, table, tabs, line, area, hbar, ladder, status, markdown, gauge, surface, waterfall, histogram, scatter, candlestick, graph, timeline, pivot, metric, map, grid, tree, chart, live, treemap, bullet, form, spans, sequence, thread, board, group, prose, image, alert, flow, progress | — | Which panel is drawn; it decides which other keys the panel takes |
 | `label` | 1.0 | any | — | — | option of hbar panels |
 | `labelDensity` | 1.0 | integer | from 1 to 100 | — | Share of the points that carry a label, in percent (1 to 100; 100 labels every point): a painter thins the labels of a long axis to it (language 1.8) |
 | `labelPosition` | 1.0 | word | outside, inside, centre | — | Where a data label sits: outside, inside or centre of its mark (language 1.8) |
@@ -174,7 +174,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `limit` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `limitLabel` | 1.0 | any | — | — | option of area panels |
 | `link` | 1.0 | any | — | — | option of table panels |
-| `links` | 1.0 | list of object | — | — | — |
+| `links` | 1.0 | list of object | — | — | alert: the ways on from here, each {label, link} |
 | `load` | 1.0 | any | — | — | visible: the panel's data is read when it is first on screen (language 1.3) |
 | `low` | 1.0 | any | — | — | option of candlestick panels |
 | `lower` | 1.0 | any | — | — | option of bullet panels |
@@ -183,7 +183,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `markup` | 1.0 | any | — | — | option of thread panels |
 | `max` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `measure` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
-| `measures` | 1.0 | list of object | — | — | — |
+| `measures` | 1.0 | list of object | — | — | spans: 1 to 8 figures shown beside each span: {field, label?, fmt?, additive?} |
 | `message` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `min` | 1.0 | string or number or boolean | — | 0 | An expression for the figure at the start of the dial (default 0); the dial spans min to max (language 1.7) |
 | `mode` | 1.0 | any | — | — | option of tree panels |
@@ -197,7 +197,7 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `outliers` | 1.0 | string | — | — | box: the field that holds, per box, the list of values beyond the whiskers, as the server worked them out (language 1.8) |
 | `panels` | 1.0 | list of any or use | — | — | tabs only: panels shown inside each tab (kv, status, table, ladder, hbar, markdown, metric), read with @ as the tab's element |
 | `parent` | 1.0 | any | — | — | option of tree panels |
-| `participants` | 1.0 | object | — | — | — |
+| `participants` | 1.0 | object | — | — | sequence: the parties, from a second data: entry: {rows: $.<entry>, id, label, group?} |
 | `path` | 1.0 | any | — | — | option of tree panels |
 | `phone` | 1.0 | string or object | — | — | The panel's phone tier: must, glance, more or desk, or { tier, rows, columns, sort, series, figures, tab } (docs/guides/BUILD_GUIDE.md 5) |
 | `pinRows` | 1.7 | boolean | — | — | true: the reader may pin a row to the top or the bottom from the cell menu (grid and live; language 1.7) |
@@ -233,14 +233,14 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 | `split` | 1.7 | string or object | — | — | The field whose values each get a small chart: small multiples, in the order of the rows (language 1.7); (language 1.8) or { field, columns (1 to 6), max (2 to 24), sharedAxis } |
 | `src` | 1.0 | string or number or boolean | — | — | Rachana-EL expression ($ is the document, @ the row); a number or true/false is its own literal |
 | `stack` | 1.0 | any | — | — | option of chart panels |
-| `stages` | 1.0 | list of object | — | — | — |
+| `stages` | 1.0 | list of object | — | — | board: the columns in order, each {value, label}; value is what the column field holds |
 | `start` | 1.0 | string | pattern ^[A-Za-z_][A-Za-z0-9_]{0,63}$ | — | A field name of the rows |
 | `state` | 1.0 | string or object | — | — | A field name of the rows |
-| `states` | 1.0 | object | — | — | — |
+| `states` | 1.0 | object | — | — | thread: the label and tone of each state word: {<word>: {label, tone?}} |
 | `status` | 1.0 | any | — | — | option of timeline panels |
 | `statusItems` | 1.0 | list of string | — | — | A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.9) |
 | `statusPanels` | 1.7 | list of string | — | — | The earlier spelling of statusItems, valid at every level (a warning at 1.9): A list of the built-in panels in a line under the grid: rows, selected, filtered (grid and live; language 1.7) |
-| `statuses` | 1.0 | object | — | — | — |
+| `statuses` | 1.0 | object | — | — | sequence: the label, tone, line and arrow end of each status word |
 | `step` | 1.0 | any | — | — | option of line panels |
 | `stepped` | 1.0 | boolean | — | — | true (default): the nested rows are one indented column; false: a column for each level (language 1.7) |
 | `steps` | 1.0 | any | — | — | option of progress panels |
@@ -390,4 +390,4 @@ that brought the key: a Sutra that declares a lower level and uses it is `RCH-20
 
 ## Thin entries
 
-23 keys carry no description in the grammar yet and read "—" above: `sutra.doc`, `sutra.panels`, `sutra.title`, `data.as`, `data.format`, `data.limit`, `data.mode`, `panel.body`, `panel.chips`, `panel.columns`, `panel.counts`, `panel.decorative`, `panel.doc`, `panel.fit`, `panel.is`, `panel.key`, `panel.kind`, `panel.links`, `panel.measures`, `panel.participants`, `panel.stages`, `panel.states`, `panel.statuses`.
+0 keys carry no description in the grammar yet and read "—" above: none.

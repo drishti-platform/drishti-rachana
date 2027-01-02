@@ -5,7 +5,8 @@ The authority is each tool's definition in [`../schemas/`](../schemas) (SAJHA's 
 `inputSchema`, `outputSchema`, `metadata`). Every output schema that carries a fragment's doc refers to **one** definition,
 `{"$ref": "#/$defs/doc"}`, the `doc` of [spec/1/sutra.schema.json](../../../spec/1/sutra.schema.json) (copied to
 `schemas/doc.schema.json` and inlined when the tool loads, so a client receives a schema that stands alone). An agent therefore gets
-typed, documented fields in every result. This page says what each tool is for and shows one call.
+typed, documented fields in every result. Every tool, its inputs and its answers are listed in [TOOL_REFERENCE.md](TOOL_REFERENCE.md)
+(generated); this page says how they are used.
 
 Tables are described everywhere as `{name: {columns: [{name, type}], as?: "rows" | "record"}}`: names and types, **never rows**.
 

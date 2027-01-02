@@ -258,7 +258,7 @@ cases:
       title: { id: "'Card'" }
       data: { t: { table: t } }
       panels:
-        - { id: l, kind: ladder, rows: $.t, columns: [ { label: Name, bind: '@.name' }, { label: Value, bind: '@.pnl', total: sum } ] }
+        - { id: l, kind: ladder, rows: $.t, columns: [ { label: Name, bind: '@.name' }, { label: Value, bind: '@.pnl', total: true } ] }
     expect:
       ok: true
 
@@ -706,7 +706,7 @@ cases:
           columns:
             - { label: Trade, bind: "@.trade_id" }
             - { label: Book, bind: "@.book" }
-            - { label: Value, bind: "@.value", fmt: amount0, total: sum }
+            - { label: Value, bind: "@.value", fmt: amount0, total: true }
     expect:
       ok: true
 

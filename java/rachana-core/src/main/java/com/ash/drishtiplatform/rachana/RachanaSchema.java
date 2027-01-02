@@ -70,9 +70,11 @@ public final class RachanaSchema {
         p.put("version", Ordered.map("type", "integer", "minimum", 1, "description", "The newest version of a name is the one used"));
         p.put("description", text("One paragraph: what this layout shows and for which entities"));
         p.put("notes", text("Longer notes for authors and reviewers (plain text)"));
-        p.put("doc", Map.of("$ref", "#/$defs/docLoose"));       // SPEC 2.9: the loose form; the strict doc is the fragment file's (DocSchema)
+        p.put("doc", Ordered.map("$ref", "#/$defs/docLoose", "description",
+                "Notes on the Sutra for its authors and tools (one line, or summary and description); not shown on the page"));       // SPEC 2.9: the loose form; the strict doc is the fragment file's (DocSchema)
         p.put("title", object(Ordered.map("pill", text("The pill before the id (may hold ${…})"), "id", text(EL + " for the id shown"),
                 "with", text(EL + ": the counterparty or other entity named after the id")), List.of("id")));
+        p.put("title", described(p.get("title"), "The page's heading: the pill, the id and the entity named with it"));
         p.put("strip", Ordered.map("type", "array", "maxItems", 8, "description", "Up to eight fields in the header strip",
                 "items", object(Ordered.map("label", text("Defaults to the field's name"), "bind", text(EL),
                         "fmt", fmt(formats), "tone", tone(), "emphasis", Map.of("type", "boolean")), List.of("bind"))));
@@ -80,7 +82,8 @@ public final class RachanaSchema {
                 "description", "Controls the reader sets: dropdowns, date ranges, search. Their values are read as ctl.<id> in expressions",
                 "items", controlSchema(level14(grammar))));
         p.put("refresh", refreshSchema("Refresh every top-level panel without its own refresh:"));
-        p.put("panels", Ordered.map("type", "array", "items", PANEL_OR_USE));
+        p.put("panels", Ordered.map("type", "array", "items", PANEL_OR_USE, "description",
+                "The page's panels, in reading order: each a panel or a fragment call (use:)"));
         topLevelDeclarations(p, grammar);
         Map<String, Object> grid = new LinkedHashMap<>();         // RACHANA_REFERENCE.md 13: lint RCH-2059
         grid.put("areas", Ordered.map("type", "array", "items", Map.of("type", "string"), "description", "A picture of the screen: one string a row, one area name a cell (. empty)"));
@@ -237,13 +240,16 @@ public final class RachanaSchema {
         d.put("record", Ordered.map("type", "object", "description", "One record written in the file"));
         d.put("key", Ordered.map("description", "The fields that identify a row", "oneOf", List.of(Map.of("type", "string"), Ordered.map("type", "array", "items", Map.of("type", "string")))));
         d.put("fields", Ordered.map("type", "object", "description", "Declared field types: name: { type, label, fmt }"));
-        d.put("as", Ordered.map("type", "string", "enum", List.of("rows", "record")));
+        d.put("as", Ordered.map("type", "string", "enum", List.of("rows", "record"), "description",
+                "How the entry reads: rows (a list) or record (one object; of rows, the first after where). Default: record for a record source, else rows"));
         d.put("where", text(EL + " over each row (@)"));
-        d.put("limit", Ordered.map("type", "integer", "minimum", 1));
+        d.put("limit", Ordered.map("type", "integer", "minimum", 1, "description", "The most rows read"));
         d.put("refresh", Ordered.map("type", "number", "description", "Seconds between re-reads"));
         d.put("live", Level15Schema.live());
-        d.put("mode", Ordered.map("type", "string", "enum", List.of("auto", "client", "server")));
-        d.put("format", Ordered.map("type", "string", "enum", List.of("json", "csv", "ndjson", "arrow")));
+        d.put("mode", Ordered.map("type", "string", "enum", List.of("auto", "client", "server"), "description",
+                "Where the rows are held: client (all in the page), server (the host pages, sorts and filters them) or auto (the host decides)"));
+        d.put("format", Ordered.map("type", "string", "enum", List.of("json", "csv", "ndjson", "arrow"), "description",
+                "The format a url source answers in (default: from the address's extension)"));
         d.put("path", text("Where the rows are inside a wrapped JSON answer"));
         if (grammar.level() == null || com.ash.drishtiplatform.rachana.parse.SutraBlocks.atLeast(grammar.level(), com.ash.drishtiplatform.rachana.model.Interact.SINCE)) {
             d.put("as-of", Level17Schema.asOf());                      // level 1.7 (SPEC 2.15)
@@ -580,6 +586,7 @@ public final class RachanaSchema {
         Map<String, Object> panel = new LinkedHashMap<>();
         panel.put("type", "object");
         panel.put("required", List.of("kind"));
+        PANEL_WORDS.forEach((key, words) -> allOptions.computeIfPresent(key, (k, schema) -> described(schema, words)));
         allOptions.computeIfPresent("agg", (key, schema) -> {      // the panel's own agg is the union of the kinds' words: each kind's branch above holds its own
             java.util.Set<String> words = new java.util.LinkedHashSet<>(com.ash.drishtiplatform.rachana.model.PanelOptions.PIVOT_AGGREGATIONS);
             words.addAll(com.ash.drishtiplatform.rachana.model.PanelOptions.DATASET_AGGREGATIONS);
@@ -602,6 +609,37 @@ public final class RachanaSchema {
      * markers), else free text.
      */
     /** A chart's {@code y} at language level 1.8 (SPEC 2.16): a field name, or a list of names and { field, fmt } items. */
+    /** The words of the panel keys whose schema says nothing by itself; a key that already has words keeps them. */
+    private static final Map<String, String> PANEL_WORDS = com.ash.drishtiplatform.rachana.model.Ordered.map(
+            "kind", "Which panel is drawn; it decides which other keys the panel takes",
+            "key", "A function key (F1 to F12) that scrolls to the panel; unique in the Sutra",
+            "doc", "Notes on the panel for authors and tools (one line, or summary and description); not shown on the page",
+            "body", "tabs: the one panel drawn inside each tab, read with @ as the tab's element (several: panels)",
+            "columns", "kv: the fields shown, each {label, bind, fmt, tone}",
+            "chips", "board: the field, or fields, shown as chips on a card; a list field gives a chip for each item",
+            "counts", "board: the host's count of each column when not every card is sent: {rows: $.<entry>, column, count, lane?}",
+            "decorative", "image: true when the picture says nothing (write alt: ''), so a screen reader passes over it",
+            "fit", "image: how the picture fills its box (default contain)",
+            "is", "alert: the state it tells the reader of",
+            "links", "alert: the ways on from here, each {label, link}",
+            "measures", "spans: 1 to 8 figures shown beside each span: {field, label?, fmt?, additive?}",
+            "participants", "sequence: the parties, from a second data: entry: {rows: $.<entry>, id, label, group?}",
+            "stages", "board: the columns in order, each {value, label}; value is what the column field holds",
+            "states", "thread: the label and tone of each state word: {<word>: {label, tone?}}",
+            "statuses", "sequence: the label, tone, line and arrow end of each status word");
+
+    /** The schema with these words as its description, unless it has its own. */
+    @SuppressWarnings("unchecked")
+    private static Object described(Object schema, String words) {
+        Map<String, Object> m = (Map<String, Object>) schema;
+        if (m.containsKey("description")) {
+            return m;
+        }
+        Map<String, Object> out = new LinkedHashMap<>(m);
+        out.put("description", words);
+        return out;
+    }
+
     private static Map<String, Object> chartFigures(String option) {
         boolean y = "y".equals(option);
         Map<String, Object> item = Ordered.map("type", "object", "required", List.of("field"), "additionalProperties", false,

@@ -1126,7 +1126,7 @@
      "type": "docLoose",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "Notes on the Sutra for its authors and tools (one line, or summary and description); not shown on the page"
     },
     {
      "key": "functions",
@@ -1214,7 +1214,7 @@
      "type": "list of any or use",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "The page's panels, in reading order: each a panel or a fragment call (use:)"
     },
     {
      "key": "phone",
@@ -1278,7 +1278,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "The page's heading: the pill, the id and the entity named with it"
     },
     {
      "key": "version",
@@ -1298,8 +1298,8 @@
      "since": "1.1",
      "type": "string",
      "allowed": "rows, record",
-     "default": "",
-     "use": ""
+     "default": "record for a record source, else rows",
+     "use": "How the entry reads: rows (a list) or record (one object; of rows, the first after where). Default: record for a record source, else rows"
     },
     {
      "key": "as-of",
@@ -1330,8 +1330,8 @@
      "since": "1.1",
      "type": "string",
      "allowed": "json, csv, ndjson, arrow",
-     "default": "",
-     "use": ""
+     "default": "from the address's extension",
+     "use": "The format a url source answers in (default: from the address's extension)"
     },
     {
      "key": "inputs",
@@ -1371,7 +1371,7 @@
      "type": "integer",
      "allowed": "from 1",
      "default": "",
-     "use": ""
+     "use": "The most rows read"
     },
     {
      "key": "live",
@@ -1387,7 +1387,7 @@
      "type": "string",
      "allowed": "auto, client, server",
      "default": "",
-     "use": ""
+     "use": "Where the rows are held: client (all in the page), server (the host pages, sorts and filters them) or auto (the host decides)"
     },
     {
      "key": "path",
@@ -1613,7 +1613,7 @@
      "type": "panel",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "tabs: the one panel drawn inside each tab, read with @ as the tab's element (several: panels)"
     },
     {
      "key": "bucket",
@@ -1693,7 +1693,7 @@
      "type": "string or list of string",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "board: the field, or fields, shown as chips on a card; a list field gives a chip for each item"
     },
     {
      "key": "close",
@@ -1757,7 +1757,7 @@
      "type": "list of column",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "kv: the fields shown, each {label, bind, fmt, tone}"
     },
     {
      "key": "count",
@@ -1773,7 +1773,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "board: the host's count of each column when not every card is sent: {rows: $.<entry>, column, count, lane?}"
     },
     {
      "key": "critical",
@@ -1813,7 +1813,7 @@
      "type": "boolean",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "image: true when the picture says nothing (write alt: ''), so a screen reader passes over it"
     },
     {
      "key": "delta",
@@ -1869,7 +1869,7 @@
      "type": "docLooseOf",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "Notes on the panel for authors and tools (one line, or summary and description); not shown on the page"
     },
     {
      "key": "drill",
@@ -1956,8 +1956,8 @@
      "since": "1.0",
      "type": "word",
      "allowed": "contain, cover, none",
-     "default": "",
-     "use": ""
+     "default": "contain",
+     "use": "image: how the picture fills its box (default contain)"
     },
     {
      "key": "floatingFilters",
@@ -2157,7 +2157,7 @@
      "type": "word",
      "allowed": "not-found, denied, unavailable, needs-data, needs-args, not-yet, soon, error, info",
      "default": "",
-     "use": ""
+     "use": "alert: the state it tells the reader of"
     },
     {
      "key": "key",
@@ -2165,7 +2165,7 @@
      "type": "string",
      "allowed": "F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12",
      "default": "",
-     "use": ""
+     "use": "A function key (F1 to F12) that scrolls to the panel; unique in the Sutra"
     },
     {
      "key": "kind",
@@ -2173,7 +2173,7 @@
      "type": "string or elementKind or any",
      "allowed": "kv, table, tabs, line, area, hbar, ladder, status, markdown, gauge, surface, waterfall, histogram, scatter, candlestick, graph, timeline, pivot, metric, map, grid, tree, chart, live, treemap, bullet, form, spans, sequence, thread, board, group, prose, image, alert, flow, progress",
      "default": "",
-     "use": ""
+     "use": "Which panel is drawn; it decides which other keys the panel takes"
     },
     {
      "key": "label",
@@ -2309,7 +2309,7 @@
      "type": "list of object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "alert: the ways on from here, each {label, link}"
     },
     {
      "key": "load",
@@ -2381,7 +2381,7 @@
      "type": "list of object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "spans: 1 to 8 figures shown beside each span: {field, label?, fmt?, additive?}"
     },
     {
      "key": "message",
@@ -2493,7 +2493,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "sequence: the parties, from a second data: entry: {rows: $.<entry>, id, label, group?}"
     },
     {
      "key": "path",
@@ -2781,7 +2781,7 @@
      "type": "list of object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "board: the columns in order, each {value, label}; value is what the column field holds"
     },
     {
      "key": "start",
@@ -2805,7 +2805,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "thread: the label and tone of each state word: {<word>: {label, tone?}}"
     },
     {
      "key": "status",
@@ -2837,7 +2837,7 @@
      "type": "object",
      "allowed": "",
      "default": "",
-     "use": ""
+     "use": "sequence: the label, tone, line and arrow end of each status word"
     },
     {
      "key": "step",

@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
+# The words of a problem code that no document explains. A code a document does explain is linked from docs/PROBLEM_CODES.md, not
+# repeated here. tools/docs/problem_codes.py fails when a raised code has neither.
+RCH-0000: The server could not check a Sutra file at all (the checker itself failed); the message names the exception.
+RCH-2000: A compiler problem of an application page reached the GenUI kit without a code of its own.
+RCH-2002: The Sutra parsed but is not valid; the exception carries every problem found, each with its own code.
+RCH-2035: Two controls have the same id.
+RCH-2037: A cascading control's parent is missing, or is not a control declared before it.
+RCH-2081: A live table's edit form is not allowed as written, for example it binds the key, version or changed-by column.
+RCH-2082: A column declared heavy (never sent in a list) is used where a list needs it.
+RCH-2083: A live table's retention is not written as ttl (such as 30s or 1d), on, or max-rows (a whole number above 0).
+RCH-4011: A regular expression ran past its time budget on one value.
+RCH-5002: The viewer may not read what the request asks for (a denied source, or a switched-off pivot).
+RCH-5003: A form check refused what was sent; the message is the form's own and nothing runs.
+RCH-5020: A design edit operation is malformed.
+RCH-5021: A design edit operation names a panel the Sutra does not have.
+RCH-5022: A design edit operation names a panel kind or option that is unknown or that the kind does not take.
+RCH-5023: A design edit operation gives a value that is not valid for the option.
+RCH-5024: The Sutra's text cannot be changed by a design edit operation.
+RGK-137: "Warning: a line chart's x values are not in order, so the line doubles back; sort the rows by x."
+RGK-138: "Warning: a metric has no fmt, so its number is shown as it comes."
+RGK-161: A data tool named by a source failed; the message gives the tool's own error.
+RGK-174: A board on the Drishti backend reads Drishti tables by name; tables, tool, protocol and row sources must be left out.
+RGK-266: The caller has no build folder of that name; store the brief first with put_brief.

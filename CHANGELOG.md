@@ -5,6 +5,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **Generated references**: `docs/PROBLEM_CODES.md` (every `RCH-` and `RGK-` code, where it is raised and explained) and the kit's
+  `TOOL_REFERENCE.md` (every tool, its inputs and answers); every Sutra key has words in the schema. A test fails on a gap.
 - **Certain fixes on compile problems** (SPEC 6.1 `fix`): asked for (`check(..., fix=True)`, a case's `fix: true`), a problem carries the
   text edits that repair it, each applied and compiled again before it is given: misspelt kinds, keys, options, values, formats and
   functions, `=` for `==`, upper-case operators, a missing bracket, a span out of range, a repeated panel id and more. A fix is given only

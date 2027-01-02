@@ -8314,7 +8314,8 @@
           "type" : "integer"
         },
         "body" : {
-          "$ref" : "#/$defs/panel"
+          "$ref" : "#/$defs/panel",
+          "description" : "tabs: the one panel drawn inside each tab, read with @ as the tab's element (several: panels)"
         },
         "bucket" : {
           "description" : "A chart that follows a live table: the width of one time bucket, such as 5s or 1m; the server combines the rows of a bucket with agg (language 1.8)",
@@ -8400,6 +8401,7 @@
           } ]
         },
         "chips" : {
+          "description" : "board: the field, or fields, shown as chips on a card; a list field gives a chip for each item",
           "oneOf" : [ {
             "pattern" : "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
             "type" : "string"
@@ -8441,6 +8443,7 @@
           "type" : "boolean"
         },
         "columns" : {
+          "description" : "kv: the fields shown, each {label, bind, fmt, tone}",
           "items" : {
             "$ref" : "#/$defs/column"
           },
@@ -8452,6 +8455,7 @@
         },
         "counts" : {
           "additionalProperties" : false,
+          "description" : "board: the host's count of each column when not every card is sent: {rows: $.<entry>, column, count, lane?}",
           "properties" : {
             "column" : {
               "type" : "string"
@@ -8485,6 +8489,7 @@
           "description" : "option of timeline panels"
         },
         "decorative" : {
+          "description" : "image: true when the picture says nothing (write alt: ''), so a screen reader passes over it",
           "type" : "boolean"
         },
         "delta" : {
@@ -8512,7 +8517,8 @@
           "type" : "string"
         },
         "doc" : {
-          "$ref" : "#/$defs/docLooseOf"
+          "$ref" : "#/$defs/docLooseOf",
+          "description" : "Notes on the panel for authors and tools (one line, or summary and description); not shown on the page"
         },
         "drill" : {
           "description" : "true: a click on a shaded country zooms to it and draws a crumb back to the world (language 1.8); the world map only",
@@ -8596,6 +8602,7 @@
           "type" : "boolean"
         },
         "fit" : {
+          "description" : "image: how the picture fills its box (default contain)",
           "enum" : [ "contain", "cover", "none" ]
         },
         "floatingFilters" : {
@@ -9186,14 +9193,17 @@
           } ]
         },
         "is" : {
+          "description" : "alert: the state it tells the reader of",
           "enum" : [ "not-found", "denied", "unavailable", "needs-data", "needs-args", "not-yet", "soon", "error", "info" ]
         },
         "key" : {
+          "description" : "A function key (F1 to F12) that scrolls to the panel; unique in the Sutra",
           "enum" : [ "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12" ],
           "type" : "string"
         },
         "kind" : {
           "anyOf" : [ {
+            "description" : "Which panel is drawn; it decides which other keys the panel takes",
             "enum" : [ "kv", "table", "tabs", "line", "area", "hbar", "ladder", "status", "markdown", "gauge", "surface", "waterfall", "histogram", "scatter", "candlestick", "graph", "timeline", "pivot", "metric", "map", "grid", "tree", "chart", "live", "treemap", "bullet", "form", "spans", "sequence", "thread", "board", "group", "prose", "image", "alert", "flow", "progress" ],
             "type" : "string"
           }, {
@@ -9323,6 +9333,7 @@
           "description" : "option of table panels"
         },
         "links" : {
+          "description" : "alert: the ways on from here, each {label, link}",
           "items" : {
             "additionalProperties" : false,
             "properties" : {
@@ -9406,6 +9417,7 @@
           "type" : "string"
         },
         "measures" : {
+          "description" : "spans: 1 to 8 figures shown beside each span: {field, label?, fmt?, additive?}",
           "items" : {
             "additionalProperties" : false,
             "properties" : {
@@ -10538,6 +10550,7 @@
         },
         "participants" : {
           "additionalProperties" : false,
+          "description" : "sequence: the parties, from a second data: entry: {rows: $.<entry>, id, label, group?}",
           "properties" : {
             "group" : {
               "type" : "string"
@@ -11016,6 +11029,7 @@
           "description" : "option of chart panels"
         },
         "stages" : {
+          "description" : "board: the columns in order, each {value, label}; value is what the column field holds",
           "items" : {
             "additionalProperties" : false,
             "properties" : {
@@ -11082,6 +11096,7 @@
             "required" : [ "label" ],
             "type" : "object"
           },
+          "description" : "thread: the label and tone of each state word: {<word>: {label, tone?}}",
           "propertyNames" : {
             "pattern" : "^[A-Za-z0-9_-]{1,64}$",
             "type" : "string"
@@ -11133,6 +11148,7 @@
             "required" : [ "label" ],
             "type" : "object"
           },
+          "description" : "sequence: the label, tone, line and arrow end of each status word",
           "propertyNames" : {
             "pattern" : "^[A-Za-z0-9_-]{1,64}$",
             "type" : "string"
@@ -12156,6 +12172,7 @@
           } ],
           "properties" : {
             "as" : {
+              "description" : "How the entry reads: rows (a list) or record (one object; of rows, the first after where). Default: record for a record source, else rows",
               "enum" : [ "rows", "record" ],
               "type" : "string"
             },
@@ -12179,6 +12196,7 @@
               "type" : "object"
             },
             "format" : {
+              "description" : "The format a url source answers in (default: from the address's extension)",
               "enum" : [ "json", "csv", "ndjson", "arrow" ],
               "type" : "string"
             },
@@ -12212,6 +12230,7 @@
               "type" : "integer"
             },
             "limit" : {
+              "description" : "The most rows read",
               "minimum" : 1,
               "type" : "integer"
             },
@@ -12247,6 +12266,7 @@
               } ]
             },
             "mode" : {
+              "description" : "Where the rows are held: client (all in the page), server (the host pages, sorts and filters them) or auto (the host decides)",
               "enum" : [ "auto", "client", "server" ],
               "type" : "string"
             },
@@ -12673,7 +12693,8 @@
       "type" : "string"
     },
     "doc" : {
-      "$ref" : "#/$defs/docLoose"
+      "$ref" : "#/$defs/docLoose",
+      "description" : "Notes on the Sutra for its authors and tools (one line, or summary and description); not shown on the page"
     },
     "functions" : {
       "additionalProperties" : {
@@ -13397,6 +13418,7 @@
       "type" : "object"
     },
     "panels" : {
+      "description" : "The page's panels, in reading order: each a panel or a fragment call (use:)",
       "items" : {
         "anyOf" : [ {
           "allOf" : [ {
@@ -13574,6 +13596,7 @@
     },
     "title" : {
       "additionalProperties" : false,
+      "description" : "The page's heading: the pill, the id and the entity named with it",
       "properties" : {
         "id" : {
           "description" : "Rachana-EL expression ($ is the document, @ the row) for the id shown",

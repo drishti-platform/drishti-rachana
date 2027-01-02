@@ -68,7 +68,7 @@ kv:
   mistake: "Columns use `bind` (an expression), not `value`."
 ladder:
   about: An indented list with totals.
-  panel: "{ id: l, kind: ladder, rows: $.t, columns: [ { label: Name, bind: '@.name' }, { label: Value, bind: '@.pnl', total: sum } ] }"
+  panel: "{ id: l, kind: ladder, rows: $.t, columns: [ { label: Name, bind: '@.name' }, { label: Value, bind: '@.pnl', total: true } ] }"
   mistake: "`columns` is a list, even for one column."
 line:
   about: Values over an ordered x.

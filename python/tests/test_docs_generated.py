@@ -13,10 +13,15 @@ pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.mark.parametrize("tool", ["rachana_keys.py", "fragment_catalogue.py"])
+@pytest.mark.parametrize("tool", ["rachana_keys.py", "fragment_catalogue.py", "problem_codes.py", "kit_reference.py"])
 def test_generated_docs_are_current(tool):
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "docs" / tool)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_every_key_has_words():
+    keys = json.loads((ROOT / "docs" / "rachana-keys.json").read_text(encoding="utf-8"))["sections"]
+    assert [f"{s}.{k['key']}" for s, v in keys.items() for k in v["keys"] if not k["use"]] == []
 
 
 def test_catalogue_is_complete():

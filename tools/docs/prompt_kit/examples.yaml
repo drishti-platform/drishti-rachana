@@ -111,7 +111,7 @@
         columns:
           - { label: Trade, bind: "@.trade_id" }
           - { label: Book, bind: "@.book" }
-          - { label: Value, bind: "@.value", fmt: amount0, total: sum }
+          - { label: Value, bind: "@.value", fmt: amount0, total: true }
 - intent: detail-grid
   name: filtered-grid
   tables: { trades: { trade_id: text, book: text, value: number } }

@@ -551,3 +551,13 @@ conformance/1/problem/level-1-13-bulk.yaml#a-contract-with-a-secret-input-and-an
 conformance/1/problem/level-1-13-bulk.yaml#a-notice-kind-with-a-field-named-title
 conformance/1/problem/level-1-13-secrets.yaml#a-grid-form-sends-a-password-to-a-plain-input
 conformance/1/problem/level-1-13-secrets.yaml#a-table-form-feeds-a-secret-input-from-a-text-field
+conformance/1/problem/certain-fixes.yaml#a-function-in-the-wrong-case
+conformance/1/problem/certain-fixes.yaml#a-missing-bracket
+conformance/1/problem/certain-fixes.yaml#a-misspelt-function
+conformance/1/problem/certain-fixes.yaml#a-misspelt-option
+conformance/1/problem/certain-fixes.yaml#a-repeated-panel-id
+conformance/1/problem/certain-fixes.yaml#a-single-equals
+conformance/1/problem/certain-fixes.yaml#an-upper-case-operator
+conformance/1/problem/certain-fixes.yaml#no-fix-with-a-bracket-opened-after-the-unclosed-one
+conformance/1/problem/certain-fixes.yaml#no-rename-of-a-name-of-three-letters
+conformance/1/problem/prompt-kit.yaml#kind-progress
