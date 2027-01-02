@@ -10,6 +10,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **Doc comments**: every public member of the published Java modules and of the Python package says what a reader needs; tests fail on a
   new one without (the members that should not be public are listed in `java/undocumented-pending.txt`). The same for the GenUI kit
   and every JavaScript export.
+- **Fixes for a caller who may not see every name**: `Rachana.fixes(..., mayName)` chooses among the accepted names only, so a fix
+  neither writes a refused name nor changes because one exists. An edit ending past the text is never given.
 - **Certain fixes on compile problems** (SPEC 6.1 `fix`): asked for (`check(..., fix=True)`, a case's `fix: true`), a problem carries the
   text edits that repair it, each applied and compiled again before it is given: misspelt kinds, keys, options, values, formats and
   functions, `=` for `==`, upper-case operators, a missing bracket, a span out of range, a repeated panel id and more. A fix is given only

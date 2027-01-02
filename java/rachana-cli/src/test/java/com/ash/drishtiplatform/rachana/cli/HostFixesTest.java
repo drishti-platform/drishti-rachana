@@ -68,6 +68,24 @@ class HostFixesTest {
         assertEquals(List.of(1), RACHANA.fixes(source, "a.sutra.yaml", "demo", problems).stream().map(ProblemFixes.Fix::problem).toList());
     }
 
+    private static List<String> written(String fmt, java.util.function.Predicate<String> mayName) {
+        String source = sutra("1.13", fmt);
+        return RACHANA.fixes(source, "a.sutra.yaml", "demo", compile(source), mayName).stream().map(ProblemFixes.Fix::text).toList();
+    }
+
+    @Test
+    void aRefusedNameDoesNotTieWithAnAcceptedOne() {
+        assertEquals(List.of(), written("amount9", name -> true));                       // several formats are as near
+        assertEquals(List.of("amount0"), written("amount9", name -> !name.startsWith("amount") || name.equals("amount0")));
+    }
+
+    @Test
+    void aRefusedNameThatIsCloserDoesNotHideAnAcceptedOne() {
+        assertEquals(List.of("amount0"), written("amountz0", name -> true));             // one edit; amount2 is two
+        assertEquals(List.of("amount2"), written("amountz0", name -> !name.startsWith("amount") || name.equals("amount2")));
+        assertEquals(List.of(), written("amout0", name -> !name.equals("amount0")));     // six letters: nothing else is near enough
+    }
+
     @Test
     void aFormatNewerThanTheSutrasLevelIsNotOffered() {
         String source = """

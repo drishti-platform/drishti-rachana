@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,6 +71,12 @@ public final class ProblemFixes {
      */
     public static List<Fix> of(String source, List<SutraProblem> problems, Grammar grammar, Collection<String> formats,
             Function<String, List<SutraProblem>> compile) {
+        return of(source, problems, grammar, formats, compile, name -> true);
+    }
+
+    /** {@link #of(String, List, Grammar, Collection, Function)} writing only names that {@code mayName} accepts. */
+    static List<Fix> of(String source, List<SutraProblem> problems, Grammar grammar, Collection<String> formats,
+            Function<String, List<SutraProblem>> compile, Predicate<String> mayName) {
         List<Fix> found = new ArrayList<>();
         for (int i = 0; i < Math.min(problems.size(), PROBLEMS); i++) {
             SutraProblem p = problems.get(i);
@@ -77,7 +84,8 @@ public final class ProblemFixes {
                 continue;                                                    // a problem of another file
             }
             List<Fix> passing = new ArrayList<>();
-            List<Fix> proposed = proposals(source, p, grammar, formats);
+            List<Fix> proposed = proposals(source, p, grammar, formats, mayName);
+            proposed.removeIf(f -> f.endOffset() > source.length());
             if (proposed.size() > TRIES) {
                 continue;                                                    // not all would be tried: none is certain
             }
@@ -119,32 +127,36 @@ public final class ProblemFixes {
 
     // ---- proposals -------------------------------------------------------------------------------------------------------------------
 
-    private static List<Fix> proposals(String source, SutraProblem p, Grammar grammar, Collection<String> formats) {
+    /**
+     * What might repair one problem. Every candidate list is cut down to what {@code mayName} accepts before the nearest are chosen: cut
+     * afterwards, a refused name would still tie with or beat an accepted one, and so tell the caller that it exists.
+     */
+    private static List<Fix> proposals(String source, SutraProblem p, Grammar grammar, Collection<String> formats, Predicate<String> mayName) {
         List<Fix> out = new ArrayList<>();
         String m = p.message();
         int from = p.range().offset(), to = p.range().endOffset();
         switch (p.code()) {
             case "RCH-2011", "RCH-2023" -> {
                 String bad = firstQuoted(m);
-                Set<String> words = vocabulary(grammar);
+                List<String> words = named(vocabulary(grammar), mayName);
                 if (!words.contains(bad)) {                                  // a real key in the wrong place is not a misspelling
                     for (String good : nearest(bad, words)) {
                         replaceKey(out, source, p, to, bad, good);
                     }
                 }
             }
-            case "RCH-2021" -> rename(out, source, p, from, to, firstQuoted(m), listed(m));
+            case "RCH-2021" -> rename(out, source, p, from, to, firstQuoted(m), named(listed(m), mayName));
             case "RCH-2020" -> {
                 if (m.startsWith("unknown format '")) {
-                    only(out, source, p, from, to, firstQuoted(m), formats);
+                    only(out, source, p, from, to, firstQuoted(m), named(formats, mayName));
                 }
             }
-            case "RCH-2114" -> only(out, source, p, from, to, firstQuoted(m), listed(m));
+            case "RCH-2114" -> only(out, source, p, from, to, firstQuoted(m), named(listed(m), mayName));
             case "RCH-2029" -> {
                 Matcher one = NOT_ONE_OF.matcher(m);
                 Matcher number = NOT_NUMBER.matcher(m);
                 if (one.find()) {
-                    rename(out, source, p, from, to, one.group(2), split(one.group(1)));
+                    rename(out, source, p, from, to, one.group(2), named(split(one.group(1)), mayName));
                 } else if (number.find()) {
                     for (String quote : List.of("'", "\"")) {
                         replaceText(out, source, p, from, to, quote + number.group(1) + quote, number.group(1));
@@ -158,7 +170,7 @@ public final class ProblemFixes {
                     replaceWord(out, source, p, from, to, n, n.startsWith("-") || n.equals("0") ? "1" : "12");
                 }
             }
-            case "RCH-2101" -> expression(out, source, p, from, to, m);
+            case "RCH-2101" -> expression(out, source, p, from, to, m, mayName);
             case "RCH-2012" -> wrapList(out, source, p, from, to, m);
             case "RCH-2024" -> duplicate(out, source, p, from, to, m);
             case "RCH-2010" -> missing(out, source, p, m);
@@ -169,7 +181,7 @@ public final class ProblemFixes {
                 Matcher q = QUOTED.matcher(m);
                 if (q.find()) {
                     String old = q.group(1);
-                    if (q.find()) {
+                    if (q.find() && mayName.test(q.group(1))) {
                         replaceWord(out, source, p, from, to, old, q.group(1));
                     }
                 }
@@ -264,7 +276,8 @@ public final class ProblemFixes {
     }
 
     /** The expression errors with one obvious repair: {@code =} for {@code ==}, an upper-case operator, a missing closing bracket, a misspelt function. */
-    private static void expression(List<Fix> out, String source, SutraProblem p, int from, int to, String message) {
+    private static void expression(List<Fix> out, String source, SutraProblem p, int from, int to, String message,
+            Predicate<String> mayName) {
         Matcher e = EXPRESSION.matcher(message);
         if (!e.matches()) {
             return;
@@ -276,7 +289,7 @@ public final class ProblemFixes {
         }
         if (why.startsWith("unknown function '")) {
             String bad = firstQuoted(why);
-            rename(out, source, p, at, at + text.length(), bad, listed(why));
+            rename(out, source, p, at, at + text.length(), bad, named(listed(why), mayName));
             return;
         }
         Matcher u = UNEXPECTED.matcher(why);
@@ -394,6 +407,10 @@ public final class ProblemFixes {
     }
 
     // ---- names -----------------------------------------------------------------------------------------------------------------------
+
+    private static List<String> named(Collection<String> names, Predicate<String> mayName) {
+        return names.stream().filter(mayName).toList();
+    }
 
     private static String firstQuoted(String message) {
         Matcher q = QUOTED.matcher(message);

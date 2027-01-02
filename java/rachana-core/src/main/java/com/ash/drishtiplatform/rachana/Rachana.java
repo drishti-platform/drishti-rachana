@@ -208,6 +208,15 @@ public final class Rachana {
      * not report (a host's own check) gets none. Empty when nothing is certain; a fix is extra, so this never throws.
      */
     public List<ProblemFixes.Fix> fixes(String sutra, String file, String domain, List<SutraProblem> problems) {
+        return fixes(sutra, file, domain, problems, name -> true);
+    }
+
+    /**
+     * {@link #fixes(String, String, String, List)} for a caller who may not see every name: a fix writes only names (keys, kinds,
+     * options, values, formats, functions) that {@code mayName} accepts, chosen as though the others did not exist.
+     */
+    public List<ProblemFixes.Fix> fixes(String sutra, String file, String domain, List<SutraProblem> problems,
+            java.util.function.Predicate<String> mayName) {
         java.util.function.Function<String, List<SutraProblem>> compile = text -> {
             try {
                 return new SutraExpressions(compiler).check(parser.parse(text, file, domain));
@@ -219,7 +228,7 @@ public final class Rachana {
             List<SutraProblem> own = compile.apply(sutra);
             List<ProblemFixes.Fix> out = new ArrayList<>();
             for (ProblemFixes.Fix f : ProblemFixes.of(sutra, own, grammar,
-                    allFormats.atLevel(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).names(), compile)) {
+                    allFormats.atLevel(com.ash.drishtiplatform.rachana.profile.Grammar.DEFAULT_LEVEL).names(), compile, mayName)) {
                 int at = problems.indexOf(own.get(f.problem()));
                 if (at >= 0) {
                     out.add(new ProblemFixes.Fix(at, f.offset(), f.endOffset(), f.text()));
